@@ -135,10 +135,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
                         loc = area[area[area.columns[key2-1]]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]
                     
                     for n in range(1,pyxl_sheet.max_column+1):
-                        #Quebra de texto para textos longos.
-                        #comp_col = pyxl_sheet.column_dimensions[get_column_letter(n)].width*7.27
-                        #sz_font = pyxl_sheet.cell(row=m, column=n).font.sz
-                        #tam_txt = len(str(pyxl_sheet.cell(row=m, column=n).value))
                         if new_row == True:
                             #Pinta a linha inteira de amarelo (linha nova).
                             pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF0F",end_color="FFFF0F",fill_type='solid')
