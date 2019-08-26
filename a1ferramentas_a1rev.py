@@ -127,6 +127,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
                     pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
                     area = pd_sheet[pd_sheet[pd_sheet.columns[key1-1]]==str(pyxl_sheet.cell(row=m, column=key1).value)]
                     new_row = None
+                    #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
                     if area[area.columns[key2-1]].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
                         new_row = True
                     elif pyxl_sheet.cell(row=m, column=key2).value != None:
