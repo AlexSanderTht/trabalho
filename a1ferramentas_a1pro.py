@@ -108,9 +108,9 @@ def gerar_mat(cabos, opcoes, template):
             wb["Lista Materiais"]
         except:
             messagebox.showinfo("Aviso", "Template deve ter a extensão .xlsx e ter a planilha 'Lista Materiais'!")
-            return
+            return None, None
     else:
-        template = f"{getcwd()}\Template_LME.xlsx"
+        template = f"{getcwd()}/Template_LME.xlsx"
         wb= load_workbook(template)
         wb["Lista Materiais"]
     
@@ -118,21 +118,21 @@ def gerar_mat(cabos, opcoes, template):
         if opcoes["Valor"].item(i) != 0:
             if opcoes["TAG"].item(i) == "ELET" and len(opcoes["CODA1"].item(i)) < 8:
                 messagebox.showinfo("Aviso", "Eletroduto deve ter 8 caractéres!")
-                return
+                return None, None
             elif opcoes["TAG"].item(i) == "COND" and len(opcoes["CODA1"].item(i)) < 6:
                 messagebox.showinfo("Aviso", "Condulete deve ter 6 caractéres!")
-                return
+                return None, None
             elif opcoes["TAG"].item(i) == "LUVA" and len(opcoes["CODA1"].item(i)) < 8:
                 messagebox.showinfo("Aviso", "Luva deve ter 8 caractéres!")
-                return
+                return None, None
             elif opcoes["TAG"].item(i) == "ABRA" and len(opcoes["CODA1"].item(i)) < 8 and opcoes["Opção"].item(i) == "S":
                 messagebox.showinfo("Aviso", "Abraçadeira deve ter 8 caractéres!")
-                return
+                return None, None
             elif opcoes["TAG"].item(i) == "PRFL" and len(opcoes["CODA1"].item(i)) < 11:
                 messagebox.showinfo("Aviso", "Perfil L deve ter 11 caractéres!")
-                return
+                return None, None
     #Lista de tipicos com seus atributos.
-    data_type = dtype([("CODA1","<U12"),("QUANT", float),("UNID", "<U4"),("DESC", "<U150")])
+    data_type = dtype([("CODA1","<U12"),("QUANT", float),("UNID", "<U4"),("DESC", f"<U{2**16}")])
     value = [("", 0.0, "", "")]
     tip_planta = array(value, dtype=data_type)
     rosca = ""
@@ -182,13 +182,14 @@ def gerar_mat(cabos, opcoes, template):
     #Código para perfil L.
     if abra == "S":
         pos = list(opcoes["TAG"]).index("PRFL")
-        CODA1 = opcoes["CODA1"].item(pos)
-        qtd = arredondar((sum_qtd_elet/dist_sup)*opcoes["Valor"].item(pos))
-        key = db_mat(CODA1)
-        if key:
-            newrow = [(CODA1,qtd,key[4],key[2])]
-            newrow = array(newrow, dtype=data_type) 
-            tip_planta = vstack((tip_planta,newrow))
+        if opcoes["Valor"].item(pos) != 0:
+            CODA1 = opcoes["CODA1"].item(pos)
+            qtd = arredondar((sum_qtd_elet/dist_sup)*opcoes["Valor"].item(pos))
+            key = db_mat(CODA1)
+            if key:
+                newrow = [(CODA1,qtd,key[4],key[2])]
+                newrow = array(newrow, dtype=data_type) 
+                tip_planta = vstack((tip_planta,newrow))
     
     tip_planta = delete(tip_planta, (0), axis=0)
     tip_planta = sort(tip_planta, order="CODA1",axis=0)
@@ -216,7 +217,7 @@ def gerar_mat(cabos, opcoes, template):
             else:
                 sheet.cell(row=n+10,column=m).alignment = Alignment(horizontal="center", vertical="center")
     
-    return wb
+    return wb, template
 
 
 def op_tip(**kwargs):

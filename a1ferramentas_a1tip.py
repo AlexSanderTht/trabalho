@@ -57,7 +57,7 @@ def soma_tip(loc_arq, **kwargs):
     após retorna um array com os típicos somados.
     """
     data_type = dtype([("CODA1","<U12"),("QUANT", float),("UNID", "<U4"),
-                       ("DESC", "<U150"),("EXT1","<U12"),("EXT2","<U12")])
+                       ("DESC", f"<U{2**16}"),("EXT1","<U12"),("EXT2","<U12")])
     value = [("",0.0,"","","","")]
     mat = array(value, dtype=data_type) 
     pos = 0
@@ -185,7 +185,7 @@ def imprimir_tip(template, array, ext1, ext2, rev):
     new_list.discard("KW")
     
     if template == "":
-        template = f"{getcwd()}\Template_LME.xlsx"
+        template = f"{getcwd()}/Template_LME.xlsx"
     
     try:
         pyxl_wb = load_workbook(template)
@@ -204,7 +204,7 @@ def imprimir_tip(template, array, ext1, ext2, rev):
         wb.Close()
     except:
          messagebox.showinfo("Aviso", "Não foi possível cria o template, feche o arquvio e tente novamente!")
-         return None, None
+         return None, None, None
     
     try:
         pyxl_wb = load_workbook(template.replace(".xlsx", "_bk.xlsx"))
@@ -213,7 +213,7 @@ def imprimir_tip(template, array, ext1, ext2, rev):
     except:
         messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
         #print("Arquivo selecionado deve ser do tipo .xlsx")
-        return None, None
+        return None, None, None
     
     if rev == 0:
         rev_column = 6
@@ -315,4 +315,4 @@ def imprimir_tip(template, array, ext1, ext2, rev):
     if "Lista Materiais" in pyxl_wb.sheetnames:
         pyxl_wb.remove(pyxl_wb["Lista Materiais"])        
     
-    return pyxl_wb, pd_wb
+    return pyxl_wb, pd_wb, template

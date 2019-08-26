@@ -39,8 +39,8 @@ def a1tip_open():
         nonlocal local
         nonlocal tip
         local = askdirectory()
+        tip = None
         if local != "":
-            tip = None
             f1_l1.config(text="Pasta: "+local.split("/")[-1])
         else:
             f1_l1.config(text="Selecionar a pasta com os típicos")
@@ -56,13 +56,14 @@ def a1tip_open():
     
     def gerar_tip():
         nonlocal tip
+        nonlocal local_template
         if tip == None:
             tip = soma_tip(local, label=f1_l3)
         if tip != None:                
             rev = var_rev.get()
             sap = check1.get()
             ref_fab = check2.get()
-            printip, pd_wb = imprimir_tip(local_template, tip, sap, ref_fab, rev) #Gera um workbook e um dataframe.
+            printip, pd_wb, local_template = imprimir_tip(local_template, tip, sap, ref_fab, rev) #Gera um workbook e um dataframe.
             if printip != None:
                 printip = revisar_excel(printip, pd_wb, "B", None, rev) #Verifica as mudanças no workbook.
                 
@@ -395,10 +396,11 @@ def a1pro_open():
     
     def gerar_doc():
         nonlocal cabos_somados
+        nonlocal arq1
         if cabos_somados == None:
             cabos_somados = soma_cabos(arq2)
         if cabos_somados != None:
-            wb = gerar_mat(cabos_somados, opcoes_tip, arq1)
+            wb, arq1 = gerar_mat(cabos_somados, opcoes_tip, arq1)
             if wb != None:
                 saveas = askdirectory()
                 if saveas != "":

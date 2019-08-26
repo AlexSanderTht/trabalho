@@ -23,9 +23,10 @@ def login_a1spec():
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_spec;USER=dbspec;PASSWORD=BJurKgK8l2I3bsWXwBM9")
     cursor = con.cursor()
     cursor.execute(f"select * from spec_list where spec_tip='ELBO' and spec_dim='D4'")
-
+    
     def edit_spec():
         global file
+        #Registra o material na spec.
         def register():
             global data
             cursor.execute(f"select spec_dim from spec_list where spec_tip=?",cb1.get())
@@ -41,6 +42,7 @@ def login_a1spec():
                 data = data.dropna()
             data = data.sort_values(by=["spec_tip","spec_dim"])
         
+        #Gera o arquivo com os materiais registrados.
         def generate():
             global data
             if file != "":
@@ -66,6 +68,7 @@ def login_a1spec():
                 wb.save(f"{saveas}/{file}.xlsx")
                 startfile(f"{saveas}/{file}.xlsx")
         
+        #Atualiza os valores para ComboBox.
         def new_values(value):
             cursor.execute(f"select spec_dim, spec_mat, spec_gr, spec_fab, spec_nor, spec_sch, spec_ext, spec_adc from spec_list where spec_tip=?",value)
             values = cursor.fetchall()
@@ -97,7 +100,7 @@ def login_a1spec():
             cb9.configure(values=cb9_value)
             cb10.configure(values=cb10_value)
     
-        
+        #Update GUI SpecGenerator.
         root.title("A1 SPEC GENERATOR - "+file)
         root.winfo_screenheight()
         lf1 = LabelFrame(root_frame, text="")
@@ -179,6 +182,7 @@ def login_a1spec():
                 data = DataFrame({})
                 edit_spec()
         
+        #GUI NewSpec.
         frame1 = Toplevel()
         frame1.title("New Spec")
         frame1.resizable(False,False)
@@ -213,6 +217,7 @@ def login_a1spec():
             frame2.destroy()
             edit_spec()
         
+        #GUI ModSpec.
         frame2 = Toplevel()
         frame2.title("Modify Spec")
         frame2.resizable(False,False)
@@ -253,6 +258,7 @@ def login_a1spec():
                 messagebox.showinfo("aviso", "Nenhuma Spec foi selecionada!")
                 return
         
+        #Seleciona multiplos materiais na spec.
         def mult_select():
             nonlocal del_list
             def del_mut():
@@ -274,6 +280,7 @@ def login_a1spec():
                 del_list.append(value)
                 f3_lst1.item(index, text="X")
         
+        #GUI ConsultSpec.
         frame3 = Toplevel()
         frame3.title("Consult Spec")
         f3_cb1 = ttk.Combobox(frame3, values=["-", "TUBO", "ELBO", "CAP", "REDU"])
@@ -331,6 +338,7 @@ def login_a1spec():
                 if (tip == "-" or tip == row[0]) and row[-1] > 4:
                     f4_lst1.insert("", "end", values=[x for x in row])
         
+        #Seleciona multiplas specs no DB.
         def mult_select():
             nonlocal del_list
             def del_mut():
@@ -370,6 +378,7 @@ def login_a1spec():
             con.commit()
             consult()
         
+        #GUI EditDB.
         frame4 = Toplevel()
         frame4.title("Edit db_spec")
         f4_cb1 = ttk.Combobox(frame4, values=["-", "TUBO", "ELBO", "CAP", "REDU"])
@@ -441,7 +450,8 @@ def login_a1spec():
         for column in range(11):
             f4_lf2.grid_columnconfigure(column, weight=1)
         frame4.mainloop()
-
+    
+    #GUI SpecGenerator.
     root = Tk()
     root.title("A1 SPEC GENERATOR")
     root.resizable(False,False)
@@ -463,6 +473,7 @@ def login_a1spec():
     bg1.pack()
     root.mainloop()
 
+#GUI login.
 frame0 = Tk()
 frame0.title("Login A1Spec")
 frame0.resizable(False,False)

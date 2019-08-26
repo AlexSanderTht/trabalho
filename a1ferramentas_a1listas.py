@@ -43,8 +43,8 @@ def cfind(p, lista):
 def gerar_lista(lista, query, tipo_lista, rev):
     """
     Recebe em:
-        - lista = local do arquivo da lista/template;
-        - query = local do arquivo da query;
+        - lista = arquivo da lista/template;
+        - query = arquivo da query;
         - tipo_lista = string com o tipo de lista.
         - rev = revisão atual.
     ao final retorna um workbook do openpyxl e um dataframe do pandas.

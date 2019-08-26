@@ -40,6 +40,10 @@ def verifica_valor(valor, tipo):
 
 
 def verificar_valores(valor1, valor2):
+    """
+    Verifica se dois valores são diferentes utilizando a
+    função verifica_valor().
+    """
     valor1 = verifica_valor(valor1, float)
     if valor1 == None:
         valor1 = verifica_valor(valor1, str)
