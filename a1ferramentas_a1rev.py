@@ -120,6 +120,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0:
+                del_list = []
                 for m in range(1, pyxl_sheet.max_row+1):
                     #Separa por área e depois verifica se a sequência está na área.
                     #Converte as colunas chaves e os valores de comparação para string.
@@ -146,5 +147,20 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
                             
                             if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[pd_sheet.columns[n-1]].iloc[loc]):
                                 pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF0F",end_color="FFFF0F",fill_type='solid')
+                    if new_row == False:
+                        del_list.append(loc)
+                
+                #Linhas apagadas.
+                if del_list:
+                    m+=2
+                    pd_sheet = pd_sheet.drop(index=del_list)
+                    for values in pd_sheet.values:
+                        if values[key1-1] != "nan" and values[key2-1] != "nan":
+                            n=1
+                            for value in values:
+                                pyxl_sheet.cell(row=m, column=n).value = value
+                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FF0000",end_color="FF0000",fill_type='solid')
+                                n+=1
+                            m+=1
                                         
     return pyxl_wb
