@@ -397,6 +397,19 @@ def a1pro_open():
     def gerar_doc():
         nonlocal cabos_somados
         nonlocal arq1
+        for i in range(len(opcoes_tip)):
+            if opcoes_tip["Valor"].item(i) != 0:
+                if opcoes_tip["TAG"].item(i) == "ELET" and len(opcoes_tip["CODA1"].item(i)) == 8:
+                    completa_letra("ELET")
+                elif opcoes_tip["TAG"].item(i) == "COND" and len(opcoes_tip["CODA1"].item(i)) == 6:
+                    completa_letra("COND")
+                elif opcoes_tip["TAG"].item(i) == "LUVA" and len(opcoes_tip["CODA1"].item(i)) == 8:
+                    completa_letra("LUVA")
+                elif opcoes_tip["TAG"].item(i) == "ABRA" and len(opcoes_tip["CODA1"].item(i)) == 8:
+                    completa_letra("ABRA")
+                elif opcoes_tip["TAG"].item(i) == "PRFL" and len(opcoes_tip["CODA1"].item(i)) == 11:
+                    completa_letra("PRFL")
+        
         if cabos_somados == None:
             cabos_somados = soma_cabos(arq2)
         if cabos_somados != None:
