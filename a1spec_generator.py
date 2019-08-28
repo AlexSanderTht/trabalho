@@ -8,22 +8,20 @@ from tkinter import (Tk, Menu, Toplevel, Label, Button, Entry, Listbox,
                      Scrollbar, Checkbutton, ttk, LabelFrame, Canvas, 
                      messagebox, IntVar)
 from os import listdir, getcwd, startfile
-from pandas import read_csv, DataFrame
+from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
 from openpyxl import load_workbook
-from tkinter.filedialog import askdirectory
+from tkinter.filedialog import askdirectory, askopenfilename
 
 def login_a1spec():
-    if f0_e1.get() == "BJurKgK8l2I3bsWXwBM9":
+    if f0_e1.get() == "":
         frame0.destroy()
     else:
         return
     file = ""
     data = DataFrame({})
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_spec;USER=dbspec;PASSWORD=BJurKgK8l2I3bsWXwBM9")
-    cursor = con.cursor()
-    cursor.execute(f"select * from spec_list where spec_tip='ELBO' and spec_dim='D4'")
-    
+    con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
+    cursor = con.cursor()    
     def edit_spec():
         global file
         #Registra o material na spec.
@@ -360,23 +358,23 @@ def login_a1spec():
                 f4_lst1.item(index, text="X")
         
         def add_spec():
-            re_str = {"spec_tip":f4_e1.get(), "spec_dim":f4_e2.get(), "spec_mat":f4_e3.get(), "spec_gr":f4_e4.get(), "spec_fab":f4_e5.get(), "spec_nor":f4_e6.get(), 
-                          "spec_sch":f4_e7.get(), "spec_ext":f4_e8.get(), "spec_adc":f4_e9.get()}
-            if f4_e1.get() == "":
-                for item in f4_lst1.selection():
-                    value_id, value_tip = f4_lst1.item(item, "values")[-1], f4_lst1.item(item, "values")[0]
-                for key in re_str:
-                    if re_str[key] != "":
-                        cursor.execute(f"update spec_list set {key}='{re_str[key]}' where spec_id='{value_id}' and spec_tip='{value_tip}'")
-            else:
-                for key in re_str:
-                    if re_str[key] == "":
-                        return
-                cursor.execute(f"""insert into spec_list(spec_tip, spec_dim, spec_mat, spec_gr, spec_fab, spec_nor, spec_sch, spec_ext, spec_adc) 
-                Values ('{re_str['spec_tip']}','{re_str['spec_dim']}','{re_str['spec_mat']}','{re_str['spec_gr']}','{re_str['spec_fab']}','{re_str['spec_nor']}',
-                '{re_str['spec_sch']}','{re_str['spec_ext']}','{re_str['spec_adc']}')""")
-            con.commit()
-            consult()
+            file = askopenfilename()
+            file_name = file.split("\\")[-1].replace(".xlsx", "")
+            material = file_name.split("_")[0]
+            group = file_name.split("_")[1]
+            norm = file_name.split("_")[2]
+            if file:
+                pd_wb = ExcelFile(file)
+                for title in pd_wb.sheet_names:
+                    pd_sheet = pd_wb.parse(sheet_name=title)
+                    for index, row in pd_sheet.iterrows():
+                        for key in pd_sheet.keys():
+                            print(key)
+                            #value em iloc[index]
+                    #cursor.execute(f"""insert into spec_list(spec_tip, spec_dim, spec_mat, spec_gr, spec_fab, spec_nor, spec_sch, spec_ext, spec_adc) 
+                    #Values ('{re_str['spec_tip']}','{re_str['spec_dim']}','{re_str['spec_mat']}','{re_str['spec_gr']}','{re_str['spec_fab']}','{re_str['spec_nor']}',
+                    #'{re_str['spec_sch']}','{re_str['spec_ext']}','{re_str['spec_adc']}')""")
+                    #con.commit()
         
         #GUI EditDB.
         frame4 = Toplevel()
@@ -422,33 +420,8 @@ def login_a1spec():
         f4_b1.place(x=150, y=0)
         f4_b2 = Button(frame4, text="Delete selected", bg="orange")
         f4_b2.place(x=200, y=0)
-        f4_cb1.get()
-        f4_lf2 = LabelFrame(frame4, text="")
-        f4_lf2.place(height=25, relwidth=1.0, x=22, y=95, width=-22)
-        f4_b3 = Button(f4_lf2, text="Add/Update", command=add_spec, bg="orange", width=12)
-        f4_b3.grid(row=0, column=0, sticky="EW")
-        f4_e1 = Entry(f4_lf2, width=15)
-        f4_e1.grid(row=0, column=1, sticky="EW")
-        f4_e2 = Entry(f4_lf2, width=15)
-        f4_e2.grid(row=0, column=2, sticky="EW")
-        f4_e3 = Entry(f4_lf2, width=15)
-        f4_e3.grid(row=0, column=3, sticky="EW")
-        f4_e4 = Entry(f4_lf2, width=15)
-        f4_e4.grid(row=0, column=4, sticky="EW")
-        f4_e5 = Entry(f4_lf2, width=15)
-        f4_e5.grid(row=0, column=5, sticky="EW")
-        f4_e6 = Entry(f4_lf2, width=15)
-        f4_e6.grid(row=0, column=6, sticky="EW")
-        f4_e7 = Entry(f4_lf2, width=15)
-        f4_e7.grid(row=0, column=7, sticky="EW")
-        f4_e8 = Entry(f4_lf2, width=15)
-        f4_e8.grid(row=0, column=8, sticky="EW")
-        f4_e9 = Entry(f4_lf2, width=15)
-        f4_e9.grid(row=0, column=9, sticky="EW")
-        f4_l1 = Label(f4_lf2, width=10)
-        f4_l1.grid(row=0, column=10, sticky="EW")
-        for column in range(11):
-            f4_lf2.grid_columnconfigure(column, weight=1)
+        f4_b3 = Button(frame4, text="Add file", command=add_spec, bg="orange", width=12)
+        f4_b3.place(x=290, y=0)
         frame4.mainloop()
     
     #GUI SpecGenerator.

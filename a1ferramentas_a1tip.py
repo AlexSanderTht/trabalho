@@ -203,7 +203,7 @@ def imprimir_tip(template, array, ext1, ext2, rev):
         wb.Save()
         wb.Close()
     except:
-         messagebox.showinfo("Aviso", "Não foi possível cria o template, feche o arquvio e tente novamente!")
+         messagebox.showinfo("Aviso", "Não foi possível cria o template, feche o arquivo e tente novamente!")
          return None, None, None
     
     try:

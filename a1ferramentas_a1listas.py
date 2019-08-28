@@ -79,7 +79,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
         return None, None
     
     if qr_sheet.shape[1] != key[2]:
-        messagebox.showinfo("Aviso", f"A query não faz parte da {tipo_lista}")
+        messagebox.showinfo("Aviso", f"A query não tem {key[2]} colunas para ser do tipo {tipo_lista}")
         return None, None
     
     pyxl_sheet = pyxl_wb[tipo_lista]

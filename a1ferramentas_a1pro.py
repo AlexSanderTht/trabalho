@@ -12,10 +12,9 @@ from tkinter import messagebox
 from os import getcwd
 
 from a1ferramentas_a1tip import arredondar, db_mat
-con = connect("DRIVER={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=P:\APL\ELETRICA\A1PRO\DB_PUMA\BD_A1PRO_PUMA.mdb;")
-cursor = con.cursor()   
+  
 
-def db_puma(motor_id):
+def db_puma(motor_id, cursor):
     """
     Recebe uma string com o motor_id e retorna as informações do banco de dados.
     """ 
@@ -42,14 +41,16 @@ def soma_cabos(rotas):
         messagebox.showinfo("Aviso", "Relatório de cabos deve ter a extensão .xlsx e ter a planilha 'LOG-ROTA-CABOS'!")
         #print("Arquivo selecionado deve ser do tipo .xlsx")
         return
-
+    
+    con = connect("DRIVER={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=P:\APL\ELETRICA\A1PRO\DB_PUMA\BD_A1PRO_PUMA.mdb;")
+    cursor = con.cursor() 
     data_type = dtype([("dim","<U3"),("comp.destino", float),("qtd", float)])
     value = [("", 0.0,0.0)]
     cabos = array(value, dtype=data_type)     
     for i in range(2, pyxl_sheet.max_row+1):
         if "CNL:" not in str(pyxl_sheet.cell(row=i,column=1).value):
             motor_id = str(pyxl_sheet.cell(row=i,column=2).value)
-            det_tip_cd, motor_sinais, motor_acessorios = db_puma(motor_id)
+            det_tip_cd, motor_sinais, motor_acessorios = db_puma(motor_id, cursor)
             if det_tip_cd:
                 if det_tip_cd[5] == ("8" or "9" or "0") or "-S" in det_tip_cd:#Se o documento são tiver -S então é um cabo de alimetnação.
                     if "," in motor_sinais:
