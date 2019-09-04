@@ -5,10 +5,11 @@ Created on Thu Jul 11 16:07:08 2019
 @author: luiz.rocha
 """
 from openpyxl.utils import column_index_from_string as cifs
-from openpyxl.styles import PatternFill
+from openpyxl.styles import PatternFill, Font
 from tkinter import messagebox
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
 from openpyxl import load_workbook
+from copy import copy
 
 
 def verifica_valor(valor, tipo):
@@ -150,17 +151,54 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
                     if new_row == False:
                         del_list.append(loc)
                 
-                #Linhas apagadas.
+                #Linhas apagadas devem ser tachadas e inseridas em sequênia.
+                #pyxl_sheet = pyxl_wb["LIST"]
+                #pd_sheet = pd_wb.parse(sheet_name="LIST")
                 if del_list:
-                    m+=2
                     pd_sheet = pd_sheet.drop(index=del_list)
+                    new_sheet = DataFrame(pyxl_sheet.values)
+                    new_sheet[new_sheet.columns[key1-1]] = new_sheet[new_sheet.columns[key1-1]].astype(str)
+                    new_sheet[new_sheet.columns[key2-1]] = new_sheet[new_sheet.columns[key2-1]].astype(str)
+                    plin=0
+                    values = pd_sheet.iloc[5]
                     for values in pd_sheet.values:
                         if values[key1-1] != "nan" and values[key2-1] != "nan":
+                            if new_sheet[new_sheet.columns[key1-1]].isin([values[key1-1]]).any():
+                                #Chave 1 com repetição de valores e chave 2 com valores em sequência.
+                                area = new_sheet[new_sheet[new_sheet.columns[key1-1]] == values[key1-1]]
+                                row = area[area[area.columns[key2-1]] < values[key2-1]]
+                                
+                            else:
+                                #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
+                                row = new_sheet[new_sheet[new_sheet.columns[key1-1]] < values[key1-1]]
+                            m = row.index[-1]+2+plin
                             n=1
+                            pyxl_sheet.insert_rows(m, 1)
+                            plin+=1
                             for value in values:
+                                pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
+                                pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
+                                pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
+                                if title == "Lista Instrumentos":
+                                    if n == 29:
+                                        value = "CANCELADO"
+                                    elif n == 30:
+                                        value = rev
+                                elif title == "Lista de Linhas":
+                                    if n == 17:
+                                        value = "CANCELADO"
+                                    elif n == 19:
+                                        value = rev
+                                elif title == "Lista Valv. Manuais":
+                                    if n == 13:
+                                        value = "CANCELADO"
+                                    elif n == 14:
+                                        value = rev
+                                
+                                if value in values:  
+                                    pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
+                                
                                 pyxl_sheet.cell(row=m, column=n).value = value
-                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FF0000",end_color="FF0000",fill_type='solid')
                                 n+=1
-                            m+=1
                                         
     return pyxl_wb

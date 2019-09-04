@@ -14,7 +14,7 @@ environ['TK_LIBRARY'] = getcwd()+r"\a1fer_venv\tcl\tk8.6"
 
 distutils_path = path.join(path.dirname(__file__), 'distutils') 
 setup(name='A1Ferramentas',
-    version='1.0.7',
+    version='1.0.8',
     description='Executável com as ferramentas da A1. Contém A1Tip, A1Rev ,A1Listas e A1Pro.',
     options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc"], 
                            'include_files': [(distutils_path, 'distutils'),getcwd()+r"\a1fer_venv\DLLs\sqlite3.dll"],

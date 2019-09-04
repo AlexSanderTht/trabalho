@@ -146,7 +146,7 @@ def a1rev_open():
     def revisar_doc():
         pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
         if pyxl_wb != None and pd_wb != None:
-            pyxl_wb = revisar_excel(pyxl_wb, pd_wb, f2_e1.get(), f2_e2.get(), 1)
+            pyxl_wb = revisar_excel(pyxl_wb, pd_wb, f2_e1.get(), f2_e2.get(), 2)
             if pyxl_wb != None:
                 saveas = askdirectory()
                 if saveas != "":
@@ -304,8 +304,8 @@ def a1pro_open():
         nonlocal arq2
         nonlocal cabos_somados
         arq2 = askopenfilename()
+        cabos_somados = None
         if arq2 != "":
-            cabos_somados = None
             f4_l2.config(text="Arquivo 2: "+arq2.split("/")[-1])
         else:
             f4_l2.config(text="Selecione um arquivo de relatório de cabos")
