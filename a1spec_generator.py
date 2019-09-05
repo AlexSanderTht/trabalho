@@ -394,7 +394,7 @@ def login_a1spec():
             #cursor.execute(f"""select year_norm, desc_norm from spec_norm where id_norm_PK=?""",f4_cb6.get())
             #data = cursor.fetchall()
             cursor.execute(f"""select year_norm, desc_norm from spec_norm where id_norm_PK=?""","ASME B35 2016")
-            data = [x[0] for x in cursor.fetchall()]
+            data = [x for x in cursor.fetchall()]
             f4_cb7.configure(values=[x[0] for x in data])
             f4_cb8.configure(values=[x[1] for x in data])
         

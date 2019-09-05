@@ -103,15 +103,16 @@ def gerar_mat(cabos, opcoes, template):
         - template = arquivo onde as informações serão salvas.
     ao final retorna um workbook.
     """
+    #return deve ser wb, arq1 = None, ""
     if template != "":
         try:
             wb= load_workbook(template)
             wb["Lista Materiais"]
         except:
             messagebox.showinfo("Aviso", "Template deve ter a extensão .xlsx e ter a planilha 'Lista Materiais'!")
-            return None, None
+            return None, ""
     else:
-        template = f"{getcwd()}/Template_LME.xlsx"
+        template = f"{getcwd()}\\Template_LME.xlsx"
         wb= load_workbook(template)
         wb["Lista Materiais"]
     
@@ -119,19 +120,19 @@ def gerar_mat(cabos, opcoes, template):
         if opcoes["Valor"].item(i) != 0:
             if opcoes["TAG"].item(i) == "ELET" and len(opcoes["CODA1"].item(i)) < 8:
                 messagebox.showinfo("Aviso", "Eletroduto deve ter 8 caractéres!")
-                return None, None
+                return None, ""
             elif opcoes["TAG"].item(i) == "COND" and len(opcoes["CODA1"].item(i)) < 6:
                 messagebox.showinfo("Aviso", "Condulete deve ter 6 caractéres!")
-                return None, None
+                return None, ""
             elif opcoes["TAG"].item(i) == "LUVA" and len(opcoes["CODA1"].item(i)) < 8:
                 messagebox.showinfo("Aviso", "Luva deve ter 8 caractéres!")
-                return None, None
+                return None, ""
             elif opcoes["TAG"].item(i) == "ABRA" and len(opcoes["CODA1"].item(i)) < 8 and opcoes["Opção"].item(i) == "S":
                 messagebox.showinfo("Aviso", "Abraçadeira deve ter 8 caractéres!")
-                return None, None
+                return None, ""
             elif opcoes["TAG"].item(i) == "PRFL" and len(opcoes["CODA1"].item(i)) < 11:
                 messagebox.showinfo("Aviso", "Perfil L deve ter 11 caractéres!")
-                return None, None
+                return None, ""
     #Lista de tipicos com seus atributos.
     data_type = dtype([("CODA1","<U12"),("QUANT", float),("UNID", "<U4"),("DESC", f"<U{2**16}")])
     value = [("", 0.0, "", "")]
