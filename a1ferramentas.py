@@ -12,7 +12,9 @@ from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
+# qualquer coisa
 
+print("self")
 
 root = Tk()
 root.resizable(False,False)
