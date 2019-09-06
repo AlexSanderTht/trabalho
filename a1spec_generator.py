@@ -332,10 +332,14 @@ def login_a1spec():
                            on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""","ASME B35 2016")
             data = cursor.fetchall()
             dict_row = {y[0]:[x[1] for x in data if x[0] == y[0]] for y in data}
+            f4_lst1["columns"] = tuple(dict_row.keys())
+            f4_lst1.column("#0",width=10)
             for key in dict_row:
-                key_id = f4_lst1.insert("", "end", text=key)
-                for value in dict_row[key]:
-                    f4_lst1.insert(key_id, "end", text=value)
+                f4_lst1.column(key,width=10)
+                f4_lst1.heading(key,text=key)
+            
+            for value in dict_row.values():
+                f4_lst1.insert("", "end", values=value)
         
         #Seleciona multiplas specs no DB.
         def mult_select():

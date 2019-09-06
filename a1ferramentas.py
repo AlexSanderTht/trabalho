@@ -12,9 +12,8 @@ from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
-# qualquer coisa
-
-print("self")
+#getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
+#askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
 root = Tk()
 root.resizable(False,False)
@@ -134,7 +133,7 @@ def a1rev_open():
         if arq1 != "":
             f2_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
         else:
-            f2_l1.config(text="Selecione o arquivo de revisão n.")
+            f2_l1.config(text="Selecione o arquivo de revisão anterior.")
     
     arq2 = ""
     def sel_arq2():
@@ -143,7 +142,7 @@ def a1rev_open():
         if arq2 != "":
             f2_l2.config(text="Arquivo 2: "+arq2.split("/")[-1])
         else:
-            f2_l2.config(text="Selecione o arquivo de revisão n+1.")
+            f2_l2.config(text="Selecione o arquivo de revisão atual.")
     
     def revisar_doc():
         pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
@@ -165,11 +164,11 @@ def a1rev_open():
     f2_lf1.place(width=400,height=60,x=0,y=0)
     f2_b1 = Button(f2_lf1, text="...", command=sel_arq1)
     f2_b1.place(width=20, height=20, x=0, y=0)
-    f2_l1 = Label(f2_lf1, text="Selecione o arquivo de revisão n.", bg="orange", anchor="nw")
+    f2_l1 = Label(f2_lf1, text="Selecione o arquivo de revisão anterior.", bg="orange", anchor="nw")
     f2_l1.place(width=300, height=20, x=20, y=0)
     f2_b2 = Button(f2_lf1, text="...", command=sel_arq2)
     f2_b2.place(width=20, height=20, x=0, y=20)
-    f2_l2 = Label(f2_lf1, text="Selecione o arquivo de revisão n+1.", bg="orange", anchor="nw")
+    f2_l2 = Label(f2_lf1, text="Selecione o arquivo de revisão atual.", bg="orange", anchor="nw")
     f2_l2.place(width=300, height=20, x=20, y=20)
     f2_b3 = Button(f2_lf1, text="Revisar", command=revisar_doc)
     f2_b3.place(width=100, height=40, x=295, y=0)
