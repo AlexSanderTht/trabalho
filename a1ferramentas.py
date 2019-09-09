@@ -3,6 +3,7 @@
 Created on Thu Jul 11 18:18:58 2019
 
 @author: luiz.rocha
+@author: marcelo.filho
 """
 from os import startfile, getcwd
 from tkinter import messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, Listbox
