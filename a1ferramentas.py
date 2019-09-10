@@ -13,6 +13,7 @@ from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
+from a1ferramentas_a1book import new_book
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -20,7 +21,7 @@ root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
 root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-bg = Canvas(root, bg="white", width=400, height=200)
+bg = Canvas(root, bg="white", width=400, height=250)
 def a1tip_open():
     """
     Abre a janela do A1Tip.
@@ -560,6 +561,57 @@ def a1pro_open():
     frame4.mainloop()
 
 
+def a1book_open():
+    """
+    Abre a janela do A1Book.
+    """
+    frame5 = Toplevel()
+    frame5.resizable(False,False)
+    frame5.title("A1Book")
+    frame5.focus_set()
+    frame5.grab_set()
+    frame5.iconbitmap(getcwd()+"\A1Listas.ico")
+    bg5 = Canvas(frame5, bg="white", width=400, height=125)
+    sel_lista = StringVar()
+    path = ""
+    def sel_path():
+        nonlocal path
+        path = askdirectory()
+        if path != "":
+            f3_l1.config(text="Pasta: "+path.split("/")[-1])
+        else:
+            f3_l1.config(text="Selecione a pasta com os arquivos do excel.")
+    
+    def gerar_doc():
+        tipo_lista = sel_lista.get()
+        if tipo_lista == "":
+            messagebox.showinfo("Aviso", "Informe um tipo de lista!")
+            return
+        
+        saveas = new_book(path, tipo_lista)
+        if saveas != None:
+            messagebox.showinfo("Aviso", f"Arquivo de lista {tipo_lista} foi criado com sucesso!")
+            startfile(saveas)
+    
+    #GUI A1Listas.
+    f3_lf1 = LabelFrame(frame5, text="Arquivos")
+    f3_lf1.place(width=400,height=60,x=0,y=0)
+    f3_b1 = Button(f3_lf1, text="...", command=sel_path)
+    f3_b1.place(width=20, height=20, x=0, y=0)
+    f3_l1 = Label(f3_lf1, text="Selecione a pasta com os arquivos do excel.", bg="orange", anchor="nw")
+    f3_l1.place(width=300, height=20, x=20, y=0)
+    f3_b3 = Button(f3_lf1, text="Gerar", command=gerar_doc)
+    f3_b3.place(width=100, height=40, x=295, y=0)
+    f3_lf2 = LabelFrame(frame5, text="Opções")
+    f3_lf2.place(width=400,height=60,x=0,y=60)
+    f3_r0 = Radiobutton(f3_lf2, text="Listas do Comos", anchor="nw",variable=sel_lista, value="Comos")
+    f3_r0.place(height=20,x=0,y=20)
+    f3_r1 = Radiobutton(f3_lf2, text="Outras Listas", anchor="nw",variable=sel_lista, value="Outros")
+    f3_r1.place(height=20,x=135,y=20)
+    bg5.pack()
+    frame5.mainloop()
+
+
 #GUI Principal.
 lf1 = LabelFrame(root)
 lf1.place(width=400,height=50,x=0,y=0)
@@ -584,6 +636,12 @@ lf4.place(width=400,height=50,x=0,y=150)
 b4 = Button(lf4, text="A1Pro", command=a1pro_open, bg="orange")
 b4.place(width=50, height=40, x=0, y=0)
 l1 = Label(lf4, wraplength=350,text="Gera a lista de materias da planta utilizando o relatório de cabos do A1Cabos.",bg="orange", justify="left",anchor="nw")
+l1.place(x=50,y=0)
+lf4 = LabelFrame(root)
+lf4.place(width=400,height=50,x=0,y=200)
+b3 = Button(lf4, text="A1Book", command=a1book_open, bg="orange")
+b3.place(width=50, height=40, x=0, y=0)
+l1 = Label(lf4, wraplength=350,text="Junta arquivos de excel.",bg="orange", justify="left",anchor="nw")
 l1.place(x=50,y=0)
 
 bg.pack()
