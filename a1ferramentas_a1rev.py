@@ -76,7 +76,7 @@ def carregar_excel(file1, file2):
     return load_workbook(file2), ExcelFile(file1)
 
 
-def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
+def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     """
     Recebe os valores em:
         - pyxl_wb = workbook do openpyxl (n+1);
@@ -84,6 +84,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
         - key1 = coluna principal;
         - key2 = coluna seundária;
         - rev = revisão atual;
+        **kwargs
+        - new_template = caso especial de reisão certificada.
     ao final retorna um workbook do openpyxl.
     """
     if not key1:
@@ -110,7 +112,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
     
     key1 = cifs(key1)
     key2 = cifs(key2)
-    
+    new_template = kwargs.get("new_template")
     for title in pyxl_wb.sheetnames:
         if title != "CAPA" and title != "LEGEND1":
             if title in pd_wb.sheet_names:
@@ -120,7 +122,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev):
             
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
-            if rev !=0:
+            if rev !=0 and new_template != True:
                 del_list = []
                 for m in range(1, pyxl_sheet.max_row+1):
                     #Separa por área e depois verifica se a sequência está na área.

@@ -324,12 +324,11 @@ def login_a1spec():
         frame3.mainloop()
     
     def edit_db():
-        del_list = []
         def consult():
             for i in f4_lst1.get_children():
                 f4_lst1.delete(i)
             cursor.execute("""select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib 
-                           on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""","ASME B35 2016")
+                           on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",f4_cb6.get())
             data = cursor.fetchall()
             dict_row = {y[0]:[x[1] for x in data if x[0] == y[0]] for y in data}
             f4_lst1["columns"] = tuple(dict_row.keys())
@@ -338,47 +337,49 @@ def login_a1spec():
                 f4_lst1.column(key,width=10)
                 f4_lst1.heading(key,text=key)
             
-            for value in dict_row.values():
-                f4_lst1.insert("", "end", values=value)
-        
-        #Seleciona multiplas specs no DB.
-        def mult_select():
-            nonlocal del_list
-            def del_mut():
-                global data
-                nonlocal del_list
-                for row in del_list:
-                    cursor.execute(f"""delete from spec_list where spec_id='{row}'""")
-                    con.commit()
-                del_list = []
-                consult()
-            f4_b2.config(command=del_mut)
-            for item in f4_lst1.selection():
-                index, value = item, f4_lst1.item(item, "values")[-1]
-            if value in del_list:
-                del_list.remove(value)
-                f4_lst1.item(index, text=" ")
-            else:
-                del_list.append(value)
-                f4_lst1.item(index, text="X")
+            for i in range(len(dict_row[key])):
+                values = [dict_row[key][i] for key in dict_row]
+                f4_lst1.insert("", "end", values=values)
         
         def add_spec():
-            file = askopenfilename()
-            if file:
-                #id_material = "TTU"
-                #id_norm_group = "DIM"
-                id_norm = "ASME B35 2016"
-                pd_wb = ExcelFile(file)
-                for title in pd_wb.sheet_names:
-                    pd_sheet = pd_wb.parse(sheet_name=title)
-                    for index, row in pd_sheet.iterrows():
-                        cursor.execute(f"insert into spec_attrib_group(id_norm_FK) values ('{id_norm}')")
-                        con.commit()
-                        cursor.execute(f"select last_insert_id() from spec_attrib_group")
-                        last_index = cursor.fetchone()[0]
-                        for key in pd_sheet.keys():
-                            cursor.execute(f"insert into spec_attrib(desc_attrib, value_attrib, id_attrib_group_FK) values ('{key}','{pd_sheet[key].iloc[index]}','{last_index}')")
+            id_material = f4_cb2.get()
+            desc_material = f4_cb3.get()
+            id_norm_group = f4_cb4.get()
+            desc_norm_group = f4_cb5.get()
+            id_norm = f4_cb6.get()
+            year_norm = f4_cb7.get()
+            desc_norm = f4_cb8.get()
+            if id_material != "" and desc_material != "":
+                cursor.execute("select * from spec_material where id_material_PK=?",id_material)
+                if not cursor.fetchone():
+                    cursor.execute(f"insert into spec_material(id_material_PK, desc_material) values ('{id_material}','{desc_material}')")
+                    con.commit()
+            if id_norm_group != "" and desc_norm_group != "":
+                cursor.execute("select * from spec_norm_group where id_norm_group_PK=?",id_norm_group)
+                if not cursor.fetchone():
+                    cursor.execute(f"insert into spec_norm_group(id_norm_group_PK, desc_norm_group, id_material_FK) values ('{id_norm_group}','{desc_norm_group}','{id_material}')")
+                    con.commit()
+            if id_norm != "" and year_norm != "" and desc_norm != "":
+                cursor.execute("select * from spec_norm where id_norm_PK=?",id_norm)
+                if not cursor.fetchone():
+                    cursor.execute(f"insert into spec_norm(id_norm_PK, year_norm, desc_norm, id_norm_group_FK) values ('{id_norm}','{year_norm}','{desc_norm}','{id_norm_group}')")
+                    con.commit()
+            
+            cursor.execute("select * from spec_norm where id_norm_PK=?",id_norm)
+            if cursor.fetchone():
+                file = askopenfilename()
+                if file:
+                    pd_wb = ExcelFile(file)
+                    for title in pd_wb.sheet_names:
+                        pd_sheet = pd_wb.parse(sheet_name=title)
+                        for index, row in pd_sheet.iterrows():
+                            cursor.execute(f"insert into spec_attrib_group(id_norm_FK) values ('{id_norm}')")
                             con.commit()
+                            cursor.execute(f"select last_insert_id() from spec_attrib_group")
+                            last_index = cursor.fetchone()[0]
+                            for key in pd_sheet.keys():
+                                cursor.execute(f"insert into spec_attrib(desc_attrib, value_attrib, id_attrib_group_FK) values ('{key}','{pd_sheet[key].iloc[index]}','{last_index}')")
+                                con.commit() 
         
         def id_material_event():
             cursor.execute(f"""select desc_material, id_norm_group_PK from spec_material inner join spec_norm_group 
@@ -395,19 +396,15 @@ def login_a1spec():
             f4_cb5.configure(values=[x[0] for x in data])
             f4_cb6.configure(values=[x[1] for x in data])
         def id_norm_event():
-            #cursor.execute(f"""select year_norm, desc_norm from spec_norm where id_norm_PK=?""",f4_cb6.get())
-            #data = cursor.fetchall()
-            cursor.execute(f"""select year_norm, desc_norm from spec_norm where id_norm_PK=?""","ASME B35 2016")
-            data = [x for x in cursor.fetchall()]
+            cursor.execute(f"""select year_norm, desc_norm from spec_norm where id_norm_PK=?""",f4_cb6.get())
+            data = cursor.fetchall()
             f4_cb7.configure(values=[x[0] for x in data])
             f4_cb8.configure(values=[x[1] for x in data])
+            consult()
         
         #GUI EditDB.
         frame4 = Toplevel()
         frame4.title("Edit db_spec")
-        f4_cb1 = ttk.Combobox(frame4, values=["-", "TUBO", "ELBO", "CAP", "REDU"])
-        f4_cb1.place(x=0, y=0)
-        f4_cb1.bind('<<ComboboxSelected>>', lambda event: consult())
         #
         f4_lf1 = LabelFrame(frame4, text="")
         f4_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=100)
@@ -417,48 +414,42 @@ def login_a1spec():
         f4_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
         f4_lst1 = ttk.Treeview(f4_lf1, yscrollcommand = f4_sby1.set, xscrollcommand = f4_sbx1.set)
         f4_lst1.place(relheight=1.0, relwidth=1.0, height=-120, x=20, y=20)
-        #f4_lst1.bind('<<TreeviewSelect>>', lambda select: mult_select())
         f4_sby1.config(command = f4_lst1.yview)
         f4_sbx1.config(command = f4_lst1.xview)
-        #
-        f4_b1 = Button(frame4, text="Consult", command=consult, bg="orange")
-        f4_b1.place(x=150, y=0)
-        f4_b2 = Button(frame4, text="Delete selected", bg="orange")
-        f4_b2.place(x=200, y=0)
         #
         cursor.execute(f"select id_material_PK from spec_material")
         f4_lf2 = LabelFrame(frame4, text="")
         f4_lf2.place(height=50, relwidth=1.0, x=0, y=35)
-        f4_b3 = Button(f4_lf2, text="Add/Update", command=add_spec, bg="orange", width=12)
+        f4_b3 = Button(f4_lf2, text="Add norm file", command=add_spec, bg="orange", width=12)
         f4_b3.grid(row=0, column=0, sticky="EW")
         f4_cb2 = ttk.Combobox(f4_lf2, values=[x[0] for x in cursor.fetchall()])
         f4_cb2.grid(row=1, column=1, sticky="EW")
         f4_cb2.bind('<<ComboboxSelected>>', lambda event: id_material_event())
         f4_l1 = Label(f4_lf2, text="id_material")
         f4_l1.grid(row=0, column=1, sticky="EW")
-        f4_cb3 = ttk.Combobox(f4_lf2, values=["-"])
+        f4_cb3 = ttk.Combobox(f4_lf2, values=[""])
         f4_cb3.grid(row=1, column=2, sticky="EW")
         f4_l2 = Label(f4_lf2, text="desc_material")
         f4_l2.grid(row=0, column=2, sticky="EW")
-        f4_cb4 = ttk.Combobox(f4_lf2, values=["-"])
+        f4_cb4 = ttk.Combobox(f4_lf2, values=[""])
         f4_cb4.grid(row=1, column=3, sticky="EW")
         f4_cb4.bind('<<ComboboxSelected>>', lambda event: id_norm_group_event())
         f4_l3 = Label(f4_lf2, text="id_norm_group")
         f4_l3.grid(row=0, column=3, sticky="EW")
-        f4_cb5 = ttk.Combobox(f4_lf2, values=["-"])
+        f4_cb5 = ttk.Combobox(f4_lf2, values=[""])
         f4_cb5.grid(row=1, column=4, sticky="EW")
         f4_l4 = Label(f4_lf2, text="desc_norm_group")
         f4_l4.grid(row=0, column=4, sticky="EW")
-        f4_cb6 = ttk.Combobox(f4_lf2, values=["-"])
+        f4_cb6 = ttk.Combobox(f4_lf2, values=[""])
         f4_cb6.grid(row=1, column=5, sticky="EW")
         f4_cb6.bind('<<ComboboxSelected>>', lambda event: id_norm_event())
         f4_l5 = Label(f4_lf2, text="id_norm")
         f4_l5.grid(row=0, column=5, sticky="EW")
-        f4_cb7 = ttk.Combobox(f4_lf2, values=["-"])
+        f4_cb7 = ttk.Combobox(f4_lf2, values=[""])
         f4_cb7.grid(row=1, column=6, sticky="EW")
         f4_l6 = Label(f4_lf2, text="year_norm")
         f4_l6.grid(row=0, column=6, sticky="EW")
-        f4_cb8 = ttk.Combobox(f4_lf2, values=["-"])
+        f4_cb8 = ttk.Combobox(f4_lf2, values=[""])
         f4_cb8.grid(row=1, column=7, sticky="EW")
         f4_l7 = Label(f4_lf2, text="desc_norm")
         f4_l7.grid(row=0, column=7, sticky="EW")

@@ -88,10 +88,13 @@ def gerar_lista(lista, query, tipo_lista, rev):
     qr_sheet[key[0]] = qr_sheet[key[0]].astype(str)
     lin=11
     plin=0
-    
+    new_temp = False
     #Lista de instrumentos.
     if tipo_lista == "Lista Instrumentos":
         lin+=1
+        if pyxl_sheet.cell(row=14, column=1).value == None:
+            #Caso especial quando a revisão está certificada.
+            new_temp = True
         #Verifica se tem a tabela de sinais e deleta as linhas caso existir.
         if pd_sheet[pd_sheet.columns[9]].isin(["SINAIS FÍSICOS - (SDCD)"]).any():
             dlin = pd_sheet[pd_sheet[pd_sheet.columns[9]]=="SINAIS FÍSICOS - (SDCD)"].index[0]
@@ -133,7 +136,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
 
             else:
                 lin = malha[malha.columns[key[1]]].index[-1] + 2 + plin
-        elif rev != 0:
+        elif rev != 0 and new_temp == False:
             #Sequência nova.
             malha = pd_sheet[pd_sheet[pd_sheet.columns[key[1]]] < qr_sheet[key[0]].iloc[i]]
             lin = malha[malha.columns[key[1]]].index[-1] + 3 + plin
@@ -239,4 +242,4 @@ def gerar_lista(lista, query, tipo_lista, rev):
         lin+=14
                     
     pyxl_sheet.print_area = "A1:"+get_column_letter(pyxl_sheet.max_column)+str(lin)    
-    return pyxl_wb, pd_wb
+    return pyxl_wb, pd_wb, new_temp

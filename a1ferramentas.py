@@ -225,14 +225,14 @@ def a1list_open():
             messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
             return
         
-        pyxl_wb, pd_wb = gerar_lista(arq1, arq2, tipo_lista, rev)
+        pyxl_wb, pd_wb, new_temp = gerar_lista(arq1, arq2, tipo_lista, rev)
         if pyxl_wb != None and pd_wb != None:
             if tipo_lista == "Lista Instrumentos":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "C", "B", rev)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "C", "B", rev, new_template=new_temp)
             elif tipo_lista == "Lista de Linhas":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "G", None, rev)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "G", None, rev, new_template=new_temp)
             elif tipo_lista == "Lista Valv. Manuais":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "B", None, rev)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "B", None, rev, new_template=new_temp)
             else:
                 messagebox.showinfo("Aviso", "Selecione um tipo de lista!")
             
