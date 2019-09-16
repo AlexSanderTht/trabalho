@@ -50,15 +50,20 @@ def soma_cabos(rotas):
     for i in range(2, pyxl_sheet.max_row+1):
         if "CNL:" not in str(pyxl_sheet.cell(row=i,column=1).value):
             motor_id = str(pyxl_sheet.cell(row=i,column=2).value)
+            motor_id = "29785"
             det_tip_cd, motor_sinais, motor_acessorios = db_puma(motor_id, cursor)
             if det_tip_cd:
                 if det_tip_cd[5] == ("8" or "9" or "0") or "-S" in det_tip_cd:#Se o documento são tiver -S então é um cabo de alimetnação.
-                    if "," in motor_sinais:
-                       motor_sinais.replace(",","",1)
-                    if "," in motor_acessorios:
-                        motor_acessorios.replace(",","",1)
-                    coef = len(motor_sinais) + len(motor_acessorios) - motor_sinais.count("1") - motor_acessorios.count("1")
-                    #print(f'motor_id: {motor_id} ; QtdSA: {coef}')
+                    qtd_acs = 0
+                    qtd_sin = 0
+                    for acs in motor_acessorios.split(","):
+                        if int(acs) != 1 and acs != None:
+                            qtd_acs+=1
+                    for sin in motor_sinais.split(","):
+                        if int(sin) != 1 and sin != None:
+                            qtd_sin+=1                    
+                    coef = qtd_acs+qtd_sin
+                    #print(f'motor_id: {motor_id} ; QtdSA: {coef}')                    
                 elif str(pyxl_sheet.cell(row=i,column=9).value) == "1 x 1":
                     coef = 1/3
                 else:
