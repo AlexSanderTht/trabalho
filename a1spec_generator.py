@@ -40,7 +40,14 @@ def login_a1spec():
                 data = data.drop_duplicates(["spec_tip", "spec_dim"], keep="last")
                 data = data.dropna()
             data = data.sort_values(by=["spec_tip","spec_dim"])
+        def add_norm_c():
+            print("Essa função deverá adicionar norma CONSTRUTIVA escolhida pelo usuário caso essa não apareça no checkbox")
         
+        def add_norm_m():
+            print("Essa função deverá adicionar norma de MATERIAL escolhida pelo usuário caso essa não apareça no checkbox")
+        
+        def add_nota():
+            print("Essa função deve salvar a nota e adicionar nota posterior, Talkei?")
         #Gera o arquivo com os materiais registrados.
         def generate():
             global data
@@ -112,6 +119,8 @@ def login_a1spec():
         cb2 = ttk.Combobox(lf1, values=["-"], width=10)
         cb2.place(x=0, y=20)
         cb2.bind('<<ComboboxSelected>>', lambda values: const_values(cb2.get()))
+        b2 = Button(lf1,text="Norma C",command=add_norm_c)
+        b2.place(x=295, y = 15)
         l3 = Label(lf1, text="Dmin")
         l3.place(x=100, y=0)
         cb3 = ttk.Combobox(lf1, values=["-"], width=10)
@@ -131,6 +140,8 @@ def login_a1spec():
         l6.place(x=100, y=0)
         cb6 = ttk.Combobox(lf2, values=["-"], width=10)
         cb6.place(x=100, y=20)
+        b3 = Button(lf2,text="Norma M",command=add_norm_m)
+        b3.place(x=200,y=15)
         lf3 = LabelFrame(root_frame, text="")
         lf3.place(width=400,height=60,x=0,y=150)
         l7 = Label(lf3, text="Gr")
@@ -166,13 +177,22 @@ def login_a1spec():
         l12 = Label(lf8, text="Adc")
         l12.place(x=0, y=0)
         cb12 = ttk.Combobox(lf8, values=["-"], width=10)
-        cb12.place(x=0, y=20)
+        cb12.place(x=0, y=20)  
+        b0 = Button(lf8,text="Add Nota",bg="orange", command=add_nota)
+        b0.place(x=200, y=15)
+#        lf9 = LabelFrame(root_frame, text="")
+#        lf9.place(width=400,height=60,x=0,y=450)
+        l13 = Label(lf8, text="Notas")
+        l13.place(x=100,y=0)
+        cb13 = ttk.Combobox(lf8, values=["-"], width=10)
+        cb13.place(x=100, y=20) 
         lf9 = LabelFrame(root_frame, text="")
         lf9.place(width=400,height=60,x=0,y=450)
         b1 = Button(lf9, text="Generate", bg="orange", command=generate)
-        b1.place(x=0, y=0)
+        b1.place(x=0, y=15)
         b1 = Button(lf9, text="Register", bg="orange", command=register)
-        b1.place(x=55, y=0)
+        b1.place(x=95, y=15)
+        #
     
     def new_spec():
         def close_new():
