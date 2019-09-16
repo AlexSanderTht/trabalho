@@ -10,7 +10,6 @@ from tkinter import (Tk, Menu, Toplevel, Label, Button, Entry, Listbox,
 from os import listdir, getcwd, startfile
 from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
-from openpyxl import load_workbook
 from tkinter.filedialog import askdirectory, askopenfilename
 # TESTMERGE
 def login_a1spec():
@@ -27,15 +26,17 @@ def login_a1spec():
         #Registra o material na spec.
         def register():
             global data
-            cursor.execute(f"select spec_dim from spec_list where spec_tip=?",cb1.get())
-            values = cursor.fetchall()
-            values = [x[0] for x in values]
-            values.sort()
+            cursor.execute("""select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib 
+                           on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",cb2.get())
+            data_row = cursor.fetchall()
+            dict_row = {y[0]:[x[1] for x in data_row if x[0] == y[0]] for y in data_row}
+            values = dict_row["Dim"]
+            #values.sort()
             values = values[values.index(cb3.get()):values.index(cb4.get())+1]
             for value in values:
                 df = DataFrame({"spec_tip":[cb1.get()], "spec_dim":[value], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
-                                       "spec_fab":[cb8.get()], "spec_nor":[cb9.get()], "spec_sch":[cb10.get()], 
-                                       "spec_ext":[cb11.get()], "spec_adc":[cb12.get()]})
+                                       "spec_fab":[cb8.get()], "spec_nor":[cb2.get()+" - "+cb2.get()], "spec_sch":[cb9.get()], 
+                                       "spec_ext":[cb10.get()], "spec_adc":[cb11.get()]})
                 data = data.append(df, ignore_index=True, sort=False)
                 data = data.drop_duplicates(["spec_tip", "spec_dim"], keep="last")
                 data = data.dropna()
@@ -44,13 +45,15 @@ def login_a1spec():
         #Gera o arquivo com os materiais registrados.
         def generate():
             global data
+            #Arquivo deve sair em formato .docx com o template da A1 para specs.
             if file != "":
                 data.to_csv(getcwd()+"/spec_list/"+file+".csv", index=False, compression="gzip")
+                """
+                Substituir pela biblioteca python-docx
                 wb = load_workbook(getcwd()+"/template_spec.xlsx")
                 sheet = wb["spec"]
                 for i in range(data.shape[0]):
                     for j in range(data.shape[1]):
-                        """
                         if data["spec_tip"].iloc[i] == "TUBO":
                             cursor.execute(f"select * from spec_list where spec_tip='TUBO' and {data.columns[j]}=?", data[data.columns[j]].iloc[i])
                         elif data["spec_tip"].iloc[i] == "ELBO":
@@ -60,19 +63,29 @@ def login_a1spec():
                         elif data["spec_tip"].iloc[i] == "REDU":
                             cursor.execute(f"select * from spec_list where spec_tip='REDU' and {data.columns[j]}=?", data[data.columns[j]].iloc[i])
                         if not cursor.fetchone():
-                            messagebox.showinfo("Aviso",
-                        """
-                            #f"""O valor {data[data.columns[j]].iloc[i]} coluna {data.columns[j]} para {data['spec_tip'].iloc[i]} não foi encontrado no banco de dados db_spec""")
-                            #return
+                            messagebox.showinfo("Aviso", f"O valor {data[data.columns[j]].iloc[i]} coluna {data.columns[j]} para 
+                                                                      {data['spec_tip'].iloc[i]} não foi encontrado no banco de dados db_spec")
+                            return
                         sheet.cell(row=i+1, column=j+1).value = data[data.columns[j]].iloc[i]
                 saveas = askdirectory()
                 wb.save(f"{saveas}/{file}.xlsx")
                 startfile(f"{saveas}/{file}.xlsx")
+                """
         
         def tip_values(value):
             cursor.execute(f"""select id_norm_PK from spec_norm_group inner join spec_norm
                            on spec_norm_group.id_norm_group_PK = spec_norm.id_norm_group_FK
                            where spec_norm_group.id_material_FK = '{value}' and spec_norm.id_norm_group_FK = '{value+'CST'}';""")
+            cb2.configure(values=["-"])
+            cb3.configure(values=["-"])
+            cb4.configure(values=["-"])
+            cb5.configure(values=["-"])
+            cb6.configure(values=["-"])
+            cb7.configure(values=["-"])
+            cb8.configure(values=["-"])
+            cb9.configure(values=["-"])
+            cb10.configure(values=["-"])
+            cb11.configure(values=["-"])
             cb2.set("-")
             cb2.configure(values=[x[0] for x in cursor.fetchall()])
             cb5.set("-")
@@ -88,11 +101,39 @@ def login_a1spec():
             cb9.set("-")
             cb10.set("-")
             cb11.set("-")
-            cb12.set("-")
         def const_values(value):
-            pass
+            #cb3, cb4, 
+            cursor.execute("""select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib 
+                           on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",value)
+            print(value)
+            data = cursor.fetchall()
+            if data:
+                dict_row = {y[0]:[x[1] for x in data if x[0] == y[0]] for y in data}
+                cb3.configure(values=["-"])
+                cb4.configure(values=["-"])
+                cb8.configure(values=["-"])
+                cb9.configure(values=["-"])
+                cb3.set("-")
+                cb4.set("-")
+                cb8.set("-")
+                cb9.set("-")
+                cb3.configure(values=[x for x in dict_row["Dim"]])
+                cb4.configure(values=[x for x in dict_row["Dim"]])
+                cb8.configure(values=[x for x in dict_row["Fab"]])
+                cb9.configure(values=[x for x in dict_row["Sch"]])
         def mat_values(value):
-            pass
+            cursor.execute("""select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib 
+                           on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",value)
+            print(value)
+            data = cursor.fetchall()
+            if data:
+                dict_row = {y[0]:[x[1] for x in data if x[0] == y[0]] for y in data}
+                cb6.configure(values=["-"])
+                cb7.configure(values=["-"])
+                cb6.set("-")
+                cb7.set("-")
+                cb6.configure(values=[x for x in dict_row["Mat"]])
+                cb7.configure(values=[x for x in dict_row["Gr"]])
     
         #Update GUI SpecGenerator.
         root.title("A1 SPEC GENERATOR - "+file)
@@ -109,28 +150,28 @@ def login_a1spec():
         lf1.place(width=400,height=60,x=0,y=50)
         l2 = Label(lf1, text="Const Norm")
         l2.place(x=0, y=0)
-        cb2 = ttk.Combobox(lf1, values=["-"], width=10)
+        cb2 = ttk.Combobox(lf1, values=["-"], width=20)
         cb2.place(x=0, y=20)
         cb2.bind('<<ComboboxSelected>>', lambda values: const_values(cb2.get()))
         l3 = Label(lf1, text="Dmin")
-        l3.place(x=100, y=0)
+        l3.place(x=150, y=0)
         cb3 = ttk.Combobox(lf1, values=["-"], width=10)
-        cb3.place(x=100, y=20)
+        cb3.place(x=150, y=20)
         l4 = Label(lf1, text="Dmax")
-        l4.place(x=200, y=0)
+        l4.place(x=250, y=0)
         cb4 = ttk.Combobox(lf1, values=["-"], width=10)
-        cb4.place(x=200, y=20)
+        cb4.place(x=250, y=20)
         lf2 = LabelFrame(root_frame, text="")
         lf2.place(width=400,height=60,x=0,y=100)
         l5 = Label(lf2, text="Mat Norm")
         l5.place(x=0, y=0)
-        cb5 = ttk.Combobox(lf2, values=["-"], width=10)
+        cb5 = ttk.Combobox(lf2, values=["-"], width=20)
         cb5.place(x=0, y=20)
         cb5.bind('<<ComboboxSelected>>', lambda values: mat_values(cb5.get()))
         l6 = Label(lf2, text="Mat")
-        l6.place(x=100, y=0)
+        l6.place(x=150, y=0)
         cb6 = ttk.Combobox(lf2, values=["-"], width=10)
-        cb6.place(x=100, y=20)
+        cb6.place(x=150, y=20)
         lf3 = LabelFrame(root_frame, text="")
         lf3.place(width=400,height=60,x=0,y=150)
         l7 = Label(lf3, text="Gr")
@@ -145,33 +186,27 @@ def login_a1spec():
         cb8.place(x=0, y=20)
         lf5 = LabelFrame(root_frame, text="")
         lf5.place(width=400,height=60,x=0,y=250)
-        l9 = Label(lf5, text="Nor")
+        l9 = Label(lf5, text="Sch")
         l9.place(x=0, y=0)
         cb9 = ttk.Combobox(lf5, values=["-"], width=10)
         cb9.place(x=0, y=20)
         lf6 = LabelFrame(root_frame, text="")
         lf6.place(width=400,height=60,x=0,y=300)
-        l10 = Label(lf6, text="Sch")
+        l10 = Label(lf6, text="Ext")
         l10.place(x=0, y=0)
         cb10 = ttk.Combobox(lf6, values=["-"], width=10)
         cb10.place(x=0, y=20)
         lf7 = LabelFrame(root_frame, text="")
         lf7.place(width=400,height=60,x=0,y=350)
-        l11 = Label(lf7, text="Ext")
+        l11 = Label(lf7, text="Adc")
         l11.place(x=0, y=0)
         cb11 = ttk.Combobox(lf7, values=["-"], width=10)
         cb11.place(x=0, y=20)
         lf8 = LabelFrame(root_frame, text="")
         lf8.place(width=400,height=60,x=0,y=400)
-        l12 = Label(lf8, text="Adc")
-        l12.place(x=0, y=0)
-        cb12 = ttk.Combobox(lf8, values=["-"], width=10)
-        cb12.place(x=0, y=20)
-        lf9 = LabelFrame(root_frame, text="")
-        lf9.place(width=400,height=60,x=0,y=450)
-        b1 = Button(lf9, text="Generate", bg="orange", command=generate)
+        b1 = Button(lf8, text="Generate", bg="orange", command=generate)
         b1.place(x=0, y=0)
-        b1 = Button(lf9, text="Register", bg="orange", command=register)
+        b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
     
     def new_spec():
@@ -340,15 +375,16 @@ def login_a1spec():
             cursor.execute("""select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib 
                            on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",f4_cb6.get())
             data = cursor.fetchall()
-            dict_row = {y[0]:[x[1] for x in data if x[0] == y[0]] for y in data}
-            f4_lst1["columns"] = tuple(dict_row.keys())
-            f4_lst1.column("#0",width=10)
-            for key in dict_row:
-                f4_lst1.column(key,width=10)
-                f4_lst1.heading(key,text=key)
-            for i in range(len(dict_row[key])):
-                values = [dict_row[key][i] for key in dict_row]
-                f4_lst1.insert("", "end", values=values)
+            if data:
+                dict_row = {y[0]:[x[1] for x in data if x[0] == y[0]] for y in data}
+                f4_lst1["columns"] = tuple(dict_row.keys())
+                f4_lst1.column("#0",width=10)
+                for key in dict_row:
+                    f4_lst1.column(key,width=10)
+                    f4_lst1.heading(key,text=key)
+                for i in range(len(dict_row[key])):
+                    values = [dict_row[key][i] for key in dict_row]
+                    f4_lst1.insert("", "end", values=values)
         
         def add_spec():
             id_material = f4_cb2.get()
@@ -387,26 +423,34 @@ def login_a1spec():
                             last_index = cursor.fetchone()[0]
                             for key in pd_sheet.keys():
                                 cursor.execute(f"insert into spec_attrib(desc_attrib, value_attrib, id_attrib_group_FK) values ('{key}','{pd_sheet[key].iloc[index]}','{last_index}')")
-                                con.commit() 
+                                con.commit()
+                    consult()
         
         def id_material_event():
             cursor.execute(f"""select desc_material, id_norm_group_PK from spec_material inner join spec_norm_group 
                            on spec_material.id_material_PK = spec_norm_group.id_material_FK
                            where id_material_pk=?""",f4_cb2.get())
             data = cursor.fetchall()
-            f4_cb3.configure(values=[x[0] for x in data])
-            f4_cb4.configure(values=[x[1] for x in data])
+            f4_cb3.set(list({x[0] for x in data}))
+            f4_cb4.set("-")
+            f4_cb5.set("-")
+            f4_cb6.set("-")
+            f4_cb7.set("-")
+            f4_cb4.configure(values=list({x[1] for x in data}))
         def id_norm_group_event():
             cursor.execute(f"""select desc_norm_group, id_norm_PK from spec_norm_group inner join spec_norm 
                            on spec_norm_group.id_norm_group_PK = spec_norm.id_norm_group_FK
                            where id_norm_group_pk=?""",f4_cb4.get())
             data = cursor.fetchall()
-            f4_cb5.configure(values=[x[0] for x in data])
-            f4_cb6.configure(values=[x[1] for x in data])
+            f4_cb5.set(data[0][0])
+            f4_cb6.set("-")
+            f4_cb7.set("-")
+            #f4_cb5.configure(values=list({x[0] for x in data}))
+            f4_cb6.configure(values=list({x[1] for x in data}))
         def id_norm_event():
             cursor.execute(f"""select desc_norm from spec_norm where id_norm_PK=?""",f4_cb6.get())
-            data = cursor.fetchall()
-            f4_cb7.configure(values=[x[0] for x in data])
+            data = cursor.fetchone()
+            f4_cb7.set(data[0])
             consult()
         
         #GUI EditDB.
@@ -429,7 +473,7 @@ def login_a1spec():
         f4_lf2.place(height=50, relwidth=1.0, x=0, y=35)
         f4_b3 = Button(f4_lf2, text="Add norm file", command=add_spec, bg="orange", width=12)
         f4_b3.grid(row=0, column=0, sticky="EW")
-        f4_cb2 = ttk.Combobox(f4_lf2, values=[x[0] for x in cursor.fetchall()])
+        f4_cb2 = ttk.Combobox(f4_lf2, values=list({x[0] for x in cursor.fetchall()}))
         f4_cb2.grid(row=1, column=1, sticky="EW")
         f4_cb2.bind('<<ComboboxSelected>>', lambda event: id_material_event())
         f4_l1 = Label(f4_lf2, text="id_material")
@@ -464,7 +508,7 @@ def login_a1spec():
     root = Tk()
     root.title("A1 SPEC GENERATOR")
     root.resizable(False,False)
-    bg1 = Canvas(root, bg="white", width=360, height=510)
+    bg1 = Canvas(root, bg="white", width=360, height=460)
     menubar = Menu(root)
     options = Menu(menubar, tearoff=0)
     options.add_command(label="New Spec", command=new_spec)
@@ -477,7 +521,7 @@ def login_a1spec():
     db_spec.add_command(label="Edit Db_spec", command=edit_db)
     menubar.add_cascade(label="Db_spec", menu=db_spec)
     root.config(menu=menubar)
-    root_frame = LabelFrame(root, text="", width=400, height=510)
+    root_frame = LabelFrame(root, text="", width=360, height=460)
     root_frame.place(x=0, y=0)
     bg1.pack()
     root.mainloop()
