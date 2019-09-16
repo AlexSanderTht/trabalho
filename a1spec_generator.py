@@ -226,7 +226,7 @@ def login_a1spec():
             frame2.destroy()
             edit_spec()
         
-        #GUI ModSpec.
+        #GUI ModSpec. REDU
         frame2 = Toplevel()
         frame2.title("Modify Spec")
         frame2.resizable(False,False)
@@ -501,3 +501,4 @@ f0_e1.pack(side="left")
 f0_b1 = Button(frame0, text="Login A1SPEC", bg="orange", command=login_a1spec)
 f0_b1.pack(side="left")
 frame0.mainloop()
+
