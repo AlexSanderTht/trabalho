@@ -192,7 +192,7 @@ def login_a1spec():
         b1.place(x=0, y=15)
         b1 = Button(lf9, text="Register", bg="orange", command=register)
         b1.place(x=95, y=15)
-        #
+        # Três botões foram inseridos para permitir alterações do usuário no catálogo de normas da Spec
     
     def new_spec():
         def close_new():
