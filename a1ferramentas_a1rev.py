@@ -141,15 +141,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     for n in range(1,pyxl_sheet.max_column+1):
                         if new_row == True:
                             #Pinta a linha inteira de amarelo (linha nova).
-                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF00",end_color="FFFF00",fill_type='solid')
+                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                         elif new_row == False:
                             #Pinta o que mudou de amarelo (valor novo).
                             #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
-                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFF00':
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF",end_color="FFFFFF",fill_type='solid')
+                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
+                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
                             
                             if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[pd_sheet.columns[n-1]].iloc[loc]):
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF00",end_color="FFFF00",fill_type='solid')
+                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                     if new_row == False:
                         del_list.append(loc)
                 
@@ -186,17 +186,17 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
                                 if title == "Lista Instrumentos":
                                     if n == 29:
-                                        value = "CANCELADO"
+                                        value = "CANCELADA"
                                     elif n == 30:
                                         value = rev
                                 elif title == "Lista de Linhas":
                                     if n == 17:
-                                        value = "CANCELADO"
+                                        value = "CANCELADA"
                                     elif n == 19:
                                         value = rev
                                 elif title == "Lista Valv. Manuais":
                                     if n == 13:
-                                        value = "CANCELADO"
+                                        value = "CANCELADA"
                                     elif n == 14:
                                         value = rev
                                 
