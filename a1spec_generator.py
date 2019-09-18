@@ -13,10 +13,6 @@ from pyodbc import connect
 from tkinter.filedialog import askdirectory, askopenfilename
 
 
-file = ""
-data = DataFrame({})
-
-
 def login_a1spec():
     if f0_e1.get() == "":
         frame0.destroy()
@@ -44,7 +40,6 @@ def login_a1spec():
                 data = data.drop_duplicates(["spec_tip", "spec_dim"], keep="last")#substituir pela atualização dos valores.
                 data = data.dropna()
             data = data.sort_values(by=["spec_tip","spec_dim"])
-        
         #Gera o arquivo com os materiais registrados.
         def generate():
             global data
@@ -218,6 +213,15 @@ def login_a1spec():
         b1.place(x=0, y=0)
         b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
+        lf9 = LabelFrame(root_frame, text="")
+        lf9.place(width=400,height=60,x=0,y=450)
+        lf9 = LabelFrame(root_frame, text="")
+        lf9.place(width=400,height=60,x=0,y=450)
+        b1 = Button(lf9, text="Generate", bg="orange", command=generate)
+        b1.place(x=0, y=15)
+        b1 = Button(lf9, text="Register", bg="orange", command=register)
+        b1.place(x=95, y=15)
+        #
     
     def new_spec():
         def close_new():
@@ -269,7 +273,7 @@ def login_a1spec():
             frame2.destroy()
             edit_spec()
         
-        #GUI ModSpec.
+        #GUI ModSpec. REDU
         frame2 = Toplevel()
         frame2.title("Modify Spec")
         frame2.resizable(False,False)
@@ -573,3 +577,4 @@ f0_e1.pack(side="left")
 f0_b1 = Button(frame0, text="Login A1SPEC", bg="orange", command=login_a1spec)
 f0_b1.pack(side="left")
 frame0.mainloop()
+

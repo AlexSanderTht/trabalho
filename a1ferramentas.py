@@ -24,7 +24,7 @@ root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
 bg = Canvas(root, bg="white", width=400, height=250)
 def a1tip_open():
     """
-    Abre a janela do A1Tip.
+    Abre a janela do A1Tip. path
     """
     frame1 = Toplevel()
     frame1.resizable(False,False)

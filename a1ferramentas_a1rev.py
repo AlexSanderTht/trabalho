@@ -141,15 +141,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     for n in range(1,pyxl_sheet.max_column+1):
                         if new_row == True:
                             #Pinta a linha inteira de amarelo (linha nova).
-                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF0F",end_color="FFFF0F",fill_type='solid')
+                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF00",end_color="FFFF00",fill_type='solid')
                         elif new_row == False:
                             #Pinta o que mudou de amarelo (valor novo).
                             #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
-                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == '00FFFF0F':
+                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFF00':
                                 pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF",end_color="FFFFFF",fill_type='solid')
                             
                             if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[pd_sheet.columns[n-1]].iloc[loc]):
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF0F",end_color="FFFF0F",fill_type='solid')
+                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF00",end_color="FFFF00",fill_type='solid')
                     if new_row == False:
                         del_list.append(loc)
                 
@@ -173,7 +173,10 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                             else:
                                 #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
                                 row = new_sheet[new_sheet[new_sheet.columns[key1-1]] < values[key1-1]]
-                            m = row.index[-1]+2+plin
+                            if row.empty:
+                                m = pyxl_sheet.max_row+1
+                            else:
+                                m = row.index[-1]+2+plin
                             n=1
                             pyxl_sheet.insert_rows(m, 1)
                             plin+=1
