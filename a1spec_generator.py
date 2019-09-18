@@ -18,6 +18,8 @@ def login_a1spec():
         frame0.destroy()
     else:
         return
+    file = ""
+    data = DataFrame({})
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     cursor = con.cursor()    
     def edit_spec():

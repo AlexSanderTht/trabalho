@@ -13,7 +13,7 @@ from openpyxl.utils import get_column_letter
 
 def cfind(p, lista):
     """
-    Recebe uma posição e o tipico de lista, 
+    Recebe uma posição e o tipo de lista, 
     depois retorna a coluna correspondente da query a a atualização da posição.
     """
     val = p
@@ -28,8 +28,6 @@ def cfind(p, lista):
         val +=1
         if p > 2:
             p+=1
-        if p == 16:
-            val-=1
         if p >= 18:
             p+=1
             val = 0
@@ -155,12 +153,13 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 break
             
             valor = qr_sheet[qr_sheet.columns[col-1]].iloc[i]
-            if valor == '1' and tipo_lista == "Lista Instrumentos":
-                valor = 'X'
-            elif valor == 'No' and tipo_lista == "Lista de Linhas":
-                valor = 'N'
+            if valor == "1" and tipo_lista == "Lista Instrumentos":
+                valor = "X"
+            elif type(valor) == str and tipo_lista == "Lista de Linhas":
+                if "No" in valor:
+                    valor = "N"
             elif isnull(qr_sheet[qr_sheet.columns[col-1]].iloc[i]):
-                valor = '-'
+                valor = "-"
             
             pyxl_sheet.cell(row=lin, column=j).value = valor
         
