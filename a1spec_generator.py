@@ -23,10 +23,10 @@ def login_a1spec():
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     cursor = con.cursor()    
     def edit_spec():
-        global file
+        nonlocal file
         #Registra o material na spec.
         def register():
-            global data
+            nonlocal data
             cursor.execute("""select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib 
                            on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",cb2.get())
             data_row = cursor.fetchall()
@@ -38,13 +38,14 @@ def login_a1spec():
                 df = DataFrame({"spec_tip":[cb1.get()], "spec_dim":[value], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
                                        "spec_fab":[cb8.get()], "spec_sch":[cb9.get()], "spec_ext":[cb10.get()], 
                                        "spec_adc":[cb11.get()], "spec_nor":[cb2.get()+" - "+cb5.get()]})
+                area = data[data["spec_tip"]==cb1.get() ]
                 data = data.append(df, ignore_index=True, sort=False)
-                data = data.drop_duplicates(["spec_tip", "spec_dim"], keep="last")#substituir pela atualização dos valores.
+                data = data.drop_duplicates(["spec_tip", "spec_dim"], keep="last")
                 data = data.dropna()
             data = data.sort_values(by=["spec_tip","spec_dim"])
         #Gera o arquivo com os materiais registrados.
         def generate():
-            global data
+            nonlocal data
             #Arquivo deve sair em formato .docx com o template da A1 para specs.
             if file != "":
                 data.to_csv(getcwd()+"/spec_list/"+file+".csv", index=False, compression="gzip")
@@ -122,9 +123,11 @@ def login_a1spec():
                 cb4.configure(values=[x for x in dict_row["Dim"]])
                 values = [x for x in dict_row["Fab"]]
                 values.append("-")
+                values.append("")
                 cb8.configure(values=values)
                 values = [x for x in dict_row["Sch"]]
                 values.append("-")
+                values.append("")
                 cb9.configure(values=values)
                 #incluir cb10 como extremidade.
         def mat_values(value):
@@ -140,6 +143,7 @@ def login_a1spec():
                 cb6.configure(values=[x for x in dict_row["Mat"]])
                 values = [x for x in dict_row["Gr"]]
                 values.append("-")
+                values.append("")
                 cb7.configure(values=values)
     
         #Update GUI SpecGenerator.
@@ -227,8 +231,8 @@ def login_a1spec():
     
     def new_spec():
         def close_new():
-            global file
-            global data
+            nonlocal file
+            nonlocal data
             file = f1_e1.get()
             for arq in listdir(getcwd()+"\spec_list"):
                 if file in arq.split(".")[0] or file == "":
@@ -256,8 +260,8 @@ def login_a1spec():
     
     def mod_spec():
         def close_mod():
-            global file
-            global data
+            nonlocal file
+            nonlocal data
             file = f2_lst1.get(f2_lst1.curselection()[0])
             try:
                 data = read_csv(getcwd()+"/spec_list/"+file+".csv", compression="gzip")
@@ -300,10 +304,10 @@ def login_a1spec():
         frame2.mainloop()
     
     def consult_spec():
-        global file
+        nonlocal file
         del_list = []
         def consult():
-            global data
+            nonlocal data
             for i in f3_lst1.get_children():
                 f3_lst1.delete(i)
             if file != "":
@@ -319,7 +323,7 @@ def login_a1spec():
         def mult_select():
             nonlocal del_list
             def del_mut():
-                global data
+                nonlocal data
                 nonlocal del_list
                 for row in del_list:
                     malha = data[data["spec_tip"]==row[0]]

@@ -31,12 +31,10 @@ def verifica_valor(valor, tipo):
                 if tipo == int:
                     valor = int(valor)
             except:
-                valor = None
+                return valor
         elif valor == 'None':
-            valor = ""
+            valor = None
     
-    if type(valor) != tipo:
-        valor = None
     return valor
 
 
@@ -46,11 +44,11 @@ def verificar_valores(valor1, valor2):
     função verifica_valor().
     """
     valor1 = verifica_valor(valor1, float)
-    if valor1 == None:
+    if type(valor1) != float:
         valor1 = verifica_valor(valor1, str)
     
     valor2 = verifica_valor(valor2, float)
-    if valor2 == None:
+    if type(valor2) != float:
         valor2 = verifica_valor(valor2, str)
     
     if type(valor1) == float and type(valor2) == float:
@@ -129,6 +127,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     #Converte as colunas chaves e os valores de comparação para string.
                     pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
                     pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
+                    #verificar se tem repetição na coluna no caso de key1=key2
                     area = pd_sheet[pd_sheet[pd_sheet.columns[key1-1]]==str(pyxl_sheet.cell(row=m, column=key1).value)]
                     new_row = None
                     #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
@@ -184,6 +183,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
                                 pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
                                 pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
+                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                                 if title == "Lista Instrumentos":
                                     if n == 29:
                                         value = "CANCELADA"
