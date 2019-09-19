@@ -19,7 +19,9 @@ def login_a1spec():
     else:
         return
     file = ""
-    data = DataFrame({})
+    data = DataFrame({"spec_tip":[], "spec_dim":[], "spec_mat":[], "spec_gr":[],
+                                       "spec_fab":[], "spec_sch":[], "spec_ext":[], 
+                                       "spec_adc":[], "spec_nor":[]})
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     cursor = con.cursor()    
     def edit_spec():
@@ -37,12 +39,18 @@ def login_a1spec():
             for value in values:
                 df = DataFrame({"spec_tip":[cb1.get()], "spec_dim":[value], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
                                        "spec_fab":[cb8.get()], "spec_sch":[cb9.get()], "spec_ext":[cb10.get()], 
-                                       "spec_adc":[cb11.get()], "spec_nor":[cb2.get()+" - "+cb5.get()]})
-                area = data[data["spec_tip"]==cb1.get() ]
+                                       "spec_adc":[cb11.get()], "spec_nor":[cb2.get()+"-"+cb5.get()]})
+                for key in df.keys():
+                    if df[key].isin([""]).any():
+                        area = data[data["spec_tip"]==cb1.get()]
+                        row = area[area["spec_dim"]==value].iloc[0]
+                        df.update(DataFrame({key:[row[key]]}))
                 data = data.append(df, ignore_index=True, sort=False)
                 data = data.drop_duplicates(["spec_tip", "spec_dim"], keep="last")
                 data = data.dropna()
             data = data.sort_values(by=["spec_tip","spec_dim"])
+            values = list({x for x in data["spec_adc"]})
+            cb11.configure(values=values)
         #Gera o arquivo com os materiais registrados.
         def generate():
             nonlocal data
@@ -119,17 +127,20 @@ def login_a1spec():
             db_spec = cursor.fetchall()
             if db_spec:
                 dict_row = {y[0]:[x[1] for x in db_spec if x[0] == y[0]] for y in db_spec}
-                cb3.configure(values=[x for x in dict_row["Dim"]])
-                cb4.configure(values=[x for x in dict_row["Dim"]])
-                values = [x for x in dict_row["Fab"]]
+                cb3.configure(values=[x for x in dict_row.get("Dim")])
+                cb4.configure(values=[x for x in dict_row.get("Dim")])
+                values = [x for x in dict_row.get("Fab")]
                 values.append("-")
                 values.append("")
                 cb8.configure(values=values)
-                values = [x for x in dict_row["Sch"]]
+                values = [x for x in dict_row.get("Sch")]
                 values.append("-")
                 values.append("")
                 cb9.configure(values=values)
-                #incluir cb10 como extremidade.
+                values = [x for x in dict_row.get("Ext")]
+                values.append("-")
+                values.append("")
+                cb10.configure(values=values)
         def mat_values(value):
             cb6.configure(values=["-"])
             cb7.configure(values=["-"])
@@ -140,8 +151,8 @@ def login_a1spec():
             db_spec = cursor.fetchall()
             if db_spec:
                 dict_row = {y[0]:[x[1] for x in db_spec if x[0] == y[0]] for y in db_spec}
-                cb6.configure(values=[x for x in dict_row["Mat"]])
-                values = [x for x in dict_row["Gr"]]
+                cb6.configure(values=[x for x in dict_row.get("Mat")])
+                values = [x for x in dict_row.get("Gr")]
                 values.append("-")
                 values.append("")
                 cb7.configure(values=values)
