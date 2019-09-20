@@ -11,6 +11,8 @@ from os import listdir, getcwd, startfile
 from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
 from tkinter.filedialog import askdirectory, askopenfilename
+from docx import Document
+from win32com.client import Dispatch
 
 
 def login_a1spec():
@@ -19,9 +21,9 @@ def login_a1spec():
     else:
         return
     file = ""
-    data = DataFrame({"spec_tip":[], "spec_dim":[], "spec_mat":[], "spec_gr":[],
-                                       "spec_fab":[], "spec_sch":[], "spec_ext":[], 
-                                       "spec_adc":[], "spec_nor":[]})
+    data = DataFrame({"spec_tip":[], "spec_dmin":[], "spec_dmax":[],"spec_sch":[], "spec_ext":[],
+                                       "spec_fab":[], "spec_mat":[], "spec_gr":[], 
+                                       "spec_adc":[], "spec_ncst":[], "spec_nmat":[]})
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     cursor = con.cursor()    
     def edit_spec():
@@ -29,58 +31,86 @@ def login_a1spec():
         #Registra o material na spec.
         def register():
             nonlocal data
-            cursor.execute("""select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib 
-                           on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",cb2.get())
-            data_row = cursor.fetchall()
-            dict_row = {y[0]:[x[1] for x in data_row if x[0] == y[0]] for y in data_row}
-            values = dict_row["Dim"]
-            #values.sort()
-            values = values[values.index(cb3.get()):values.index(cb4.get())+1]
-            for value in values:
-                df = DataFrame({"spec_tip":[cb1.get()], "spec_dim":[value], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
-                                       "spec_fab":[cb8.get()], "spec_sch":[cb9.get()], "spec_ext":[cb10.get()], 
-                                       "spec_adc":[cb11.get()], "spec_nor":[cb2.get()+"-"+cb5.get()]})
-                for key in df.keys():
-                    if df[key].isin([""]).any():
-                        area = data[data["spec_tip"]==cb1.get()]
-                        row = area[area["spec_dim"]==value].iloc[0]
-                        df.update(DataFrame({key:[row[key]]}))
-                data = data.append(df, ignore_index=True, sort=False)
-                data = data.drop_duplicates(["spec_tip", "spec_dim"], keep="last")
-                data = data.dropna()
-            data = data.sort_values(by=["spec_tip","spec_dim"])
+            df = DataFrame({"spec_tip":[cb1.get()], "spec_dmin":[cb3.get()], "spec_dmax":[cb4.get()],"spec_sch":[cb9.get()], "spec_ext":[cb10.get()],
+                                        "spec_fab":[cb8.get()], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
+                                        "spec_adc":[cb11.get()], "spec_ncst":[cb2.get()], "spec_nmat":[cb5.get()]})
+            for key in df.keys():
+                if df[key].isin([""]).any():
+                    area = data[data["spec_tip"]==cb1.get()]
+                    row = area[area["spec_dmin"]==cb3.get()].iloc[0]
+                    df.update(DataFrame({key:[row[key]]}))
+            data = data.append(df, ignore_index=True, sort=False)
+            data = data.drop_duplicates(["spec_tip", "spec_dmin"], keep="last")
+            data = data.dropna()
+            data = data.sort_values(by=["spec_tip","spec_dmin"])
             values = list({x for x in data["spec_adc"]})
             cb11.configure(values=values)
         #Gera o arquivo com os materiais registrados.
         def generate():
             nonlocal data
+            nonlocal file
             #Arquivo deve sair em formato .docx com o template da A1 para specs.
             if file != "":
                 data.to_csv(getcwd()+"/spec_list/"+file+".csv", index=False, compression="gzip")
-                """
-                Substituir pela biblioteca python-docx
-                wb = load_workbook(getcwd()+"/template_spec.xlsx")
-                sheet = wb["spec"]
-                for i in range(data.shape[0]):
-                    for j in range(data.shape[1]):
-                        #verificar os valores no banco de dados.
-                        if data["spec_tip"].iloc[i] == "TUBO":
-                            cursor.execute(f"select * from spec_list where spec_tip='TUBO' and {data.columns[j]}=?", data[data.columns[j]].iloc[i])
-                        elif data["spec_tip"].iloc[i] == "ELBO":
-                            cursor.execute(f"select * from spec_list where spec_tip='ELBO' and {data.columns[j]}=?", data[data.columns[j]].iloc[i])
-                        elif data["spec_tip"].iloc[i] == "CAP":
-                            cursor.execute(f"select * from spec_list where spec_tip='CAP' and {data.columns[j]}=?", data[data.columns[j]].iloc[i])
-                        elif data["spec_tip"].iloc[i] == "REDU":
-                            cursor.execute(f"select * from spec_list where spec_tip='REDU' and {data.columns[j]}=?", data[data.columns[j]].iloc[i])
-                        if not cursor.fetchone():
-                            messagebox.showinfo("Aviso", f"O valor {data[data.columns[j]].iloc[i]} coluna {data.columns[j]} para 
-                                                                      {data['spec_tip'].iloc[i]} não foi encontrado no banco de dados db_spec")
-                            return
-                        sheet.cell(row=i+1, column=j+1).value = data[data.columns[j]].iloc[i]
+                #document = Dispatch("Word.Application")
+                #document.Open(getcwd()+"/spec_template.docx")
+                document = Document(getcwd()+"/spec_template.docx")
+                table = document.tables[0]
+                m = 0
+                for index, row in data.iterrows():
+                    if row["spec_tip"][:3] == "TJU":
+                        #Juntas
+                        table.cell(4, 4).text = "Juntas Aqui"
+                    if row["spec_tip"][:3] == "MPA":
+                        #Parafusos
+                        table.cell(5, 4).text = "Parafusos Aqui"
+                    if row["spec_tip"][:2] in ["TA","TB","TC","TL","TM","TN","TP","TR","TS","TT"] and row["spec_tip"][:3] != "TTU":
+                        #Conexões
+                        table.cell(8+m, 4).text = row["spec_dmin"]
+                        table.cell(8+m, 6).text = row["spec_dmax"]
+                        table.cell(8+m, 8).text = row["spec_sch"]
+                        table.cell(8+m, 11).text = row["spec_ext"]
+                        table.cell(8+m, 13).text = row["spec_fab"]
+                        table.cell(8+m, 17).text = row["spec_ncst"]
+                        table.cell(8+m, 19).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
+                        table.cell(8+m, 21).text = row["spec_adc"]
+                        m+=1
+                        
+                        tbl = table.rows[8+m].table._tbl
+                        tr = tbl.add_tr()
+                        for gridCol in tbl.tblGrid.gridCol_lst:
+                            tc = tr.add_tc()
+                            tc.width = gridCol.w
+                        
+                    if row["spec_tip"][:2] == "TF":
+                        #Flanges
+                        table.cell(11+m, 1).text = row["spec_tip"].repalce("T", "",1)
+                        table.cell(11+m, 4).text = row["spec_dmin"]
+                        table.cell(11+m, 6).text = row["spec_dmax"]
+                        table.cell(11+m, 8).text = row["spec_sch"]
+                        table.cell(11+m, 11).text = row["spec_ext"]
+                        table.cell(11+m, 13).text = row["spec_fab"]
+                        table.cell(11+m, 17).text = row["spec_ncst"]
+                        table.cell(11+m, 19).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
+                        table.cell(11+m, 21).text = row["spec_adc"]
+                        m+=1
+                    if row["spec_tip"][:3] == "TTU":
+                        #Tubos
+                        table.cell(13+m, 4).text = row["spec_dmin"]
+                        table.cell(13+m, 6).text = row["spec_dmax"]
+                        table.cell(13+m, 8).text = row["spec_sch"]
+                        table.cell(13+m, 11).text = row["spec_ext"]
+                        table.cell(13+m, 13).text = row["spec_fab"]
+                        table.cell(13+m, 17).text = row["spec_ncst"]
+                        table.cell(13+m, 19).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
+                        table.cell(13+m, 21).text = row["spec_adc"]
+                        m+=1
+
                 saveas = askdirectory()
-                wb.save(f"{saveas}/{file}.xlsx")
-                startfile(f"{saveas}/{file}.xlsx")
-                """
+                saveas = getcwd()
+                file= "teste_spec"
+                document.save(f"{saveas}/{file}.docx")
+                startfile(f"{saveas}/{file}.docx")
         
         def tip_values(value):
             cursor.execute(f"""select id_norm_PK from spec_norm_group inner join spec_norm
@@ -338,7 +368,7 @@ def login_a1spec():
                 nonlocal del_list
                 for row in del_list:
                     malha = data[data["spec_tip"]==row[0]]
-                    index = malha[malha["spec_dim"]==row[1]].index[0]
+                    index = malha[malha["spec_dmin"]==row[1]].index[0]
                     data = data.drop(index=index)
                 del_list = []
                 consult()
@@ -356,7 +386,9 @@ def login_a1spec():
         frame3 = Toplevel()
         frame3.title("Consult Spec")
         cursor.execute("select id_material_PK from spec_material")
-        f3_cb1 = ttk.Combobox(frame3, values=[x[0] for x in cursor.fetchall()])
+        values = [x[0] for x in cursor.fetchall()]
+        values.append("-")
+        f3_cb1 = ttk.Combobox(frame3, values=values)
         f3_cb1.place(x=0, y=0)
         f3_cb1.bind('<<ComboboxSelected>>', lambda event: consult())
         f3_lf1 = LabelFrame(frame3, text="")
@@ -366,27 +398,31 @@ def login_a1spec():
         f3_sbx1 = Scrollbar(f3_lf1, orient="horizontal")
         f3_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
         f3_lst1 = ttk.Treeview(f3_lf1, yscrollcommand = f3_sby1.set, xscrollcommand = f3_sbx1.set, 
-                               columns=("1","2","3","4","5","6","7","8","9"), selectmode="extended")
+                               columns=("1","2","3","4","5","6","7","8","9","10","11"), selectmode="extended")
         f3_lst1.heading("#0", text="Select")
         f3_lst1.column("#0", width=1)
         f3_lst1.heading("1", text="Item")
         f3_lst1.column("1", width=10)
-        f3_lst1.heading("2", text="Diâmetro")
+        f3_lst1.heading("2", text="Diâmetro min")
         f3_lst1.column("2", width=10)
-        f3_lst1.heading("3", text="Material")
+        f3_lst1.heading("3", text="Diâmetro max")
         f3_lst1.column("3", width=10)
-        f3_lst1.heading("4", text="Grau")
+        f3_lst1.heading("4", text="Espessura")
         f3_lst1.column("4", width=10)
-        f3_lst1.heading("5", text="Fabricação")
+        f3_lst1.heading("5", text="Extremidade")
         f3_lst1.column("5", width=10)
-        f3_lst1.heading("6", text="Espessura")
+        f3_lst1.heading("6", text="Fabricação")
         f3_lst1.column("6", width=10)
-        f3_lst1.heading("7", text="Extremidade")
+        f3_lst1.heading("7", text="Material")
         f3_lst1.column("7", width=10)
-        f3_lst1.heading("8", text="Notas")
+        f3_lst1.heading("8", text="Grau")
         f3_lst1.column("8", width=10)
-        f3_lst1.heading("9", text="Normas")
+        f3_lst1.heading("9", text="Notas")
         f3_lst1.column("9", width=10)
+        f3_lst1.heading("10", text="Norma construtiva")
+        f3_lst1.column("10", width=10)
+        f3_lst1.heading("11", text="Norma material")
+        f3_lst1.column("11", width=10)
         f3_lst1.place(relheight=1.0, relwidth=1.0, height=-70, x=20, y=20)
         f3_lst1.bind('<<TreeviewSelect>>', lambda select: mult_select())
         f3_sby1.config(command = f3_lst1.yview)
