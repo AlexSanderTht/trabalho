@@ -12,7 +12,6 @@ from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
 from tkinter.filedialog import askdirectory, askopenfilename
 from docx import Document
-from win32com.client import Dispatch
 
 
 def login_a1spec():
@@ -21,9 +20,9 @@ def login_a1spec():
     else:
         return
     file = ""
-    data = DataFrame({"spec_tip":[], "spec_dmin":[], "spec_dmax":[],"spec_sch":[], "spec_ext":[],
-                                       "spec_fab":[], "spec_mat":[], "spec_gr":[], 
-                                       "spec_adc":[], "spec_ncst":[], "spec_nmat":[]})
+    data = DataFrame({"spec_tip":["TJUA"], "spec_dmin":[0], "spec_dmax":[0],"spec_sch":[0], "spec_ext":[0],
+                                       "spec_fab":[0], "spec_mat":[0], "spec_gr":[0], 
+                                       "spec_adc":[0], "spec_ncst":[0], "spec_nmat":[0]})
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     cursor = con.cursor()    
     def edit_spec():
@@ -31,20 +30,29 @@ def login_a1spec():
         #Registra o material na spec.
         def register():
             nonlocal data
-            df = DataFrame({"spec_tip":[cb1.get()], "spec_dmin":[cb3.get()], "spec_dmax":[cb4.get()],"spec_sch":[cb9.get()], "spec_ext":[cb10.get()],
-                                        "spec_fab":[cb8.get()], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
-                                        "spec_adc":[cb11.get()], "spec_ncst":[cb2.get()], "spec_nmat":[cb5.get()]})
-            for key in df.keys():
-                if df[key].isin([""]).any():
-                    area = data[data["spec_tip"]==cb1.get()]
-                    row = area[area["spec_dmin"]==cb3.get()].iloc[0]
-                    df.update(DataFrame({key:[row[key]]}))
-            data = data.append(df, ignore_index=True, sort=False)
-            data = data.drop_duplicates(["spec_tip", "spec_dmin"], keep="last")
-            data = data.dropna()
-            data = data.sort_values(by=["spec_tip","spec_dmin"])
-            values = list({x for x in data["spec_adc"]})
-            cb11.configure(values=values)
+            if cb1.get() != "":
+                if cb3.get() != "-":
+                    df = DataFrame({"spec_tip":[cb1.get()], "spec_dmin":[cb3.get()], "spec_dmax":[cb4.get()],"spec_sch":[cb9.get()], "spec_ext":[cb10.get()],
+                                                "spec_fab":[cb8.get()], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
+                                                "spec_adc":[cb11.get()], "spec_ncst":[cb2.get()], "spec_nmat":[cb5.get()]})
+                    for key in df.keys():
+                        if df[key].isin([""]).any():
+                            area = data[data["spec_tip"]==cb1.get()]
+                            row = area[area["spec_dmin"]==cb3.get()].iloc[0]
+                            df.update(DataFrame({key:[row[key]]}))
+                    data = data.append(df, ignore_index=True, sort=False)
+                    data = data.drop_duplicates(["spec_tip", "spec_dmin"], keep="last")
+                    data = data.dropna()
+                    data = data.sort_values(by=["spec_tip","spec_dmin"])
+                    values = list({x for x in data["spec_adc"]})
+                    cb11.configure(values=values)
+                else:
+                    messagebox.showinfo("aviso", "Selecione uma opção para o diâmetro menor!")
+                    return
+            else:
+               messagebox.showinfo("aviso", "Selecione uma opção para o diâmetro menor!")
+               return 
+                
         #Gera o arquivo com os materiais registrados.
         def generate():
             nonlocal data
@@ -56,56 +64,122 @@ def login_a1spec():
                 #document.Open(getcwd()+"/spec_template.docx")
                 document = Document(getcwd()+"/spec_template.docx")
                 table = document.tables[0]
-                m = 0
-                for index, row in data.iterrows():
-                    if row["spec_tip"][:3] == "TJU":
-                        #Juntas
-                        table.cell(4, 4).text = "Juntas Aqui"
-                    if row["spec_tip"][:3] == "MPA":
-                        #Parafusos
-                        table.cell(5, 4).text = "Parafusos Aqui"
-                    if row["spec_tip"][:2] in ["TA","TB","TC","TL","TM","TN","TP","TR","TS","TT"] and row["spec_tip"][:3] != "TTU":
-                        #Conexões
-                        table.cell(8+m, 4).text = row["spec_dmin"]
-                        table.cell(8+m, 6).text = row["spec_dmax"]
-                        table.cell(8+m, 8).text = row["spec_sch"]
-                        table.cell(8+m, 11).text = row["spec_ext"]
-                        table.cell(8+m, 13).text = row["spec_fab"]
-                        table.cell(8+m, 17).text = row["spec_ncst"]
-                        table.cell(8+m, 19).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
-                        table.cell(8+m, 21).text = row["spec_adc"]
+                m = 8
+                #Juntas
+                table.cell(4, 0).text = "Juntas"
+                spec_tip = data[data["spec_tip"].str.contains("TJU")]
+                #Parafusos
+                table.cell(5, 0).text = "Parafusos"
+                spec_tip = data[data["spec_tip"].str.contains("MPA")]
+                #Conexões
+                n=m
+                spec_tip = data[data["spec_tip"].str.contains("TA|TB|TC|TL|TM|TN|TP|TR|TS|TT")]
+                table.cell(m, 0).text = "Conexões"
+                for index, row in spec_tip.iterrows():
+                    if row["spec_tip"][:3] != "TTU":
+                        table.cell(m, 2).text = row["spec_dmin"]
+                        table.cell(m, 4).text = row["spec_dmax"]
+                        table.cell(m, 6).text = row["spec_sch"]
+                        table.cell(m, 8).text =  row["spec_ext"]
+                        table.cell(m, 11).text = row["spec_fab"]
+                        table.cell(m, 14).text = row["spec_ncst"]
+                        table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
+                        table.cell(m, 20).text = row["spec_adc"]
+                        table.cell(m, 2).merge(table.cell(m,3))
+                        table.cell(m, 4).merge(table.cell(m,5))
+                        table.cell(m, 6).merge(table.cell(m,7))
+                        table.cell(m, 8).merge(table.cell(m,10))
+                        table.cell(m, 11).merge(table.cell(m,13))
+                        table.cell(m, 14).merge(table.cell(m,16))
+                        table.cell(m, 17).merge(table.cell(m,19))
+                        table.add_row()
                         m+=1
-                        
-                        tbl = table.rows[8+m].table._tbl
-                        tr = tbl.add_tr()
-                        for gridCol in tbl.tblGrid.gridCol_lst:
-                            tc = tr.add_tc()
-                            tc.width = gridCol.w
-                        
-                    if row["spec_tip"][:2] == "TF":
-                        #Flanges
-                        table.cell(11+m, 1).text = row["spec_tip"].repalce("T", "",1)
-                        table.cell(11+m, 4).text = row["spec_dmin"]
-                        table.cell(11+m, 6).text = row["spec_dmax"]
-                        table.cell(11+m, 8).text = row["spec_sch"]
-                        table.cell(11+m, 11).text = row["spec_ext"]
-                        table.cell(11+m, 13).text = row["spec_fab"]
-                        table.cell(11+m, 17).text = row["spec_ncst"]
-                        table.cell(11+m, 19).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
-                        table.cell(11+m, 21).text = row["spec_adc"]
-                        m+=1
-                    if row["spec_tip"][:3] == "TTU":
-                        #Tubos
-                        table.cell(13+m, 4).text = row["spec_dmin"]
-                        table.cell(13+m, 6).text = row["spec_dmax"]
-                        table.cell(13+m, 8).text = row["spec_sch"]
-                        table.cell(13+m, 11).text = row["spec_ext"]
-                        table.cell(13+m, 13).text = row["spec_fab"]
-                        table.cell(13+m, 17).text = row["spec_ncst"]
-                        table.cell(13+m, 19).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
-                        table.cell(13+m, 21).text = row["spec_adc"]
-                        m+=1
-
+                try:
+                    table.cell(n, 0).merge(table.cell(m-1,1))
+                except:
+                    pass
+                #União
+                table.add_row()
+                table.cell(m, 0).text = "União"
+                spec_tip = data[data["spec_tip"].str.contains("TUN")]
+                table.cell(m, 2).text = spec_tip["spec_dmin"]
+                table.cell(m, 4).text = spec_tip["spec_dmax"]
+                table.cell(m, 6).text = spec_tip["spec_sch"]
+                table.cell(m, 8).text =  spec_tip["spec_ext"]
+                table.cell(m, 11).text = spec_tip["spec_fab"]
+                table.cell(m, 14).text = spec_tip["spec_ncst"]
+                table.cell(m, 17).text = spec_tip["spec_mat"]+"-"+spec_tip["spec_nmat"]+"-"+spec_tip["spec_gr"]
+                table.cell(m, 20).text = spec_tip["spec_adc"]
+                table.cell(m, 2).merge(table.cell(m,3))
+                table.cell(m, 4).merge(table.cell(m,5))
+                table.cell(m, 6).merge(table.cell(m,7))
+                table.cell(m, 8).merge(table.cell(m,10))
+                table.cell(m, 11).merge(table.cell(m,13))
+                table.cell(m, 14).merge(table.cell(m,16))
+                table.cell(m, 17).merge(table.cell(m,19))
+                table.cell(m, 0).merge(table.cell(m,1))
+                m+=1
+                #Flanges
+                n=m
+                table.cell(m, 0).text = "Flanges"
+                spec_tip = data[data["spec_tip"].str.contains("TF")]
+                for index, row in spec_tip.iterrows():
+                    table.add_row()
+                    table.cell(m, 1).text = row["spec_tip"].replace("T","")
+                    table.cell(m, 2).text = row["spec_dmin"]
+                    table.cell(m, 4).text = row["spec_dmax"]
+                    table.cell(m, 6).text = row["spec_sch"]
+                    table.cell(m, 8).text =  row["spec_ext"]
+                    table.cell(m, 11).text = row["spec_fab"]
+                    table.cell(m, 14).text = row["spec_ncst"]
+                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
+                    table.cell(m, 20).text = row["spec_adc"]
+                    table.cell(m, 2).merge(table.cell(m,3))
+                    table.cell(m, 4).merge(table.cell(m,5))
+                    table.cell(m, 6).merge(table.cell(m,7))
+                    table.cell(m, 8).merge(table.cell(m,10))
+                    table.cell(m, 11).merge(table.cell(m,13))
+                    table.cell(m, 14).merge(table.cell(m,16))
+                    table.cell(m, 17).merge(table.cell(m,19))
+                    m+=1
+                try:
+                    table.cell(n, 0).merge(table.cell(m-1,0))
+                except:
+                    pass
+                #Tubos
+                n=m
+                table.cell(m, 0).text = "Tubos"
+                spec_tip = data[data["spec_tip"].str.contains("TTU")]
+                for index, row in spec_tip.iterrows():
+                    table.add_row()
+                    table.cell(m, 2).text = row["spec_dmin"]
+                    table.cell(m, 4).text = row["spec_dmax"]
+                    table.cell(m, 6).text = row["spec_sch"]
+                    table.cell(m, 8).text =  row["spec_ext"]
+                    table.cell(m, 11).text = row["spec_fab"]
+                    table.cell(m, 14).text = row["spec_ncst"]
+                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
+                    table.cell(m, 20).text = row["spec_adc"]
+                    table.cell(m, 2).merge(table.cell(m,3))
+                    table.cell(m, 4).merge(table.cell(m,5))
+                    table.cell(m, 6).merge(table.cell(m,7))
+                    table.cell(m, 8).merge(table.cell(m,10))
+                    table.cell(m, 11).merge(table.cell(m,13))
+                    table.cell(m, 14).merge(table.cell(m,16))
+                    table.cell(m, 17).merge(table.cell(m,19))
+                    m+=1
+                try:
+                    table.cell(n, 0).merge(table.cell(m-1,1))
+                except:
+                    pass
+                table.cell(m, 0).text = "Válvulas"
+                table.cell(m, 0).merge(table.cell(m,1))
+                table.cell(m, 2).merge(table.cell(m,20))
+                table.add_row()
+                m+=1
+                table.cell(m, 0).text = "Notas"
+                table.cell(m, 0).merge(table.cell(m,1))
+                table.cell(m, 2).merge(table.cell(m,20))
                 saveas = askdirectory()
                 saveas = getcwd()
                 file= "teste_spec"
