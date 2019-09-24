@@ -12,7 +12,8 @@ from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
 from tkinter.filedialog import askdirectory, askopenfilename
 from docx import Document
-
+from docx.shared import Pt #PARA FORMATAR FONTE
+from docx.enum.table import WD_ALIGN_VERTICAL # Para formatar alinhamentos
 
 def login_a1spec():
     if f0_e1.get() == "":
@@ -65,16 +66,25 @@ def login_a1spec():
                 document = Document(getcwd()+"/spec_template.docx")
                 table = document.tables[0]
                 m = 8
+                # FORMATANDO TEXTO PARA ARIAL NARROW 9
+                style = document.styles['Normal']
+                font = style.font
+                font.name = 'Arial Narrow'
+                font.size = Pt(9)
+
+                # Mesclando células 
+                table.cell(m, 17).merge(table.cell(m,19))
                 #Juntas
-                table.cell(4, 0).text = "Juntas"
+                table.cell(4, 0).text = "JUNTAS:"
                 spec_tip = data[data["spec_tip"].str.contains("TJU")]
+                table.cell(4, 0).alignment=WD_ALIGN_VERTICAL.CENTER
                 #Parafusos
-                table.cell(5, 0).text = "Parafusos"
+                table.cell(5, 0).text = "PARAFUSOS:"
                 spec_tip = data[data["spec_tip"].str.contains("MPA")]
                 #Conexões
                 n=m
                 spec_tip = data[data["spec_tip"].str.contains("TA|TB|TC|TL|TM|TN|TP|TR|TS|TT")]
-                table.cell(m, 0).text = "Conexões"
+                table.cell(m, 0).text = "CONEXÕES"
                 for index, row in spec_tip.iterrows():
                     if row["spec_tip"][:3] != "TTU":
                         table.cell(m, 2).text = row["spec_dmin"]
@@ -100,7 +110,7 @@ def login_a1spec():
                     pass
                 #União
                 table.add_row()
-                table.cell(m, 0).text = "União"
+                table.cell(m, 0).text = "UNIÃO"
                 spec_tip = data[data["spec_tip"].str.contains("TUN")]
                 table.cell(m, 2).text = spec_tip["spec_dmin"]
                 table.cell(m, 4).text = spec_tip["spec_dmax"]
@@ -121,7 +131,7 @@ def login_a1spec():
                 m+=1
                 #Flanges
                 n=m
-                table.cell(m, 0).text = "Flanges"
+                table.cell(m, 0).text = "FLANGES"
                 spec_tip = data[data["spec_tip"].str.contains("TF")]
                 for index, row in spec_tip.iterrows():
                     table.add_row()
@@ -148,7 +158,7 @@ def login_a1spec():
                     pass
                 #Tubos
                 n=m
-                table.cell(m, 0).text = "Tubos"
+                table.cell(m, 0).text = "TUBOS"
                 spec_tip = data[data["spec_tip"].str.contains("TTU")]
                 for index, row in spec_tip.iterrows():
                     table.add_row()
@@ -172,12 +182,12 @@ def login_a1spec():
                     table.cell(n, 0).merge(table.cell(m-1,1))
                 except:
                     pass
-                table.cell(m, 0).text = "Válvulas"
+                table.cell(m, 0).text = "VÁLVULAS"
                 table.cell(m, 0).merge(table.cell(m,1))
                 table.cell(m, 2).merge(table.cell(m,20))
                 table.add_row()
                 m+=1
-                table.cell(m, 0).text = "Notas"
+                table.cell(m, 0).text = "NOTAS"
                 table.cell(m, 0).merge(table.cell(m,1))
                 table.cell(m, 2).merge(table.cell(m,20))
                 saveas = askdirectory()
