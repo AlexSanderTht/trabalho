@@ -14,6 +14,7 @@ from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
+from a1ferramentas_a1mat import soma_mat, imprimir_mat
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -21,10 +22,10 @@ root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
 root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-bg = Canvas(root, bg="white", width=400, height=250)
+bg = Canvas(root, bg="white", width=400, height=300)
 def a1tip_open():
     """
-    Abre a janela do A1Tip. path
+    Abre a janela do A1Tip.
     """
     frame1 = Toplevel()
     frame1.resizable(False,False)
@@ -46,7 +47,7 @@ def a1tip_open():
         if local != "":
             f1_l1.config(text="Pasta: "+local.split("/")[-1])
         else:
-            f1_l1.config(text="Selecionar a pasta com os típicos")
+            f1_l1.config(text="Selecione a pasta com os típicos.")
     
     local_template = ""
     def sel_arq():
@@ -55,7 +56,7 @@ def a1tip_open():
         if local_template != "":
             f1_l2.config(text="Arquivo: "+local_template.split("/")[-1])
         else:
-            f1_l2.config(text="Selecionar o arquivo de template/revisão.")
+            f1_l2.config(text="Selecione o arquivo de template/revisão.")
     
     def gerar_tip():
         nonlocal tip
@@ -87,11 +88,11 @@ def a1tip_open():
     f1_lf1.place(width=400,height=60,x=0,y=0)
     f1_b1 = Button(f1_lf1, text="...", command=sel_dir)
     f1_b1.place(width=20, height=20, x=0, y=0)
-    f1_l1 = Label(f1_lf1, text="Selecionar a pasta com os típicos", bg="orange", anchor="nw")
+    f1_l1 = Label(f1_lf1, text="Selecione a pasta com os típicos.", bg="orange", anchor="nw")
     f1_l1.place(width=300, height=20, x=20, y=0)
     f1_b2 = Button(f1_lf1, text="...", command=sel_arq)
     f1_b2.place(width=20, height=20, x=0, y=20)
-    f1_l2 = Label(f1_lf1, text="Selecionar o arquivo de template/revisão.", bg="orange", anchor="nw")
+    f1_l2 = Label(f1_lf1, text="Selecione o arquivo de template/revisão.", bg="orange", anchor="nw")
     f1_l2.place(width=300, height=20, x=20, y=20)
     f1_b3 = Button(f1_lf1, text="Gerar típico", command=gerar_tip)
     f1_b3.place(width=100, height=40, x=295, y=0)
@@ -119,7 +120,7 @@ def a1tip_open():
 
 def a1rev_open():
     """
-    Abre a janela do A1Rev,
+    Abre a janela do A1Rev.
     """
     frame2 = Toplevel()
     frame2.resizable(False,False)
@@ -570,7 +571,7 @@ def a1book_open():
     frame5.title("A1Book")
     frame5.focus_set()
     frame5.grab_set()
-    frame5.iconbitmap(getcwd()+"\A1Listas.ico")
+    frame5.iconbitmap(getcwd()+"\A1Ferramentas.ico")
     bg5 = Canvas(frame5, bg="white", width=400, height=125)
     sel_lista = StringVar()
     path = ""
@@ -612,6 +613,93 @@ def a1book_open():
     frame5.mainloop()
 
 
+def a1mat_open():
+    """
+    Abre a janela do A1Mat.
+    """
+    frame6 = Toplevel()
+    frame6.resizable(False,False)
+    frame6.title("A1Mat")
+    frame6.focus_set()
+    frame6.grab_set()
+    frame6.iconbitmap(getcwd()+"\A1Ferramentas.ico")
+    bg6 = Canvas(frame6, bg="white", width=400, height=125)
+    var_rev = IntVar()
+    local = ""
+    tip = None
+    def sel_dir():
+        nonlocal local
+        nonlocal tip
+        local = askdirectory()
+        tip = None
+        if local != "":
+            f1_l1.config(text="Pasta: "+local.split("/")[-1])
+        else:
+            f1_l1.config(text="Selecione a pasta com os materiais.")
+    
+    local_template = ""
+    def sel_arq():
+        nonlocal local_template
+        local_template = askopenfilename()
+        if local_template != "":
+            f1_l2.config(text="Arquivo: "+local_template.split("/")[-1])
+        else:
+            f1_l2.config(text="Selecione o arquivo de template/revisão.")
+    
+    def gerar_tip():
+        nonlocal tip
+        nonlocal local_template
+        if tip == None:
+            tip = soma_mat(local, label=f1_l3)
+        if tip != None:                
+            rev = var_rev.get()
+            printip, pd_wb, local_template = imprimir_mat(local_template, tip, rev) #Gera um workbook e um dataframe.
+            if printip != None:
+                printip = revisar_excel(printip, pd_wb, "B", None, rev) #Verifica as mudanças no workbook.
+                
+                if printip:
+                    saveas = askdirectory()
+                    if saveas != "":
+                        printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
+                        printip.close()
+                        messagebox.showinfo("Aviso", "Típico foi criado com sucesso!")
+                        startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    return
+        
+        messagebox.showinfo("Aviso", "Não foi possível criar o típico!")
+        return
+    
+    #GUI A1Tip.
+    f1_lf1 = LabelFrame(frame6, text="Arquivos")
+    f1_lf1.place(width=400,height=60,x=0,y=0)
+    f1_b1 = Button(f1_lf1, text="...", command=sel_dir)
+    f1_b1.place(width=20, height=20, x=0, y=0)
+    f1_l1 = Label(f1_lf1, text="Selecione a pasta com os materiais.", bg="orange", anchor="nw")
+    f1_l1.place(width=300, height=20, x=20, y=0)
+    f1_b2 = Button(f1_lf1, text="...", command=sel_arq)
+    f1_b2.place(width=20, height=20, x=0, y=20)
+    f1_l2 = Label(f1_lf1, text="Selecione o arquivo de template/revisão.", bg="orange", anchor="nw")
+    f1_l2.place(width=300, height=20, x=20, y=20)
+    f1_b3 = Button(f1_lf1, text="Gerar típico", command=gerar_tip)
+    f1_b3.place(width=100, height=40, x=295, y=0)
+    f1_lf2 = LabelFrame(frame6, text="Opções")
+    f1_lf2.place(width=400,height=40,x=0,y=60)
+    f1_r1 = Radiobutton(f1_lf2, text="RV0", variable=var_rev, value=0)
+    f1_r1.place(width=44,height=20,x=0,y=0)
+    f1_r2 = Radiobutton(f1_lf2, text="RV1", variable=var_rev, value=1)
+    f1_r2.place(width=44,height=20,x=44,y=0)
+    f1_r3 = Radiobutton(f1_lf2, text="RV2", variable=var_rev, value=2)
+    f1_r3.place(width=44,height=20,x=88,y=0)
+    f1_r4 = Radiobutton(f1_lf2, text="RV3", variable=var_rev, value=3)
+    f1_r4.place(width=44,height=20,x=132,y=0)
+    f1_r5 = Radiobutton(f1_lf2, text="RV4", variable=var_rev, value=4)
+    f1_r5.place(width=44,height=20,x=176,y=0)
+    f1_l3 = Label(frame6, bg="orange", anchor="center")
+    f1_l3.place(width=40, height=20, x=5, y=105)
+    bg6.pack()
+    frame6.mainloop()
+
+
 #GUI Principal.
 lf1 = LabelFrame(root)
 lf1.place(width=400,height=50,x=0,y=0)
@@ -642,6 +730,12 @@ lf4.place(width=400,height=50,x=0,y=200)
 b3 = Button(lf4, text="A1Book", command=a1book_open, bg="orange")
 b3.place(width=50, height=40, x=0, y=0)
 l1 = Label(lf4, wraplength=350,text="Junta arquivos de excel.",bg="orange", justify="left",anchor="nw")
+l1.place(x=50,y=0)
+lf5 = LabelFrame(root)
+lf5.place(width=400,height=50,x=0,y=250)
+b4 = Button(lf5, text="A1Mat", command=a1mat_open, bg="orange")
+b4.place(width=50, height=40, x=0, y=0)
+l1 = Label(lf5, wraplength=350,text="materiais tekla e pdms.",bg="orange", justify="left",anchor="nw")
 l1.place(x=50,y=0)
 
 bg.pack()
