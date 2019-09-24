@@ -4,10 +4,10 @@ Created on Thu Jul 11 16:07:08 2019
 
 @author: luiz.rocha
 """
-from openpyxl.utils import column_index_from_string as cifs
+from openpyxl.utils import column_index_from_string as cifs, get_column_letter as gcl
 from openpyxl.styles import PatternFill, Font
 from tkinter import messagebox
-from pandas import ExcelFile, DataFrame
+from pandas import ExcelFile, DataFrame, np
 from openpyxl import load_workbook
 from copy import copy
 
@@ -31,12 +31,10 @@ def verifica_valor(valor, tipo):
                 if tipo == int:
                     valor = int(valor)
             except:
-                valor = None
+                return valor
         elif valor == 'None':
-            valor = ""
+            valor = None
     
-    if type(valor) != tipo:
-        valor = None
     return valor
 
 
@@ -46,11 +44,11 @@ def verificar_valores(valor1, valor2):
     função verifica_valor().
     """
     valor1 = verifica_valor(valor1, float)
-    if valor1 == None:
+    if type(valor1) != float:
         valor1 = verifica_valor(valor1, str)
     
     valor2 = verifica_valor(valor2, float)
-    if valor2 == None:
+    if type(valor2) != float:
         valor2 = verifica_valor(valor2, str)
     
     if type(valor1) == float and type(valor2) == float:
@@ -124,11 +122,14 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
                 del_list = []
+                pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
+                pd_sheet = pd_sheet.reset_index(drop=True)
+                pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
+                pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
                 for m in range(1, pyxl_sheet.max_row+1):
                     #Separa por área e depois verifica se a sequência está na área.
                     #Converte as colunas chaves e os valores de comparação para string.
-                    pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
-                    pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
+                    #verificar se tem repetição na coluna no caso de key1=key2
                     area = pd_sheet[pd_sheet[pd_sheet.columns[key1-1]]==str(pyxl_sheet.cell(row=m, column=key1).value)]
                     new_row = None
                     #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
@@ -139,30 +140,31 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         loc = area[area[area.columns[key2-1]]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]
                     
                     for n in range(1,pyxl_sheet.max_column+1):
+                        if n-1 == pd_sheet.shape[1]:
+                            break
                         if new_row == True:
                             #Pinta a linha inteira de amarelo (linha nova).
-                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF0F",end_color="FFFF0F",fill_type='solid')
+                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                         elif new_row == False:
                             #Pinta o que mudou de amarelo (valor novo).
                             #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
-                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == '00FFFF0F':
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF",end_color="FFFFFF",fill_type='solid')
+                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
+                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
                             
                             if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[pd_sheet.columns[n-1]].iloc[loc]):
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFF0F",end_color="FFFF0F",fill_type='solid')
+                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                     if new_row == False:
                         del_list.append(loc)
                 
                 #Linhas apagadas devem ser tachadas e inseridas em sequênia.
-                #pyxl_sheet = pyxl_wb["LIST"]
-                #pd_sheet = pd_wb.parse(sheet_name="LIST")
                 if del_list:
                     pd_sheet = pd_sheet.drop(index=del_list)
                     new_sheet = DataFrame(pyxl_sheet.values)
+                    new_sheet.fillna(value=np.nan, inplace=True)
+                    new_sheet = new_sheet.dropna(subset=[new_sheet.columns[key1-1], new_sheet.columns[key2-1]])
                     new_sheet[new_sheet.columns[key1-1]] = new_sheet[new_sheet.columns[key1-1]].astype(str)
                     new_sheet[new_sheet.columns[key2-1]] = new_sheet[new_sheet.columns[key2-1]].astype(str)
                     plin=0
-                    values = pd_sheet.iloc[5]
                     for values in pd_sheet.values:
                         if values[key1-1] != "nan" and values[key2-1] != "nan":
                             if new_sheet[new_sheet.columns[key1-1]].isin([values[key1-1]]).any():
@@ -173,7 +175,14 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                             else:
                                 #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
                                 row = new_sheet[new_sheet[new_sheet.columns[key1-1]] < values[key1-1]]
-                            m = row.index[-1]+2+plin
+                            if row.empty:
+                                row = new_sheet[new_sheet[new_sheet.columns[key1-1]] > values[key1-1]]
+                                if row.empty:
+                                    m = pyxl_sheet.max_row+1
+                                else:
+                                    m = row.index[0]+3+plin
+                            else:
+                                m = row.index[-1]+2+plin
                             n=1
                             pyxl_sheet.insert_rows(m, 1)
                             plin+=1
@@ -181,19 +190,20 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
                                 pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
                                 pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
+                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                                 if title == "Lista Instrumentos":
                                     if n == 29:
-                                        value = "CANCELADO"
+                                        value = "CANCELADA"
                                     elif n == 30:
                                         value = rev
                                 elif title == "Lista de Linhas":
                                     if n == 17:
-                                        value = "CANCELADO"
+                                        value = "CANCELADA"
                                     elif n == 19:
                                         value = rev
                                 elif title == "Lista Valv. Manuais":
                                     if n == 13:
-                                        value = "CANCELADO"
+                                        value = "CANCELADA"
                                     elif n == 14:
                                         value = rev
                                 
@@ -202,5 +212,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 
                                 pyxl_sheet.cell(row=m, column=n).value = value
                                 n+=1
+                
+            pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb
