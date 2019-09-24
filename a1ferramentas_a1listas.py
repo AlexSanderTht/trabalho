@@ -158,16 +158,9 @@ def gerar_lista(lista, query, tipo_lista, rev):
             elif type(valor) == str and tipo_lista == "Lista de Linhas":
                 if "No" in valor:
                     valor = "N"
-<<<<<<< HEAD
-=======
-                if "Yes" in valor:
+                elif "Yes" in valor:
                     valor = "S"
-<<<<<<< HEAD
->>>>>>> Luiz_Rocha
-            elif isnull(qr_sheet[qr_sheet.columns[col-1]].iloc[i]):
-=======
             elif isnull(valor) and tipo_lista != "Lista Instrumentos":
->>>>>>> Luiz_Rocha
                 valor = "-"
             
             pyxl_sheet.cell(row=lin, column=j).value = valor
