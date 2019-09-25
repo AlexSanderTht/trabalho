@@ -740,3 +740,7 @@ l1.place(x=50,y=0)
 
 bg.pack()
 root.mainloop()
+
+root = Tk()
+template = askopenfilename()
+root.mainloop()
