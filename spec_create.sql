@@ -47,5 +47,7 @@ on spec_norm_group.id_norm_group_PK = spec_norm.id_norm_group_FK)
 on spec_material.id_material_PK = spec_norm_group.id_material_FK;
 select desc_attrib, value_attrib from spec_attrib_group inner join spec_attrib on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK 
 where spec_attrib_group.id_norm_FK = 'ASME B35 2016';
+alter table spec_norm drop column year_norm;
+alter table spec_attrib_group drop column desc_attrib_group;
 select last_insert_id();
 show tables;
