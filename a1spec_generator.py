@@ -74,6 +74,7 @@ def login_a1spec():
 
                 # Mesclando células 
                 table.cell(m, 17).merge(table.cell(m,19))
+                
                 #Juntas
                 table.cell(4, 0).text = "JUNTAS:"
                 spec_tip = data[data["spec_tip"].str.contains("TJU")]
@@ -81,6 +82,7 @@ def login_a1spec():
                 #Parafusos
                 table.cell(5, 0).text = "PARAFUSOS:"
                 spec_tip = data[data["spec_tip"].str.contains("MPA")]
+                table.cell(5, 0).alignment=WD_ALIGN_VERTICAL.CENTER
                 #Conexões
                 n=m
                 spec_tip = data[data["spec_tip"].str.contains("TA|TB|TC|TL|TM|TN|TP|TR|TS|TT")]
@@ -142,7 +144,7 @@ def login_a1spec():
                     table.cell(m, 8).text =  row["spec_ext"]
                     table.cell(m, 11).text = row["spec_fab"]
                     table.cell(m, 14).text = row["spec_ncst"]
-                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
+                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]
                     table.cell(m, 20).text = row["spec_adc"]
                     table.cell(m, 2).merge(table.cell(m,3))
                     table.cell(m, 4).merge(table.cell(m,5))
@@ -400,7 +402,7 @@ def login_a1spec():
                         data = DataFrame({})
                         messagebox.showinfo("aviso", f"Já existe uma Spec com o nome {file}!")
                         file = ""
-                
+                        
             frame2.destroy()
             edit_spec()
         
