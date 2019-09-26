@@ -147,8 +147,18 @@ def imprimir_mat(template, array, rev):
                     pyxl_sheet.cell(row=loc,column=9).value = (qtd_rev_ant + array["QUANT"].item(i))*array["PESO"].item(i)
                 
             else:
-                #Caso o código não exista na lista. Arrumar
+                #Caso o código não exista na lista.
                 loc = pyxl_sheet.max_row+1
+                if title == "Anexo II Relat Total Suporte":
+                    pass
+                else:
+                    pyxl_sheet.cell(row=loc,column=1).value = array["CODA1"].item(i)
+                    pyxl_sheet.cell(row=loc,column=2).value = array["DESC"].item(i)
+                    pyxl_sheet.cell(row=loc,column=3).value = array["UNID"].item(i)
+                    pyxl_sheet.cell(row=loc,column=4).value = array["DIM"].item(i)
+                    pyxl_sheet.cell(row=loc,column=5).value = array["FAM"].item(i)
+                    
+                    
                 pyxl_sheet.cell(row=loc,column=1).value = loc - 9
                 pyxl_sheet.cell(row=loc,column=2).value = array["CODA1"].item(i)
                 if ext1:
