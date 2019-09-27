@@ -7,7 +7,7 @@ Created on Thu Jul 11 16:07:08 2019
 from openpyxl.utils import column_index_from_string as cifs, get_column_letter as gcl
 from openpyxl.styles import PatternFill, Font
 from tkinter import messagebox
-from pandas import ExcelFile, DataFrame, np
+from pandas import ExcelFile, DataFrame, np, isnull
 from openpyxl import load_workbook
 from copy import copy
 
@@ -27,12 +27,13 @@ def verifica_valor(valor, tipo):
         if not valor.isalpha():
             #String com número.
             try:
-                valor = float(valor.replace(",","."))
-                if tipo == int:
-                    valor = int(valor)
+                if tipo != str:
+                    valor = float(valor.replace(",","."))
+                    if tipo == int:
+                        valor = int(valor)
             except:
                 return valor
-        elif valor == 'None':
+        elif valor == 'None' or valor == "nan":
             valor = None
     
     return valor
@@ -43,20 +44,34 @@ def verificar_valores(valor1, valor2):
     Verifica se dois valores são diferentes utilizando a
     função verifica_valor().
     """
+    if isnull(valor1):
+        valor1 = None
+    
+    if isnull(valor2):
+        valor2 = None
+    
+    if valor1 == None and valor2 == None:
+        return False
+    if valor1 != None and valor2 == None:
+        return True
+    elif valor2 != None and valor1 == None:
+        return True
+    
     valor1 = verifica_valor(valor1, float)
-    if type(valor1) != float:
-        valor1 = verifica_valor(valor1, str)
-    
     valor2 = verifica_valor(valor2, float)
-    if type(valor2) != float:
+    if type(valor1) != float or type(valor2) != float:
+        valor1 = verifica_valor(valor1, str)
         valor2 = verifica_valor(valor2, str)
-    
+
     if type(valor1) == float and type(valor2) == float:
         if valor1 != valor2:
             return True
     elif type(valor1) == str and type(valor2) == str:
         if valor1.replace(" ", "") != valor2.replace(" ", ""):
             return True
+    elif type(valor1) != type(valor2):
+        return False
+    
     return False
 
 def carregar_excel(file1, file2):
@@ -213,6 +228,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).value = value
                                 n+=1
                 
-            pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
+            #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb

@@ -97,7 +97,6 @@ def imprimir_mat(template, array, rev):
     """    
     if template == "":
         template = f"{getcwd()}/TEM-011_MTO-SUP-SEC.xlsx"
-    
     try:
         pyxl_wb = load_workbook(template)
         pd_wb = ExcelFile(template)
@@ -134,33 +133,23 @@ def imprimir_mat(template, array, rev):
                     pyxl_sheet.insert_cols(rev_column, 1)
                 else:
                     rev_column-=1
+                
                 pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
                 pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
                 pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
                 pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
                 pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-            
-                
-            if title == "Anexo II Relat Total Suporte":
-                ref_column = 1
-                max_column = 10
-            else:
-                ref_column = 0
-                if title == "Relatório Geral":
-                    max_column = 11
-                elif title == "Anexo I Relat Revisões":
-                    max_column = rev_column+2
-            
-            if pd_sheet[pd_sheet.columns[ref_column]].isin([array["CODA1"].item(i)]).any():
-                #Caso o código já exista na lista.
-                loc = pd_sheet[pd_sheet[pd_sheet.columns[ref_column]]==array["CODA1"].item(i)].index[0]+2
-                if qtd_rev_ant == 0 and title == "Relatório Geral":
-                    #Quantidade da revisão anterior será utilizada para calcular o peso total
-                    qtd_rev_ant = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
-                
-                if title == "Relatório Geral":
-                    #Atualização caso a planilha seja Relatório Geral.
+            if title == "Relatório Geral":
+                #Atualização caso a planilha seja Relatório Geral.
+                max_column = 11
+                if pd_sheet[pd_sheet.columns[0]].isin([array["CODA1"].item(i)]).any():
+                    #Caso o código já exista na lista.
+                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==array["CODA1"].item(i)].index[0]+2
+                    if qtd_rev_ant == 0:
+                        #Quantidade da revisão anterior será utilizada para calcular o peso total
+                        qtd_rev_ant = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
+                    
                     pyxl_sheet.cell(row=loc,column=6).value = round(qtd_rev_ant,2)
                     pyxl_sheet.cell(row=loc,column=7).value = round(qtd_rev_ant + array["QUANT"].item(i),2)
                     pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
@@ -172,22 +161,69 @@ def imprimir_mat(template, array, rev):
                         pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
                     elif array["QUANT"].item(i) < 0.0:
                         pyxl_sheet.cell(row=loc,column=9).value = "SOBRA"
-                elif title == "Anexo I Relat Revisões":
-                    #Atualização caso a planilha seja Anexo I Relat Revisões.
+                else:
+                    #Caso o código não exista na lista.
+                    loc = pyxl_sheet.max_row+1
+                    pyxl_sheet.cell(row=loc,column=1).value = array["CODA1"].item(i)
+                    pyxl_sheet.cell(row=loc,column=2).value = array["DESC"].item(i)
+                    pyxl_sheet.cell(row=loc,column=3).value = array["UNID"].item(i)
+                    pyxl_sheet.cell(row=loc,column=4).value = array["DIM"].item(i)
+                    pyxl_sheet.cell(row=loc,column=5).value = array["FAM"].item(i)
+                    pyxl_sheet.cell(row=loc,column=6).value = 0
+                    pyxl_sheet.cell(row=loc,column=7).value = round(array["QUANT"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
+                    pyxl_sheet.cell(row=loc,column=10).value = round(array["PESO"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=11).value = round(array["QUANT"].item(i)*array["PESO"].item(i),2)
+            
+            elif title == "Anexo I Relat Revisões":
+                #Atualização caso a planilha seja Anexo I Relat Revisões.
+                max_column = rev_column+2
+                if pd_sheet[pd_sheet.columns[0]].isin([array["CODA1"].item(i)]).any():
+                    #Caso o código já exista na lista.
+                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==array["CODA1"].item(i)].index[0]+2
                     pyxl_sheet.cell(row=loc,column=rev_column).value = round(array["QUANT"].item(i),2)
                     pyxl_sheet.cell(row=loc,column=rev_column+2).value = round((qtd_rev_ant + array["QUANT"].item(i))*array["PESO"].item(i))
-                elif title == "Anexo II Relat Total Suporte":
-                    #Atualização caso a planilha seja Anexo II Relat Total Suporte.
-                    if pd_sheet[pd_sheet.columns[0]].isin([array["TAG"].item(i)]).any():
-                        #Verifica se a tag existe ou não
-                        pass
-                    pyxl_sheet.cell(row=loc,column=8).value = round(qtd_rev_ant + array["QUANT"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=9).value = round((qtd_rev_ant + array["QUANT"].item(i))*array["PESO"].item(i),2)
-                
-            else:
-                #Caso o código não exista na lista.
-                loc = pyxl_sheet.max_row+1
-                if title == "Anexo II Relat Total Suporte":
+                else:
+                    #Caso o código não exista na lista.
+                    loc = pyxl_sheet.max_row+1
+                    pyxl_sheet.cell(row=loc,column=1).value = array["CODA1"].item(i)
+                    pyxl_sheet.cell(row=loc,column=2).value = array["DESC"].item(i)
+                    pyxl_sheet.cell(row=loc,column=3).value = array["UNID"].item(i)
+                    pyxl_sheet.cell(row=loc,column=4).value = array["DIM"].item(i)
+                    pyxl_sheet.cell(row=loc,column=5).value = array["FAM"].item(i)
+                    pyxl_sheet.cell(row=loc,column=rev_column).value = round(array["QUANT"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(array["PESO"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(array["QUANT"].item(i)*array["PESO"].item(i),2)
+            
+            elif title == "Anexo II Relat Total Suporte":
+                max_column = 10
+                if pd_sheet[pd_sheet.columns[0]].isin([array["TAG"].item(i)]).any():
+                    #Caso a tag já exista na lista.
+                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==array["TAG"].item(i)]#Coluna 0 é onde a tag fica no documento
+                    if area[area.columns[1]].isin([array["CODA1"].item(i)]).any():
+                        #Verifica se o código está dentro da tag e encontra a linha onde ele está no documento.
+                        loc = area[pd_sheet[area.columns[1]]==array["CODA1"].item(i)].index[0]+2
+                        pyxl_sheet.cell(row=loc,column=8).value = round(qtd_rev_ant + array["QUANT"].item(i),2)
+                        pyxl_sheet.cell(row=loc,column=9).value = round((qtd_rev_ant + array["QUANT"].item(i))*array["PESO"].item(i),2)
+                    else:
+                        #Caso o código não esteja dentro da tag ele é adcionado ao final.
+                        loc = area[pd_sheet[area.columns[1]]<array["CODA1"].item(i)].index[-1]+3
+                        pyxl_sheet.insert_rows(loc)
+                        pyxl_sheet.cell(row=loc,column=1).value = array["TAG"].item(i)
+                        pyxl_sheet.cell(row=loc,column=2).value = array["CODA1"].item(i)
+                        pyxl_sheet.cell(row=loc,column=3).value = "-"
+                        pyxl_sheet.cell(row=loc,column=4).value = "-"
+                        pyxl_sheet.cell(row=loc,column=5).value = array["DESC"].item(i)
+                        pyxl_sheet.cell(row=loc,column=6).value = array["UNID"].item(i)
+                        pyxl_sheet.cell(row=loc,column=7).value = array["DIM"].item(i)
+                        pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
+                        pyxl_sheet.cell(row=loc,column=9).value = round(array["PESO"].item(i)*array["QUANT"].item(i),2)
+                        pyxl_sheet.cell(row=loc,column=10).value = "-"
+                    
+                else:
+                    #Caso a tag não exista na lista.
+                    loc = pyxl_sheet.max_row+1
                     pyxl_sheet.cell(row=loc,column=1).value = array["TAG"].item(i)
                     pyxl_sheet.cell(row=loc,column=2).value = array["CODA1"].item(i)
                     pyxl_sheet.cell(row=loc,column=3).value = "-"
@@ -198,38 +234,17 @@ def imprimir_mat(template, array, rev):
                     pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
                     pyxl_sheet.cell(row=loc,column=9).value = round(array["PESO"].item(i)*array["QUANT"].item(i),2)
                     pyxl_sheet.cell(row=loc,column=10).value = "-"
-                else:
-                    pyxl_sheet.cell(row=loc,column=1).value = array["CODA1"].item(i)
-                    pyxl_sheet.cell(row=loc,column=2).value = array["DESC"].item(i)
-                    pyxl_sheet.cell(row=loc,column=3).value = array["UNID"].item(i)
-                    pyxl_sheet.cell(row=loc,column=4).value = array["DIM"].item(i)
-                    pyxl_sheet.cell(row=loc,column=5).value = array["FAM"].item(i)
-                    if title == "Relatório Geral":
-                        pyxl_sheet.cell(row=loc,column=6).value = 0
-                        pyxl_sheet.cell(row=loc,column=7).value = round(array["QUANT"].item(i),2)
-                        pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
-                        pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
-                        pyxl_sheet.cell(row=loc,column=10).value = round(array["PESO"].item(i),2)
-                        pyxl_sheet.cell(row=loc,column=11).value = round(array["QUANT"].item(i)*array["PESO"].item(i),2)
-                    elif title == "Anexo I Relat Revisões":
-                        if pd_sheet[pd_sheet.columns[0]].isin([array["TAG"].item(i)]).any():
-                            #Verifica se a tag existe ou não
-                            pass
-                        pyxl_sheet.cell(row=loc,column=rev_column).value = round(array["QUANT"].item(i),2)
-                        pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(array["PESO"].item(i),2)
-                        pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(array["QUANT"].item(i)*array["PESO"].item(i),2)
             
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
             for j in range(1,max_column+1):
                 pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
+                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
                 if title == "Anexo II Relat Total Suporte" and j==5:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
                 elif title != "Anexo II Relat Total Suporte" and j==2:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-                else:
-                    pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
                 
     pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
     for i in range(12, pyxl_sheet.max_row):

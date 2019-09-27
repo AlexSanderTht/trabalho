@@ -655,6 +655,7 @@ def a1mat_open():
             if type(rev) == int:
                 printip, pd_wb, local_template = imprimir_mat(local_template, tip, rev) #Gera um workbook e um dataframe.
                 if printip != None:
+                    printip = revisar_excel(printip, pd_wb, "A", "B", rev) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
