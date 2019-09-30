@@ -4,6 +4,9 @@ Created on Wed Jul 31 14:40:34 2019
 
 @author: luiz.rocha
 """
+
+#Importando Biblioteca
+
 from tkinter import (Tk, Menu, Toplevel, Label, Button, Entry, Listbox, 
                      Scrollbar, Checkbutton, ttk, LabelFrame, Canvas, 
                      messagebox, IntVar)
@@ -14,32 +17,38 @@ from tkinter.filedialog import askdirectory, askopenfilename
 from docx import Document
 from docx.shared import Pt #PARA FORMATAR FONTE
 from docx.enum.table import WD_ALIGN_VERTICAL # Para formatar alinhamentos
-# Variáveis globais para incremento de Label Frame
-LF = 0
-j = 0           
+
+Reg = 0 # Variável que conta o número de registros no Label Frame 8
 
 def login_a1spec():
+    
+    #-- Realiza login se a senha estiver correta --#
     if f0_e1.get() == "":
         frame0.destroy()
     else:
         return
     file = ""
+    #-- Declarando dataframe com valores iniciais --#
     data = DataFrame({"spec_tip":["TJUA"], "spec_dmin":[0], "spec_dmax":[0],"spec_sch":[0], "spec_ext":[0],
                                        "spec_fab":[0], "spec_mat":[0], "spec_gr":[0], 
                                        "spec_adc":[0], "spec_ncst":[0], "spec_nmat":[0]})
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     cursor = con.cursor()    
+    
     def edit_spec():
         nonlocal file
         #Registra o material na spec.
         def register():
-            global j
             nonlocal data
+            global Reg
             if cb1.get() != "":
                 if cb3.get() != "-":
+                    #--Pega os valores dos campos do formulário e os associa a um dicionário--#
                     df = DataFrame({"spec_tip":[cb1.get()], "spec_dmin":[cb3.get()], "spec_dmax":[cb4.get()],"spec_sch":[cb9.get()], "spec_ext":[cb10.get()],
                                                 "spec_fab":[cb8.get()], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
                                                 "spec_adc":[cb11.get()], "spec_ncst":[cb2.get()], "spec_nmat":[cb5.get()]})
+                    #-------------------------------------------------------------------------#
+                    
                     for key in df.keys():
                         if df[key].isin([""]).any():
                             area = data[data["spec_tip"]==cb1.get()]
@@ -51,21 +60,19 @@ def login_a1spec():
                     data = data.sort_values(by=["spec_tip","spec_dmin"])
                     values = list({x for x in data["spec_adc"]})
                     cb11.configure(values=values)
+                    
+                    messagebox.showinfo("aviso", "Item cadastrado com Sucesso!")
+                    Reg = Reg + 1
+                    l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",11))
+                    l11.place(x=80, y=10)
+                    
                 else:
                     messagebox.showinfo("aviso", "Selecione uma opção para o diâmetro menor!")
                     return
             else:
                messagebox.showinfo("aviso", "Selecione uma opção para o diâmetro menor!")
                return 
-            
-            # PARA CRIAR NOVOS CAMPOS CONTENDO AS SPECS JÁ REGISTRADAS
-            
-            LF[j] = LabelFrame(root_frame, text="")
-            LF[j].place(width=485,height=50,x=410,y=0+50*j)
-            l1 = Label(lf0, text="SPECS CADASTRADAS")
-            l1.place(x=0, y=0)
-            j+=1
-            
+                
         #Gera o arquivo com os materiais registrados.
         def generate():
             nonlocal data
@@ -83,6 +90,7 @@ def login_a1spec():
                 font = style.font
                 font.name = 'Arial Narrow'
                 font.size = Pt(9)
+
                 # Mesclando células 
                 table.cell(m, 17).merge(table.cell(m,19))
                 
@@ -95,7 +103,7 @@ def login_a1spec():
                 spec_tip = data[data["spec_tip"].str.contains("MPA")]
                 table.cell(5, 0).alignment=WD_ALIGN_VERTICAL.CENTER
                 #Conexões
-                n=m
+                n=m # 'N' é o contador auxiliar das linhas que não permite linhas sem dados no Word
                 spec_tip = data[data["spec_tip"].str.contains("TA|TB|TC|TL|TM|TN|TP|TR|TS|TT")]
                 table.cell(m, 0).text = "CONEXÕES"
                 for index, row in spec_tip.iterrows():
@@ -108,6 +116,7 @@ def login_a1spec():
                         table.cell(m, 14).text = row["spec_ncst"]
                         table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
                         table.cell(m, 20).text = row["spec_adc"]
+                        # O programa mescla as células em função da formatação do Template (realizado manualmente)
                         table.cell(m, 2).merge(table.cell(m,3))
                         table.cell(m, 4).merge(table.cell(m,5))
                         table.cell(m, 6).merge(table.cell(m,7))
@@ -116,12 +125,13 @@ def login_a1spec():
                         table.cell(m, 14).merge(table.cell(m,16))
                         table.cell(m, 17).merge(table.cell(m,19))
                         table.add_row()
-                        m+=1
-                try: 
-                    table.cell(n, 0).merge(table.cell(m-1,1)) 
+                        m+=1 # Incrementa Linha
+                try:
+                    table.cell(n, 0).merge(table.cell(m-1,1))       
                 except:
                     pass
                 #União
+                # Criando uma linha padrão na tabela
                 table.add_row()
                 table.cell(m, 0).text = "UNIÃO"
                 spec_tip = data[data["spec_tip"].str.contains("TUN")]
@@ -133,6 +143,7 @@ def login_a1spec():
                 table.cell(m, 14).text = spec_tip["spec_ncst"]
                 table.cell(m, 17).text = spec_tip["spec_mat"]+"-"+spec_tip["spec_nmat"]+"-"+spec_tip["spec_gr"]
                 table.cell(m, 20).text = spec_tip["spec_adc"]
+                # O programa mescla as células em função da formatação do Template (realizado manualmente)
                 table.cell(m, 2).merge(table.cell(m,3))
                 table.cell(m, 4).merge(table.cell(m,5))
                 table.cell(m, 6).merge(table.cell(m,7))
@@ -144,11 +155,12 @@ def login_a1spec():
                 m+=1
                 #Flanges
                 n=m
-                table.cell(m, 0).text.WD_ALIGN_VERTICAL = "FLANGES"
+                table.cell(m, 0).text = "FLANGES"
                 spec_tip = data[data["spec_tip"].str.contains("TF")]
                 for index, row in spec_tip.iterrows():
+                    # Criando uma linha padrão na tabela
                     table.add_row()
-                    table.cell(m, 1).text = row["spec_tip"].replace("TF","")
+                    table.cell(m, 1).text = row["spec_tip"].replace("T","")
                     table.cell(m, 2).text = row["spec_dmin"]
                     table.cell(m, 4).text = row["spec_dmax"]
                     table.cell(m, 6).text = row["spec_sch"]
@@ -157,6 +169,7 @@ def login_a1spec():
                     table.cell(m, 14).text = row["spec_ncst"]
                     table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]
                     table.cell(m, 20).text = row["spec_adc"]
+                    # O programa mescla as células em função da formatação do Template (realizado manualmente)
                     table.cell(m, 2).merge(table.cell(m,3))
                     table.cell(m, 4).merge(table.cell(m,5))
                     table.cell(m, 6).merge(table.cell(m,7))
@@ -166,7 +179,7 @@ def login_a1spec():
                     table.cell(m, 17).merge(table.cell(m,19))
                     m+=1
                 try:
-                    table.cell(n, 0).merge(table.cell(m-1,0)) #MESCLA VERTICALMENTE AS CÉLULAS 
+                    table.cell(n, 0).merge(table.cell(m-1,0))
                 except:
                     pass
                 #Tubos
@@ -174,6 +187,7 @@ def login_a1spec():
                 table.cell(m, 0).text = "TUBOS"
                 spec_tip = data[data["spec_tip"].str.contains("TTU")]
                 for index, row in spec_tip.iterrows():
+                    # Criando uma linha padrão na tabela
                     table.add_row()
                     table.cell(m, 2).text = row["spec_dmin"]
                     table.cell(m, 4).text = row["spec_dmax"]
@@ -183,6 +197,7 @@ def login_a1spec():
                     table.cell(m, 14).text = row["spec_ncst"]
                     table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
                     table.cell(m, 20).text = row["spec_adc"]
+                    # O programa mescla as células em função da formatação do Template (realizado manualmente)
                     table.cell(m, 2).merge(table.cell(m,3))
                     table.cell(m, 4).merge(table.cell(m,5))
                     table.cell(m, 6).merge(table.cell(m,7))
@@ -238,7 +253,6 @@ def login_a1spec():
             cb9.set("-")
             cb10.set("-")
             cb11.set("-")
-
         def const_values(value):
             cb3.configure(values=["-"])
             cb4.configure(values=["-"])
@@ -289,21 +303,13 @@ def login_a1spec():
         root.title("A1 SPEC GENERATOR - "+file)
         root.winfo_screenheight()
         lf0 = LabelFrame(root_frame, text="")
-        lf0.place(width=400,height=60,x=0,y=0)
+        lf0.place(width=450,height=60,x=0,y=0)
         l1 = Label(lf0, text="Item")
         l1.place(x=0, y=0)
         cursor.execute("select id_material_PK from spec_material")
         cb1 = ttk.Combobox(lf0, values=[x[0] for x in cursor.fetchall()], width=10)
         cb1.place(x=0, y=20)
         cb1.bind('<<ComboboxSelected>>', lambda values: tip_values(cb1.get()))
-        # Libera campo para inserção de tipo de Flange se Flange for selecionada
-#       if(cb1.get()=="TF"):
-#            l12 = Label(lf0, text="Tipo")
-#            l12.place(x=150, y=0)
-#            cursor.execute("select id_material_PK from spec_material") # MUDAR PARA SELECIONAR TIPO DE FLANGE
-#            cb12 = ttk.Combobox(lf0, values=[x[0] for x in cursor.fetchall()], width=10)
-#            cb12.place(x=150, y=20)
-#            cb12.bind('<<ComboboxSelected>>', lambda values: tip_values(cb12.get()))
         lf1 = LabelFrame(root_frame, text="")
         lf1.place(width=400,height=60,x=0,y=50)
         l2 = Label(lf1, text="Norma de construção")
@@ -366,21 +372,10 @@ def login_a1spec():
         b1.place(x=0, y=0)
         b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
-        lf9 = LabelFrame(root_frame, text="")
-        lf9.place(width=400,height=60,x=0,y=450)
-        b1 = Button(lf9, text="Generate", bg="orange", command=generate)
-        b1.place(x=0, y=15)
-        b1 = Button(lf9, text="Register", bg="orange", command=register)
-        b1.place(x=95, y=15)
+        l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",11))
+        l11.place(x=80, y=10)
         # Três botões foram inseridos para permitir alterações do usuário no catálogo de normas da Spec
-        lf10 = LabelFrame(root_frame, text="",bg="#646464")
-        lf10.place(width=10,height=450,x=400,y=0)
-        lf0 = LabelFrame(root_frame, text="")
-        lf0.place(width=485,height=50,x=410,y=0)
-        l1 = Label(lf0, text="SPECS CADASTRADAS")
-        l1.place(x=0, y=0)
-
- 
+    
     def new_spec():
         def close_new():
             nonlocal file
@@ -712,7 +707,7 @@ def login_a1spec():
     root = Tk()
     root.title("A1 SPEC GENERATOR")
     root.resizable(False,False)
-    bg1 = Canvas(root, bg="#F0F0F0", width=900, height=455)
+    bg1 = Canvas(root, bg="white", width=360, height=460)
     menubar = Menu(root)
     options = Menu(menubar, tearoff=0)
     options.add_command(label="New Spec", command=new_spec)
@@ -725,8 +720,21 @@ def login_a1spec():
     db_spec.add_command(label="Edit Db_spec", command=edit_db)
     menubar.add_cascade(label="Db_spec", menu=db_spec)
     root.config(menu=menubar)
-    root_frame = LabelFrame(root, text="", width=900, height=455)
+    root_frame = LabelFrame(root, text="", width=360, height=460)
     root_frame.place(x=0, y=0)
+    
+    b1 = Button(root_frame, text="NOVA SPEC", bg="orange", command=new_spec,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=60)
+
+    b1 = Button(root_frame, text="MODIFICAR SPEC", bg="orange", command=mod_spec,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=160)
+
+    b1 = Button(root_frame, text="CONSULTAR SPEC", bg="orange", command=consult_spec,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=260)
+
+    b1 = Button(root_frame, text="EDITAR BD", bg="orange", command=edit_db,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=360)
+    
     bg1.pack()
     root.mainloop()
 
@@ -734,11 +742,10 @@ def login_a1spec():
 frame0 = Tk()
 frame0.title("Login A1Spec")
 frame0.resizable(False,False)
-f0_l1 = Label(frame0, text="Password")
+f0_l1 = Label(frame0, text="Senha")
 f0_l1.pack(side="left")
 f0_e1 = Entry(frame0, width=25)
 f0_e1.pack(side="left")
 f0_b1 = Button(frame0, text="Login A1SPEC", bg="orange", command=login_a1spec)
 f0_b1.pack(side="left")
 frame0.mainloop()
-

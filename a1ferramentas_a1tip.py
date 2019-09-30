@@ -42,7 +42,8 @@ def db_mat(material_code, *args):
     cursor = con.cursor()
     cursor.execute("select material_code from tb_material where material_code=?",material_code)
     if cursor.fetchone():
-        cursor.execute("select * from tb_material where material_code=?",material_code)
+        #Seleciona tudo de tb_material e de tb_family
+        cursor.execute("select * from tb_material inner join tb_family on  tb_material.family_id = tb_family.family_id where material_code=?",material_code)
         return cursor.fetchone()
     else:
         if args:
