@@ -84,6 +84,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
     pd_sheet = pd_wb.parse(sheet_name=tipo_lista)
     pd_sheet[pd_sheet.columns[key[1]]] = pd_sheet[pd_sheet.columns[key[1]]].astype(str)
     qr_sheet[key[0]] = qr_sheet[key[0]].astype(str)
+    qr_sheet = qr_sheet.sort_values(by=[key[0]])
     lin=11
     lini=12
     plin=0

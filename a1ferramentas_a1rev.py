@@ -125,6 +125,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     key1 = cifs(key1)
     key2 = cifs(key2)
     new_template = kwargs.get("new_template")
+    lini = kwargs.get("linha_inicial")
     for title in pyxl_wb.sheetnames:
         if title != "CAPA" and title != "LEGEND1":
             if title in pd_wb.sheet_names:
@@ -135,12 +136,14 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
+                if not lini:
+                    lini = 1
                 del_list = []
                 pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
                 pd_sheet = pd_sheet.reset_index(drop=True)
                 pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
                 pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
-                for m in range(1, pyxl_sheet.max_row+1):
+                for m in range(lini, pyxl_sheet.max_row+1):
                     #Separa por área e depois verifica se a sequência está na área.
                     #Converte as colunas chaves e os valores de comparação para string.
                     #verificar se tem repetição na coluna no caso de key1=key2

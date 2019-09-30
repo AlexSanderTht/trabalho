@@ -12,11 +12,10 @@ Created on Tue Jul  9 16:06:49 2019
 @author: luiz.rocha
 """
 from os import listdir, getcwd
-from numpy import dtype, vstack, array, delete, sort, size, extract
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, read_csv
+from pandas import ExcelFile, DataFrame, np
 from tkinter import messagebox
 from time import strftime
 
@@ -29,12 +28,7 @@ def soma_mat(loc_arq, **kwargs):
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    data_type = dtype([("CODA1","<U12"),("QUANT", float),("TAG","<U15"),
-                       ("UNID", "<U4"),("DESC", f"<U{2**16}"),("DIM","<U30"),
-                       ("FAM","<U15"),("PESO", float)])
-    value = [("",0.0,"","","","","",0.0)]
-    mat = array(value, dtype=data_type) 
-    pos = 0 
+    mat = DataFrame({"CODA1":[np.nan], "QUANT":[np.nan], "TAG":[np.nan], "UNID":[np.nan], "DESC":[np.nan], "DIM":[np.nan], "FAM":[np.nan], "PESO":[np.nan]})
     try:
         list_dir = listdir(loc_arq)
     except:
@@ -61,37 +55,39 @@ def soma_mat(loc_arq, **kwargs):
                     #print("Não foi possível ler o arquivo!")
                     return
                 rows = [[y for y in x.split(" ") if y != ""] for x in arq_rows]
+                rows = [x for x in rows if "-" in x[0]]
                 for values in rows:
                     if len(values) >= 3:
                         key = db_mat(values[1])
                         if key:
                             #Caso o CODA1 esteja no banco de dados.
-                            if values[0] not in mat["TAG"]:
+                            if not mat["TAG"].isin([values[0]]).any():
                                 #TAG nova.
-                                newrow =  [(values[1], float(values[2]), values[0], key[4], key[2], key[6], key[16], key[7])]
-                                newrow = array(newrow, dtype=data_type) 
-                                mat = vstack((mat,newrow))
+                                df = DataFrame({"CODA1":[values[1]], "QUANT":[float(values[2])], "TAG":[values[0]], "UNID":[key[4]], "DESC":[key[2]], 
+                                                "DIM":[key[6]], "FAM":[key[16]], "PESO":[key[7]]})
+                                mat = mat.append(df, ignore_index=True)
                             else:
-                                #TAG existente.
-                                mat_tag = extract(mat["TAG"]==values[0],arr=mat)
-                                if values[1] not in mat_tag["CODA1"]:
-                                    newrow =  [(values[1], float(values[2]), values[0], key[4], key[2], key[6], key[16], key[7])]
-                                    newrow = array(newrow, dtype=data_type) 
-                                    mat = vstack((mat,newrow))
+                                area = mat[mat["TAG"]==values[0]]
+                                if not area["CODA1"].isin([values[1]]).any():
+                                    #CODA1 novo.
+                                    df = DataFrame({"CODA1":[values[1]], "QUANT":[float(values[2])], "TAG":[values[0]], "UNID":[key[4]], "DESC":[key[2]], 
+                                                "DIM":[key[6]], "FAM":[key[16]], "PESO":[key[7]]})
+                                    mat = mat.append(df, ignore_index=True)
                                 else:
-                                    pos = list(mat_tag["CODA1"]).index(values[1])
-                                    mat["QUANT"][pos] += float(values[2])
+                                    pos = area[area["CODA1"]==values[1]].index[0]
+                                    mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
                                   
-    mat = delete(mat, (0), axis=0)
-    mat = sort(mat, order="CODA1",axis=0)
+    mat.dropna(subset=["TAG", "CODA1"], inplace=True)
+    mat.sort_values(by=["TAG", "CODA1"], inplace=True)
+    mat.reset_index(inplace=True)
     return mat
 
 
-def imprimir_mat(template, array, rev):
+def imprimir_mat(template, df, rev):
     """
     Recebe os valores em:
         - template = local do arquivo que será usado como referência;
-        - array = array do numpy com a lista de típicos somados;
+        - df = dataframe do padas com a lista de materiais somados;
         - rev = Número da revisão.
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
     """    
@@ -116,7 +112,7 @@ def imprimir_mat(template, array, rev):
                 pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
     
     rev_column=0
-    for i in range(size(array,0)):
+    for i in range(df.shape[0]):
         qtd_rev_ant = 0
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
@@ -143,96 +139,97 @@ def imprimir_mat(template, array, rev):
             if title == "Relatório Geral":
                 #Atualização caso a planilha seja Relatório Geral.
                 max_column = 11
-                if pd_sheet[pd_sheet.columns[0]].isin([array["CODA1"].item(i)]).any():
+                if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==array["CODA1"].item(i)].index[0]+2
+                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
                     if qtd_rev_ant == 0:
                         #Quantidade da revisão anterior será utilizada para calcular o peso total
                         qtd_rev_ant = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
                     
                     pyxl_sheet.cell(row=loc,column=6).value = round(qtd_rev_ant,2)
-                    pyxl_sheet.cell(row=loc,column=7).value = round(qtd_rev_ant + array["QUANT"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=11).value = round((qtd_rev_ant + array["QUANT"].item(i))*array["PESO"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=7).value = round(qtd_rev_ant + df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=11).value = round((qtd_rev_ant + df["QUANT"].iloc[i])*df["PESO"].iloc[i],2)
                     #Sinalização do status do material.
-                    if array["QUANT"].item(i) == 0.0:
+                    if df["QUANT"].iloc[i] == 0.0:
                         pyxl_sheet.cell(row=loc,column=9).value = "-"
-                    elif array["QUANT"].item(i) > 0.0:
+                    elif df["QUANT"].iloc[i] > 0.0:
                         pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
-                    elif array["QUANT"].item(i) < 0.0:
+                    elif df["QUANT"].iloc[i] < 0.0:
                         pyxl_sheet.cell(row=loc,column=9).value = "SOBRA"
                 else:
                     #Caso o código não exista na lista.
                     loc = pyxl_sheet.max_row+1
-                    pyxl_sheet.cell(row=loc,column=1).value = array["CODA1"].item(i)
-                    pyxl_sheet.cell(row=loc,column=2).value = array["DESC"].item(i)
-                    pyxl_sheet.cell(row=loc,column=3).value = array["UNID"].item(i)
-                    pyxl_sheet.cell(row=loc,column=4).value = array["DIM"].item(i)
-                    pyxl_sheet.cell(row=loc,column=5).value = array["FAM"].item(i)
+                    pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=6).value = 0
-                    pyxl_sheet.cell(row=loc,column=7).value = round(array["QUANT"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=7).value = round(df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
                     pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
-                    pyxl_sheet.cell(row=loc,column=10).value = round(array["PESO"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=11).value = round(array["QUANT"].item(i)*array["PESO"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=10).value = round(df["PESO"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
             
             elif title == "Anexo I Relat Revisões":
                 #Atualização caso a planilha seja Anexo I Relat Revisões.
                 max_column = rev_column+2
-                if pd_sheet[pd_sheet.columns[0]].isin([array["CODA1"].item(i)]).any():
+                if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==array["CODA1"].item(i)].index[0]+2
-                    pyxl_sheet.cell(row=loc,column=rev_column).value = round(array["QUANT"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=rev_column+2).value = round((qtd_rev_ant + array["QUANT"].item(i))*array["PESO"].item(i))
+                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
+                    pyxl_sheet.cell(row=loc,column=rev_column).value = round(df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=rev_column+2).value = round((qtd_rev_ant + df["QUANT"].iloc[i])*df["PESO"].iloc[i])
                 else:
                     #Caso o código não exista na lista.
                     loc = pyxl_sheet.max_row+1
-                    pyxl_sheet.cell(row=loc,column=1).value = array["CODA1"].item(i)
-                    pyxl_sheet.cell(row=loc,column=2).value = array["DESC"].item(i)
-                    pyxl_sheet.cell(row=loc,column=3).value = array["UNID"].item(i)
-                    pyxl_sheet.cell(row=loc,column=4).value = array["DIM"].item(i)
-                    pyxl_sheet.cell(row=loc,column=5).value = array["FAM"].item(i)
-                    pyxl_sheet.cell(row=loc,column=rev_column).value = round(array["QUANT"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(array["PESO"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(array["QUANT"].item(i)*array["PESO"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=rev_column).value = round(df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESO"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
             
             elif title == "Anexo II Relat Total Suporte":
                 max_column = 10
-                if pd_sheet[pd_sheet.columns[0]].isin([array["TAG"].item(i)]).any():
+                if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
                     #Caso a tag já exista na lista.
-                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==array["TAG"].item(i)]#Coluna 0 é onde a tag fica no documento
-                    if area[area.columns[1]].isin([array["CODA1"].item(i)]).any():
+                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TAG"].iloc[i]]#Coluna 0 é onde a tag fica no documento
+                    if area[area.columns[1]].isin([df["CODA1"].iloc[i]]).any():
                         #Verifica se o código está dentro da tag e encontra a linha onde ele está no documento.
-                        loc = area[pd_sheet[area.columns[1]]==array["CODA1"].item(i)].index[0]+2
-                        pyxl_sheet.cell(row=loc,column=8).value = round(qtd_rev_ant + array["QUANT"].item(i),2)
-                        pyxl_sheet.cell(row=loc,column=9).value = round((qtd_rev_ant + array["QUANT"].item(i))*array["PESO"].item(i),2)
+                        loc = area[pd_sheet[area.columns[1]]==df["CODA1"].iloc[i]].index[0]+2
+                        quant_total = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float) + df["QUANT"].iloc[i]
+                        pyxl_sheet.cell(row=loc,column=8).value = round(quant_total,2)
+                        pyxl_sheet.cell(row=loc,column=9).value = round(quant_total*df["PESO"].iloc[i],2)
                     else:
                         #Caso o código não esteja dentro da tag ele é adcionado ao final.
-                        loc = area[pd_sheet[area.columns[1]]<array["CODA1"].item(i)].index[-1]+3
+                        loc = area[pd_sheet[area.columns[1]]<df["CODA1"].iloc[i]].index[-1]+3
                         pyxl_sheet.insert_rows(loc)
-                        pyxl_sheet.cell(row=loc,column=1).value = array["TAG"].item(i)
-                        pyxl_sheet.cell(row=loc,column=2).value = array["CODA1"].item(i)
+                        pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
+                        pyxl_sheet.cell(row=loc,column=2).value = df["CODA1"].iloc[i]
                         pyxl_sheet.cell(row=loc,column=3).value = "-"
                         pyxl_sheet.cell(row=loc,column=4).value = "-"
-                        pyxl_sheet.cell(row=loc,column=5).value = array["DESC"].item(i)
-                        pyxl_sheet.cell(row=loc,column=6).value = array["UNID"].item(i)
-                        pyxl_sheet.cell(row=loc,column=7).value = array["DIM"].item(i)
-                        pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
-                        pyxl_sheet.cell(row=loc,column=9).value = round(array["PESO"].item(i)*array["QUANT"].item(i),2)
+                        pyxl_sheet.cell(row=loc,column=5).value = df["DESC"].iloc[i]
+                        pyxl_sheet.cell(row=loc,column=6).value = df["UNID"].iloc[i]
+                        pyxl_sheet.cell(row=loc,column=7).value = df["DIM"].iloc[i]
+                        pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
+                        pyxl_sheet.cell(row=loc,column=9).value = round(df["PESO"].iloc[i]*df["QUANT"].iloc[i],2)
                         pyxl_sheet.cell(row=loc,column=10).value = "-"
                     
                 else:
                     #Caso a tag não exista na lista.
                     loc = pyxl_sheet.max_row+1
-                    pyxl_sheet.cell(row=loc,column=1).value = array["TAG"].item(i)
-                    pyxl_sheet.cell(row=loc,column=2).value = array["CODA1"].item(i)
+                    pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=2).value = df["CODA1"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=3).value = "-"
                     pyxl_sheet.cell(row=loc,column=4).value = "-"
-                    pyxl_sheet.cell(row=loc,column=5).value = array["DESC"].item(i)
-                    pyxl_sheet.cell(row=loc,column=6).value = array["UNID"].item(i)
-                    pyxl_sheet.cell(row=loc,column=7).value = array["DIM"].item(i)
-                    pyxl_sheet.cell(row=loc,column=8).value = round(array["QUANT"].item(i),2)
-                    pyxl_sheet.cell(row=loc,column=9).value = round(array["PESO"].item(i)*array["QUANT"].item(i),2)
+                    pyxl_sheet.cell(row=loc,column=5).value = df["DESC"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=6).value = df["UNID"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=7).value = df["DIM"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=9).value = round(df["PESO"].iloc[i]*df["QUANT"].iloc[i],2)
                     pyxl_sheet.cell(row=loc,column=10).value = "-"
             
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"

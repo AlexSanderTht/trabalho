@@ -8,6 +8,7 @@ Created on Thu Jul 11 18:18:58 2019
 from os import startfile, getcwd
 from tkinter import messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, Listbox
 from tkinter.filedialog import askdirectory, askopenfilename
+from pandas import DataFrame
 import getpass
 import re
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor
@@ -626,12 +627,12 @@ def a1mat_open():
     frame6.iconbitmap(getcwd()+"\A1Ferramentas.ico")
     bg6 = Canvas(frame6, bg="white", width=400, height=125)
     local = ""
-    tip = None
+    tip = DataFrame()
     def sel_dir():
         nonlocal local
         nonlocal tip
         local = askdirectory()
-        tip = None
+        tip = DataFrame()
         if local != "":
             f6_l1.config(text="Pasta: "+local.split("/")[-1])
         else:
@@ -649,9 +650,9 @@ def a1mat_open():
     def gerar_tip():
         nonlocal tip
         nonlocal local_template
-        if tip == None:
+        if tip.empty:
             tip = soma_mat(local, label=f6_l3)
-        if tip != None:                
+        if not tip.empty:                
             rev = verifica_valor(f6_e1.get(), int)
             if type(rev) == int:
                 printip, pd_wb, local_template = imprimir_mat(local_template, tip, rev) #Gera um workbook e um dataframe.
