@@ -63,8 +63,8 @@ def login_a1spec():
                     
                     messagebox.showinfo("aviso", "Item cadastrado com Sucesso!")
                     Reg = Reg + 1
-                    l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",11))
-                    l11.place(x=80, y=10)
+                    l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",10))
+                    l11.place(x=110, y=10)
                     
                 else:
                     messagebox.showinfo("aviso", "Selecione uma opção para o diâmetro menor!")
@@ -372,8 +372,8 @@ def login_a1spec():
         b1.place(x=0, y=0)
         b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
-        l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",11))
-        l11.place(x=80, y=10)
+        l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",10))
+        l11.place(x=110, y=15)
         # Três botões foram inseridos para permitir alterações do usuário no catálogo de normas da Spec
     
     def new_spec():
