@@ -222,7 +222,7 @@ def a1list_open():
     def gerar_doc():
         tipo_lista = sel_lista.get()
         rev = verifica_valor(f3_e1.get(), int)
-        if rev == None:
+        if type(rev) != int:
             messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
             return
         
@@ -356,7 +356,7 @@ def a1pro_open():
     
         coef = verifica_valor(coef, float)
         if tipo:
-            if coef != None:
+            if type(coef) == float:
                 if tam <= t_max:
                     opcoes_tip = op_tip(array_tip=opcoes_tip, tag_tip=opcoes_tip["TAG"].item(ind), coda1_tip=opcoes_tip["CODA1"].item(ind), 
                                         opcao_tip=tipo, valor_tip=coef) 
@@ -624,7 +624,6 @@ def a1mat_open():
     frame6.grab_set()
     frame6.iconbitmap(getcwd()+"\A1Ferramentas.ico")
     bg6 = Canvas(frame6, bg="white", width=400, height=125)
-    var_rev = IntVar()
     local = ""
     tip = None
     def sel_dir():
@@ -633,69 +632,65 @@ def a1mat_open():
         local = askdirectory()
         tip = None
         if local != "":
-            f1_l1.config(text="Pasta: "+local.split("/")[-1])
+            f6_l1.config(text="Pasta: "+local.split("/")[-1])
         else:
-            f1_l1.config(text="Selecione a pasta com os materiais.")
+            f6_l1.config(text="Selecione a pasta com os materiais.")
     
     local_template = ""
     def sel_arq():
         nonlocal local_template
         local_template = askopenfilename()
         if local_template != "":
-            f1_l2.config(text="Arquivo: "+local_template.split("/")[-1])
+            f6_l2.config(text="Arquivo: "+local_template.split("/")[-1])
         else:
-            f1_l2.config(text="Selecione o arquivo de template/revisão.")
+            f6_l2.config(text="Selecione o arquivo de template/revisão.")
     
     def gerar_tip():
         nonlocal tip
         nonlocal local_template
         if tip == None:
-            tip = soma_mat(local, label=f1_l3)
+            tip = soma_mat(local, label=f6_l3)
         if tip != None:                
-            rev = var_rev.get()
-            printip, pd_wb, local_template = imprimir_mat(local_template, tip, rev) #Gera um workbook e um dataframe.
-            if printip != None:
-                printip = revisar_excel(printip, pd_wb, "B", None, rev) #Verifica as mudanças no workbook.
-                
-                if printip:
+            rev = verifica_valor(f6_e1.get(), int)
+            if type(rev) == int:
+                printip, pd_wb, local_template = imprimir_mat(local_template, tip, rev) #Gera um workbook e um dataframe.
+                if printip != None:
+                    printip = revisar_excel(printip, pd_wb, "A", "B", rev) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
                         printip.close()
-                        messagebox.showinfo("Aviso", "Típico foi criado com sucesso!")
+                        messagebox.showinfo("Aviso", "Lista de materiais foi criado com sucesso!")
                         startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
                     return
+            else:
+                messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+                return
         
-        messagebox.showinfo("Aviso", "Não foi possível criar o típico!")
+        messagebox.showinfo("Aviso", "Não foi possível criar a lista de materiais!")
         return
     
     #GUI A1Tip.
-    f1_lf1 = LabelFrame(frame6, text="Arquivos")
-    f1_lf1.place(width=400,height=60,x=0,y=0)
-    f1_b1 = Button(f1_lf1, text="...", command=sel_dir)
-    f1_b1.place(width=20, height=20, x=0, y=0)
-    f1_l1 = Label(f1_lf1, text="Selecione a pasta com os materiais.", bg="orange", anchor="nw")
-    f1_l1.place(width=300, height=20, x=20, y=0)
-    f1_b2 = Button(f1_lf1, text="...", command=sel_arq)
-    f1_b2.place(width=20, height=20, x=0, y=20)
-    f1_l2 = Label(f1_lf1, text="Selecione o arquivo de template/revisão.", bg="orange", anchor="nw")
-    f1_l2.place(width=300, height=20, x=20, y=20)
-    f1_b3 = Button(f1_lf1, text="Gerar típico", command=gerar_tip)
-    f1_b3.place(width=100, height=40, x=295, y=0)
-    f1_lf2 = LabelFrame(frame6, text="Opções")
-    f1_lf2.place(width=400,height=40,x=0,y=60)
-    f1_r1 = Radiobutton(f1_lf2, text="RV0", variable=var_rev, value=0)
-    f1_r1.place(width=44,height=20,x=0,y=0)
-    f1_r2 = Radiobutton(f1_lf2, text="RV1", variable=var_rev, value=1)
-    f1_r2.place(width=44,height=20,x=44,y=0)
-    f1_r3 = Radiobutton(f1_lf2, text="RV2", variable=var_rev, value=2)
-    f1_r3.place(width=44,height=20,x=88,y=0)
-    f1_r4 = Radiobutton(f1_lf2, text="RV3", variable=var_rev, value=3)
-    f1_r4.place(width=44,height=20,x=132,y=0)
-    f1_r5 = Radiobutton(f1_lf2, text="RV4", variable=var_rev, value=4)
-    f1_r5.place(width=44,height=20,x=176,y=0)
-    f1_l3 = Label(frame6, bg="orange", anchor="center")
-    f1_l3.place(width=40, height=20, x=5, y=105)
+    f6_lf1 = LabelFrame(frame6, text="Arquivos")
+    f6_lf1.place(width=400,height=60,x=0,y=0)
+    f6_b1 = Button(f6_lf1, text="...", command=sel_dir)
+    f6_b1.place(width=20, height=20, x=0, y=0)
+    f6_l1 = Label(f6_lf1, text="Selecione a pasta com os materiais.", bg="orange", anchor="nw")
+    f6_l1.place(width=300, height=20, x=20, y=0)
+    f6_b2 = Button(f6_lf1, text="...", command=sel_arq)
+    f6_b2.place(width=20, height=20, x=0, y=20)
+    f6_l2 = Label(f6_lf1, text="Selecione o arquivo de template/revisão.", bg="orange", anchor="nw")
+    f6_l2.place(width=300, height=20, x=20, y=20)
+    f6_b3 = Button(f6_lf1, text="Gerar lista", command=gerar_tip)
+    f6_b3.place(width=100, height=40, x=295, y=0)
+    f6_lf2 = LabelFrame(frame6, text="Opções")
+    f6_lf2.place(width=400,height=40,x=0,y=60)
+    f6_l3 = Label(f6_lf2, text="Revisão", bg="orange")
+    f6_l3.place(x=0,y=0)
+    f6_e1 = Entry(f6_lf2, width=10)
+    f6_e1.place(x=45,y=0)
+    f6_l3 = Label(frame6, bg="orange", anchor="center")
+    f6_l3.place(width=40, height=20, x=5, y=105)
     bg6.pack()
     frame6.mainloop()
 
@@ -739,8 +734,4 @@ l1 = Label(lf5, wraplength=350,text="materiais tekla e pdms.",bg="orange", justi
 l1.place(x=50,y=0)
 
 bg.pack()
-root.mainloop()
-
-root = Tk()
-template = askopenfilename()
 root.mainloop()

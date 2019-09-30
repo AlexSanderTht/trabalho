@@ -85,11 +85,13 @@ def gerar_lista(lista, query, tipo_lista, rev):
     pd_sheet[pd_sheet.columns[key[1]]] = pd_sheet[pd_sheet.columns[key[1]]].astype(str)
     qr_sheet[key[0]] = qr_sheet[key[0]].astype(str)
     lin=11
+    lini=12
     plin=0
     new_temp = False
     #Lista de instrumentos.
     if tipo_lista == "Lista Instrumentos":
         lin+=1
+        lini=14
         if pyxl_sheet.cell(row=14, column=1).value == None:
             #Caso especial quando a revisão está certificada.
             new_temp = True
@@ -137,11 +139,19 @@ def gerar_lista(lista, query, tipo_lista, rev):
         elif rev != 0 and new_temp == False:
             #Sequência nova.
             malha = pd_sheet[pd_sheet[pd_sheet.columns[key[1]]] < qr_sheet[key[0]].iloc[i]]
-            lin = malha[malha.columns[key[1]]].index[-1] + 3 + plin
+            if malha.empty:
+                lin = lini+plin
+            else:
+                lin = malha[malha.columns[key[1]]].index[-1] + 3 + plin
             if tipo_lista == "Lista Instrumentos" and isnull(qr_sheet[qr_sheet.columns[4]].iloc[i]) == True:
                 pyxl_sheet.insert_rows(lin, 2)
                 plin+=2
-                lin+=1
+                if lin != lini:
+                    lin+=1
+                else:
+                    for j in range(1, pyxl_sheet.max_column+1):
+                        pyxl_sheet.cell(row=lin+1,column=j).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
+                    
             else:
                 pyxl_sheet.insert_rows(lin)
                 plin+=1
