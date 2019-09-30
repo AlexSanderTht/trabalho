@@ -8,7 +8,8 @@ Created on Thu Jul 11 18:18:58 2019
 from os import startfile, getcwd
 from tkinter import messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, Listbox
 from tkinter.filedialog import askdirectory, askopenfilename
-
+import getpass
+import re
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
@@ -735,3 +736,18 @@ l1.place(x=50,y=0)
 
 bg.pack()
 root.mainloop()
+
+# Função que Restringe acesso ao usuário
+def check_string():
+    #no need to pass arguments to function if you're not using them
+    w = getpass.getuser()
+    arquivoUsers = "P:/SEA/PDMS/USUARIO/USERS"
+    #open the file using `with` context manager, it'll automatically close the file for you
+    with open(arquivoUsers) as f:
+        found = False
+        for line in f:  #iterate over the file one line at a time(memory efficient)
+            if re.search("\b{0}\b".format(w),line):    #if string found is in current line then print it
+                found = True
+        if not found:
+            found = False
+    return found

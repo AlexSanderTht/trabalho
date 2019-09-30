@@ -11,7 +11,6 @@ from pandas import ExcelFile, DataFrame, np, isnull
 from openpyxl import load_workbook
 from copy import copy
 
-
 def verifica_valor(valor, tipo):
     """
     Verifica se o valor é float ou string sem numeros, 
