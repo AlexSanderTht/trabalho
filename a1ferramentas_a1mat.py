@@ -11,11 +11,11 @@ Created on Tue Jul  9 16:06:49 2019
 
 @author: luiz.rocha
 """
-from os import listdir, getcwd
+from os import listdir, getcwd, remove
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np
+from pandas import ExcelFile, DataFrame, np, read_excel
 from tkinter import messagebox
 from time import strftime
 
@@ -90,7 +90,7 @@ def imprimir_mat(template, df, rev):
         - df = dataframe do padas com a lista de materiais somados;
         - rev = Número da revisão.
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
-    """    
+    """  
     if template == "":
         template = f"{getcwd()}/TEM-011_MTO-SUP-SEC.xlsx"
     try:
@@ -111,45 +111,51 @@ def imprimir_mat(template, df, rev):
             else:
                 pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
     
+    #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     rev_column=0
+    pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
+    max_column = pyxl_sheet.max_column
+    for j in range(1, max_column+1):
+        value = pyxl_sheet.cell(row=11, column=j).value
+        if type(value) == str:
+            if "REV" in value:
+                rev_column = j+1
+    if rev > 0:
+        #Salva como backup para que o arquivo possar ser lido pelo pandas
+        pyxl_sheet.insert_cols(rev_column, 1)
+        bk_template = template.replace('.xlsx', '_bk.xlsx')
+        pyxl_wb.save(bk_template)
+        bk_pd_wb = ExcelFile(bk_template)
+        remove(bk_template)
+    else:
+        rev_column-=1
+    
+    pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+    pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
+    pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
+    pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+    pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+    pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+    
     for i in range(df.shape[0]):
         qtd_rev_ant = 0
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title)
-            if rev_column == 0 and title == "Anexo I Relat Revisões":
-                #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
-                max_column = pyxl_sheet.max_column
-                for j in range(1, max_column+1):
-                    value = pyxl_sheet.cell(row=11, column=j).value
-                    if type(value) == str:
-                        if "REV" in value:
-                            rev_column = j+1
-                if rev > 0:
-                    pyxl_sheet.insert_cols(rev_column, 1)
-                else:
-                    rev_column-=1
-                
-                pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-                pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
-                pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
-                pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-                pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-                pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
             if title == "Relatório Geral":
                 #Atualização caso a planilha seja Relatório Geral.
                 max_column = 11
                 if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
                     loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
-                    if qtd_rev_ant == 0:
-                        #Quantidade da revisão anterior será utilizada para calcular o peso total
-                        qtd_rev_ant = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
+                    #Quantidade da revisão anterior será utilizada para calcular o peso total
+                    qtd_rev_ant = verifica_valor(pyxl_sheet.cell(row=loc,column=6).value,float)                    
+                    pyxl_sheet.cell(row=loc,column=7).value = round(verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float) + df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=8).value = round(verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float) + df["QUANT"].iloc[i],2)
+                    pyxl_sheet.cell(row=loc,column=11).value = round(verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float) + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
                     
-                    pyxl_sheet.cell(row=loc,column=6).value = round(qtd_rev_ant,2)
-                    pyxl_sheet.cell(row=loc,column=7).value = round(qtd_rev_ant + df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=11).value = round((qtd_rev_ant + df["QUANT"].iloc[i])*df["PESO"].iloc[i],2)
+                    if loc == 32:
+                        print("depois", pyxl_sheet.cell(row=32, column=6).value)
                     #Sinalização do status do material.
                     if df["QUANT"].iloc[i] == 0.0:
                         pyxl_sheet.cell(row=loc,column=9).value = "-"
@@ -244,6 +250,8 @@ def imprimir_mat(template, df, rev):
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
                 
     pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
+    if rev > 0:
+        pd_wb = bk_pd_wb
     for i in range(12, pyxl_sheet.max_row):
         if pyxl_sheet.cell(row=i,column=rev_column).value == None:
             pyxl_sheet.cell(row=i,column=rev_column).value = 0
