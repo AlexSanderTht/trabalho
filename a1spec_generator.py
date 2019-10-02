@@ -69,7 +69,7 @@ def login_a1spec():
                     
                     messagebox.showinfo("aviso", "Item cadastrado com Sucesso!")
                     Reg = Reg + 1
-                    l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",10))
+                    l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
                     l11.place(x=120, y=15)
 
   
@@ -97,6 +97,7 @@ def login_a1spec():
                 font = style.font
                 font.name = 'Arial Narrow'
                 font.size = Pt(9)
+                table.cell(0, 20).text = file
 
                 # Mesclando células 
                 table.cell(m, 17).merge(table.cell(m,19))
@@ -133,6 +134,7 @@ def login_a1spec():
                         table.cell(m, 17).merge(table.cell(m,19))
                         table.add_row()
                         m+=1 # Incrementa Linha
+                
                 try:
                     table.cell(n, 0).merge(table.cell(m-1,1))       
                 except:
@@ -167,7 +169,7 @@ def login_a1spec():
                 for index, row in spec_tip.iterrows():
                     # Criando uma linha padrão na tabela
                     table.add_row()
-                    table.cell(m, 1).text = row["spec_tip"].replace("T","")
+                    table.cell(m, 1).text = row["spec_tip"].replace("TF","")
                     table.cell(m, 2).text = row["spec_dmin"]
                     table.cell(m, 4).text = row["spec_dmax"]
                     table.cell(m, 6).text = row["spec_sch"]
@@ -227,7 +229,7 @@ def login_a1spec():
                 table.cell(m, 2).merge(table.cell(m,20))
                 saveas = askdirectory()
                 saveas = getcwd()
-                file= "teste_spec"
+                #file= "teste_spec"
                 document.save(f"{saveas}/{file}.docx")
                 startfile(f"{saveas}/{file}.docx")
         
@@ -357,7 +359,7 @@ def login_a1spec():
         cb8.place(x=0, y=20)
         lf5 = LabelFrame(root_frame, text="")
         lf5.place(width=400,height=60,x=0,y=250)
-        l9 = Label(lf5, text="Espessura")
+        l9 = Label(lf5, text="Espessura ou Classe")
         l9.place(x=0, y=0)
         cb9 = ttk.Combobox(lf5, values=["-"], width=10)
         cb9.place(x=0, y=20)
@@ -380,7 +382,7 @@ def login_a1spec():
         b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
 
-        l11 = Label(lf8, text="O número de Specs cadastradas é: " + str(Reg),anchor="nw",font=("Arial",10))
+        l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
         l11.place(x=120, y=15)
 
 
@@ -414,7 +416,7 @@ def login_a1spec():
         f1_b1 = Button(frame1, text="Create new", bg="orange", command=close_new)
         f1_b1.pack(side="left")
         frame1.mainloop()
-    
+
     def mod_spec():
         def close_mod():
             nonlocal file
