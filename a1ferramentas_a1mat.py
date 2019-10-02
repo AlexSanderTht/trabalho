@@ -78,7 +78,7 @@ def soma_mat(loc_arq, **kwargs):
                                     mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
                                   
     mat.dropna(subset=["TAG", "CODA1"], inplace=True)
-    mat.sort_values(by=["TAG", "CODA1"], inplace=True)
+    mat.sort_values(by=["CODA1"], inplace=True)
     mat.reset_index(inplace=True)
     return mat
 
@@ -111,6 +111,17 @@ def imprimir_mat(template, df, rev):
             else:
                 pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
     
+    #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
+    pyxl_sheet = pyxl_wb["Relatório Geral"]
+    for j in range(12, pyxl_sheet.max_row+1):
+        old_value = verifica_valor(pyxl_sheet.cell(row=j, column=7).value,float)
+        if old_value == None:
+            old_value = 0
+        pyxl_sheet.cell(row=j, column=6).value = old_value
+        pyxl_sheet.cell(row=j, column=8).value = -1*old_value
+        pyxl_sheet.cell(row=j, column=7).value = 0
+        pyxl_sheet.cell(row=j, column=11).value = 0
+    
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     rev_column=0
     pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
@@ -120,6 +131,7 @@ def imprimir_mat(template, df, rev):
         if type(value) == str:
             if "REV" in value:
                 rev_column = j+1
+                
     if rev > 0:
         #Salva como backup para que o arquivo possar ser lido pelo pandas
         pyxl_sheet.insert_cols(rev_column, 1)
@@ -130,6 +142,17 @@ def imprimir_mat(template, df, rev):
     else:
         rev_column-=1
     
+    if rev > 0:
+        #Utiliza o valor da revisão anterior.
+        for j in range(12, pyxl_sheet.max_row+1):
+            pyxl_sheet.cell(row=j, column=rev_column).value = -1*pyxl_sheet.cell(row=j, column=rev_column-1).value
+    else:
+        for j in range(12, pyxl_sheet.max_row+1):
+            pyxl_sheet.cell(row=j, column=rev_column).value = 0
+    
+    for j in range(12, pyxl_sheet.max_row+1):
+            pyxl_sheet.cell(row=j, column=rev_column+2).value = 0
+    
     pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
     pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
     pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
@@ -137,8 +160,13 @@ def imprimir_mat(template, df, rev):
     pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
     pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
     
+    #zera as colunas para recalcular.
+    pyxl_sheet = pyxl_wb["Anexo II Relat Total Suporte"]
+    for j in range(12, pyxl_sheet.max_row+1):
+        pyxl_sheet.cell(row=j, column=8).value = 0
+        pyxl_sheet.cell(row=j, column=9).value = 0
+    
     for i in range(df.shape[0]):
-        qtd_rev_ant = 0
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title)
@@ -148,35 +176,45 @@ def imprimir_mat(template, df, rev):
                 if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
                     loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
-                    #Quantidade da revisão anterior será utilizada para calcular o peso total
-                    qtd_rev_ant = verifica_valor(pyxl_sheet.cell(row=loc,column=6).value,float)                    
-                    pyxl_sheet.cell(row=loc,column=7).value = round(verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float) + df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=8).value = round(verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float) + df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=11).value = round(verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float) + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
-                    
-                    if loc == 32:
-                        print("depois", pyxl_sheet.cell(row=32, column=6).value)
-                    #Sinalização do status do material.
-                    if df["QUANT"].iloc[i] == 0.0:
-                        pyxl_sheet.cell(row=loc,column=9).value = "-"
-                    elif df["QUANT"].iloc[i] > 0.0:
-                        pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
-                    elif df["QUANT"].iloc[i] < 0.0:
-                        pyxl_sheet.cell(row=loc,column=9).value = "SOBRA"
                 else:
                     #Caso o código não exista na lista.
-                    loc = pyxl_sheet.max_row+1
+                    loc = pyxl_sheet.max_row
+                    if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
+                        loc += 1
+
                     pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=6).value = 0
-                    pyxl_sheet.cell(row=loc,column=7).value = round(df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
                     pyxl_sheet.cell(row=loc,column=10).value = round(df["PESO"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                
+                #Quantidade da revisão anterior será utilizada para calcular o valor atual.
+                column_g_value = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
+                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
+                column_l_value = verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float)
+                if column_g_value == None:
+                    column_g_value = 0
+                if column_h_value == None:
+                    column_h_value = 0
+                if column_l_value == None:
+                    column_l_value = 0
+                pyxl_sheet.cell(row=loc,column=7).value = round(column_g_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=8).value = round(column_h_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=11).value = round(column_l_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                
+                #Sinalização do status do material.
+                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
+                if column_h_value == None:
+                    column_h_value = 0
+                
+                if column_h_value == 0.0:
+                    pyxl_sheet.cell(row=loc,column=9).value = "-"
+                elif column_h_value > 0.0:
+                    pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
+                elif column_h_value < 0.0:
+                    pyxl_sheet.cell(row=loc,column=9).value = "SOBRA"
             
             elif title == "Anexo I Relat Revisões":
                 #Atualização caso a planilha seja Anexo I Relat Revisões.
@@ -184,49 +222,50 @@ def imprimir_mat(template, df, rev):
                 if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
                     loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
-                    pyxl_sheet.cell(row=loc,column=rev_column).value = round(df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=rev_column+2).value = round((qtd_rev_ant + df["QUANT"].iloc[i])*df["PESO"].iloc[i])
                 else:
                     #Caso o código não exista na lista.
-                    loc = pyxl_sheet.max_row+1
+                    loc = pyxl_sheet.max_row
+                    if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
+                        loc += 1
+
                     pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=rev_column).value = round(df["QUANT"].iloc[i],2)
                     pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESO"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                
+                #Quantidade da revisão anterior será utilizada para calcular o valor atual.
+                column_rev_value = verifica_valor(pyxl_sheet.cell(row=loc,column=rev_column).value,float)
+                column_rev_plus2_value = verifica_valor(pyxl_sheet.cell(row=loc,column=rev_column+2).value,float)
+                if column_rev_value == None:
+                    column_rev_value = 0
+                if column_rev_plus2_value == None:
+                    column_rev_plus2_value = 0
+                
+                pyxl_sheet.cell(row=loc,column=rev_column).value = round(column_rev_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(column_rev_plus2_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
             
             elif title == "Anexo II Relat Total Suporte":
                 max_column = 10
+                new_row = True
                 if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
                     #Caso a tag já exista na lista.
                     area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TAG"].iloc[i]]#Coluna 0 é onde a tag fica no documento
                     if area[area.columns[1]].isin([df["CODA1"].iloc[i]]).any():
                         #Verifica se o código está dentro da tag e encontra a linha onde ele está no documento.
                         loc = area[pd_sheet[area.columns[1]]==df["CODA1"].iloc[i]].index[0]+2
-                        quant_total = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float) + df["QUANT"].iloc[i]
-                        pyxl_sheet.cell(row=loc,column=8).value = round(quant_total,2)
-                        pyxl_sheet.cell(row=loc,column=9).value = round(quant_total*df["PESO"].iloc[i],2)
+                        new_row = False
                     else:
                         #Caso o código não esteja dentro da tag ele é adcionado ao final.
-                        loc = area[pd_sheet[area.columns[1]]<df["CODA1"].iloc[i]].index[-1]+3
+                        loc = area.index[-1]+3
                         pyxl_sheet.insert_rows(loc)
-                        pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
-                        pyxl_sheet.cell(row=loc,column=2).value = df["CODA1"].iloc[i]
-                        pyxl_sheet.cell(row=loc,column=3).value = "-"
-                        pyxl_sheet.cell(row=loc,column=4).value = "-"
-                        pyxl_sheet.cell(row=loc,column=5).value = df["DESC"].iloc[i]
-                        pyxl_sheet.cell(row=loc,column=6).value = df["UNID"].iloc[i]
-                        pyxl_sheet.cell(row=loc,column=7).value = df["DIM"].iloc[i]
-                        pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
-                        pyxl_sheet.cell(row=loc,column=9).value = round(df["PESO"].iloc[i]*df["QUANT"].iloc[i],2)
-                        pyxl_sheet.cell(row=loc,column=10).value = "-"
                     
                 else:
                     #Caso a tag não exista na lista.
                     loc = pyxl_sheet.max_row+1
+                
+                if new_row:
                     pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=2).value = df["CODA1"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=3).value = "-"
@@ -234,9 +273,18 @@ def imprimir_mat(template, df, rev):
                     pyxl_sheet.cell(row=loc,column=5).value = df["DESC"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=6).value = df["UNID"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=7).value = df["DIM"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=8).value = round(df["QUANT"].iloc[i],2)
-                    pyxl_sheet.cell(row=loc,column=9).value = round(df["PESO"].iloc[i]*df["QUANT"].iloc[i],2)
                     pyxl_sheet.cell(row=loc,column=10).value = "-"
+                
+                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
+                column_i_value = verifica_valor(pyxl_sheet.cell(row=loc,column=9).value,float)
+                if column_h_value == None:
+                    column_h_value = 0
+                if column_i_value == None:
+                    column_i_value = 0
+                
+                pyxl_sheet.cell(row=loc,column=8).value = round(column_h_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=9).value = round(column_i_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                    
             
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30

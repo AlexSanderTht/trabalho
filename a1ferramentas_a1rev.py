@@ -48,25 +48,14 @@ def verificar_valores(valor1, valor2):
     
     if isnull(valor2):
         valor2 = None
-<<<<<<< HEAD
-    
+
     if valor1 == None and valor2 == None:
         return False
     if valor1 != None and valor2 == None:
         return True
     elif valor2 != None and valor1 == None:
         return True
-    
-=======
-    
-    if valor1 == None and valor2 == None:
-        return False
-    if valor1 != None and valor2 == None:
-        return True
-    elif valor2 != None and valor1 == None:
-        return True
-    
->>>>>>> master
+
     valor1 = verifica_valor(valor1, float)
     valor2 = verifica_valor(valor2, float)
     if type(valor1) != float or type(valor2) != float:
@@ -149,7 +138,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             if rev !=0 and new_template != True:
                 if not lini:
                     lini = 1
-                del_list = []
+                del_list = [x for x in range(lini-2)]
                 pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
                 pd_sheet = pd_sheet.reset_index(drop=True)
                 pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)

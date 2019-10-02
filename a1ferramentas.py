@@ -657,7 +657,7 @@ def a1mat_open():
             if type(rev) == int:
                 printip, pd_wb, local_template = imprimir_mat(local_template, tip, rev) #Gera um workbook e um dataframe.
                 if printip != None:
-                    printip = revisar_excel(printip, pd_wb, "A", "B", rev) #Verifica as mudanças no workbook.
+                    printip = revisar_excel(printip, pd_wb, "A", "B", rev, linha_inicial=12) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
@@ -737,19 +737,3 @@ l1.place(x=50,y=0)
 
 bg.pack()
 root.mainloop()
-
-# Função que Restringe acesso ao usuário por meio de um TXT localizado em "P:/APL/SEA/USUARIO"
-def check_string():
-    #no need to pass arguments to function if you're not using them
-    w = getpass.getuser()
-    arquivoUsers = "P:/APL/SEA/USUARIO"
-    #open the file using `with` context manager, it'll automatically close the file for you
-    with open(arquivoUsers) as f:
-        found = False
-        for line in f:  #iterate over the file one line at a time(memory efficient)
-            if re.search("\b{0}\b".format(w),line):    #if string found is in current line then print it
-                found = True
-        if not found:
-            found = False
-    return found
-
