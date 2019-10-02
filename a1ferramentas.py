@@ -738,11 +738,11 @@ l1.place(x=50,y=0)
 bg.pack()
 root.mainloop()
 
-# Função que Restringe acesso ao usuário
+# Função que Restringe acesso ao usuário por meio de um TXT localizado em "P:/APL/SEA/USUARIO"
 def check_string():
     #no need to pass arguments to function if you're not using them
     w = getpass.getuser()
-    arquivoUsers = "P:/SEA/PDMS/USUARIO/USERS"
+    arquivoUsers = "P:/APL/SEA/USUARIO"
     #open the file using `with` context manager, it'll automatically close the file for you
     with open(arquivoUsers) as f:
         found = False
@@ -752,3 +752,4 @@ def check_string():
         if not found:
             found = False
     return found
+

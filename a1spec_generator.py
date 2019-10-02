@@ -18,11 +18,13 @@ from docx import Document
 from docx.shared import Pt #PARA FORMATAR FONTE
 from docx.enum.table import WD_ALIGN_VERTICAL # Para formatar alinhamentos
 
-# Essa variável 'Reg' conta o número de registros criados na Spec
-Reg = 0
+
+Reg = 0 # Variável que conta o número de registros no Label Frame 8
+
 
 def login_a1spec():
     #-- Realiza login se a senha estiver correta --
+
     if f0_e1.get() == "":
         frame0.destroy()
     else:
@@ -33,6 +35,8 @@ def login_a1spec():
                                        "spec_fab":[0], "spec_mat":[0], "spec_gr":[0], 
                                        "spec_adc":[0], "spec_ncst":[0], "spec_nmat":[0]})
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
+    #con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_spec;USER=dbspec;PASSWORD=BJurKgK8l2I3bsWXwBM9")
+    
     cursor = con.cursor()    
     
     def edit_spec():
@@ -40,9 +44,11 @@ def login_a1spec():
         #Registra o material na spec.
         def register():
             nonlocal data
+            global Reg
             if cb1.get() != "":
                 if cb3.get() != "-":
                     global Reg
+
                     #--Pega os valores dos campos do formulário e os associa a um dicionário--#
                     df = DataFrame({"spec_tip":[cb1.get()], "spec_dmin":[cb3.get()], "spec_dmax":[cb4.get()],"spec_sch":[cb9.get()], "spec_ext":[cb10.get()],
                                                 "spec_fab":[cb8.get()], "spec_mat":[cb6.get()], "spec_gr":[cb7.get()],
@@ -60,11 +66,13 @@ def login_a1spec():
                     data = data.sort_values(by=["spec_tip","spec_dmin"])
                     values = list({x for x in data["spec_adc"]})
                     cb11.configure(values=values)
-                    Reg=Reg+1 # Incrementa número de Itens cadastrados
-                    messagebox.showinfo("Registrado com sucesso!")
-                    l12 = Label(lf8, text="Número de Itens cadastrados: " + str(Reg),anchor="nw",font=("Arial",11))
-                    l12.place(x=110, y = 10)
                     
+                    messagebox.showinfo("aviso", "Item cadastrado com Sucesso!")
+                    Reg = Reg + 1
+                    l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
+                    l11.place(x=120, y=15)
+
+  
                 else:
                     messagebox.showinfo("aviso", "Selecione uma opção para o diâmetro menor!")
                     return
@@ -89,6 +97,7 @@ def login_a1spec():
                 font = style.font
                 font.name = 'Arial Narrow'
                 font.size = Pt(9)
+                table.cell(0, 20).text = file
 
                 # Mesclando células 
                 table.cell(m, 17).merge(table.cell(m,19))
@@ -124,7 +133,8 @@ def login_a1spec():
                         table.cell(m, 14).merge(table.cell(m,16))
                         table.cell(m, 17).merge(table.cell(m,19))
                         table.add_row()
-                        m+=1
+                        m+=1 # Incrementa Linha
+                
                 try:
                     table.cell(n, 0).merge(table.cell(m-1,1))       
                 except:
@@ -159,7 +169,7 @@ def login_a1spec():
                 for index, row in spec_tip.iterrows():
                     # Criando uma linha padrão na tabela
                     table.add_row()
-                    table.cell(m, 1).text = row["spec_tip"].replace("T","")
+                    table.cell(m, 1).text = row["spec_tip"].replace("TF","")
                     table.cell(m, 2).text = row["spec_dmin"]
                     table.cell(m, 4).text = row["spec_dmax"]
                     table.cell(m, 6).text = row["spec_sch"]
@@ -219,7 +229,7 @@ def login_a1spec():
                 table.cell(m, 2).merge(table.cell(m,20))
                 saveas = askdirectory()
                 saveas = getcwd()
-                file= "teste_spec"
+                #file= "teste_spec"
                 document.save(f"{saveas}/{file}.docx")
                 startfile(f"{saveas}/{file}.docx")
         
@@ -238,7 +248,7 @@ def login_a1spec():
             cb10.configure(values=["-"])
             cb11.configure(values=["-"])
             cb2.set("-")
-            cb2.configure(values=[x[0] for x in cursor.fetchall()])
+            cb2.configure(values=[x[0] for x in cursor.fetchall()]) # 'X' Recebe o valor de cada linha, uma vez que ele também é uma lista (Tuple), pegando apenas o valor da posição 0
             cb5.set("-")
             cursor.execute(f"""select id_norm_PK from spec_norm_group inner join spec_norm
                            on spec_norm_group.id_norm_group_PK = spec_norm.id_norm_group_FK
@@ -267,7 +277,7 @@ def login_a1spec():
                            on spec_attrib_group.id_attrib_group_PK = spec_attrib.id_attrib_group_FK where spec_attrib_group.id_norm_FK =?""",value)
             db_spec = cursor.fetchall()
             if db_spec:
-                dict_row = {y[0]:[x[1] for x in db_spec if x[0] == y[0]] for y in db_spec}
+                dict_row = {y[0]:[x[1] for x in db_spec if x[0] == y[0]] for y in db_spec} # Y[0] é a descrição do atributo
                 cb3.configure(values=[x for x in dict_row.get("Dim")])
                 cb4.configure(values=[x for x in dict_row.get("Dim")])
                 values = [x for x in dict_row.get("Fab")]
@@ -349,7 +359,7 @@ def login_a1spec():
         cb8.place(x=0, y=20)
         lf5 = LabelFrame(root_frame, text="")
         lf5.place(width=400,height=60,x=0,y=250)
-        l9 = Label(lf5, text="Espessura")
+        l9 = Label(lf5, text="Espessura ou Classe")
         l9.place(x=0, y=0)
         cb9 = ttk.Combobox(lf5, values=["-"], width=10)
         cb9.place(x=0, y=20)
@@ -371,8 +381,11 @@ def login_a1spec():
         b1.place(x=0, y=0)
         b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
-        l12 = Label(lf8, text="Número de Itens cadastrados: " + str(Reg),anchor="nw",font=("Arial",11))
-        l12.place(x=110, y = 10)
+
+        l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
+        l11.place(x=120, y=15)
+
+
         # Três botões foram inseridos para permitir alterações do usuário no catálogo de normas da Spec
     
     def new_spec():
@@ -403,7 +416,7 @@ def login_a1spec():
         f1_b1 = Button(frame1, text="Create new", bg="orange", command=close_new)
         f1_b1.pack(side="left")
         frame1.mainloop()
-    
+
     def mod_spec():
         def close_mod():
             nonlocal file
@@ -422,32 +435,41 @@ def login_a1spec():
                         messagebox.showinfo("aviso", f"Já existe uma Spec com o nome {file}!")
                         file = ""
                         
-            frame2.destroy()
+            Lf_box.destroy()
             edit_spec()
         
+        #Update GUI SpecGenerator.
+        root.title("A1 SPEC GENERATOR - "+file)
+        root.winfo_screenheight()
+        
+        #Atualiza os dados
+        
+        
         #GUI ModSpec. REDU
-        frame2 = Toplevel()
-        frame2.title("Modify Spec")
-        frame2.resizable(False,False)
-        frame2.focus_set()
-        frame2.grab_set()
+        #frame2 = Toplevel()
+        #frame2.title("Modify Spec")
+        #frame2.resizable(False,False)
+        #frame2.focus_set()
+        #frame2.grab_set()
+        Lf_box = LabelFrame(root,text="")
+        Lf_box.place(width=400,height=320,x=0,y=125)
         c1_var = IntVar()
-        f2_sby1 = Scrollbar(frame2)
+        f2_sby1 = Scrollbar(Lf_box)
         f2_sby1.pack(side="left")
-        f2_sbx1 = Scrollbar(frame2, orient="horizontal")
+        f2_sbx1 = Scrollbar(Lf_box, orient="horizontal")
         f2_sbx1.pack(side="bottom")
-        f2_lst1 = Listbox(frame2, yscrollcommand = f2_sby1.set, xscrollcommand = f2_sbx1.set)
+        f2_lst1 = Listbox(Lf_box, yscrollcommand = f2_sby1.set, xscrollcommand = f2_sbx1.set)
         f2_lst1.pack(side="left")
         f2_sby1.config(command = f2_lst1.yview)
         f2_sbx1.config(command = f2_lst1.xview)
-        f2_c1 = Checkbutton(frame2, text="REV", variable=c1_var, onvalue=True, offvalue=False)
+        f2_c1 = Checkbutton(Lf_box, text="REV", variable=c1_var, onvalue=True, offvalue=False)
         f2_c1.pack(side="left")
         f2_lst1.delete(0, "end")
         for arq in listdir(getcwd()+"\spec_list"):
             f2_lst1.insert("end", arq.split(".")[0])
-        f2_b1 = Button(frame2, text="Modify", bg="orange", command=close_mod)
+        f2_b1 = Button(Lf_box, text="Modify", bg="orange", command=close_mod)
         f2_b1.pack(side="left")
-        frame2.mainloop()
+        root.mainloop()
     
     def consult_spec():
         nonlocal file
@@ -721,21 +743,22 @@ def login_a1spec():
     root.config(menu=menubar)
     root_frame = LabelFrame(root, text="", width=360, height=460)
     root_frame.place(x=0, y=0)
-    # Botões de redundância
     
-    b5 = Button(root_frame, text="NOVA SPEC", bg="orange", command=new_spec,font=("Arial",14,"bold"))
-    b5.place(width=210, height=40,x=75, y=60)
-    
-    b5 = Button(root_frame, text="MODIFICAR SPEC", bg="orange", command=mod_spec,font=("Arial",14,"bold"))
-    b5.place(width=210, height=40,x=75, y=160)
-    
-    b5 = Button(root_frame, text="CONSULTAR SPEC", bg="orange", command=consult_spec,font=("Arial",14,"bold"))
-    b5.place(width=210, height=40,x=75, y=260)
-    
-    b5 = Button(root_frame, text="EDITAR BD", bg="orange", command=edit_db,font=("Arial",14,"bold"))
-    b5.place(width=210, height=40,x=75, y=360)
+    b1 = Button(root_frame, text="NOVA SPEC", bg="orange", command=new_spec,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=60)
+
+    b1 = Button(root_frame, text="MODIFICAR SPEC", bg="orange", command=mod_spec,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=160)
+
+    b1 = Button(root_frame, text="CONSULTAR SPEC", bg="orange", command=consult_spec,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=260)
+
+    b1 = Button(root_frame, text="EDITAR BD", bg="orange", command=edit_db,font=("Arial",14,"bold"))
+    b1.place(width=220, height=40, x=65, y=360)
+
     
     # Fecha a malha da tela principal
+
     bg1.pack()
     root.mainloop()
 
@@ -743,11 +766,10 @@ def login_a1spec():
 frame0 = Tk()
 frame0.title("Login A1Spec")
 frame0.resizable(False,False)
-f0_l1 = Label(frame0, text="Password")
+f0_l1 = Label(frame0, text="Senha")
 f0_l1.pack(side="left")
 f0_e1 = Entry(frame0, width=25)
 f0_e1.pack(side="left")
 f0_b1 = Button(frame0, text="Login A1SPEC", bg="orange", command=login_a1spec)
 f0_b1.pack(side="left")
 frame0.mainloop()
-
