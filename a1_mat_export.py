@@ -12,8 +12,6 @@ def lista_mat():
     """
     Retorna todos os materiais do db_mat.
     """
-    #file1 = r"U:\A1Ferramentas\A1MatExport\Exportacao_Mysql.csv"
-    #file2 = r"U:\A1Ferramentas\A1MatExport\A1MatMetalica.csv"
     file1 = r"P:\SEA\PDMS\ADM\A1MAT_IMPORTACOES\Exportacao_Mysql.csv"
     file2 = r"P:\SEA\PDMS\ADM\A1MAT_IMPORTACOES\A1MatMetalica.csv"
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
