@@ -19,7 +19,6 @@ from pandas import ExcelFile, DataFrame, np
 from tkinter import messagebox
 from time import strftime
 
-from a1ferramentas_a1tip import db_mat
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
 
 

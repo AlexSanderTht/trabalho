@@ -14,9 +14,9 @@ from os import listdir, getcwd, startfile
 from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
 from tkinter.filedialog import askdirectory, askopenfilename
-from docx import Document
-from docx.shared import Pt #PARA FORMATAR FONTE
-from docx.enum.table import WD_ALIGN_VERTICAL # Para formatar alinhamentos
+from openpyxl import load_workbook
+from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 
 Reg = 0 # Variável que conta o número de registros no Label Frame 8
@@ -67,6 +67,7 @@ def login_a1spec():
                     values = list({x for x in data["spec_adc"]})
                     cb11.configure(values=values)
                     
+                    #Mostrar no label.
                     messagebox.showinfo("aviso", "Item cadastrado com Sucesso!")
                     Reg = Reg + 1
                     l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
@@ -89,149 +90,109 @@ def login_a1spec():
                 data.to_csv(getcwd()+"/spec_list/"+file+".csv", index=False, compression="gzip")
                 #document = Dispatch("Word.Application")
                 #document.Open(getcwd()+"/spec_template.docx")
-                document = Document(getcwd()+"/spec_template.docx")
-                table = document.tables[0]
-                m = 8
-                # FORMATANDO TEXTO PARA ARIAL NARROW 9
-                style = document.styles['Normal']
-                font = style.font
-                font.name = 'Arial Narrow'
-                font.size = Pt(9)
-                table.cell(0, 20).text = file
-
-                # Mesclando células 
-                table.cell(m, 17).merge(table.cell(m,19))
+                pyxl_wb = load_workbook(getcwd()+"/Template_spec.xlsx")
+                pyxl_sheet = pyxl_wb["SPEC"]
+                m = 5
+                tips = ["TJU", "MPA"]
+                for tip in tips:
+                    spec_tip = data[data["spec_tip"].str.contains(tip)]
+                    for index, row in spec_tip.iterrows():
+                        if tip == "TJU":
+                            #Juntas.
+                            pyxl_sheet.cell(row=m, column=1).value = "JUNTAS:"
+                        elif tip == "MPA":
+                            #Parafusos.
+                            pyxl_sheet.cell(row=m, column=1).value = "PARAFUSOS:"
+                        pyxl_sheet.cell(row=m, column=3).value = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]+", "+row["spec_ncst"]+"-"+row["spec_sch"]
+                        m+=1
                 
-                #Juntas
-                table.cell(4, 0).text = "JUNTAS:"
-                spec_tip = data[data["spec_tip"].str.contains("TJU")]
-                table.cell(4, 0).alignment=WD_ALIGN_VERTICAL.CENTER
-                #Parafusos
-                table.cell(5, 0).text = "PARAFUSOS:"
-                spec_tip = data[data["spec_tip"].str.contains("MPA")]
-                table.cell(5, 0).alignment=WD_ALIGN_VERTICAL.CENTER
-                #Conexões
-                n=m # 'N' é o contador auxiliar das linhas que não permite linhas sem dados no Word
-                spec_tip = data[data["spec_tip"].str.contains("TA|TB|TC|TL|TM|TN|TP|TR|TS|TT")]
-                table.cell(m, 0).text = "CONEXÕES"
-                for index, row in spec_tip.iterrows():
-                    if row["spec_tip"][:3] != "TTU":
-                        table.cell(m, 2).text = row["spec_dmin"]
-                        table.cell(m, 4).text = row["spec_dmax"]
-                        table.cell(m, 6).text = row["spec_sch"]
-                        table.cell(m, 8).text =  row["spec_ext"]
-                        table.cell(m, 11).text = row["spec_fab"]
-                        table.cell(m, 14).text = row["spec_ncst"]
-                        table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
-                        table.cell(m, 20).text = row["spec_adc"]
-                        # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                        table.cell(m, 2).merge(table.cell(m,3))
-                        table.cell(m, 4).merge(table.cell(m,5))
-                        table.cell(m, 6).merge(table.cell(m,7))
-                        table.cell(m, 8).merge(table.cell(m,10))
-                        table.cell(m, 11).merge(table.cell(m,13))
-                        table.cell(m, 14).merge(table.cell(m,16))
-                        table.cell(m, 17).merge(table.cell(m,19))
-                        table.add_row()
+                m = 9
+                tips = ["TA|TB|TC|TL|TM|TN|TP|TR|TS|TT4|TTB|TTE|TTM|TTR|TTS", "TUN", "TF", "TTU"]
+                for tip in tips:
+                    spec_tip = data[data["spec_tip"].str.contains(tip)]
+                    n=m
+                    for index, row in spec_tip.iterrows():
+                        #if tip == "TA|TB|TC|TL|TM|TN|TP|TR|TS|TT" and "TTU" not in row["spec_tip"]:
+                        if tip == "TA|TB|TC|TL|TM|TN|TP|TR|TS|TT4|TTB|TTE|TTM|TTR|TTS":
+                            #Conexões.
+                            pyxl_sheet.cell(row=m, column=1).value = "CONEXÕES"
+                            col_f = "B"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center", textRotation=90)
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                        elif tip == "TUN":
+                            #União.
+                            pyxl_sheet.cell(row=m, column=1).value = "UNIÃO"
+                            col_f = "B"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center")
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                        elif tip == "TF":
+                            #Flanges.
+                            pyxl_sheet.cell(row=m, column=1).value = "FLANGES"
+                            pyxl_sheet.cell(row=m, column=2).value = row["spec_tip"].replace("TF","")
+                            col_f = "A"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center", textRotation=90)
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                            pyxl_sheet.cell(row=m,column=2).border = Border(left=Side(style="medium"), right=Side(style="medium"), bottom=Side(style="hair"))
+                        elif tip == "TTU":
+                            #Tubos.
+                            pyxl_sheet.cell(row=m, column=1).value = "TUBOS"
+                            col_f = "B"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center", textRotation=90)
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                        
+                        pyxl_sheet.cell(row=m, column=3).value = row["spec_dmin"]
+                        pyxl_sheet.cell(row=m, column=5).value = row["spec_dmax"]
+                        pyxl_sheet.cell(row=m, column=7).value = row["spec_sch"]
+                        pyxl_sheet.cell(row=m, column=9).value =  row["spec_ext"]
+                        pyxl_sheet.cell(row=m, column=12).value = row["spec_fab"]
+                        pyxl_sheet.cell(row=m, column=15).value = row["spec_ncst"]
+                        pyxl_sheet.cell(row=m, column=18).value = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]
+                        pyxl_sheet.cell(row=m, column=21).value = row["spec_adc"]
+                        #Formatação.
+                        pyxl_sheet.cell(row=m,column=1).font = Font(name="Arial Narrow", sz=10)
+                        pyxl_sheet.cell(row=m,column=2).font = Font(name="Arial Narrow", sz=10)
+                        for j in range(3, 22):
+                            if j == 21:
+                                pyxl_sheet.cell(row=m,column=j).border = Border(left=Side(style="medium"), right=Side(style="thick"), bottom=Side(style="hair"))
+                            else:
+                                pyxl_sheet.cell(row=m,column=j).border = Border(left=Side(style="medium"), right=Side(style="medium"), bottom=Side(style="hair"))
+                            pyxl_sheet.cell(row=m,column=j).alignment = Alignment(horizontal="center", vertical="center")
+                            pyxl_sheet.cell(row=m,column=j).font = Font(name="Arial Narrow", sz=10)
+                        pyxl_sheet.merge_cells(f"C{m}:D{m}")
+                        pyxl_sheet.merge_cells(f"E{m}:F{m}")
+                        pyxl_sheet.merge_cells(f"G{m}:H{m}")
+                        pyxl_sheet.merge_cells(f"I{m}:K{m}")
+                        pyxl_sheet.merge_cells(f"L{m}:N{m}")
+                        pyxl_sheet.merge_cells(f"O{m}:Q{m}")
+                        pyxl_sheet.merge_cells(f"R{m}:T{m}")
                         m+=1 # Incrementa Linha
+                    for j in range(2, 22):
+                        if j == 21:
+                            pyxl_sheet.cell(row=m-1,column=j).border = Border(left=Side(style="medium"), right=Side(style="thick"), bottom=Side(style="thick"))
+                        else:
+                            pyxl_sheet.cell(row=m-1,column=j).border = Border(left=Side(style="medium"), right=Side(style="medium"), bottom=Side(style="thick"))
+                    pyxl_sheet.merge_cells(f"A{n}:{col_f}{m-1}")#merge m,n
                 
-                try:
-                    table.cell(n, 0).merge(table.cell(m-1,1))       
-                except:
-                    pass
-                #União
-                # Criando uma linha padrão na tabela
-                table.add_row()
-                table.cell(m, 0).text = "UNIÃO"
-                spec_tip = data[data["spec_tip"].str.contains("TUN")]
-                table.cell(m, 2).text = spec_tip["spec_dmin"]
-                table.cell(m, 4).text = spec_tip["spec_dmax"]
-                table.cell(m, 6).text = spec_tip["spec_sch"]
-                table.cell(m, 8).text =  spec_tip["spec_ext"]
-                table.cell(m, 11).text = spec_tip["spec_fab"]
-                table.cell(m, 14).text = spec_tip["spec_ncst"]
-                table.cell(m, 17).text = spec_tip["spec_mat"]+"-"+spec_tip["spec_nmat"]+"-"+spec_tip["spec_gr"]
-                table.cell(m, 20).text = spec_tip["spec_adc"]
-                # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                table.cell(m, 2).merge(table.cell(m,3))
-                table.cell(m, 4).merge(table.cell(m,5))
-                table.cell(m, 6).merge(table.cell(m,7))
-                table.cell(m, 8).merge(table.cell(m,10))
-                table.cell(m, 11).merge(table.cell(m,13))
-                table.cell(m, 14).merge(table.cell(m,16))
-                table.cell(m, 17).merge(table.cell(m,19))
-                table.cell(m, 0).merge(table.cell(m,1))
-                m+=1
-                #Flanges
-                n=m
-                table.cell(m, 0).text = "FLANGES"
-                spec_tip = data[data["spec_tip"].str.contains("TF")]
-                for index, row in spec_tip.iterrows():
-                    # Criando uma linha padrão na tabela
-                    table.add_row()
-                    table.cell(m, 1).text = row["spec_tip"].replace("TF","")
-                    table.cell(m, 2).text = row["spec_dmin"]
-                    table.cell(m, 4).text = row["spec_dmax"]
-                    table.cell(m, 6).text = row["spec_sch"]
-                    table.cell(m, 8).text =  row["spec_ext"]
-                    table.cell(m, 11).text = row["spec_fab"]
-                    table.cell(m, 14).text = row["spec_ncst"]
-                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]
-                    table.cell(m, 20).text = row["spec_adc"]
-                    # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                    table.cell(m, 2).merge(table.cell(m,3))
-                    table.cell(m, 4).merge(table.cell(m,5))
-                    table.cell(m, 6).merge(table.cell(m,7))
-                    table.cell(m, 8).merge(table.cell(m,10))
-                    table.cell(m, 11).merge(table.cell(m,13))
-                    table.cell(m, 14).merge(table.cell(m,16))
-                    table.cell(m, 17).merge(table.cell(m,19))
+                
+                for i in range(2):
+                    if i == 0:
+                        pyxl_sheet.cell(row=m, column=1).value = "VÁLVULAS:"
+                    elif i == 1:
+                        pyxl_sheet.cell(row=m, column=1).value = "NOTAS:"
+                    pyxl_sheet.cell(row=m,column=1).font = Font(name="Arial Narrow", sz=10)
+                    pyxl_sheet.cell(row=m, column=1).border = Border(left=Side(style="thick"), bottom=Side(style="thick"))
+                    pyxl_sheet.cell(row=m, column=1).alignment = Alignment(horizontal="left", vertical="center")
+                    pyxl_sheet.merge_cells(f"A{m}:B{m}")#merge m,n
+                    pyxl_sheet.cell(row=m, column=3).border = Border(right=Side(style="thick"), bottom=Side(style="thick"))
+                    pyxl_sheet.cell(row=m, column=3).alignment = Alignment(horizontal="center", vertical="center")
+                    pyxl_sheet.merge_cells(f"C{m}:U{m}")#merge m,n
                     m+=1
-                try:
-                    table.cell(n, 0).merge(table.cell(m-1,0))
-                except:
-                    pass
-                #Tubos
-                n=m
-                table.cell(m, 0).text = "TUBOS"
-                spec_tip = data[data["spec_tip"].str.contains("TTU")]
-                for index, row in spec_tip.iterrows():
-                    # Criando uma linha padrão na tabela
-                    table.add_row()
-                    table.cell(m, 2).text = row["spec_dmin"]
-                    table.cell(m, 4).text = row["spec_dmax"]
-                    table.cell(m, 6).text = row["spec_sch"]
-                    table.cell(m, 8).text =  row["spec_ext"]
-                    table.cell(m, 11).text = row["spec_fab"]
-                    table.cell(m, 14).text = row["spec_ncst"]
-                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
-                    table.cell(m, 20).text = row["spec_adc"]
-                    # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                    table.cell(m, 2).merge(table.cell(m,3))
-                    table.cell(m, 4).merge(table.cell(m,5))
-                    table.cell(m, 6).merge(table.cell(m,7))
-                    table.cell(m, 8).merge(table.cell(m,10))
-                    table.cell(m, 11).merge(table.cell(m,13))
-                    table.cell(m, 14).merge(table.cell(m,16))
-                    table.cell(m, 17).merge(table.cell(m,19))
-                    m+=1
-                try:
-                    table.cell(n, 0).merge(table.cell(m-1,1))
-                except:
-                    pass
-                table.cell(m, 0).text = "VÁLVULAS"
-                table.cell(m, 0).merge(table.cell(m,1))
-                table.cell(m, 2).merge(table.cell(m,20))
-                table.add_row()
-                m+=1
-                table.cell(m, 0).text = "NOTAS"
-                table.cell(m, 0).merge(table.cell(m,1))
-                table.cell(m, 2).merge(table.cell(m,20))
+                    
                 saveas = askdirectory()
                 saveas = getcwd()
                 #file= "teste_spec"
-                document.save(f"{saveas}/{file}.docx")
-                startfile(f"{saveas}/{file}.docx")
+                pyxl_wb.save(f"{saveas}/{file}.xlsx")
+                startfile(f"{saveas}/{file}.xlsx")
         
         def tip_values(value):
             cursor.execute(f"""select id_norm_PK from spec_norm_group inner join spec_norm
@@ -434,40 +395,30 @@ def login_a1spec():
                         data = DataFrame({})
                         messagebox.showinfo("aviso", f"Já existe uma Spec com o nome {file}!")
                         file = ""
-                        
-            Lf_box.destroy()
+            frame2.destroy()
             edit_spec()
         
-        #Update GUI SpecGenerator.
-        root.title("A1 SPEC GENERATOR - "+file)
-        root.winfo_screenheight()
-        
-        #Atualiza os dados
-        
-        
-        #GUI ModSpec. REDU
-        #frame2 = Toplevel()
-        #frame2.title("Modify Spec")
-        #frame2.resizable(False,False)
-        #frame2.focus_set()
-        #frame2.grab_set()
-        Lf_box = LabelFrame(root,text="")
-        Lf_box.place(width=400,height=320,x=0,y=125)
+        #GUI ModSpec.
+        frame2 = Toplevel()
+        frame2.title("Modify Spec")
+        frame2.resizable(False,False)
+        frame2.focus_set()
+        frame2.grab_set()
         c1_var = IntVar()
-        f2_sby1 = Scrollbar(Lf_box)
+        f2_sby1 = Scrollbar(frame2)
         f2_sby1.pack(side="left")
-        f2_sbx1 = Scrollbar(Lf_box, orient="horizontal")
+        f2_sbx1 = Scrollbar(frame2, orient="horizontal")
         f2_sbx1.pack(side="bottom")
-        f2_lst1 = Listbox(Lf_box, yscrollcommand = f2_sby1.set, xscrollcommand = f2_sbx1.set)
+        f2_lst1 = Listbox(frame2, yscrollcommand = f2_sby1.set, xscrollcommand = f2_sbx1.set)
         f2_lst1.pack(side="left")
         f2_sby1.config(command = f2_lst1.yview)
         f2_sbx1.config(command = f2_lst1.xview)
-        f2_c1 = Checkbutton(Lf_box, text="REV", variable=c1_var, onvalue=True, offvalue=False)
+        f2_c1 = Checkbutton(frame2, text="REV", variable=c1_var, onvalue=True, offvalue=False)
         f2_c1.pack(side="left")
         f2_lst1.delete(0, "end")
         for arq in listdir(getcwd()+"\spec_list"):
             f2_lst1.insert("end", arq.split(".")[0])
-        f2_b1 = Button(Lf_box, text="Modify", bg="orange", command=close_mod)
+        f2_b1 = Button(frame2, text="Modify", bg="orange", command=close_mod)
         f2_b1.pack(side="left")
         root.mainloop()
     
@@ -743,7 +694,9 @@ def login_a1spec():
     root.config(menu=menubar)
     root_frame = LabelFrame(root, text="", width=360, height=460)
     root_frame.place(x=0, y=0)
+    edit_spec()
     
+    """
     b1 = Button(root_frame, text="NOVA SPEC", bg="orange", command=new_spec,font=("Arial",14,"bold"))
     b1.place(width=220, height=40, x=65, y=60)
 
@@ -758,6 +711,7 @@ def login_a1spec():
 
     
     # Fecha a malha da tela principal
+    """
 
     bg1.pack()
     root.mainloop()

@@ -15,7 +15,7 @@ from os import listdir, getcwd, remove
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np, read_excel
+from pandas import ExcelFile, DataFrame, np
 from tkinter import messagebox
 from time import strftime
 
