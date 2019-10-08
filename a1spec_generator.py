@@ -9,7 +9,7 @@ Created on Wed Jul 31 14:40:34 2019
 
 from tkinter import (Tk, Menu, Toplevel, Label, Button, Entry, Listbox, 
                      Scrollbar, Checkbutton, ttk, LabelFrame, Canvas, 
-                     messagebox, IntVar)
+                     messagebox, IntVar, Frame)
 from os import listdir, getcwd, startfile
 from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
@@ -68,10 +68,7 @@ def login_a1spec():
                     cb11.configure(values=values)
                     
                     #Mostrar no label.
-                    messagebox.showinfo("aviso", "Item cadastrado com Sucesso!")
-                    Reg = Reg + 1
-                    l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
-                    l11.place(x=120, y=15)
+                    l12.configure(text=f"Item {df['spec_tip'].iloc[0]} {df['spec_ncst'].iloc[0]} {df['spec_nmat'].iloc[0]} foi cadastrado com sucesso.", wraplength=230)
 
   
                 else:
@@ -88,8 +85,6 @@ def login_a1spec():
             #Arquivo deve sair em formato .docx com o template da A1 para specs.
             if file != "":
                 data.to_csv(getcwd()+"/spec_list/"+file+".csv", index=False, compression="gzip")
-                #document = Dispatch("Word.Application")
-                #document.Open(getcwd()+"/spec_template.docx")
                 pyxl_wb = load_workbook(getcwd()+"/Template_spec.xlsx")
                 pyxl_sheet = pyxl_wb["SPEC"]
                 m = 5
@@ -112,7 +107,6 @@ def login_a1spec():
                     spec_tip = data[data["spec_tip"].str.contains(tip)]
                     n=m
                     for index, row in spec_tip.iterrows():
-                        #if tip == "TA|TB|TC|TL|TM|TN|TP|TR|TS|TT" and "TTU" not in row["spec_tip"]:
                         if tip == "TA|TB|TC|TL|TM|TN|TP|TR|TS|TT4|TTB|TTE|TTM|TTR|TTS":
                             #Conexões.
                             pyxl_sheet.cell(row=m, column=1).value = "CONEXÕES"
@@ -342,9 +336,8 @@ def login_a1spec():
         b1.place(x=0, y=0)
         b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
-
-        l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
-        l11.place(x=120, y=15)
+        l12 = Label(lf8, text="Item cadastrado", bg="orange")
+        l12.place(x=120, y=0)
 
 
         # Três botões foram inseridos para permitir alterações do usuário no catálogo de normas da Spec
@@ -363,6 +356,7 @@ def login_a1spec():
                 file+="-r0"
                 data = DataFrame({})
                 edit_spec()
+                consult_edit()
         
         #GUI NewSpec.
         frame1 = Toplevel()
@@ -397,6 +391,7 @@ def login_a1spec():
                         file = ""
             frame2.destroy()
             edit_spec()
+            consult_edit()
         
         #GUI ModSpec.
         frame2 = Toplevel()
@@ -420,12 +415,13 @@ def login_a1spec():
             f2_lst1.insert("end", arq.split(".")[0])
         f2_b1 = Button(frame2, text="Modify", bg="orange", command=close_mod)
         f2_b1.pack(side="left")
-        root.mainloop()
+        frame2.mainloop()
     
-    def consult_spec():
+    def consult_edit():
         nonlocal file
+        nonlocal root2
         del_list = []
-        def consult():
+        def consult_spec():
             nonlocal data
             for i in f3_lst1.get_children():
                 f3_lst1.delete(i)
@@ -449,7 +445,7 @@ def login_a1spec():
                     index = malha[malha["spec_dmin"]==row[1]].index[0]
                     data = data.drop(index=index)
                 del_list = []
-                consult()
+                consult_spec()
             f3_b2.config(command=del_mut)
             for item in f3_lst1.selection():
                 index, value = item, f3_lst1.item(item, "values")[:2]
@@ -459,61 +455,9 @@ def login_a1spec():
             else:
                 del_list.append(value)
                 f3_lst1.item(index, text="X")
-        
-        #GUI ConsultSpec.
-        frame3 = Toplevel()
-        frame3.title("Consult Spec")
-        cursor.execute("select id_material_PK from spec_material")
-        values = [x[0] for x in cursor.fetchall()]
-        values.append("-")
-        f3_cb1 = ttk.Combobox(frame3, values=values)
-        f3_cb1.place(x=0, y=0)
-        f3_cb1.bind('<<ComboboxSelected>>', lambda event: consult())
-        f3_lf1 = LabelFrame(frame3, text="")
-        f3_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=50)
-        f3_sby1 = Scrollbar(f3_lf1)
-        f3_sby1.place(relheight=1.0, width=20, height=-70, x=0, y=20)
-        f3_sbx1 = Scrollbar(f3_lf1, orient="horizontal")
-        f3_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
-        f3_lst1 = ttk.Treeview(f3_lf1, yscrollcommand = f3_sby1.set, xscrollcommand = f3_sbx1.set, 
-                               columns=("1","2","3","4","5","6","7","8","9","10","11"), selectmode="extended")
-        f3_lst1.heading("#0", text="Select")
-        f3_lst1.column("#0", width=1)
-        f3_lst1.heading("1", text="Item")
-        f3_lst1.column("1", width=10)
-        f3_lst1.heading("2", text="Diâmetro min")
-        f3_lst1.column("2", width=10)
-        f3_lst1.heading("3", text="Diâmetro max")
-        f3_lst1.column("3", width=10)
-        f3_lst1.heading("4", text="Espessura")
-        f3_lst1.column("4", width=10)
-        f3_lst1.heading("5", text="Extremidade")
-        f3_lst1.column("5", width=10)
-        f3_lst1.heading("6", text="Fabricação")
-        f3_lst1.column("6", width=10)
-        f3_lst1.heading("7", text="Material")
-        f3_lst1.column("7", width=10)
-        f3_lst1.heading("8", text="Grau")
-        f3_lst1.column("8", width=10)
-        f3_lst1.heading("9", text="Notas")
-        f3_lst1.column("9", width=10)
-        f3_lst1.heading("10", text="Norma construtiva")
-        f3_lst1.column("10", width=10)
-        f3_lst1.heading("11", text="Norma material")
-        f3_lst1.column("11", width=10)
-        f3_lst1.place(relheight=1.0, relwidth=1.0, height=-70, x=20, y=20)
-        f3_lst1.bind('<<TreeviewSelect>>', lambda select: mult_select())
-        f3_sby1.config(command = f3_lst1.yview)
-        f3_sbx1.config(command = f3_lst1.xview)
-        f3_b1 = Button(frame3, text="Consult", command=consult, bg="orange")
-        f3_b1.place(x=150, y=0)
-        f3_b2 = Button(frame3, text="Delete selected", bg="orange")
-        f3_b2.place(x=200, y=0)
-        f3_cb1.get()
-        frame3.mainloop()
     
-    def edit_db():
-        def consult():
+        def consult_db():
+            nonlocal dict_row
             for i in f4_lst1.get_children():
                 f4_lst1.delete(i)
             cursor.execute(f"""select desc_attrib, value_attrib, id_attrib_PK from spec_attrib_group inner join spec_attrib 
@@ -569,7 +513,7 @@ def login_a1spec():
                             for key in pd_sheet.keys():
                                 cursor.execute(f"insert into spec_attrib(desc_attrib, value_attrib, id_attrib_group_FK) values ('{key}','{pd_sheet[key].iloc[index]}','{last_index}')")
                                 con.commit()
-                    consult()
+                    consult_db()
         
         def id_material_event():
             cursor.execute("""select desc_material, id_norm_group_PK from spec_material inner join spec_norm_group 
@@ -588,6 +532,7 @@ def login_a1spec():
                 f4_cb6.set("-")
                 f4_cb7.set("-")
                 f4_cb4.configure(values=list({x[1] for x in db_spec}))
+        
         def id_norm_group_event():
             cursor.execute("""select desc_norm_group, id_norm_PK from spec_norm_group inner join spec_norm 
                            on spec_norm_group.id_norm_group_PK = spec_norm.id_norm_group_FK
@@ -607,35 +552,121 @@ def login_a1spec():
             if db_spec:
                 f4_cb7.configure(values=["-"])
                 f4_cb7.set(db_spec[0])
-                consult()
+                consult_db()
         
         def edit_select():
-            text = []
+            nonlocal frame5
+            nonlocal dict_row
+            try:
+                frame5.destroy()
+            except:
+                pass
+            frame5 = Toplevel()
+            frame5.title("Modify Row")
+            frame5.resizable(False,False)
+            frame5.focus_set()
+            frame5.grab_set()
+            
+            id_list = []
+            elem_list = []
             for item in f4_lst1.selection():
-                text = f4_lst1.item(item, "text").split(" ")
-            print(text)
-
+                id_list = f4_lst1.item(item, "text").split(" ")
+            
+            for keys in dict_row:
+                lf = LabelFrame(frame5)
+                lf.pack(side="bottom")
+                l = Label(lf, text=keys)
+                l.pack(side="right")
+                e = Entry(lf)
+                e.pack(side="left")
+                elem_list.append((lf, e, l))
+            b = Button(frame5, text="Update")
+            b.pack(side="bottom")
+            print(id_list)
+            frame5.mainloop()
+            
+        #GUI NoteBook.
+        try:
+            root2.destroy()
+        except:
+            pass
+        root2 = Tk()
+        frame5 = []
+        dict_row= []
+        root2.title("Consult Spec/Edit DB_Spec")
+        rt2_nb1 =  ttk.Notebook(root2)
+        rt2_nb1.place(relwidth=1.0, relheight=1.0)
+        frame3 = Frame(rt2_nb1)
+        frame3.pack()
+        rt2_nb1.add(frame3, text="Consult Spec")
+        frame4 = Frame(rt2_nb1)
+        frame4.pack()
+        rt2_nb1.add(frame4, text="Edit DB_Spec")
+        #GUI ConsultSpec.
+        cursor.execute("select id_material_PK from spec_material")
+        values = [x[0] for x in cursor.fetchall()]
+        values.append("-")
+        f3_cb1 = ttk.Combobox(frame3, values=values)
+        f3_cb1.place(x=0, y=10)
+        f3_cb1.bind('<<ComboboxSelected>>', lambda event: consult_spec())
+        f3_lf1 = LabelFrame(frame3, text="")
+        f3_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=75)
+        f3_sby1 = Scrollbar(f3_lf1)
+        f3_sby1.place(relheight=1.0, width=20, height=-95, x=0, y=20)
+        f3_sbx1 = Scrollbar(f3_lf1, orient="horizontal")
+        f3_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
+        f3_lst1 = ttk.Treeview(f3_lf1, yscrollcommand = f3_sby1.set, xscrollcommand = f3_sbx1.set, 
+                               columns=("1","2","3","4","5","6","7","8","9","10","11"), selectmode="extended")
+        f3_lst1.heading("#0", text="Select")
+        f3_lst1.column("#0", width=1)
+        f3_lst1.heading("1", text="Item")
+        f3_lst1.column("1", width=10)
+        f3_lst1.heading("2", text="Diâmetro min")
+        f3_lst1.column("2", width=10)
+        f3_lst1.heading("3", text="Diâmetro max")
+        f3_lst1.column("3", width=10)
+        f3_lst1.heading("4", text="Espessura")
+        f3_lst1.column("4", width=10)
+        f3_lst1.heading("5", text="Extremidade")
+        f3_lst1.column("5", width=10)
+        f3_lst1.heading("6", text="Fabricação")
+        f3_lst1.column("6", width=10)
+        f3_lst1.heading("7", text="Material")
+        f3_lst1.column("7", width=10)
+        f3_lst1.heading("8", text="Grau")
+        f3_lst1.column("8", width=10)
+        f3_lst1.heading("9", text="Notas")
+        f3_lst1.column("9", width=10)
+        f3_lst1.heading("10", text="Norma construtiva")
+        f3_lst1.column("10", width=10)
+        f3_lst1.heading("11", text="Norma material")
+        f3_lst1.column("11", width=10)
+        f3_lst1.place(relheight=1.0, relwidth=1.0, height=-95, x=20, y=20, width=-5)
+        f3_lst1.bind('<<TreeviewSelect>>', lambda select: mult_select())
+        f3_sby1.config(command = f3_lst1.yview)
+        f3_sbx1.config(command = f3_lst1.xview)
+        f3_b1 = Button(frame3, text="Consult", command=consult_spec, bg="orange")
+        f3_b1.place(x=150, y=10)
+        f3_b2 = Button(frame3, text="Delete selected", bg="orange")
+        f3_b2.place(x=200, y=10)
+        f3_cb1.get()
         
         #GUI EditDB.
-        frame4 = Toplevel()
-        frame4.title("Edit db_spec")
-        #
         f4_lf1 = LabelFrame(frame4, text="")
-        f4_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=100)
+        f4_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=75)
         f4_sby1 = Scrollbar(f4_lf1)
-        f4_sby1.place(relheight=1.0, width=20, height=-120, x=0, y=20)
+        f4_sby1.place(relheight=1.0, width=20, height=-95, x=0, y=20)
         f4_sbx1 = Scrollbar(f4_lf1, orient="horizontal")
         f4_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
         f4_lst1 = ttk.Treeview(f4_lf1, yscrollcommand = f4_sby1.set, xscrollcommand = f4_sbx1.set, selectmode="extended")
-        f4_lst1.place(relheight=1.0, relwidth=1.0, height=-120, x=20, y=20)
+        f4_lst1.place(relheight=1.0, relwidth=1.0, height=-95, x=20, y=20, width=-5)
         f4_sby1.config(command = f4_lst1.yview)
         f4_sbx1.config(command = f4_lst1.xview)
         f4_lst1.heading("#0", text="ID")
         f4_lst1.bind('<<TreeviewSelect>>', lambda select: edit_select())
-        #
         cursor.execute(f"select id_material_PK from spec_material")
         f4_lf2 = LabelFrame(frame4, text="")
-        f4_lf2.place(height=50, relwidth=1.0, x=0, y=35)
+        f4_lf2.place(height=50, relwidth=1.0, x=0, y=10)
         f4_b3 = Button(f4_lf2, text="Add norm file", command=add_spec, bg="orange", width=12)
         f4_b3.grid(row=0, column=0, sticky="EW")
         f4_cb2 = ttk.Combobox(f4_lf2, values=list({x[0] for x in cursor.fetchall()}))
@@ -673,10 +704,12 @@ def login_a1spec():
         f4_cb7.set("-")
         for column in range(7):
             f4_lf2.grid_columnconfigure(column, weight=1)
-        frame4.mainloop()
+        
+        root2.mainloop()
     
     #GUI SpecGenerator.
     root = Tk()
+    root2 = []
     root.title("A1 SPEC GENERATOR")
     root.resizable(False,False)
     bg1 = Canvas(root, bg="white", width=360, height=460)
@@ -686,11 +719,8 @@ def login_a1spec():
     options.add_command(label="Modify Spec", command=mod_spec)
     menubar.add_cascade(label="Options", menu=options)
     consult = Menu(menubar, tearoff=0)
-    consult.add_command(label="Consult Spec", command=consult_spec)
+    consult.add_command(label="Consult Spec/Edit DB_Spec", command=consult_edit)
     menubar.add_cascade(label="Consult", menu=consult)
-    db_spec = Menu(menubar, tearoff=0)
-    db_spec.add_command(label="Edit Db_spec", command=edit_db)
-    menubar.add_cascade(label="Db_spec", menu=db_spec)
     root.config(menu=menubar)
     root_frame = LabelFrame(root, text="", width=360, height=460)
     root_frame.place(x=0, y=0)
