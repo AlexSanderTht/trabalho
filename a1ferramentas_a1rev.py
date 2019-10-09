@@ -78,11 +78,11 @@ def carregar_excel(file1, file2):
     Carrega os arquivos de revisão.
     """
     if file1 == "":
-        messagebox.showinfo("Aviso", "Arquivo n está faltando!")
+        messagebox.showinfo("Aviso", "Arquivo anterior está faltando!")
         return None, None
     
     if file2 == "":
-        messagebox.showinfo("Aviso", "Arquivo n+1 está faltando!")
+        messagebox.showinfo("Aviso", "Arquivo atual está faltando!")
         return None, None
     
     return load_workbook(file2), ExcelFile(file1)
