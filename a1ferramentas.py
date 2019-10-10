@@ -693,6 +693,8 @@ def a1mat_listas_open():
     f6_r1.pack(side="left")
     f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="1")
     f6_r2.pack(side="left")
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="2")
+    f6_r3.pack(side="left")
     f6_l3 = Label(frame6, bg="orange", anchor="center")
     f6_l3.place(width=40, height=20, x=5, y=105)
     bg6.pack()

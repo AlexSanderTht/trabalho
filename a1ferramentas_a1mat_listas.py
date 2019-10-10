@@ -9,12 +9,48 @@ from os import listdir, getcwd, remove
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np
+from pandas import ExcelFile, DataFrame, np, read_csv
 from tkinter import messagebox
 from time import strftime
 
 from a1ferramentas_a1tip import db_mat
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
+
+def soma_mat_listas(loc_arq, tipo_lista, dict_keys, index_values, **kwargs):
+    """
+    Recebe um diretório contendo arquivos em txt, 
+    após retorna um array com os materiais somados.
+    """
+    try:
+        list_dir = listdir(loc_arq)
+    except:
+        messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
+        #print("Falha em carregar a pasta!")
+        return DataFrame({})   
+    
+    mat = DataFrame({x:[np.nan] for x in dict_keys})
+    for arq in list_dir:
+        #Arquivo com ~$ da erro na leitura.
+        if "~$" not in arq:
+            file = loc_arq+"/"+arq
+            index_arq = list_dir.index(arq)+1
+            len_dir = len(list_dir)
+            label = kwargs.get("label")
+            if label:
+                #Caso tenha um label para ser usado como barra de progresso.
+                label.place(width=int(350*index_arq/len_dir)+40)
+                label.configure(text=str(index_arq)+"/"+str(len_dir))
+                label.update()
+            #Verifica se o arquivo pode ser lido.
+            try:
+                arq_rows = read_csv(file)
+            except:
+                messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                #print("Não foi possível ler o arquivo!")
+                return DataFrame({})
+            #
+            if tipo_lista == 
+
 
 def soma_mat_sec(loc_arq, **kwargs):
     """
@@ -392,6 +428,7 @@ def imprimir_lst_sec(template, df, rev):
         #print("Arquivo selecionado deve ser do tipo .xlsx")
         return None, None, None
     
+    #Deleta as linhas vazias que estão no template.
     title_list = ("Relatório Geral", "Anexo I Relat Revisões")
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -436,7 +473,7 @@ def imprimir_lst_sec(template, df, rev):
             if df["TAG"].isin([pyxl_sheet.cell(row=j, column=1).value]).any():
                 pyxl_sheet.cell(row=j, column=rev_column).value = -1*pyxl_sheet.cell(row=j, column=rev_column-1).value
             else:
-                pyxl_sheet.cell(row=j, column=rev_column).value = 0
+                pyxl_sheet.cell(row=j, column=rev_column).value = "-"
     else:
         rev_column-=1
         for j in range(12, pyxl_sheet.max_row+1):
@@ -463,10 +500,22 @@ def imprimir_lst_sec(template, df, rev):
                     new_row = False
                 else:
                     #Caso o código não exista na lista.
+                    """
+                    if df["TIPO"].iloc[i] == "ESPECIAL":
+                        #Verifica se o suporte é especial.
+                        loc = pyxl_sheet.max_row
+                    else:
+                        malha = pd_sheet[pd_sheet[pd_sheet.columns[1]] != "ESPECIAL"].index[-1]
+                    """
                     loc = pyxl_sheet.max_row
                     if pyxl_sheet.cell(row=loc,column=1).value != df["TAG"].iloc[i]:
                         loc += 1
-
+                    
+                    if df["TIPO"].iloc[i] == "ESPECIAL":
+                        pyxl_sheet.cell(row=loc,column=5).value = "-"
+                    else:
+                        pyxl_sheet.cell(row=loc,column=5).value = df["REV"].iloc[i]
+                    
                     pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=9).value = 0
                     pyxl_sheet.cell(row=loc,column=12).value = "FABRICA"
@@ -489,7 +538,6 @@ def imprimir_lst_sec(template, df, rev):
                 pyxl_sheet.cell(row=loc,column=2).value = df["TIPI"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=4).value = df["ELEV"].iloc[i]
-                pyxl_sheet.cell(row=loc,column=5).value = df["REV"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=6).value = df["A"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=7).value = df["B"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=8).value = df["C"].iloc[i]
