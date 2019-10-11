@@ -16,40 +16,164 @@ from time import strftime
 from a1ferramentas_a1tip import db_mat
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
 
-def soma_mat_listas(loc_arq, tipo_lista, dict_keys, index_values, **kwargs):
+def soma_mat_listas(loc_arq, dict_keys, **kwargs):
     """
-    Recebe um diretório contendo arquivos em txt, 
-    após retorna um array com os materiais somados.
+    Recebe um diretório contendo arquivos em csv, 
+    após retorna um DataFrame com os materiais somados.
+    loc_arq : str
+        U:\Programas\Python
+    dict_keys: dict
+        {"TAG":["TAG", "TIPI", "QUANT"], "IND":[0, 1, 2]}
+    label : tkinter.Label
     """
+    #Verifica se a pasta pode ser lida.
     try:
         list_dir = listdir(loc_arq)
     except:
         messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
-        #print("Falha em carregar a pasta!")
         return DataFrame({})   
-    
-    mat = DataFrame({x:[np.nan] for x in dict_keys})
+    #Cria um DataFrame vazio.
+    mat = DataFrame({x:[np.nan] for x in dict_keys["TAG"]})
     for arq in list_dir:
-        #Arquivo com ~$ da erro na leitura.
-        if "~$" not in arq:
+        #Faz a verificação para arquivos csv.
+        if ".csv" in arq:
             file = loc_arq+"/"+arq
-            index_arq = list_dir.index(arq)+1
-            len_dir = len(list_dir)
+            #Caso tenha um label para ser usado como barra de progresso.
             label = kwargs.get("label")
             if label:
-                #Caso tenha um label para ser usado como barra de progresso.
+                index_arq = list_dir.index(arq)+1
+                len_dir = len(list_dir)
                 label.place(width=int(350*index_arq/len_dir)+40)
                 label.configure(text=str(index_arq)+"/"+str(len_dir))
                 label.update()
             #Verifica se o arquivo pode ser lido.
             try:
-                arq_rows = read_csv(file)
+                arq_rows = read_csv(file, sep=";", encoding="cp860")
             except:
                 messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
-                #print("Não foi possível ler o arquivo!")
                 return DataFrame({})
-            #
-            if tipo_lista == 
+            #Faz a varredura dos valores que estão no arquivo e adiciona as informações no dataframe.
+            for index, values in arq_rows.iterrows():
+                #Verifica se a primera tag já existe na lista de materiais.
+                if mat[dict_keys["TAG"][0]].isin([values[dict_keys["IND"][0]]]).any():
+                    area = mat[mat[dict_keys["TAG"][0]]==values[dict_keys["IND"][0]]]
+                    #Verifica se a segunda tag já existe dentro da área.
+                    if area[dict_keys["TAG"][1]].isin([values[dict_keys["IND"][1]]]).any():
+                        new_row = False
+                        pos = area[area[dict_keys["TAG"][1]]==values[dict_keys["IND"][1]]].index[0]
+                    else:
+                        new_row = True
+                else:
+                    new_row = True
+                #Atualiza a lista de materiais.
+                if new_row:
+                    df = DataFrame({dict_keys["TAG"][i]:[values[dict_keys["IND"][i]]] for i in range(mat.shape[1])})
+                    mat = mat.append(df, ignore_index=True)
+                else:
+                    mat.at[pos, dict_keys["TAG"][2]] = values[dict_keys["IND"][2]] + mat[dict_keys["TAG"][2]].iloc[pos]
+    #Remove os vazios, ordena por TAG1 e TAG2, reinicia o índice.    
+    mat.dropna(subset=[dict_keys["TAG"][0], dict_keys["TAG"][1]], inplace=True)
+    mat.sort_values(by=[dict_keys["TAG"][0]], inplace=True)
+    mat.reset_index(inplace=True, drop=True)
+    return mat
+
+
+def atualizar_mat_listas(template, df, rev):
+    """
+    Recebe os valores em:
+        - template = local do arquivo que será usado como referência;
+        - df = dataframe do padas com a lista de materiais somados;
+        - rev = Número da revisão.
+    ao final retorna um workbook do openpyxl e um dataframe do pandas.
+    """  
+    #Tenta abrir o template.
+    try:
+        pyxl_wb = load_workbook(template)
+        pd_wb = ExcelFile(template)
+    except:
+        messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
+        return None, None, None
+    #Atualiza o template para receber a nova revisão.
+    title_list = pyxl_wb.sheetnames[1:]
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pd_sheet = pd_wb.parse(sheet_name=title)
+        #Deleta as linhas vazias do template
+        if pyxl_sheet.max_row > pd_sheet.shape[0]+1:
+            if rev == 0:
+                pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
+            else:
+                pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
+        #Atualização para Relatório.
+        max_column = pyxl_sheet.max_column
+        if "Relatório" in title:
+            total_column = 0
+            peso_column = False
+            #Encontra a coluna do total.
+            for j in range(1, max_column+1):
+                value = pyxl_sheet.cell(row=11, column=j).value
+                if type(value) == str:
+                    if "TOTAL NECESSÁRIO" in value:
+                        total_column = j
+                    elif "PESO TOTAL" in value:
+                        peso_column = True
+            #Verifica se a tag está no dataframe para atualizar os campos.
+            for i in range(12, pyxl_sheet.max_row+1):
+                if df["TAG"].isin([pyxl_sheet.cell(row=i, column=1).value]).any():
+                    old_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)
+                    if type(old_value) != float:
+                        old_value = 0
+                    pyxl_sheet.cell(row=i, column=total_column-1).value = old_value
+                    pyxl_sheet.cell(row=i, column=total_column).value = 0
+                    pyxl_sheet.cell(row=i, column=total_column+1).value = -1*old_value
+                    if peso_column:
+                        pyxl_sheet.cell(row=i, column=total_column+4).value = 0
+        #Atualização para Anexo I.
+        elif "Anexo I" in title:
+            rev_column=0
+            for j in range(1, max_column+1):
+                value = pyxl_sheet.cell(row=11, column=j).value
+                if type(value) == str:
+                    if "REV" in value:
+                        rev_column = j+1
+            #Salva como backup para que o arquivo possar ser lido pelo pandas
+            if rev > 0:
+                pyxl_sheet.insert_cols(rev_column, 1)
+                bk_template = template.replace('.xlsx', '_bk.xlsx')
+                pyxl_wb.save(bk_template)
+                bk_pd_wb = ExcelFile(bk_template)
+                remove(bk_template) 
+            else:
+                rev_column-=1
+            #Verifica se a tag existe para atualizar os campos.
+            for i in range(12, pyxl_sheet.max_row+1):
+                if df["TAG"].isin([pyxl_sheet.cell(row=i, column=1).value]).any():
+                    pyxl_sheet.cell(row=i, column=rev_column).value = -1*pyxl_sheet.cell(row=i, column=rev_column-1).value
+                    if peso_column:
+                        pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
+                else:
+                    pyxl_sheet.cell(row=j, column=rev_column).value = "-"
+            #Atualização do campo revisão.
+            pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
+            pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
+            pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
+            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+        #Atualização para Anexo II.
+        elif "Anexo II" in title:
+            qtd_column=0
+            #Encontra a coluna da quantidade.
+            for j in range(1, max_column+1):
+                value = pyxl_sheet.cell(row=11, column=j).value
+                if type(value) == str:
+                    if "QTDE" in value:
+                        qtd_column = j
+            #Atualiza os campos.
+            for i in range(12, pyxl_sheet.max_row+1):
+                pyxl_sheet.cell(row=i, column=qtd_column).value = 0
+                pyxl_sheet.cell(row=i, column=qtd_column+1).value = 0
 
 
 def soma_mat_sec(loc_arq, **kwargs):
