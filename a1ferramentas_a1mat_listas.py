@@ -19,7 +19,7 @@ from a1ferramentas_a1rev import verifica_valor, verificar_valores
 def soma_mat_listas(loc_arq, dict_keys, **kwargs):
     """
     Recebe um diretório contendo arquivos em csv, 
-    após retorna um DataFrame com os materiais somados.
+    ao final retorna um DataFrame com os materiais somados.
     loc_arq : str
         U:\Programas\Python
     dict_keys: dict
@@ -78,13 +78,18 @@ def soma_mat_listas(loc_arq, dict_keys, **kwargs):
     return mat
 
 
-def atualizar_mat_listas(template, df, rev):
+def imprimir_mat_listas(template, df, dict_keys, rev):
     """
-    Recebe os valores em:
-        - template = local do arquivo que será usado como referência;
-        - df = dataframe do padas com a lista de materiais somados;
-        - rev = Número da revisão.
+    Recebe um DataFrame com os materiais somados,
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
+    template : str
+        local do arquivo que será usado como referência;
+    df : DataFrame 
+        dataframe do pandas com a lista de materiais somados;
+    rev : int
+        Número da revisão.
+    keys : list
+        lista de strings
     """  
     #Tenta abrir o template.
     try:
@@ -119,7 +124,7 @@ def atualizar_mat_listas(template, df, rev):
                         peso_column = True
             #Verifica se a tag está no dataframe para atualizar os campos.
             for i in range(12, pyxl_sheet.max_row+1):
-                if df["TAG"].isin([pyxl_sheet.cell(row=i, column=1).value]).any():
+                if df[dict_keys["TAG"][0]].isin([pyxl_sheet.cell(row=i, column=dict_keys["IND"][0]).value]).any():
                     old_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)
                     if type(old_value) != float:
                         old_value = 0
@@ -141,13 +146,13 @@ def atualizar_mat_listas(template, df, rev):
                 pyxl_sheet.insert_cols(rev_column, 1)
                 bk_template = template.replace('.xlsx', '_bk.xlsx')
                 pyxl_wb.save(bk_template)
-                bk_pd_wb = ExcelFile(bk_template)
+                pd_wb = ExcelFile(bk_template)
                 remove(bk_template) 
             else:
                 rev_column-=1
             #Verifica se a tag existe para atualizar os campos.
             for i in range(12, pyxl_sheet.max_row+1):
-                if df["TAG"].isin([pyxl_sheet.cell(row=i, column=1).value]).any():
+                if df[dict_keys["TAG"][0]].isin([pyxl_sheet.cell(row=i, column=dict_keys["IND"][0]).value]).any():
                     pyxl_sheet.cell(row=i, column=rev_column).value = -1*pyxl_sheet.cell(row=i, column=rev_column-1).value
                     if peso_column:
                         pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
@@ -172,8 +177,147 @@ def atualizar_mat_listas(template, df, rev):
                         qtd_column = j
             #Atualiza os campos.
             for i in range(12, pyxl_sheet.max_row+1):
-                pyxl_sheet.cell(row=i, column=qtd_column).value = 0
-                pyxl_sheet.cell(row=i, column=qtd_column+1).value = 0
+                if df[dict_keys["TAG"][0]].isin([pyxl_sheet.cell(row=i, column=dict_keys["IND"][0]).value]).any():
+                    area = df[df[dict_keys["TAG"][0]] == pyxl_sheet.cell(row=i, column=dict_keys["IND"][0]).value]
+                    if area[dict_keys["TAG"][1]].isin([pyxl_sheet.cell(row=i, column=dict_keys["IND"][1]).value]).any():
+                        pyxl_sheet.cell(row=i, column=qtd_column).value = 0
+                        pyxl_sheet.cell(row=i, column=qtd_column+1).value = 0
+    #Valores da nova revisão.
+    for i in range(df.shape[0]):
+        for title in title_list:
+            pyxl_sheet = pyxl_wb[title]
+            pd_sheet = pd_wb.parse(sheet_name=title)
+            if title == "Relatório Geral":
+                #Atualização caso a planilha seja Relatório Geral.
+                if pd_sheet[pd_sheet.columns[dict_keys["IND"][0]]].isin([df[dict_keys["TAG"][0]].iloc[i]]).any():
+                    #Caso o código já exista na lista.
+                    loc = pd_sheet[pd_sheet[pd_sheet.columns[dict_keys["IND"][0]]]==df[dict_keys["TAG"][0]].iloc[i]].index[0]+2
+                else:
+                    #Caso o código não exista na lista.
+                    loc = pyxl_sheet.max_row
+                    if pyxl_sheet.cell(row=loc,column=1).value != df[dict_keys["TAG"][0]].iloc[i]:
+                        loc += 1
+
+                    for j in range(len(dict_keys["TAG"])):
+                        pyxl_sheet.cell(row=loc,column=dict_keys["IND"][i]+1).value = df[dict_keys["TAG"][i]].iloc[i]
+                #Quantidade da revisão anterior será utilizada para calcular o valor atual.
+                column_g_value = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
+                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
+                column_l_value = verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float)
+                if column_g_value == None:
+                    column_g_value = 0
+                if column_h_value == None:
+                    column_h_value = 0
+                if column_l_value == None:
+                    column_l_value = 0
+                pyxl_sheet.cell(row=loc,column=7).value = round(column_g_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=8).value = round(column_h_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=11).value = round(column_l_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                
+                #Sinalização do status do material.
+                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
+                if column_h_value == None:
+                    column_h_value = 0
+                
+                if column_h_value == 0.0:
+                    pyxl_sheet.cell(row=loc,column=9).value = "-"
+                elif column_h_value > 0.0:
+                    pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
+                elif column_h_value < 0.0:
+                    pyxl_sheet.cell(row=loc,column=9).value = "SOBRA"
+            
+            elif title == "Anexo I Relat Revisões":
+                #Atualização caso a planilha seja Anexo I Relat Revisões.
+                max_column = rev_column+2
+                if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
+                    #Caso o código já exista na lista.
+                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
+                else:
+                    #Caso o código não exista na lista.
+                    loc = pyxl_sheet.max_row
+                    if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
+                        loc += 1
+
+                    pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESO"].iloc[i],2)
+                
+                #Quantidade da revisão anterior será utilizada para calcular o valor atual.
+                column_rev_value = verifica_valor(pyxl_sheet.cell(row=loc,column=rev_column).value,float)
+                column_rev_plus2_value = verifica_valor(pyxl_sheet.cell(row=loc,column=rev_column+2).value,float)
+                if column_rev_value == None:
+                    column_rev_value = 0
+                if column_rev_plus2_value == None:
+                    column_rev_plus2_value = 0
+                
+                pyxl_sheet.cell(row=loc,column=rev_column).value = round(column_rev_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(column_rev_plus2_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+            
+            elif title == "Anexo II Relat Total Suporte":
+                max_column = 10
+                new_row = True
+                if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
+                    #Caso a tag já exista na lista.
+                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TAG"].iloc[i]]#Coluna 0 é onde a tag fica no documento
+                    if area[area.columns[1]].isin([df["CODA1"].iloc[i]]).any():
+                        #Verifica se o código está dentro da tag e encontra a linha onde ele está no documento.
+                        loc = area[pd_sheet[area.columns[1]]==df["CODA1"].iloc[i]].index[0]+2
+                        new_row = False
+                    else:
+                        #Caso o código não esteja dentro da tag ele é adcionado ao final.
+                        loc = area.index[-1]+3
+                        pyxl_sheet.insert_rows(loc)
+                    
+                else:
+                    #Caso a tag não exista na lista.
+                    loc = pyxl_sheet.max_row+1
+                
+                if new_row:
+                    pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=2).value = df["CODA1"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=3).value = "-"
+                    pyxl_sheet.cell(row=loc,column=4).value = "-"
+                    pyxl_sheet.cell(row=loc,column=5).value = df["DESC"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=6).value = df["UNID"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=7).value = df["DIM"].iloc[i]
+                    pyxl_sheet.cell(row=loc,column=10).value = "-"
+                
+                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
+                column_i_value = verifica_valor(pyxl_sheet.cell(row=loc,column=9).value,float)
+                if column_h_value == None:
+                    column_h_value = 0
+                if column_i_value == None:
+                    column_i_value = 0
+                
+                pyxl_sheet.cell(row=loc,column=8).value = round(column_h_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=9).value = round(column_i_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                    
+            
+            pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+            pyxl_sheet.row_dimensions[loc].height = 30
+            for j in range(1,max_column+1):
+                pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+                pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
+                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+                if title == "Anexo II Relat Total Suporte" and j==5:
+                    pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+                elif title != "Anexo II Relat Total Suporte" and j==2:
+                    pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+                
+    pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
+    if rev > 0:
+        pd_wb = bk_pd_wb
+    for i in range(12, pyxl_sheet.max_row):
+        if pyxl_sheet.cell(row=i,column=rev_column).value == None:
+            pyxl_sheet.cell(row=i,column=rev_column).value = 0
+        pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+        pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
+        pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+        
+    return pyxl_wb, pd_wb
 
 
 def soma_mat_sec(loc_arq, **kwargs):
@@ -238,11 +382,14 @@ def soma_mat_sec(loc_arq, **kwargs):
 
 def imprimir_mat_sec(template, df, rev):
     """
-    Recebe os valores em:
-        - template = local do arquivo que será usado como referência;
-        - df = dataframe do padas com a lista de materiais somados;
-        - rev = Número da revisão.
+    Recebe um DataFrame com os materiais somados,
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
+    template : str
+        local do arquivo que será usado como referência;
+    df : DataFrame 
+        dataframe do pandas com a lista de materiais somados;
+    rev : int
+        Número da revisão.
     """  
     if template == "":
         template = f"{getcwd()}/TEM-011_MTO-SUP-SEC.xlsx"

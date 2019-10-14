@@ -645,7 +645,7 @@ def a1mat_listas_open():
             if type(rev) == int:
                 printip, pd_wb, local_template = func2(local_template, tip, rev) #Gera um workbook e um dataframe.
                 if printip != None:
-                    printip = revisar_excel(printip, pd_wb, key1, key2, rev, linha_inicial=12) #Verifica as mudanças no workbook.
+                    printip = revisar_excel(printip, pd_wb, key1, key2, rev) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")

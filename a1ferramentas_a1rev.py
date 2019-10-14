@@ -175,6 +175,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                 
                 #Linhas apagadas devem ser tachadas e inseridas em sequênia.
                 if del_list:
+                    print(del_list)
                     pd_sheet = pd_sheet.drop(index=del_list)
                     new_sheet = DataFrame(pyxl_sheet.values)
                     new_sheet.fillna(value=np.nan, inplace=True)
