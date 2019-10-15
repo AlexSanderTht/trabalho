@@ -37,7 +37,12 @@ def login_a1spec():
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     #con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_spec;USER=dbspec;PASSWORD=BJurKgK8l2I3bsWXwBM9")
     
-    cursor = con.cursor()    
+    cursor = con.cursor()
+    
+    #
+    cursor.execute("alter table spec_norm add teste varchar(255)")
+    con.commit()
+    #    
     
     def edit_spec():
         nonlocal file

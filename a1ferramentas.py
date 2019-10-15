@@ -643,7 +643,7 @@ def a1mat_listas_open():
         if not tip.empty:                
             rev = verifica_valor(f6_e1.get(), int)
             if type(rev) == int:
-                printip, pd_wb, local_template = func2(local_template, tip, rev) #Gera um workbook e um dataframe.
+                printip, pd_wb, local_template = func2(local_template, tip, rev, trans_str=trans_str.get(), label=f6_l3) #Gera um workbook e um dataframe.
                 if printip != None:
                     printip = revisar_excel(printip, pd_wb, key1, key2, rev) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
@@ -663,6 +663,7 @@ def a1mat_listas_open():
     local = ""
     local_template = ""
     sel_lista = StringVar()
+    trans_str = IntVar()
     #GUI A1MatListas.
     frame6 = Toplevel()
     frame6.resizable(False,False)
@@ -689,11 +690,13 @@ def a1mat_listas_open():
     f6_l3.pack(side="left")
     f6_e1 = Entry(f6_lf2, width=10)
     f6_e1.pack(side="left")
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="0")
+    f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
+    f6_c1.pack(side="left")
+    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
     f6_r1.pack(side="left")
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="1")
+    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
     f6_r2.pack(side="left")
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="2")
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
     f6_r3.pack(side="left")
     f6_l3 = Label(frame6, bg="orange", anchor="center")
     f6_l3.place(width=40, height=20, x=5, y=105)
