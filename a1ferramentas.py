@@ -16,7 +16,7 @@ from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
-from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec
+from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -634,9 +634,9 @@ def a1mat_listas_open():
     def gerar_tip():
         nonlocal local_template
         tipo_lista = sel_lista.get()
-        if tipo_lista == "0":
+        if tipo_lista == "mat_sec":
             func1, func2, key1, key2 = soma_mat_sec, imprimir_mat_sec, "A", "B"
-        elif tipo_lista == "1":
+        elif tipo_lista == "lst_sec":
             func1, func2, key1, key2 = soma_lst_sec, imprimir_lst_sec, "A", None
         
         tip = func1(local, label=f6_l3)
@@ -671,7 +671,7 @@ def a1mat_listas_open():
     frame6.focus_set()
     frame6.grab_set()
     frame6.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-    bg6 = Canvas(frame6, bg="white", width=400, height=125)
+    bg6 = Canvas(frame6, bg="white", width=400, height=150)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
     f6_lf1.place(width=400,height=60,x=0,y=0)
     f6_b1 = Button(f6_lf1, text="...", command=sel_dir)
@@ -685,21 +685,21 @@ def a1mat_listas_open():
     f6_b3 = Button(f6_lf1, text="Gerar lista", command=gerar_tip)
     f6_b3.place(width=100, height=40, x=295, y=0)
     f6_lf2 = LabelFrame(frame6, text="Opções")
-    f6_lf2.place(width=400,height=40,x=0,y=60)
+    f6_lf2.place(width=400,height=70,x=0,y=60)
     f6_l3 = Label(f6_lf2, text="Revisão", bg="orange")
-    f6_l3.pack(side="left")
+    f6_l3.grid(row=0, column=0)
     f6_e1 = Entry(f6_lf2, width=10)
-    f6_e1.pack(side="left")
+    f6_e1.grid(row=0, column=1)
     f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
-    f6_c1.pack(side="left")
+    f6_c1.grid(row=0, column=2)
     f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
-    f6_r1.pack(side="left")
+    f6_r1.grid(row=0, column=3)
     f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
-    f6_r2.pack(side="left")
+    f6_r2.grid(row=0, column=4)
     f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
-    f6_r3.pack(side="left")
+    f6_r3.grid(row=1, column=3)
     f6_l3 = Label(frame6, bg="orange", anchor="center")
-    f6_l3.place(width=40, height=20, x=5, y=105)
+    f6_l3.place(width=40, height=20, x=5, y=130)
     bg6.pack()
     frame6.mainloop()
 
