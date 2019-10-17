@@ -23,7 +23,7 @@ def soma_lst_pri(loc_arq, **kwargs):
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    mat = DataFrame({"CODA1":[np.nan], "QUANT":[np.nan], "TAG":[np.nan], "UNID":[np.nan], "DESC":[np.nan], "DIM":[np.nan], "FAM":[np.nan], "PESO":[np.nan]})
+    mat = DataFrame({"CODA1":[np.nan], "SFRP":[np.nan], "L":[np.nan], "H":[np.nan], "DESP":[np.nan], "DESC":[np.nan], "UNID":[np.nan], "DIM":[np.nan]})
     try:
         list_dir = listdir(loc_arq)
     except:
