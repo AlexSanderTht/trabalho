@@ -4,17 +4,14 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
-from os import listdir, getcwd, remove
+from os import listdir, remove
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np, read_csv
+from pandas import ExcelFile, DataFrame, np
 from tkinter import messagebox
 from time import strftime
 #from translate import Translator
-from numpy import float64
-
-from a1ferramentas_a1tip import db_mat
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
 
 
@@ -25,6 +22,7 @@ def soma_lst_sec(loc_arq, **kwargs):
     """
     mat = DataFrame({"TAG":[np.nan], "STS":[np.nan], "TIPI":[np.nan], "TIPO":[np.nan], "REV":[np.nan], "A":[np.nan], "B":[np.nan], "C":[np.nan],
                      "ELEV":[np.nan], "NOTA":[np.nan], "QUANT":[np.nan]})
+    mat2 = DataFrame({})
     try:
         list_dir = listdir(loc_arq)
     except:
@@ -53,32 +51,21 @@ def soma_lst_sec(loc_arq, **kwargs):
                 if "LISTA-SECUNDÁRIOS_ESPECIAIS" in file:
                     for index, values in arq_rows.iterrows():
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
-                        if mat["TAG"].isin([values["Número do Suporte"]]).any():
-                            pos = mat[mat["TAG"]==values["Número do Suporte"]].index[0]
-                            mat.at[pos, "QUANT"] = 1 + mat["QUANT"].iloc[pos]
-                        else:
-                            #TAG nova.
-                            df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
-                                            "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "ELEV":["VER DESENHO"], "NOTA":["-"], "QUANT":[1]})
-                            mat = mat.append(df, ignore_index=True)
+                        df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
+                                        "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "ELEV":["VER DESENHO"], "NOTA":["-"], "QUANT":[1]})
+                        mat = mat.append(df, ignore_index=True)
                 elif "LISTA-SECUNDÁRIOS" in file:
                     for index, values in arq_rows.iterrows():
                         if values["NOTAS"] == " ":
                             values["NOTAS"] = "-"
-                        if not mat["TAG"].isin([values["Número do Suporte"]]).any():
-                            #TAG nova.
-                            df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]], "TIPO":[values["Tipo"]],
-                                            "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "ELEV":[values["Elevação"]],
-                                            "NOTA":[values["NOTAS"]], "QUANT":[1]})
-                            mat = mat.append(df, ignore_index=True)
-                        else:
-                            pos = mat[mat["TAG"]==values["Número do Suporte"]].index[0]
-                            mat.at[pos, "QUANT"] = 1 + mat["QUANT"].iloc[pos]
-                         
+                        df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]], "TIPO":[values["Tipo"]],
+                                        "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "ELEV":[values["Elevação"]],
+                                        "NOTA":[values["NOTAS"]], "QUANT":[1]})
+                        mat = mat.append(df, ignore_index=True)                         
     mat.dropna(subset=["TAG"], inplace=True)
     mat.sort_values(by=["TIPO"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
-    return mat
+    return mat, mat2
 
 
 def imprimir_lst_sec(template, df, rev, **kwargs):

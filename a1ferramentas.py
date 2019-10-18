@@ -639,11 +639,11 @@ def a1mat_listas_open():
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2 = soma_lst_sec, imprimir_lst_sec, "A", None
         
-        tip = func1(local, label=f6_l3)
+        tip, tip2 = func1(local, label=f6_l3)
         if not tip.empty:                
             rev = verifica_valor(f6_e1.get(), int)
             if type(rev) == int:
-                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3) #Gera um workbook e um dataframe.
+                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
                 if printip != None:
                     printip = revisar_excel(printip, pd_wb, key1, key2, rev) #Verifica as mudanças no workbook.
                     saveas = askdirectory()

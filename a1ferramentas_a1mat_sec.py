@@ -8,7 +8,7 @@ from os import listdir, remove
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np, read_csv
+from pandas import ExcelFile, DataFrame, np
 from tkinter import messagebox
 from time import strftime
 
@@ -22,6 +22,7 @@ def soma_mat_sec(loc_arq, **kwargs):
     após retorna um array com os materiais somados.
     """
     mat = DataFrame({"TAG":[np.nan], "CODA1":[np.nan], "QUANT":[np.nan], "UNID":[np.nan], "DESC":[np.nan], "DIM":[np.nan], "FAM":[np.nan], "PESO":[np.nan]})
+    mat2 = DataFrame({})
     try:
         list_dir = listdir(loc_arq)
     except:
@@ -68,7 +69,7 @@ def soma_mat_sec(loc_arq, **kwargs):
     mat.dropna(subset=["TAG", "CODA1"], inplace=True)
     mat.sort_values(by=["CODA1"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
-    return mat
+    return mat, mat2
 
 
 def imprimir_mat_sec(template, df, rev, **kwargs):
@@ -169,12 +170,13 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                     if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
                         loc += 1
                     pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=6).value = 0
-                    pyxl_sheet.cell(row=loc,column=10).value = round(df["PESO"].iloc[i],2)
+                #Atualização dos campos.
+                pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=10).value = round(df["PESO"].iloc[i],2)
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_g_value = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
                 column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
@@ -208,11 +210,12 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                     if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
                         loc += 1
                     pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESO"].iloc[i],2)
+                #Atualização dos campos.
+                pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESO"].iloc[i],2)
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_rev_value = verifica_valor(pyxl_sheet.cell(row=loc,column=rev_column).value,float)
                 column_rev_plus2_value = verifica_valor(pyxl_sheet.cell(row=loc,column=rev_column+2).value,float)
@@ -245,10 +248,11 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                     pyxl_sheet.cell(row=loc,column=2).value = df["CODA1"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=3).value = "-"
                     pyxl_sheet.cell(row=loc,column=4).value = "-"
-                    pyxl_sheet.cell(row=loc,column=5).value = df["DESC"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=6).value = df["UNID"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=7).value = df["DIM"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=10).value = "-"
+                #Atualização dos campos.
+                pyxl_sheet.cell(row=loc,column=5).value = df["DESC"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=6).value = df["UNID"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=7).value = df["DIM"].iloc[i]
                 #Quantidade da revisão anterior.
                 column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
                 column_i_value = verifica_valor(pyxl_sheet.cell(row=loc,column=9).value,float)
