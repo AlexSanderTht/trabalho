@@ -638,6 +638,8 @@ def a1mat_listas_open():
             func1, func2, key1, key2 = soma_mat_sec, imprimir_mat_sec, "A", "B"
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2 = soma_lst_sec, imprimir_lst_sec, "A", None
+        elif tipo_lista == "lst_pri":
+            func1, func2, key1, key2 = soma_lst_pri, imprimir_lst_pri, "A", "N"
         
         tip, tip2 = func1(local, label=f6_l3)
         if not tip.empty:                
@@ -691,13 +693,13 @@ def a1mat_listas_open():
     f6_e1 = Entry(f6_lf2, width=10)
     f6_e1.grid(row=0, column=1)
     #f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
-    #f6_c1.grid(row=0, column=2)
+    #f6_c1.grid(row=1, column=0)
     f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
     f6_r1.grid(row=0, column=3)
     f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
     f6_r2.grid(row=0, column=4)
-    #f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
-    #f6_r3.grid(row=1, column=3)
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
+    f6_r3.grid(row=1, column=3)
     f6_l3 = Label(frame6, bg="orange", anchor="center")
     f6_l3.place(width=40, height=20, x=5, y=130)
     bg6.pack()

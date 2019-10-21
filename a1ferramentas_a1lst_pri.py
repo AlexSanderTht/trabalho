@@ -6,14 +6,14 @@ Created on Wed Oct  9 18:05:58 2019
 """
 from os import listdir, remove
 from openpyxl import load_workbook
-from openpyxl.styles import Border, Alignment, Side, Font
+from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter as gcl
 from pandas import ExcelFile, DataFrame, np
 from tkinter import messagebox
 from time import strftime
 
 from a1ferramentas_a1tip import db_mat
-from a1ferramentas_a1rev import verifica_valor
+from a1ferramentas_a1rev import verifica_valor, verificar_valores
 
 
 def soma_lst_pri(loc_arq, **kwargs):
@@ -114,17 +114,31 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
     #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
     pyxl_sheet = pyxl_wb["Relatório Geral"]
-    for j in range(12, pyxl_sheet.max_row+1):
+    for i in range(12, pyxl_sheet.max_row+1):
         #Verifica se a tag está no dataframe.
-        code = f"""{pyxl_sheet.cell(row=12, column=1).value}-{pyxl_sheet.cell(row=12, column=8).value.replace('"', 'in').replace('DN ', '')}-{pyxl_sheet.cell(row=12, column=4).value}-{pyxl_sheet.cell(row=12, column=3).value}-{pyxl_sheet.cell(row=12, column=5).value}"""
+        for j in (10, 11, 12, 13):
+            pyxl_sheet.cell(row=i, column=j).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
+        code = f"""{pyxl_sheet.cell(row=i, column=1).value}-{pyxl_sheet.cell(row=i, column=8).value.replace('"', 'in').replace('DN ', '')}-{pyxl_sheet.cell(row=i, column=4).value}-{pyxl_sheet.cell(row=i, column=3).value}-{pyxl_sheet.cell(row=i, column=5).value}"""
         if df["CODE"].isin([code]).any():
-            old_value = verifica_valor(pyxl_sheet.cell(row=j, column=11).value,float)
-            if type(old_value) != float:
-                old_value = 0
-            pyxl_sheet.cell(row=j, column=10).value = old_value
-            pyxl_sheet.cell(row=j, column=11).value = 0
-            pyxl_sheet.cell(row=j, column=12).value = -1*old_value
-            pyxl_sheet.cell(row=j, column=15).value = 0
+            column_l_value = verifica_valor(pyxl_sheet.cell(row=i, column=12).value,float)
+            if type(column_l_value) != float:
+                column_l_value = 0
+            if column_l_value >= 0:
+                old_value = verifica_valor(pyxl_sheet.cell(row=i, column=11).value,float)
+                if type(old_value) != float:
+                    old_value = 0
+                pyxl_sheet.cell(row=i, column=10).value = old_value
+                pyxl_sheet.cell(row=i, column=11).value = 0
+                pyxl_sheet.cell(row=i, column=12).value = -1*old_value
+                pyxl_sheet.cell(row=i, column=15).value = 0
+            else:
+                old_value = verifica_valor(pyxl_sheet.cell(row=i, column=10).value,float)
+                if type(old_value) != float:
+                    old_value = 0
+                pyxl_sheet.cell(row=i, column=10).value = old_value
+                pyxl_sheet.cell(row=i, column=11).value = 0
+                pyxl_sheet.cell(row=i, column=12).value = -1*old_value
+                pyxl_sheet.cell(row=i, column=15).value = 0
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
     rev_column=0
@@ -140,14 +154,17 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
         pyxl_wb.save(bk_template)
         pd_wb = ExcelFile(bk_template)
         remove(bk_template)
-        for j in range(12, pyxl_sheet.max_row+1):
+        for i in range(12, pyxl_sheet.max_row+1):
             #Verifica se a tag está no dataframe.
-            code = f"""{pyxl_sheet.cell(row=12, column=1).value}-{pyxl_sheet.cell(row=12, column=8).value.replace('"', 'in').replace('DN ', '')}-{pyxl_sheet.cell(row=12, column=4).value}-{pyxl_sheet.cell(row=12, column=3).value}-{pyxl_sheet.cell(row=12, column=5).value}"""
+            code = f"""{pyxl_sheet.cell(row=i, column=1).value}-{pyxl_sheet.cell(row=i, column=8).value.replace('"', 'in').replace('DN ', '')}-{pyxl_sheet.cell(row=i, column=4).value}-{pyxl_sheet.cell(row=i, column=3).value}-{pyxl_sheet.cell(row=i, column=5).value}"""
             if df["CODE"].isin([code]).any():
-                pyxl_sheet.cell(row=j, column=rev_column).value = -1*pyxl_sheet.cell(row=j, column=rev_column-1).value
-            else:
-                pyxl_sheet.cell(row=j, column=rev_column).value = "-"
-            pyxl_sheet.cell(row=j, column=rev_column+2).value = 0
+                soma = 0
+                for j in range(1, rev_column):
+                    value = pyxl_sheet.cell(row=11, column=j).value
+                    if "REV" in value:
+                        soma += pyxl_sheet.cell(row=i, column=j).value
+                pyxl_sheet.cell(row=i, column=rev_column).value = -1*soma
+                pyxl_sheet.cell(row=i, column=rev_column+2).value = 0            
     else:
         rev_column-=1    
     pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
@@ -178,42 +195,21 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
             if title == "Relatório Geral":
                 #Atualização caso a planilha seja Relatório Geral.
                 max_column = 15                 
-                
-                
                 new_row = True
                 if pd_sheet[pd_sheet.columns[0]].isin([df["TIPO"].iloc[i]]).any():
-                    #Caso a tag já exista na lista.
-                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TIPO"].iloc[i]]#Coluna 0 é onde a tag fica no documento
-                    if area[area.columns[7]].isin([df["DIM"].iloc[i]]).any():
-                        #Verifica se o código está dentro da tag e encontra a linha onde ele está no documento.
-                        loc = area[area[area.columns[7]]==df["DIM"].iloc[i]].index[0]+2
-                        new_row = False
-                    else:
-                        #Caso o código não esteja dentro da tag ele é adcionado ao final.
-                        loc = area.index[-1]+3
-                        pyxl_sheet.insert_rows(loc)
-                else:
-                    #Caso a tag não exista na lista.
-                    loc = pyxl_sheet.max_row+1
-                
-                if new_row:
-                    pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=10).value = 0
-                
-                
-                
-                code = f"""{pyxl_sheet.cell(row=12, column=1).value}-{pyxl_sheet.cell(row=12, column=8).value.replace('"', 'in').replace('DN ', '')}-{pyxl_sheet.cell(row=12, column=4).value}-{pyxl_sheet.cell(row=12, column=3).value}-{pyxl_sheet.cell(row=12, column=5).value}"""
-                if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
-                else:
-                    #Caso o código não exista na lista.
+                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TIPO"].iloc[i]]
+                    for j, value in area.iterrows():
+                        code = f"""{value[area.columns[0]]}-{value[area.columns[7]].replace('"', 'in').replace('DN ', '')}-{value[area.columns[3]]}-{value[area.columns[2]]}-{value[area.columns[4]]}"""
+                        if code == df["CODE"].iloc[i]:
+                            loc = j+2
+                            new_row = False
+                            break                    
+                #Caso linha nova.
+                if new_row:
                     loc = pyxl_sheet.max_row+1
                     pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=10).value = 0
-                
-                
-                
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["L"].iloc[i]
@@ -240,30 +236,35 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 #Sinalização do status do material.
                 column_l_value = pyxl_sheet.cell(row=loc,column=12).value
                 if column_l_value == 0.0:
-                    pyxl_sheet.cell(row=loc,column=9).value = "-"
+                    pyxl_sheet.cell(row=loc,column=13).value = "-"
                 elif column_l_value > 0.0:
-                    pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
+                    pyxl_sheet.cell(row=loc,column=13).value = "COMPRA"
                 elif column_l_value < 0.0:
-                    pyxl_sheet.cell(row=loc,column=9).value = "SOBRA"
+                    pyxl_sheet.cell(row=loc,column=13).value = "SOBRA"
+                
+                for j in (10, 11, 12, 13):
+                    if new_row:
+                        pyxl_sheet.cell(row=loc,column=j).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                    else:
+                        if verificar_valores(pyxl_sheet.cell(row=loc, column=j).value, pd_sheet[pd_sheet.columns[j-1]].iloc[loc-2]):
+                            pyxl_sheet.cell(row=loc,column=j).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+            
+            #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == "Anexo I Relat Revisões":
-                #Atualização caso a planilha seja Anexo I Relat Revisões.
                 max_column = rev_column+2
                 new_row = True
                 if pd_sheet[pd_sheet.columns[0]].isin([df["TIPO"].iloc[i]]).any():
-                    #Caso a tag já exista na lista.
-                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TIPO"].iloc[i]]#Coluna 0 é onde a tag fica no documento
-                    if area[area.columns[7]].isin([df["DIM"].iloc[i]]).any():
-                        #Verifica se o código está dentro da tag e encontra a linha onde ele está no documento.
-                        loc = area[area[area.columns[7]]==df["DIM"].iloc[i]].index[0]+2
-                        new_row = False
-                    else:
-                        #Caso o código não esteja dentro da tag ele é adcionado ao final.
-                        loc = area.index[-1]+3
-                        pyxl_sheet.insert_rows(loc)
-                else:
-                    #Caso a tag não exista na lista.
-                    loc = pyxl_sheet.max_row+1
+                    #Caso o código já exista na lista.
+                    area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TIPO"].iloc[i]]
+                    for j, value in area.iterrows():
+                        code = f"""{value[area.columns[0]]}-{value[area.columns[7]].replace('"', 'in').replace('DN ', '')}-{value[area.columns[3]]}-{value[area.columns[2]]}-{value[area.columns[4]]}"""
+                        if code == df["CODE"].iloc[i]:
+                            loc = j+2
+                            new_row = False
+                            break               
+                #Caso linha nova.
                 if new_row:
+                    loc = pyxl_sheet.max_row+1
                     pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
@@ -284,7 +285,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                     column_rev_plus2_value = 0.0
                 pyxl_sheet.cell(row=loc,column=rev_column).value = round(column_rev_value + df["QUANT"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(column_rev_plus2_value + df["PESOT"].iloc[i],2)                   
-            #Formatação
+            #Formatação.
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
             for j in range(1,max_column+1):
@@ -293,7 +294,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
                 if j==6:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-                
+    #Formatação da coluna de revisão.            
     pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
     for i in range(12, pyxl_sheet.max_row):
         if pyxl_sheet.cell(row=i,column=rev_column).value == None:
@@ -305,6 +306,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
     title = "Anexo II Primários por Linha"
     pyxl_sheet = pyxl_wb[title]
     pd_sheet = pd_wb.parse(sheet_name=title)
+    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
     for i in range(df2.shape[0]):
         if label:
             #Caso tenha um label para ser usado como barra de progresso.
@@ -312,26 +314,10 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
             label.configure(text=str(i)+"/"+str(df2.shape[0]))
             label.update()
         max_column = 10
-        new_row = True
-        if pd_sheet[pd_sheet.columns[0]].isin([df2["CODE"].iloc[i]]).any():
-            #Caso a tag já exista na lista.
-            area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df2["CODE"].iloc[i]]#Coluna 0 é onde a tag fica no documento
-            if area[area.columns[5]].isin([df2["TIPO"].iloc[i]]).any():
-                #Verifica se o código está dentro da tag e encontra a linha onde ele está no documento.
-                loc = area[area[area.columns[5]]==df2["TIPO"].iloc[i]].index[0]+2
-                new_row = False
-            else:
-                #Caso o código não esteja dentro da tag ele é adcionado ao final.
-                loc = area.index[-1]+3
-                pyxl_sheet.insert_rows(loc)
-        else:
-            #Caso a tag não exista na lista.
-            loc = pyxl_sheet.max_row+1
-        
-        if new_row:
-            pyxl_sheet.cell(row=loc,column=1).value = df2["CODE"].iloc[i]
-            pyxl_sheet.cell(row=loc,column=6).value = df2["TIPO"].iloc[i]
         #Atualização dos campos.
+        loc = pyxl_sheet.max_row+1
+        pyxl_sheet.cell(row=loc,column=1).value = df2["CODE"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=6).value = df2["TIPO"].iloc[i]
         pyxl_sheet.cell(row=loc,column=2).value = df2["ID"].iloc[i]
         pyxl_sheet.cell(row=loc,column=3).value = df2["DESC"].iloc[i]
         pyxl_sheet.cell(row=loc,column=7).value = df2["DIM"].iloc[i]
