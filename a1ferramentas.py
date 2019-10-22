@@ -17,6 +17,7 @@ from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
+from a1ferramentas_a1translator import translate
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -25,18 +26,6 @@ def a1tip_open():
     """
     Abre a janela do A1Tip.
     """
-    frame1 = Toplevel()
-    frame1.resizable(False,False)
-    frame1.title("A1Tip")
-    frame1.focus_set()
-    frame1.grab_set()
-    frame1.iconbitmap(getcwd()+"\A1Tip.ico")
-    bg1 = Canvas(frame1, bg="white", width=400, height=125)
-    var_rev = IntVar()
-    check1 = IntVar()
-    check2 = IntVar()
-    local = ""
-    tip = None
     def sel_dir():
         nonlocal local
         nonlocal tip
@@ -47,7 +36,6 @@ def a1tip_open():
         else:
             f1_l1.config(text="Selecione a pasta com os típicos.")
     
-    local_template = ""
     def sel_arq():
         nonlocal local_template
         local_template = askopenfilename()
@@ -81,6 +69,19 @@ def a1tip_open():
         messagebox.showinfo("Aviso", "Não foi possível criar o típico!")
         return
     
+    frame1 = Toplevel()
+    frame1.resizable(False,False)
+    frame1.title("A1Tip")
+    frame1.focus_set()
+    frame1.grab_set()
+    frame1.iconbitmap(getcwd()+"\A1Tip.ico")
+    bg1 = Canvas(frame1, bg="white", width=400, height=125)
+    var_rev = IntVar()
+    check1 = IntVar()
+    check2 = IntVar()
+    local = ""
+    tip = None
+    local_template = ""
     #GUI A1Tip.
     f1_lf1 = LabelFrame(frame1, text="Arquivos")
     f1_lf1.place(width=400,height=60,x=0,y=0)
@@ -120,14 +121,6 @@ def a1rev_open():
     """
     Abre a janela do A1Rev.
     """
-    frame2 = Toplevel()
-    frame2.resizable(False,False)
-    frame2.title("A1Rev")
-    frame2.focus_set()
-    frame2.grab_set()
-    frame2.iconbitmap(getcwd()+"\A1Rev.ico")
-    bg2 = Canvas(frame2, bg="white", width=400, height=100)
-    arq1 = ""
     def sel_arq1():
         nonlocal arq1
         arq1 = askopenfilename()
@@ -136,7 +129,7 @@ def a1rev_open():
         else:
             f2_l1.config(text="Selecione o arquivo de revisão anterior.")
     
-    arq2 = ""
+    
     def sel_arq2():
         nonlocal arq2
         arq2 = askopenfilename()
@@ -160,6 +153,15 @@ def a1rev_open():
             messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
             return
     
+    frame2 = Toplevel()
+    frame2.resizable(False,False)
+    frame2.title("A1Rev")
+    frame2.focus_set()
+    frame2.grab_set()
+    frame2.iconbitmap(getcwd()+"\A1Rev.ico")
+    bg2 = Canvas(frame2, bg="white", width=400, height=100)
+    arq1 = ""
+    arq2 = ""
     #GUI A1Rev.
     f2_lf1 = LabelFrame(frame2, text="Arquivos")
     f2_lf1.place(width=400,height=60,x=0,y=0)
@@ -191,15 +193,6 @@ def a1list_open():
     """
     Abre a janela do A1Listas.
     """
-    frame3 = Toplevel()
-    frame3.resizable(False,False)
-    frame3.title("A1Listas")
-    frame3.focus_set()
-    frame3.grab_set()
-    frame3.iconbitmap(getcwd()+"\A1Listas.ico")
-    bg3 = Canvas(frame3, bg="white", width=400, height=125)
-    sel_lista = StringVar()
-    arq1 = ""
     def sel_arq1():
         nonlocal arq1
         arq1 = askopenfilename()
@@ -208,7 +201,6 @@ def a1list_open():
         else:
             f3_l1.config(text="Selecione o arquivo da lista revisada ou template.")
     
-    arq2 = ""
     def sel_arq2():
         nonlocal arq2
         arq2 = askopenfilename()
@@ -246,6 +238,16 @@ def a1list_open():
             messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
             return
     
+    frame3 = Toplevel()
+    frame3.resizable(False,False)
+    frame3.title("A1Listas")
+    frame3.focus_set()
+    frame3.grab_set()
+    frame3.iconbitmap(getcwd()+"\A1Listas.ico")
+    bg3 = Canvas(frame3, bg="white", width=400, height=125)
+    sel_lista = StringVar()
+    arq1 = ""
+    arq2 = ""
     #GUI A1Listas.
     f3_lf1 = LabelFrame(frame3, text="Arquivos")
     f3_lf1.place(width=400,height=60,x=0,y=0)
@@ -583,9 +585,9 @@ def a1book_open():
             messagebox.showinfo("Aviso", f"Arquivo de lista {tipo_lista} foi criado com sucesso!")
             startfile(saveas)
     
+    #GUI A1Listas.
     sel_lista = StringVar()
     path = ""
-    #GUI A1Listas.
     frame5 = Toplevel()
     frame5.resizable(False,False)
     frame5.title("A1Book")
@@ -639,7 +641,7 @@ def a1mat_listas_open():
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2 = soma_lst_sec, imprimir_lst_sec, "A", None
         elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2 = soma_lst_pri, imprimir_lst_pri, "A", "N"
+            func1, func2, key1, key2 = soma_lst_pri, imprimir_lst_pri, None, None
         
         tip, tip2 = func1(local, label=f6_l3)
         if not tip.empty:                
@@ -647,7 +649,8 @@ def a1mat_listas_open():
             if type(rev) == int:
                 printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
                 if printip != None:
-                    printip = revisar_excel(printip, pd_wb, key1, key2, rev) #Verifica as mudanças no workbook.
+                    if key1:
+                        printip = revisar_excel(printip, pd_wb, key1, key2, rev) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
@@ -706,47 +709,91 @@ def a1mat_listas_open():
     frame6.mainloop()
 
 
+def a1trans_open():
+    """
+    Abre a janela do A1Translate.
+    """
+    def sel_arq1():
+        nonlocal arq1
+        arq1 = askopenfilename()
+        if arq1 != "":
+            f7_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
+        else:
+            f7_l1.config(text="Selecione o arquivo de revisão atual.")
+    
+    def trans_doc():
+        if arq1 != "":
+            translate(arq1)
+        
+    
+    #GUI A1Rev.
+    frame7 = Toplevel()
+    frame7.resizable(False,False)
+    frame7.title("A1Translator")
+    frame7.focus_set()
+    frame7.grab_set()
+    frame7.iconbitmap(getcwd()+"\A1Ferramentas.ico")
+    bg7 = Canvas(frame7, bg="white", width=400, height=55)
+    arq1 = ""
+    f7_lf1 = LabelFrame(frame7, text="Arquivos")
+    f7_lf1.place(width=400,height=60,x=0,y=0)
+    f7_b1 = Button(f7_lf1, text="...", command=sel_arq1)
+    f7_b1.place(width=20, height=20, x=0, y=0)
+    f7_l1 = Label(f7_lf1, text="Selecione o arquivo com as traduções.", bg="orange", anchor="nw")
+    f7_l1.place(width=300, height=20, x=20, y=0)
+    f7_b2 = Button(f7_lf1, text="Incluir", command=trans_doc)
+    f7_b2.place(width=100, height=40, x=295, y=0)
+    bg7.pack()
+    frame7.mainloop()
+
+
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
 root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-bg = Canvas(root, bg="white", width=400, height=300)
+bg = Canvas(root, bg="white", width=450, height=350)
 lf1 = LabelFrame(root)
-lf1.place(width=400,height=50,x=0,y=0)
+lf1.place(width=450,height=50,x=0,y=0)
 b1 = Button(lf1, text="A1Tip", command=a1tip_open, bg="orange")
-b1.place(width=50, height=40, x=0, y=0)
+b1.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf1, wraplength=350, text="Soma típicos de vários arquivos e gera uma lista de materiais separados por família.",bg="orange", justify="left",anchor="nw")
-l1.place(x=50,y=0)
+l1.place(x=100,y=0)
 lf2 = LabelFrame(root)
-lf2.place(width=400,height=50,x=0,y=50)
+lf2.place(width=450,height=50,x=0,y=50)
 b2 = Button(lf2, text="A1Rev", command=a1rev_open, bg="orange")
-b2.place(width=50, height=40, x=0, y=0)
+b2.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf2, wraplength=350,text="Revisa as alterações entre dois arquivos com o mesmo template  e faz uma marcação nas mudanças.",bg="orange", justify="left",anchor="nw")
-l1.place(x=50,y=0)
+l1.place(x=100,y=0)
 lf3 = LabelFrame(root)
-lf3.place(width=400,height=50,x=0,y=100)
+lf3.place(width=450,height=50,x=0,y=100)
 b3 = Button(lf3, text="A1Listas", command=a1list_open, bg="orange")
-b3.place(width=50, height=40, x=0, y=0)
+b3.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf3, wraplength=350,text="Gera as listas de instrumentos, linhas e válvulas manuais.",bg="orange", justify="left",anchor="nw")
-l1.place(x=50,y=0)
+l1.place(x=100,y=0)
 lf4 = LabelFrame(root)
-lf4.place(width=400,height=50,x=0,y=150)
+lf4.place(width=450,height=50,x=0,y=150)
 b4 = Button(lf4, text="A1Pro", command=a1pro_open, bg="orange")
-b4.place(width=50, height=40, x=0, y=0)
+b4.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf4, wraplength=350,text="Gera a lista de materias da planta utilizando o relatório de cabos do A1Cabos.",bg="orange", justify="left",anchor="nw")
-l1.place(x=50,y=0)
+l1.place(x=100,y=0)
 lf5 = LabelFrame(root)
-lf5.place(width=400,height=50,x=0,y=200)
+lf5.place(width=450,height=50,x=0,y=200)
 b5 = Button(lf5, text="A1Book", command=a1book_open, bg="orange")
-b5.place(width=50, height=40, x=0, y=0)
+b5.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf5, wraplength=350,text="Agrupa as planilhas de vários arquivos do excel em um único arquivo.",bg="orange", justify="left",anchor="nw")
-l1.place(x=50,y=0)
+l1.place(x=100,y=0)
 lf6 = LabelFrame(root)
-lf6.place(width=400,height=50,x=0,y=250)
-b6 = Button(lf6, text="A1MatL", command=a1mat_listas_open, bg="orange")
-b6.place(width=50, height=40, x=0, y=0)
+lf6.place(width=450,height=50,x=0,y=250)
+b6 = Button(lf6, text="A1MatListas", command=a1mat_listas_open, bg="orange")
+b6.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf6, wraplength=350,text="Gera as listas de materiais de secundários e lista de secundários.",bg="orange", justify="left",anchor="nw")
-l1.place(x=50,y=0)
+l1.place(x=100,y=0)
+lf7 = LabelFrame(root)
+lf7.place(width=450,height=50,x=0,y=300)
+b7 = Button(lf7, text="A1Translator", command=a1trans_open, bg="orange")
+b7.place(width=100, height=40, x=0, y=0)
+l1 = Label(lf7, wraplength=350,text="Insere em inglês a descrição, a dimensão e a família no banco db_materials.",bg="orange", justify="left",anchor="nw")
+l1.place(x=100,y=0)
 bg.pack()
 root.mainloop()
