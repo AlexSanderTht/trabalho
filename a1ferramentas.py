@@ -719,11 +719,12 @@ def a1trans_open():
         if arq1 != "":
             f7_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
         else:
-            f7_l1.config(text="Selecione o arquivo de revisão atual.")
+            f7_l1.config(text="Selecione o arquivo com as traduções.")
     
     def trans_doc():
         if arq1 != "":
             translate(arq1)
+            messagebox.showinfo("Aviso", "Descritivos adicionados com sucesso!")
         
     
     #GUI A1Rev.
