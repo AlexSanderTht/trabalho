@@ -17,7 +17,6 @@ from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
-from a1ferramentas_a1translator import translate
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -709,45 +708,6 @@ def a1mat_listas_open():
     frame6.mainloop()
 
 
-def a1trans_open():
-    """
-    Abre a janela do A1Translate.
-    """
-    def sel_arq1():
-        nonlocal arq1
-        arq1 = askopenfilename()
-        if arq1 != "":
-            f7_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
-        else:
-            f7_l1.config(text="Selecione o arquivo com as traduções.")
-    
-    def trans_doc():
-        if arq1 != "":
-            translate(arq1)
-            messagebox.showinfo("Aviso", "Descritivos adicionados com sucesso!")
-        
-    
-    #GUI A1Rev.
-    frame7 = Toplevel()
-    frame7.resizable(False,False)
-    frame7.title("A1Translator")
-    frame7.focus_set()
-    frame7.grab_set()
-    frame7.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-    bg7 = Canvas(frame7, bg="white", width=400, height=55)
-    arq1 = ""
-    f7_lf1 = LabelFrame(frame7, text="Arquivos")
-    f7_lf1.place(width=400,height=60,x=0,y=0)
-    f7_b1 = Button(f7_lf1, text="...", command=sel_arq1)
-    f7_b1.place(width=20, height=20, x=0, y=0)
-    f7_l1 = Label(f7_lf1, text="Selecione o arquivo com as traduções.", bg="orange", anchor="nw")
-    f7_l1.place(width=300, height=20, x=20, y=0)
-    f7_b2 = Button(f7_lf1, text="Incluir", command=trans_doc)
-    f7_b2.place(width=100, height=40, x=295, y=0)
-    bg7.pack()
-    frame7.mainloop()
-
-
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
@@ -789,12 +749,6 @@ lf6.place(width=450,height=50,x=0,y=250)
 b6 = Button(lf6, text="A1MatListas", command=a1mat_listas_open, bg="orange")
 b6.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf6, wraplength=350,text="Gera as listas de materiais de secundários e lista de secundários.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf7 = LabelFrame(root)
-lf7.place(width=450,height=50,x=0,y=300)
-b7 = Button(lf7, text="A1Translator", command=a1trans_open, bg="orange")
-b7.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf7, wraplength=350,text="Insere em inglês a descrição, a dimensão e a família no banco db_materials.",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
 bg.pack()
 root.mainloop()
