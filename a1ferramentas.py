@@ -16,15 +16,7 @@ from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
-<<<<<<< HEAD
-<<<<<<< HEAD
-from a1ferramentas_a1translator import translate
 from a1ferramentas_a1load import ler
-
-=======
->>>>>>> Luiz_Rocha
-=======
->>>>>>> Luiz_Rocha
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -716,44 +708,6 @@ def a1mat_listas_open():
     frame6.mainloop()
 
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-def a1trans_open():
-    """
-    Abre a janela do A1Translate.
-    """
-    def sel_arq1():
-        nonlocal arq1
-        arq1 = askopenfilename()
-        if arq1 != "":
-            f7_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
-        else:
-            f7_l1.config(text="Selecione o arquivo de revisão atual.")
-    
-    def trans_doc():
-        if arq1 != "":
-            translate(arq1)
-        
-    #GUI A1Rev.
-    frame7 = Toplevel()
-    frame7.resizable(False,False)
-    frame7.title("A1Translator")
-    frame7.focus_set()
-    frame7.grab_set()
-    frame7.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-    bg7 = Canvas(frame7, bg="white", width=400, height=55)
-    arq1 = ""
-    f7_lf1 = LabelFrame(frame7, text="Arquivos")
-    f7_lf1.place(width=400,height=60,x=0,y=0)
-    f7_b1 = Button(f7_lf1, text="...", command=sel_arq1)
-    f7_b1.place(width=20, height=20, x=0, y=0)
-    f7_l1 = Label(f7_lf1, text="Selecione o arquivo com as traduções.", bg="orange", anchor="nw")
-    f7_l1.place(width=300, height=20, x=20, y=0)
-    f7_b2 = Button(f7_lf1, text="Incluir", command=trans_doc)
-    f7_b2.place(width=100, height=40, x=295, y=0)
-    bg7.pack()
-    frame7.mainloop()
-
 def a1_load_open():
     
     def read():
@@ -762,42 +716,39 @@ def a1_load_open():
             Edge = check3.get()
             ler(Moz,Chr,Edge)
             
-    frame8 = Toplevel()
-    frame8.resizable(False,False)
-    frame8.title("A1_LOAD")
-    frame8.iconbitmap(getcwd()+"\A1ferramentas.ico")
-    bg = Canvas(frame8, bg="white", width=200, height=250)
-    lf8 = LabelFrame(frame8)
-    lf8.place(width=200,height=250,x=0,y=0)
-    b1 = Button(lf8, text="LOAD", command=read, bg="orange")
-    b1.place(width=100, height=70, x=90, y=175)
+    frame7 = Toplevel()
+    frame7.resizable(False,False)
+    frame7.title("A1_LOAD")
+    frame7.iconbitmap(getcwd()+"\A1ferramentas.ico")
+    f7_bg = Canvas(frame7, bg="white", width=200, height=250)
+    f7_lf1 = LabelFrame(frame7)
+    f7_lf1.place(width=200,height=250,x=0,y=0)
+    f7_b1 = Button(lf7, text="LOAD", command=read, bg="orange")
+    f7_b1.place(width=100, height=70, x=90, y=175)
     # Variáveis dos CheckButtons
     check1 = IntVar()
     check2 = IntVar()
     check3 = IntVar()
-    f1_c1 = Checkbutton(lf8, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
-    f1_c1.place(width=70, height=20, x=4, y=180)
-    f1_c2 = Checkbutton(lf8, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
-    f1_c2.place(width=70, height=20, x=6, y=200)
-    f1_c2 = Checkbutton(lf8, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
-    f1_c2.place(width=70, height=20, x=6, y=220)
+    f7_c1 = Checkbutton(lf7, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
+    f7_c1.place(width=70, height=20, x=4, y=180)
+    f7_c2 = Checkbutton(lf7, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
+    f7_c2.place(width=70, height=20, x=6, y=200)
+    f7_c2 = Checkbutton(lf7, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
+    f7_c2.place(width=70, height=20, x=6, y=220)
     #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
-    l1 = Label(lf8, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
+    f7_l1 = Label(lf7, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
                "\n4.Selecione o arquivo do Excel .XLSX com a lista de suportes;\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
-    l1.place(x=5,y=5)
-    bg.pack()
-    frame8.mainloop()
+    f7_l1.place(x=5,y=5)
+    f7_bg.pack()
+    frame7.mainloop()
     
-=======
->>>>>>> Luiz_Rocha
-=======
->>>>>>> Luiz_Rocha
+
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
 root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-bg = Canvas(root, bg="white", width=450, height=400)
+bg = Canvas(root, bg="white", width=450, height=350)
 lf1 = LabelFrame(root)
 lf1.place(width=450,height=50,x=0,y=0)
 b1 = Button(lf1, text="A1Tip", command=a1tip_open, bg="orange")
@@ -834,24 +785,12 @@ b6 = Button(lf6, text="A1MatListas", command=a1mat_listas_open, bg="orange")
 b6.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf6, wraplength=350,text="Gera as listas de materiais de secundários e lista de secundários.",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
-<<<<<<< HEAD
-<<<<<<< HEAD
 lf7 = LabelFrame(root)
 lf7.place(width=450,height=50,x=0,y=300)
-b7 = Button(lf7, text="A1Translator", command=a1trans_open, bg="orange")
+b7 = Button(lf7, text="A1Load", command=a1_load_open, bg="orange")
 b7.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf7, wraplength=350,text="Insere em inglês a descrição, a dimensão e a família no banco db_materials.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf8 = LabelFrame(root)
-lf8.place(width=450,height=50,x=0,y=350)
-b8 = Button(lf8, text="A1Load", command=a1_load_open, bg="orange")
-b8.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf8, wraplength=350,text="Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma"+
+l1 = Label(lf7, wraplength=350,text="Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma"+
            "pasta do Excel",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
-=======
->>>>>>> Luiz_Rocha
-=======
->>>>>>> Luiz_Rocha
 bg.pack()
 root.mainloop()
