@@ -16,9 +16,12 @@ from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
+<<<<<<< HEAD
 from a1ferramentas_a1translator import translate
 from a1ferramentas_a1load import ler
 
+=======
+>>>>>>> Luiz_Rocha
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -638,20 +641,20 @@ def a1mat_listas_open():
         nonlocal local_template
         tipo_lista = sel_lista.get()
         if tipo_lista == "mat_sec":
-            func1, func2, key1, key2 = soma_mat_sec, imprimir_mat_sec, "A", "B"
+            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2]}
         elif tipo_lista == "lst_sec":
-            func1, func2, key1, key2 = soma_lst_sec, imprimir_lst_sec, "A", None
+            func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2 = soma_lst_pri, imprimir_lst_pri, None, None
+            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, None, None, None
         
-        tip, tip2 = func1(local, label=f6_l3)
+        tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
         if not tip.empty:                
             rev = verifica_valor(f6_e1.get(), int)
             if type(rev) == int:
                 printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
                 if printip != None:
                     if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev) #Verifica as mudanças no workbook.
+                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
@@ -666,11 +669,11 @@ def a1mat_listas_open():
         messagebox.showinfo("Aviso", "Não foi possível criar a lista de materiais!")
         return
     
+    #GUI A1MatListas.
     local = ""
     local_template = ""
     sel_lista = StringVar()
-    #trans_str = IntVar()
-    #GUI A1MatListas.
+    trans_str = IntVar()
     frame6 = Toplevel()
     frame6.resizable(False,False)
     frame6.title("A1MatListas")
@@ -693,23 +696,24 @@ def a1mat_listas_open():
     f6_lf2 = LabelFrame(frame6, text="Opções")
     f6_lf2.place(width=400,height=70,x=0,y=60)
     f6_l3 = Label(f6_lf2, text="Revisão", bg="orange")
-    f6_l3.grid(row=0, column=0)
+    f6_l3.place(x=0, y=0)
     f6_e1 = Entry(f6_lf2, width=10)
-    f6_e1.grid(row=0, column=1)
-    #f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
-    #f6_c1.grid(row=1, column=0)
+    f6_e1.place(x=50, y=0)
+    f6_c1 = Checkbutton(f6_lf2, text="Mat Sec in English", variable=trans_str, onvalue=True, offvalue=False)
+    f6_c1.place(x=0, y=20)
     f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
-    f6_r1.grid(row=0, column=3)
+    f6_r1.place(x=100, y=0)
     f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
-    f6_r2.grid(row=0, column=4)
+    f6_r2.place(x=200, y=0)
     f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
-    f6_r3.grid(row=1, column=3)
+    f6_r3.place(x=100, y=20)
     f6_l3 = Label(frame6, bg="orange", anchor="center")
     f6_l3.place(width=40, height=20, x=5, y=130)
     bg6.pack()
     frame6.mainloop()
 
 
+<<<<<<< HEAD
 def a1trans_open():
     """
     Abre a janela do A1Translate.
@@ -780,6 +784,8 @@ def a1_load_open():
     bg.pack()
     frame8.mainloop()
     
+=======
+>>>>>>> Luiz_Rocha
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
@@ -822,6 +828,7 @@ b6 = Button(lf6, text="A1MatListas", command=a1mat_listas_open, bg="orange")
 b6.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf6, wraplength=350,text="Gera as listas de materiais de secundários e lista de secundários.",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
+<<<<<<< HEAD
 lf7 = LabelFrame(root)
 lf7.place(width=450,height=50,x=0,y=300)
 b7 = Button(lf7, text="A1Translator", command=a1trans_open, bg="orange")
@@ -835,5 +842,7 @@ b8.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf8, wraplength=350,text="Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma"+
            "pasta do Excel",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
+=======
+>>>>>>> Luiz_Rocha
 bg.pack()
 root.mainloop()

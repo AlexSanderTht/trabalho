@@ -11,6 +11,7 @@ from openpyxl.utils import get_column_letter as gcl
 from pandas import ExcelFile, DataFrame, np
 from tkinter import messagebox
 from time import strftime
+from pyodbc import connect
 
 from a1ferramentas_a1tip import db_mat
 from a1ferramentas_a1rev import verifica_valor
@@ -27,7 +28,10 @@ def soma_mat_sec(loc_arq, **kwargs):
         list_dir = listdir(loc_arq)
     except:
         messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
-        return DataFrame({})   
+        return DataFrame({})
+    eng = kwargs.get("eng")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    cursor = con.cursor()
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
@@ -50,7 +54,16 @@ def soma_mat_sec(loc_arq, **kwargs):
                     return DataFrame({})
                 #Coleta dos dados
                 for index, values in arq_rows.iterrows():
-                    key = db_mat(values[1])
+                    if eng:
+                        cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
+                        from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
+                        where material_code=?""", values[1])
+                        key = cursor.fetchone()
+                        if key:
+                            unid, desc, dim, fam, peso = key[0], key[1], key[2], key[3], key[4]
+                    else:
+                        key = db_mat(values[1])
+                        unid, desc, dim, fam, peso = key[4], key[2], key[6], key[16], key[7]
                     if key:
                         #Caso o CODA1 esteja no banco de dados.
                         new_row = True
@@ -60,8 +73,8 @@ def soma_mat_sec(loc_arq, **kwargs):
                                 new_row = False
                                 pos = area[area["CODA1"]==values[1]].index[0]
                         if new_row:
-                            df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[4]], "DESC":[key[2]], 
-                                            "DIM":[key[6]], "FAM":[key[16]], "PESO":[key[7]]})
+                            df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[unid], "DESC":[desc], 
+                                            "DIM":[dim], "FAM":[fam], "PESO":[peso]})
                             mat = mat.append(df, ignore_index=True)
                         else:
                             mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
@@ -99,18 +112,6 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                 pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
             else:
                 pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
-    #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
-    pyxl_sheet = pyxl_wb["Relatório Geral"]
-    for j in range(12, pyxl_sheet.max_row+1):
-        #Verifica se o CODA1 está no dataframe.
-        if df["CODA1"].isin([pyxl_sheet.cell(row=j, column=1).value]).any():
-            old_value = verifica_valor(pyxl_sheet.cell(row=j, column=7).value,float)
-            if type(old_value) != float:
-                old_value = 0
-            pyxl_sheet.cell(row=j, column=6).value = old_value
-            pyxl_sheet.cell(row=j, column=7).value = 0
-            pyxl_sheet.cell(row=j, column=8).value = -1*old_value
-            pyxl_sheet.cell(row=j, column=11).value = 0
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
     rev_column=0
@@ -139,6 +140,18 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
     pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
     pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
     pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+    #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
+    pyxl_sheet = pyxl_wb["Relatório Geral"]
+    for j in range(12, pyxl_sheet.max_row+1):
+        #Verifica se o CODA1 está no dataframe.
+        if df["CODA1"].isin([pyxl_sheet.cell(row=j, column=1).value]).any():
+            old_value = verifica_valor(pyxl_sheet.cell(row=j, column=7).value,float)
+            if type(old_value) != float:
+                old_value = 0
+            pyxl_sheet.cell(row=j, column=6).value = old_value
+            pyxl_sheet.cell(row=j, column=7).value = 0
+            pyxl_sheet.cell(row=j, column=8).value = -1*old_value
+            pyxl_sheet.cell(row=j, column=11).value = 0
     #zera as colunas quantidade e peso para recalcular.
     pyxl_sheet = pyxl_wb["Anexo II Relat Total Suporte"]
     for j in range(12, pyxl_sheet.max_row+1):
