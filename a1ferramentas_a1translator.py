@@ -13,12 +13,13 @@ from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, LabelFrame
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[0])
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[1], skiprows=9)
     except:
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()
+    #Lista de materiais em inglês.
     not_list = []
     for index, row in pd_sheet.iterrows():
         cursor.execute("select material_id, family_id from tb_material where material_code =?", row[0])
@@ -31,6 +32,13 @@ def translate(template):
             con.commit()
         else:
             not_list.append(row[0])
+    con.close()
+    #Lista de primários
+    for index, row in pd_sheet.iterrows():
+        cursor.execute(f"""insert into tb_primary_suports (tb_primary_suports_code, tb_primary_suports_pt_desc, tb_primary_suports_eng_desc,
+                                                            tb_primary_suports_l, tb_primary_suports_h, tb_primary_suports_weight, tb_primary_suports_dimension)
+                               values ('{row[1]}','{row[2]}','{row[3]}', {material_id}, {family_id})""") 
+        con.commit()
     con.close()
 
 

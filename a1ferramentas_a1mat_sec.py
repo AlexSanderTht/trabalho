@@ -251,7 +251,12 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                         new_row = False
                     else:
                         #Caso o código não esteja dentro da tag ele é adcionado ao final.
-                        loc = area.index[-1]+3
+                        area = pd_sheet[pd_sheet[pd_sheet.columns[0]]<df["TAG"].iloc[i]]
+                        if area.empty:
+                            area = pd_sheet[pd_sheet[pd_sheet.columns[0]]<df["TAG"].iloc[i]]
+                            loc = area.index[0]+3
+                        else:
+                            loc = area.index[-1]+3
                         pyxl_sheet.insert_rows(loc)
                 else:
                     #Caso a tag não exista na lista.

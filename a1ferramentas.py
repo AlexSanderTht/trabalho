@@ -723,20 +723,20 @@ def a1_load_open():
     f7_bg = Canvas(frame7, bg="white", width=200, height=250)
     f7_lf1 = LabelFrame(frame7)
     f7_lf1.place(width=200,height=250,x=0,y=0)
-    f7_b1 = Button(lf7, text="LOAD", command=read, bg="orange")
+    f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="orange")
     f7_b1.place(width=100, height=70, x=90, y=175)
     # Variáveis dos CheckButtons
     check1 = IntVar()
     check2 = IntVar()
     check3 = IntVar()
-    f7_c1 = Checkbutton(lf7, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
+    f7_c1 = Checkbutton(f7_lf1, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
     f7_c1.place(width=70, height=20, x=4, y=180)
-    f7_c2 = Checkbutton(lf7, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
+    f7_c2 = Checkbutton(f7_lf1, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
     f7_c2.place(width=70, height=20, x=6, y=200)
-    f7_c2 = Checkbutton(lf7, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
+    f7_c2 = Checkbutton(f7_lf1, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
     f7_c2.place(width=70, height=20, x=6, y=220)
     #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
-    f7_l1 = Label(lf7, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
+    f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
                "\n4.Selecione o arquivo do Excel .XLSX com a lista de suportes;\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
     f7_l1.place(x=5,y=5)
     f7_bg.pack()
