@@ -17,9 +17,12 @@ from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
 <<<<<<< HEAD
+<<<<<<< HEAD
 from a1ferramentas_a1translator import translate
 from a1ferramentas_a1load import ler
 
+=======
+>>>>>>> Luiz_Rocha
 =======
 >>>>>>> Luiz_Rocha
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
@@ -714,6 +717,7 @@ def a1mat_listas_open():
 
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 def a1trans_open():
     """
     Abre a janela do A1Translate.
@@ -786,6 +790,8 @@ def a1_load_open():
     
 =======
 >>>>>>> Luiz_Rocha
+=======
+>>>>>>> Luiz_Rocha
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
@@ -829,6 +835,7 @@ b6.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf6, wraplength=350,text="Gera as listas de materiais de secundários e lista de secundários.",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
 <<<<<<< HEAD
+<<<<<<< HEAD
 lf7 = LabelFrame(root)
 lf7.place(width=450,height=50,x=0,y=300)
 b7 = Button(lf7, text="A1Translator", command=a1trans_open, bg="orange")
@@ -842,6 +849,8 @@ b8.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf8, wraplength=350,text="Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma"+
            "pasta do Excel",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
+=======
+>>>>>>> Luiz_Rocha
 =======
 >>>>>>> Luiz_Rocha
 bg.pack()
