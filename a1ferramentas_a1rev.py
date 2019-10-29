@@ -126,13 +126,16 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     key2 = cifs(key2)
     new_template = kwargs.get("new_template")
     lini = kwargs.get("linha_inicial")
+    dict_keys = kwargs.get("dict_keys")
+    ignore_title = "CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO"
     for title in pyxl_wb.sheetnames:
-        if title != "CAPA" and title != "LEGEND1":
+        if title not in ignore_title:
             if title in pd_wb.sheet_names:
                 pd_sheet = pd_wb.parse(sheet_name=title)
             else:
                 pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
-            
+            if dict_keys:
+                key1, key2 = dict_keys[title][0], dict_keys[title][1] 
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
