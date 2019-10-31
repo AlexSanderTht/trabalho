@@ -127,7 +127,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     new_template = kwargs.get("new_template")
     lini = kwargs.get("linha_inicial")
     dict_keys = kwargs.get("dict_keys")
-    ignore_title = "CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO"
+    ignore_title = "CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"
     for title in pyxl_wb.sheetnames:
         if title not in ignore_title:
             if title in pd_wb.sheet_names:
@@ -139,13 +139,13 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
-                if not lini:
-                    lini = 1
-                del_list = [x for x in range(lini-2)]
+                del_list = []
                 pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
                 pd_sheet = pd_sheet.reset_index(drop=True)
                 pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
                 pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
+                if not lini:
+                    lini=1
                 for m in range(lini, pyxl_sheet.max_row+1):
                     #Separa por área e depois verifica se a sequência está na área.
                     #Converte as colunas chaves e os valores de comparação para string.
@@ -157,12 +157,11 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         new_row = True
                     elif pyxl_sheet.cell(row=m, column=key2).value != None:
                         new_row = False
-                        loc = area[area[area.columns[key2-1]]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]
-                    
+                        loc = area[area[area.columns[key2-1]]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
                     for n in range(1,pyxl_sheet.max_column+1):
                         if n-1 == pd_sheet.shape[1]:
                             break
-                        if new_row == True:
+                        if new_row == True and m < lini:
                             #Pinta a linha inteira de amarelo (linha nova).
                             pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                         elif new_row == False:
@@ -170,7 +169,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                             #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
                             if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
                                 pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
-                            
                             if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[pd_sheet.columns[n-1]].iloc[loc]):
                                 pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                     if new_row == False:
@@ -233,6 +231,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).value = value
                                 n+=1
                 
-            #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
+            pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb
