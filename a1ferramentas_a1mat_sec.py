@@ -41,7 +41,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                 index_arq = list_dir.index(arq)+1
                 len_dir = len(list_dir)
                 label.place(width=int(300*index_arq/len_dir)+50)
-                label.configure(text="ETAPA: 1/3\n"+str(index_arq)+"/"+str(len_dir))
+                label.configure(text=f"ETAPA: 1/3\n{round(index_arq*100/len_dir, 2)}%")
                 label.update()
             if ".csv" in file or ".txt" in file:
                 #Caso o arquivo tenha a extensão .txt o programa faz uma varredura pelo arquivo para coletar os dados.
@@ -54,40 +54,71 @@ def soma_mat_sec(loc_arq, **kwargs):
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
                 for index, values in arq_rows.iterrows():
+                    #Seleciona as três primeiras colunas e remove os espaços da string.
                     values = values[:3]
                     values[0] = values[0].replace(" ", "").replace('"', "")
                     values[1] = values[1].replace(" ", "")
                     values[2] = values[2].replace(" ", "")
-                    if values[1] == "":
-                        messagebox.showinfo("Aviso", f"O código está faltando em {arq}")
-                        return DataFrame({})
-                    if eng:
-                        cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
-                        from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
-                        where material_code=?""", values[1])
+                    #Verifica se é um código.
+                    cursor.execute("select material_id from tb_material where material_code=?", values[1])
+                    if not cursor.fetchone():
+                        cursor.execute("select group_id from tb_group where group_code=?", values[1])
                         key = cursor.fetchone()
-                        if key:
-                            unid, desc, dim, fam, peso = key[0], key[1], key[2], key[3], key[4]
+                        #Verifica se é um conjunto.
+                        if not key:
+                            messagebox.showinfo("Aviso", f"Os descritivos não foram encontrados em {arq} para o código {values[1]}")
+                            return DataFrame({})
                         else:
-                            key = db_mat(values[1])
-                            unid, desc, dim, fam, peso = key[4], key[2], key[6], key[16], key[7]  
+                            #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
+                            id_list = [(key[0], values[2])]
+                            i=0
+                            while i < len(id_list):
+                                cursor.execute("""select tb_group_sub.group_id, sub_qty 
+                                               from tb_group inner join tb_group_sub on tb_group.group_id = tb_group_sub.sub_owner 
+                                               where tb_group.group_id=?""", id_list[i][0])
+                                for ids, qty in cursor.fetchall():
+                                    id_list.append((ids, qty*id_list[i][1]))
+                                i+=1
+                        #pega os materiais dos conjuntos multiplicados pela quantidade.
+                        new_values = []
+                        for ids, qty in id_list:
+                            cursor.execute("""select material_code, item_qty
+                                           from tb_group_item inner join tb_material
+                                           on tb_group_item.material_id = tb_material.material_id
+                                           where group_id=?""", ids)
+                            for key in cursor.fetchall():
+                                new_values.append((values[0], key[0], key[1]*qty))
                     else:
-                        key = db_mat(values[1])
-                        unid, desc, dim, fam, peso = key[4], key[2], key[6], key[16], key[7]
-                    #Caso o CODA1 esteja no banco de dados.
-                    new_row = True
-                    if mat["TAG"].isin([values[0]]).any():
-                        area = mat[mat["TAG"]==values[0]]
-                        if area["CODA1"].isin([values[1]]).any():
-                            new_row = False
-                            pos = area[area["CODA1"]==values[1]].index[0]
-                    if new_row:
-                        df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[unid], "DESC":[desc], 
-                                        "DIM":[dim], "FAM":[fam], "PESO":[peso]})
-                        mat = mat.append(df, ignore_index=True)
-                    else:
-                        mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
-                                  
+                        new_values = [(values[0], values[1], values[2])]
+                    #Pega os descritivos dos ids encontrados.
+                    for values in new_values:
+                        key = False
+                        #Verifica se é uma lista com os descritivos em inglês.
+                        if eng:
+                            cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
+                            from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
+                            where material_code=?""", values[1])
+                            key = cursor.fetchone()
+                        #O descritivo em português será utilizado caso não exista um descritivo em inglês.
+                        if not key:
+                            cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
+                            from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
+                            where material_code=?""", values[1])
+                            key = cursor.fetchone()
+                        #Caso o CODA1 esteja no banco de dados.
+                        new_row = True
+                        if mat["TAG"].isin([values[0]]).any():
+                            area = mat[mat["TAG"]==values[0]]
+                            if area["CODA1"].isin([values[1]]).any():
+                                new_row = False
+                                pos = area[area["CODA1"]==values[1]].index[0]
+                        if new_row:
+                            df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[0]], "DESC":[key[1]], 
+                                            "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
+                            mat = mat.append(df, ignore_index=True)
+                        else:
+                            mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
+    #Organiza por código e remove os nulos.                              
     mat.dropna(subset=["TAG", "CODA1"], inplace=True)
     mat.sort_values(by=["CODA1"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
@@ -122,7 +153,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             if rev == 0:
                 pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
             else:
-                pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
+                pyxl_sheet.delete_rows(pd_sheet.shape[0]+12, pyxl_sheet.max_row)
         if pyxl_sheet.max_column > pd_sheet.shape[1]:
             pyxl_sheet.delete_cols(pd_sheet.shape[1]+1, pyxl_sheet.max_column)
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
@@ -140,12 +171,16 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
         pd_wb = ExcelFile(bk_template)
         remove(bk_template)
         #Verifica se o CODA1 está no dataframe.
-        for j in range(12, pyxl_sheet.max_row+1):
-            if df["CODA1"].isin([pyxl_sheet.cell(row=j, column=1).value]).any():
-                pyxl_sheet.cell(row=j, column=rev_column).value = -1*pyxl_sheet.cell(row=j, column=rev_column-1).value
-            else:
-                pyxl_sheet.cell(row=j, column=rev_column).value = 0
-            pyxl_sheet.cell(row=j, column=rev_column+2).value = 0
+        for i in range(12, pyxl_sheet.max_row+1):
+            qtd_rev_anterior = verifica_valor(pyxl_sheet.cell(row=j, column=rev_column-1).value, float)
+            if type(qtd_rev_anterior) != float:
+                qtd_rev_anterior = 0.0
+            pyxl_sheet.cell(row=i, column=rev_column).value = -1*qtd_rev_anterior
+            pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
+            #Formatação da coluna de revisão
+            pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
+            pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
     else:
         rev_column-=1
     pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
@@ -156,22 +191,21 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
     #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
     pyxl_sheet = pyxl_wb[title_list[0]]
     for j in range(12, pyxl_sheet.max_row+1):
-        #Verifica se o CODA1 está no dataframe.
-        if df["CODA1"].isin([pyxl_sheet.cell(row=j, column=1).value]).any():
-            old_value = verifica_valor(pyxl_sheet.cell(row=j, column=7).value,float)
-            if type(old_value) != float:
-                old_value = 0
-            pyxl_sheet.cell(row=j, column=6).value = old_value
-            pyxl_sheet.cell(row=j, column=7).value = 0
-            pyxl_sheet.cell(row=j, column=8).value = -1*old_value
-            pyxl_sheet.cell(row=j, column=11).value = 0
+        #Faz o balanço para todo o relatório geral.
+        old_value = verifica_valor(pyxl_sheet.cell(row=j, column=7).value,float)
+        if type(old_value) != float:
+            old_value = 0
+        pyxl_sheet.cell(row=j, column=6).value = old_value
+        pyxl_sheet.cell(row=j, column=7).value = 0
+        pyxl_sheet.cell(row=j, column=8).value = -1*old_value
+        pyxl_sheet.cell(row=j, column=11).value = 0
     #Varredura nos valores somados, skiprows=10.
     label = kwargs.get("label")
     for i in range(df.shape[0]):
         #Caso tenha um label para ser usado como barra de progresso.
         if label:
             label.place(width=int(300*i/df.shape[0])+50)
-            label.configure(text="ETAPA: 2/3\n"+str(i+1)+"/"+str(df.shape[0]))
+            label.configure(text=f"ETAPA: 2/3\n{round((i+1)*100/df.shape[0], 2)}%")
             label.update()
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
@@ -208,14 +242,6 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=7).value = round(column_g_value + df["QUANT"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=8).value = round(column_h_value + df["QUANT"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=11).value = round(column_k_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
-                #Sinalização do status do material.
-                column_h_value = pyxl_sheet.cell(row=loc,column=8).value
-                if column_h_value == 0.0:
-                    pyxl_sheet.cell(row=loc,column=9).value = "-"
-                elif column_h_value > 0.0:
-                    pyxl_sheet.cell(row=loc,column=9).value = "COMPRA"
-                elif column_h_value < 0.0:
-                    pyxl_sheet.cell(row=loc,column=9).value = "SOBRA"
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == title_list[1]:
                 max_column = rev_column+2
@@ -261,7 +287,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
         #Caso tenha um label para ser usado como barra de progresso.
         if label:
             label.place(width=int(350*i/df.shape[0])+40)
-            label.configure(text="ETAPA: 3/3\n"+str(i+1)+"/"+str(df.shape[0]))
+            label.configure(text=f"ETAPA: 3/3\n{round((i+1)*100/df.shape[0], 2)}")
             label.update()
         #Atualização caso a planilha seja Anexo II.
         loc = pyxl_sheet.max_row+1
@@ -284,13 +310,22 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             if j==5:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
-    #Formata as células da coluna revisão atual.            
-    pyxl_sheet = pyxl_wb[title_list[1]]
-    for i in range(12, pyxl_sheet.max_row):
-        if pyxl_sheet.cell(row=i,column=rev_column).value == None:
-            pyxl_sheet.cell(row=i,column=rev_column).value = 0
-        pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-        pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
-        pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+    #Faz o balanço no anexo I.            
+    pyxl_sheet = pyxl_wb[title_list[0]]
+    eng = kwargs.get("eng")
+    if eng:
+        status = ["-", "PURCHASE", "SOBRA"]
+    else:
+        status = ["-", "COMPRA", "SOBRA"]
+    for i in range(12, pyxl_sheet.max_row+1):
+        column_h_value = verifica_valor(pyxl_sheet.cell(row=i,column=8).value,float)
+        if type(column_h_value) != float:
+            column_h_value = 0.0
+        if column_h_value == 0.0:
+            pyxl_sheet.cell(row=i,column=9).value = status[0]
+        elif column_h_value > 0.0:
+            pyxl_sheet.cell(row=i,column=9).value = status[1]
+        elif column_h_value < 0.0:
+            pyxl_sheet.cell(row=i,column=9).value = status[2]
         
     return pyxl_wb, pd_wb

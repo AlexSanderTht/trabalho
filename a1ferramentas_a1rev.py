@@ -161,7 +161,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     for n in range(1,pyxl_sheet.max_column+1):
                         if n-1 == pd_sheet.shape[1]:
                             break
-                        if new_row == True and m < lini:
+                        if new_row == True and m >= lini:
                             #Pinta a linha inteira de amarelo (linha nova).
                             pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                         elif new_row == False:

@@ -642,12 +642,12 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, None, None, None
-        
-        tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
+        eng=trans_str.get()
+        tip, tip2 = func1(local, label=f6_l3, eng=eng)
         if not tip.empty:                
             rev = verifica_valor(f6_e1.get(), int)
             if type(rev) == int:
-                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
+                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
                 if printip != None:
                     if key1:
                         printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys) #Verifica as mudanças no workbook.

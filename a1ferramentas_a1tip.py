@@ -80,8 +80,7 @@ def soma_tip(loc_arq, **kwargs):
                 #print("Falha na criação do AutoCAD.Application, execute o AutoCAD e tente novamente!")
                 return
             else:
-                sleep(30)
-    
+                sleep(30)   
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
@@ -99,8 +98,7 @@ def soma_tip(loc_arq, **kwargs):
                 except:
                     messagebox.showinfo("Aviso", f"Versão do arquivo {file} não é suportada pela versão do AutoCAD que está ativa!")
                     #print("Versão do arquivo não é suportada pela versão do AutoCAD que está ativa!")
-                    return
-                
+                    return               
                 for entity in acad.ActiveDocument.ModelSpace:
                     name = entity.EntityName
                     if name == 'AcDbBlockReference':
@@ -121,7 +119,6 @@ def soma_tip(loc_arq, **kwargs):
                                         newrow =  [(coda1, 0.0,key[4],key[2],key[11],key[12])]
                                         newrow = array(newrow, dtype=data_type) 
                                         mat = vstack((mat,newrow))
-                                    
                                     #Posição no array
                                     pos = list(mat["CODA1"]).index(coda1)
                                     if qtd_float != 0:
@@ -138,7 +135,6 @@ def soma_tip(loc_arq, **kwargs):
                                             qtd_float = arredondar(float(qtd_str))
                     pos, qtd_float = 0, 0
                 acad.Documents.Close()
-            
             elif ".xlsx" in file:
                 #Típicos dentro de arquivos do excel.
                 try:
@@ -155,12 +151,10 @@ def soma_tip(loc_arq, **kwargs):
                         if sheet.cell(row=i, column=2).value not in mat["CODA1"]:#Caso novo CODA1.
                             newrow =  [(sheet.cell(row=i, column=2).value, arredondar(sheet.cell(row=i, column=13).value), key[4], key[2], key[11], key[12])]
                             newrow = array(newrow, dtype=data_type) 
-                            mat = vstack((mat,newrow))
-                        
+                            mat = vstack((mat,newrow))                       
                         else:
                             pos = list(mat["CODA1"]).index(sheet(row=i, column=2).value)
-                            mat["QUANT"][pos] += arredondar(sheet.cell(row=i, column=13).value)
-                                  
+                            mat["QUANT"][pos] += arredondar(sheet.cell(row=i, column=13).value)                                 
     mat = delete(mat, (0), axis=0)
     mat = sort(mat, order="CODA1",axis=0)
     return mat
