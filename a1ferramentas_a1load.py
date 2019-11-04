@@ -12,28 +12,27 @@ Dos documentos da qualidade SGQ do greendocs da A1.
 """
 #Importando as bibliotecas e funções 
 import webbrowser #Permite conexão com o Greendocs
-from os import getcwd # Pega o canhinho no qual o programa está rodando
 import xlrd# Permite carregar excel
-from tkinter import messagebox, Tk, Canvas, Button, Label, LabelFrame, Checkbutton, IntVar
+from tkinter import messagebox
 from tkinter.filedialog import askopenfilename #Importa módulo para o usuário escolher o arquivo que deseja realizar donwload
 
 # Essa função lê a planilha de excel e varre linha a linha para fazer download
 def ler(Moz,Chr,Edge): 
     Ok = False
-    #Moz = check1.get()
-    #Chr = check2.get()
-    #Edge = check3.get()
+
     if (Moz or Chr or Edge) and not(Moz and Chr or Chr and Edge or Edge and Moz):
         FILE = askopenfilename() #Pede ao usuário o arquivo desejado
-        book = xlrd.open_workbook(FILE) #lê arquivo com nome "lista"
+        book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
         nomes = book.sheet_by_index(-1) #Encontra a primeira planilha
         Ok = True
         
         try:
             DCs = book.sheet_by_index(4)
         except:
-             DCs = book.sheet_by_index(-1)
-        
+            messagebox.showinfo("Aviso", "O arquivo não está no padrão do setor de Suportação!")
+            DCs = book.sheet_by_index(-1)
+
+            
         for i in range(nomes.nrows): #Esse for varre por linha a planilha selecionada
             if(i>1 and i<=nomes.nrows):
                 nome = nomes.cell(rowx=i, colx=0).value #Pega apenas dados da primeira coluna
@@ -41,7 +40,7 @@ def ler(Moz,Chr,Edge):
                 if Ok:
                     Ok = download(nomef,Ok,Moz,Chr,Edge) #Realiza o download do item da vez
                     Ok = download(nome,Ok,Moz,Chr,Edge) #Realiza o download do item da vez
-        
+
         for i in range(DCs.nrows): #Esse for varre por linha a planilha selecionada
             if(i>10 and i<=DCs.nrows):
                 DC = DCs.cell(rowx=i, colx=1).value #Pega apenas dados da primeira coluna
@@ -49,14 +48,12 @@ def ler(Moz,Chr,Edge):
                     nomeDc = formatarDC(DC,i) #Formata o nome inserido pelo usuário no excel para o formato padrão do Greendocs
                     if Ok:
                         Ok = download(nomeDc,Ok,Moz,Chr,Edge) #Realiza o download do item da vez
-                    
-    elif Moz and Chr or Chr and Edge or Edge and Moz: #Verifica se há caixas selecionadas simultâneamente
+        messagebox.showinfo("Aviso", "Download realizado com Sucesso!")
+    elif (Moz and Chr) or (Chr and Edge) or (Edge and Moz): #Verifica se há caixas selecionadas simultâneamente
         messagebox.showinfo("Aviso", "Selecione apenas um navegador")
     else:
         messagebox.showinfo("Aviso", "Selecione um Navegador")
         
-    if Ok:
-        messagebox.showinfo("Aviso", "Download realizado com Sucesso! (Salvo em C:\Downloads)")
     
 def formatar(sup,n):
 
@@ -83,15 +80,8 @@ def formatarDC(sup,n):
     else:
         return messagebox.showinfo("Aviso", "Erro no formato do suporte localizado na linha "+str(n+1)+" do Excel")
 
-# A função Download envia o Url da vez ao chrome, por meio do qual os arquivos são baixados
-# Nome = Nome convertido do suporte o Detalhe construtuvo (DC)
-# V = Variável de controle para 
 def download(Nome,V,Moz,Chr,Edge):
-    
-    #Moz = check1.get()
-    #Chr = check2.get()
-    #Edge = check3.get()
-    
+
     if Moz: 
         try:
             MozDir= 'C:/Program Files/Mozilla Firefox/Firefox.exe %s' #Diretório padrão do Mozilla

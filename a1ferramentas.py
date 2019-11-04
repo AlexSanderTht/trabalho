@@ -5,7 +5,7 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-from os import startfile, getcwd
+from os import startfile, getcwd, mkdir
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox)
 from tkinter.filedialog import askdirectory, askopenfilename
@@ -716,7 +716,8 @@ def a1_load_open():
             Chr = check2.get()
             Edge = check3.get()
             ler(Moz,Chr,Edge)
-            
+    def abrir_padrão():
+        startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
     frame7 = Toplevel()
     frame7.resizable(False,False)
     frame7.title("A1_LOAD")
@@ -738,12 +739,17 @@ def a1_load_open():
     f7_c2.place(width=70, height=20, x=6, y=220)
     #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
     f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
+<<<<<<< HEAD
                "\n4.Selecione o arquivo do Excel .XLSX com a lista de suportes;\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
+=======
+               "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
+    f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
+    f7_b2.place(width=50, height=15, x=120, y=99)
+>>>>>>> 1caf0d35755ebffbdbac56be27cecac948318e81
     f7_l1.place(x=5,y=5)
     f7_bg.pack()
     frame7.mainloop()
     
-
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
