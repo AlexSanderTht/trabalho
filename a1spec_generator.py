@@ -9,14 +9,14 @@ Created on Wed Jul 31 14:40:34 2019
 
 from tkinter import (Tk, Menu, Toplevel, Label, Button, Entry, Listbox, 
                      Scrollbar, Checkbutton, ttk, LabelFrame, Canvas, 
-                     messagebox, IntVar)
+                     messagebox, IntVar, Frame)
 from os import listdir, getcwd, startfile
 from pandas import read_csv, DataFrame, ExcelFile
 from pyodbc import connect
 from tkinter.filedialog import askdirectory, askopenfilename
-from docx import Document
-from docx.shared import Pt #PARA FORMATAR FONTE
-from docx.enum.table import WD_ALIGN_VERTICAL # Para formatar alinhamentos
+from openpyxl import load_workbook
+from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 
 Reg = 0 # Variável que conta o número de registros no Label Frame 8
@@ -37,7 +37,12 @@ def login_a1spec():
     con = connect("DRIVER={MySQL ODBC 8.0 ANSI DRIVER};SERVER=localhost;DATABASE=db_spec;USER=root;PASSWORD=luiz1234")
     #con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_spec;USER=dbspec;PASSWORD=BJurKgK8l2I3bsWXwBM9")
     
-    cursor = con.cursor()    
+    cursor = con.cursor()
+    
+    #
+    cursor.execute("alter table spec_norm add teste varchar(255)")
+    con.commit()
+    #    
     
     def edit_spec():
         nonlocal file
@@ -67,10 +72,8 @@ def login_a1spec():
                     values = list({x for x in data["spec_adc"]})
                     cb11.configure(values=values)
                     
-                    messagebox.showinfo("aviso", "Item cadastrado com Sucesso!")
-                    Reg = Reg + 1
-                    l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
-                    l11.place(x=120, y=15)
+                    #Mostrar no label.
+                    l12.configure(text=f"Item {df['spec_tip'].iloc[0]} {df['spec_ncst'].iloc[0]} {df['spec_nmat'].iloc[0]} foi cadastrado com sucesso.", wraplength=230)
 
   
                 else:
@@ -87,151 +90,108 @@ def login_a1spec():
             #Arquivo deve sair em formato .docx com o template da A1 para specs.
             if file != "":
                 data.to_csv(getcwd()+"/spec_list/"+file+".csv", index=False, compression="gzip")
-                #document = Dispatch("Word.Application")
-                #document.Open(getcwd()+"/spec_template.docx")
-                document = Document(getcwd()+"/spec_template.docx")
-                table = document.tables[0]
-                m = 8
-                # FORMATANDO TEXTO PARA ARIAL NARROW 9
-                style = document.styles['Normal']
-                font = style.font
-                font.name = 'Arial Narrow'
-                font.size = Pt(9)
-                table.cell(0, 20).text = file
-
-                # Mesclando células 
-                table.cell(m, 17).merge(table.cell(m,19))
+                pyxl_wb = load_workbook(getcwd()+"/Template_spec.xlsx")
+                pyxl_sheet = pyxl_wb["SPEC"]
+                m = 5
+                tips = ["TJU", "MPA"]
+                for tip in tips:
+                    spec_tip = data[data["spec_tip"].str.contains(tip)]
+                    for index, row in spec_tip.iterrows():
+                        if tip == "TJU":
+                            #Juntas.
+                            pyxl_sheet.cell(row=m, column=1).value = "JUNTAS:"
+                        elif tip == "MPA":
+                            #Parafusos.
+                            pyxl_sheet.cell(row=m, column=1).value = "PARAFUSOS:"
+                        pyxl_sheet.cell(row=m, column=3).value = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]+", "+row["spec_ncst"]+"-"+row["spec_sch"]
+                        m+=1
                 
-                #Juntas
-                table.cell(4, 0).text = "JUNTAS:"
-                spec_tip = data[data["spec_tip"].str.contains("TJU")]
-                table.cell(4, 0).alignment=WD_ALIGN_VERTICAL.CENTER
-                #Parafusos
-                table.cell(5, 0).text = "PARAFUSOS:"
-                spec_tip = data[data["spec_tip"].str.contains("MPA")]
-                table.cell(5, 0).alignment=WD_ALIGN_VERTICAL.CENTER
-                #Conexões
-                n=m # 'N' é o contador auxiliar das linhas que não permite linhas sem dados no Word
-                spec_tip = data[data["spec_tip"].str.contains("TA|TB|TC|TL|TM|TN|TP|TR|TS|TT")]
-                table.cell(m, 0).text = "CONEXÕES"
-                for index, row in spec_tip.iterrows():
-                    if row["spec_tip"][:3] != "TTU":
-                        table.cell(m, 2).text = row["spec_dmin"]
-                        table.cell(m, 4).text = row["spec_dmax"]
-                        table.cell(m, 6).text = row["spec_sch"]
-                        table.cell(m, 8).text =  row["spec_ext"]
-                        table.cell(m, 11).text = row["spec_fab"]
-                        table.cell(m, 14).text = row["spec_ncst"]
-                        table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
-                        table.cell(m, 20).text = row["spec_adc"]
-                        # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                        table.cell(m, 2).merge(table.cell(m,3))
-                        table.cell(m, 4).merge(table.cell(m,5))
-                        table.cell(m, 6).merge(table.cell(m,7))
-                        table.cell(m, 8).merge(table.cell(m,10))
-                        table.cell(m, 11).merge(table.cell(m,13))
-                        table.cell(m, 14).merge(table.cell(m,16))
-                        table.cell(m, 17).merge(table.cell(m,19))
-                        table.add_row()
+                m = 9
+                tips = ["TA|TB|TC|TL|TM|TN|TP|TR|TS|TT4|TTB|TTE|TTM|TTR|TTS", "TUN", "TF", "TTU"]
+                for tip in tips:
+                    spec_tip = data[data["spec_tip"].str.contains(tip)]
+                    n=m
+                    for index, row in spec_tip.iterrows():
+                        if tip == "TA|TB|TC|TL|TM|TN|TP|TR|TS|TT4|TTB|TTE|TTM|TTR|TTS":
+                            #Conexões.
+                            pyxl_sheet.cell(row=m, column=1).value = "CONEXÕES"
+                            col_f = "B"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center", textRotation=90)
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                        elif tip == "TUN":
+                            #União.
+                            pyxl_sheet.cell(row=m, column=1).value = "UNIÃO"
+                            col_f = "B"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center")
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                        elif tip == "TF":
+                            #Flanges.
+                            pyxl_sheet.cell(row=m, column=1).value = "FLANGES"
+                            pyxl_sheet.cell(row=m, column=2).value = row["spec_tip"].replace("TF","")
+                            col_f = "A"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center", textRotation=90)
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                            pyxl_sheet.cell(row=m,column=2).border = Border(left=Side(style="medium"), right=Side(style="medium"), bottom=Side(style="hair"))
+                        elif tip == "TTU":
+                            #Tubos.
+                            pyxl_sheet.cell(row=m, column=1).value = "TUBOS"
+                            col_f = "B"
+                            pyxl_sheet.cell(row=m,column=1).alignment = Alignment(horizontal="center", vertical="center", textRotation=90)
+                            pyxl_sheet.cell(row=m,column=1).border = Border(left=Side(style="thick"), right=Side(style="medium"), bottom=Side(style="thick"))
+                        
+                        pyxl_sheet.cell(row=m, column=3).value = row["spec_dmin"]
+                        pyxl_sheet.cell(row=m, column=5).value = row["spec_dmax"]
+                        pyxl_sheet.cell(row=m, column=7).value = row["spec_sch"]
+                        pyxl_sheet.cell(row=m, column=9).value =  row["spec_ext"]
+                        pyxl_sheet.cell(row=m, column=12).value = row["spec_fab"]
+                        pyxl_sheet.cell(row=m, column=15).value = row["spec_ncst"]
+                        pyxl_sheet.cell(row=m, column=18).value = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]
+                        pyxl_sheet.cell(row=m, column=21).value = row["spec_adc"]
+                        #Formatação.
+                        pyxl_sheet.cell(row=m,column=1).font = Font(name="Arial Narrow", sz=10)
+                        pyxl_sheet.cell(row=m,column=2).font = Font(name="Arial Narrow", sz=10)
+                        for j in range(3, 22):
+                            if j == 21:
+                                pyxl_sheet.cell(row=m,column=j).border = Border(left=Side(style="medium"), right=Side(style="thick"), bottom=Side(style="hair"))
+                            else:
+                                pyxl_sheet.cell(row=m,column=j).border = Border(left=Side(style="medium"), right=Side(style="medium"), bottom=Side(style="hair"))
+                            pyxl_sheet.cell(row=m,column=j).alignment = Alignment(horizontal="center", vertical="center")
+                            pyxl_sheet.cell(row=m,column=j).font = Font(name="Arial Narrow", sz=10)
+                        pyxl_sheet.merge_cells(f"C{m}:D{m}")
+                        pyxl_sheet.merge_cells(f"E{m}:F{m}")
+                        pyxl_sheet.merge_cells(f"G{m}:H{m}")
+                        pyxl_sheet.merge_cells(f"I{m}:K{m}")
+                        pyxl_sheet.merge_cells(f"L{m}:N{m}")
+                        pyxl_sheet.merge_cells(f"O{m}:Q{m}")
+                        pyxl_sheet.merge_cells(f"R{m}:T{m}")
                         m+=1 # Incrementa Linha
+                    for j in range(2, 22):
+                        if j == 21:
+                            pyxl_sheet.cell(row=m-1,column=j).border = Border(left=Side(style="medium"), right=Side(style="thick"), bottom=Side(style="thick"))
+                        else:
+                            pyxl_sheet.cell(row=m-1,column=j).border = Border(left=Side(style="medium"), right=Side(style="medium"), bottom=Side(style="thick"))
+                    pyxl_sheet.merge_cells(f"A{n}:{col_f}{m-1}")#merge m,n
                 
-                try:
-                    table.cell(n, 0).merge(table.cell(m-1,1))       
-                except:
-                    pass
-                #União
-                # Criando uma linha padrão na tabela
-                table.add_row()
-                table.cell(m, 0).text = "UNIÃO"
-                spec_tip = data[data["spec_tip"].str.contains("TUN")]
-                table.cell(m, 2).text = spec_tip["spec_dmin"]
-                table.cell(m, 4).text = spec_tip["spec_dmax"]
-                table.cell(m, 6).text = spec_tip["spec_sch"]
-                table.cell(m, 8).text =  spec_tip["spec_ext"]
-                table.cell(m, 11).text = spec_tip["spec_fab"]
-                table.cell(m, 14).text = spec_tip["spec_ncst"]
-                table.cell(m, 17).text = spec_tip["spec_mat"]+"-"+spec_tip["spec_nmat"]+"-"+spec_tip["spec_gr"]
-                table.cell(m, 20).text = spec_tip["spec_adc"]
-                # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                table.cell(m, 2).merge(table.cell(m,3))
-                table.cell(m, 4).merge(table.cell(m,5))
-                table.cell(m, 6).merge(table.cell(m,7))
-                table.cell(m, 8).merge(table.cell(m,10))
-                table.cell(m, 11).merge(table.cell(m,13))
-                table.cell(m, 14).merge(table.cell(m,16))
-                table.cell(m, 17).merge(table.cell(m,19))
-                table.cell(m, 0).merge(table.cell(m,1))
-                m+=1
-                #Flanges
-                n=m
-                table.cell(m, 0).text = "FLANGES"
-                spec_tip = data[data["spec_tip"].str.contains("TF")]
-                for index, row in spec_tip.iterrows():
-                    # Criando uma linha padrão na tabela
-                    table.add_row()
-                    table.cell(m, 1).text = row["spec_tip"].replace("TF","")
-                    table.cell(m, 2).text = row["spec_dmin"]
-                    table.cell(m, 4).text = row["spec_dmax"]
-                    table.cell(m, 6).text = row["spec_sch"]
-                    table.cell(m, 8).text =  row["spec_ext"]
-                    table.cell(m, 11).text = row["spec_fab"]
-                    table.cell(m, 14).text = row["spec_ncst"]
-                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"Gr-"+row["spec_gr"]
-                    table.cell(m, 20).text = row["spec_adc"]
-                    # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                    table.cell(m, 2).merge(table.cell(m,3))
-                    table.cell(m, 4).merge(table.cell(m,5))
-                    table.cell(m, 6).merge(table.cell(m,7))
-                    table.cell(m, 8).merge(table.cell(m,10))
-                    table.cell(m, 11).merge(table.cell(m,13))
-                    table.cell(m, 14).merge(table.cell(m,16))
-                    table.cell(m, 17).merge(table.cell(m,19))
+                
+                for i in range(2):
+                    if i == 0:
+                        pyxl_sheet.cell(row=m, column=1).value = "VÁLVULAS:"
+                    elif i == 1:
+                        pyxl_sheet.cell(row=m, column=1).value = "NOTAS:"
+                    pyxl_sheet.cell(row=m,column=1).font = Font(name="Arial Narrow", sz=10)
+                    pyxl_sheet.cell(row=m, column=1).border = Border(left=Side(style="thick"), bottom=Side(style="thick"))
+                    pyxl_sheet.cell(row=m, column=1).alignment = Alignment(horizontal="left", vertical="center")
+                    pyxl_sheet.merge_cells(f"A{m}:B{m}")#merge m,n
+                    pyxl_sheet.cell(row=m, column=3).border = Border(right=Side(style="thick"), bottom=Side(style="thick"))
+                    pyxl_sheet.cell(row=m, column=3).alignment = Alignment(horizontal="center", vertical="center")
+                    pyxl_sheet.merge_cells(f"C{m}:U{m}")#merge m,n
                     m+=1
-                try:
-                    table.cell(n, 0).merge(table.cell(m-1,0))
-                except:
-                    pass
-                #Tubos
-                n=m
-                table.cell(m, 0).text = "TUBOS"
-                spec_tip = data[data["spec_tip"].str.contains("TTU")]
-                for index, row in spec_tip.iterrows():
-                    # Criando uma linha padrão na tabela
-                    table.add_row()
-                    table.cell(m, 2).text = row["spec_dmin"]
-                    table.cell(m, 4).text = row["spec_dmax"]
-                    table.cell(m, 6).text = row["spec_sch"]
-                    table.cell(m, 8).text =  row["spec_ext"]
-                    table.cell(m, 11).text = row["spec_fab"]
-                    table.cell(m, 14).text = row["spec_ncst"]
-                    table.cell(m, 17).text = row["spec_mat"]+"-"+row["spec_nmat"]+"-"+row["spec_gr"]
-                    table.cell(m, 20).text = row["spec_adc"]
-                    # O programa mescla as células em função da formatação do Template (realizado manualmente)
-                    table.cell(m, 2).merge(table.cell(m,3))
-                    table.cell(m, 4).merge(table.cell(m,5))
-                    table.cell(m, 6).merge(table.cell(m,7))
-                    table.cell(m, 8).merge(table.cell(m,10))
-                    table.cell(m, 11).merge(table.cell(m,13))
-                    table.cell(m, 14).merge(table.cell(m,16))
-                    table.cell(m, 17).merge(table.cell(m,19))
-                    m+=1
-                try:
-                    table.cell(n, 0).merge(table.cell(m-1,1))
-                except:
-                    pass
-                table.cell(m, 0).text = "VÁLVULAS"
-                table.cell(m, 0).merge(table.cell(m,1))
-                table.cell(m, 2).merge(table.cell(m,20))
-                table.add_row()
-                m+=1
-                table.cell(m, 0).text = "NOTAS"
-                table.cell(m, 0).merge(table.cell(m,1))
-                table.cell(m, 2).merge(table.cell(m,20))
+                    
                 saveas = askdirectory()
                 saveas = getcwd()
                 #file= "teste_spec"
-                document.save(f"{saveas}/{file}.docx")
-                startfile(f"{saveas}/{file}.docx")
+                pyxl_wb.save(f"{saveas}/{file}.xlsx")
+                startfile(f"{saveas}/{file}.xlsx")
         
         def tip_values(value):
             cursor.execute(f"""select id_norm_PK from spec_norm_group inner join spec_norm
@@ -381,9 +341,8 @@ def login_a1spec():
         b1.place(x=0, y=0)
         b1 = Button(lf8, text="Register", bg="orange", command=register)
         b1.place(x=55, y=0)
-
-        l11 = Label(lf8, text="O número de Itens cadastrados é: " + str(Reg),anchor="nw",font=("Arial",10))
-        l11.place(x=120, y=15)
+        l12 = Label(lf8, text="Item cadastrado", bg="orange")
+        l12.place(x=120, y=0)
 
 
         # Três botões foram inseridos para permitir alterações do usuário no catálogo de normas da Spec
@@ -402,6 +361,7 @@ def login_a1spec():
                 file+="-r0"
                 data = DataFrame({})
                 edit_spec()
+                consult_edit()
         
         #GUI NewSpec.
         frame1 = Toplevel()
@@ -434,47 +394,39 @@ def login_a1spec():
                         data = DataFrame({})
                         messagebox.showinfo("aviso", f"Já existe uma Spec com o nome {file}!")
                         file = ""
-                        
-            Lf_box.destroy()
+            frame2.destroy()
             edit_spec()
+            consult_edit()
         
-        #Update GUI SpecGenerator.
-        root.title("A1 SPEC GENERATOR - "+file)
-        root.winfo_screenheight()
-        
-        #Atualiza os dados
-        
-        
-        #GUI ModSpec. REDU
-        #frame2 = Toplevel()
-        #frame2.title("Modify Spec")
-        #frame2.resizable(False,False)
-        #frame2.focus_set()
-        #frame2.grab_set()
-        Lf_box = LabelFrame(root,text="")
-        Lf_box.place(width=400,height=320,x=0,y=125)
+        #GUI ModSpec.
+        frame2 = Toplevel()
+        frame2.title("Modify Spec")
+        frame2.resizable(False,False)
+        frame2.focus_set()
+        frame2.grab_set()
         c1_var = IntVar()
-        f2_sby1 = Scrollbar(Lf_box)
+        f2_sby1 = Scrollbar(frame2)
         f2_sby1.pack(side="left")
-        f2_sbx1 = Scrollbar(Lf_box, orient="horizontal")
+        f2_sbx1 = Scrollbar(frame2, orient="horizontal")
         f2_sbx1.pack(side="bottom")
-        f2_lst1 = Listbox(Lf_box, yscrollcommand = f2_sby1.set, xscrollcommand = f2_sbx1.set)
+        f2_lst1 = Listbox(frame2, yscrollcommand = f2_sby1.set, xscrollcommand = f2_sbx1.set)
         f2_lst1.pack(side="left")
         f2_sby1.config(command = f2_lst1.yview)
         f2_sbx1.config(command = f2_lst1.xview)
-        f2_c1 = Checkbutton(Lf_box, text="REV", variable=c1_var, onvalue=True, offvalue=False)
+        f2_c1 = Checkbutton(frame2, text="REV", variable=c1_var, onvalue=True, offvalue=False)
         f2_c1.pack(side="left")
         f2_lst1.delete(0, "end")
         for arq in listdir(getcwd()+"\spec_list"):
             f2_lst1.insert("end", arq.split(".")[0])
-        f2_b1 = Button(Lf_box, text="Modify", bg="orange", command=close_mod)
+        f2_b1 = Button(frame2, text="Modify", bg="orange", command=close_mod)
         f2_b1.pack(side="left")
-        root.mainloop()
+        frame2.mainloop()
     
-    def consult_spec():
+    def consult_edit():
         nonlocal file
+        nonlocal root2
         del_list = []
-        def consult():
+        def consult_spec():
             nonlocal data
             for i in f3_lst1.get_children():
                 f3_lst1.delete(i)
@@ -498,7 +450,7 @@ def login_a1spec():
                     index = malha[malha["spec_dmin"]==row[1]].index[0]
                     data = data.drop(index=index)
                 del_list = []
-                consult()
+                consult_spec()
             f3_b2.config(command=del_mut)
             for item in f3_lst1.selection():
                 index, value = item, f3_lst1.item(item, "values")[:2]
@@ -508,61 +460,9 @@ def login_a1spec():
             else:
                 del_list.append(value)
                 f3_lst1.item(index, text="X")
-        
-        #GUI ConsultSpec.
-        frame3 = Toplevel()
-        frame3.title("Consult Spec")
-        cursor.execute("select id_material_PK from spec_material")
-        values = [x[0] for x in cursor.fetchall()]
-        values.append("-")
-        f3_cb1 = ttk.Combobox(frame3, values=values)
-        f3_cb1.place(x=0, y=0)
-        f3_cb1.bind('<<ComboboxSelected>>', lambda event: consult())
-        f3_lf1 = LabelFrame(frame3, text="")
-        f3_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=50)
-        f3_sby1 = Scrollbar(f3_lf1)
-        f3_sby1.place(relheight=1.0, width=20, height=-70, x=0, y=20)
-        f3_sbx1 = Scrollbar(f3_lf1, orient="horizontal")
-        f3_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
-        f3_lst1 = ttk.Treeview(f3_lf1, yscrollcommand = f3_sby1.set, xscrollcommand = f3_sbx1.set, 
-                               columns=("1","2","3","4","5","6","7","8","9","10","11"), selectmode="extended")
-        f3_lst1.heading("#0", text="Select")
-        f3_lst1.column("#0", width=1)
-        f3_lst1.heading("1", text="Item")
-        f3_lst1.column("1", width=10)
-        f3_lst1.heading("2", text="Diâmetro min")
-        f3_lst1.column("2", width=10)
-        f3_lst1.heading("3", text="Diâmetro max")
-        f3_lst1.column("3", width=10)
-        f3_lst1.heading("4", text="Espessura")
-        f3_lst1.column("4", width=10)
-        f3_lst1.heading("5", text="Extremidade")
-        f3_lst1.column("5", width=10)
-        f3_lst1.heading("6", text="Fabricação")
-        f3_lst1.column("6", width=10)
-        f3_lst1.heading("7", text="Material")
-        f3_lst1.column("7", width=10)
-        f3_lst1.heading("8", text="Grau")
-        f3_lst1.column("8", width=10)
-        f3_lst1.heading("9", text="Notas")
-        f3_lst1.column("9", width=10)
-        f3_lst1.heading("10", text="Norma construtiva")
-        f3_lst1.column("10", width=10)
-        f3_lst1.heading("11", text="Norma material")
-        f3_lst1.column("11", width=10)
-        f3_lst1.place(relheight=1.0, relwidth=1.0, height=-70, x=20, y=20)
-        f3_lst1.bind('<<TreeviewSelect>>', lambda select: mult_select())
-        f3_sby1.config(command = f3_lst1.yview)
-        f3_sbx1.config(command = f3_lst1.xview)
-        f3_b1 = Button(frame3, text="Consult", command=consult, bg="orange")
-        f3_b1.place(x=150, y=0)
-        f3_b2 = Button(frame3, text="Delete selected", bg="orange")
-        f3_b2.place(x=200, y=0)
-        f3_cb1.get()
-        frame3.mainloop()
     
-    def edit_db():
-        def consult():
+        def consult_db():
+            nonlocal dict_row
             for i in f4_lst1.get_children():
                 f4_lst1.delete(i)
             cursor.execute(f"""select desc_attrib, value_attrib, id_attrib_PK from spec_attrib_group inner join spec_attrib 
@@ -618,7 +518,7 @@ def login_a1spec():
                             for key in pd_sheet.keys():
                                 cursor.execute(f"insert into spec_attrib(desc_attrib, value_attrib, id_attrib_group_FK) values ('{key}','{pd_sheet[key].iloc[index]}','{last_index}')")
                                 con.commit()
-                    consult()
+                    consult_db()
         
         def id_material_event():
             cursor.execute("""select desc_material, id_norm_group_PK from spec_material inner join spec_norm_group 
@@ -637,6 +537,7 @@ def login_a1spec():
                 f4_cb6.set("-")
                 f4_cb7.set("-")
                 f4_cb4.configure(values=list({x[1] for x in db_spec}))
+        
         def id_norm_group_event():
             cursor.execute("""select desc_norm_group, id_norm_PK from spec_norm_group inner join spec_norm 
                            on spec_norm_group.id_norm_group_PK = spec_norm.id_norm_group_FK
@@ -656,35 +557,121 @@ def login_a1spec():
             if db_spec:
                 f4_cb7.configure(values=["-"])
                 f4_cb7.set(db_spec[0])
-                consult()
+                consult_db()
         
         def edit_select():
-            text = []
+            nonlocal frame5
+            nonlocal dict_row
+            try:
+                frame5.destroy()
+            except:
+                pass
+            frame5 = Toplevel()
+            frame5.title("Modify Row")
+            frame5.resizable(False,False)
+            frame5.focus_set()
+            frame5.grab_set()
+            
+            id_list = []
+            elem_list = []
             for item in f4_lst1.selection():
-                text = f4_lst1.item(item, "text").split(" ")
-            print(text)
-
+                id_list = f4_lst1.item(item, "text").split(" ")
+            
+            for keys in dict_row:
+                lf = LabelFrame(frame5)
+                lf.pack(side="bottom")
+                l = Label(lf, text=keys)
+                l.pack(side="right")
+                e = Entry(lf)
+                e.pack(side="left")
+                elem_list.append((lf, e, l))
+            b = Button(frame5, text="Update")
+            b.pack(side="bottom")
+            print(id_list)
+            frame5.mainloop()
+            
+        #GUI NoteBook.
+        try:
+            root2.destroy()
+        except:
+            pass
+        root2 = Tk()
+        frame5 = []
+        dict_row= []
+        root2.title("Consult Spec/Edit DB_Spec")
+        rt2_nb1 =  ttk.Notebook(root2)
+        rt2_nb1.place(relwidth=1.0, relheight=1.0)
+        frame3 = Frame(rt2_nb1)
+        frame3.pack()
+        rt2_nb1.add(frame3, text="Consult Spec")
+        frame4 = Frame(rt2_nb1)
+        frame4.pack()
+        rt2_nb1.add(frame4, text="Edit DB_Spec")
+        #GUI ConsultSpec.
+        cursor.execute("select id_material_PK from spec_material")
+        values = [x[0] for x in cursor.fetchall()]
+        values.append("-")
+        f3_cb1 = ttk.Combobox(frame3, values=values)
+        f3_cb1.place(x=0, y=10)
+        f3_cb1.bind('<<ComboboxSelected>>', lambda event: consult_spec())
+        f3_lf1 = LabelFrame(frame3, text="")
+        f3_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=75)
+        f3_sby1 = Scrollbar(f3_lf1)
+        f3_sby1.place(relheight=1.0, width=20, height=-95, x=0, y=20)
+        f3_sbx1 = Scrollbar(f3_lf1, orient="horizontal")
+        f3_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
+        f3_lst1 = ttk.Treeview(f3_lf1, yscrollcommand = f3_sby1.set, xscrollcommand = f3_sbx1.set, 
+                               columns=("1","2","3","4","5","6","7","8","9","10","11"), selectmode="extended")
+        f3_lst1.heading("#0", text="Select")
+        f3_lst1.column("#0", width=1)
+        f3_lst1.heading("1", text="Item")
+        f3_lst1.column("1", width=10)
+        f3_lst1.heading("2", text="Diâmetro min")
+        f3_lst1.column("2", width=10)
+        f3_lst1.heading("3", text="Diâmetro max")
+        f3_lst1.column("3", width=10)
+        f3_lst1.heading("4", text="Espessura")
+        f3_lst1.column("4", width=10)
+        f3_lst1.heading("5", text="Extremidade")
+        f3_lst1.column("5", width=10)
+        f3_lst1.heading("6", text="Fabricação")
+        f3_lst1.column("6", width=10)
+        f3_lst1.heading("7", text="Material")
+        f3_lst1.column("7", width=10)
+        f3_lst1.heading("8", text="Grau")
+        f3_lst1.column("8", width=10)
+        f3_lst1.heading("9", text="Notas")
+        f3_lst1.column("9", width=10)
+        f3_lst1.heading("10", text="Norma construtiva")
+        f3_lst1.column("10", width=10)
+        f3_lst1.heading("11", text="Norma material")
+        f3_lst1.column("11", width=10)
+        f3_lst1.place(relheight=1.0, relwidth=1.0, height=-95, x=20, y=20, width=-5)
+        f3_lst1.bind('<<TreeviewSelect>>', lambda select: mult_select())
+        f3_sby1.config(command = f3_lst1.yview)
+        f3_sbx1.config(command = f3_lst1.xview)
+        f3_b1 = Button(frame3, text="Consult", command=consult_spec, bg="orange")
+        f3_b1.place(x=150, y=10)
+        f3_b2 = Button(frame3, text="Delete selected", bg="orange")
+        f3_b2.place(x=200, y=10)
+        f3_cb1.get()
         
         #GUI EditDB.
-        frame4 = Toplevel()
-        frame4.title("Edit db_spec")
-        #
         f4_lf1 = LabelFrame(frame4, text="")
-        f4_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=100)
+        f4_lf1.place(relheight=1.0, relwidth=1.0, x=0, y=75)
         f4_sby1 = Scrollbar(f4_lf1)
-        f4_sby1.place(relheight=1.0, width=20, height=-120, x=0, y=20)
+        f4_sby1.place(relheight=1.0, width=20, height=-95, x=0, y=20)
         f4_sbx1 = Scrollbar(f4_lf1, orient="horizontal")
         f4_sbx1.place(height=20, relwidth=1.0, x=0, y=0)
         f4_lst1 = ttk.Treeview(f4_lf1, yscrollcommand = f4_sby1.set, xscrollcommand = f4_sbx1.set, selectmode="extended")
-        f4_lst1.place(relheight=1.0, relwidth=1.0, height=-120, x=20, y=20)
+        f4_lst1.place(relheight=1.0, relwidth=1.0, height=-95, x=20, y=20, width=-5)
         f4_sby1.config(command = f4_lst1.yview)
         f4_sbx1.config(command = f4_lst1.xview)
         f4_lst1.heading("#0", text="ID")
         f4_lst1.bind('<<TreeviewSelect>>', lambda select: edit_select())
-        #
         cursor.execute(f"select id_material_PK from spec_material")
         f4_lf2 = LabelFrame(frame4, text="")
-        f4_lf2.place(height=50, relwidth=1.0, x=0, y=35)
+        f4_lf2.place(height=50, relwidth=1.0, x=0, y=10)
         f4_b3 = Button(f4_lf2, text="Add norm file", command=add_spec, bg="orange", width=12)
         f4_b3.grid(row=0, column=0, sticky="EW")
         f4_cb2 = ttk.Combobox(f4_lf2, values=list({x[0] for x in cursor.fetchall()}))
@@ -722,10 +709,12 @@ def login_a1spec():
         f4_cb7.set("-")
         for column in range(7):
             f4_lf2.grid_columnconfigure(column, weight=1)
-        frame4.mainloop()
+        
+        root2.mainloop()
     
     #GUI SpecGenerator.
     root = Tk()
+    root2 = []
     root.title("A1 SPEC GENERATOR")
     root.resizable(False,False)
     bg1 = Canvas(root, bg="white", width=360, height=460)
@@ -735,15 +724,14 @@ def login_a1spec():
     options.add_command(label="Modify Spec", command=mod_spec)
     menubar.add_cascade(label="Options", menu=options)
     consult = Menu(menubar, tearoff=0)
-    consult.add_command(label="Consult Spec", command=consult_spec)
+    consult.add_command(label="Consult Spec/Edit DB_Spec", command=consult_edit)
     menubar.add_cascade(label="Consult", menu=consult)
-    db_spec = Menu(menubar, tearoff=0)
-    db_spec.add_command(label="Edit Db_spec", command=edit_db)
-    menubar.add_cascade(label="Db_spec", menu=db_spec)
     root.config(menu=menubar)
     root_frame = LabelFrame(root, text="", width=360, height=460)
     root_frame.place(x=0, y=0)
+    edit_spec()
     
+    """
     b1 = Button(root_frame, text="NOVA SPEC", bg="orange", command=new_spec,font=("Arial",14,"bold"))
     b1.place(width=220, height=40, x=65, y=60)
 
@@ -758,6 +746,7 @@ def login_a1spec():
 
     
     # Fecha a malha da tela principal
+    """
 
     bg1.pack()
     root.mainloop()

@@ -84,9 +84,10 @@ def gerar_lista(lista, query, tipo_lista, rev):
     pd_sheet = pd_wb.parse(sheet_name=tipo_lista)
     pd_sheet[pd_sheet.columns[key[1]]] = pd_sheet[pd_sheet.columns[key[1]]].astype(str)
     qr_sheet[key[0]] = qr_sheet[key[0]].astype(str)
+    qr_sheet = qr_sheet.sort_values(by=[key[0]])
     lin=11
     lini=12
-    plin=0
+    plin=0#Arrasta todas as linhas
     new_temp = False
     #Lista de instrumentos.
     if tipo_lista == "Lista Instrumentos":
@@ -107,9 +108,6 @@ def gerar_lista(lista, query, tipo_lista, rev):
                         pyxl_sheet.unmerge_cells("Q"+str(dlin+b)+":R"+str(dlin+b))
             pyxl_sheet.delete_rows(dlin+1, 14)
         
-        #pyxl_sheet.cell(row=13,column=7).value = "MALHAS NOVAS - ÁREA "+str(qr_sheet["F1"].iloc[1]) 
-        #pyxl_sheet.cell(row=13,column=7).font = Font(name="Tahoma",bold=True)
-        #pyxl_sheet.cell(row=13,column=7).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
         for j in range(1, pyxl_sheet.max_column+1):
             pyxl_sheet.cell(row=13,column=j).fill = PatternFill(start_color="B4B4B4",end_color="B4B4B4",fill_type='solid')
             

@@ -48,14 +48,13 @@ def verificar_valores(valor1, valor2):
     
     if isnull(valor2):
         valor2 = None
-
     if valor1 == None and valor2 == None:
         return False
     if valor1 != None and valor2 == None:
         return True
     elif valor2 != None and valor1 == None:
         return True
-    
+
     if valor1 == None and valor2 == None:
         return False
     if valor1 != None and valor2 == None:
@@ -85,11 +84,11 @@ def carregar_excel(file1, file2):
     Carrega os arquivos de revisão.
     """
     if file1 == "":
-        messagebox.showinfo("Aviso", "Arquivo n está faltando!")
+        messagebox.showinfo("Aviso", "Arquivo anterior está faltando!")
         return None, None
     
     if file2 == "":
-        messagebox.showinfo("Aviso", "Arquivo n+1 está faltando!")
+        messagebox.showinfo("Aviso", "Arquivo atual está faltando!")
         return None, None
     
     return load_workbook(file2), ExcelFile(file1)
@@ -132,22 +131,28 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     key1 = cifs(key1)
     key2 = cifs(key2)
     new_template = kwargs.get("new_template")
+    lini = kwargs.get("linha_inicial")
+    dict_keys = kwargs.get("dict_keys")
+    ignore_title = "CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO"
     for title in pyxl_wb.sheetnames:
-        if title != "CAPA" and title != "LEGEND1":
+        if title not in ignore_title:
             if title in pd_wb.sheet_names:
                 pd_sheet = pd_wb.parse(sheet_name=title)
             else:
                 pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
-            
+            if dict_keys:
+                key1, key2 = dict_keys[title][0], dict_keys[title][1] 
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
-                del_list = []
+                if not lini:
+                    lini = 1
+                del_list = [x for x in range(lini-2)]
                 pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
                 pd_sheet = pd_sheet.reset_index(drop=True)
                 pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
                 pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
-                for m in range(1, pyxl_sheet.max_row+1):
+                for m in range(lini, pyxl_sheet.max_row+1):
                     #Separa por área e depois verifica se a sequência está na área.
                     #Converte as colunas chaves e os valores de comparação para string.
                     #verificar se tem repetição na coluna no caso de key1=key2
