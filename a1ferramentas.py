@@ -631,7 +631,7 @@ def a1mat_listas_open():
             f6_l2.config(text="Arquivo: "+local_template.split("/")[-1])
         else:
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
-    
+    #Gera típico.
     def gerar_tip():
         nonlocal local_template
         tipo_lista = sel_lista.get()
