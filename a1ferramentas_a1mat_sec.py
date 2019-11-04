@@ -40,7 +40,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                 #Caso tenha um label para ser usado como barra de progresso.
                 index_arq = list_dir.index(arq)+1
                 len_dir = len(list_dir)
-                label.place(width=int(300*index_arq/len_dir)+50)
+                label.place(width=int(340*index_arq/len_dir)+50)
                 label.configure(text=f"ETAPA: 1/3\n{round(index_arq*100/len_dir, 2)}%")
                 label.update()
             if ".csv" in file or ".txt" in file:
@@ -314,7 +314,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
     pyxl_sheet = pyxl_wb[title_list[0]]
     eng = kwargs.get("eng")
     if eng:
-        status = ["-", "PURCHASE", "SOBRA"]
+        status = ["-", "PURCHASE", "REMAINING/LEFTOVERS"]
     else:
         status = ["-", "COMPRA", "SOBRA"]
     for i in range(12, pyxl_sheet.max_row+1):

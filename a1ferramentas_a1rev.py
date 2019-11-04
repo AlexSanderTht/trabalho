@@ -128,6 +128,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     lini = kwargs.get("linha_inicial")
     dict_keys = kwargs.get("dict_keys")
     ignore_title = "CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"
+    if not lini:
+        lini=1
     for title in pyxl_wb.sheetnames:
         if title not in ignore_title:
             if title in pd_wb.sheet_names:
@@ -135,17 +137,16 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             else:
                 pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
             if dict_keys:
-                key1, key2 = dict_keys[title][0], dict_keys[title][1] 
+                key1, key2 = dict_keys[title][0], dict_keys[title][1]
+            pd_sheet.dropna(axis=1, how="all", inplace=True)
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
-                del_list = []
+                del_list = [x for x in range(lini-2)]
                 pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
                 pd_sheet = pd_sheet.reset_index(drop=True)
                 pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
                 pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
-                if not lini:
-                    lini=1
                 for m in range(lini, pyxl_sheet.max_row+1):
                     #Separa por área e depois verifica se a sequência está na área.
                     #Converte as colunas chaves e os valores de comparação para string.
@@ -158,10 +159,10 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     elif pyxl_sheet.cell(row=m, column=key2).value != None:
                         new_row = False
                         loc = area[area[area.columns[key2-1]]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
-                    for n in range(1,pyxl_sheet.max_column+1):
+                    for n in range(1, pyxl_sheet.max_column+1):
                         if n-1 == pd_sheet.shape[1]:
                             break
-                        if new_row == True and m >= lini:
+                        if new_row == True:
                             #Pinta a linha inteira de amarelo (linha nova).
                             pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                         elif new_row == False:
@@ -172,9 +173,9 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                             if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[pd_sheet.columns[n-1]].iloc[loc]):
                                 pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                     if new_row == False:
-                        del_list.append(loc)
-                
+                        del_list.append(loc)                
                 #Linhas apagadas devem ser tachadas e inseridas em sequênia.
+                row_height = pyxl_sheet.row_dimensions[lini].height
                 if del_list:
                     pd_sheet = pd_sheet.drop(index=del_list)
                     new_sheet = DataFrame(pyxl_sheet.values)
@@ -203,12 +204,13 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 m = row.index[-1]+2+plin
                             n=1
                             pyxl_sheet.insert_rows(m, 1)
+                            pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
                             plin+=1
                             for value in values:
                                 pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
                                 pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
                                 pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
-                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                                #pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                                 if title == "Lista Instrumentos":
                                     if n == 29:
                                         value = "CANCELADA"
