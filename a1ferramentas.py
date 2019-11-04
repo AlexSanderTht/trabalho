@@ -636,7 +636,8 @@ def a1mat_listas_open():
         nonlocal local_template
         tipo_lista = sel_lista.get()
         if tipo_lista == "mat_sec":
-            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2]}
+            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
+                                                                                             "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
@@ -649,7 +650,7 @@ def a1mat_listas_open():
                 printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
                 if printip != None:
                     if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys) #Verifica as mudanças no workbook.
+                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
@@ -675,7 +676,7 @@ def a1mat_listas_open():
     frame6.focus_set()
     frame6.grab_set()
     frame6.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-    bg6 = Canvas(frame6, bg="white", width=400, height=150)
+    bg6 = Canvas(frame6, bg="white", width=400, height=170)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
     f6_lf1.place(width=400,height=60,x=0,y=0)
     f6_b1 = Button(f6_lf1, text="...", command=sel_dir)
@@ -703,7 +704,7 @@ def a1mat_listas_open():
     f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
     f6_r3.place(x=100, y=20)
     f6_l3 = Label(frame6, bg="orange", anchor="center")
-    f6_l3.place(width=40, height=20, x=5, y=130)
+    f6_l3.place(width=40, height=40, x=5, y=130)
     bg6.pack()
     frame6.mainloop()
 
