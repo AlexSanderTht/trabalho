@@ -56,7 +56,6 @@ def verificar_valores(valor1, valor2):
     elif valor2 != None and valor1 == None:
         return True
     
-
     if valor1 == None and valor2 == None:
         return False
     if valor1 != None and valor2 == None:
