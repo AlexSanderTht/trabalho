@@ -708,7 +708,6 @@ def a1mat_listas_open():
     bg6.pack()
     frame6.mainloop()
 
-
 def a1_load_open():
     
     def read():
@@ -717,7 +716,11 @@ def a1_load_open():
             Edge = check3.get()
             ler(Moz,Chr,Edge)
     def abrir_padrão():
-        startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
+        try:
+            startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
+        except:
+            messagebox.showinfo("Aviso", "Você não tem acesso ao arquivo padrão pela rede, contate o setor de suportação")
+            
     frame7 = Toplevel()
     frame7.resizable(False,False)
     frame7.title("A1_LOAD")
