@@ -4,9 +4,15 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
-from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
-from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
-from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
+from os import remove
+from openpyxl import load_workbook
+from openpyxl.styles import Border, Alignment, Side, Font
+from openpyxl.utils import get_column_letter as gcl
+from pandas import ExcelFile
+from time import strftime
+from tkinter import messagebox
+
+from a1ferramentas_a1rev import verifica_valor
 from pyodbc import connect
 
 def list_db_mat(code):
@@ -22,4 +28,81 @@ def list_db_mat(code):
                       where tb_group.group_id = 525108""")
     for row in cursor.fetchall():
         list_group_id.append((row[0], row[1]))
-    
+
+
+def list_template(template, rev):
+    try:
+        pyxl_wb = load_workbook(template)
+        pd_wb = ExcelFile(template)
+    except:
+        messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
+        return None, None
+    #Remove as linhas vazias do template.
+    title_list = pyxl_wb.sheetnames[1:]
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=10)
+        pd_sheet.dropna(axis=1, how="all", inplace=True)
+        pd_sheet.dropna(axis=0, how="all", inplace=True)
+        if pyxl_sheet.max_row > pd_sheet.shape[0]+11:
+            if rev == 0:
+                pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
+            else:
+                pyxl_sheet.delete_rows(pd_sheet.shape[0]+12, pyxl_sheet.max_row)
+        if pyxl_sheet.max_column > pd_sheet.shape[1]:
+            pyxl_sheet.delete_cols(pd_sheet.shape[1]+1, pyxl_sheet.max_column)
+    #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
+    pyxl_sheet = pyxl_wb[title_list[1]]
+    rev_column=0
+    for j in range(1, pyxl_sheet.max_column+1):
+        value = pyxl_sheet.cell(row=11, column=j).value
+        if "REV" in value:
+            rev_column = j+1
+    #Salva como backup para que o arquivo possar ser lido pelo pandas            
+    if rev > 0:
+        pyxl_sheet.insert_cols(rev_column, 1)
+        bk_template = template.replace('.xlsx', '_bk.xlsx')
+        pyxl_wb.save(bk_template)
+        pd_wb = ExcelFile(bk_template)
+        remove(bk_template)
+        #Verifica se o CODA1 está no dataframe.
+        for i in range(12, pyxl_sheet.max_row+1):
+            qtd = 0
+            for j in range(1, rev_column):
+                if "REV" in pyxl_sheet.cell(row=11, column=j).value:
+                    qtd_rev_anterior = verifica_valor(pyxl_sheet.cell(row=i, column=j).value, float)
+                    if type(qtd_rev_anterior) != float:
+                        qtd_rev_anterior = 0.0
+                    qtd += qtd_rev_anterior                
+            pyxl_sheet.cell(row=i, column=rev_column).value = -1*qtd
+            pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
+    else:
+        rev_column-=1
+    #Formatação da coluna de revisão.
+    pyxl_sheet.cell(row=1, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=2, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=3, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=4, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=5, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=6, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=7, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=8, column=rev_column).border = Border(left=Side(style="thin"))
+    pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+    pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+    pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
+    pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+    pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
+    pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
+    pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+    #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
+    pyxl_sheet = pyxl_wb[title_list[0]]
+    for i in range(12, pyxl_sheet.max_row+1):
+        #Faz o balanço para todo o relatório geral.
+        old_value = verifica_valor(pyxl_sheet.cell(row=i, column=7).value,float)
+        if type(old_value) != float:
+            old_value = 0
+        pyxl_sheet.cell(row=i, column=6).value = old_value
+        pyxl_sheet.cell(row=i, column=7).value = 0
+        pyxl_sheet.cell(row=i, column=8).value = -1*old_value
+        pyxl_sheet.cell(row=i, column=11).value = 0
+    return pyxl_wb, pd_wb, title_list, rev_column

@@ -149,8 +149,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
                 del_list = [x for x in range(lini-2)]
-                pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
-                pd_sheet = pd_sheet.reset_index(drop=True)
                 pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
                 pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
                 for m in range(lini, pyxl_sheet.max_row+1):

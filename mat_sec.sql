@@ -9,3 +9,6 @@ select material_code, item_qty
 from tb_group_item inner join tb_material
 on tb_group_item.material_id = tb_material.material_id 
 where group_id = 36;
+
+select * from tb_rule where rule_owner = 77419;
+alter table tb_material modify column material_code varchar(15);
