@@ -43,18 +43,26 @@ def lista_mat():
         for row in lista2:
             c2.writerow([value for value in row])
     #Lista com todas as combinações de materiais.
-    id_list = [(5298, "T", "TUBULAÇÃO"), (77403, "MPAE", "CONJUNTO PARAFUSO ESTOJO")]
+    #id_list = [(5298, "T", "TUBULAÇÃO"), (77403, "MPAE", "CONJUNTO PARAFUSO ESTOJO")]
+    id_list = [(5298, "T", "")]
     i=0
     while i < len(id_list):
+        print(i)
         cursor.execute("""select rule_id, rule_code, rule_name from tb_rule where rule_owner=?""", id_list[i][0])
-        for ids, code, name in cursor.fetchall():
-            code = id_list[i][1]+code.replace("-", "")
-            if len(code) >= 4:
-                name = id_list[i][2]+" "+name
+        rule_itens = cursor.fetchall()
+        for ids, code, name in rule_itens:
+            if "-" in code:
+                cursor.execute("""select item_code, item_name from tb_rule_item where rule_id=?""", ids)
+                for code2, name2 in cursor.fetchall():
+                    code = id_list[i][1]+code2
+                    name = id_list[i][2]+name+" "+name2+" "
+                    if len(code) <= 9:
+                        id_list.append((ids, code, name))
             else:
-                name = ""
-            if len(code) <= 9:
-                id_list.append((ids, code, name))
+                code = id_list[i][1]+code
+                name = id_list[i][2]+name+" "
+                if len(code) <= 9:
+                    id_list.append((ids, code, name))
         i+=1
     #Códigos com 9 digitos.
     lista3 = []
@@ -64,7 +72,7 @@ def lista_mat():
     with open(file3, 'w', newline='') as f3:
         c3 = writer(f3, delimiter=";")
         for row in lista3:
-            c3.writerow([value.replace(" ", "", 1).replace('"', "'") for value in row[1:]])
+            c3.writerow([value.replace('"', "''") for value in row[1:]])
 
     con.close()
 lista_mat()

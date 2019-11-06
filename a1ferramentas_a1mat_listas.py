@@ -30,7 +30,7 @@ def list_db_mat(code):
         list_group_id.append((row[0], row[1]))
 
 
-def list_template(template, rev):
+def list_template(template, total_column, rev):
     try:
         pyxl_wb = load_workbook(template)
         pd_wb = ExcelFile(template)
@@ -58,14 +58,13 @@ def list_template(template, rev):
         value = pyxl_sheet.cell(row=11, column=j).value
         if "REV" in value:
             rev_column = j+1
-    #Salva como backup para que o arquivo possar ser lido pelo pandas            
+    #Faz o balanço para todo o Anexo I.           
     if rev > 0:
         pyxl_sheet.insert_cols(rev_column, 1)
         bk_template = template.replace('.xlsx', '_bk.xlsx')
         pyxl_wb.save(bk_template)
         pd_wb = ExcelFile(bk_template)
         remove(bk_template)
-        #Verifica se o CODA1 está no dataframe.
         for i in range(12, pyxl_sheet.max_row+1):
             qtd = 0
             for j in range(1, rev_column):
@@ -79,6 +78,7 @@ def list_template(template, rev):
     else:
         rev_column-=1
     #Formatação da coluna de revisão.
+    pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
     pyxl_sheet.cell(row=1, column=rev_column).border = Border(left=Side(style="thin"))
     pyxl_sheet.cell(row=2, column=rev_column).border = Border(left=Side(style="thin"))
     pyxl_sheet.cell(row=3, column=rev_column).border = Border(left=Side(style="thin"))
@@ -89,20 +89,22 @@ def list_template(template, rev):
     pyxl_sheet.cell(row=8, column=rev_column).border = Border(left=Side(style="thin"))
     pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
     pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-    pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
     pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
     pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
     pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
     pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-    #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
+    #Faz o balanço para todo o relatório geral.
     pyxl_sheet = pyxl_wb[title_list[0]]
     for i in range(12, pyxl_sheet.max_row+1):
-        #Faz o balanço para todo o relatório geral.
-        old_value = verifica_valor(pyxl_sheet.cell(row=i, column=7).value,float)
+        old_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)
         if type(old_value) != float:
             old_value = 0
-        pyxl_sheet.cell(row=i, column=6).value = old_value
-        pyxl_sheet.cell(row=i, column=7).value = 0
-        pyxl_sheet.cell(row=i, column=8).value = -1*old_value
-        pyxl_sheet.cell(row=i, column=11).value = 0
+        pyxl_sheet.cell(row=i, column=total_column-1).value = old_value
+        pyxl_sheet.cell(row=i, column=total_column).value = 0
+        pyxl_sheet.cell(row=i, column=total_column+1).value = -1*old_value
+        #pyxl_sheet.cell(row=i, column=11).value = 0
+    #Apaga os dados do Anexo II.
+    if len(title_list) == 3:
+        pyxl_sheet = pyxl_wb[title_list[2]]
+        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
     return pyxl_wb, pd_wb, title_list, rev_column

@@ -32,12 +32,11 @@ def translate(template):
             con.commit()
         else:
             not_list.append(row[0])
-    con.close()
     #Lista de primários
     for index, row in pd_sheet.iterrows():
         cursor.execute(f"""insert into tb_primary_suports (tb_primary_suports_code, tb_primary_suports_pt_desc, tb_primary_suports_eng_desc,
                                                             tb_primary_suports_l, tb_primary_suports_h, tb_primary_suports_weight, tb_primary_suports_dimension)
-                               values ('{row[1]}','{row[2]}','{row[3]}', {material_id}, {family_id})""") 
+                               values ('{row[0]-row[1]-row[3]-row[2]}','{row[4]}','-', {row[3]}, {row[2]}, {row[9]}, '{row[1]}')""") 
         con.commit()
     con.close()
 

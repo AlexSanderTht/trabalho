@@ -4,16 +4,13 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
-from os import listdir, remove
-from openpyxl import load_workbook
+from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np
+from pandas import DataFrame, np
 from tkinter import messagebox
-from time import strftime
 from pyodbc import connect
 
-from a1ferramentas_a1tip import db_mat
 from a1ferramentas_a1rev import verifica_valor
 from a1ferramentas_a1mat_listas import list_template
 
@@ -137,7 +134,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
     rev : int
         Número da revisão.
     """
-    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev)
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 7, rev)
     #Varredura nos valores somados, skiprows=10.
     label = kwargs.get("label")
     for i in range(df.shape[0]):
@@ -221,7 +218,6 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
     df.sort_values(by=["TAG"], inplace=True)
     max_column = 10
     pyxl_sheet = pyxl_wb[title_list[2]]
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
     for i in range(df.shape[0]):
         #Caso tenha um label para ser usado como barra de progresso.
         if label:
