@@ -11,6 +11,17 @@ from pandas import ExcelFile, DataFrame, np, isnull
 from openpyxl import load_workbook
 from copy import copy
 
+
+def remove_dup_str(remove_list, text):
+    """
+    Função para remover substrings de uma string apartir de uma lista com as substrings que devem ser removidas.
+    """
+    for remove_str in remove_list:
+        if text.count(remove_str) > 1:
+            text = text.replace(remove_str, "", 1)
+    return text
+
+
 def verifica_valor(valor, tipo):
     """
     Verifica se o valor é float ou string sem numeros, 

@@ -11,5 +11,6 @@ create table tb_primary_suports(
 	primary key (tb_primary_suports_pk),
 	unique (tb_primary_suports_code)
 )engine = MyISAM;
-
+alter table tb_primary_suports auto_increment=0;
+delete from tb_primary_suports;
 select * from tb_primary_suports;

@@ -15,6 +15,7 @@ from tkinter import messagebox
 from a1ferramentas_a1rev import verifica_valor
 from pyodbc import connect
 
+
 def list_db_mat(code):
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()

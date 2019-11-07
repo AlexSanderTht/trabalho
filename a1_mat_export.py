@@ -7,6 +7,7 @@ Created on Wed Jul 17 16:18:13 2019
 from pyodbc import connect
 from csv import writer
 
+from a1ferramentas_a1rev import remove_dup_str
 
 def lista_mat():
     """
@@ -43,36 +44,42 @@ def lista_mat():
         for row in lista2:
             c2.writerow([value for value in row])
     #Lista com todas as combinações de materiais.
-    #id_list = [(5298, "T", "TUBULAÇÃO"), (77403, "MPAE", "CONJUNTO PARAFUSO ESTOJO")]
-    id_list = [(5298, "T", "")]
+    id_list = [(5298, "T", ""), (77403, "MPAE", "")]
+    lista3 = []
+    remove_list = []
     i=0
     while i < len(id_list):
         print(i)
         cursor.execute("""select rule_id, rule_code, rule_name from tb_rule where rule_owner=?""", id_list[i][0])
         rule_itens = cursor.fetchall()
-        for ids, code, name in rule_itens:
-            if "-" in code:
-                cursor.execute("""select item_code, item_name from tb_rule_item where rule_id=?""", ids)
-                for code2, name2 in cursor.fetchall():
-                    code = id_list[i][1]+code2
-                    name = id_list[i][2]+name+" "+name2+" "
-                    if len(code) <= 9:
+        if i < 2:
+            for x in rule_itens:
+                remove_list.append(x[2])
+        if rule_itens:
+            for ids, code, name in rule_itens:
+                if "-" in code:
+                    cursor.execute("""select item_code, item_name from tb_rule_item where rule_id=?""", ids)
+                    rule_itens2 = cursor.fetchall()
+                    if rule_itens2:
+                        for code2, name2 in rule_itens2:
+                            code = id_list[i][1]+code2
+                            name = id_list[i][2]+name2+" "
+                            if len(code) < 9:
+                                id_list.append((ids, code, name))
+                            elif len(code) == 9:
+                                lista3.append((code, name))
+                else:
+                    code = id_list[i][1]+code
+                    name = id_list[i][2]+name+" "
+                    if len(code) < 9:
                         id_list.append((ids, code, name))
-            else:
-                code = id_list[i][1]+code
-                name = id_list[i][2]+name+" "
-                if len(code) <= 9:
-                    id_list.append((ids, code, name))
+                    elif len(code) == 9:
+                        lista3.append((code, name))
         i+=1
-    #Códigos com 9 digitos.
-    lista3 = []
-    for keys in id_list:
-        if len(keys[1]) == 9:
-            lista3.append(keys)
     with open(file3, 'w', newline='') as f3:
         c3 = writer(f3, delimiter=";")
         for row in lista3:
-            c3.writerow([value.replace('"', "''") for value in row[1:]])
+            c3.writerow([value.replace('"', "''") for value in row])
 
     con.close()
 lista_mat()
