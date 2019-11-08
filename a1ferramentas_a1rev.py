@@ -138,6 +138,11 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     except:
         messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
         return
+    #Verifica se o arquivo atual tem todas as planilhas da revisão anterior.
+    for title in pd_wb.sheet_names:
+        if title not in pyxl_wb.sheetnames:
+            messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
+            return
     
     key1 = cifs(key1)
     key2 = cifs(key2)

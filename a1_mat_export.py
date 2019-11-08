@@ -9,6 +9,24 @@ from csv import writer
 
 from a1ferramentas_a1rev import remove_dup_str
 
+
+def rmv_dup(text, mode):
+    """
+    Adiciona 'GENÉRICOS' na lista de remoção e remove a primeira parte do texto caso exista alguma repetição com a segunda parte.
+    """
+    text_list = text.split(",")
+    if mode == "w":
+        text_list[1]+=" GENÉRICOS"
+    for rmv_str in text_list[1].split(" "):
+        if rmv_str in text_list[0]:
+            text_list[0] = ""
+    text2 = ""
+    for sub_str in text_list:
+        sub_str = sub_str.strip(" ")
+        text2+= sub_str+" "
+    return text2.strip(" ")
+    
+
 def lista_mat():
     """
     Retorna todos os materiais do db_mat.
@@ -44,42 +62,42 @@ def lista_mat():
         for row in lista2:
             c2.writerow([value for value in row])
     #Lista com todas as combinações de materiais.
-    id_list = [(5298, "T", ""), (77403, "MPAE", "")]
-    lista3 = []
-    remove_list = []
-    i=0
-    while i < len(id_list):
-        print(i)
-        cursor.execute("""select rule_id, rule_code, rule_name from tb_rule where rule_owner=?""", id_list[i][0])
-        rule_itens = cursor.fetchall()
-        if i < 2:
-            for x in rule_itens:
-                remove_list.append(x[2])
-        if rule_itens:
-            for ids, code, name in rule_itens:
-                if "-" in code:
-                    cursor.execute("""select item_code, item_name from tb_rule_item where rule_id=?""", ids)
-                    rule_itens2 = cursor.fetchall()
-                    if rule_itens2:
-                        for code2, name2 in rule_itens2:
-                            code = id_list[i][1]+code2
-                            name = id_list[i][2]+name2+" "
-                            if len(code) < 9:
-                                id_list.append((ids, code, name))
-                            elif len(code) == 9:
-                                lista3.append((code, name))
-                else:
-                    code = id_list[i][1]+code
-                    name = id_list[i][2]+name+" "
-                    if len(code) < 9:
-                        id_list.append((ids, code, name))
-                    elif len(code) == 9:
-                        lista3.append((code, name))
-        i+=1
-    with open(file3, 'w', newline='') as f3:
-        c3 = writer(f3, delimiter=";")
-        for row in lista3:
-            c3.writerow([value.replace('"', "''") for value in row])
+    for mode in ("w", "a"):
+        if mode == "w":
+            id_list = [(5298, "T", "")]
+        elif mode == "a":
+            id_list = [(77403, "MPAE", "CONJUNTO PARAFUSO ESTOJO,")]
+        lista3 = []
+        i=0
+        while i < len(id_list):
+            print(i)
+            cursor.execute("""select rule_id, rule_code, rule_name from tb_rule where rule_owner=?""", id_list[i][0])
+            rule_itens = cursor.fetchall()
+            if rule_itens:
+                for ids, code, name in rule_itens:
+                    if "-" in code:
+                        cursor.execute("""select item_code, item_name from tb_rule_item where rule_id=?""", ids)
+                        rule_itens2 = cursor.fetchall()
+                        if rule_itens2:
+                            for code2, name2 in rule_itens2:
+                                code = id_list[i][1]+code2
+                                name = id_list[i][2]+name2+","
+                                if len(code) < 9:
+                                    id_list.append((ids, code, name))
+                                elif len(code) == 9:
+                                    lista3.append((code, rmv_dup(name, mode)))
+                    else:
+                        code = id_list[i][1]+code
+                        name = id_list[i][2]+name+","
+                        if len(code) < 9:
+                            id_list.append((ids, code, name))
+                        elif len(code) == 9:
+                            lista3.append((code, rmv_dup(name, mode)))
+            i+=1
+        with open(file3, mode, newline='') as f3:
+            c3 = writer(f3, delimiter=";")
+            for row in lista3:
+                c3.writerow([value.replace('"', "''") for value in row])
 
     con.close()
 lista_mat()

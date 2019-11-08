@@ -13,4 +13,4 @@ create table tb_primary_suports(
 )engine = MyISAM;
 alter table tb_primary_suports auto_increment=0;
 delete from tb_primary_suports;
-select * from tb_primary_suports;
+select * from tb_primary_suports where tb_primary_suports_code like '%SFL113-2in%';
