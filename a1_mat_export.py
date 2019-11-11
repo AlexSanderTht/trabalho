@@ -10,13 +10,13 @@ from csv import writer
 from a1ferramentas_a1rev import remove_dup_str
 
 
-def rmv_dup(text, mode):
+def rmv_dup(text):
     """
     Adiciona 'GENÉRICOS' na lista de remoção e remove a primeira parte do texto caso exista alguma repetição com a segunda parte.
     """
     text_list = text.split(",")
-    if mode == "w":
-        text_list[1]+=" GENÉRICOS"
+    if "GENÉRICOS" in text_list[0]:
+        text_list[0] = ""
     for rmv_str in text_list[1].split(" "):
         if rmv_str in text_list[0]:
             text_list[0] = ""
@@ -85,14 +85,14 @@ def lista_mat():
                                 if len(code) < 9:
                                     id_list.append((ids, code, name))
                                 elif len(code) == 9:
-                                    lista3.append((code, rmv_dup(name, mode)))
+                                    lista3.append((code, rmv_dup(name)))
                     else:
                         code = id_list[i][1]+code
                         name = id_list[i][2]+name+","
                         if len(code) < 9:
                             id_list.append((ids, code, name))
                         elif len(code) == 9:
-                            lista3.append((code, rmv_dup(name, mode)))
+                            lista3.append((code, rmv_dup(name)))
             i+=1
         with open(file3, mode, newline='') as f3:
             c3 = writer(f3, delimiter=";")

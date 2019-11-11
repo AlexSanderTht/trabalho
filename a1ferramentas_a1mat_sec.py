@@ -68,7 +68,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                             return DataFrame({})
                         else:
                             #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
-                            id_list = [(key[0], values[2])]
+                            id_list = [(key[0], float(values[2]))]
                             i=0
                             while i < len(id_list):
                                 cursor.execute("""select tb_group_sub.group_id, sub_qty 
@@ -143,7 +143,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             label.place(width=int(300*i/df.shape[0])+50)
             label.configure(text=f"ETAPA: 2/3\n{round((i+1)*100/df.shape[0], 2)}%")
             label.update()
-        for title in title_list:
+        for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title)
             #Atualização caso a planilha seja Relatório Geral.

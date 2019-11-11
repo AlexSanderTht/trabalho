@@ -14,3 +14,5 @@ create table tb_primary_suports(
 alter table tb_primary_suports auto_increment=0;
 delete from tb_primary_suports;
 select * from tb_primary_suports where tb_primary_suports_code like '%SFL113-2in%';
+
+select * from tb_rule where rule_id = 296244;

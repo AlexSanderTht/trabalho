@@ -43,20 +43,21 @@ def list_template(template, total_column, rev):
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pd_sheet = pd_wb.parse(sheet_name=title, skiprows=10)
-        pd_sheet.dropna(axis=1, how="all", inplace=True)
-        pd_sheet.dropna(axis=0, how="all", inplace=True)
+        if not pd_sheet.empty:
+            pd_sheet.dropna(axis=1, how="all", inplace=True)
+            pd_sheet.dropna(axis=0, how="all", inplace=True)
         if pyxl_sheet.max_row > pd_sheet.shape[0]+11:
             if rev == 0:
                 pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
             else:
                 pyxl_sheet.delete_rows(pd_sheet.shape[0]+12, pyxl_sheet.max_row)
-        if pyxl_sheet.max_column > pd_sheet.shape[1]:
-            pyxl_sheet.delete_cols(pd_sheet.shape[1]+1, pyxl_sheet.max_column)
+        #if pyxl_sheet.max_column > pd_sheet.shape[1]:
+        #    pyxl_sheet.delete_cols(pd_sheet.shape[1]+1, pyxl_sheet.max_column)
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb[title_list[1]]
     rev_column=0
     for j in range(1, pyxl_sheet.max_column+1):
-        value = pyxl_sheet.cell(row=11, column=j).value
+        value = str(pyxl_sheet.cell(row=11, column=j).value)
         if "REV" in value:
             rev_column = j+1
     #Faz o balanço para todo o Anexo I.           
@@ -75,7 +76,8 @@ def list_template(template, total_column, rev):
                         qtd_rev_anterior = 0.0
                     qtd += qtd_rev_anterior                
             pyxl_sheet.cell(row=i, column=rev_column).value = -1*qtd
-            pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
+            if type(pyxl_sheet.cell(row=11, column=rev_column+2).value) == str:
+                pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
     else:
         rev_column-=1
     #Formatação da coluna de revisão.
@@ -103,9 +105,10 @@ def list_template(template, total_column, rev):
         pyxl_sheet.cell(row=i, column=total_column-1).value = old_value
         pyxl_sheet.cell(row=i, column=total_column).value = 0
         pyxl_sheet.cell(row=i, column=total_column+1).value = -1*old_value
-        #pyxl_sheet.cell(row=i, column=11).value = 0
+        if type(pyxl_sheet.cell(row=11, column=total_column+4).value) == str:
+            pyxl_sheet.cell(row=i, column=total_column+4).value = 0
     #Apaga os dados do Anexo II.
     if len(title_list) == 3:
         pyxl_sheet = pyxl_wb[title_list[2]]
-        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
+        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
     return pyxl_wb, pd_wb, title_list, rev_column

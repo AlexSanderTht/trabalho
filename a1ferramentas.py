@@ -10,7 +10,7 @@ from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutto
                      Listbox)
 from tkinter.filedialog import askdirectory, askopenfilename
 #Blibiotecas da A1
-from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor
+from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
@@ -140,9 +140,13 @@ def a1rev_open():
             f2_l2.config(text="Selecione o arquivo de revisão atual.")
     
     def revisar_doc():
-        pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
+        tipo_lista = sel_lista.get()
+        if tipo_lista == "outra":
+            pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
+        elif tipo_lista == "controladoria":
+            pyxl_wb, pd_wb = fc_extrato(arq2)
         if pyxl_wb != None and pd_wb != None:
-            pyxl_wb = revisar_excel(pyxl_wb, pd_wb, f2_e1.get(), f2_e2.get(), 2)
+            pyxl_wb = revisar_excel(pyxl_wb, pd_wb, f2_e1.get(), f2_e2.get(), 2, seq=check1.get(), tipo_lista=tipo_lista)
             if pyxl_wb != None:
                 saveas = askdirectory()
                 if saveas != "":
@@ -160,7 +164,9 @@ def a1rev_open():
     frame2.focus_set()
     frame2.grab_set()
     frame2.iconbitmap(getcwd()+"\A1Rev.ico")
-    bg2 = Canvas(frame2, bg="white", width=400, height=100)
+    bg2 = Canvas(frame2, bg="white", width=400, height=140)
+    check1 = IntVar()
+    sel_lista = StringVar()
     arq1 = ""
     arq2 = ""
     #GUI A1Rev.
@@ -177,7 +183,7 @@ def a1rev_open():
     f2_b3 = Button(f2_lf1, text="Revisar", command=revisar_doc)
     f2_b3.place(width=100, height=40, x=295, y=0)
     f2_lf2 = LabelFrame(frame2, text="Opções")
-    f2_lf2.place(width=400,height=40,x=0,y=60)
+    f2_lf2.place(width=400,height=80,x=0,y=60)
     f2_l3 = Label(f2_lf2, text="Chave 1", bg="orange")
     f2_l3.place(x=0,y=0)
     f2_e1 = Entry(f2_lf2, width=10)
@@ -186,6 +192,12 @@ def a1rev_open():
     f2_l4.place(x=100,y=0)
     f2_e2 = Entry(f2_lf2, width=10)
     f2_e2.place(x=150,y=0)
+    f7_c1 = Checkbutton(f2_lf2, text="Abas com nomes diferentes?", variable=check1, onvalue=True, offvalue=False, anchor="w")
+    f7_c1.place(height=20, x=200, y=0)
+    f3_r1 = Radiobutton(f2_lf2, text="Controladoria", anchor="nw",variable=sel_lista, value="controladoria")
+    f3_r1.place(height=20, x=0,y=20)
+    f3_r1 = Radiobutton(f2_lf2, text="Outra lista", anchor="nw",variable=sel_lista, value="outra")
+    f3_r1.place(height=20, x=100,y=20)
     bg2.pack()
     frame2.mainloop()
 
