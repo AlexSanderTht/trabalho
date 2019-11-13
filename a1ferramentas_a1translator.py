@@ -39,6 +39,7 @@ def translate(template):
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")
     cursor = con.cursor()
     #Lista de materiais em inglês.
     not_list = []
@@ -66,10 +67,11 @@ def translate(template):
         #Converte o valor para float com 2 casas.
         row[1] = format_dim(row[1])
         row[8] = round(row[8], 2)
-        code = f"""{row[0]+"-"+row[1]+"-"+str(row[3])+"-"+str(row[2])}"""
+        code = f"""{row[0]+"-"+row[1]+"-"+str(row[2])+"-"+str(row[3])}"""
         pd_sheet.at[index, 5] = code
-        cursor.execute("select * from tb_primary_suports where tb_primary_suports_code=?", code)
-        if not cursor.fetchone():
+        cursor.execute("select tb_primary_suports_pk from tb_primary_suports where tb_primary_suports_code=?", code)
+        key = cursor.fetchone()
+        if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_primary_suports_code, tb_primary_suports_pt_desc, tb_primary_suports_eng_desc,
                                                                 tb_primary_suports_l, tb_primary_suports_h, tb_primary_suports_weight, 
                                                                 tb_primary_suports_dimension) 
