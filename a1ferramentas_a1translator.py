@@ -39,7 +39,6 @@ def translate(template):
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")
     cursor = con.cursor()
     #Lista de materiais em inglês.
     not_list = []
