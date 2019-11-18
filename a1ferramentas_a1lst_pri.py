@@ -9,6 +9,7 @@ from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter as gcl
 from pandas import DataFrame, np
 from tkinter import messagebox
+from pyodbc import connect
 
 from a1ferramentas_a1mat_listas import list_template
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
@@ -22,6 +23,8 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat = DataFrame({"CODE":[np.nan], "TIPO":[np.nan], "SFRP":[np.nan], "L":[np.nan], "H":[np.nan], "DESP":[np.nan], "DESC":[np.nan], "UNID":[np.nan], 
                      "DIM":[np.nan], "FAM":[np.nan], "QUANT":[np.nan], "PESOU":[np.nan], "PESOT":[np.nan]})
     mat2 = DataFrame({})
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    cursor = con.cursor()
     try:
         list_dir = listdir(loc_arq)
     except:
@@ -63,17 +66,14 @@ def soma_lst_pri(loc_arq, **kwargs):
                     return DataFrame({})
                 #Coleta dos dados
                 for index, values in arq_rows.iterrows():
-                    """
-                    key = db_mat(values[1])
-                    if key:
-                        #Caso o CODA1 esteja no banco de dados.
-                    """
+                    cursor.execute("select tb_primary_suports_pt_desc from tb_primary_suports where tb_primary_suports_code=?",values["CODE"][:-2])
+                    key = cursor.fetchone()
                     values["QTD"] = verifica_valor(values["QTD"], float)
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
                     values["Diam."] = "DN "+values["Diam."].replace('in', '"')
                     df = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]], 
-                                    "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":["-"], "UNID":["-"], "DIM":[values["Diam."]], 
-                                    "FAM":["-"], "QUANT":[values["QTD"]], "PESOU":[values["PesoUnit.(Kg)"]], "PESOT":[values["PesoTotal(kg)"]]})
+                                    "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
+                                    "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[values["PesoUnit.(Kg)"]], "PESOT":[values["PesoTotal(kg)"]]})
                     mat = mat.append(df, ignore_index=True)
                                   
     mat.dropna(subset=["TIPO", "DIM"], inplace=True)
@@ -154,12 +154,6 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                     pyxl_sheet.cell(row=loc,column=13).value = "COMPRA"
                 elif column_l_value < 0.0:
                     pyxl_sheet.cell(row=loc,column=13).value = "SOBRA"
-                for j in (10, 11, 12, 13):
-                    if new_row:
-                        pyxl_sheet.cell(row=loc,column=j).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                    else:
-                        if verificar_valores(pyxl_sheet.cell(row=loc, column=j).value, pd_sheet[pd_sheet.columns[j-1]].iloc[loc-2]):
-                            pyxl_sheet.cell(row=loc,column=j).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == "Anexo I Relat Revisões":
                 max_column = rev_column+2
@@ -206,13 +200,17 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 if j==6:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
     #Formatação da coluna de revisão.            
-    pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
     for i in range(12, pyxl_sheet.max_row):
-        if pyxl_sheet.cell(row=i,column=rev_column).value == None:
-            pyxl_sheet.cell(row=i,column=rev_column).value = 0
-        pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-        pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
-        pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+        for title in ["Relatório Geral", "Anexo I Relat Revisões"]:
+            pyxl_sheet = pyxl_wb[title]
+            if title == "Relatório Geral":
+                pass
+            elif title == "Anexo I Relat Revisões":
+                if pyxl_sheet.cell(row=i,column=rev_column).value == None:
+                    pyxl_sheet.cell(row=i,column=rev_column).value = 0
+                pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+                pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
+                pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
     #Atualização para Anexo II
     title = "Anexo II Primários por Linha"
     max_column = 10

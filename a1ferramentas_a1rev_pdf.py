@@ -7,13 +7,22 @@ Created on Thu Nov 14 16:02:55 2019
 
 from PIL import Image
 from numpy import array
-#from pdf2image import convert_from_path
+from pdf2image import convert_from_path
+from os import listdir
+import poppler
 
-def compare_files(arq1, arq2):
-    #pdf1 = convert_from_path(arq1, 500)
-    #pdf2 = convert_from_path(arq2, 500)
-    file1 = arq1
-    file2 = arq2
+
+def compare_files(arq1, arq2, **kwargs):
+    """
+    Compara dois arquivos em pdf utilizando técnicas de processamento de imagem,
+    ao final salva em azul onde as diferenças foram encontradas.
+    """
+    pdf1 = convert_from_path(arq1, 500)
+    pdf2 = convert_from_path(arq2, 500)
+    file1 = arq1.replace(".pdf", ".jpg")
+    file2 = arq2.replace(".pdf", ".jpg")
+    pdf1.save(file1)
+    pdf2.save(file2)
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
     img2 = array(Image.open(file2).convert("L"))#Revisão atual.
     img3_bk = img2 - img1
@@ -34,11 +43,32 @@ def compare_files(arq1, arq2):
                     img4[i+sz, j:j+sz, idx] = value#Baixo.
                     img4[i:i+sz, j, idx] = value#Esquerda.
                     img4[i:i+sz, j+sz, idx] = value#Direita
-    im = Image.fromarray(img4).convert("RGB")
-    im.save(arq2.replace(".pdf", "_rev.jpg"))
+    im4 = Image.fromarray(img4).convert("RGB")
+    saveas = kwargs.get("saveas")
+    if saveas:
+        im4.save(saveas)
+    else:
+        im4.save(file2.replace(".jpg", "_rev.jpg"))
 
-#file1 = r"U:\Programas\A1RevPDF\teste1\rev0.jpg"
-#file2 = r"U:\Programas\A1RevPDF\teste1\revA.jpg"
-#arq1 = r"U:\Programas\A1RevPDF\teste1\3120.P.FLX.0009-Pre Hydrolysis Commo_rev0.pdf"
-#arq2 = r"U:\Programas\A1RevPDF\teste1\3120.P.FLX.0009_revA.pdf
-#compare_files(arq1, arq2)
+
+def compare_path(path1, path2, **kwargs):
+    """
+    Cria dois dicionários para revisar duas pastas.
+    """
+    arq1_dict = {x.split("-")[0]:x for x in listdir(path1) if ".pdf" in x}
+    arq2_dict = {x.split("-")[0]:x for x in listdir(path2) if ".pdf" in x}
+    saveas = ""
+    for sub_str in path2.split("/")[:-1]:
+        saveas += sub_str+"/"
+    saveas += "rev"
+    label = kwargs.get("label")
+    for key in arq1_dict:
+        if label:
+            label.configure(text=f"Processando: {key}")
+            label.update()
+        arq1 = arq1_dict.get(key)
+        arq2 = arq2_dict.get(key)
+        if arq1 and arq2:
+            compare_files(path1+"/"+arq1, path2+"/"+arq2, saveas=saveas+"/"+arq2.replace(".pdf", "_rev.jpg"))
+    return saveas
+    
