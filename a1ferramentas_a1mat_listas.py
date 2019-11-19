@@ -82,14 +82,6 @@ def list_template(template, total_column, rev):
         rev_column-=1
     #Formatação da coluna de revisão.
     pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-    pyxl_sheet.cell(row=1, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=2, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=3, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=4, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=5, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=6, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=7, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=8, column=rev_column).border = Border(left=Side(style="thin"))
     pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
     pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
     pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"

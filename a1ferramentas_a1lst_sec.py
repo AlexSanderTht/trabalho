@@ -35,7 +35,7 @@ def soma_lst_sec(loc_arq, **kwargs):
                 #Caso tenha um label para ser usado como barra de progresso.
                 index_arq = list_dir.index(arq)+1
                 len_dir = len(list_dir)
-                label.place(width=int(340*index_arq/len_dir)+50)
+                label.place(width=int(350*index_arq/len_dir)+40)
                 label.configure(text=f"ETAPA: 1/2\n{round(index_arq*100/len_dir, 2)}%")
                 label.update()
             if "." not in file:
@@ -81,7 +81,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
     for i in range(df.shape[0]):
         if label:
             #Caso tenha um label para ser usado como barra de progresso.
-            label.place(width=int(300*i/df.shape[0])+50)
+            label.place(width=int(350*i/df.shape[0])+40)
             label.configure(text=f"ETAPA: 2/2\n{round((i+1)*100/df.shape[0], 2)}%")
             label.update()
         for title in title_list:
