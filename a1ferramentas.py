@@ -5,7 +5,7 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-from os import startfile, getcwd, mkdir
+from os import startfile, getcwd
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox)
 from tkinter.filedialog import askdirectory, askopenfilename
@@ -16,7 +16,7 @@ from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
-from a1ferramentas_a1load import ler
+from a1ferramentas_a1load import ler, Autoriza
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -435,9 +435,7 @@ def a1pro_open():
         opcoes_tip = op_tip(array_tip=opcoes_tip, tag_tip="COND", coda1_tip=coda1, opcao_tip=tipo, valor_tip=coef)
         f4_l6.configure(text="Coef "+tipo+" : "+coef)
         if "COND" not in opcoes_tip["TAG"]:
-            f4_b5.configure(text="JECO")
-
-    
+            f4_b5.configure(text="JECO")    
     #GUI A1Pro.
     frame4 = Toplevel()
     frame4.resizable(False,False)
@@ -578,7 +576,6 @@ def a1book_open():
         if tipo_lista == "":
             messagebox.showinfo("Aviso", "Informe um tipo de lista!")
             return
-        
         saveas = new_book(path, tipo_lista)
         if saveas != None:
             messagebox.showinfo("Aviso", f"Arquivo de lista {tipo_lista} foi criado com sucesso!")
@@ -709,46 +706,47 @@ def a1mat_listas_open():
     frame6.mainloop()
 
 def a1_load_open():
-    
-    def read():
-            Moz = check1.get()
-            Chr = check2.get()
-            Edge = check3.get()
-            ler(Moz,Chr,Edge)
-    def abrir_padrão():
-        try:
-            startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
-        except:
-            messagebox.showinfo("Aviso", "Você não tem acesso ao arquivo padrão pela rede, contate o setor de suportação")
-            
-    frame7 = Toplevel()
-    frame7.resizable(False,False)
-    frame7.title("A1_LOAD")
-    frame7.iconbitmap(getcwd()+"\A1ferramentas.ico")
-    f7_bg = Canvas(frame7, bg="white", width=200, height=250)
-    f7_lf1 = LabelFrame(frame7)
-    f7_lf1.place(width=200,height=250,x=0,y=0)
-    f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="orange")
-    f7_b1.place(width=100, height=70, x=90, y=175)
-    # Variáveis dos CheckButtons
-    check1 = IntVar()
-    check2 = IntVar()
-    check3 = IntVar()
-    f7_c1 = Checkbutton(f7_lf1, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
-    f7_c1.place(width=70, height=20, x=4, y=180)
-    f7_c2 = Checkbutton(f7_lf1, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
-    f7_c2.place(width=70, height=20, x=6, y=200)
-    f7_c2 = Checkbutton(f7_lf1, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
-    f7_c2.place(width=70, height=20, x=6, y=220)
-    #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
-    f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
-               "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
-    f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
-    f7_b2.place(width=50, height=15, x=120, y=99)
-    f7_l1.place(x=5,y=5)
-    f7_bg.pack()
-    frame7.mainloop()
-    
+    if Autoriza():
+        def read():
+                Moz = check1.get()
+                Chr = check2.get()
+                Edge = check3.get()
+                ler(Moz,Chr,Edge)
+        def abrir_padrão():
+            try:
+                startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
+            except:
+                messagebox.showinfo("Aviso", "Você não tem acesso ao arquivo padrão pela rede, contate o setor de suportação")
+                
+        frame7 = Toplevel()
+        frame7.resizable(False,False)
+        frame7.title("A1_LOAD")
+        frame7.iconbitmap(getcwd()+"\A1ferramentas.ico")
+        f7_bg = Canvas(frame7, bg="white", width=200, height=250)
+        f7_lf1 = LabelFrame(frame7)
+        f7_lf1.place(width=200,height=250,x=0,y=0)
+        f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="orange")
+        f7_b1.place(width=100, height=70, x=90, y=175)
+        # Variáveis dos CheckButtons
+        check1 = IntVar()
+        check2 = IntVar()
+        check3 = IntVar()
+        f7_c1 = Checkbutton(f7_lf1, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
+        f7_c1.place(width=70, height=20, x=4, y=180)
+        f7_c2 = Checkbutton(f7_lf1, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
+        f7_c2.place(width=70, height=20, x=6, y=200)
+        f7_c2 = Checkbutton(f7_lf1, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
+        f7_c2.place(width=70, height=20, x=6, y=220)
+        #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
+        f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
+                   "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
+        f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
+        f7_b2.place(width=50, height=15, x=120, y=99)
+        f7_l1.place(x=5,y=5)
+        f7_bg.pack()
+        frame7.mainloop()
+    else:
+        messagebox.showinfo("Aviso", "Você não tem autorização para utilizar esse recurso no momento!")
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)

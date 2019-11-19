@@ -17,8 +17,10 @@ from tkinter import messagebox
 from tkinter.filedialog import askopenfilename #Importa módulo para o usuário escolher o arquivo que deseja realizar donwload
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 
-def Autoriza():
-    if ("marcelo.filho" or "silmara.pierdona" or "gabriel.seabra" or "luiz.assis" or "rudnei.paim" or "criziane.lima" or "samuel.carara" or "murilo.andreatto") == GetUser():
+# Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
+def Autoriza(): 
+    if ("marcelo.filho" or "silmara.pierdona" or "gabriel.seabra" or "luiz.assis" or "rudnei.paim" or "criziane.lima" or "samuel.carara" or "murilo.andreatto" or "mayron.ferreira" or 
+        "joel.hoffman" or "rafael.silva" or "gelson.bieber" or "ronaldo.leite") == GetUser():
         return True
     else:
         return False
