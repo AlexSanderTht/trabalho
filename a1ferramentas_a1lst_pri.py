@@ -4,15 +4,13 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
-from os import listdir, remove
-from openpyxl import load_workbook
+from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np
+from pandas import DataFrame, np
 from tkinter import messagebox
-from time import strftime
 
-from a1ferramentas_a1tip import db_mat
+from a1ferramentas_a1mat_listas import list_template
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
 
 
@@ -37,8 +35,8 @@ def soma_lst_pri(loc_arq, **kwargs):
             label = kwargs.get("label")
             if label:
                 #Caso tenha um label para ser usado como barra de progresso.
-                label.place(width=int(350*index_arq/len_dir)+40)
-                label.configure(text=str(index_arq)+"/"+str(len_dir))
+                label.place(width=int(340*index_arq/len_dir)+50)
+                label.configure(text=f"ETAPA: 1/3\n{round(index_arq*100/len_dir, 2)}%")
                 label.update()
             if "LISTA-PRIM-LINHAS" in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
@@ -96,98 +94,13 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
         Número da revisão.
     """ 
     df2 = kwargs.get("df2")
-    try:
-        pyxl_wb = load_workbook(template)
-        pd_wb = ExcelFile(template)
-    except:
-        messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
-        return None, None
-    
-    title_list = ("Relatório Geral", "Anexo I Relat Revisões", "Anexo II Primários por Linha")
-    for title in title_list:
-        pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title)
-        if pyxl_sheet.max_row > pd_sheet.shape[0]+1:
-            if rev == 0:
-                pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
-            else:
-                pyxl_sheet.delete_rows(pd_sheet.shape[0]+2, pyxl_sheet.max_row)
-    #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
-    pyxl_sheet = pyxl_wb["Relatório Geral"]
-    for i in range(12, pyxl_sheet.max_row+1):
-        #Verifica se a tag está no dataframe.
-        for j in (10, 11, 12, 13):
-            pyxl_sheet.cell(row=i, column=j).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
-        code = f"""{pyxl_sheet.cell(row=i, column=1).value}-{pyxl_sheet.cell(row=i, column=8).value.replace('"', 'in').replace('DN ', '')}-{pyxl_sheet.cell(row=i, column=4).value}-{pyxl_sheet.cell(row=i, column=3).value}-{pyxl_sheet.cell(row=i, column=5).value}"""
-        if df["CODE"].isin([code]).any():
-            column_l_value = verifica_valor(pyxl_sheet.cell(row=i, column=12).value,float)
-            if type(column_l_value) != float:
-                column_l_value = 0
-            if column_l_value >= 0:
-                old_value = verifica_valor(pyxl_sheet.cell(row=i, column=11).value,float)
-                if type(old_value) != float:
-                    old_value = 0
-                pyxl_sheet.cell(row=i, column=10).value = old_value
-                pyxl_sheet.cell(row=i, column=11).value = 0
-                pyxl_sheet.cell(row=i, column=12).value = -1*old_value
-                pyxl_sheet.cell(row=i, column=15).value = 0
-            else:
-                old_value = verifica_valor(pyxl_sheet.cell(row=i, column=10).value,float)
-                if type(old_value) != float:
-                    old_value = 0
-                pyxl_sheet.cell(row=i, column=10).value = old_value
-                pyxl_sheet.cell(row=i, column=11).value = 0
-                pyxl_sheet.cell(row=i, column=12).value = -1*old_value
-                pyxl_sheet.cell(row=i, column=15).value = 0
-    #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
-    pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
-    rev_column=0
-    max_column = pyxl_sheet.max_column
-    for j in range(1, max_column+1):
-        value = pyxl_sheet.cell(row=11, column=j).value
-        if "REV" in value:
-            rev_column = j+1
-    #Salva como backup para que o arquivo possar ser lido pelo pandas.
-    if rev > 0:
-        pyxl_sheet.insert_cols(rev_column, 1)
-        bk_template = template.replace('.xlsx', '_bk.xlsx')
-        pyxl_wb.save(bk_template)
-        pd_wb = ExcelFile(bk_template)
-        remove(bk_template)
-        for i in range(12, pyxl_sheet.max_row+1):
-            #Verifica se a tag está no dataframe.
-            code = f"""{pyxl_sheet.cell(row=i, column=1).value}-{pyxl_sheet.cell(row=i, column=8).value.replace('"', 'in').replace('DN ', '')}-{pyxl_sheet.cell(row=i, column=4).value}-{pyxl_sheet.cell(row=i, column=3).value}-{pyxl_sheet.cell(row=i, column=5).value}"""
-            if df["CODE"].isin([code]).any():
-                soma = 0
-                for j in range(1, rev_column):
-                    value = pyxl_sheet.cell(row=11, column=j).value
-                    if "REV" in value:
-                        soma += pyxl_sheet.cell(row=i, column=j).value
-                pyxl_sheet.cell(row=i, column=rev_column).value = -1*soma
-                pyxl_sheet.cell(row=i, column=rev_column+2).value = 0            
-    else:
-        rev_column-=1    
-    pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-    pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-    pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
-    pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
-    pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-    #zera as colunas para recalcular.
-    """
-    pyxl_sheet = pyxl_wb["Anexo II Primários por Linha"]
-    for j in range(12, pyxl_sheet.max_row+1):
-        pyxl_sheet.cell(row=j, column=8).value = 0
-        pyxl_sheet.cell(row=j, column=9).value = 0
-    """
-    #
-    #translator = Translator(to_lang="en", from_lang="pt")
-    title_list = ("Relatório Geral", "Anexo I Relat Revisões")
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 11, rev)
     label = kwargs.get("label")
     for i in range(df.shape[0]):
         if label:
             #Caso tenha um label para ser usado como barra de progresso.
-            label.place(width=int(350*i/df.shape[0])+40)
-            label.configure(text=str(i)+"/"+str(df.shape[0]))
+            label.place(width=int(300*i/df.shape[0])+50)
+            label.configure(text=f"ETAPA: 2/3\n{round((i+1)*100/df.shape[0], 2)}%")
             label.update()
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
@@ -241,14 +154,12 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                     pyxl_sheet.cell(row=loc,column=13).value = "COMPRA"
                 elif column_l_value < 0.0:
                     pyxl_sheet.cell(row=loc,column=13).value = "SOBRA"
-                
                 for j in (10, 11, 12, 13):
                     if new_row:
                         pyxl_sheet.cell(row=loc,column=j).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                     else:
                         if verificar_valores(pyxl_sheet.cell(row=loc, column=j).value, pd_sheet[pd_sheet.columns[j-1]].iloc[loc-2]):
                             pyxl_sheet.cell(row=loc,column=j).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-            
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == "Anexo I Relat Revisões":
                 max_column = rev_column+2
@@ -304,16 +215,15 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
         pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
     #Atualização para Anexo II
     title = "Anexo II Primários por Linha"
+    max_column = 10
     pyxl_sheet = pyxl_wb[title]
     pd_sheet = pd_wb.parse(sheet_name=title)
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
     for i in range(df2.shape[0]):
         if label:
             #Caso tenha um label para ser usado como barra de progresso.
             label.place(width=int(350*i/df2.shape[0])+40)
-            label.configure(text=str(i)+"/"+str(df2.shape[0]))
+            label.configure(text=f"ETAPA: 3/3\n{round((i+1)*100/df.shape[0], 2)}")
             label.update()
-        max_column = 10
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
         pyxl_sheet.cell(row=loc,column=1).value = df2["CODE"].iloc[i]
@@ -325,7 +235,6 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
         pyxl_sheet.cell(row=loc,column=9).value = df2["H"].iloc[i]
         pyxl_sheet.cell(row=loc,column=10).value = df2["DESP"].iloc[i]
         #Formatação das células.        
-        pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
         pyxl_sheet.row_dimensions[loc].height = 30
         for j in range(1,max_column+1):
             pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
@@ -333,5 +242,6 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
             pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
             if j==2:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
         
     return pyxl_wb, pd_wb

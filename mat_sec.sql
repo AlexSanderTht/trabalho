@@ -1,11 +1,16 @@
 #group_id apartir do group_code
-select group_id from tb_group where group_code = 'DC-925-T02.1';
+select group_id from tb_group where group_code = 'DC-927-T01.1';
 #group_id dos subconjuntos apartir do group_code do pai
 select tb_group_sub.group_id, sub_qty 
 from tb_group inner join tb_group_sub 
-on tb_group.group_id = tb_group_sub.sub_owner where tb_group.group_id = 525108;
+on tb_group.group_id = tb_group_sub.sub_owner where tb_group.group_id = 525106;
 #material_code apartir do group_id
 select material_code, item_qty
 from tb_group_item inner join tb_material
 on tb_group_item.material_id = tb_material.material_id 
-where group_id = 36;
+where group_id = 34;
+
+select * from tb_rule where rule_id = 77412;
+select * from tb_rule where rule_owner = 77431;
+select * from tb_rule_item where rule_id = 77431;
+alter table tb_material modify column material_code varchar(15);

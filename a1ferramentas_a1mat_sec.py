@@ -4,17 +4,15 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
-from os import listdir, remove
-from openpyxl import load_workbook
+from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import ExcelFile, DataFrame, np
+from pandas import DataFrame, np
 from tkinter import messagebox
-from time import strftime
 from pyodbc import connect
 
-from a1ferramentas_a1tip import db_mat
 from a1ferramentas_a1rev import verifica_valor
+from a1ferramentas_a1mat_listas import list_template
 
 
 def soma_mat_sec(loc_arq, **kwargs):
@@ -70,7 +68,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                             return DataFrame({})
                         else:
                             #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
-                            id_list = [(key[0], values[2])]
+                            id_list = [(key[0], float(values[2]))]
                             i=0
                             while i < len(id_list):
                                 cursor.execute("""select tb_group_sub.group_id, sub_qty 
@@ -135,70 +133,8 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
         dataframe do pandas com a lista de materiais somados;
     rev : int
         Número da revisão.
-    """  
-    try:
-        pyxl_wb = load_workbook(template)
-        pd_wb = ExcelFile(template)
-    except:
-        messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
-        return None, None
-    #Remove as linhas vazias do template.
-    title_list = pyxl_wb.sheetnames[1:]
-    for title in title_list:
-        pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=10)
-        pd_sheet.dropna(axis=1, how="all", inplace=True)
-        pd_sheet.dropna(axis=0, how="all", inplace=True)
-        if pyxl_sheet.max_row > pd_sheet.shape[0]+11:
-            if rev == 0:
-                pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
-            else:
-                pyxl_sheet.delete_rows(pd_sheet.shape[0]+12, pyxl_sheet.max_row)
-        if pyxl_sheet.max_column > pd_sheet.shape[1]:
-            pyxl_sheet.delete_cols(pd_sheet.shape[1]+1, pyxl_sheet.max_column)
-    #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
-    pyxl_sheet = pyxl_wb[title_list[1]]
-    rev_column=0
-    for j in range(1, pyxl_sheet.max_column+1):
-        value = pyxl_sheet.cell(row=11, column=j).value
-        if "REV" in value:
-            rev_column = j+1
-    #Salva como backup para que o arquivo possar ser lido pelo pandas            
-    if rev > 0:
-        pyxl_sheet.insert_cols(rev_column, 1)
-        bk_template = template.replace('.xlsx', '_bk.xlsx')
-        pyxl_wb.save(bk_template)
-        pd_wb = ExcelFile(bk_template)
-        remove(bk_template)
-        #Verifica se o CODA1 está no dataframe.
-        for i in range(12, pyxl_sheet.max_row+1):
-            qtd_rev_anterior = verifica_valor(pyxl_sheet.cell(row=j, column=rev_column-1).value, float)
-            if type(qtd_rev_anterior) != float:
-                qtd_rev_anterior = 0.0
-            pyxl_sheet.cell(row=i, column=rev_column).value = -1*qtd_rev_anterior
-            pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
-            #Formatação da coluna de revisão
-            pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-    else:
-        rev_column-=1
-    pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-    pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-    pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
-    pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
-    pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-    #Atualiza o campo total já solicitado pegando o valor de total necessário no projeto.
-    pyxl_sheet = pyxl_wb[title_list[0]]
-    for j in range(12, pyxl_sheet.max_row+1):
-        #Faz o balanço para todo o relatório geral.
-        old_value = verifica_valor(pyxl_sheet.cell(row=j, column=7).value,float)
-        if type(old_value) != float:
-            old_value = 0
-        pyxl_sheet.cell(row=j, column=6).value = old_value
-        pyxl_sheet.cell(row=j, column=7).value = 0
-        pyxl_sheet.cell(row=j, column=8).value = -1*old_value
-        pyxl_sheet.cell(row=j, column=11).value = 0
+    """
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 7, rev)
     #Varredura nos valores somados, skiprows=10.
     label = kwargs.get("label")
     for i in range(df.shape[0]):
@@ -207,7 +143,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             label.place(width=int(300*i/df.shape[0])+50)
             label.configure(text=f"ETAPA: 2/3\n{round((i+1)*100/df.shape[0], 2)}%")
             label.update()
-        for title in title_list:
+        for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title)
             #Atualização caso a planilha seja Relatório Geral.
@@ -239,9 +175,9 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                     column_h_value = 0.0
                 if type(column_k_value) != float:
                     column_k_value = 0.0
-                pyxl_sheet.cell(row=loc,column=7).value = round(column_g_value + df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=8).value = round(column_h_value + df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=11).value = round(column_k_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=7).value = column_g_value + df["QUANT"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=8).value = column_h_value + df["QUANT"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=11).value = column_k_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i]
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == title_list[1]:
                 max_column = rev_column+2
@@ -267,8 +203,8 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                     column_rev_value = 0.0
                 if type(column_rev_plus2_value) != float:
                     column_rev_plus2_value = 0.0
-                pyxl_sheet.cell(row=loc,column=rev_column).value = round(column_rev_value + df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(column_rev_plus2_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=rev_column).value = column_rev_value + df["QUANT"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=rev_column+2).value = column_rev_plus2_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i]
             #Formatação das células.        
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
@@ -282,7 +218,6 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
     df.sort_values(by=["TAG"], inplace=True)
     max_column = 10
     pyxl_sheet = pyxl_wb[title_list[2]]
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
     for i in range(df.shape[0]):
         #Caso tenha um label para ser usado como barra de progresso.
         if label:
@@ -311,21 +246,32 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
     #Faz o balanço no anexo I.            
-    pyxl_sheet = pyxl_wb[title_list[0]]
     eng = kwargs.get("eng")
     if eng:
         status = ["-", "PURCHASE", "REMAINING/LEFTOVERS"]
     else:
         status = ["-", "COMPRA", "SOBRA"]
-    for i in range(12, pyxl_sheet.max_row+1):
-        column_h_value = verifica_valor(pyxl_sheet.cell(row=i,column=8).value,float)
-        if type(column_h_value) != float:
-            column_h_value = 0.0
-        if column_h_value == 0.0:
-            pyxl_sheet.cell(row=i,column=9).value = status[0]
-        elif column_h_value > 0.0:
-            pyxl_sheet.cell(row=i,column=9).value = status[1]
-        elif column_h_value < 0.0:
-            pyxl_sheet.cell(row=i,column=9).value = status[2]
+    rows = pyxl_wb[title_list[0]].max_row+1    
+    for i in range(12, rows):
+        for title in title_list[:2]:
+            pyxl_sheet = pyxl_wb[title]
+            if title == title_list[0]:
+                pyxl_sheet.cell(row=i,column=7).value = round(pyxl_sheet.cell(row=i,column=7).value, 2)
+                pyxl_sheet.cell(row=i,column=8).value = round(pyxl_sheet.cell(row=i,column=8).value, 2)
+                pyxl_sheet.cell(row=i,column=11).value = round(pyxl_sheet.cell(row=i,column=11).value, 2)
+                column_h_value = verifica_valor(pyxl_sheet.cell(row=i,column=8).value,float)
+                if type(column_h_value) != float:
+                    column_h_value = 0.0
+                if column_h_value == 0.0:
+                    pyxl_sheet.cell(row=i,column=9).value = status[0]
+                elif column_h_value > 0.0:
+                    pyxl_sheet.cell(row=i,column=9).value = status[1]
+                elif column_h_value < 0.0:
+                    pyxl_sheet.cell(row=i,column=9).value = status[2]
+            elif title == title_list[1]:
+                if pyxl_sheet.cell(row=i,column=rev_column-1).value == None:
+                    pyxl_sheet.cell(row=i,column=rev_column-1).value = 0
+                pyxl_sheet.cell(row=i,column=rev_column).value = round(pyxl_sheet.cell(row=i,column=rev_column).value, 2)
+                pyxl_sheet.cell(row=i,column=rev_column+2).value = round(pyxl_sheet.cell(row=i,column=rev_column+2).value, 2)
         
     return pyxl_wb, pd_wb
