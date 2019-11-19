@@ -793,7 +793,7 @@ lf7 = LabelFrame(root)
 lf7.place(width=450,height=50,x=0,y=300)
 b7 = Button(lf7, text="A1Load", command=a1_load_open, bg="orange")
 b7.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf7, wraplength=350,text="Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma"+
+l1 = Label(lf7, wraplength=350,text="Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma "+
            "pasta do Excel",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
 bg.pack()
