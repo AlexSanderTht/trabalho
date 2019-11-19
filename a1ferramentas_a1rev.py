@@ -11,6 +11,32 @@ from pandas import ExcelFile, DataFrame, np, isnull
 from openpyxl import load_workbook
 from copy import copy
 
+def fc_extrato(template):
+    """
+    Recebe um template com fc e extrato, 
+    retorna extrato pelo pandas e fc pelo openpyxl.
+    """
+    if template == "":
+        messagebox.showinfo("Aviso", "Arquivo está faltando!")
+        return None, None
+    pyxl_wb, pd_wb = load_workbook(template), ExcelFile(template)
+    for title in pyxl_wb.sheetnames:
+        if "FC" in title:
+            pyxl_sheet = pyxl_wb[title]
+            pyxl_sheet.insert_cols(2, 1)
+    return pyxl_wb, pd_wb      
+
+
+def remove_dup_str(remove_list, text):
+    """
+    Função para remover substrings de uma string apartir de uma lista com as substrings que devem ser removidas.
+    """
+    for remove_str in remove_list:
+        if text.count(remove_str) > 1:
+            text = text.replace(remove_str, "", 1)
+    return text
+
+
 def verifica_valor(valor, tipo):
     """
     Verifica se o valor é float ou string sem numeros, 
@@ -127,21 +153,39 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     except:
         messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
         return
-    
     key1 = cifs(key1)
     key2 = cifs(key2)
     new_template = kwargs.get("new_template")
     lini = kwargs.get("linha_inicial")
     dict_keys = kwargs.get("dict_keys")
-    ignore_title = "CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"
+    sequential = kwargs.get("seq")
+    tipo_lista = kwargs.get("tipo_lista")
+    if not tipo_lista:
+        ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
+    elif tipo_lista == "controladoria":
+        ignore_title = pyxl_wb.sheetnames
+        ignore_title.remove("FC")
     if not lini:
         lini=1
+    if not sequential:
+        #Verifica se o arquivo atual tem todas as planilhas da revisão anterior.
+        for title in pd_wb.sheet_names:
+            if title not in pyxl_wb.sheetnames:
+                messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
+                return
     for title in pyxl_wb.sheetnames:
         if title not in ignore_title:
-            if title in pd_wb.sheet_names:
-                pd_sheet = pd_wb.parse(sheet_name=title)
+            if tipo_lista == "controladoria":
+                pd_sheet = pd_wb.parse(sheet_name="Extrato")
             else:
-                pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
+                if sequential:
+                    ind = pyxl_wb.sheetnames.index(title)
+                    pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[ind])
+                else:
+                    if title in pd_wb.sheet_names:
+                        pd_sheet = pd_wb.parse(sheet_name=title)
+                    else:
+                        pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
             if dict_keys:
                 key1, key2 = dict_keys[title][0], dict_keys[title][1]
             pd_sheet.dropna(axis=1, how="all", inplace=True)
@@ -149,8 +193,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
                 del_list = [x for x in range(lini-2)]
-                pd_sheet = pd_sheet.dropna(subset=[pd_sheet.columns[key1-1], pd_sheet.columns[key2-1]])
-                pd_sheet = pd_sheet.reset_index(drop=True)
                 pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
                 pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
                 for m in range(lini, pyxl_sheet.max_row+1):

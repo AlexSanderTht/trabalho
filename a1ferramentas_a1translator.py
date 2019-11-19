@@ -10,10 +10,31 @@ from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
 
+
+def format_dim(str_num):
+    #Retorna o diâmetro formatado.
+    str_num = str_num.replace("DN ", "").replace('"', "")
+    int_num = str_num.split(".")
+    if "/" in str_num:
+        if len(int_num) == 2:
+            float_num = int_num[1].split("/")
+            float_num = float(float_num[0])/float(float_num[1])
+            int_num = float(int_num[0])
+        else:
+            float_num = int_num[0].split("/")
+            float_num = float(float_num[0])/float(float_num[1]) 
+            int_num = 0.0
+        return str(round(int_num+float_num, 2))+"in"
+    else:
+        int_num = float(int_num[0])
+        float_num = 0
+        return str(int(int_num+float_num))+"in"
+
+
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[1], skiprows=9)
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[1], skiprows=10, header=None)
     except:
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
@@ -32,12 +53,35 @@ def translate(template):
             con.commit()
         else:
             not_list.append(row[0])
-    con.close()
     #Lista de primários
+    pd_sheet.dropna(subset=[2, 3], inplace=True)
+    pd_sheet[5] = pd_sheet[5].astype(str)
     for index, row in pd_sheet.iterrows():
-        cursor.execute(f"""insert into tb_primary_suports (tb_primary_suports_code, tb_primary_suports_pt_desc, tb_primary_suports_eng_desc,
-                                                            tb_primary_suports_l, tb_primary_suports_h, tb_primary_suports_weight, tb_primary_suports_dimension)
-                               values ('{row[1]}','{row[2]}','{row[3]}', {material_id}, {family_id})""") 
+        #Caso dimensão L  estiver como não se aplica.
+        if type(row[3]) == str:
+            row[3] = 0
+        #Caso dimensão H  estiver como não se aplica.
+        if type(row[2]) == str:
+            row[2] = 0
+        #Converte o valor para float com 2 casas.
+        row[1] = format_dim(row[1])
+        row[8] = round(row[8], 2)
+        code = f"""{row[0]+"-"+row[1]+"-"+str(row[2])+"-"+str(row[3])}"""
+        pd_sheet.at[index, 5] = code
+        cursor.execute("select tb_primary_suports_pk from tb_primary_suports where tb_primary_suports_code=?", code)
+        key = cursor.fetchone()
+        if not key:
+            cursor.execute(f"""insert into tb_primary_suports (tb_primary_suports_code, tb_primary_suports_pt_desc, tb_primary_suports_eng_desc,
+                                                                tb_primary_suports_l, tb_primary_suports_h, tb_primary_suports_weight, 
+                                                                tb_primary_suports_dimension) 
+                               values ('{code}','{row[4]}','-',
+                               {row[3]}, {row[2]}, {row[8]}, '{row[1]}')""") 
+        else:
+            cursor.execute(f"""update tb_primary_suports set tb_primary_suports_pt_desc = '{row[4]}', 
+                           tb_primary_suports_eng_desc = '-',
+                           tb_primary_suports_weight = {row[8]},
+                           tb_primary_suports_dimension = '{row[1]}'
+                           where tb_primary_suports_code = '{code}'""") 
         con.commit()
     con.close()
 
