@@ -24,6 +24,10 @@ from a1ferramentas_a1rev_pdf import compare_path
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
 
+def a1fer_open():
+    startfile(r"P:\APL\SEA\manual a1ferramentas.pptx")    
+
+
 def a1tip_open():
     """
     Abre a janela do A1Tip.
@@ -821,7 +825,7 @@ root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
 root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-bg = Canvas(root, bg="white", width=450, height=400)
+bg = Canvas(root, bg="white", width=450, height=450)
 lf1 = LabelFrame(root)
 lf1.place(width=450,height=50,x=0,y=0)
 b1 = Button(lf1, text="A1Tip", command=a1tip_open, bg="orange")
@@ -870,6 +874,12 @@ lf8.place(width=450,height=50,x=0,y=350)
 b7 = Button(lf8, text="A1RevImage", command=a1_rev_img_open, bg="orange")
 b7.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf8, wraplength=350,text="Realiza a revisão entre dois arquivos com formato .jpg",bg="orange", justify="left",anchor="nw")
+l1.place(x=100,y=0)
+lf0 = LabelFrame(root)
+lf0.place(width=450,height=50,x=0,y=400)
+b0 = Button(lf0, text="Manual", command=a1fer_open, bg="orange")
+b0.place(width=100, height=40, x=0, y=0)
+l1 = Label(lf0, wraplength=350,text="Abre o manual do a1ferramentas",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
 bg.pack()
 root.mainloop()
