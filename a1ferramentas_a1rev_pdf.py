@@ -19,13 +19,15 @@ def compare_files(file1, file2, **kwargs):
         return
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
     img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+    img1 = 255*(img1 == 255)
+    img2 = 255*(img2 == 255)
     if img1.shape != img2.shape:
         return
     img3_bk = img2 - img1
     img3 = 1*(img3_bk != 0)
     img4 = array(Image.open(file2).convert("RGB"))#Revisão atual.
     sz = 10#sz-2 = tamanho do menor objeto.
-    pcg = 0.35#porcentagem de preenchimento do menor objeto.
+    pcg = 0.5#porcentagem de preenchimento do menor objeto.
     min_value = (sz-2)**2*pcg#Parte interna.
     max_i = img3.shape[0]-sz
     max_j = img3.shape[1]-sz
@@ -45,7 +47,10 @@ def compare_files(file1, file2, **kwargs):
     im4 = Image.fromarray(img4).convert("RGB")
     saveas = kwargs.get("saveas")
     if saveas:
-        mkdir(saveas)
+        try:
+            mkdir(saveas)
+        except:
+            pass
         im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
     else:
         im4.save(file2.replace(".jpg", "_rev.jpg"))
@@ -55,8 +60,30 @@ def compare_path(path1, path2, **kwargs):
     """
     Revisão entre dois diretórios.
     """
-    arq1_dict = {x.split("-")[0]:x for x in listdir(path1) if ".jpg" in x}
-    arq2_dict = {x.split("-")[0]:x for x in listdir(path2) if ".jpg" in x}
+    #Busca dentro das subpastas todos os arquivos.
+    subs_path1 = [path1+"/"+x for x in listdir(path1)]
+    subs_path2 = [path2+"/"+x for x in listdir(path2)]
+    i=0
+    while i < len(subs_path1):
+        try:
+            listdir(subs_path1[i])
+            for file in listdir(subs_path1[i]):
+                subs_path1.append(subs_path1[i]+"/"+file)
+        except:
+            pass
+        i+=1
+    i=0
+    while i < len(subs_path2):
+        try:
+            listdir(subs_path2[i])
+            for file in listdir(subs_path2[i]):
+                subs_path2.append(subs_path2[i]+"/"+file)
+        except:
+            pass
+        i+=1
+    #Seleciona somente os arquivos no formato jpg
+    arq1_dict = {x.split("/")[-1]:x for x in subs_path1 if ".jpg" in x}
+    arq2_dict = {x.split("/")[-1]:x for x in subs_path2 if ".jpg" in x}
     saveas = ""
     for sub_str in path2.split("/")[:-1]:
         saveas += sub_str+"/"
@@ -67,8 +94,12 @@ def compare_path(path1, path2, **kwargs):
         arq2 = arq2_dict.get(key)
         if arq1 and arq2:
             if label:
-                label.configure(text=f"Processando: {key}")
+                arq_list = list(arq1_dict.keys())
+                label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
                 label.update()
-            compare_files(path1+"/"+arq1, path2+"/"+arq2, saveas=saveas)
+            try:
+                compare_files(arq1, arq2, saveas=saveas)
+            except:
+                pass
     return saveas
     
