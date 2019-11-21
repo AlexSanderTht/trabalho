@@ -8,36 +8,66 @@ Created on Thu Nov 14 16:02:55 2019
 from PIL import Image
 from numpy import array
 from os import listdir, mkdir
+from pdf2image import convert_from_path
+from time import time
+poppler_path = r"C:\Users\luiz.rocha\poppler-0.68.0\bin"
 
 
-def compare_files(file1, file2, **kwargs):
+def segmentation_files(file1, file2):
+    img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+    img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+    if img1.shape != img2.shape:
+        return (0, 0)
+    min_sum = img2.shape[0]*img2.shape[1]
+    max_seg = 0
+    for seg in range(200, 255, 1):
+        img1_sgmt = 255*(img1 > seg)#Imagem após a segmentação.
+        img2_sgmt = 255*(img2 > seg)
+        img3 = img2_sgmt - img1_sgmt
+        img3 = 1*(img3 != 0)
+        img3_sum = img3.sum()
+        if img3_sum < min_sum:
+            min_sum = img3_sum
+            max_seg = seg
+    return (min_sum, max_seg)
+
+
+def compare_files(arq1, arq2, **kwargs):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
     """
+    pages = convert_from_path(arq1, poppler_path=poppler_path)
+    file1 = arq1.replace(".pdf", ".jpg")
+    for page in pages:
+        page.save(file1, "JPEG")
+    pages = convert_from_path(arq2, poppler_path=poppler_path)
+    file2 = arq2.replace(".pdf", ".jpg")
+    for page in pages:
+        page.save(file2, "JPEG")
     if ".jpg" not in file1 and ".jpg" not in file2:
         return
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
     img2 = array(Image.open(file2).convert("L"))#Revisão atual.
-    img1 = 255*(img1 == 255)
-    img2 = 255*(img2 == 255)
+    img1 = 255*(img1 > 220)#Considerando o ruído.
+    img2 = 255*(img2 > 220)
     if img1.shape != img2.shape:
         return
     img3_bk = img2 - img1
     img3 = 1*(img3_bk != 0)
     img4 = array(Image.open(file2).convert("RGB"))#Revisão atual.
-    sz = 10#sz-2 = tamanho do menor objeto.
-    pcg = 0.5#porcentagem de preenchimento do menor objeto.
+    sz = 30#sz-2 = tamanho do menor objeto.
+    pcg = 0.12#porcentagem de preenchimento do menor objeto.
     min_value = (sz-2)**2*pcg#Parte interna.
     max_i = img3.shape[0]-sz
     max_j = img3.shape[1]-sz
-    pcs = int(sz/2)
+    pcs = 5
     #Faz uma matriz sz*sz para encontrar os objetos.
     for i in range(0, max_i, pcs):
         for j in range(0, max_j, pcs):
             a = img3[i+1:i+sz-1, j+1:j+sz-1]
-            max_value = a.sum()
-            if max_value > min_value:
+            max_value = round(a.sum(), 2)
+            if max_value >= min_value:#Se o preenchimento for maior que 17%
                 #Pinta as bordas de azul.
                 for idx, value in [(0, 0), (1, 0), (2, 255)]:
                     img4[i, j:j+sz, idx] = value#Cima.
@@ -60,6 +90,7 @@ def compare_path(path1, path2, **kwargs):
     """
     Revisão entre dois diretórios.
     """
+    time1 = time()
     #Busca dentro das subpastas todos os arquivos.
     subs_path1 = [path1+"/"+x for x in listdir(path1)]
     subs_path2 = [path2+"/"+x for x in listdir(path2)]
@@ -82,8 +113,8 @@ def compare_path(path1, path2, **kwargs):
             pass
         i+=1
     #Seleciona somente os arquivos no formato jpg
-    arq1_dict = {x.split("/")[-1]:x for x in subs_path1 if ".jpg" in x}
-    arq2_dict = {x.split("/")[-1]:x for x in subs_path2 if ".jpg" in x}
+    arq1_dict = {x.split("/")[-1]:x for x in subs_path1 if ".pdf" in x}
+    arq2_dict = {x.split("/")[-1]:x for x in subs_path2 if ".pdf" in x}
     saveas = ""
     for sub_str in path2.split("/")[:-1]:
         saveas += sub_str+"/"
@@ -101,5 +132,7 @@ def compare_path(path1, path2, **kwargs):
                 compare_files(arq1, arq2, saveas=saveas)
             except:
                 pass
+    time2 = time() - time1
+    print(time2)
     return saveas
     
