@@ -9,7 +9,7 @@ from PIL import Image
 from numpy import array, maximum, minimum
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
-from time import time
+#from time import time
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
 
@@ -144,7 +144,7 @@ def compare_path(path1, path2, **kwargs):
     """
     Revisão entre dois diretórios.
     """
-    time1 = time()
+    #time1 = time()
     #Busca dentro das subpastas todos os arquivos.
     subs_path1 = [path1+"/"+x for x in listdir(path1)]
     subs_path2 = [path2+"/"+x for x in listdir(path2)]
@@ -186,7 +186,7 @@ def compare_path(path1, path2, **kwargs):
                 compare_files2(arq1, arq2, saveas=saveas)
             except:
                 pass
-    time2 = time() - time1
-    print(time2)
+    #time2 = time() - time1
+    #print(time2)
     return saveas
     
