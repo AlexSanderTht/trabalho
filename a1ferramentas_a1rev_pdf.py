@@ -6,11 +6,11 @@ Created on Thu Nov 14 16:02:55 2019
 """
 
 from PIL import Image
-from numpy import array
-from os import listdir, mkdir
+from numpy import array, maximum, minimum
+from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
 from time import time
-poppler_path = r"C:\Users\luiz.rocha\poppler-0.68.0\bin"
+poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
 
 def segmentation_files(file1, file2):
@@ -30,6 +30,55 @@ def segmentation_files(file1, file2):
             min_sum = img3_sum
             max_seg = seg
     return (min_sum, max_seg)
+
+
+def compare_files2(arq1, arq2, **kwargs):
+    """
+    Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
+    ao final salva em azul onde as diferenças foram encontradas.
+    """
+    pages = convert_from_path(arq1, poppler_path=poppler_path)
+    file1 = arq1.replace(".pdf", ".jpg")
+    for page in pages:
+        page.save(file1, "JPEG")
+    pages = convert_from_path(arq2, poppler_path=poppler_path)
+    file2 = arq2.replace(".pdf", ".jpg")
+    for page in pages:
+        page.save(file2, "JPEG")
+    if ".jpg" not in file1 and ".jpg" not in file2:
+        return
+    img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+    img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+    img1 = 255*(img1 > 220)#Considerando o ruído.
+    img2 = 255*(img2 > 220)
+    if img1.shape != img2.shape:
+        return
+    img3_bk = img2 - img1
+    img3_rev1 = 255*(img3_bk > 0)#Linhas removidas
+    img3_rev2 = 255*(img3_bk < 0)#Linhhs novas
+    img4 = array(Image.open(file2).convert("RGB")).astype(int)#Revisão atual.
+    img4[:,:,0] = img2
+    img4[:,:,1] = img2
+    img4[:,:,2] = img2
+    img4[:,:,0] += img3_rev1
+    img4[:,:,1] -= img3_rev1
+    img4[:,:,2] -= img3_rev1
+    img4[:,:,0] -= img3_rev2
+    img4[:,:,1] += img3_rev2
+    img4[:,:,2] -= img3_rev2
+    img4 = maximum(img4, 0)
+    img4 = minimum(img4, 255)
+    img4 = img4.astype("uint8")
+    im4 = Image.fromarray(img4).convert("RGB")
+    saveas = kwargs.get("saveas")
+    if saveas:
+        try:
+            mkdir(saveas)
+        except:
+            pass
+        im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
+    else:
+        im4.save(file2.replace(".jpg", "_rev.jpg"))
 
 
 def compare_files(arq1, arq2, **kwargs):
@@ -62,6 +111,11 @@ def compare_files(arq1, arq2, **kwargs):
     max_i = img3.shape[0]-sz
     max_j = img3.shape[1]-sz
     pcs = 5
+    values = []
+    for i in range(10):
+        for j in range(10):
+            for k in range(10):
+                values.append([(0, 25*i), (1, 25*j), (2, 25*k)])
     #Faz uma matriz sz*sz para encontrar os objetos.
     for i in range(0, max_i, pcs):
         for j in range(0, max_j, pcs):
@@ -69,7 +123,7 @@ def compare_files(arq1, arq2, **kwargs):
             max_value = round(a.sum(), 2)
             if max_value >= min_value:#Se o preenchimento for maior que 17%
                 #Pinta as bordas de azul.
-                for idx, value in [(0, 0), (1, 0), (2, 255)]:
+                for idx, value in [(0,255), (1,127), (2,39)]:
                     img4[i, j:j+sz, idx] = value#Cima.
                     img4[i+sz, j:j+sz, idx] = value#Baixo.
                     img4[i:i+sz, j, idx] = value#Esquerda.
@@ -83,7 +137,7 @@ def compare_files(arq1, arq2, **kwargs):
             pass
         im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
     else:
-        im4.save(file2.replace(".jpg", "_rev.jpg"))
+        im4.save(file2.replace(".jpg", "_color.jpg"))
     
 
 def compare_path(path1, path2, **kwargs):
@@ -129,7 +183,7 @@ def compare_path(path1, path2, **kwargs):
                 label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
                 label.update()
             try:
-                compare_files(arq1, arq2, saveas=saveas)
+                compare_files2(arq1, arq2, saveas=saveas)
             except:
                 pass
     time2 = time() - time1
