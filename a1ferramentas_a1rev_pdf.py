@@ -6,10 +6,10 @@ Created on Thu Nov 14 16:02:55 2019
 """
 
 from PIL import Image
-from numpy import array, maximum, minimum
+from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
-#from time import time
+from time import time
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
 
@@ -37,48 +37,81 @@ def compare_files2(arq1, arq2, **kwargs):
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
     """
+    #Salva todas as páginas do pdf como imagens.
+    file1_pgs = []
     pages = convert_from_path(arq1, poppler_path=poppler_path)
-    file1 = arq1.replace(".pdf", ".jpg")
+    arq1 = arq1.replace(".pdf", "")
+    c = 0
     for page in pages:
-        page.save(file1, "JPEG")
+        c+=1
+        file = f"{arq1}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file1_pgs.append(file)
+    file2_pgs = []
     pages = convert_from_path(arq2, poppler_path=poppler_path)
-    file2 = arq2.replace(".pdf", ".jpg")
+    arq2 = arq2.replace(".pdf", "")
+    c = 0
     for page in pages:
-        page.save(file2, "JPEG")
-    if ".jpg" not in file1 and ".jpg" not in file2:
-        return
-    img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
-    img2 = array(Image.open(file2).convert("L"))#Revisão atual.
-    img1 = 255*(img1 > 220)#Considerando o ruído.
-    img2 = 255*(img2 > 220)
-    if img1.shape != img2.shape:
-        return
-    img3_bk = img2 - img1
-    img3_rev1 = 255*(img3_bk > 0)#Linhas removidas
-    img3_rev2 = 255*(img3_bk < 0)#Linhhs novas
-    img4 = array(Image.open(file2).convert("RGB")).astype(int)#Revisão atual.
-    img4[:,:,0] = img2
-    img4[:,:,1] = img2
-    img4[:,:,2] = img2
-    img4[:,:,0] += img3_rev1
-    img4[:,:,1] -= img3_rev1
-    img4[:,:,2] -= img3_rev1
-    img4[:,:,0] -= img3_rev2
-    img4[:,:,1] += img3_rev2
-    img4[:,:,2] -= img3_rev2
-    img4 = maximum(img4, 0)
-    img4 = minimum(img4, 255)
-    img4 = img4.astype("uint8")
-    im4 = Image.fromarray(img4).convert("RGB")
-    saveas = kwargs.get("saveas")
-    if saveas:
-        try:
-            mkdir(saveas)
-        except:
-            pass
-        im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
-    else:
-        im4.save(file2.replace(".jpg", "_rev.jpg"))
+        c+=1
+        file = f"{arq2}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file2_pgs.append(file)
+    #Faz uma varredura em todas as páginas criadas.
+    for i in range(len(file2_pgs)):
+        file1 = file1_pgs[i]
+        file2 = file2_pgs[i]
+        img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+        img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+        img1 = 255*(img1 > 220)#Considerando o ruído.
+        img2 = 255*(img2 > 220)
+        if img1.shape != img2.shape:
+            return
+        #Faz uma varredura para tratar as colisões.
+        img3 = zeros(img2.shape)
+        sz = 10
+        max_i = img3.shape[0]-sz
+        max_j = img3.shape[1]-sz
+        pcs = 10
+        for i in range(0, max_i, pcs):
+            for j in range(0, max_j, pcs):
+                a = img1[i:i+sz, j:j+sz]
+                b = img2[i:i+sz, j:j+sz]
+                c = b - a
+                if 255 in c and -255 in c:
+                    #Caso tenha alguma colisão os valores maiores que 255 devem sumir.
+                    c *= 0
+                img3[i:i+sz, j:j+sz] = c
+        #img3 = img2 - img1
+        #Divide em vermelho e verde.
+        img3_rev1 = 255*(img3 > 0)#Linhas removidas
+        img3_rev2 = 255*(img3 < 0)#Linhhs novas
+        img4 = array(Image.open(file2).convert("RGB")).astype(int)#Revisão atual.
+        #img4 recebe img2 nos três canais.
+        img4[:,:,0] = img2
+        img4[:,:,1] = img2
+        img4[:,:,2] = img2
+        #Pinta de vermelho o que saiu.
+        img4[:,:,0] += img3_rev1
+        img4[:,:,1] -= img3_rev1
+        img4[:,:,2] -= img3_rev1
+        #Pinta de verde o que entrou.
+        img4[:,:,0] -= img3_rev2
+        img4[:,:,1] += img3_rev2
+        img4[:,:,2] -= img3_rev2
+        img4 = maximum(img4, 0)
+        img4 = minimum(img4, 255)
+        #Salva como imagem.
+        img4 = img4.astype("uint8")
+        im4 = Image.fromarray(img4).convert("RGB")
+        saveas = kwargs.get("saveas")
+        if saveas:
+            try:
+                mkdir(saveas)
+            except:
+                pass
+            im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
+        else:
+            im4.save(file2.replace(".jpg", "_rev.jpg"))
 
 
 def compare_files(arq1, arq2, **kwargs):
@@ -87,13 +120,17 @@ def compare_files(arq1, arq2, **kwargs):
     ao final salva em azul onde as diferenças foram encontradas.
     """
     pages = convert_from_path(arq1, poppler_path=poppler_path)
-    file1 = arq1.replace(".pdf", ".jpg")
+    file1 = arq1.replace(".pdf", "")
+    c = 0
     for page in pages:
-        page.save(file1, "JPEG")
+        c+=1
+        page.save(f"{file1}-p{c}.jpg", "JPEG")
     pages = convert_from_path(arq2, poppler_path=poppler_path)
-    file2 = arq2.replace(".pdf", ".jpg")
+    file2 = arq2.replace(".pdf", "")
+    c = 0
     for page in pages:
-        page.save(file2, "JPEG")
+        c+=1
+        page.save(f"{file2}-p{c}.jpg", "JPEG")
     if ".jpg" not in file1 and ".jpg" not in file2:
         return
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
@@ -144,7 +181,7 @@ def compare_path(path1, path2, **kwargs):
     """
     Revisão entre dois diretórios.
     """
-    #time1 = time()
+    time1 = time()
     #Busca dentro das subpastas todos os arquivos.
     subs_path1 = [path1+"/"+x for x in listdir(path1)]
     subs_path2 = [path2+"/"+x for x in listdir(path2)]
@@ -186,7 +223,7 @@ def compare_path(path1, path2, **kwargs):
                 compare_files2(arq1, arq2, saveas=saveas)
             except:
                 pass
-    #time2 = time() - time1
-    #print(time2)
+    time2 = time() - time1
+    print(time2)
     return saveas
     
