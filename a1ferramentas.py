@@ -25,7 +25,6 @@ from a1ferramentas_a1rev_pdf import compare_files
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
-
 def a1tip_open():
     """
     Abre a janela do A1Tip.
