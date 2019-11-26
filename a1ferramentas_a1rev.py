@@ -258,7 +258,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
                                 pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
                                 pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
-                                #pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                                 if title == "Lista Instrumentos":
                                     if n == 29:
                                         value = "CANCELADA"
@@ -275,7 +275,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     elif n == 14:
                                         value = rev
                                 
-                                if value in values:  
+                                if "CANCELADA" not in str(value):
                                     pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
                                 
                                 pyxl_sheet.cell(row=m, column=n).value = value
