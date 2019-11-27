@@ -10,6 +10,7 @@ from tkinter import messagebox
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from a1ferramentas_a1rev import verificar_valores
 
 def cfind(p, lista):
     """
@@ -55,7 +56,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
         return None, None
     
     try:
-        qr_sheet = read_excel(query,sheet_name="Query")
+        qr_sheet = read_excel(query,sheet_name="Query", skiprows=1)
     except:
         messagebox.showinfo("Aviso", "Selecione um arquivo que possua a planilha Query")
         return None, None
@@ -111,9 +112,10 @@ def gerar_lista(lista, query, tipo_lista, rev):
         for j in range(1, pyxl_sheet.max_column+1):
             pyxl_sheet.cell(row=13,column=j).fill = PatternFill(start_color="B4B4B4",end_color="B4B4B4",fill_type='solid')
             
-    for i in range(1, qr_sheet.shape[0]):
+    for i in range(0, qr_sheet.shape[0]):
         if isnull(qr_sheet[qr_sheet.columns[0]].iloc[i]):
-            break
+            pass
+            #break
         if isnull(qr_sheet[qr_sheet.columns[4]].iloc[i]):
             lin += 1
             for j in range(1, pyxl_sheet.max_column+1):
@@ -155,6 +157,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 plin+=1
         else:
             lin+=1
+        new_rev = False
         for j in range(1, qr_sheet.shape[1]):
             col, j = cfind(j, tipo_lista)
             if col == 0:
@@ -170,17 +173,22 @@ def gerar_lista(lista, query, tipo_lista, rev):
                     valor = "S"
             elif isnull(valor) and tipo_lista != "Lista Instrumentos":
                 valor = "-"
-            
-            pyxl_sheet.cell(row=lin, column=j).value = valor
-        
-        pyxl_sheet.cell(row=lin, column=j).value = rev
+            old_value = pyxl_sheet.cell(row=lin, column=j).value
+            print(old_value, valor)
+            if verificar_valores(old_value, valor) and not new_rev and j > 1:
+                new_rev = True
+            #pyxl_sheet.cell(row=lin, column=j).value = valor
+        if new_rev:
+            pyxl_sheet.cell(row=lin, column=j).value = rev
         
     #Formatação
     for i in range(12, pyxl_sheet.max_row+1):
         for j in range(1, pyxl_sheet.max_column+1):
-            pyxl_sheet.cell(row=i,column=j).font = "Tahoma"
+            if pyxl_sheet.cell(row=i, column=j).font.strike:
+                pyxl_sheet.cell(row=i,column=j).font = Font(name="Tahoma", strikethrough=True)
+            else:
+                pyxl_sheet.cell(row=i,column=j).font = Font(name="Tahoma")
             pyxl_sheet.cell(row=i,column=j).alignment = Alignment(horizontal="center", vertical="center")
-            
             if tipo_lista == "Lista Instrumentos":
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 max_width = len(str(pyxl_sheet.cell(row=i, column=j).value))
@@ -206,7 +214,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 if j == 1:
                     pyxl_sheet.cell(row=i,column=j).value = i - 11
-    
+
     #Refaz a tabela de sinais para lista de instrumentos
     if tipo_lista == "Lista Instrumentos":
         lin = pyxl_sheet.max_row        

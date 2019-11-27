@@ -68,6 +68,7 @@ def verificar_valores(valor1, valor2):
     """
     Verifica se dois valores são diferentes utilizando a
     função verifica_valor().
+    retorna True quando os valores são diferentes
     """
     if isnull(valor1):
         valor1 = None
@@ -160,6 +161,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     dict_keys = kwargs.get("dict_keys")
     sequential = kwargs.get("seq")
     tipo_lista = kwargs.get("tipo_lista")
+    if not tipo_lista:
+        tipo_lista = "outra"
     if tipo_lista == "outra":
         ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
     elif tipo_lista == "controladoria":
