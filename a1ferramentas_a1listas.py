@@ -30,7 +30,6 @@ def cfind(p, lista):
         if p > 2:
             p+=1
         if p >= 18:
-            p+=1
             val = 0
     elif lista == "Lista Valv. Manuais":
         val +=2
@@ -80,7 +79,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
     if qr_sheet.shape[1] != key[2]:
         messagebox.showinfo("Aviso", f"A query não tem {key[2]} colunas para ser do tipo {tipo_lista}")
         return None, None
-    
+    #Converte a chave primaria para string para que evitar erros na comparação.
     pyxl_sheet = pyxl_wb[tipo_lista]
     pd_sheet = pd_wb.parse(sheet_name=tipo_lista)
     pd_sheet[pd_sheet.columns[key[1]]] = pd_sheet[pd_sheet.columns[key[1]]].astype(str)
@@ -88,39 +87,24 @@ def gerar_lista(lista, query, tipo_lista, rev):
     qr_sheet = qr_sheet.sort_values(by=[key[0]])
     lin=11
     lini=12
-    plin=0#Arrasta todas as linhas
     new_temp = False
-    #Lista de instrumentos.
     if tipo_lista == "Lista Instrumentos":
         lin+=1
         lini=14
         if pyxl_sheet.cell(row=14, column=1).value == None:
             #Caso especial quando a revisão está certificada.
             new_temp = True
-        #Verifica se tem a tabela de sinais e deleta as linhas caso existir.
-        if pd_sheet[pd_sheet.columns[9]].isin(["SINAIS FÍSICOS - (SDCD)"]).any():
-            dlin = pd_sheet[pd_sheet[pd_sheet.columns[9]]=="SINAIS FÍSICOS - (SDCD)"].index[0]
-            for b in range(2,14):
-                if b != 8:
-                    if b == 2 or b == 9:
-                        pyxl_sheet.unmerge_cells("J"+str(dlin+b)+":R"+str(dlin+b))
-                    else:
-                        pyxl_sheet.unmerge_cells("J"+str(dlin+b)+":P"+str(dlin+b))
-                        pyxl_sheet.unmerge_cells("Q"+str(dlin+b)+":R"+str(dlin+b))
-            pyxl_sheet.delete_rows(dlin+1, 14)
-        
-        for j in range(1, pyxl_sheet.max_column+1):
-            pyxl_sheet.cell(row=13,column=j).fill = PatternFill(start_color="B4B4B4",end_color="B4B4B4",fill_type='solid')
-            
+    pyxl_sheet.delete_rows(lini, pyxl_sheet.max_column)#Refaz a lista.
     for i in range(0, qr_sheet.shape[0]):
         if isnull(qr_sheet[qr_sheet.columns[0]].iloc[i]):
-            pass
-            #break
+            break
         if isnull(qr_sheet[qr_sheet.columns[4]].iloc[i]):
+            #Caso que acontece na lista de instrumentos em que uma linha deve ser pulada.
             lin += 1
             for j in range(1, pyxl_sheet.max_column+1):
                 pyxl_sheet.cell(row=lin+1,column=j).fill = PatternFill(start_color="B4B4B4",end_color="B4B4B4",fill_type='solid')
         #Verifica se a sequência da query está na lista e separa a sequência por malha.
+        malha = DataFrame({})
         if pd_sheet[pd_sheet.columns[key[1]]].isin([qr_sheet[key[0]].iloc[i]]).any():
             malha = pd_sheet[pd_sheet[pd_sheet.columns[key[1]]] == qr_sheet[key[0]].iloc[i]]
             #Verifica se é lista de Instrumentos.
@@ -128,41 +112,12 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 #Verifica se a malha está no lista.
                 if malha[malha.columns[1]].isin([qr_sheet[qr_sheet.columns[2]].iloc[i]]).any():
                     malha = malha[malha[malha.columns[1]] == qr_sheet[qr_sheet.columns[2]].iloc[i]]
-                    lin = malha[malha.columns[key[1]]].index[-1] + 2 + plin
-                else:
-                    lin = malha[malha.columns[key[1]]].index[-1] + 3 + plin
-                    pyxl_sheet.insert_rows(lin)
-                    plin+=1
-
-            else:
-                lin = malha[malha.columns[key[1]]].index[-1] + 2 + plin
-        elif rev != 0 and new_temp == False:
-            #Sequência nova.
-            malha = pd_sheet[pd_sheet[pd_sheet.columns[key[1]]] < qr_sheet[key[0]].iloc[i]]
-            if malha.empty:
-                lin = lini+plin
-            else:
-                lin = malha[malha.columns[key[1]]].index[-1] + 3 + plin
-            if tipo_lista == "Lista Instrumentos" and isnull(qr_sheet[qr_sheet.columns[4]].iloc[i]) == True:
-                pyxl_sheet.insert_rows(lin, 2)
-                plin+=2
-                if lin != lini:
-                    lin+=1
-                else:
-                    for j in range(1, pyxl_sheet.max_column+1):
-                        pyxl_sheet.cell(row=lin+1,column=j).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
-                    
-            else:
-                pyxl_sheet.insert_rows(lin)
-                plin+=1
-        else:
-            lin+=1
+        lin+=1
         new_rev = False
         for j in range(1, qr_sheet.shape[1]):
             col, j = cfind(j, tipo_lista)
             if col == 0:
-                break
-            
+                break            
             valor = qr_sheet[qr_sheet.columns[col-1]].iloc[i]
             if valor == "1" and tipo_lista == "Lista Instrumentos":
                 valor = "X"
@@ -173,21 +128,19 @@ def gerar_lista(lista, query, tipo_lista, rev):
                     valor = "S"
             elif isnull(valor) and tipo_lista != "Lista Instrumentos":
                 valor = "-"
-            old_value = pyxl_sheet.cell(row=lin, column=j).value
-            print(old_value, valor)
-            if verificar_valores(old_value, valor) and not new_rev and j > 1:
+            if malha.empty:
+                old_value = ""
+            else:
+                old_value = malha[malha.columns[j-1]].iloc[0]
+            if verificar_valores(old_value, valor) and not new_rev:
                 new_rev = True
-            #pyxl_sheet.cell(row=lin, column=j).value = valor
+                pyxl_sheet.cell(row=lin, column=j).value = valor
         if new_rev:
             pyxl_sheet.cell(row=lin, column=j).value = rev
-        
     #Formatação
     for i in range(12, pyxl_sheet.max_row+1):
         for j in range(1, pyxl_sheet.max_column+1):
-            if pyxl_sheet.cell(row=i, column=j).font.strike:
-                pyxl_sheet.cell(row=i,column=j).font = Font(name="Tahoma", strikethrough=True)
-            else:
-                pyxl_sheet.cell(row=i,column=j).font = Font(name="Tahoma")
+            pyxl_sheet.cell(row=i,column=j).font = Font(name="Tahoma")
             pyxl_sheet.cell(row=i,column=j).alignment = Alignment(horizontal="center", vertical="center")
             if tipo_lista == "Lista Instrumentos":
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
@@ -199,8 +152,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 if max_width > int(pyxl_sheet.column_dimensions["G"].width) and j == 7:
                     pyxl_sheet.column_dimensions["G"].width = max_width+4
                 if max_width > int(pyxl_sheet.column_dimensions["H"].width) and j == 8:
-                    pyxl_sheet.column_dimensions["H"].width = max_width+4
-    
+                    pyxl_sheet.column_dimensions["H"].width = max_width+4    
             elif tipo_lista == "Lista de Linhas":
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="hair"), left=Side(style="hair"), right=Side(style="hair"), bottom=Side(style="hair"))
                 if j == 1:
@@ -208,13 +160,11 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 if j == 2:
                     pyxl_sheet.merge_cells("B"+str(i)+":C"+str(i))
                 if j == 17:
-                    pyxl_sheet.merge_cells("Q"+str(i)+":R"+str(i))
-            
+                    pyxl_sheet.merge_cells("Q"+str(i)+":R"+str(i))            
             elif tipo_lista == "Lista Valv. Manuais":
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 if j == 1:
                     pyxl_sheet.cell(row=i,column=j).value = i - 11
-
     #Refaz a tabela de sinais para lista de instrumentos
     if tipo_lista == "Lista Instrumentos":
         lin = pyxl_sheet.max_row        
