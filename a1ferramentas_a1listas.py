@@ -30,6 +30,7 @@ def cfind(p, lista):
         if p > 2:
             p+=1
         if p >= 18:
+            p+=1
             val = 0
     elif lista == "Lista Valv. Manuais":
         val +=2
@@ -58,8 +59,7 @@ def gerar_lista(lista, query, tipo_lista, rev):
         qr_sheet = read_excel(query,sheet_name="Query", skiprows=1)
     except:
         messagebox.showinfo("Aviso", "Selecione um arquivo que possua a planilha Query")
-        return None, None
-    
+        return None, None    
     #key["Coluna na query", "Coluna na lista", "quantidade de colunas da query"], valor inicial é 0.
     if tipo_lista == "Lista Instrumentos":
         key = (qr_sheet.columns[3],2, 44)
@@ -84,7 +84,8 @@ def gerar_lista(lista, query, tipo_lista, rev):
     pd_sheet = pd_wb.parse(sheet_name=tipo_lista)
     pd_sheet[pd_sheet.columns[key[1]]] = pd_sheet[pd_sheet.columns[key[1]]].astype(str)
     qr_sheet[key[0]] = qr_sheet[key[0]].astype(str)
-    qr_sheet = qr_sheet.sort_values(by=[key[0]])
+    #qr_sheet.sort_values(by=[key[0]], inplace=True)
+    #qr_sheet.reset_index(drop=True, inplace=True)
     lin=11
     lini=12
     new_temp = False
@@ -94,7 +95,17 @@ def gerar_lista(lista, query, tipo_lista, rev):
         if pyxl_sheet.cell(row=14, column=1).value == None:
             #Caso especial quando a revisão está certificada.
             new_temp = True
-    pyxl_sheet.delete_rows(lini, pyxl_sheet.max_column)#Refaz a lista.
+        #Verifica se tem a tabela de sinais e desfaz a mescla.
+        if pd_sheet[pd_sheet.columns[9]].isin(["SINAIS FÍSICOS - (SDCD)"]).any():
+            dlin = pd_sheet[pd_sheet[pd_sheet.columns[9]]=="SINAIS FÍSICOS - (SDCD)"].index[0]
+            for b in range(2,14):
+                if b != 8:
+                    if b == 2 or b == 9:
+                        pyxl_sheet.unmerge_cells("J"+str(dlin+b)+":R"+str(dlin+b))
+                    else:
+                        pyxl_sheet.unmerge_cells("J"+str(dlin+b)+":P"+str(dlin+b))
+                        pyxl_sheet.unmerge_cells("Q"+str(dlin+b)+":R"+str(dlin+b))
+    pyxl_sheet.delete_rows(lini, pd_sheet.shape[0])#Refaz a lista.
     for i in range(0, qr_sheet.shape[0]):
         if isnull(qr_sheet[qr_sheet.columns[0]].iloc[i]):
             break
@@ -119,24 +130,27 @@ def gerar_lista(lista, query, tipo_lista, rev):
             if col == 0:
                 break            
             valor = qr_sheet[qr_sheet.columns[col-1]].iloc[i]
-            if valor == "1" and tipo_lista == "Lista Instrumentos":
+            if valor == 1 and tipo_lista == "Lista Instrumentos":
                 valor = "X"
             elif type(valor) == str and tipo_lista == "Lista de Linhas":
                 if "No" in valor:
                     valor = "N"
                 elif "Yes" in valor:
                     valor = "S"
-            elif isnull(valor) and tipo_lista != "Lista Instrumentos":
+            elif isnull(valor):
                 valor = "-"
             if malha.empty:
                 old_value = ""
             else:
                 old_value = malha[malha.columns[j-1]].iloc[0]
-            if verificar_valores(old_value, valor) and not new_rev:
+            if verificar_valores(old_value, valor) and not new_rev and j > 1:
                 new_rev = True
-                pyxl_sheet.cell(row=lin, column=j).value = valor
+            pyxl_sheet.cell(row=lin, column=j).value = valor
+        #Atualiza a revisão caso exista mudanças.
         if new_rev:
             pyxl_sheet.cell(row=lin, column=j).value = rev
+        else:
+            pyxl_sheet.cell(row=lin, column=j).value = malha[malha.columns[j-1]].iloc[0]           
     #Formatação
     for i in range(12, pyxl_sheet.max_row+1):
         for j in range(1, pyxl_sheet.max_column+1):
@@ -174,24 +188,24 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 sinais = sinais.append(pd_sheet.loc[[i]])
         pyxl_sheet.cell(row=lin+2,column=10).value = "SINAIS FÍSICOS - (SDCD)"
         pyxl_sheet.cell(row=lin+3,column=10).value = "AI2 (2 fios)"
-        pyxl_sheet.cell(row=lin+3,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[10]]=='1'].shape[0] + sinais[sinais[sinais.columns[9]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+3,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[10]]==1].shape[0] + sinais[sinais[sinais.columns[9]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+4,column=10).value = "AI4 (4 fios)"
-        pyxl_sheet.cell(row=lin+4,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[11]]=='1'].shape[0] + sinais[sinais[sinais.columns[10]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+4,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[11]]==1].shape[0] + sinais[sinais[sinais.columns[10]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+5,column=10).value = "A0"
-        pyxl_sheet.cell(row=lin+5,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[12]]=='1'].shape[0] + sinais[sinais[sinais.columns[11]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+5,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[12]]==1].shape[0] + sinais[sinais[sinais.columns[11]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+6,column=10).value = "DI"
-        pyxl_sheet.cell(row=lin+6,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[13]]=='1'].shape[0] + sinais[sinais[sinais.columns[12]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+6,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[13]]==1].shape[0] + sinais[sinais[sinais.columns[12]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+7,column=10).value = "D0"
-        pyxl_sheet.cell(row=lin+7,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[14]]=='1'].shape[0] + sinais[sinais[sinais.columns[13]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+7,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[14]]==1].shape[0] + sinais[sinais[sinais.columns[13]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+9,column=10).value = "SINAIS REDE - (PROFIBUS DP)"
         pyxl_sheet.cell(row=lin+10,column=10).value = "AI"
-        pyxl_sheet.cell(row=lin+10,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[15]]=='1'].shape[0] + sinais[sinais[sinais.columns[14]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+10,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[15]]==1].shape[0] + sinais[sinais[sinais.columns[14]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+11,column=10).value = "A0"
-        pyxl_sheet.cell(row=lin+11,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[16]]=='1'].shape[0] + sinais[sinais[sinais.columns[15]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+11,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[16]]==1].shape[0] + sinais[sinais[sinais.columns[15]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+12,column=10).value = "DI"
-        pyxl_sheet.cell(row=lin+12,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[17]]=='1'].shape[0] + sinais[sinais[sinais.columns[16]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+12,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[17]]==1].shape[0] + sinais[sinais[sinais.columns[16]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+13,column=10).value = "D0"
-        pyxl_sheet.cell(row=lin+13,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[18]]=='1'].shape[0] + sinais[sinais[sinais.columns[17]]=='X'].shape[0]
+        pyxl_sheet.cell(row=lin+13,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[18]]==1].shape[0] + sinais[sinais[sinais.columns[17]]=='X'].shape[0]
     
         for b in range(2,14):
             if b != 8:
