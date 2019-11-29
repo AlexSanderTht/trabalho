@@ -160,7 +160,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     dict_keys = kwargs.get("dict_keys")
     sequential = kwargs.get("seq")
     tipo_lista = kwargs.get("tipo_lista")
-    if not tipo_lista:
+    if tipo_lista == "outra":
         ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
     elif tipo_lista == "controladoria":
         ignore_title = pyxl_wb.sheetnames
@@ -258,7 +258,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
                                 pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
                                 pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
-                                #pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                                 if title == "Lista Instrumentos":
                                     if n == 29:
                                         value = "CANCELADA"
@@ -275,12 +275,12 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     elif n == 14:
                                         value = rev
                                 
-                                if value in values:  
+                                if "CANCELADA" not in str(value):
                                     pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
                                 
                                 pyxl_sheet.cell(row=m, column=n).value = value
                                 n+=1
                 
-            pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
+            #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb
