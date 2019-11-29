@@ -82,14 +82,6 @@ def list_template(template, total_column, rev):
         rev_column-=1
     #Formatação da coluna de revisão.
     pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-    pyxl_sheet.cell(row=1, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=2, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=3, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=4, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=5, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=6, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=7, column=rev_column).border = Border(left=Side(style="thin"))
-    pyxl_sheet.cell(row=8, column=rev_column).border = Border(left=Side(style="thin"))
     pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
     pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
     pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
@@ -102,13 +94,14 @@ def list_template(template, total_column, rev):
         old_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)
         if type(old_value) != float:
             old_value = 0
-        pyxl_sheet.cell(row=i, column=total_column-1).value = old_value
-        pyxl_sheet.cell(row=i, column=total_column).value = 0
-        pyxl_sheet.cell(row=i, column=total_column+1).value = -1*old_value
-        if type(pyxl_sheet.cell(row=11, column=total_column+4).value) == str:
-            pyxl_sheet.cell(row=i, column=total_column+4).value = 0
+        if old_value != 0:
+            pyxl_sheet.cell(row=i, column=total_column-1).value = old_value
+            pyxl_sheet.cell(row=i, column=total_column).value = 0
+            pyxl_sheet.cell(row=i, column=total_column+1).value = -1*old_value
+            if type(pyxl_sheet.cell(row=11, column=total_column+4).value) == str:
+                pyxl_sheet.cell(row=i, column=total_column+4).value = 0
     #Apaga os dados do Anexo II.
-    if len(title_list) == 3:
+    if len(title_list) > 2:
         pyxl_sheet = pyxl_wb[title_list[2]]
         pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
     return pyxl_wb, pd_wb, title_list, rev_column

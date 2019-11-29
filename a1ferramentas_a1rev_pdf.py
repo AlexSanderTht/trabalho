@@ -6,39 +6,224 @@ Created on Thu Nov 14 16:02:55 2019
 """
 
 from PIL import Image
-from numpy import array
-#from pdf2image import convert_from_path
+from numpy import array, maximum, minimum, zeros
+from os import listdir, mkdir, getcwd
+from pdf2image import convert_from_path
+from time import time
+poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
-def compare_files(arq1, arq2):
-    #pdf1 = convert_from_path(arq1, 500)
-    #pdf2 = convert_from_path(arq2, 500)
-    file1 = arq1
-    file2 = arq2
+
+def segmentation_files(file1, file2):
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
     img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+    if img1.shape != img2.shape:
+        return (0, 0)
+    min_sum = img2.shape[0]*img2.shape[1]
+    max_seg = 0
+    for seg in range(200, 255, 1):
+        img1_sgmt = 255*(img1 > seg)#Imagem após a segmentação.
+        img2_sgmt = 255*(img2 > seg)
+        img3 = img2_sgmt - img1_sgmt
+        img3 = 1*(img3 != 0)
+        img3_sum = img3.sum()
+        if img3_sum < min_sum:
+            min_sum = img3_sum
+            max_seg = seg
+    return (min_sum, max_seg)
+
+
+def compare_files2(arq1, arq2, **kwargs):
+    """
+    Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
+    ao final salva em azul onde as diferenças foram encontradas.
+    """
+    #Salva todas as páginas do pdf como imagens.
+    file1_pgs = []
+    pages = convert_from_path(arq1, poppler_path=poppler_path)
+    arq1 = arq1.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        file = f"{arq1}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file1_pgs.append(file)
+    file2_pgs = []
+    pages = convert_from_path(arq2, poppler_path=poppler_path)
+    arq2 = arq2.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        file = f"{arq2}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file2_pgs.append(file)
+    #Faz uma varredura em todas as páginas criadas.
+    for i in range(len(file2_pgs)):
+        file1 = file1_pgs[i]
+        file2 = file2_pgs[i]
+        img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+        img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+        img1 = 255*(img1 > 220)#Considerando o ruído.
+        img2 = 255*(img2 > 220)
+        if img1.shape != img2.shape:
+            return
+        #Faz uma varredura para tratar as colisões.
+        img3 = zeros(img2.shape)
+        sz = 10
+        max_i = img3.shape[0]-sz
+        max_j = img3.shape[1]-sz
+        pcs = 10
+        for i in range(0, max_i, pcs):
+            for j in range(0, max_j, pcs):
+                a = img1[i:i+sz, j:j+sz]
+                b = img2[i:i+sz, j:j+sz]
+                c = b - a
+                if 255 in c and -255 in c:
+                    #Caso tenha alguma colisão os valores maiores que 255 devem sumir.
+                    c *= 0
+                img3[i:i+sz, j:j+sz] = c
+        #img3 = img2 - img1
+        #Divide em vermelho e verde.
+        img3_rev1 = 255*(img3 > 0)#Linhas removidas
+        img3_rev2 = 255*(img3 < 0)#Linhhs novas
+        img4 = array(Image.open(file2).convert("RGB")).astype(int)#Revisão atual.
+        #img4 recebe img2 nos três canais.
+        img4[:,:,0] = img2
+        img4[:,:,1] = img2
+        img4[:,:,2] = img2
+        #Pinta de vermelho o que saiu.
+        img4[:,:,0] += img3_rev1
+        img4[:,:,1] -= img3_rev1
+        img4[:,:,2] -= img3_rev1
+        #Pinta de verde o que entrou.
+        img4[:,:,0] -= img3_rev2
+        img4[:,:,1] += img3_rev2
+        img4[:,:,2] -= img3_rev2
+        img4 = maximum(img4, 0)
+        img4 = minimum(img4, 255)
+        #Salva como imagem.
+        img4 = img4.astype("uint8")
+        im4 = Image.fromarray(img4).convert("RGB")
+        saveas = kwargs.get("saveas")
+        if saveas:
+            try:
+                mkdir(saveas)
+            except:
+                pass
+            im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
+        else:
+            im4.save(file2.replace(".jpg", "_rev.jpg"))
+
+
+def compare_files(arq1, arq2, **kwargs):
+    """
+    Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
+    ao final salva em azul onde as diferenças foram encontradas.
+    """
+    pages = convert_from_path(arq1, poppler_path=poppler_path)
+    file1 = arq1.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        page.save(f"{file1}-p{c}.jpg", "JPEG")
+    pages = convert_from_path(arq2, poppler_path=poppler_path)
+    file2 = arq2.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        page.save(f"{file2}-p{c}.jpg", "JPEG")
+    if ".jpg" not in file1 and ".jpg" not in file2:
+        return
+    img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+    img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+    img1 = 255*(img1 > 220)#Considerando o ruído.
+    img2 = 255*(img2 > 220)
+    if img1.shape != img2.shape:
+        return
     img3_bk = img2 - img1
     img3 = 1*(img3_bk != 0)
     img4 = array(Image.open(file2).convert("RGB"))#Revisão atual.
-    sz = 10#sz-2 = tamanho do menor objeto.
-    pcg = 0.35#porcentagem de preenchimento do menor objeto.
+    sz = 30#sz-2 = tamanho do menor objeto.
+    pcg = 0.12#porcentagem de preenchimento do menor objeto.
     min_value = (sz-2)**2*pcg#Parte interna.
+    max_i = img3.shape[0]-sz
+    max_j = img3.shape[1]-sz
+    pcs = 5
+    values = []
+    for i in range(10):
+        for j in range(10):
+            for k in range(10):
+                values.append([(0, 25*i), (1, 25*j), (2, 25*k)])
     #Faz uma matriz sz*sz para encontrar os objetos.
-    for i in range(0, img3.shape[0]-sz, int(sz/2)):
-        for j in range(0, img3.shape[1]-sz, int(sz/2)):
+    for i in range(0, max_i, pcs):
+        for j in range(0, max_j, pcs):
             a = img3[i+1:i+sz-1, j+1:j+sz-1]
-            max_value = a.sum()
-            if max_value > min_value:
+            max_value = round(a.sum(), 2)
+            if max_value >= min_value:#Se o preenchimento for maior que 17%
                 #Pinta as bordas de azul.
-                for idx, value in [(0, 0), (1, 0), (2, 255)]:
+                for idx, value in [(0,255), (1,127), (2,39)]:
                     img4[i, j:j+sz, idx] = value#Cima.
                     img4[i+sz, j:j+sz, idx] = value#Baixo.
                     img4[i:i+sz, j, idx] = value#Esquerda.
                     img4[i:i+sz, j+sz, idx] = value#Direita
-    im = Image.fromarray(img4).convert("RGB")
-    im.save(arq2.replace(".pdf", "_rev.jpg"))
+    im4 = Image.fromarray(img4).convert("RGB")
+    saveas = kwargs.get("saveas")
+    if saveas:
+        try:
+            mkdir(saveas)
+        except:
+            pass
+        im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
+    else:
+        im4.save(file2.replace(".jpg", "_color.jpg"))
+    
 
-#file1 = r"U:\Programas\A1RevPDF\teste1\rev0.jpg"
-#file2 = r"U:\Programas\A1RevPDF\teste1\revA.jpg"
-#arq1 = r"U:\Programas\A1RevPDF\teste1\3120.P.FLX.0009-Pre Hydrolysis Commo_rev0.pdf"
-#arq2 = r"U:\Programas\A1RevPDF\teste1\3120.P.FLX.0009_revA.pdf
-#compare_files(arq1, arq2)
+def compare_path(path1, path2, **kwargs):
+    """
+    Revisão entre dois diretórios.
+    """
+    time1 = time()
+    #Busca dentro das subpastas todos os arquivos.
+    subs_path1 = [path1+"/"+x for x in listdir(path1)]
+    subs_path2 = [path2+"/"+x for x in listdir(path2)]
+    i=0
+    while i < len(subs_path1):
+        try:
+            listdir(subs_path1[i])
+            for file in listdir(subs_path1[i]):
+                subs_path1.append(subs_path1[i]+"/"+file)
+        except:
+            pass
+        i+=1
+    i=0
+    while i < len(subs_path2):
+        try:
+            listdir(subs_path2[i])
+            for file in listdir(subs_path2[i]):
+                subs_path2.append(subs_path2[i]+"/"+file)
+        except:
+            pass
+        i+=1
+    #Seleciona somente os arquivos no formato jpg
+    arq1_dict = {x.split("/")[-1]:x for x in subs_path1 if ".pdf" in x}
+    arq2_dict = {x.split("/")[-1]:x for x in subs_path2 if ".pdf" in x}
+    saveas = ""
+    for sub_str in path2.split("/")[:-1]:
+        saveas += sub_str+"/"
+    saveas += "rev"
+    label = kwargs.get("label")
+    for key in arq1_dict: 
+        arq1 = arq1_dict.get(key)
+        arq2 = arq2_dict.get(key)
+        if arq1 and arq2:
+            if label:
+                arq_list = list(arq1_dict.keys())
+                label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
+                label.update()
+            try:
+                compare_files2(arq1, arq2, saveas=saveas)
+            except:
+                pass
+    time2 = time() - time1
+    print(time2)
+    return saveas
+    

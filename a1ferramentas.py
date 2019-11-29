@@ -21,9 +21,14 @@ from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1load import ler
-from a1ferramentas_a1rev_pdf import compare_files
+from a1ferramentas_a1rev_pdf import compare_path
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
+
+
+def a1fer_open():
+    startfile(r"P:\APL\SEA\manual a1ferramentas.pptx")    
+
 
 def a1tip_open():
     """
@@ -624,7 +629,6 @@ def a1book_open():
     bg5.pack()
     frame5.mainloop()
 
-
 def a1mat_listas_open():
     """
     Abre a janela do A1MatListas.
@@ -807,27 +811,24 @@ def a1_rev_img_open():
     """
     def sel_arq1():
         nonlocal arq1
-        arq1 = askopenfilename()
+        arq1 = askdirectory()
         if arq1 != "":
-            f8_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
+            f8_l1.config(text="Diretório 1: "+arq1.split("/")[-1])
         else:
-            f8_l1.config(text="Selecione o arquivo da revisão anterior.")
+            f8_l1.config(text="Selecione o diretório da revisão anterior.")
     
     def sel_arq2():
         nonlocal arq2
-        arq2 = askopenfilename()
+        arq2 = askdirectory()
         if arq2 != "":
-            f8_l2.config(text="Arquivo 2: "+arq2.split("/")[-1])
+            f8_l2.config(text="Diretório 2: "+arq2.split("/")[-1])
         else:
-            f8_l2.config(text="Selecione o arquivo da revisão atual.")
+            f8_l2.config(text="Selecione o diretório da revisão atual.")
     
     def revisar_arq():
-        if ".jpg" in arq1 and ".jpg" in arq2:
-            compare_files(arq1, arq2)
-            messagebox.showinfo("Aviso", "Documento foi revisado com sucesso!")
-            startfile(arq2.replace(".jpg", "_rev.jpg"))
-            return
-        messagebox.showinfo("Aviso", "Não foi possível revisar o documento, a extensão de ambos deve ser .jpg!")
+        saveas = compare_path(arq1, arq2, label=f8_l3)
+        messagebox.showinfo("Aviso", "Os documentos foram revisados com sucesso!")
+        startfile(saveas)
         return
     
     frame8 = Toplevel()
@@ -836,7 +837,7 @@ def a1_rev_img_open():
     frame8.focus_set()
     frame8.grab_set()
     frame8.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-    bg8 = Canvas(frame8, bg="white", width=400, height=60)
+    bg8 = Canvas(frame8, bg="white", width=400, height=100)
     arq1 = ""
     arq2 = ""
     #GUI A1Tip.
@@ -844,14 +845,16 @@ def a1_rev_img_open():
     f8_lf1.place(width=400,height=60,x=0,y=0)
     f8_b1 = Button(f8_lf1, text="...", command=sel_arq1)
     f8_b1.place(width=20, height=20, x=0, y=0)
-    f8_l1 = Label(f8_lf1, text="Selecione o arquivo da revisão anterior.", bg="orange", anchor="nw")
+    f8_l1 = Label(f8_lf1, text="Selecione o diretório da revisão anterior.", bg="orange", anchor="nw")
     f8_l1.place(width=300, height=20, x=20, y=0)
     f8_b2 = Button(f8_lf1, text="...", command=sel_arq2)
     f8_b2.place(width=20, height=20, x=0, y=20)
-    f8_l2 = Label(f8_lf1, text="Selecione o arquivo da revisão atual.", bg="orange", anchor="nw")
+    f8_l2 = Label(f8_lf1, text="Selecione o diretório da revisão atual.", bg="orange", anchor="nw")
     f8_l2.place(width=300, height=20, x=20, y=20)
     f8_b3 = Button(f8_lf1, text="Revisar", command=revisar_arq)
     f8_b3.place(width=100, height=40, x=295, y=0)
+    f8_l3 = Label(frame8, bg="orange", anchor="center")
+    f8_l3.place(width=390, height=40, x=5, y=60)
     bg8.pack()
     frame8.mainloop()
 
@@ -860,7 +863,7 @@ root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
 root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-bg = Canvas(root, bg="white", width=450, height=400)
+bg = Canvas(root, bg="white", width=450, height=450)
 lf1 = LabelFrame(root)
 lf1.place(width=450,height=50,x=0,y=0)
 b1 = Button(lf1, text="A1Tip", command=a1tip_open, bg="orange")
@@ -908,7 +911,13 @@ lf8 = LabelFrame(root)
 lf8.place(width=450,height=50,x=0,y=350)
 b7 = Button(lf8, text="A1RevImage", command=a1_rev_img_open, bg="orange")
 b7.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf8, wraplength=350,text="Realiza a revisão entre dois arquivos com formato .jpg",bg="orange", justify="left",anchor="nw")
+l1 = Label(lf8, wraplength=350,text="Realiza a revisão entre dois arquivos com formato .pdf",bg="orange", justify="left",anchor="nw")
+l1.place(x=100,y=0)
+lf0 = LabelFrame(root)
+lf0.place(width=450,height=50,x=0,y=400)
+b0 = Button(lf0, text="Manual", command=a1fer_open, bg="orange")
+b0.place(width=100, height=40, x=0, y=0)
+l1 = Label(lf0, wraplength=350,text="Abre o manual do a1ferramentas",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
 bg.pack()
 root.mainloop()
