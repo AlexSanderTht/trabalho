@@ -25,7 +25,6 @@ from a1ferramentas_a1rev_pdf import compare_path
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
-
 def a1fer_open():
     startfile(r"P:\APL\SEA\manual a1ferramentas.pptx")    
 
@@ -649,6 +648,7 @@ def a1mat_listas_open():
         else:
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
+    
     def gerar_tip():
         nonlocal local_template
         tipo_lista = sel_lista.get()
