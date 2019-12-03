@@ -91,9 +91,9 @@ def compare_files2(arq1, arq2, **kwargs):
         img3_rev2 = 255*(img3 < 0)#Linhhs novas
         img4 = zeros((img2.shape[0], img2.shape[1], 3))
         #img4 recebe img2 nos três canais.
-        img4[:,:,0] += img2
-        img4[:,:,1] += img2
-        img4[:,:,2] += img2
+        img4[:,:,0] = img2
+        img4[:,:,1] = img2
+        img4[:,:,2] = img2
         #Pinta de vermelho o que saiu.
         img4[:,:,0] += img3_rev1
         img4[:,:,1] -= img3_rev1

@@ -89,7 +89,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
             pd_sheet = pd_wb.parse(sheet_name=title)
             if title == "Relatório Geral":
                 #Atualização caso a planilha seja Relatório Geral.
-                max_column = 13
+                max_column = 14
                 if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
                     #Caso o código já exista na lista.
                     loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TAG"].iloc[i]].index[0]+2
