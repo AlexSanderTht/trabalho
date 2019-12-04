@@ -860,21 +860,26 @@ def a1_rev_img_open():
 
 class Explica(object):
     '''
-    create a tooltip for a given widget
+    Explica qual a funcionalidade do botão quando o usuário posiciona o mouse sobre seu respectivo botão, o formato para inclusão de novo botão é:
+        
+        Variável do botão = Explica(b2, "Revisa as alterações entre dois arquivos com o mesmo template  e faz uma marcação nas mudanças.")
+        ONDE:
+            b2 é o botão desejado
+            e a string seguinte é o texto que explica o funcionamento do botão
     '''
-    def __init__(self, widget, text='widget info'):
+    def __init__(self, widget, text='widget info'): #Inicia a classe com os comportamentos de entrada e saída
         self.widget = widget
         self.text = text
-        self.widget.bind("<Enter>", self.enter)
-        self.widget.bind("<Leave>", self.close)
+        self.widget.bind("<Enter>", self.enter) #Comportamento de quando o cursor do mouse entra no botão
+        self.widget.bind("<Leave>", self.close) #Comportamento de quando o cursor do mouse sai do botão
         
     def enter(self, event=None):
-        lf3 = LabelFrame(root)
-        lf3.place(width=360,height=50,x=0,y=150)
-        lb0 = Label(lf3, wraplength=350, text=self.text, justify='left',
+        lf3 = LabelFrame(root) #Recria o labelFrame 3
+        lf3.place(width=360,height=50,x=0,y=150) #Posiciona o LabelFrame 3
+        lb0 = Label(lf3, wraplength=350, text=self.text, justify='left', 
                        background='orange', relief='solid', borderwidth=1,
-                       font=("times", "11", "normal"))
-        lb0.place(width=350, height=40, x = 5, y = 2.5)
+                       font=("times", "11", "normal")) #Escreve a mensagem explicativa e escreve no label0 desse frame
+        lb0.place(width=350, height=40, x = 5, y = 2.5) #Posiciona o Frame
 
     def close(self, event=None):
         lf3 = LabelFrame(root)
@@ -935,13 +940,11 @@ button8_ttp = Explica(b8, "Realiza a revisão entre dois arquivos com formato .p
 b0 = Button(lf3, text="Manual", command=a1fer_open, bg="orange",bd=3)
 b0.place(width=100, height=40, x=250, y=2.5)
 button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
-
 lf3 = LabelFrame(root)
 lf3.place(width=360,height=50,x=0,y=150)
 lb0 = Label(lf3, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
                        background='orange', relief='solid', borderwidth=1,
                        font=("times", "11", "normal"))
 lb0.place(width=350, height=40, x = 5, y = 2.5)
-
 bg.pack()
 root.mainloop()
