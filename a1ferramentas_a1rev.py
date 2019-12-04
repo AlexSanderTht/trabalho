@@ -68,6 +68,7 @@ def verificar_valores(valor1, valor2):
     """
     Verifica se dois valores são diferentes utilizando a
     função verifica_valor().
+    retorna True quando os valores são diferentes
     """
     if isnull(valor1):
         valor1 = None
@@ -160,7 +161,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     dict_keys = kwargs.get("dict_keys")
     sequential = kwargs.get("seq")
     tipo_lista = kwargs.get("tipo_lista")
-    if tipo_lista == "outra":
+    if tipo_lista == "outra" or not tipo_lista:
         ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
     elif tipo_lista == "controladoria":
         ignore_title = pyxl_wb.sheetnames
@@ -188,7 +189,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
             if dict_keys:
                 key1, key2 = dict_keys[title][0], dict_keys[title][1]
-            pd_sheet.dropna(axis=1, how="all", inplace=True)
+            #pd_sheet.dropna(axis=1, how="all", inplace=True)
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and new_template != True:
@@ -208,7 +209,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         new_row = False
                         loc = area[area[area.columns[key2-1]]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
                     for n in range(1, pyxl_sheet.max_column+1):
-                        if n-1 == pd_sheet.shape[1]:
+                        if (n-1) == pd_sheet.shape[1]:
                             break
                         if new_row == True:
                             #Pinta a linha inteira de amarelo (linha nova).
@@ -262,19 +263,12 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 if title == "Lista Instrumentos":
                                     if n == 29:
                                         value = "CANCELADA"
-                                    elif n == 30:
-                                        value = rev
                                 elif title == "Lista de Linhas":
                                     if n == 17:
                                         value = "CANCELADA"
-                                    elif n == 19:
-                                        value = rev
                                 elif title == "Lista Valv. Manuais":
                                     if n == 13:
-                                        value = "CANCELADA"
-                                    elif n == 14:
-                                        value = rev
-                                
+                                        value = "CANCELADA"                                
                                 if "CANCELADA" not in str(value):
                                     pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
                                 

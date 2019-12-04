@@ -237,11 +237,11 @@ def a1list_open():
         pyxl_wb, pd_wb, new_temp = gerar_lista(arq1, arq2, tipo_lista, rev)
         if pyxl_wb != None and pd_wb != None:
             if tipo_lista == "Lista Instrumentos":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "C", "B", rev, new_template=new_temp)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "C", "B", rev, new_template=new_temp, linha_inicial=14)
             elif tipo_lista == "Lista de Linhas":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "G", None, rev, new_template=new_temp)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "G", None, rev, new_template=new_temp, linha_inicial=12)
             elif tipo_lista == "Lista Valv. Manuais":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "B", None, rev, new_template=new_temp)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "B", None, rev, new_template=new_temp, linha_inicial=12)
             else:
                 messagebox.showinfo("Aviso", "Selecione um tipo de lista!")
             
@@ -769,7 +769,7 @@ def a1_load_open():
     frame7.mainloop()
 
 
-def a1_rev_img_open():
+def a1_rev_pdf_open():
     """
     Abre a janela do A1Tip.
     """
@@ -797,7 +797,7 @@ def a1_rev_img_open():
     
     frame8 = Toplevel()
     frame8.resizable(False,False)
-    frame8.title("A1RevImage")
+    frame8.title("A1RevPDF")
     frame8.focus_set()
     frame8.grab_set()
     frame8.iconbitmap(getcwd()+"\A1Ferramentas.ico")
@@ -874,7 +874,7 @@ l1 = Label(lf7, wraplength=350,text="Realiza download automático de documentos 
 l1.place(x=100,y=0)
 lf8 = LabelFrame(root)
 lf8.place(width=450,height=50,x=0,y=350)
-b7 = Button(lf8, text="A1RevImage", command=a1_rev_img_open, bg="orange")
+b7 = Button(lf8, text="A1RevPDF", command=a1_rev_pdf_open, bg="orange")
 b7.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf8, wraplength=350,text="Realiza a revisão entre dois arquivos com formato .pdf",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
