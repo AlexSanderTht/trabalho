@@ -5,11 +5,11 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-import tkinter as tk
+
 
 from os import startfile, getcwd
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
-                     Listbox)
+                     Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
@@ -239,11 +239,11 @@ def a1list_open():
         pyxl_wb, pd_wb, new_temp = gerar_lista(arq1, arq2, tipo_lista, rev)
         if pyxl_wb != None and pd_wb != None:
             if tipo_lista == "Lista Instrumentos":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "C", "B", rev, new_template=new_temp)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "C", "B", rev, new_template=new_temp, linha_inicial=14)
             elif tipo_lista == "Lista de Linhas":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "G", None, rev, new_template=new_temp)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "G", None, rev, new_template=new_temp, linha_inicial=12)
             elif tipo_lista == "Lista Valv. Manuais":
-                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "B", None, rev, new_template=new_temp)
+                pyxl_wb = revisar_excel(pyxl_wb, pd_wb, "B", None, rev, new_template=new_temp, linha_inicial=12)
             else:
                 messagebox.showinfo("Aviso", "Selecione um tipo de lista!")
             
@@ -805,7 +805,8 @@ def a1_load_open():
     f7_bg.pack()
     frame7.mainloop()
 
-def a1_rev_img_open():
+def a1_rev_pdf_open():
+
     """
     Abre a janela do A1Tip.
     """
@@ -833,7 +834,7 @@ def a1_rev_img_open():
     
     frame8 = Toplevel()
     frame8.resizable(False,False)
-    frame8.title("A1RevImage")
+    frame8.title("A1RevPDF")
     frame8.focus_set()
     frame8.grab_set()
     frame8.iconbitmap(getcwd()+"\A1Ferramentas.ico")
@@ -874,20 +875,20 @@ class Explica(object):
         self.widget.bind("<Leave>", self.close) #Comportamento de quando o cursor do mouse sai do botão
         
     def enter(self, event=None):
-        lf3 = LabelFrame(root) #Recria o labelFrame 3
-        lf3.place(width=360,height=50,x=0,y=150) #Posiciona o LabelFrame 3
-        lb0 = Label(lf3, wraplength=350, text=self.text, justify='left', 
+        lf4 = LabelFrame(root) #Recria o labelFrame 3
+        lf4.place(width=360,height=50,x=0,y=150) #Posiciona o LabelFrame 3
+        lb0 = Label(lf4, wraplength=350, text=self.text, justify='left', 
                        background='orange', relief='solid', borderwidth=1,
                        font=("times", "11", "normal")) #Escreve a mensagem explicativa e escreve no label0 desse frame
-        lb0.place(width=350, height=40, x = 5, y = 2.5) #Posiciona o Frame
+        lb0.place(width=350, height=40, x = 2.5, y = 2.5) #Posiciona o Frame
 
     def close(self, event=None):
-        lf3 = LabelFrame(root)
-        lf3.place(width=360,height=50,x=0,y=150)
-        lb0 = Label(lf3, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
-                    background='orange', relief='solid', borderwidth=1,
+        lf4 = LabelFrame(root)
+        lf4.place(width=360,height=50,x=0,y=150)
+        lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
+                    background='#bceafd', relief='solid', borderwidth=1,
                     font=("times", "11", "normal"))
-        lb0.place(width=350, height=40, x = 5, y = 2.5)
+        lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 
 #GUI Principal.
 root = Tk()
@@ -905,46 +906,67 @@ x = (ws/2) - (w/2)
 y = (hs/2) - (h/2)
 # Posiciona o centro da interface no centro da tela
 root.geometry('%dx%d+%d+%d' % (w, h, x, y))
+#Importando as imagens dos botões
+A1Tip = PhotoImage(file = getcwd()+"/Icons/btnA1Tip.png") 
+A1Rev = PhotoImage(file = getcwd()+"/Icons/btnA1Rev.png")
+A1Listas = PhotoImage(file = getcwd()+"/Icons/btnA1Listas.png")
+A1Pro = PhotoImage(file = getcwd()+"/Icons/btnA1Pro.png")
+A1Book = PhotoImage(file = getcwd()+"/Icons/btnA1Book.png")
+A1MatListas = PhotoImage(file = getcwd()+"/Icons/btnA1MatListas.png")
+A1Load = PhotoImage(file = getcwd()+"/Icons/btnA1Load.png")
+A1RevPdf = PhotoImage(file = getcwd()+"/Icons/btnA1RevPdf.png")
+A1Manual = PhotoImage(file = getcwd()+"/Icons/btnA1Manual.png")
+
 lf1 = LabelFrame(root)
 lf1.place(width=360,height=50,x=0,y=0)
-b1 = Button(lf1, text="A1Tip", command=a1tip_open, bg="orange",bd=3)
-b1.place(width=100, height=40, x=10, y=2.5)
+b1 = Button(lf1)
+b1.config(image=A1Tip, command=a1tip_open, width="100", height="40", bd=0)
+b1.place(x=7, y=1.5)
 button1_ttp = Explica(b1, "Soma típicos de vários arquivos e gera uma lista de materiais separados por família.")
-b2 = Button(lf1, text="A1Rev", command=a1rev_open, bg="orange",bd=3)
-b2.place(width=100, height=40, x=130, y=2.5)
+b2 = Button(lf1)
+b2.config(image=A1Rev, command=a1rev_open, width="100", height="40", bd=0)
+b2.place(x=128.5, y=1.5)
 button2_ttp = Explica(b2, "Revisa as alterações entre dois arquivos com o mesmo template  e faz uma marcação nas mudanças.")
-b3 = Button(lf1, text="A1Listas", command=a1list_open, bg="orange",bd=3)
-b3.place(width=100, height=40, x=250, y=2.5)
+b3 = Button(lf1)
+b3.config(image=A1Listas, command=a1list_open, width="100", height="40", bd=0)
+b3.place(x=250, y=1.5)
 button3_ttp = Explica(b3, "Gera as listas de instrumentos, linhas e válvulas manuais.")
 
 lf2 = LabelFrame(root)
 lf2.place(width=360,height=50,x=0,y=50)
-b4 = Button(lf2, text="A1Pro", command=a1pro_open, bg="orange",bd=3)
-b4.place(width=100, height=40, x=10, y=2.5)
+b4 = Button(lf2)
+b4.config(image=A1Pro, command=a1pro_open, width="100", height="40", bd=0)
+b4.place(x=7, y=1.5)
 button4_ttp = Explica(b4, "Gera a lista de materias da planta utilizando o relatório de cabos do A1Cabos.")
-b5 = Button(lf2, text="A1Book", command=a1book_open, bg="orange",bd=3)
-b5.place(width=100, height=40, x=130, y=2.5)
+b5 = Button(lf2)
+b5.config(image=A1Book, command=a1book_open, width="100", height="40", bd=0)
+b5.place(x=128.5, y=1.5)
 button5_ttp = Explica(b5, "Agrupa as planilhas de vários arquivos do excel em um único arquivo.")
-b6 = Button(lf2, text="A1MatListas", command=a1mat_listas_open, bg="orange",bd=3)
-b6.place(width=100, height=40, x=250, y=2.5)
+b6 = Button(lf2)
+b6.config(image=A1MatListas, command=a1mat_listas_open, width="100", height="40", bd=0)
+b6.place(x=250, y=1.5)
 button6_ttp = Explica(b6, "Gera as listas de materiais de secundários e lista de secundários.")
 
 lf3 = LabelFrame(root)
 lf3.place(width=360,height=50,x=0,y=100)
-b7 = Button(lf3, text="A1Load", command=a1_load_open, bg="orange",bd=3)
-b7.place(width=100, height=40, x=10, y=2.5)
+b7 = Button(lf3)
+b7.config(image=A1Load, command=a1_load_open, width="100", height="40", bd=0)
+b7.place(x=7, y=1.5)
 button7_ttp = Explica(b7, "Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma pasta do Excel.")
-b8 = Button(lf3, text="A1RevImage", command=a1_rev_img_open, bg="orange",bd=3)
-b8.place(width=100, height=40, x=130, y=2.5)
+b8 = Button(lf3)
+b8.config(image=A1RevPdf, command=a1_rev_pdf_open, width="100", height="40", bd=0)
+b8.place(width=100, height=40, x=128.5, y=1.5)
 button8_ttp = Explica(b8, "Realiza a revisão entre dois arquivos com formato .pdf.")
-b0 = Button(lf3, text="Manual", command=a1fer_open, bg="orange",bd=3)
-b0.place(width=100, height=40, x=250, y=2.5)
+b0 = Button(lf3)
+b0.config(image=A1Manual, command=a1fer_open, width="100", height="40", bd=0)
+b0.place(x=250, y=1.5)
 button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
-lf3 = LabelFrame(root)
-lf3.place(width=360,height=50,x=0,y=150)
-lb0 = Label(lf3, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
-                       background='orange', relief='solid', borderwidth=1,
+
+lf4 = LabelFrame(root)
+lf4.place(width=360,height=50,x=0,y=150)
+lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
+                       background='#bceafd', relief='solid', borderwidth=1,
                        font=("times", "11", "normal"))
-lb0.place(width=350, height=40, x = 5, y = 2.5)
+lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
 root.mainloop()
