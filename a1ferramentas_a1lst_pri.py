@@ -81,7 +81,6 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat.reset_index(inplace=True, drop=True)
     return mat, mat2
 
-
 def imprimir_lst_pri(template, df, rev, **kwargs):
     """
     Recebe um DataFrame com os materiais somados,
