@@ -5,6 +5,8 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
+import tkinter as tk
+
 from os import startfile, getcwd
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox)
@@ -15,13 +17,12 @@ from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
-from a1ferramentas_a1mat_listas import soma_mat_sec, imprimir_mat_sec, soma_lst_sec, imprimir_lst_sec, soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
-from a1ferramentas_a1load import ler
 from a1ferramentas_a1rev_pdf import compare_path
+#from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
@@ -804,7 +805,6 @@ def a1_load_open():
     f7_bg.pack()
     frame7.mainloop()
 
-
 def a1_rev_img_open():
     """
     Abre a janela do A1Tip.
@@ -858,66 +858,90 @@ def a1_rev_img_open():
     bg8.pack()
     frame8.mainloop()
 
+class Explica(object):
+    '''
+    create a tooltip for a given widget
+    '''
+    def __init__(self, widget, text='widget info'):
+        self.widget = widget
+        self.text = text
+        self.widget.bind("<Enter>", self.enter)
+        self.widget.bind("<Leave>", self.close)
+        
+    def enter(self, event=None):
+        lf3 = LabelFrame(root)
+        lf3.place(width=360,height=50,x=0,y=150)
+        lb0 = Label(lf3, wraplength=350, text=self.text, justify='left',
+                       background='orange', relief='solid', borderwidth=1,
+                       font=("times", "11", "normal"))
+        lb0.place(width=350, height=40, x = 5, y = 2.5)
+
+    def close(self, event=None):
+        lf3 = LabelFrame(root)
+        lf3.place(width=360,height=50,x=0,y=150)
+        lb0 = Label(lf3, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
+                    background='orange', relief='solid', borderwidth=1,
+                    font=("times", "11", "normal"))
+        lb0.place(width=350, height=40, x = 5, y = 2.5)
+
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
 root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-bg = Canvas(root, bg="white", width=450, height=450)
+w = 360 # Largura da tela da interface
+h = 200 # Altura da tela da interface
+bg = Canvas(root, bg="white", width=w, height=h)
+# Altura e largura da tela em que o programa está rodando
+ws = root.winfo_screenwidth() # largura da tela
+hs = root.winfo_screenheight() # altura da tela
+# Calcula o centro da tela
+x = (ws/2) - (w/2)
+y = (hs/2) - (h/2)
+# Posiciona o centro da interface no centro da tela
+root.geometry('%dx%d+%d+%d' % (w, h, x, y))
 lf1 = LabelFrame(root)
-lf1.place(width=450,height=50,x=0,y=0)
-b1 = Button(lf1, text="A1Tip", command=a1tip_open, bg="orange")
-b1.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf1, wraplength=350, text="Soma típicos de vários arquivos e gera uma lista de materiais separados por família.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
+lf1.place(width=360,height=50,x=0,y=0)
+b1 = Button(lf1, text="A1Tip", command=a1tip_open, bg="orange",bd=3)
+b1.place(width=100, height=40, x=10, y=2.5)
+button1_ttp = Explica(b1, "Soma típicos de vários arquivos e gera uma lista de materiais separados por família.")
+b2 = Button(lf1, text="A1Rev", command=a1rev_open, bg="orange",bd=3)
+b2.place(width=100, height=40, x=130, y=2.5)
+button2_ttp = Explica(b2, "Revisa as alterações entre dois arquivos com o mesmo template  e faz uma marcação nas mudanças.")
+b3 = Button(lf1, text="A1Listas", command=a1list_open, bg="orange",bd=3)
+b3.place(width=100, height=40, x=250, y=2.5)
+button3_ttp = Explica(b3, "Gera as listas de instrumentos, linhas e válvulas manuais.")
+
 lf2 = LabelFrame(root)
-lf2.place(width=450,height=50,x=0,y=50)
-b2 = Button(lf2, text="A1Rev", command=a1rev_open, bg="orange")
-b2.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf2, wraplength=350,text="Revisa as alterações entre dois arquivos com o mesmo template  e faz uma marcação nas mudanças.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
+lf2.place(width=360,height=50,x=0,y=50)
+b4 = Button(lf2, text="A1Pro", command=a1pro_open, bg="orange",bd=3)
+b4.place(width=100, height=40, x=10, y=2.5)
+button4_ttp = Explica(b4, "Gera a lista de materias da planta utilizando o relatório de cabos do A1Cabos.")
+b5 = Button(lf2, text="A1Book", command=a1book_open, bg="orange",bd=3)
+b5.place(width=100, height=40, x=130, y=2.5)
+button5_ttp = Explica(b5, "Agrupa as planilhas de vários arquivos do excel em um único arquivo.")
+b6 = Button(lf2, text="A1MatListas", command=a1mat_listas_open, bg="orange",bd=3)
+b6.place(width=100, height=40, x=250, y=2.5)
+button6_ttp = Explica(b6, "Gera as listas de materiais de secundários e lista de secundários.")
+
 lf3 = LabelFrame(root)
-lf3.place(width=450,height=50,x=0,y=100)
-b3 = Button(lf3, text="A1Listas", command=a1list_open, bg="orange")
-b3.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf3, wraplength=350,text="Gera as listas de instrumentos, linhas e válvulas manuais.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf4 = LabelFrame(root)
-lf4.place(width=450,height=50,x=0,y=150)
-b4 = Button(lf4, text="A1Pro", command=a1pro_open, bg="orange")
-b4.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf4, wraplength=350,text="Gera a lista de materias da planta utilizando o relatório de cabos do A1Cabos.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf5 = LabelFrame(root)
-lf5.place(width=450,height=50,x=0,y=200)
-b5 = Button(lf5, text="A1Book", command=a1book_open, bg="orange")
-b5.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf5, wraplength=350,text="Agrupa as planilhas de vários arquivos do excel em um único arquivo.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf6 = LabelFrame(root)
-lf6.place(width=450,height=50,x=0,y=250)
-b6 = Button(lf6, text="A1MatListas", command=a1mat_listas_open, bg="orange")
-b6.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf6, wraplength=350,text="Gera as listas de materiais de secundários e lista de secundários.",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf7 = LabelFrame(root)
-lf7.place(width=450,height=50,x=0,y=300)
-b7 = Button(lf7, text="A1Load", command=a1_load_open, bg="orange")
-b7.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf7, wraplength=350,text="Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma "+
-           "pasta do Excel",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf8 = LabelFrame(root)
-lf8.place(width=450,height=50,x=0,y=350)
-b7 = Button(lf8, text="A1RevImage", command=a1_rev_img_open, bg="orange")
-b7.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf8, wraplength=350,text="Realiza a revisão entre dois arquivos com formato .pdf",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
-lf0 = LabelFrame(root)
-lf0.place(width=450,height=50,x=0,y=400)
-b0 = Button(lf0, text="Manual", command=a1fer_open, bg="orange")
-b0.place(width=100, height=40, x=0, y=0)
-l1 = Label(lf0, wraplength=350,text="Abre o manual do a1ferramentas",bg="orange", justify="left",anchor="nw")
-l1.place(x=100,y=0)
+lf3.place(width=360,height=50,x=0,y=100)
+b7 = Button(lf3, text="A1Load", command=a1_load_open, bg="orange",bd=3)
+b7.place(width=100, height=40, x=10, y=2.5)
+button7_ttp = Explica(b7, "Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma pasta do Excel.")
+b8 = Button(lf3, text="A1RevImage", command=a1_rev_img_open, bg="orange",bd=3)
+b8.place(width=100, height=40, x=130, y=2.5)
+button8_ttp = Explica(b8, "Realiza a revisão entre dois arquivos com formato .pdf.")
+b0 = Button(lf3, text="Manual", command=a1fer_open, bg="orange",bd=3)
+b0.place(width=100, height=40, x=250, y=2.5)
+button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
+
+lf3 = LabelFrame(root)
+lf3.place(width=360,height=50,x=0,y=150)
+lb0 = Label(lf3, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
+                       background='orange', relief='solid', borderwidth=1,
+                       font=("times", "11", "normal"))
+lb0.place(width=350, height=40, x = 5, y = 2.5)
+
 bg.pack()
 root.mainloop()
