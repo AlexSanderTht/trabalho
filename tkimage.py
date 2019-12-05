@@ -8,7 +8,7 @@ Created on Wed Nov 27 17:22:26 2019
 from tkinter import Tk, Label, PhotoImage, Scrollbar, Canvas, LabelFrame, Radiobutton, StringVar, Button, ttk
 from PIL import Image, ImageTk
 from os import getcwd
-from numpy import array, zeros
+from numpy import array, zeros, maximum, minimum
 from matplotlib.pyplot import imshow
 
 
@@ -18,14 +18,14 @@ def switch_color():
     if color == "RGB":
         img2 = Image.fromarray(img)
     elif color == "New":
-        img2[:,:,0] = img[:,:,1]
+        img2[:,:,0] = 255*((img[:,:,0]-img[:,:,1]) >= 0)
         img2[:,:,1] = img[:,:,1]
-        img2[:,:,2] = img[:,:,2]
+        img2[:,:,2] = 255*((img[:,:,2]+img[:,:,1]) > 0)
         img2 = Image.fromarray(img2)
     elif color == "Old":
         img2[:,:,0] = img[:,:,0]
-        img2[:,:,1] = img[:,:,0]
-        img2[:,:,2] = img[:,:,2]
+        img2[:,:,1] = 255*((img[:,:,1]+img[:,:,0]) > 10)
+        img2[:,:,2] = 255*((img[:,:,2]+img[:,:,0]) > 10)
         img2 = Image.fromarray(img2)
     elif color == "Cmt":
         img2[:,:,0] = img[:,:,2]
@@ -38,7 +38,7 @@ def switch_color():
     l1.update()
 
 
-file = f"{getcwd()}/abc.jpg"
+file = "U:/Programas/Testes/TKinter/abc.jpg"
 img = array(Image.open(file))
 #img = img.resize((int(img.size[0]/2), int(img.size[1]/2)))
 root = Tk()
@@ -63,7 +63,7 @@ lf2.place(x=5, y=50, width=1000, height=750)
 
 
 container = ttk.Frame(lf2)
-canvas = Canvas(container, width=935, height=725)
+canvas = Canvas(container, width=1000, height=750)
 scrollbary = ttk.Scrollbar(container, orient="vertical", command=canvas.yview)
 scrollbarx = ttk.Scrollbar(container, orient="horizontal", command=canvas.xview)
 scrollable_frame = ttk.Frame(canvas)
@@ -80,12 +80,12 @@ canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
 canvas.configure(yscrollcommand=scrollbary.set, xscrollcommand=scrollbarx.set)
 
 l1 = ttk.Label(scrollable_frame, text="Sample scrolling label")
-l1.pack()
 
 container.pack()
-canvas.pack(side="left", fill="both", expand=True)
 scrollbarx.pack(side="bottom", fill="x")
 scrollbary.pack(side="right", fill="y")
+canvas.pack(side="left", fill="both", expand=True)
+l1.pack(side="left", fill="both")
 
 bg.pack()
 root.mainloop()
