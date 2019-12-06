@@ -10,6 +10,7 @@ from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
 from time import time
+from matplotlib.pyplot import imshow
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
 
@@ -32,7 +33,82 @@ def segmentation_files(file1, file2):
     return (min_sum, max_seg)
 
 
-def compare_files2(arq1, arq2, **kwargs):
+def switch_color():
+    color = sel.get()
+    img2 = zeros((img.shape[0], img.shape[1], 3)).astype("uint8")
+    if color == "RGB":
+        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,2]-img[:,:,0]-img[:,:,1]
+        img2 = Image.fromarray(img)
+    elif color == "New":
+        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,2]+img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,2]+img[:,:,0]-img[:,:,1]
+        img2 = Image.fromarray(img2)
+    elif color == "Old":
+        img2[:,:,0] = img[:,:,2]+img[:,:,0]+img[:,:,1]
+        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,2]-img[:,:,0]+img[:,:,1]
+        img2 = Image.fromarray(img2)
+    elif color == "Cmt":
+        img2[:,:,0] = img[:,:,2]
+        img2[:,:,1] = img[:,:,2]
+        img2[:,:,2] = img[:,:,2]
+        img2 = Image.fromarray(img2)
+    photo = ImageTk.PhotoImage(img2)
+    l1.config(image=photo)
+    l1.image = photo
+    l1.update()
+
+
+def compare_files3(arq1, arq2, **kwargs):
+    """
+    Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
+    ao final retorna um array (size[0], size[1], 4).
+    """
+    #Salva todas as páginas do pdf como imagens.
+    file1_pgs = []
+    pages = convert_from_path(arq1, poppler_path=poppler_path)
+    arq1 = arq1.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        file = f"{arq1}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file1_pgs.append(file)
+    file2_pgs = []
+    pages = convert_from_path(arq2, poppler_path=poppler_path)
+    arq2 = arq2.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        file = f"{arq2}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file2_pgs.append(file)
+    #Faz uma varredura em todas as páginas criadas.
+    for i in range(len(file2_pgs)):
+        file1 = file1_pgs[i]
+        file2 = file2_pgs[i]
+        img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+        img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+        img1 = 255*(img1 > 220)#Considerando o ruído.
+        img2 = 255*(img2 > 220)
+        if img1.shape != img2.shape:
+            return
+        img3 = img2 - img1
+        #Divide em vermelho e verde.
+        img3_rev1 = 255*(img3 > 0)#Linhas removidas
+        img3_rev2 = 255*(img3 < 0)#Linhhs novas
+        img4 = zeros((img2.shape[0], img2.shape[1], 4))
+        img4[:,:,0] = img3_rev1
+        img4[:,:,1] = img3_rev2
+        img4[:,:,2] = 0
+        img4[:,:,3] = img2
+        yield img4
+
+
+def compare_files2(arq1, arq2):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
@@ -91,21 +167,21 @@ def compare_files2(arq1, arq2, **kwargs):
         img3_rev2 = 255*(img3 < 0)#Linhhs novas
         img4 = zeros((img2.shape[0], img2.shape[1], 3))
         #img4 recebe img2 nos três canais.
-        img4[:,:,0] = img2
-        img4[:,:,1] = img2
+        #img4[:,:,0] = img2
+        #img4[:,:,1] = img2
         img4[:,:,2] = img2
         #Pinta de vermelho o que saiu.
-        img4[:,:,0] += img3_rev1
-        img4[:,:,1] -= img3_rev1
-        img4[:,:,2] -= img3_rev1
+        img4[:,:,0] = img3_rev1
+        #img4[:,:,1] -= img3_rev1
+        #img4[:,:,2] -= img3_rev1
         #Pinta de verde o que entrou.
-        img4[:,:,0] -= img3_rev2
-        img4[:,:,1] += img3_rev2
-        img4[:,:,2] -= img3_rev2
+        #img4[:,:,0] += img3_rev2
+        img4[:,:,1] = img3_rev2
+        #img4[:,:,2] += img3_rev2
         img4 = maximum(img4, 0)
         img4 = minimum(img4, 255)
         #Salva como imagem.
-        img4 = img4.astype("uint8")
+        img = img4.astype("uint8")
         im4 = Image.fromarray(img4).convert("RGB")
         saveas = kwargs.get("saveas")
         if saveas:
@@ -116,6 +192,7 @@ def compare_files2(arq1, arq2, **kwargs):
             im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
         else:
             im4.save(file2.replace(".jpg", "_rev.jpg"))
+        
 
 
 def compare_files(arq1, arq2, **kwargs):
@@ -224,7 +301,7 @@ def compare_path(path1, path2, **kwargs):
                 label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
                 label.update()
             try:
-                compare_files2(arq1, arq2, saveas=saveas)
+                yield compare_files3(arq1, arq2)
             except:
                 pass
     time2 = time() - time1

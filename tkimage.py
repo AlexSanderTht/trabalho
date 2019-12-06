@@ -16,16 +16,19 @@ def switch_color():
     color = sel.get()
     img2 = zeros((img.shape[0], img.shape[1], 3)).astype("uint8")
     if color == "RGB":
+        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,2]-img[:,:,0]-img[:,:,1]
         img2 = Image.fromarray(img)
     elif color == "New":
-        img2[:,:,0] = 255*((img[:,:,0]-img[:,:,1]) >= 0)
-        img2[:,:,1] = img[:,:,1]
-        img2[:,:,2] = 255*((img[:,:,2]+img[:,:,1]) > 0)
+        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,2]+img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,2]+img[:,:,0]-img[:,:,1]
         img2 = Image.fromarray(img2)
     elif color == "Old":
-        img2[:,:,0] = img[:,:,0]
-        img2[:,:,1] = 255*((img[:,:,1]+img[:,:,0]) > 10)
-        img2[:,:,2] = 255*((img[:,:,2]+img[:,:,0]) > 10)
+        img2[:,:,0] = img[:,:,2]+img[:,:,0]+img[:,:,1]
+        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,2]-img[:,:,0]+img[:,:,1]
         img2 = Image.fromarray(img2)
     elif color == "Cmt":
         img2[:,:,0] = img[:,:,2]
@@ -38,8 +41,8 @@ def switch_color():
     l1.update()
 
 
-file = "U:/Programas/Testes/TKinter/abc.jpg"
-img = array(Image.open(file))
+#file = "U:/Programas/Testes/TKinter/abc.jpg"
+#img = array(Image.open(file))
 #img = img.resize((int(img.size[0]/2), int(img.size[1]/2)))
 root = Tk()
 root.resizable(False,False)

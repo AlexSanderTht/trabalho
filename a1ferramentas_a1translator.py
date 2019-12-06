@@ -4,7 +4,7 @@ Created on Mon Oct 14 16:25:53 2019
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile
+from pandas import ExcelFile, isnull
 from os import getcwd
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
@@ -34,11 +34,11 @@ def format_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[1], skiprows=10, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[2], skiprows=11, header=None)
     except:
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")
     cursor = con.cursor()
     #Lista de materiais em inglês.
     not_list = []
@@ -53,21 +53,26 @@ def translate(template):
             con.commit()
         else:
             not_list.append(row[0])
-    #Lista de primários
+    #Lista de primários.
     pd_sheet.dropna(subset=[2, 3], inplace=True)
-    pd_sheet[5] = pd_sheet[5].astype(str)
     for index, row in pd_sheet.iterrows():
         #Caso dimensão L  estiver como não se aplica.
         if type(row[3]) == str:
-            row[3] = 0
+            row.at[3] = '0'
+        else:
+            row.at[3] = str(int(row[3]))
         #Caso dimensão H  estiver como não se aplica.
         if type(row[2]) == str:
-            row[2] = 0
+            row.at[2] = '0'
+        else:
+            row.at[2] = str(int(row[2]))
         #Converte o valor para float com 2 casas.
-        row[1] = format_dim(row[1])
-        row[8] = round(row[8], 2)
-        code = f"""{row[0]+"-"+row[1]+"-"+str(row[2])+"-"+str(row[3])}"""
-        pd_sheet.at[index, 5] = code
+        row.at[1] = format_dim(row[1])
+        if isnull(row[8]):
+            row.at[8] = 0
+        else:
+            row.at[8] = round(row[8], 2)
+        code = f"""{row[0]}-{row[1]}-{row[2]}-{row[3]}"""
         cursor.execute("select tb_primary_suports_pk from tb_primary_suports where tb_primary_suports_code=?", code)
         key = cursor.fetchone()
         if not key:
@@ -79,9 +84,50 @@ def translate(template):
         else:
             cursor.execute(f"""update tb_primary_suports set tb_primary_suports_pt_desc = '{row[4]}', 
                            tb_primary_suports_eng_desc = '-',
-                           tb_primary_suports_weight = {row[8]},
-                           tb_primary_suports_dimension = '{row[1]}'
+                           tb_primary_suports_weight = {row[8]}
                            where tb_primary_suports_code = '{code}'""") 
+        con.commit()
+    #Lista de DC para primários.
+    pd_sheet.dropna(subset=[2, 3], inplace=True)
+    for index, row in pd_sheet.iterrows():
+        #Caso dimensão L  estiver como não se aplica.
+        if type(row[3]) == str:
+            row.at[3] = '0'
+        else:
+            row.at[3] = str(int(row[3]))
+        #Caso dimensão H  estiver como não se aplica.
+        if type(row[2]) == str:
+            row.at[2] = '0'
+        else:
+            row.at[2] = str(int(row[2]))  
+        row.at[7] = format_dim(row[7])
+        """
+        #Converte o valor para float com 2 casas.
+        if isnull(row[8]):
+            row.at[8] = 0
+        else:
+            row.at[8] = round(row[8], 2)
+        """
+        code = f"""{row[0]}-{row[7]}-{row[3]}-{row[2]}"""
+        code_dc = f"""{row[0]}-{row[7]}-{row[3]}-{row[2]}-{row[15]}"""
+        cursor.execute("select tb_primary_suports_dc_pk from tb_primary_suports_dc where tb_primary_suports_dc_code=?", code_dc)
+        key = cursor.fetchone()
+        if not key:
+            cursor.execute("select tb_primary_suports_pk from tb_primary_suports where tb_primary_suports_code=?", code)
+            key = cursor.fetchone()
+            if key:
+                cursor.execute(f"""insert into tb_primary_suports_dc (tb_primary_suports_dc_code, tb_primary_suports_dc_pt_desc, tb_primary_suports_dc_eng_desc,
+                                                                    tb_primary_suports_dc_tb_primary_suports_fk, tb_primary_suports_dc_size, tb_primary_suports_dc_quantity, 
+                                                                    tb_primary_suports_dc_weight, tb_primary_suports_dc_supplied) 
+                                   values ('{code_dc}', '-', '-', {key[0]},
+                                   {row[16]}, {row[17]}, {0}, 'Assembled')""") 
+        else:
+            cursor.execute(f"""update tb_primary_suports_dc set tb_primary_suports_dc_pt_desc = '-', 
+                           tb_primary_suports_dc_eng_desc = '-',
+                           tb_primary_suports_dc_weight = {0},
+                           tb_primary_suports_dc_size = {0},
+                           tb_primary_suports_dc_quantity = {0}
+                           where tb_primary_suports_dc_code = '{code_dc}'""") 
         con.commit()
     con.close()
 

@@ -8,7 +8,7 @@ Created on Thu Jul 11 18:18:58 2019
 
 
 from os import startfile, getcwd
-from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
+from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 #Blibiotecas da A1
@@ -827,9 +827,57 @@ def a1_rev_pdf_open():
             f8_l2.config(text="Selecione o diretório da revisão atual.")
     
     def revisar_arq():
-        saveas = compare_path(arq1, arq2, label=f8_l3)
-        messagebox.showinfo("Aviso", "Os documentos foram revisados com sucesso!")
-        startfile(saveas)
+        
+        def switch_color():
+            nonlocal arq1
+            nonlocal arq2
+            func = compare_path(arq1, arq2, label=f8_l3)
+            color = sel.get()
+            pass
+        
+        #GUI Revisar Arquivo.
+        frame8_sub1 = Toplevel()
+        frame8_sub1.resizable(False,False)
+        frame8_sub1.title("A1RevPDF")
+        frame8_sub1.focus_set()
+        frame8_sub1.grab_set()
+        f8_sub1_bg = Canvas(frame8_sub1, width=1010, height= 800)
+        sel = StringVar()
+        f8_sub1_lf1 = LabelFrame(frame8_sub1, text="Select")
+        f8_sub1_lf1.place(x=5, y=0, width=1000, height=50)
+        f8_sub1_r0 = Radiobutton(lf1, text="RGB", anchor="nw",variable=sel, value="RGB")
+        f8_sub1_r0.place(height=20,x=0,y=0)
+        f8_sub1_r1 = Radiobutton(lf1, text="Inserido", anchor="nw",variable=sel, value="New")
+        f8_sub1_r1.place(height=20,x=50,y=0)
+        f8_sub1_r2 = Radiobutton(lf1, text="Removido", anchor="nw",variable=sel, value="Old")
+        f8_sub1_r2.place(height=20,x=120,y=0)
+        f8_sub1_r3 = Radiobutton(lf1, text="Comentado", anchor="nw",variable=sel, value="Cmt")
+        f8_sub1_r3.place(height=20,x=200,y=0)
+        f8_sub1_b0 = Button(lf1, text="Switch Color", command=switch_color)
+        f8_sub1_b0.place(width=100, height=25, x=300, y=0)
+        f8_sub1_lf2 = LabelFrame(frame8_sub1, text="Image")
+        f8_sub1_lf2.place(x=5, y=50, width=1000, height=750)
+        f8_sub1_container = ttk.Frame(lf2)
+        f8_sub1_canvas = Canvas(f8_sub1_container, width=1000, height=750)
+        f8_sub1_scrollbary = ttk.Scrollbar(f8_sub1_container, orient="vertical", command=f8_sub1_canvas.yview)
+        f8_sub1_scrollbarx = ttk.Scrollbar(f8_sub1_container, orient="horizontal", command=f8_sub1_canvas.xview)
+        f8_sub1_scrollable_frame = ttk.Frame(f8_sub1_canvas)
+        f8_sub1_scrollable_frame.bind(
+            "<Configure>",
+            lambda e: f8_sub1_canvas.configure(
+                scrollregion=f8_sub1_canvas.bbox("all")
+            )
+        )
+        f8_sub1_canvas.create_window((0, 0), window=f8_sub1_scrollable_frame, anchor="nw")
+        f8_sub1_canvas.configure(yscrollcommand=f8_sub1_scrollbary.set, xscrollcommand=f8_sub1_scrollbarx.set)
+        f8_sub1_l1 = ttk.Label(f8_sub1_scrollable_frame, text="Sample scrolling label")
+        f8_sub1_container.pack()
+        f8_sub1_scrollbarx.pack(side="bottom", fill="x")
+        f8_sub1_scrollbary.pack(side="right", fill="y")
+        f8_sub1_canvas.pack(side="left", fill="both", expand=True)
+        f8_sub1_l1.pack(side="left", fill="both")
+        f8_sub1_bg.pack()
+        frame8_sub1.mainloop()
         return
     
     frame8 = Toplevel()
