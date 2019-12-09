@@ -108,7 +108,7 @@ def compare_files3(arq1, arq2, **kwargs):
         yield img4
 
 
-def compare_files2(arq1, arq2):
+def compare_files2(arq1, arq2, **kwargs):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
@@ -167,21 +167,21 @@ def compare_files2(arq1, arq2):
         img3_rev2 = 255*(img3 < 0)#Linhhs novas
         img4 = zeros((img2.shape[0], img2.shape[1], 3))
         #img4 recebe img2 nos três canais.
-        #img4[:,:,0] = img2
-        #img4[:,:,1] = img2
+        img4[:,:,0] = img2
+        img4[:,:,1] = img2
         img4[:,:,2] = img2
         #Pinta de vermelho o que saiu.
-        img4[:,:,0] = img3_rev1
-        #img4[:,:,1] -= img3_rev1
-        #img4[:,:,2] -= img3_rev1
+        img4[:,:,0] += img3_rev1
+        img4[:,:,1] -= img3_rev1
+        img4[:,:,2] -= img3_rev1
         #Pinta de verde o que entrou.
-        #img4[:,:,0] += img3_rev2
-        img4[:,:,1] = img3_rev2
-        #img4[:,:,2] += img3_rev2
+        img4[:,:,0] -= img3_rev2
+        img4[:,:,1] += img3_rev2
+        img4[:,:,2] -= img3_rev2
         img4 = maximum(img4, 0)
         img4 = minimum(img4, 255)
         #Salva como imagem.
-        img = img4.astype("uint8")
+        img4 = img4.astype("uint8")
         im4 = Image.fromarray(img4).convert("RGB")
         saveas = kwargs.get("saveas")
         if saveas:
