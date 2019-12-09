@@ -21,7 +21,7 @@ from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
-from a1ferramentas_a1rev_pdf import compare_path
+from a1ferramentas_a1rev_pdf import compare_path, switch_color
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -827,14 +827,20 @@ def a1_rev_pdf_open():
             f8_l2.config(text="Selecione o diretório da revisão atual.")
     
     def revisar_arq():
-        
-        def switch_color():
-            nonlocal arq1
-            nonlocal arq2
-            func = compare_path(arq1, arq2, label=f8_l3)
+        def color_options():
+            nonlocal seq_img
+            nonlocal pos
             color = sel.get()
-            pass
+            img = seq_img[pos][0]
+            photo = switch_color(img, color)
+            f8_sub1_l1.config(image=photo)
+            f8_sub1_l1.image = photo
+            f8_sub1_l1.update()
         
+        nonlocal arq1
+        nonlocal arq2
+        seq_img = compare_path(arq1, arq2, label=f8_l3)
+        pos = 0
         #GUI Revisar Arquivo.
         frame8_sub1 = Toplevel()
         frame8_sub1.resizable(False,False)
@@ -845,19 +851,19 @@ def a1_rev_pdf_open():
         sel = StringVar()
         f8_sub1_lf1 = LabelFrame(frame8_sub1, text="Select")
         f8_sub1_lf1.place(x=5, y=0, width=1000, height=50)
-        f8_sub1_r0 = Radiobutton(lf1, text="RGB", anchor="nw",variable=sel, value="RGB")
+        f8_sub1_r0 = Radiobutton(f8_sub1_lf1, text="RGB", anchor="nw",variable=sel, value="RGB")
         f8_sub1_r0.place(height=20,x=0,y=0)
-        f8_sub1_r1 = Radiobutton(lf1, text="Inserido", anchor="nw",variable=sel, value="New")
+        f8_sub1_r1 = Radiobutton(f8_sub1_lf1, text="Inserido", anchor="nw",variable=sel, value="New")
         f8_sub1_r1.place(height=20,x=50,y=0)
-        f8_sub1_r2 = Radiobutton(lf1, text="Removido", anchor="nw",variable=sel, value="Old")
+        f8_sub1_r2 = Radiobutton(f8_sub1_lf1, text="Removido", anchor="nw",variable=sel, value="Old")
         f8_sub1_r2.place(height=20,x=120,y=0)
-        f8_sub1_r3 = Radiobutton(lf1, text="Comentado", anchor="nw",variable=sel, value="Cmt")
+        f8_sub1_r3 = Radiobutton(f8_sub1_lf1, text="Comentado", anchor="nw",variable=sel, value="Cmt")
         f8_sub1_r3.place(height=20,x=200,y=0)
-        f8_sub1_b0 = Button(lf1, text="Switch Color", command=switch_color)
+        f8_sub1_b0 = Button(f8_sub1_lf1, text="Switch Color", command=color_options)
         f8_sub1_b0.place(width=100, height=25, x=300, y=0)
         f8_sub1_lf2 = LabelFrame(frame8_sub1, text="Image")
         f8_sub1_lf2.place(x=5, y=50, width=1000, height=750)
-        f8_sub1_container = ttk.Frame(lf2)
+        f8_sub1_container = ttk.Frame(f8_sub1_lf2)
         f8_sub1_canvas = Canvas(f8_sub1_container, width=1000, height=750)
         f8_sub1_scrollbary = ttk.Scrollbar(f8_sub1_container, orient="vertical", command=f8_sub1_canvas.yview)
         f8_sub1_scrollbarx = ttk.Scrollbar(f8_sub1_container, orient="horizontal", command=f8_sub1_canvas.xview)
@@ -870,7 +876,7 @@ def a1_rev_pdf_open():
         )
         f8_sub1_canvas.create_window((0, 0), window=f8_sub1_scrollable_frame, anchor="nw")
         f8_sub1_canvas.configure(yscrollcommand=f8_sub1_scrollbary.set, xscrollcommand=f8_sub1_scrollbarx.set)
-        f8_sub1_l1 = ttk.Label(f8_sub1_scrollable_frame, text="Sample scrolling label")
+        f8_sub1_l1 = ttk.Label(f8_sub1_scrollable_frame, text="Image")
         f8_sub1_container.pack()
         f8_sub1_scrollbarx.pack(side="bottom", fill="x")
         f8_sub1_scrollbary.pack(side="right", fill="y")

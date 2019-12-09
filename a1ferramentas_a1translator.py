@@ -53,7 +53,7 @@ def translate(template):
             con.commit()
         else:
             not_list.append(row[0])
-    #Lista de primários.
+    #Suportes primários que estão na lista de peso dos suportes primários.
     pd_sheet.dropna(subset=[2, 3], inplace=True)
     for index, row in pd_sheet.iterrows():
         #Caso dimensão L  estiver como não se aplica.
@@ -77,10 +77,9 @@ def translate(template):
         key = cursor.fetchone()
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_primary_suports_code, tb_primary_suports_pt_desc, tb_primary_suports_eng_desc,
-                                                                tb_primary_suports_l, tb_primary_suports_h, tb_primary_suports_weight, 
-                                                                tb_primary_suports_dimension) 
+                                                                tb_primary_suports_h, tb_primary_suports_l, tb_primary_suports_weight, tb_primary_suports_dimension) 
                                values ('{code}','{row[4]}','-',
-                               {row[3]}, {row[2]}, {row[8]}, '{row[1]}')""") 
+                               {row[2]}, {row[3]}, {row[8]}, '{row[1]}')""") 
         else:
             cursor.execute(f"""update tb_primary_suports set tb_primary_suports_pt_desc = '{row[4]}', 
                            tb_primary_suports_eng_desc = '-',
@@ -88,7 +87,21 @@ def translate(template):
                            where tb_primary_suports_code = '{code}'""") 
         con.commit()
     #Lista de DC para primários.
-    pd_sheet.dropna(subset=[2, 3], inplace=True)
+    pd_sheet.dropna(subset=[0], inplace=True)
+    for index, row in pd_sheet.iterrows():
+        cursor.execute("select tb_suports_dc_pk from tb_suports_dc where tb_suports_dc_code=?", row[0])
+        row[1] = row[1].replace("'", '"')
+        key = cursor.fetchone()
+        if not key:
+            cursor.execute(f"""insert into tb_suports_dc (tb_suports_dc_code, tb_suports_dc_weight, tb_suports_dc_supplied, tb_suports_dc_eng_desc) 
+                                   values ('{row[0]}', {0}, '{row[5]}', '{row[1]}')""") 
+        else:
+            cursor.execute(f"""update tb_suports_dc set tb_suports_dc_eng_desc = '{row[1]}', 
+                           tb_suports_dc_weight = {0}
+                           where tb_suports_dc_code =? """, row[0]) 
+        con.commit()
+    #Lista de suportes por DC.
+    pd_sheet.dropna(subset=[2,3], inplace=True)
     for index, row in pd_sheet.iterrows():
         #Caso dimensão L  estiver como não se aplica.
         if type(row[3]) == str:
@@ -99,36 +112,62 @@ def translate(template):
         if type(row[2]) == str:
             row.at[2] = '0'
         else:
-            row.at[2] = str(int(row[2]))  
-        row.at[7] = format_dim(row[7])
-        """
+            row.at[2] = str(int(row[2]))
         #Converte o valor para float com 2 casas.
-        if isnull(row[8]):
-            row.at[8] = 0
-        else:
-            row.at[8] = round(row[8], 2)
-        """
+        row.at[7] = format_dim(row[7])
         code = f"""{row[0]}-{row[7]}-{row[3]}-{row[2]}"""
-        code_dc = f"""{row[0]}-{row[7]}-{row[3]}-{row[2]}-{row[15]}"""
-        cursor.execute("select tb_primary_suports_dc_pk from tb_primary_suports_dc where tb_primary_suports_dc_code=?", code_dc)
-        key = cursor.fetchone()
-        if not key:
-            cursor.execute("select tb_primary_suports_pk from tb_primary_suports where tb_primary_suports_code=?", code)
-            key = cursor.fetchone()
-            if key:
-                cursor.execute(f"""insert into tb_primary_suports_dc (tb_primary_suports_dc_code, tb_primary_suports_dc_pt_desc, tb_primary_suports_dc_eng_desc,
-                                                                    tb_primary_suports_dc_tb_primary_suports_fk, tb_primary_suports_dc_size, tb_primary_suports_dc_quantity, 
-                                                                    tb_primary_suports_dc_weight, tb_primary_suports_dc_supplied) 
-                                   values ('{code_dc}', '-', '-', {key[0]},
-                                   {row[16]}, {row[17]}, {0}, 'Assembled')""") 
+        column = 33
+        if isnull(row[column]):
+            dc = '-'
         else:
-            cursor.execute(f"""update tb_primary_suports_dc set tb_primary_suports_dc_pt_desc = '-', 
-                           tb_primary_suports_dc_eng_desc = '-',
-                           tb_primary_suports_dc_weight = {0},
-                           tb_primary_suports_dc_size = {0},
-                           tb_primary_suports_dc_quantity = {0}
-                           where tb_primary_suports_dc_code = '{code_dc}'""") 
-        con.commit()
+            dc = row[column]
+        if "-" in str(row[column+1]):
+            sz = 0
+        else:
+            sz = row[column+1]
+        if "-" in str(row[column+2]):
+            qnt = 0
+        else:
+            qnt = row[column+2]
+        #Encontra a chave primária da tabela primary_suports.
+        cursor.execute("select tb_primary_suports_pk from tb_primary_suports where tb_primary_suports_code =?", code)
+        key1 = cursor.fetchone()
+        if not key1:
+            cursor.execute(f"""insert into tb_primary_suports (tb_primary_suports_code) values ('{code}')""")
+            con.commit()
+            cursor.execute(f"select last_insert_id() from tb_primary_suports")
+            key1 = cursor.fetchone()
+        else:
+            cursor.execute(f"""update tb_primary_suports set tb_primary_suports_eng_desc = '{row[5]}' 
+                       where tb_primary_suports_code = '{code}'""") 
+            con.commit()
+        #Encontra a chave primária da tabela suports_dc.
+        if '-' not in dc:
+            cursor.execute("select tb_suports_dc_pk from tb_suports_dc where tb_suports_dc_code =?", dc)
+            key2 = cursor.fetchone()
+            if not key2:
+                cursor.execute(f"""insert into tb_suports_dc (tb_suports_dc_code) values ('{dc}')""")
+                con.commit()
+                cursor.execute(f"select last_insert_id() from tb_suports_dc")
+                key2 = cursor.fetchone()
+        else:
+            key2 = None
+        #Verifica se a relação suportes dc já não foi criada
+        if key1 and key2:
+            dc_code = f'{code}-{dc}'
+            cursor.execute(f"""select tb_primary_suports_dc_pk from tb_primary_suports_dc where 
+                           tb_primary_suports_dc_tb_primary_suports_fk = {key1[0]} and
+                           tb_primary_suports_dc_tb_suports_dc_fk = {key2[0]}""")
+            key = cursor.fetchone()
+            if not key:
+                cursor.execute(f"""insert into tb_primary_suports_dc (tb_primary_suports_dc_tb_primary_suports_fk, tb_primary_suports_dc_tb_suports_dc_fk,
+                                                                      tb_primary_suports_dc_size, tb_primary_suports_dc_quantity, tb_primary_suports_dc_code) 
+                                       values ({key1[0]}, {key2[0]}, {sz}, {qnt}, '{dc_code}')""") 
+            else:
+                cursor.execute(f"""update tb_primary_suports_dc set tb_primary_suports_dc_size = {sz}, 
+                               tb_primary_suports_dc_quantity = {qnt}
+                               where tb_primary_suports_dc_pk =? """, key[0]) 
+            con.commit()
     con.close()
 
 
@@ -176,7 +215,7 @@ def a1trans_open():
     bg7.pack()
     frame7.mainloop()
 
-
+"""
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
@@ -189,4 +228,5 @@ b7.place(width=100, height=40, x=0, y=0)
 l1 = Label(lf7, wraplength=350,text="Insere os descritivos no banco db_materials para as tabelas listadas.",bg="orange", justify="left",anchor="nw")
 l1.place(x=100,y=0)
 bg.pack()
-root.mainloop()    
+root.mainloop()
+"""    

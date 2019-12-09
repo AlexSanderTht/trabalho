@@ -5,7 +5,7 @@ Created on Thu Nov 14 16:02:55 2019
 @author: luiz.rocha
 """
 
-from PIL import Image
+from PIL import Image, ImageTk
 from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
@@ -33,33 +33,30 @@ def segmentation_files(file1, file2):
     return (min_sum, max_seg)
 
 
-def switch_color():
-    color = sel.get()
-    img2 = zeros((img.shape[0], img.shape[1], 3)).astype("uint8")
+def switch_color(img, color):
+    img2 = zeros((img.shape[0], img.shape[1], 3)).astype("float64")
     if color == "RGB":
-        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
-        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
-        img2[:,:,2] = img[:,:,2]-img[:,:,0]-img[:,:,1]
-        img2 = Image.fromarray(img)
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]-img[:,:,0]-img[:,:,1]
     elif color == "New":
-        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
-        img2[:,:,1] = img[:,:,2]+img[:,:,0]+img[:,:,1]
-        img2[:,:,2] = img[:,:,2]+img[:,:,0]-img[:,:,1]
-        img2 = Image.fromarray(img2)
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,3]+img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]+img[:,:,0]-img[:,:,1]
     elif color == "Old":
-        img2[:,:,0] = img[:,:,2]+img[:,:,0]+img[:,:,1]
-        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
-        img2[:,:,2] = img[:,:,2]-img[:,:,0]+img[:,:,1]
-        img2 = Image.fromarray(img2)
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]+img[:,:,1]
+        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]-img[:,:,0]+img[:,:,1]
     elif color == "Cmt":
-        img2[:,:,0] = img[:,:,2]
-        img2[:,:,1] = img[:,:,2]
-        img2[:,:,2] = img[:,:,2]
-        img2 = Image.fromarray(img2)
+        img2[:,:,0] = img[:,:,3]-img[:,:,2]
+        img2[:,:,1] = img[:,:,3]-img[:,:,2]
+        img2[:,:,2] = img[:,:,3]+img[:,:,2]
+    img2 = maximum(img2, 0)
+    img2 = minimum(img2, 255)
+    img2 = img2.astype("uint8")
+    img2 = Image.fromarray(img2)
     photo = ImageTk.PhotoImage(img2)
-    l1.config(image=photo)
-    l1.image = photo
-    l1.update()
+    return photo
 
 
 def compare_files3(arq1, arq2, **kwargs):
@@ -69,6 +66,7 @@ def compare_files3(arq1, arq2, **kwargs):
     """
     #Salva todas as páginas do pdf como imagens.
     file1_pgs = []
+    img_seq = []
     pages = convert_from_path(arq1, poppler_path=poppler_path)
     arq1 = arq1.replace(".pdf", "")
     c = 0
@@ -100,12 +98,13 @@ def compare_files3(arq1, arq2, **kwargs):
         #Divide em vermelho e verde.
         img3_rev1 = 255*(img3 > 0)#Linhas removidas
         img3_rev2 = 255*(img3 < 0)#Linhhs novas
-        img4 = zeros((img2.shape[0], img2.shape[1], 4))
+        img4 = zeros((img2.shape[0], img2.shape[1], 4)).astype("float64")
         img4[:,:,0] = img3_rev1
         img4[:,:,1] = img3_rev2
-        img4[:,:,2] = 0
+        img4[:,:,2] = 0.0
         img4[:,:,3] = img2
-        yield img4
+        img_seq.append(img4)
+    return img_seq
 
 
 def compare_files2(arq1, arq2, **kwargs):
@@ -263,6 +262,7 @@ def compare_path(path1, path2, **kwargs):
     Revisão entre dois diretórios.
     """
     time1 = time()
+    img_seq = []
     #Busca dentro das subpastas todos os arquivos.
     subs_path1 = [path1+"/"+x for x in listdir(path1)]
     subs_path2 = [path2+"/"+x for x in listdir(path2)]
@@ -301,10 +301,13 @@ def compare_path(path1, path2, **kwargs):
                 label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
                 label.update()
             try:
-                yield compare_files3(arq1, arq2)
+                img_seq.append(compare_files3(arq1, arq2))
+                #compare_files2(arq1, arq2, saveas=saveas)
             except:
                 pass
+        else:
+            print("Nomes diferentes")
     time2 = time() - time1
     print(time2)
-    return saveas
+    return img_seq
     
