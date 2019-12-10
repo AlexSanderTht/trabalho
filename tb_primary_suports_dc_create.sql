@@ -1,17 +1,21 @@
 use db_materials;
-create table tb_primary_suports_dc(
-	tb_primary_suports_dc_pk bigint auto_increment not null,
-	tb_primary_suports_dc_code varchar(50),
-	tb_primary_suports_dc_tb_primary_suports_fk bigint,
-	tb_primary_suports_dc_tb_suports_dc_fk bigint,
-	tb_primary_suports_dc_size int unsigned,
-	tb_primary_suports_dc_quantity int unsigned,
-	unique (tb_primary_suports_dc_code),
-	primary key (tb_primary_suports_dc_pk),
-	foreign key (tb_primary_suports_dc_tb_primary_suports_fk) references tb_primary_suports(tb_primary_suports_pk),
-	foreign key (tb_primary_suports_dc_tb_suports_dc_fk) references tb_suports_dc(tb_suports_dc_pk)
+create table tb_rel_primary_suports_dc(
+	tb_rel_psup_supdc_pk bigint auto_increment not null,
+	tb_rel_psup_supdc_code varchar(50),
+	tb_rel_psup_supdc_psup_fk bigint,
+	tb_rel_psup_supdc_supdc_fk bigint,
+	tb_rel_psup_supdc_size int unsigned,
+	tb_rel_psup_supdc_quantity int unsigned,
+	unique (tb_rel_psup_supdc_code),
+	primary key (tb_rel_psup_supdc_pk),
+	foreign key (tb_rel_psup_supdc_psup_fk) references tb_primary_suports(tb_psup_pk),
+	foreign key (tb_rel_psup_supdc_supdc_fk) references tb_suports_dc(tb_supdc_pk)
 )engine = MyISAM;
-select * from tb_primary_suports_dc;
+select * from tb_rel_primary_suports_dc;
 select * from tb_primary_suports_dc where 
-                       tb_primary_suports_dc_tb_primary_suports_fk = 3260 and
-                       tb_primary_suports_dc_tb_suports_dc_fk = 9;
+                       tb_rel_psup_supdc_psup_fk = 3260 and
+                       tb_rel_psup_supdc_supdc_fk = 9;
+select * from tb_primary_suports_dc where 
+                       tb_rel_psup_supdc_psup_fk = 3260;
+select * from tb_primary_suports_dc where 
+                       tb_rel_psup_supdc_supdc_fk = 9;

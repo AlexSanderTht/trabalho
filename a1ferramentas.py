@@ -11,6 +11,7 @@ from os import startfile, getcwd
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
+from PIL import Image, ImageTk
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -715,12 +716,14 @@ def a1mat_listas_open():
     f6_e1.place(x=50, y=0)
     f6_c1 = Checkbutton(f6_lf2, text="Mat Sec in English", variable=trans_str, onvalue=True, offvalue=False)
     f6_c1.place(x=0, y=20)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
+    f6_r1 = Radiobutton(f6_lf2, text="Materiais Secundários", variable=sel_lista, value="mat_sec")
     f6_r1.place(x=100, y=0)
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
+    f6_r2 = Radiobutton(f6_lf2, text="Lista Secundários", variable=sel_lista, value="lst_sec")
     f6_r2.place(x=200, y=0)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Primários", variable=sel_lista, value="lst_pri")
     f6_r3.place(x=100, y=20)
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value="lst_iso")
+    f6_r3.place(x=200, y=20)
     f6_l3 = Label(frame6, bg="orange", anchor="center")
     f6_l3.place(width=40, height=40, x=5, y=130)
     bg6.pack()
@@ -827,20 +830,68 @@ def a1_rev_pdf_open():
             f8_l2.config(text="Selecione o diretório da revisão atual.")
     
     def revisar_arq():
-        def color_options():
+        def prev_image():
             nonlocal seq_img
             nonlocal pos
-            color = sel.get()
+            nonlocal RGB, R, G, B
+            if pos > 0:
+                pos -= 1
+            else:
+                return
             img = seq_img[pos][0]
-            photo = switch_color(img, color)
+            RGB = switch_color(img, "RGB")
+            R = switch_color(img, "Old")
+            G = switch_color(img, "New")
+            B = switch_color(img, "Cmt")
+            color_options()
+        
+        def next_image():
+            nonlocal seq_img
+            nonlocal pos
+            nonlocal RGB, R, G, B
+            if pos < len(seq_img)-1:
+                pos += 1
+            else:
+                return
+            img = seq_img[pos][0]
+            RGB = switch_color(img, "RGB")
+            R = switch_color(img, "Old")
+            G = switch_color(img, "New")
+            B = switch_color(img, "Cmt")
+            color_options()
+        
+        def color_options():
+            color = sel.get()
+            if color == "New":
+                img2 = G
+            elif color == "Old":
+                img2 = R
+            elif color == "Cmt":
+                img2 = B
+            else:
+                img2 = RGB
+            img2 = Image.fromarray(img2)
+            photo = ImageTk.PhotoImage(img2)
             f8_sub1_l1.config(image=photo)
             f8_sub1_l1.image = photo
             f8_sub1_l1.update()
         
+        def motion(event):
+            nonlocal RGB, B
+            x, y = event.x, event.y
+            RGB[y:y+10,x:x+10,2] = 255
+            RGB[y:y+10,x:x+10,1] = 0
+            RGB[y:y+10,x:x+10,0] = 0
+            B[y:y+10,x:x+10,2] = 255
+            B[y:y+10,x:x+10,1] = 0
+            B[y:y+10,x:x+10,0] = 0
+            color_options()
+        
         nonlocal arq1
         nonlocal arq2
         seq_img = compare_path(arq1, arq2, label=f8_l3)
-        pos = 0
+        pos = 1
+        RGB, R, G, B = 0, 0, 0, 0
         #GUI Revisar Arquivo.
         frame8_sub1 = Toplevel()
         frame8_sub1.resizable(False,False)
@@ -861,6 +912,10 @@ def a1_rev_pdf_open():
         f8_sub1_r3.place(height=20,x=200,y=0)
         f8_sub1_b0 = Button(f8_sub1_lf1, text="Switch Color", command=color_options)
         f8_sub1_b0.place(width=100, height=25, x=300, y=0)
+        f8_sub1_b1 = Button(f8_sub1_lf1, text="Prev", command=prev_image)
+        f8_sub1_b1.place(width=50, height=25, x=400, y=0)
+        f8_sub1_b2 = Button(f8_sub1_lf1, text="Next", command=next_image)
+        f8_sub1_b2.place(width=50, height=25, x=450, y=0)
         f8_sub1_lf2 = LabelFrame(frame8_sub1, text="Image")
         f8_sub1_lf2.place(x=5, y=50, width=1000, height=750)
         f8_sub1_container = ttk.Frame(f8_sub1_lf2)
@@ -877,12 +932,14 @@ def a1_rev_pdf_open():
         f8_sub1_canvas.create_window((0, 0), window=f8_sub1_scrollable_frame, anchor="nw")
         f8_sub1_canvas.configure(yscrollcommand=f8_sub1_scrollbary.set, xscrollcommand=f8_sub1_scrollbarx.set)
         f8_sub1_l1 = ttk.Label(f8_sub1_scrollable_frame, text="Image")
+        f8_sub1_l1.bind("<Button-1>", motion)
         f8_sub1_container.pack()
         f8_sub1_scrollbarx.pack(side="bottom", fill="x")
         f8_sub1_scrollbary.pack(side="right", fill="y")
         f8_sub1_canvas.pack(side="left", fill="both", expand=True)
         f8_sub1_l1.pack(side="left", fill="both")
         f8_sub1_bg.pack()
+        prev_image()
         frame8_sub1.mainloop()
         return
     

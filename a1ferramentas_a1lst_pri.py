@@ -23,8 +23,9 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat = DataFrame({"CODE":[np.nan], "TIPO":[np.nan], "SFRP":[np.nan], "L":[np.nan], "H":[np.nan], "DESP":[np.nan], "DESC":[np.nan], "UNID":[np.nan], 
                      "DIM":[np.nan], "FAM":[np.nan], "QUANT":[np.nan], "PESOU":[np.nan], "PESOT":[np.nan]})
     mat2 = DataFrame({})
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
+    con.close()
     try:
         list_dir = listdir(loc_arq)
     except:
@@ -66,7 +67,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     return DataFrame({})
                 #Coleta dos dados
                 for index, values in arq_rows.iterrows():
-                    cursor.execute("select tb_primary_suports_pt_desc from tb_primary_suports where tb_primary_suports_code=?",values["CODE"][:-2])
+                    cursor.execute("""select tb_primary_suports_pt_desc from tb_primary_suports where tb_primary_suports_code=?""", values["CODE"][:-2])
                     key = cursor.fetchone()
                     values["QTD"] = verifica_valor(values["QTD"], float)
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)

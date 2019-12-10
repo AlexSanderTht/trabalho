@@ -14,27 +14,27 @@ from matplotlib.pyplot import imshow
 
 def switch_color():
     color = sel.get()
-    img2 = zeros((img.shape[0], img.shape[1], 3)).astype("uint8")
+    img2 = zeros((img.shape[0], img.shape[1], 3)).astype("float64")
     if color == "RGB":
-        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
-        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
-        img2[:,:,2] = img[:,:,2]-img[:,:,0]-img[:,:,1]
-        img2 = Image.fromarray(img)
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]-img[:,:,0]-img[:,:,1]
     elif color == "New":
-        img2[:,:,0] = img[:,:,2]+img[:,:,0]-img[:,:,1]
-        img2[:,:,1] = img[:,:,2]+img[:,:,0]+img[:,:,1]
-        img2[:,:,2] = img[:,:,2]+img[:,:,0]-img[:,:,1]
-        img2 = Image.fromarray(img2)
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,3]+img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]+img[:,:,0]-img[:,:,1]
     elif color == "Old":
-        img2[:,:,0] = img[:,:,2]+img[:,:,0]+img[:,:,1]
-        img2[:,:,1] = img[:,:,2]-img[:,:,0]+img[:,:,1]
-        img2[:,:,2] = img[:,:,2]-img[:,:,0]+img[:,:,1]
-        img2 = Image.fromarray(img2)
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]+img[:,:,1]
+        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]-img[:,:,0]+img[:,:,1]
     elif color == "Cmt":
-        img2[:,:,0] = img[:,:,2]
-        img2[:,:,1] = img[:,:,2]
-        img2[:,:,2] = img[:,:,2]
-        img2 = Image.fromarray(img2)
+        img2[:,:,0] = img[:,:,3]-img[:,:,2]
+        img2[:,:,1] = img[:,:,3]-img[:,:,2]
+        img2[:,:,2] = img[:,:,3]+img[:,:,2]
+    img2 = maximum(img2, 0)
+    img2 = minimum(img2, 255)
+    img2 = img2.astype("uint8")
+    img2 = Image.fromarray(img2)
     photo = ImageTk.PhotoImage(img2)
     l1.config(image=photo)
     l1.image = photo

@@ -14,6 +14,12 @@ from matplotlib.pyplot import imshow
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
 
+def text_to_image():
+    """
+    Recebe um texto e retorna uma imagem do texto.
+    """
+
+
 def segmentation_files(file1, file2):
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
     img2 = array(Image.open(file2).convert("L"))#Revisão atual.
@@ -36,9 +42,9 @@ def segmentation_files(file1, file2):
 def switch_color(img, color):
     img2 = zeros((img.shape[0], img.shape[1], 3)).astype("float64")
     if color == "RGB":
-        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]
-        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]
-        img2[:,:,2] = img[:,:,3]-img[:,:,0]-img[:,:,1]
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]-img[:,:,2]
+        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]-img[:,:,2]
+        img2[:,:,2] = img[:,:,3]-img[:,:,0]-img[:,:,1]+img[:,:,2]
     elif color == "New":
         img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]
         img2[:,:,1] = img[:,:,3]+img[:,:,0]+img[:,:,1]
@@ -54,9 +60,7 @@ def switch_color(img, color):
     img2 = maximum(img2, 0)
     img2 = minimum(img2, 255)
     img2 = img2.astype("uint8")
-    img2 = Image.fromarray(img2)
-    photo = ImageTk.PhotoImage(img2)
-    return photo
+    return img2
 
 
 def compare_files3(arq1, arq2, **kwargs):
