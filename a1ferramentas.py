@@ -22,6 +22,7 @@ from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
+from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 from a1ferramentas_a1rev_pdf import compare_path, switch_color
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
@@ -636,7 +637,10 @@ def a1mat_listas_open():
     """
     def sel_dir():
         nonlocal local
-        local = askdirectory()
+        if sel_lista.get() == "lst_iso":
+            local = askopenfilename()
+        else:
+            local = askdirectory()
         if local != "":
             f6_l1.config(text="Pasta: "+local.split("/")[-1])
         else:
@@ -661,6 +665,8 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, None, None, None
+        elif tipo_lista == "lst_iso":
+            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {"Relatório Geral":[1,2], "Anexo II Relat Total Linha":[1,1], "Anexo III Lista Iso":[2,2]}
         
         tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
         if not tip.empty:                
@@ -669,7 +675,7 @@ def a1mat_listas_open():
                 printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
                 if printip != None:
                     if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12) #Verifica as mudanças no workbook.
+                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=["CAPA", "Anexo II Relat Total Linha", "Anexo III Lista Iso"]) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")

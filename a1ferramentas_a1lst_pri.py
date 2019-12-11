@@ -23,9 +23,8 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat = DataFrame({"CODE":[np.nan], "TIPO":[np.nan], "SFRP":[np.nan], "L":[np.nan], "H":[np.nan], "DESP":[np.nan], "DESC":[np.nan], "UNID":[np.nan], 
                      "DIM":[np.nan], "FAM":[np.nan], "QUANT":[np.nan], "PESOU":[np.nan], "PESOT":[np.nan]})
     mat2 = DataFrame({})
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
-    con.close()
     try:
         list_dir = listdir(loc_arq)
     except:
@@ -67,7 +66,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     return DataFrame({})
                 #Coleta dos dados
                 for index, values in arq_rows.iterrows():
-                    cursor.execute("""select tb_primary_suports_pt_desc from tb_primary_suports where tb_primary_suports_code=?""", values["CODE"][:-2])
+                    cursor.execute("""select tb_psup_pt_desc from tb_primary_suports where tb_psup_code=?""", values["CODE"][:-2])
                     key = cursor.fetchone()
                     values["QTD"] = verifica_valor(values["QTD"], float)
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
@@ -77,9 +76,12 @@ def soma_lst_pri(loc_arq, **kwargs):
                                     "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[values["PesoUnit.(Kg)"]], "PESOT":[values["PesoTotal(kg)"]]})
                     mat = mat.append(df, ignore_index=True)
                                   
-    mat.dropna(subset=["TIPO", "DIM"], inplace=True)
-    mat.sort_values(by=["TIPO"], inplace=True)
+    mat.dropna(subset=["CODE"], inplace=True)
+    mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
+    mat2.dropna(subset=["CODE"], inplace=True)
+    mat2.sort_values(by=["CODE"], inplace=True)
+    mat2.reset_index(inplace=True, drop=True)
     return mat, mat2
 
 def imprimir_lst_pri(template, df, rev, **kwargs):
@@ -133,19 +135,10 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=8).value = df['DIM'].iloc[i]
                 pyxl_sheet.cell(row=loc,column=9).value = df["FAM"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=14).value = df["PESOU"].iloc[i]
-                #Quantidade da revisão anterior será utilizada para calcular o valor atual.
-                column_k_value = verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float)
-                column_l_value = verifica_valor(pyxl_sheet.cell(row=loc,column=12).value,float)
-                column_o_value = verifica_valor(pyxl_sheet.cell(row=loc,column=15).value,float)
-                if type(column_k_value) != float:
-                    column_k_value = 0.0
-                if type(column_l_value) != float:
-                    column_l_value = 0.0
-                if type(column_o_value) != float:
-                    column_o_value = 0.0
-                pyxl_sheet.cell(row=loc,column=11).value = round(column_k_value + df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=12).value = round(column_l_value + df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=15).value = round(column_o_value + df["PESOT"].iloc[i],2)
+                #Quantidade da revisão anterior será utilizada para calcular o status atual.
+                pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=12).value = round(df["QUANT"].iloc[i] - pyxl_sheet.cell(row=loc,column=10).value,2)
+                pyxl_sheet.cell(row=loc,column=15).value = round(df["PESOT"].iloc[i],2)
                 #Sinalização do status do material.
                 column_l_value = pyxl_sheet.cell(row=loc,column=12).value
                 if column_l_value == 0.0:
@@ -215,6 +208,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
     title = "Anexo II Primários por Linha"
     max_column = 10
     pyxl_sheet = pyxl_wb[title]
+    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
     pd_sheet = pd_wb.parse(sheet_name=title)
     for i in range(df2.shape[0]):
         if label:

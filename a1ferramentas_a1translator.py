@@ -102,6 +102,7 @@ def translate(template):
         con.commit()
     #Lista de suportes por DC. template = LISTA COMPLETA DC SUP PRIM.xls pd_wb.sheet_names[1]
     pd_sheet.dropna(subset=[2,3], inplace=True)
+    #Daqui
     for index, row in pd_sheet.iterrows():
         #Caso dimensão L  estiver como não se aplica.
         row.at[3] = row[3]
@@ -148,7 +149,7 @@ def translate(template):
             cursor.execute("select tb_supdc_pk from tb_suports_dc where tb_supdc_code =?", dc)
             key2 = cursor.fetchone()
             if not key2:
-                cursor.execute(f"""insert into tb_suports_dc (tb_supdc_code) values ('{dc}')""")
+                cursor.execute(f"""insert into tb_suports_dc (tb_supdc_code, tb_supdc_supplied) values ('{dc}', 'Assembled')""")
                 con.commit()
                 cursor.execute(f"select last_insert_id() from tb_suports_dc")
                 key2 = cursor.fetchone()
@@ -170,6 +171,7 @@ def translate(template):
                                tb_rel_psup_supdc_quantity = {qnt}
                                where tb_rel_psup_supdc_pk =? """, key[0]) 
             con.commit()
+    #Aki.
     con.close()
 
 

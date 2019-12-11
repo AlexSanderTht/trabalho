@@ -12,10 +12,10 @@ create table tb_rel_primary_suports_dc(
 	foreign key (tb_rel_psup_supdc_supdc_fk) references tb_suports_dc(tb_supdc_pk)
 )engine = MyISAM;
 select * from tb_rel_primary_suports_dc;
-select * from tb_primary_suports_dc where 
-                       tb_rel_psup_supdc_psup_fk = 3260 and
-                       tb_rel_psup_supdc_supdc_fk = 9;
-select * from tb_primary_suports_dc where 
-                       tb_rel_psup_supdc_psup_fk = 3260;
-select * from tb_primary_suports_dc where 
-                       tb_rel_psup_supdc_supdc_fk = 9;
+select * from tb_rel_primary_suports_dc where 
+                       tb_rel_psup_supdc_psup_fk = 1 and
+                       tb_rel_psup_supdc_supdc_fk = 1;
+select * from tb_rel_primary_suports_dc where 
+                       tb_rel_psup_supdc_psup_fk = 1;
+select * from tb_rel_primary_suports_dc where 
+                       tb_rel_psup_supdc_supdc_fk = 1;
