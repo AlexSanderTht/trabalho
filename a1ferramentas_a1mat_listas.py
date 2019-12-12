@@ -40,6 +40,8 @@ def list_template(template, total_column, rev):
         return None, None
     #Remove as linhas vazias do template.
     title_list = pyxl_wb.sheetnames[1:]
+    if "COVER A1" in title_list:
+        title_list.remove("COVER A1")
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pd_sheet = pd_wb.parse(sheet_name=title, skiprows=10)
@@ -104,5 +106,9 @@ def list_template(template, total_column, rev):
     #Apaga os dados do Anexo II.
     if len(title_list) > 2:
         pyxl_sheet = pyxl_wb[title_list[2]]
+        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
+    #Apaga os dados dos DCs.
+    if len(title_list) > 3:
+        pyxl_sheet = pyxl_wb[title_list[3]]
         pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
     return pyxl_wb, pd_wb, title_list, rev_column

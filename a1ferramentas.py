@@ -672,7 +672,7 @@ def a1mat_listas_open():
         if not tip.empty:                
             rev = verifica_valor(f6_e1.get(), int)
             if type(rev) == int:
-                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
+                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 if printip != None:
                     if key1:
                         printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=["CAPA", "Anexo II Relat Total Linha", "Anexo III Lista Iso"]) #Verifica as mudanças no workbook.

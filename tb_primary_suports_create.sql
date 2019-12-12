@@ -14,3 +14,5 @@ create table tb_primary_suports(
 #alter table tb_primary_suports auto_increment=0;
 #delete from tb_primary_suports;
 select * from tb_primary_suports;
+select tb_psup_code from tb_primary_suports where tb_psup_pt_desc = 'nan';
+select tb_psup_code from tb_primary_suports where tb_psup_eng_desc = '-' or tb_psup_eng_desc is null;
