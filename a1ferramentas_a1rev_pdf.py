@@ -5,12 +5,19 @@ Created on Thu Nov 14 16:02:55 2019
 @author: luiz.rocha
 """
 
-from PIL import Image
+from PIL import Image, ImageTk
 from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
 from time import time
+from matplotlib.pyplot import imshow
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
+
+
+def text_to_image():
+    """
+    Recebe um texto e retorna uma imagem do texto.
+    """
 
 
 def segmentation_files(file1, file2):
@@ -30,6 +37,78 @@ def segmentation_files(file1, file2):
             min_sum = img3_sum
             max_seg = seg
     return (min_sum, max_seg)
+
+
+def switch_color(img, color):
+    img2 = zeros((img.shape[0], img.shape[1], 3)).astype("float64")
+    if color == "RGB":
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]-img[:,:,2]
+        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]-img[:,:,2]
+        img2[:,:,2] = img[:,:,3]-img[:,:,0]-img[:,:,1]+img[:,:,2]
+    elif color == "New":
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]
+        img2[:,:,1] = img[:,:,3]+img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]+img[:,:,0]-img[:,:,1]
+    elif color == "Old":
+        img2[:,:,0] = img[:,:,3]+img[:,:,0]+img[:,:,1]
+        img2[:,:,1] = img[:,:,3]-img[:,:,0]+img[:,:,1]
+        img2[:,:,2] = img[:,:,3]-img[:,:,0]+img[:,:,1]
+    elif color == "Cmt":
+        img2[:,:,0] = img[:,:,3]-img[:,:,2]
+        img2[:,:,1] = img[:,:,3]-img[:,:,2]
+        img2[:,:,2] = img[:,:,3]+img[:,:,2]
+    img2 = maximum(img2, 0)
+    img2 = minimum(img2, 255)
+    img2 = img2.astype("uint8")
+    return img2
+
+
+def compare_files3(arq1, arq2):
+    """
+    Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
+    ao final retorna um array (size[0], size[1], 4).
+    """
+    #Salva todas as páginas do pdf como imagens.
+    file1_pgs = []
+    img_seq = []
+    pages = convert_from_path(arq1, poppler_path=poppler_path)
+    arq1 = arq1.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        file = f"{arq1}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file1_pgs.append(file)
+    file2_pgs = []
+    pages = convert_from_path(arq2, poppler_path=poppler_path)
+    arq2 = arq2.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        file = f"{arq2}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file2_pgs.append(file)
+    #Faz uma varredura em todas as páginas criadas.
+    for i in range(len(file2_pgs)):
+        file1 = file1_pgs[i]
+        file2 = file2_pgs[i]
+        img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+        img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+        img1 = 255*(img1 > 220)#Considerando o ruído.
+        img2 = 255*(img2 > 220)
+        if img1.shape != img2.shape:
+            return
+        img3 = img2 - img1
+        #Divide em vermelho e verde.
+        img3_rev1 = 255*(img3 > 0)#Linhas removidas
+        img3_rev2 = 255*(img3 < 0)#Linhhs novas
+        img4 = zeros((img2.shape[0], img2.shape[1], 4)).astype("float64")
+        img4[:,:,0] = img3_rev1
+        img4[:,:,1] = img3_rev2
+        img4[:,:,2] = 0.0
+        img4[:,:,3] = img2
+        img_seq.append(img4)
+    return img_seq
 
 
 def compare_files2(arq1, arq2, **kwargs):
@@ -116,6 +195,7 @@ def compare_files2(arq1, arq2, **kwargs):
             im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
         else:
             im4.save(file2.replace(".jpg", "_rev.jpg"))
+        
 
 
 def compare_files(arq1, arq2, **kwargs):
@@ -186,6 +266,7 @@ def compare_path(path1, path2, **kwargs):
     Revisão entre dois diretórios.
     """
     time1 = time()
+    img_seq = []
     #Busca dentro das subpastas todos os arquivos.
     subs_path1 = [path1+"/"+x for x in listdir(path1)]
     subs_path2 = [path2+"/"+x for x in listdir(path2)]
@@ -224,10 +305,13 @@ def compare_path(path1, path2, **kwargs):
                 label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
                 label.update()
             try:
-                compare_files2(arq1, arq2, saveas=saveas)
+                img_seq.append(compare_files3(arq1, arq2))
+                #compare_files2(arq1, arq2, saveas=saveas)
             except:
                 pass
+        else:
+            print("Nomes diferentes")
     time2 = time() - time1
     print(time2)
-    return saveas
+    return img_seq
     

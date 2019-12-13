@@ -1,18 +1,18 @@
 use db_materials;
 create table tb_primary_suports(
-	tb_primary_suports_pk bigint auto_increment not null,
-	tb_primary_suports_code varchar(50) not null,
-	tb_primary_suports_pt_desc text,
-	tb_primary_suports_eng_desc text,
-	tb_primary_suports_l bigint,
-	tb_primary_suports_h bigint,
-	tb_primary_suports_weight double,
-	tb_primary_suports_dimension varchar(50),
-	primary key (tb_primary_suports_pk),
-	unique (tb_primary_suports_code)
+	tb_psup_pk bigint auto_increment not null,
+	tb_psup_code varchar(50) not null,
+	tb_psup_pt_desc text,
+	tb_psup_eng_desc text,
+	tb_psup_h bigint,
+	tb_psup_l bigint,
+	tb_psup_weight double,
+	tb_psup_dimension varchar(50),
+	primary key (tb_psup_pk),
+	unique (tb_psup_code)
 )engine = MyISAM;
-alter table tb_primary_suports auto_increment=0;
-delete from tb_primary_suports;
+#alter table tb_primary_suports auto_increment=0;
+#delete from tb_primary_suports;
 select * from tb_primary_suports;
-
-select * from tb_rule where rule_id = 296244;
+select tb_psup_code from tb_primary_suports where tb_psup_pt_desc = 'nan';
+select tb_psup_code from tb_primary_suports where tb_psup_eng_desc = '-' or tb_psup_eng_desc is null;

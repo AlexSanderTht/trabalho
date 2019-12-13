@@ -91,18 +91,24 @@ def soma_mat_sec(loc_arq, **kwargs):
                     #Pega os descritivos dos ids encontrados.
                     for values in new_values:
                         key = False
-                        #Verifica se é uma lista com os descritivos em inglês.
-                        if eng:
-                            cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
-                            from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
-                            where material_code=?""", values[1])
-                            key = cursor.fetchone()
-                        #O descritivo em português será utilizado caso não exista um descritivo em inglês.
-                        if not key:
-                            cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
-                            from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
-                            where material_code=?""", values[1])
-                            key = cursor.fetchone()
+                        #Sescritivos em inglês.
+                        cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
+                        from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
+                        where material_code=?""", values[1])
+                        key1 = cursor.fetchone()
+                        #Sescritivos em português.
+                        cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
+                        from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
+                        where material_code=?""", values[1])
+                        key2 = cursor.fetchone()
+                        if key1[1] and eng:
+                            #Lista em inglês e tem o descritivo.
+                            key = key1
+                        elif key2[1]:
+                            #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
+                            key = key2
+                        else:
+                            key = key1
                         #Caso o CODA1 esteja no banco de dados.
                         new_row = True
                         if mat["TAG"].isin([values[0]]).any():
@@ -167,16 +173,12 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=10).value = round(df["PESO"].iloc[i],2)
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_g_value = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
-                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
                 column_k_value = verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float)
                 if type(column_g_value) != float:
                     column_g_value = 0.0
-                if type(column_h_value) != float:
-                    column_h_value = 0.0
                 if type(column_k_value) != float:
                     column_k_value = 0.0
                 pyxl_sheet.cell(row=loc,column=7).value = column_g_value + df["QUANT"].iloc[i]
-                pyxl_sheet.cell(row=loc,column=8).value = column_h_value + df["QUANT"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=11).value = column_k_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i]
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == title_list[1]:
@@ -256,6 +258,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             if title == title_list[0]:
+                pyxl_sheet.cell(row=i,column=8).value = pyxl_sheet.cell(row=i,column=7).value - pyxl_sheet.cell(row=i,column=6).value
                 pyxl_sheet.cell(row=i,column=7).value = round(pyxl_sheet.cell(row=i,column=7).value, 2)
                 pyxl_sheet.cell(row=i,column=8).value = round(pyxl_sheet.cell(row=i,column=8).value, 2)
                 pyxl_sheet.cell(row=i,column=11).value = round(pyxl_sheet.cell(row=i,column=11).value, 2)
