@@ -5,10 +5,14 @@ Created on Mon Dec  9 11:10:25 2019
 @author: marcelo.filho
 """
 
-from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox
+from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
+from a1ferramentas_a1rev_pdf import compare_files3, switch_color
+from tkinter.filedialog import askdirectory
+from PIL import Image, ImageTk
+
 
 def A1_FluxoDoc():
     
@@ -53,9 +57,10 @@ def A1_FluxoDoc():
                 if verifica_Cons(str(cb3.get()), 'Documento'):
                     if verifica_Cons(str(cb4.get()), 'Revisão'):
                         print("Chamar tela do A1 rev image")
+                        a1_rev_pdf_open()                        
                     else:
                         print("Num sei, to loko")
-            
+        
     def verifica_Cad():
         try:
             str(cb1.get())
@@ -98,7 +103,7 @@ def A1_FluxoDoc():
         
     def Atualiza():
         nonlocal Cursor_Os, Cursor_Sub, Cursor_Doc, Cursor_Rev, cursor, con
-        
+
         cursor.execute("select tb_doc_area_os from tb_doc_area") #Recebe as OS cadastradas
         Cursor_Os = [x[0] for x in cursor.fetchall()]
         cursor.execute("select tb_doc_subareas_desc from tb_doc_subareas") #Recebe as Sub-áreas cadastradas
@@ -133,9 +138,9 @@ def A1_FluxoDoc():
         except FileExistsError:
             existe = True
         pass
-    
+
     try:
-        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")
+        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
         cursor = con.cursor()
     except:
         messagebox("Erro","Não há conexão com o banco de dados")
@@ -213,3 +218,120 @@ def A1_FluxoDoc():
     
     bg.pack()
     frame1.mainloop()
+  
+def a1_rev_pdf_open():
+
+    def prev_image():
+        nonlocal seq_img
+        nonlocal pos
+        nonlocal RGB, R, G, B
+        if pos > 0:
+            pos -= 1
+        else:
+            return
+        img = seq_img[pos]
+        RGB = switch_color(img, "RGB")
+        R = switch_color(img, "Old")
+        G = switch_color(img, "New")
+        B = switch_color(img, "Cmt")
+        color_options()
+    
+    def next_image():
+        nonlocal seq_img
+        nonlocal pos
+        nonlocal RGB, R, G, B
+        if pos < len(seq_img)-1:
+            pos += 1
+        else:
+            return
+        img = seq_img[pos]
+        RGB = switch_color(img, "RGB")
+        R = switch_color(img, "Old")
+        G = switch_color(img, "New")
+        B = switch_color(img, "Cmt")
+        color_options()
+    
+    def color_options():
+        color = sel.get()
+        if color == "New":
+            img2 = G
+        elif color == "Old":
+            img2 = R
+        elif color == "Cmt":
+            img2 = B
+        else:
+            img2 = RGB
+        img2 = Image.fromarray(img2)
+        photo = ImageTk.PhotoImage(img2)
+        f_lf2_cont_canv_frame_l1.config(image=photo)
+        f_lf2_cont_canv_frame_l1.image = photo
+        f_lf2_cont_canv_frame_l1.update()
+    
+    def motion(event):
+        nonlocal RGB, B
+        x, y = event.x, event.y
+        RGB[y:y+10,x:x+10,2] = 255
+        RGB[y:y+10,x:x+10,1] = 0
+        RGB[y:y+10,x:x+10,0] = 0
+        B[y:y+10,x:x+10,2] = 255
+        B[y:y+10,x:x+10,1] = 0
+        B[y:y+10,x:x+10,0] = 0
+        color_options()
+    
+    def get_arqs():
+        nonlocal seq_img
+        seq_img = compare_files3(arq1, arq2)
+    
+    arq1 = ""#Fluxograma Anterior
+    arq2 = ""#Fluxograma Atual
+    seq_img = []
+    pos = 1
+    RGB, R, G, B = 0, 0, 0, 0
+    #GUI Revisar Arquivo.
+    frame = Toplevel()
+    frame.resizable(False,False)
+    frame.title("A1RevPDF")
+    frame.focus_set()
+    frame.grab_set()
+    f_bg = Canvas(frame, width=1010, height= 800)
+    sel = StringVar()
+    f_lf1 = LabelFrame(frame, text="Select")
+    f_lf1.place(x=5, y=0, width=1000, height=50)
+    f_lf1_r0 = Radiobutton(f_lf1, text="RGB", anchor="nw",variable=sel, value="RGB")
+    f_lf1_r0.place(height=20,x=0,y=0)
+    f_lf1_r1 = Radiobutton(f_lf1, text="Inserido", anchor="nw",variable=sel, value="New")
+    f_lf1_r1.place(height=20,x=50,y=0)
+    f_lf1_r2 = Radiobutton(f_lf1, text="Removido", anchor="nw",variable=sel, value="Old")
+    f_lf1_r2.place(height=20,x=120,y=0)
+    f_lf1_r3 = Radiobutton(f_lf1, text="Comentado", anchor="nw",variable=sel, value="Cmt")
+    f_lf1_r3.place(height=20,x=200,y=0)
+    f_lf1_b0 = Button(f_lf1, text="Switch Color", command=color_options)
+    f_lf1_b0.place(width=100, height=25, x=300, y=0)
+    f_lf1_b1 = Button(f_lf1, text="Prev", command=prev_image)
+    f_lf1_b1.place(width=50, height=25, x=400, y=0)
+    f_lf1_b2 = Button(f_lf1, text="Next", command=next_image)
+    f_lf1_b2.place(width=50, height=25, x=450, y=0)
+    f_lf2 = LabelFrame(frame, text="Image")
+    f_lf2.place(x=5, y=50, width=1000, height=750)
+    f_lf2_cont = ttk.Frame(f_lf2)
+    f_lf2_cont_canv = Canvas(f_lf2_cont, width=1000, height=750)
+    f_lf2_cont_sby = ttk.Scrollbar(f_lf2_cont, orient="vertical", command=f_lf2_cont_canv.yview)
+    f_lf2_cont_sbx = ttk.Scrollbar(f_lf2_cont, orient="horizontal", command=f_lf2_cont_canv.xview)
+    f_lf2_cont_canv_frame = ttk.Frame(f_lf2_cont_canv)
+    f_lf2_cont_canv_frame.bind(
+        "<Configure>",
+        lambda e: f_lf2_cont_canv.configure(
+            scrollregion=f_lf2_cont_canv.bbox("all")
+        )
+    )
+    f_lf2_cont_canv.create_window((0, 0), window=f_lf2_cont_canv_frame, anchor="nw")
+    f_lf2_cont_canv.configure(yscrollcommand=f_lf2_cont_sby.set, xscrollcommand=f_lf2_cont_sbx.set)
+    f_lf2_cont_canv_frame_l1 = ttk.Label(f_lf2_cont_canv_frame, text="Image")
+    f_lf2_cont_canv_frame_l1.bind("<Button-1>", motion)
+    f_lf2_cont.pack()
+    f_lf2_cont_sbx.pack(side="bottom", fill="x")
+    f_lf2_cont_sby.pack(side="right", fill="y")
+    f_lf2_cont_canv.pack(side="left", fill="both", expand=True)
+    f_lf2_cont_canv_frame_l1.pack(side="left", fill="both")
+    f_bg.pack()
+    frame.mainloop()

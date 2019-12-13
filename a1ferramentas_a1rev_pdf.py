@@ -63,7 +63,7 @@ def switch_color(img, color):
     return img2
 
 
-def compare_files3(arq1, arq2, **kwargs):
+def compare_files3(arq1, arq2):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final retorna um array (size[0], size[1], 4).

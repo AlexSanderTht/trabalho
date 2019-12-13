@@ -8,11 +8,7 @@ Created on Thu Jul 11 18:18:58 2019
 '#F37B15'
 
 from os import startfile, getcwd
-<<<<<<< HEAD
-from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar,
-=======
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 from PIL import Image, ImageTk
@@ -26,13 +22,11 @@ from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
-<<<<<<< HEAD
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from A1_Fluxodoc import A1_FluxoDoc
-=======
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
-from a1ferramentas_a1rev_pdf import compare_path, switch_color
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
+
+
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -670,51 +664,18 @@ def a1mat_listas_open():
     #Gera típico.
     
     def verifica_tip():
-        try:
-            sel_lista.get()
-        except:
-            messagebox.showinfo("Aviso", "Selecione um tipo de lista!")
-            frame6.focus()
-            return False
-        if sel_lista.get() == "lst_sec" or sel_lista.get() == "lst_pri" or sel_lista.get() == "mat_sec":
-            return True
-        else:
-            return False
-        print(sel_lista.get())
+        sel = sel_lista.get()
+        if sel == 0:
+            return "mat_sec"
+        elif sel == 1:
+            return "lst_sec"
+        elif sel == 2:
+            return "lst_pri"
+        elif sel == 3:
+            return "lst_iso"        
     def gerar_tip():
-<<<<<<< HEAD
-        
-        if verifica_tip():
-            nonlocal local_template
-            tipo_lista = sel_lista.get()
-            if tipo_lista == "mat_sec":
-                func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
-                                                                                                 "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
-            elif tipo_lista == "lst_sec":
-                func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
-            elif tipo_lista == "lst_pri":
-                func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, None, None, None
-            
-            tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
-            if not tip.empty:                
-                rev = verifica_valor(f6_cb.get(), int)
-                if type(rev) == int:
-                    printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
-                    if printip != None:
-                        if key1:
-                            printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12) #Verifica as mudanças no workbook.
-                        saveas = askdirectory()
-                        if saveas != "":
-                            printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                            printip.close()
-                            messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
-                            startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                        return
-                else:
-                    messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
-=======
+        tipo_lista = verifica_tip()
         nonlocal local_template
-        tipo_lista = sel_lista.get()
         if tipo_lista == "mat_sec":
             func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
                                                                                              "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
@@ -727,7 +688,7 @@ def a1mat_listas_open():
         
         tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
         if not tip.empty:                
-            rev = verifica_valor(f6_e1.get(), int)
+            rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 if printip != None:
@@ -739,7 +700,7 @@ def a1mat_listas_open():
                         printip.close()
                         messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                         startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
+
                     return
             
             messagebox.showinfo("Aviso", "Não foi possível criar a lista de materiais!")
@@ -748,13 +709,9 @@ def a1mat_listas_open():
     #GUI A1MatListas.
     local = ""
     local_template = ""
-    sel_lista = StringVar()
+    sel_lista = IntVar()
     trans_str = IntVar()
-    frame6 = Toplevel()
-    frame6.resizable(False,False)
-    frame6.title("A1MatListas")
-    frame6.focus_set()
-    frame6.grab_set()
+    frame6 = Tk()
     frame6.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg6 = Canvas(frame6, bg="white", width=400, height=210)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
@@ -775,33 +732,19 @@ def a1mat_listas_open():
     f6_l3.place(x=190, y=0)
     f6_cb = ttk.Combobox(f6_lf2,values = [0,1,2,3,4,5,6,7,8,9,10],width=10)
     f6_cb.place(x=305, y=0)
-    f6_c1 = Checkbutton(f6_lf2, text="Mat Sec in English", variable=trans_str, onvalue=True, offvalue=False)
-<<<<<<< HEAD
-    f6_c1.place(x=5, y=60)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
+    f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
+    f6_c1.place(x=190, y=25)
+    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value=0)
     f6_r1.place(x=5, y=0)
-    f6_r1.option_clear()
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
+    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value=1)
     f6_r2.place(x=5, y=20)
-    f6_r2.option_clear()
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value=2)
     f6_r3.place(x=5, y=40)
-    f6_r3.option_clear()
+    f6_r4 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value=3)
+    f6_r4.place(x=5, y=60)
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
     f6_l3.place(width=40, height=40, x=5, y=170)
-=======
-    f6_c1.place(x=0, y=20)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Secundários", variable=sel_lista, value="mat_sec")
-    f6_r1.place(x=100, y=0)
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Secundários", variable=sel_lista, value="lst_sec")
-    f6_r2.place(x=200, y=0)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Primários", variable=sel_lista, value="lst_pri")
-    f6_r3.place(x=100, y=20)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value="lst_iso")
-    f6_r3.place(x=200, y=20)
-    f6_l3 = Label(frame6, bg="orange", anchor="center")
-    f6_l3.place(width=40, height=40, x=5, y=130)
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
+
     bg6.pack()
     frame6.mainloop()
 
@@ -889,139 +832,6 @@ def a1_rev_pdf_open():
     """
     Abre a janela do A1_Fluxodoc.
     """
-<<<<<<< HEAD
-=======
-    def sel_arq1():
-        nonlocal arq1
-        arq1 = askdirectory()
-        if arq1 != "":
-            f8_l1.config(text="Diretório 1: "+arq1.split("/")[-1])
-        else:
-            f8_l1.config(text="Selecione o diretório da revisão anterior.")
-    
-    def sel_arq2():
-        nonlocal arq2
-        arq2 = askdirectory()
-        if arq2 != "":
-            f8_l2.config(text="Diretório 2: "+arq2.split("/")[-1])
-        else:
-            f8_l2.config(text="Selecione o diretório da revisão atual.")
-    
-    def revisar_arq():
-        def prev_image():
-            nonlocal seq_img
-            nonlocal pos
-            nonlocal RGB, R, G, B
-            if pos > 0:
-                pos -= 1
-            else:
-                return
-            img = seq_img[pos][0]
-            RGB = switch_color(img, "RGB")
-            R = switch_color(img, "Old")
-            G = switch_color(img, "New")
-            B = switch_color(img, "Cmt")
-            color_options()
-        
-        def next_image():
-            nonlocal seq_img
-            nonlocal pos
-            nonlocal RGB, R, G, B
-            if pos < len(seq_img)-1:
-                pos += 1
-            else:
-                return
-            img = seq_img[pos][0]
-            RGB = switch_color(img, "RGB")
-            R = switch_color(img, "Old")
-            G = switch_color(img, "New")
-            B = switch_color(img, "Cmt")
-            color_options()
-        
-        def color_options():
-            color = sel.get()
-            if color == "New":
-                img2 = G
-            elif color == "Old":
-                img2 = R
-            elif color == "Cmt":
-                img2 = B
-            else:
-                img2 = RGB
-            img2 = Image.fromarray(img2)
-            photo = ImageTk.PhotoImage(img2)
-            f8_sub1_l1.config(image=photo)
-            f8_sub1_l1.image = photo
-            f8_sub1_l1.update()
-        
-        def motion(event):
-            nonlocal RGB, B
-            x, y = event.x, event.y
-            RGB[y:y+10,x:x+10,2] = 255
-            RGB[y:y+10,x:x+10,1] = 0
-            RGB[y:y+10,x:x+10,0] = 0
-            B[y:y+10,x:x+10,2] = 255
-            B[y:y+10,x:x+10,1] = 0
-            B[y:y+10,x:x+10,0] = 0
-            color_options()
-        
-        nonlocal arq1
-        nonlocal arq2
-        seq_img = compare_path(arq1, arq2, label=f8_l3)
-        pos = 1
-        RGB, R, G, B = 0, 0, 0, 0
-        #GUI Revisar Arquivo.
-        frame8_sub1 = Toplevel()
-        frame8_sub1.resizable(False,False)
-        frame8_sub1.title("A1RevPDF")
-        frame8_sub1.focus_set()
-        frame8_sub1.grab_set()
-        f8_sub1_bg = Canvas(frame8_sub1, width=1010, height= 800)
-        sel = StringVar()
-        f8_sub1_lf1 = LabelFrame(frame8_sub1, text="Select")
-        f8_sub1_lf1.place(x=5, y=0, width=1000, height=50)
-        f8_sub1_r0 = Radiobutton(f8_sub1_lf1, text="RGB", anchor="nw",variable=sel, value="RGB")
-        f8_sub1_r0.place(height=20,x=0,y=0)
-        f8_sub1_r1 = Radiobutton(f8_sub1_lf1, text="Inserido", anchor="nw",variable=sel, value="New")
-        f8_sub1_r1.place(height=20,x=50,y=0)
-        f8_sub1_r2 = Radiobutton(f8_sub1_lf1, text="Removido", anchor="nw",variable=sel, value="Old")
-        f8_sub1_r2.place(height=20,x=120,y=0)
-        f8_sub1_r3 = Radiobutton(f8_sub1_lf1, text="Comentado", anchor="nw",variable=sel, value="Cmt")
-        f8_sub1_r3.place(height=20,x=200,y=0)
-        f8_sub1_b0 = Button(f8_sub1_lf1, text="Switch Color", command=color_options)
-        f8_sub1_b0.place(width=100, height=25, x=300, y=0)
-        f8_sub1_b1 = Button(f8_sub1_lf1, text="Prev", command=prev_image)
-        f8_sub1_b1.place(width=50, height=25, x=400, y=0)
-        f8_sub1_b2 = Button(f8_sub1_lf1, text="Next", command=next_image)
-        f8_sub1_b2.place(width=50, height=25, x=450, y=0)
-        f8_sub1_lf2 = LabelFrame(frame8_sub1, text="Image")
-        f8_sub1_lf2.place(x=5, y=50, width=1000, height=750)
-        f8_sub1_container = ttk.Frame(f8_sub1_lf2)
-        f8_sub1_canvas = Canvas(f8_sub1_container, width=1000, height=750)
-        f8_sub1_scrollbary = ttk.Scrollbar(f8_sub1_container, orient="vertical", command=f8_sub1_canvas.yview)
-        f8_sub1_scrollbarx = ttk.Scrollbar(f8_sub1_container, orient="horizontal", command=f8_sub1_canvas.xview)
-        f8_sub1_scrollable_frame = ttk.Frame(f8_sub1_canvas)
-        f8_sub1_scrollable_frame.bind(
-            "<Configure>",
-            lambda e: f8_sub1_canvas.configure(
-                scrollregion=f8_sub1_canvas.bbox("all")
-            )
-        )
-        f8_sub1_canvas.create_window((0, 0), window=f8_sub1_scrollable_frame, anchor="nw")
-        f8_sub1_canvas.configure(yscrollcommand=f8_sub1_scrollbary.set, xscrollcommand=f8_sub1_scrollbarx.set)
-        f8_sub1_l1 = ttk.Label(f8_sub1_scrollable_frame, text="Image")
-        f8_sub1_l1.bind("<Button-1>", motion)
-        f8_sub1_container.pack()
-        f8_sub1_scrollbarx.pack(side="bottom", fill="x")
-        f8_sub1_scrollbary.pack(side="right", fill="y")
-        f8_sub1_canvas.pack(side="left", fill="both", expand=True)
-        f8_sub1_l1.pack(side="left", fill="both")
-        f8_sub1_bg.pack()
-        prev_image()
-        frame8_sub1.mainloop()
-        return
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
-    
     A1_FluxoDoc()
 
 class Explica(object):
