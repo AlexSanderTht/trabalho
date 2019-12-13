@@ -167,16 +167,12 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=10).value = round(df["PESO"].iloc[i],2)
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_g_value = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
-                column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
                 column_k_value = verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float)
                 if type(column_g_value) != float:
                     column_g_value = 0.0
-                if type(column_h_value) != float:
-                    column_h_value = 0.0
                 if type(column_k_value) != float:
                     column_k_value = 0.0
                 pyxl_sheet.cell(row=loc,column=7).value = column_g_value + df["QUANT"].iloc[i]
-                pyxl_sheet.cell(row=loc,column=8).value = column_h_value + df["QUANT"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=11).value = column_k_value + df["QUANT"].iloc[i]*df["PESO"].iloc[i]
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == title_list[1]:
@@ -256,6 +252,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             if title == title_list[0]:
+                pyxl_sheet.cell(row=i,column=8).value = pyxl_sheet.cell(row=i,column=7).value - pyxl_sheet.cell(row=i,column=6).value
                 pyxl_sheet.cell(row=i,column=7).value = round(pyxl_sheet.cell(row=i,column=7).value, 2)
                 pyxl_sheet.cell(row=i,column=8).value = round(pyxl_sheet.cell(row=i,column=8).value, 2)
                 pyxl_sheet.cell(row=i,column=11).value = round(pyxl_sheet.cell(row=i,column=11).value, 2)
