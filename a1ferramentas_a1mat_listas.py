@@ -40,6 +40,8 @@ def list_template(template, total_column, rev):
         return None, None
     #Remove as linhas vazias do template.
     title_list = pyxl_wb.sheetnames[1:]
+    if "COVER A1" in title_list:
+        title_list.remove("COVER A1")
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pd_sheet = pd_wb.parse(sheet_name=title, skiprows=10)
@@ -90,18 +92,23 @@ def list_template(template, total_column, rev):
     pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
     #Faz o balanço para todo o relatório geral.
     pyxl_sheet = pyxl_wb[title_list[0]]
-    for i in range(12, pyxl_sheet.max_row+1):
-        old_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)
-        if type(old_value) != float:
-            old_value = 0
-        if old_value != 0:
-            pyxl_sheet.cell(row=i, column=total_column-1).value = old_value
-            pyxl_sheet.cell(row=i, column=total_column).value = 0
-            pyxl_sheet.cell(row=i, column=total_column+1).value = -1*old_value
-            if type(pyxl_sheet.cell(row=11, column=total_column+4).value) == str:
-                pyxl_sheet.cell(row=i, column=total_column+4).value = 0
+    for i in range(12, pyxl_sheet.max_row+1):        
+        column_g_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column-1).value,float)
+        column_h_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)
+        if type(column_g_value) != float:
+            column_g_value = 0
+        if type(column_h_value) != float:
+            column_h_value = 0
+        pyxl_sheet.cell(row=i, column=total_column-1).value = max(column_g_value, column_h_value)
+        pyxl_sheet.cell(row=i, column=total_column).value = 0
+        if type(pyxl_sheet.cell(row=11, column=total_column+4).value) == str:
+            pyxl_sheet.cell(row=i, column=total_column+4).value = 0
     #Apaga os dados do Anexo II.
     if len(title_list) > 2:
         pyxl_sheet = pyxl_wb[title_list[2]]
+        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
+    #Apaga os dados dos DCs.
+    if len(title_list) > 3:
+        pyxl_sheet = pyxl_wb[title_list[3]]
         pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
     return pyxl_wb, pd_wb, title_list, rev_column
