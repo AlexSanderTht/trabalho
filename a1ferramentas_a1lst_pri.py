@@ -70,12 +70,19 @@ def soma_lst_pri(loc_arq, **kwargs):
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
                     values["Diam."] = "DN "+values["Diam."].replace('in', '"')
-                    cursor.execute("""select tb_psup_eng_desc from tb_primary_suports where tb_psup_code=?""", values["CODE"])
-                    if cursor.fetchone() and eng:
-                        cursor.execute("""select tb_psup_eng_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    key = False
+                    cursor.execute("""select tb_psup_eng_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    key1 = cursor.fetchone()
+                    cursor.execute("""select tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    key2 = cursor.fetchone()
+                    if key1[1] and eng:
+                        #Lista em inglês e tem o descritivo.
+                        key = key1
+                    elif key2[1]:
+                        #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
+                        key = key2
                     else:
-                        cursor.execute("""select tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
-                    key = cursor.fetchone()
+                        key = key1
                     df = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]], 
                                     "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
                                     "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[key[1]], "PESOT":[values["QTD"]*key[1]]})
@@ -175,10 +182,14 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                     #Contabiliza os DCs.
                     dc_code = values[1]+"-"+df["H"].iloc[i]+"-"+df["L"].iloc[i]
                     qnt = values[3]*df["QUANT"].iloc[i]
-                    if eng and values[5]:
+                    if values[5] and eng:
+                        #Lista em inglês e tem o descritivo.
                         desc = values[5]
-                    else:
+                    elif values[4]:
+                        #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
                         desc = values[4]
+                    else:
+                        desc = values[5]
                     if mat3["CODE"].isin([dc_code]).any():
                         pos = mat3[mat3["CODE"]==dc_code].index[0]
                         mat3.at[pos, "QNT"] = mat3["QNT"].iloc[pos] + qnt
