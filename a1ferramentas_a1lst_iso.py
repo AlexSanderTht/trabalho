@@ -29,7 +29,7 @@ def soma_lst_iso(arq1, **kwargs):
         mat1[1].at[index] = row[1].split("_")[0]
         mat1[4].at[index] = row[4].replace("degC", "")
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
-    mat1.sort_values(by=[8], inplace=True)
+    mat1.sort_values(by=[1], inplace=True)
     mat1.reset_index(inplace=True, drop=True)
     return mat1, mat2
 
@@ -130,9 +130,12 @@ def imprimir_lst_iso(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=6).value = df[7].iloc[i]
                 pyxl_sheet.cell(row=loc,column=7).value = '-'
                 pyxl_sheet.cell(row=loc,column=8).value = df[6].iloc[i]
+            #Atualização Anexo III.
             elif title == title_list[2]:
                 max_column = 4
-                loc = pyxl_sheet.max_row+1
+                loc = pyxl_sheet.max_row
+                if pyxl_sheet.cell(row=loc,column=2).value != df[1].iloc[i]:
+                    loc += 1
                 pyxl_sheet.cell(row=loc,column=1).value = i+1
                 pyxl_sheet.cell(row=loc,column=2).value = df[1].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df[3].iloc[i]
