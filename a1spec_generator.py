@@ -39,10 +39,8 @@ def login_a1spec():
     
     cursor = con.cursor()
     
-    #
     cursor.execute("alter table spec_norm add teste varchar(255)")
-    con.commit()
-    #    
+    con.commit()    
     
     def edit_spec():
         nonlocal file
