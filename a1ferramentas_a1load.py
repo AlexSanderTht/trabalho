@@ -3,10 +3,19 @@
 Created on Tue Oct 22 12:05:27 2019
 @author: marcelo.filho
 ID dos itens do SGQ:
-    AC - AÇÃO CORRETIVA = 30049
-    DQ - DOCUMENTO QUALIDADE = 30047
-    NO - NORMAS = 30050
-    RNC - REGISTRO DE NÃO CONFORMIDADE = 30048
+    AC - AÇÃO CORRETIVA                  30049
+    DQ - DOCUMENTO QUALIDADE             30047
+    NO - NORMAS                          30050
+    RNC - REGISTRO DE NÃO CONFORMIDADE   30048
+    Documento de Projeto                 30024
+    Documento Externo                    0029
+    Documentos de Sub Contratada         30036
+    GRE - GR Envio                       30027
+    GRR - GR Recebimento                 30035
+    LD Documento de Projeto              30030
+    LD Documento SubContratada           30037
+    LD Documento Externo                 30034
+    OS                                   30032
 Esse código tem o intuito de realizar o download de N arquivos pertencentes a um arquivo .XLSX
 Dos documentos da qualidade SGQ do greendocs da A1.
 """
@@ -136,3 +145,9 @@ def GetUser():
     user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
     eMail = user[9:-8]     #+"@a1.ind.br" #Caso o e-mail seja requerido
     return eMail
+
+'''
+https://greendocs.a1.ind.br/api/v2/items?ID_Documento=365937&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
+
+https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=GPC-2017-160-C-CZZ-0001&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
+'''

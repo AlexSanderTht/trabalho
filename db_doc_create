@@ -1,0 +1,35 @@
+create DATABASE db_doc;
+use db_doc;
+create table tb_area(
+	tb_area_pk int,
+	tb_area_tb_subareas_fk int,
+	tb_area_os varchar(20) not null,
+	tb_area_usuario text,
+	primary key (tb_area_pk)
+) engine = MyISAM;
+create table tb_subareas(
+	tb_subareas_pk int,
+	tb_subareas_tb_area_fk int,
+	tb_subareas_sub varchar(30),
+	primary key (tb_subareas_pk), 
+	foreign key (tb_subareas_tb_area_fk) references tb_area(tb_area_pk)
+) engine = MyISAM;
+create table tb_documentos(
+	tb_documentos_pk int,
+	tb_documentos_tb_subareas_fk int,
+	tb_documentos_nome varchar(70),
+	primary key (tb_documentos_pk),
+	foreign key (tb_documentos_tb_subareas_fk) references tb_subareas(tb_subareas_pk)
+) engine = MyISAM;
+create table tb_rev(
+	tb_rev_pk int,
+	tb_revisoes_tb_documentos_fk int,
+	tb_rev_rev int,
+	primary key (tb_rev_pk),
+	foreign key (tb_rev_tb_documentos_id_fk) references tb_documentos(tb_documentos_pk)
+) engine = MyISAM;
+
+select * from tb_area inner join (tb_subareas inner join (tb_documentos inner join tb_rev 
+on tb_documentos.tb_documentos_pk = tb_rev.tb_rev_tb_documentos_fk) 
+on tb_subareas.tb_subareas_pk = tb_documentos.tb_documentos_tb_rev_fk) 
+on tb_area.tb_area_pk = tb_subareas.tb_subareas_tb_area_fk;
