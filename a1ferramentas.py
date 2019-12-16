@@ -673,8 +673,10 @@ def a1mat_listas_open():
             return "lst_pri"
         elif sel == 3:
             return "lst_iso"        
+    
     def gerar_tip():
         tipo_lista = verifica_tip()
+        print(tipo_lista)
         nonlocal local_template
         if tipo_lista == "mat_sec":
             func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
