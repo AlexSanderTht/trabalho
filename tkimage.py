@@ -41,8 +41,8 @@ def switch_color():
     l1.update()
 
 
-#file = "U:/Programas/Testes/TKinter/abc.jpg"
-#img = array(Image.open(file))
+file = "U:/Programas/Testes/TKinter/abc.jpg"
+img = array(Image.open(file))
 #img = img.resize((int(img.size[0]/2), int(img.size[1]/2)))
 root = Tk()
 root.resizable(False,False)

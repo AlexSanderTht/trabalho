@@ -673,6 +673,7 @@ def a1mat_listas_open():
             return "lst_pri"
         elif sel == 3:
             return "lst_iso"        
+   
     def gerar_tip():
         tipo_lista = verifica_tip()
         nonlocal local_template

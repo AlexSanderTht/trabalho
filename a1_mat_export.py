@@ -9,7 +9,6 @@ from csv import writer
 
 from a1ferramentas_a1rev import remove_dup_str
 
-
 def rmv_dup(text):
     """
     Adiciona 'GENÉRICOS' na lista de remoção e remove a primeira parte do texto caso exista alguma repetição com a segunda parte.
