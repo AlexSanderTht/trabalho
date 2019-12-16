@@ -33,9 +33,14 @@ def format_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
+<<<<<<< HEAD
 
         pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[4], skiprows=11, header=None)
 
+=======
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[10], skiprows=1, header=None)
+    except:
+>>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
@@ -69,9 +74,8 @@ def translate(template):
         #Converte o valor para float com 2 casas.
         #"""
         row.at[1] = format_dim(row[1])
-<<<<<<< HEAD
-<<<<<<< HEAD
         if isnull(row[8]) or type(row[8]) != float:
+<<<<<<< HEAD
 =======
 <<<<<<< HEAD
         if isnull(row[8]) or type(row[8]) != float:
@@ -79,11 +83,9 @@ def translate(template):
         if isnull(row[8]):
 >>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
 >>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
-            row.at[8] = 0
 =======
-        if isnull(row[4]):
-            row.at[4] = 0
->>>>>>> Luiz_Rocha
+>>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
+            row.at[8] = 0
         else:
             row.at[4] = round(row[4], 2)
         #"""
@@ -139,32 +141,17 @@ def translate(template):
         #row[1] = row[1].replace("'", '"')
         key = cursor.fetchone()
         if not key:
-<<<<<<< HEAD
-<<<<<<< HEAD
-            cursor.execute(f"""insert into tb_suports_dc (tb_supdc_code, tb_supdc_pt_desc) 
-                                   values ('{row[0]}', '{row[1]}')""") 
-        else:
-            cursor.execute(f"""update tb_suports_dc set tb_supdc_pt_desc = '{row[1]}'
-=======
             cursor.execute(f"""insert into tb_suports_dc (tb_supdc_code, tb_supdc_weight, tb_supdc_supplied, tb_supdc_eng_desc) 
                                    values ('{row[0]}', {0}, '{row[5]}', '{row[1]}')""") 
         else:
-            cursor.execute(f"""update tb_suports_dc set tb_supdc_eng_desc = '{row[1]}', 
-                           tb_supdc_weight = {0}
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
-=======
-            pass
-            #cursor.execute(f"""insert into tb_suports_dc (tb_supdc_code, tb_supdc_weight, tb_supdc_supplied, tb_supdc_eng_desc) 
-            #                       values ('{row[0]}', {0}, '{row[5]}', '{row[1]}')""") 
-        else:
             cursor.execute(f"""update tb_suports_dc set 
                            tb_supdc_supplied = '{row[1]}'
->>>>>>> Luiz_Rocha
                            where tb_supdc_code =? """, row[0]) 
         con.commit()
     #Lista de suportes por DC. template = LISTA COMPLETA DC SUP PRIM.xls pd_wb.sheet_names[1]
     pd_sheet.dropna(subset=[2,3], inplace=True)
     #Daqui
+<<<<<<< HEAD
 <<<<<<< HEAD
 >>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
     components = [15,18,21,24,27,30,33]
@@ -246,6 +233,8 @@ def translate(template):
 <<<<<<< HEAD
 =======
 =======
+=======
+>>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
     for index, row in pd_sheet.iterrows():
         #Caso dimensão L  estiver como não se aplica.
         row.at[3] = row[3]
@@ -316,8 +305,11 @@ def translate(template):
             con.commit()
     #Aki.
     con.close()
+<<<<<<< HEAD
 >>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
 >>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
+=======
+>>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
 
 
 def a1trans_open():
