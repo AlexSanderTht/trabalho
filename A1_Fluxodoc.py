@@ -158,6 +158,8 @@ def A1_FluxoDoc():
     frame1 = Toplevel()
     frame1.resizable(False,False)
     frame1.title("A1_Fluxodoc, Olá "+ Usuario)
+    frame1.focus_set()
+    frame1.grab_set()
     frame1.iconbitmap(getcwd()+"/icons/A1Ferramentas.ico")
     w = 360 # Largura da tela da interface
     h = 200 # Altura da tela da interface

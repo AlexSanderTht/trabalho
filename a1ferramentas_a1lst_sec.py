@@ -27,6 +27,11 @@ def soma_lst_sec(loc_arq, **kwargs):
     except:
         messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
         return DataFrame({})
+    eng = kwargs.get("eng")
+    if eng:
+        desc = "SEE DRAWING"
+    else:
+        desc = "VER DESENHO"
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
@@ -38,7 +43,7 @@ def soma_lst_sec(loc_arq, **kwargs):
                 label.place(width=int(350*index_arq/len_dir)+40)
                 label.configure(text=f"ETAPA: 1/2\n{round(index_arq*100/len_dir, 2)}%")
                 label.update()
-            if "." not in file:
+            if "LISTA-SECUNDÁRIOS" in file:
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
@@ -52,7 +57,7 @@ def soma_lst_sec(loc_arq, **kwargs):
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                         values["DESENHO"] = values["DESENHO"].replace("\n", "")
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
-                                        "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "ELEV":["VER DESENHO"], "NOTA":["-"], "QUANT":[1]})
+                                        "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
                         mat = mat.append(df, ignore_index=True)
                 elif "LISTA-SECUNDÁRIOS" in file:
                     for index, values in arq_rows.iterrows():
@@ -87,7 +92,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title)
-            if title == "Relatório Geral":
+            if title == title_list[0]:
                 #Atualização caso a planilha seja Relatório Geral.
                 max_column = 14
                 if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
@@ -145,7 +150,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                         pyxl_sheet.cell(row=loc,column=12).value = "REVISA"
                     else:
                         pyxl_sheet.cell(row=loc,column=12).value = "-" 
-            elif title == "Anexo I Relat Revisões":
+            elif title == title_list[1]:
                 #Atualização caso a planilha seja Anexo I Relat Revisões.
                 max_column = rev_column+1
                 if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
@@ -183,7 +188,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
     #Formatação da coluna revisão.            
-    pyxl_sheet = pyxl_wb["Anexo I Relat Revisões"]
+    pyxl_sheet = pyxl_wb[title_list[1]]
     for i in range(12, pyxl_sheet.max_row):
         if pyxl_sheet.cell(row=i,column=rev_column).value == None:
             pyxl_sheet.cell(row=i,column=rev_column).value = 0
