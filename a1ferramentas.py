@@ -660,7 +660,6 @@ def a1mat_listas_open():
         else:
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
-<<<<<<< HEAD
     
     def verifica_tip():
 
@@ -717,43 +716,7 @@ def a1mat_listas_open():
         elif sel == 3:
             return "lst_iso"
         
-=======
-    def gerar_tip():
-        tipo_lista = sel_lista.get()
-        nonlocal local_template
-        if tipo_lista == "mat_sec":
-            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
-                                                                                             "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
-        elif tipo_lista == "lst_sec":
-            func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
-        elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, None, None, None
-        elif tipo_lista == "lst_iso":
-            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {"Relatório Geral":[1,2], "Anexo II Relat Total Linha":[1,1], "Anexo III Lista Iso":[2,2]}
-        
-        tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
-        if not tip.empty:                
-            rev = verifica_valor(f6_cb.get(), int)
-            if type(rev) == int:
-                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
-                if printip != None:
-                    if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=["CAPA", "Anexo II Relat Total Linha", "Anexo III Lista Iso"]) #Verifica as mudanças no workbook.
-                    saveas = askdirectory()
-                    if saveas != "":
-                        printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                        printip.close()
-                        messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
-                        startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
 
-                    return
-            
-            messagebox.showinfo("Aviso", "Selecione o número da revisão!")
-            return
-        else:
-            messagebox.showinfo("Aviso", "Erro na etapa 1!")
-    
->>>>>>> 8f4ece99078fd120a0716df3ca4c0eef78e22457
     #GUI A1MatListas.
     local = ""
     local_template = ""
@@ -784,7 +747,6 @@ def a1mat_listas_open():
     f6_l3.place(x=190, y=0)
     f6_cb = ttk.Combobox(f6_lf2,values = [0,1,2,3,4,5,6,7,8,9,10],width=10)
     f6_cb.place(x=305, y=0)
-<<<<<<< HEAD
     f6_c1 = Checkbutton(f6_lf2, text="Mat Sec in English", variable=trans_str, onvalue=True, offvalue=False)
     f6_c1.place(x=5, y=60)
     f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
@@ -796,18 +758,6 @@ def a1mat_listas_open():
     f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
     f6_r3.place(x=5, y=40)
     f6_r3.option_clear()
-=======
-    f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
-    f6_c1.place(x=190, y=25)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
-    f6_r1.place(x=5, y=0)
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
-    f6_r2.place(x=5, y=20)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
-    f6_r3.place(x=5, y=40)
-    f6_r4 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value="lst_iso" )
-    f6_r4.place(x=5, y=60)
->>>>>>> 8f4ece99078fd120a0716df3ca4c0eef78e22457
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
     f6_l3.place(width=40, height=40, x=5, y=170)
     bg6.pack()
