@@ -5,7 +5,7 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-
+'#F37B15'
 
 from os import startfile, getcwd
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
@@ -22,8 +22,11 @@ from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
+from win32com.shell import shell, shellcon #Para verificar o nome do usuário
+from A1_Fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
-from a1ferramentas_a1rev_pdf import compare_path, switch_color
+
+
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -31,6 +34,11 @@ from a1ferramentas_a1rev_pdf import compare_path, switch_color
 def a1fer_open():
     startfile(r"P:\APL\SEA\manual a1ferramentas.pptx")    
 
+#A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
+def GetUser():
+    user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
+    usuario = user[9:-8]     #+"@a1.ind.br" #Caso o e-mail seja requerido
+    return usuario
 
 def a1tip_open():
     """
@@ -84,7 +92,7 @@ def a1tip_open():
     frame1.title("A1Tip")
     frame1.focus_set()
     frame1.grab_set()
-    frame1.iconbitmap(getcwd()+"\A1Tip.ico")
+    frame1.iconbitmap(getcwd()+"\icons\A1Tip.ico")
     bg1 = Canvas(frame1, bg="white", width=400, height=125)
     var_rev = IntVar()
     check1 = IntVar()
@@ -97,11 +105,11 @@ def a1tip_open():
     f1_lf1.place(width=400,height=60,x=0,y=0)
     f1_b1 = Button(f1_lf1, text="...", command=sel_dir)
     f1_b1.place(width=20, height=20, x=0, y=0)
-    f1_l1 = Label(f1_lf1, text="Selecione a pasta com os típicos.", bg="orange", anchor="nw")
+    f1_l1 = Label(f1_lf1, text="Selecione a pasta com os típicos.", bg="#f58c32", anchor="nw")
     f1_l1.place(width=300, height=20, x=20, y=0)
     f1_b2 = Button(f1_lf1, text="...", command=sel_arq)
     f1_b2.place(width=20, height=20, x=0, y=20)
-    f1_l2 = Label(f1_lf1, text="Selecione o arquivo de template/revisão.", bg="orange", anchor="nw")
+    f1_l2 = Label(f1_lf1, text="Selecione o arquivo de template/revisão.", bg="#f58c32", anchor="nw")
     f1_l2.place(width=300, height=20, x=20, y=20)
     f1_b3 = Button(f1_lf1, text="Gerar típico", command=gerar_tip)
     f1_b3.place(width=100, height=40, x=295, y=0)
@@ -121,7 +129,7 @@ def a1tip_open():
     f1_c1.place(width=44, height=20, x=220, y=0)
     f1_c2 = Checkbutton(f1_lf2, text="REF e FAB", variable=check2, onvalue=True, offvalue=False, anchor="w")
     f1_c2.place(width=132, height=20, x=264, y=0)
-    f1_l3 = Label(frame1, bg="orange", anchor="center")
+    f1_l3 = Label(frame1, bg="#f58c32", anchor="center")
     f1_l3.place(width=40, height=20, x=5, y=105)
     bg1.pack()
     frame1.mainloop()
@@ -172,7 +180,7 @@ def a1rev_open():
     frame2.title("A1Rev")
     frame2.focus_set()
     frame2.grab_set()
-    frame2.iconbitmap(getcwd()+"\A1Rev.ico")
+    frame2.iconbitmap(getcwd()+"\icons\A1Rev.ico")
     bg2 = Canvas(frame2, bg="white", width=400, height=140)
     check1 = IntVar()
     sel_lista = StringVar()
@@ -183,21 +191,21 @@ def a1rev_open():
     f2_lf1.place(width=400,height=60,x=0,y=0)
     f2_b1 = Button(f2_lf1, text="...", command=sel_arq1)
     f2_b1.place(width=20, height=20, x=0, y=0)
-    f2_l1 = Label(f2_lf1, text="Selecione o arquivo de revisão anterior.", bg="orange", anchor="nw")
+    f2_l1 = Label(f2_lf1, text="Selecione o arquivo de revisão anterior.", bg="#f58c32", anchor="nw")
     f2_l1.place(width=300, height=20, x=20, y=0)
     f2_b2 = Button(f2_lf1, text="...", command=sel_arq2)
     f2_b2.place(width=20, height=20, x=0, y=20)
-    f2_l2 = Label(f2_lf1, text="Selecione o arquivo de revisão atual.", bg="orange", anchor="nw")
+    f2_l2 = Label(f2_lf1, text="Selecione o arquivo de revisão atual.", bg="#f58c32", anchor="nw")
     f2_l2.place(width=300, height=20, x=20, y=20)
     f2_b3 = Button(f2_lf1, text="Revisar", command=revisar_doc)
     f2_b3.place(width=100, height=40, x=295, y=0)
     f2_lf2 = LabelFrame(frame2, text="Opções")
     f2_lf2.place(width=400,height=80,x=0,y=60)
-    f2_l3 = Label(f2_lf2, text="Chave 1", bg="orange")
+    f2_l3 = Label(f2_lf2, text="Chave 1", bg="#f58c32")
     f2_l3.place(x=0,y=0)
     f2_e1 = Entry(f2_lf2, width=10)
     f2_e1.place(x=50,y=0)
-    f2_l4 = Label(f2_lf2, text="Chave 2", bg="orange")
+    f2_l4 = Label(f2_lf2, text="Chave 2", bg="#f58c32")
     f2_l4.place(x=100,y=0)
     f2_e2 = Entry(f2_lf2, width=10)
     f2_e2.place(x=150,y=0)
@@ -265,7 +273,7 @@ def a1list_open():
     frame3.title("A1Listas")
     frame3.focus_set()
     frame3.grab_set()
-    frame3.iconbitmap(getcwd()+"\A1Listas.ico")
+    frame3.iconbitmap(getcwd()+"\icons\A1Listas.ico")
     bg3 = Canvas(frame3, bg="white", width=400, height=125)
     sel_lista = StringVar()
     arq1 = ""
@@ -275,17 +283,17 @@ def a1list_open():
     f3_lf1.place(width=400,height=60,x=0,y=0)
     f3_b1 = Button(f3_lf1, text="...", command=sel_arq1)
     f3_b1.place(width=20, height=20, x=0, y=0)
-    f3_l1 = Label(f3_lf1, text="Selecione o arquivo da lista revisada ou template.", bg="orange", anchor="nw")
+    f3_l1 = Label(f3_lf1, text="Selecione o arquivo da lista revisada ou template.", bg="#f58c32", anchor="nw")
     f3_l1.place(width=300, height=20, x=20, y=0)
     f3_b2 = Button(f3_lf1, text="...", command=sel_arq2)
     f3_b2.place(width=20, height=20, x=0, y=20)
-    f3_l2 = Label(f3_lf1, text="Selecione o arquivo da Query.", bg="orange", anchor="nw")
+    f3_l2 = Label(f3_lf1, text="Selecione o arquivo da Query.", bg="#f58c32", anchor="nw")
     f3_l2.place(width=300, height=20, x=20, y=20)
     f3_b3 = Button(f3_lf1, text="Gerar", command=gerar_doc)
     f3_b3.place(width=100, height=40, x=295, y=0)
     f3_lf2 = LabelFrame(frame3, text="Opções")
     f3_lf2.place(width=400,height=60,x=0,y=60)
-    f3_l3 = Label(f3_lf2, text="Revisão", bg="orange")
+    f3_l3 = Label(f3_lf2, text="Revisão", bg="#f58c32")
     f3_l3.place(x=0,y=0)
     f3_e1 = Entry(f3_lf2, width=10)
     f3_e1.place(x=45,y=0)
@@ -465,7 +473,7 @@ def a1pro_open():
     frame4.title("A1Pro")
     frame4.focus_set()
     frame4.grab_set()
-    frame4.iconbitmap(getcwd()+"\A1Pro.ico")
+    frame4.iconbitmap(getcwd()+"\icons\A1Pro.ico")
     bg4 = Canvas(frame4, bg="white", width=400, height=550)
     var1 = StringVar()
     var2 = StringVar()
@@ -478,17 +486,17 @@ def a1pro_open():
     f4_lf1.place(width=400,height=60,x=0,y=0)
     f4_b1 = Button(f4_lf1, text="...", command=sel_arq1)
     f4_b1.place(width=20, height=20, x=0, y=0)
-    f4_l1 = Label(f4_lf1, text="Selecione um arquivo para template.", bg="orange", anchor="nw")
+    f4_l1 = Label(f4_lf1, text="Selecione um arquivo para template.", bg="#f58c32", anchor="nw")
     f4_l1.place(width=300, height=20, x=20, y=0)
     f4_b2 = Button(f4_lf1, text="...", command=sel_arq2)
     f4_b2.place(width=20, height=20, x=0, y=20)
-    f4_l2 = Label(f4_lf1, text="Selecione um arquivo de relatório de cabos", bg="orange", anchor="nw")
+    f4_l2 = Label(f4_lf1, text="Selecione um arquivo de relatório de cabos", bg="#f58c32", anchor="nw")
     f4_l2.place(width=300, height=20, x=20, y=20)
     f4_b3 = Button(f4_lf1, text="Gerar", command=gerar_doc)
     f4_b3.place(width=100, height=40, x=295, y=0)
     f4_lf2 = LabelFrame(frame4, text="Eletroduto")
     f4_lf2.place(width=400,height=65,x=0,y=60)
-    f4_l3 = Label(f4_lf2, width=12, text="Código",bg="orange", justify="left")
+    f4_l3 = Label(f4_lf2, width=12, text="Código",bg="#f58c32", justify="left")
     f4_l3.place(x=0,y=0)
     f4_r1 = Radiobutton(f4_lf2, text="BSP", variable=var1, value="B", anchor="w")
     f4_r1.place(width=45,height=20,x=200,y=0)
@@ -496,17 +504,17 @@ def a1pro_open():
     f4_r2.place(width=45,height=20,x=250,y=0)
     f4_r3 = Radiobutton(f4_lf2, text="Sem Rosca", variable=var1, value="S", anchor="w")
     f4_r3.place(width=85,height=20,x=300,y=0)
-    f4_l4 = Label(f4_lf2, width=12, text="Comprimento",bg="orange", justify="left",anchor="nw")
+    f4_l4 = Label(f4_lf2, width=12, text="Comprimento",bg="#f58c32", justify="left",anchor="nw")
     f4_l4.place(x=0,y=20)
     f4_r4 = Radiobutton(f4_lf2, text="3m", variable=var2, value="3")
     f4_r4.place(width=40,height=20,x=98,y=25)
     f4_r5 = Radiobutton(f4_lf2, text="6m", variable=var2, value="6")
     f4_r5.place(width=40,height=20,x=148,y=25)
-    f4_b4 = Button(f4_lf2, width=11, text="JEE", anchor="w", bg="orange", command=completa_elet)
+    f4_b4 = Button(f4_lf2, width=11, text="JEE", anchor="w", bg="#f58c32", command=completa_elet)
     f4_b4.place(x=100,y=0)
     f4_lf4 = LabelFrame(frame4, text="Condulete")
     f4_lf4.place(width=400,height=95,x=0,y=125)
-    f4_l5 = Label(f4_lf4, width=13, text="Código",bg="orange", justify="left")
+    f4_l5 = Label(f4_lf4, width=13, text="Código",bg="#f58c32", justify="left")
     f4_l5.place(x=0,y=0)
     f4_r6 = Radiobutton(f4_lf4, text="C0", variable=var3, value="C0", command=sel_coef, anchor="w")
     f4_r6.place(width=40,height=20,x=0,y=25)
@@ -526,19 +534,19 @@ def a1pro_open():
     f4_r13.place(width=40,height=20,x=280,y=25)
     f4_r14 = Radiobutton(f4_lf4, text="TB", variable=var3, value="TB", command=sel_coef, anchor="w")
     f4_r14.place(width=40,height=20,x=320,y=25)
-    f4_b6 = Button(f4_lf4, width=9, height=1, text="Inserir:",bg="orange",anchor="nw", command=val_coef)
+    f4_b6 = Button(f4_lf4, width=9, height=1, text="Inserir:",bg="#f58c32",anchor="nw", command=val_coef)
     f4_b6.place(x=0,y=45)
     f4_e1 = Entry(f4_lf4, width=5)
     f4_e1.place(x=75,y=45)
-    f4_l6 = Label(f4_lf4, width=15, height=1, text="Coef  :",bg="orange",anchor="nw")
+    f4_l6 = Label(f4_lf4, width=15, height=1, text="Coef  :",bg="#f58c32",anchor="nw")
     f4_l6.place(x=110,y=45)
-    f4_b5 = Button(f4_lf4, width=11, text="JECO", anchor="w", bg="orange", command=completa_cond)
+    f4_b5 = Button(f4_lf4, width=11, text="JECO", anchor="w", bg="#f58c32", command=completa_cond)
     f4_b5.place(x=100,y=0)
     f4_lf5 = LabelFrame(frame4, text="Abraçadeira")
     f4_lf5.place(width=400,height=75,x=0,y=220)
-    f4_l7 = Label(f4_lf5, width=21, text="Código",bg="orange", justify="left",anchor="nw")
+    f4_l7 = Label(f4_lf5, width=21, text="Código",bg="#f58c32", justify="left",anchor="nw")
     f4_l7.place(x=52,y=0)
-    f4_l8 = Label(f4_lf5, width=21, text="Distância entre Suportes(m)",bg="orange", justify="left",anchor="nw")
+    f4_l8 = Label(f4_lf5, width=21, text="Distância entre Suportes(m)",bg="#f58c32", justify="left",anchor="nw")
     f4_l8.place(x=52,y=25)
     f4_e3 = Entry(f4_lf5, width=15)
     f4_e3.place(x=205,y=25)
@@ -546,27 +554,27 @@ def a1pro_open():
     f4_r15.place(width=50,height=20,x=0,y=0)
     f4_r16 = Radiobutton(f4_lf5, text="NÃO", variable=var4, value="N", anchor="w")
     f4_r16.place(width=50,height=20,x=0,y=20)
-    f4_b7 = Button(f4_lf5, width=11, text="JEAB", anchor="w", bg="orange", command=completa_abra)
+    f4_b7 = Button(f4_lf5, width=11, text="JEAB", anchor="w", bg="#f58c32", command=completa_abra)
     f4_b7.place(x=205,y=0)
     f4_lf6 = LabelFrame(frame4, text="Perfil L")
     f4_lf6.place(width=400,height=50,x=0,y=295)
-    f4_l9 = Label(f4_lf6, width=6, text="Código",bg="orange", justify="left",anchor="nw")
+    f4_l9 = Label(f4_lf6, width=6, text="Código",bg="#f58c32", justify="left",anchor="nw")
     f4_l9.place(x=0,y=0)
-    f4_l10 = Label(f4_lf6, width=15, text="Fator de comp(m)",bg="orange", justify="left",anchor="nw")
+    f4_l10 = Label(f4_lf6, width=15, text="Fator de comp(m)",bg="#f58c32", justify="left",anchor="nw")
     f4_l10.place(x=145,y=0)
     f4_e5 = Entry(f4_lf6, width=10)
     f4_e5.place(x=260,y=0)
-    f4_b8 = Button(f4_lf6, width=11, text="MPE", anchor="w", bg="orange", command=completa_prfl)
+    f4_b8 = Button(f4_lf6, width=11, text="MPE", anchor="w", bg="#f58c32", command=completa_prfl)
     f4_b8.place(x=50,y=0)
     f4_lf7 = LabelFrame(frame4, text="Luva")
     f4_lf7.place(width=400,height=50,x=0,y=345)
-    f4_l11 = Label(f4_lf7, width=6, text="Código",bg="orange", justify="left",anchor="nw")
+    f4_l11 = Label(f4_lf7, width=6, text="Código",bg="#f58c32", justify="left",anchor="nw")
     f4_l11.place(x=0,y=0)
-    f4_l12 = Label(f4_lf7, width=6, text="Coef(%)",bg="orange", justify="left",anchor="nw")
+    f4_l12 = Label(f4_lf7, width=6, text="Coef(%)",bg="#f58c32", justify="left",anchor="nw")
     f4_l12.place(x=145,y=0)
     f4_e7 = Entry(f4_lf7, width=5)
     f4_e7.place(x=195,y=0)
-    f4_b9 = Button(f4_lf7, width=11, text="JEL", anchor="w", bg="orange", command=completa_luva)
+    f4_b9 = Button(f4_lf7, width=11, text="JEL", anchor="w", bg="#f58c32", command=completa_luva)
     f4_b9.place(x=50,y=0)
     f4_lf8 = LabelFrame(frame4, text="Códigos")
     f4_lf8.place(width=400,height=160,x=0,y=395)
@@ -612,13 +620,13 @@ def a1book_open():
     frame5.title("A1Book")
     frame5.focus_set()
     frame5.grab_set()
-    frame5.iconbitmap(getcwd()+"\A1Ferramentas.ico")
+    frame5.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg5 = Canvas(frame5, bg="white", width=400, height=125)
     f3_lf1 = LabelFrame(frame5, text="Arquivos")
     f3_lf1.place(width=400,height=60,x=0,y=0)
     f3_b1 = Button(f3_lf1, text="...", command=sel_path)
     f3_b1.place(width=20, height=20, x=0, y=0)
-    f3_l1 = Label(f3_lf1, text="Selecione a pasta com os arquivos do excel.", bg="orange", anchor="nw")
+    f3_l1 = Label(f3_lf1, text="Selecione a pasta com os arquivos do excel.", bg="#f58c32", anchor="nw")
     f3_l1.place(width=300, height=20, x=20, y=0)
     f3_b3 = Button(f3_lf1, text="Gerar", command=gerar_doc)
     f3_b3.place(width=100, height=40, x=295, y=0)
@@ -655,9 +663,19 @@ def a1mat_listas_open():
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
     
+    def verifica_tip():
+        sel = sel_lista.get()
+        if sel == 0:
+            return "mat_sec"
+        elif sel == 1:
+            return "lst_sec"
+        elif sel == 2:
+            return "lst_pri"
+        elif sel == 3:
+            return "lst_iso"        
     def gerar_tip():
+        tipo_lista = verifica_tip()
         nonlocal local_template
-        tipo_lista = sel_lista.get()
         if tipo_lista == "mat_sec":
             func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
                                                                                              "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
@@ -670,7 +688,7 @@ def a1mat_listas_open():
         
         tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
         if not tip.empty:                
-            rev = verifica_valor(f6_e1.get(), int)
+            rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 if printip != None:
@@ -682,56 +700,51 @@ def a1mat_listas_open():
                         printip.close()
                         messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                         startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
+
                     return
-            else:
-                messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
-                return
-        
-        messagebox.showinfo("Aviso", "Não foi possível criar a lista de materiais!")
-        return
+            
+            messagebox.showinfo("Aviso", "Não foi possível criar a lista de materiais!")
+            return
     
     #GUI A1MatListas.
     local = ""
     local_template = ""
-    sel_lista = StringVar()
+    sel_lista = IntVar()
     trans_str = IntVar()
-    frame6 = Toplevel()
-    frame6.resizable(False,False)
-    frame6.title("A1MatListas")
-    frame6.focus_set()
-    frame6.grab_set()
-    frame6.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-    bg6 = Canvas(frame6, bg="white", width=400, height=170)
+    frame6 = Tk()
+    frame6.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    bg6 = Canvas(frame6, bg="white", width=400, height=210)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
     f6_lf1.place(width=400,height=60,x=0,y=0)
     f6_b1 = Button(f6_lf1, text="...", command=sel_dir)
     f6_b1.place(width=20, height=20, x=0, y=0)
-    f6_l1 = Label(f6_lf1, text="Selecione a pasta com os materiais.", bg="orange", anchor="nw")
+    f6_l1 = Label(f6_lf1, text="Selecione a pasta com os materiais.", bg="#f58c32", anchor="nw")
     f6_l1.place(width=300, height=20, x=20, y=0)
     f6_b2 = Button(f6_lf1, text="...", command=sel_arq)
     f6_b2.place(width=20, height=20, x=0, y=20)
-    f6_l2 = Label(f6_lf1, text="Selecione o arquivo de template/revisão.", bg="orange", anchor="nw")
+    f6_l2 = Label(f6_lf1, text="Selecione o arquivo de template/revisão.", bg="#f58c32", anchor="nw")
     f6_l2.place(width=300, height=20, x=20, y=20)
     f6_b3 = Button(f6_lf1, text="Gerar lista", command=gerar_tip)
     f6_b3.place(width=100, height=40, x=295, y=0)
     f6_lf2 = LabelFrame(frame6, text="Opções")
-    f6_lf2.place(width=400,height=70,x=0,y=60)
-    f6_l3 = Label(f6_lf2, text="Revisão", bg="orange")
-    f6_l3.place(x=0, y=0)
-    f6_e1 = Entry(f6_lf2, width=10)
-    f6_e1.place(x=50, y=0)
-    f6_c1 = Checkbutton(f6_lf2, text="Mat Sec in English", variable=trans_str, onvalue=True, offvalue=False)
-    f6_c1.place(x=0, y=20)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Secundários", variable=sel_lista, value="mat_sec")
-    f6_r1.place(x=100, y=0)
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Secundários", variable=sel_lista, value="lst_sec")
-    f6_r2.place(x=200, y=0)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Primários", variable=sel_lista, value="lst_pri")
-    f6_r3.place(x=100, y=20)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value="lst_iso")
-    f6_r3.place(x=200, y=20)
-    f6_l3 = Label(frame6, bg="orange", anchor="center")
-    f6_l3.place(width=40, height=40, x=5, y=130)
+    f6_lf2.place(width=400,height=150,x=0,y=60)
+    f6_l3 = Label(f6_lf2, text="Selecione a revisão", bg="#f58c32")
+    f6_l3.place(x=190, y=0)
+    f6_cb = ttk.Combobox(f6_lf2,values = [0,1,2,3,4,5,6,7,8,9,10],width=10)
+    f6_cb.place(x=305, y=0)
+    f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
+    f6_c1.place(x=190, y=25)
+    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value=0)
+    f6_r1.place(x=5, y=0)
+    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value=1)
+    f6_r2.place(x=5, y=20)
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value=2)
+    f6_r3.place(x=5, y=40)
+    f6_r4 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value=3)
+    f6_r4.place(x=5, y=60)
+    f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
+    f6_l3.place(width=40, height=40, x=5, y=170)
+
     bg6.pack()
     frame6.mainloop()
 
@@ -752,11 +765,11 @@ def a1_load_open():
         frame7 = Toplevel()
         frame7.resizable(False,False)
         frame7.title("A1_LOAD")
-        frame7.iconbitmap(getcwd()+"\A1ferramentas.ico")
+        frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
         f7_bg = Canvas(frame7, bg="white", width=200, height=250)
         f7_lf1 = LabelFrame(frame7)
         f7_lf1.place(width=200,height=250,x=0,y=0)
-        f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="orange")
+        f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="#f58c32")
         f7_b1.place(width=100, height=70, x=90, y=175)
         # Variáveis dos CheckButtons
         check1 = IntVar()
@@ -770,7 +783,7 @@ def a1_load_open():
         f7_c2.place(width=70, height=20, x=6, y=220)
         #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
         f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
-                   "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
+                   "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
         f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
         f7_b2.place(width=50, height=15, x=120, y=99)
         f7_l1.place(x=5,y=5)
@@ -789,11 +802,11 @@ def a1_load_open():
     frame7 = Toplevel()
     frame7.resizable(False,False)
     frame7.title("A1_LOAD")
-    frame7.iconbitmap(getcwd()+"\A1ferramentas.ico")
+    frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
     f7_bg = Canvas(frame7, bg="white", width=200, height=250)
     f7_lf1 = LabelFrame(frame7)
     f7_lf1.place(width=200,height=250,x=0,y=0)
-    f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="orange")
+    f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="#f58c32")
     f7_b1.place(width=100, height=70, x=90, y=175)
     # Variáveis dos CheckButtons
     check1 = IntVar()
@@ -807,7 +820,7 @@ def a1_load_open():
     f7_c2.place(width=70, height=20, x=6, y=220)
     #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
     f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
-               "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="orange", justify="left",anchor="nw")
+               "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
     f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
     f7_b2.place(width=50, height=15, x=120, y=99)
     f7_l1.place(x=5,y=5)
@@ -817,164 +830,9 @@ def a1_load_open():
 def a1_rev_pdf_open():
 
     """
-    Abre a janela do A1Tip.
+    Abre a janela do A1_Fluxodoc.
     """
-    def sel_arq1():
-        nonlocal arq1
-        arq1 = askdirectory()
-        if arq1 != "":
-            f8_l1.config(text="Diretório 1: "+arq1.split("/")[-1])
-        else:
-            f8_l1.config(text="Selecione o diretório da revisão anterior.")
-    
-    def sel_arq2():
-        nonlocal arq2
-        arq2 = askdirectory()
-        if arq2 != "":
-            f8_l2.config(text="Diretório 2: "+arq2.split("/")[-1])
-        else:
-            f8_l2.config(text="Selecione o diretório da revisão atual.")
-    
-    def revisar_arq():
-        def prev_image():
-            nonlocal seq_img
-            nonlocal pos
-            nonlocal RGB, R, G, B
-            if pos > 0:
-                pos -= 1
-            else:
-                return
-            img = seq_img[pos][0]
-            RGB = switch_color(img, "RGB")
-            R = switch_color(img, "Old")
-            G = switch_color(img, "New")
-            B = switch_color(img, "Cmt")
-            color_options()
-        
-        def next_image():
-            nonlocal seq_img
-            nonlocal pos
-            nonlocal RGB, R, G, B
-            if pos < len(seq_img)-1:
-                pos += 1
-            else:
-                return
-            img = seq_img[pos][0]
-            RGB = switch_color(img, "RGB")
-            R = switch_color(img, "Old")
-            G = switch_color(img, "New")
-            B = switch_color(img, "Cmt")
-            color_options()
-        
-        def color_options():
-            color = sel.get()
-            if color == "New":
-                img2 = G
-            elif color == "Old":
-                img2 = R
-            elif color == "Cmt":
-                img2 = B
-            else:
-                img2 = RGB
-            img2 = Image.fromarray(img2)
-            photo = ImageTk.PhotoImage(img2)
-            f8_sub1_l1.config(image=photo)
-            f8_sub1_l1.image = photo
-            f8_sub1_l1.update()
-        
-        def motion(event):
-            nonlocal RGB, B
-            x, y = event.x, event.y
-            RGB[y:y+10,x:x+10,2] = 255
-            RGB[y:y+10,x:x+10,1] = 0
-            RGB[y:y+10,x:x+10,0] = 0
-            B[y:y+10,x:x+10,2] = 255
-            B[y:y+10,x:x+10,1] = 0
-            B[y:y+10,x:x+10,0] = 0
-            color_options()
-        
-        nonlocal arq1
-        nonlocal arq2
-        seq_img = compare_path(arq1, arq2, label=f8_l3)
-        pos = 1
-        RGB, R, G, B = 0, 0, 0, 0
-        #GUI Revisar Arquivo.
-        frame8_sub1 = Toplevel()
-        frame8_sub1.resizable(False,False)
-        frame8_sub1.title("A1RevPDF")
-        frame8_sub1.focus_set()
-        frame8_sub1.grab_set()
-        f8_sub1_bg = Canvas(frame8_sub1, width=1010, height= 800)
-        sel = StringVar()
-        f8_sub1_lf1 = LabelFrame(frame8_sub1, text="Select")
-        f8_sub1_lf1.place(x=5, y=0, width=1000, height=50)
-        f8_sub1_r0 = Radiobutton(f8_sub1_lf1, text="RGB", anchor="nw",variable=sel, value="RGB")
-        f8_sub1_r0.place(height=20,x=0,y=0)
-        f8_sub1_r1 = Radiobutton(f8_sub1_lf1, text="Inserido", anchor="nw",variable=sel, value="New")
-        f8_sub1_r1.place(height=20,x=50,y=0)
-        f8_sub1_r2 = Radiobutton(f8_sub1_lf1, text="Removido", anchor="nw",variable=sel, value="Old")
-        f8_sub1_r2.place(height=20,x=120,y=0)
-        f8_sub1_r3 = Radiobutton(f8_sub1_lf1, text="Comentado", anchor="nw",variable=sel, value="Cmt")
-        f8_sub1_r3.place(height=20,x=200,y=0)
-        f8_sub1_b0 = Button(f8_sub1_lf1, text="Switch Color", command=color_options)
-        f8_sub1_b0.place(width=100, height=25, x=300, y=0)
-        f8_sub1_b1 = Button(f8_sub1_lf1, text="Prev", command=prev_image)
-        f8_sub1_b1.place(width=50, height=25, x=400, y=0)
-        f8_sub1_b2 = Button(f8_sub1_lf1, text="Next", command=next_image)
-        f8_sub1_b2.place(width=50, height=25, x=450, y=0)
-        f8_sub1_lf2 = LabelFrame(frame8_sub1, text="Image")
-        f8_sub1_lf2.place(x=5, y=50, width=1000, height=750)
-        f8_sub1_container = ttk.Frame(f8_sub1_lf2)
-        f8_sub1_canvas = Canvas(f8_sub1_container, width=1000, height=750)
-        f8_sub1_scrollbary = ttk.Scrollbar(f8_sub1_container, orient="vertical", command=f8_sub1_canvas.yview)
-        f8_sub1_scrollbarx = ttk.Scrollbar(f8_sub1_container, orient="horizontal", command=f8_sub1_canvas.xview)
-        f8_sub1_scrollable_frame = ttk.Frame(f8_sub1_canvas)
-        f8_sub1_scrollable_frame.bind(
-            "<Configure>",
-            lambda e: f8_sub1_canvas.configure(
-                scrollregion=f8_sub1_canvas.bbox("all")
-            )
-        )
-        f8_sub1_canvas.create_window((0, 0), window=f8_sub1_scrollable_frame, anchor="nw")
-        f8_sub1_canvas.configure(yscrollcommand=f8_sub1_scrollbary.set, xscrollcommand=f8_sub1_scrollbarx.set)
-        f8_sub1_l1 = ttk.Label(f8_sub1_scrollable_frame, text="Image")
-        f8_sub1_l1.bind("<Button-1>", motion)
-        f8_sub1_container.pack()
-        f8_sub1_scrollbarx.pack(side="bottom", fill="x")
-        f8_sub1_scrollbary.pack(side="right", fill="y")
-        f8_sub1_canvas.pack(side="left", fill="both", expand=True)
-        f8_sub1_l1.pack(side="left", fill="both")
-        f8_sub1_bg.pack()
-        prev_image()
-        frame8_sub1.mainloop()
-        return
-    
-    frame8 = Toplevel()
-    frame8.resizable(False,False)
-    frame8.title("A1RevPDF")
-    frame8.focus_set()
-    frame8.grab_set()
-    frame8.iconbitmap(getcwd()+"\A1Ferramentas.ico")
-    bg8 = Canvas(frame8, bg="white", width=400, height=100)
-    arq1 = ""
-    arq2 = ""
-    #GUI A1Tip.
-    f8_lf1 = LabelFrame(frame8, text="Arquivos")
-    f8_lf1.place(width=400,height=60,x=0,y=0)
-    f8_b1 = Button(f8_lf1, text="...", command=sel_arq1)
-    f8_b1.place(width=20, height=20, x=0, y=0)
-    f8_l1 = Label(f8_lf1, text="Selecione o diretório da revisão anterior.", bg="orange", anchor="nw")
-    f8_l1.place(width=300, height=20, x=20, y=0)
-    f8_b2 = Button(f8_lf1, text="...", command=sel_arq2)
-    f8_b2.place(width=20, height=20, x=0, y=20)
-    f8_l2 = Label(f8_lf1, text="Selecione o diretório da revisão atual.", bg="orange", anchor="nw")
-    f8_l2.place(width=300, height=20, x=20, y=20)
-    f8_b3 = Button(f8_lf1, text="Revisar", command=revisar_arq)
-    f8_b3.place(width=100, height=40, x=295, y=0)
-    f8_l3 = Label(frame8, bg="orange", anchor="center")
-    f8_l3.place(width=390, height=40, x=5, y=60)
-    bg8.pack()
-    frame8.mainloop()
+    A1_FluxoDoc()
 
 class Explica(object):
     '''
@@ -995,23 +853,24 @@ class Explica(object):
         lf4 = LabelFrame(root) #Recria o labelFrame 3
         lf4.place(width=360,height=50,x=0,y=150) #Posiciona o LabelFrame 3
         lb0 = Label(lf4, wraplength=350, text=self.text, justify='left', 
-                       background='orange', relief='solid', borderwidth=1,
-                       font=("times", "11", "normal")) #Escreve a mensagem explicativa e escreve no label0 desse frame
+                       background="#f58c32", relief='solid', borderwidth=1,
+                       font=("times", "11", "normal"), fg="#FFFFFF") #Escreve a mensagem explicativa e escreve no label0 desse frame
         lb0.place(width=350, height=40, x = 2.5, y = 2.5) #Posiciona o Frame
 
     def close(self, event=None):
         lf4 = LabelFrame(root)
         lf4.place(width=360,height=50,x=0,y=150)
-        lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
-                    background='#bceafd', relief='solid', borderwidth=1,
+        lb0 = Label(lf4, wraplength=350, text="Posicione o cursor sobre um botão para visualizar aqui sua funcionalidade", justify='left',
+                    background='#e5e5e5', relief='solid', borderwidth=1,
                     font=("times", "11", "normal"))
         lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 
+Usuario = GetUser()
 #GUI Principal.
 root = Tk()
 root.resizable(False,False)
-root.title("A1Ferramentas")
-root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
+root.title("A1Ferramentas, Olá "+ Usuario)
+root.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
 w = 360 # Largura da tela da interface
 h = 200 # Altura da tela da interface
 bg = Canvas(root, bg="white", width=w, height=h)
@@ -1024,7 +883,7 @@ y = (hs/2) - (h/2)
 # Posiciona o centro da interface no centro da tela
 root.geometry('%dx%d+%d+%d' % (w, h, x, y))
 #Importando as imagens dos botões
-A1Tip = PhotoImage(file = getcwd()+"/Icons/btnA1Tip.png") 
+A1Tip = PhotoImage(file = getcwd()+"/Icons/btnA1Tip.png")
 A1Rev = PhotoImage(file = getcwd()+"/Icons/btnA1Rev.png")
 A1Listas = PhotoImage(file = getcwd()+"/Icons/btnA1Listas.png")
 A1Pro = PhotoImage(file = getcwd()+"/Icons/btnA1Pro.png")
@@ -1035,7 +894,7 @@ A1RevPdf = PhotoImage(file = getcwd()+"/Icons/btnA1RevPdf.png")
 A1Manual = PhotoImage(file = getcwd()+"/Icons/btnA1Manual.png")
 
 lf1 = LabelFrame(root)
-lf1.place(width=360,height=50,x=0,y=0)
+lf1.place(width=360,height=150,x=0,y=0)
 b1 = Button(lf1)
 b1.config(image=A1Tip, command=a1tip_open, width="100", height="40", bd=0)
 b1.place(x=7, y=1.5)
@@ -1049,40 +908,36 @@ b3.config(image=A1Listas, command=a1list_open, width="100", height="40", bd=0)
 b3.place(x=250, y=1.5)
 button3_ttp = Explica(b3, "Gera as listas de instrumentos, linhas e válvulas manuais.")
 
-lf2 = LabelFrame(root)
-lf2.place(width=360,height=50,x=0,y=50)
-b4 = Button(lf2)
+b4 = Button(lf1)
 b4.config(image=A1Pro, command=a1pro_open, width="100", height="40", bd=0)
-b4.place(x=7, y=1.5)
+b4.place(x=7, y=51.5)
 button4_ttp = Explica(b4, "Gera a lista de materias da planta utilizando o relatório de cabos do A1Cabos.")
-b5 = Button(lf2)
+b5 = Button(lf1)
 b5.config(image=A1Book, command=a1book_open, width="100", height="40", bd=0)
-b5.place(x=128.5, y=1.5)
+b5.place(x=128.5, y=51.5)
 button5_ttp = Explica(b5, "Agrupa as planilhas de vários arquivos do excel em um único arquivo.")
-b6 = Button(lf2)
+b6 = Button(lf1)
 b6.config(image=A1MatListas, command=a1mat_listas_open, width="100", height="40", bd=0)
-b6.place(x=250, y=1.5)
+b6.place(x=250, y=51.5)
 button6_ttp = Explica(b6, "Gera as listas de materiais de secundários e lista de secundários.")
 
-lf3 = LabelFrame(root)
-lf3.place(width=360,height=50,x=0,y=100)
-b7 = Button(lf3)
+b7 = Button(lf1)
 b7.config(image=A1Load, command=a1_load_open, width="100", height="40", bd=0)
-b7.place(x=7, y=1.5)
-button7_ttp = Explica(b7, "Realiza download automático de documentos de suportes e DC´s do Greendocs provenientes de uma pasta do Excel.")
-b8 = Button(lf3)
+b7.place(x=7, y=101.5)
+button7_ttp = Explica(b7, "Realiza download automático de documentos do Greendocs provenientes de uma pasta do Excel.")
+b8 = Button(lf1)
 b8.config(image=A1RevPdf, command=a1_rev_pdf_open, width="100", height="40", bd=0)
-b8.place(width=100, height=40, x=128.5, y=1.5)
+b8.place(width=100, height=40, x=128.5, y=101.5)
 button8_ttp = Explica(b8, "Realiza a revisão entre dois arquivos com formato .pdf.")
-b0 = Button(lf3)
+b0 = Button(lf1)
 b0.config(image=A1Manual, command=a1fer_open, width="100", height="40", bd=0)
-b0.place(x=250, y=1.5)
+b0.place(x=250, y=101.5)
 button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
 
 lf4 = LabelFrame(root)
 lf4.place(width=360,height=50,x=0,y=150)
 lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
-                       background='#bceafd', relief='solid', borderwidth=1,
+                       background='#e5e5e5', relief='solid', borderwidth=1,
                        font=("times", "11", "normal"))
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
