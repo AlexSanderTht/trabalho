@@ -33,14 +33,12 @@ def format_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-<<<<<<< HEAD
 
         pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[4], skiprows=11, header=None)
 
-=======
         pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[10], skiprows=1, header=None)
     except:
->>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
+
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")

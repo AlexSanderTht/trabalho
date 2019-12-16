@@ -716,7 +716,6 @@ def a1mat_listas_open():
         elif sel == 3:
             return "lst_iso"
         
-
     #GUI A1MatListas.
     local = ""
     local_template = ""
