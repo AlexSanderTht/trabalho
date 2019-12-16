@@ -39,7 +39,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
-                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[37] == "2" and x != arq_rows[0]]
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[37] != "2" and x != arq_rows[0]]
                     arq_rows = DataFrame(rows[:], columns=["CODE","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
@@ -53,7 +53,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
-                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[3] == "2" and x != arq_rows[0]]
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[3] != "2" and x != arq_rows[0]]
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
                     arq_rows = DataFrame(rows[:], columns=header)
                 except:
@@ -75,19 +75,23 @@ def soma_lst_pri(loc_arq, **kwargs):
                     cursor.execute("""select tb_psup_eng_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
                     key1 = cursor.fetchone()
                     cursor.execute("""select tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    values["CODE"] += "-"+values["SpecFRP"]
                     key2 = cursor.fetchone()
-                    if key1[1] and eng:
-                        #Lista em inglês e tem o descritivo.
-                        key = key1
-                    elif key2[1]:
-                        #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
-                        key = key2
+                    if not key1 or not key2:
+                        print(values["CODE"])
                     else:
-                        key = key1
-                    df = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]], 
-                                    "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
-                                    "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[key[1]], "PESOT":[values["QTD"]*key[1]]})
-                    mat = mat.append(df, ignore_index=True)
+                        if key1[1] and eng:
+                            #Lista em inglês e tem o descritivo.
+                            key = key1
+                        elif key2[1]:
+                            #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
+                            key = key2
+                        else:
+                            key = key1
+                        df = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]], 
+                                        "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
+                                        "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[key[1]], "PESOT":[values["QTD"]*key[1]]})
+                        mat = mat.append(df, ignore_index=True)
     con.close()                             
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
@@ -128,11 +132,12 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 #Atualização caso a planilha seja Relatório Geral.
                 max_column = 15                 
                 new_row = True
+                #pd_sheet["CODE"] = [index, row in pd_sheet.iterrows]
                 if pd_sheet[pd_sheet.columns[0]].isin([df["TIPO"].iloc[i]]).any():
                     #Caso o código já exista na lista.
                     area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TIPO"].iloc[i]]
                     for j, value in area.iterrows():
-                        code = f"""{value[area.columns[0]]}-{value[area.columns[7]].replace('"', 'in').replace('DN ', '')}-{value[area.columns[3]]}-{value[area.columns[2]]}-{value[area.columns[4]]}"""
+                        code = f"""{value[area.columns[0]]}-{value[area.columns[7]].replace('"', 'in').replace('DN ', '')}-{value[area.columns[3]]}-{value[area.columns[2]]}-{value[area.columns[1]]}"""
                         if code == df["CODE"].iloc[i]:
                             loc = j+2
                             new_row = False
@@ -170,7 +175,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 from tb_primary_suports inner join (tb_rel_primary_suports_dc inner join tb_suports_dc 
                 on tb_rel_primary_suports_dc.tb_rel_psup_supdc_supdc_fk = tb_suports_dc.tb_supdc_pk) 
                 on tb_primary_suports.tb_psup_pk = tb_rel_primary_suports_dc.tb_rel_psup_supdc_psup_fk
-                where tb_primary_suports.tb_psup_code =?""", df["CODE"].iloc[i])
+                where tb_primary_suports.tb_psup_code =?""", df["CODE"].iloc[i].replace("-"+df["SFRP"].iloc[i], ""))
                 key = cursor.fetchall()
                 j=16
                 for values in key:
@@ -206,7 +211,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                     #Caso o código já exista na lista.
                     area = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TIPO"].iloc[i]]
                     for j, value in area.iterrows():
-                        code = f"""{value[area.columns[0]]}-{value[area.columns[7]].replace('"', 'in').replace('DN ', '')}-{value[area.columns[3]]}-{value[area.columns[2]]}-{value[area.columns[4]]}"""
+                        code = f"""{value[area.columns[0]]}-{value[area.columns[7]].replace('"', 'in').replace('DN ', '')}-{value[area.columns[3]]}-{value[area.columns[2]]}-{value[area.columns[1]]}"""
                         if code == df["CODE"].iloc[i]:
                             loc = j+2
                             new_row = False

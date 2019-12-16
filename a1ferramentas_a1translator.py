@@ -33,7 +33,7 @@ def format_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[10], skiprows=1, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[-1], skiprows=1, header=None)
     except:
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
@@ -68,24 +68,23 @@ def translate(template):
         #Converte o valor para float com 2 casas.
         #"""
         row.at[1] = format_dim(row[1])
-        if isnull(row[8]) or type(row[8]) != float:
-            row.at[8] = 0
+        if isnull(row[7]) or type(row[7]) != float:
+            row.at[7] = 0
         else:
-            row.at[4] = round(row[4], 2)
+            row.at[7] = round(row[7], 2)
         #"""
         code = f"""{row[0]}-{row[1]}-{row[2]}-{row[3]}"""
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code=?", code)
         key = cursor.fetchone()
         if not key:
-            pass
-            #cursor.execute(f"""insert into tb_primary_suports (tb_psup_code,
-            #                                                    tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
-            #                   values ('{code}',
-            #                   {row[2]}, {row[3]}, {row[4]}, '{row[1]}')""") 
-        else:
-            cursor.execute(f"""update tb_primary_suports set 
-                           tb_psup_weight = {row[4]}
-                           where tb_psup_code = '{code}'""") 
+            cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
+                                                                tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
+                               values ('{code}', '{row[8]}', '{row[9]}',
+                               {row[2]}, {row[3]}, {row[7]}, '{row[1]}')""") 
+        #else:
+        #    cursor.execute(f"""update tb_primary_suports set 
+        #                   tb_psup_weight = {row[4]}
+        #                   where tb_psup_code = '{code}'""") 
         con.commit()
     #Lista de DC para primários. template = LISTA SUPORTES PRIMARIOS AC + DC.xlsx pd_wb.sheet_names[5]
     pd_sheet.dropna(subset=[0], inplace=True)

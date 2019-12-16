@@ -101,6 +101,7 @@ def list_template(template, total_column, rev):
             column_h_value = 0
         pyxl_sheet.cell(row=i, column=total_column-1).value = max(column_g_value, column_h_value)
         pyxl_sheet.cell(row=i, column=total_column).value = 0
+        pyxl_sheet.cell(row=i, column=total_column+2).value = "CANCELADA"
         if type(pyxl_sheet.cell(row=11, column=total_column+4).value) == str:
             pyxl_sheet.cell(row=i, column=total_column+4).value = 0
     #Apaga os dados do Anexo II.

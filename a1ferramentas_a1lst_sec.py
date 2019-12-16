@@ -134,15 +134,15 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_e_value = verifica_valor(pyxl_sheet.cell(row=loc,column=5).value,float)
                 column_j_value = verifica_valor(pyxl_sheet.cell(row=loc,column=10).value,float)
-                column_k_value = verifica_valor(pyxl_sheet.cell(row=loc,column=11).value,float)
+                column_i_value = verifica_valor(pyxl_sheet.cell(row=loc,column=9).value,float)
                 if type(column_e_value) != float:
                     column_e_value = 0.0
                 if type(column_j_value) != float:
                     column_j_value = 0.0
-                if type(column_k_value) != float:
-                    column_k_value = 0.0
+                if type(column_i_value) != float:
+                    column_i_value = 0.0
                 pyxl_sheet.cell(row=loc,column=10).value = round(column_j_value + df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=11).value = round(column_k_value + df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i] - column_i_value,2)
                 #Marca revisa caso houver mudanças.
                 if not new_row:
                     if new_value:

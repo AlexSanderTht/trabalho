@@ -13,7 +13,7 @@ create table tb_primary_suports(
 )engine = MyISAM;
 #alter table tb_primary_suports auto_increment=0;
 #delete from tb_primary_suports;
-select * from tb_primary_suports;
+select * from tb_primary_suports where tb_psup_code = 'STL105-20in-100-207';
 select * from tb_primary_suports where tb_psup_pt_desc = 'nan' or tb_psup_pt_desc = '-' or tb_psup_pt_desc is null;
 select * from tb_primary_suports where tb_psup_eng_desc = 'nan' or tb_psup_eng_desc = '-' or tb_psup_eng_desc is null;
 select * from tb_primary_suports where tb_psup_weight = 0 or tb_psup_weight is null;
