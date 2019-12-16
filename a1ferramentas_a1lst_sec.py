@@ -43,7 +43,7 @@ def soma_lst_sec(loc_arq, **kwargs):
                 label.place(width=int(350*index_arq/len_dir)+40)
                 label.configure(text=f"ETAPA: 1/2\n{round(index_arq*100/len_dir, 2)}%")
                 label.update()
-            if "." not in file:
+            if "LISTA-SECUNDÁRIOS" in file:
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]

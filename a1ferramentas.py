@@ -662,20 +662,8 @@ def a1mat_listas_open():
         else:
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
-    
-    def verifica_tip():
-        sel = sel_lista.get()
-        if sel == 0:
-            return "mat_sec"
-        elif sel == 1:
-            return "lst_sec"
-        elif sel == 2:
-            return "lst_pri"
-        elif sel == 3:
-            return "lst_iso"        
-   
     def gerar_tip():
-        tipo_lista = verifica_tip()
+        tipo_lista = sel_lista.get()
         nonlocal local_template
         if tipo_lista == "mat_sec":
             func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
@@ -704,15 +692,21 @@ def a1mat_listas_open():
 
                     return
             
-            messagebox.showinfo("Aviso", "Não foi possível criar a lista de materiais!")
+            messagebox.showinfo("Aviso", "Selecione o número da revisão!")
             return
+        else:
+            messagebox.showinfo("Aviso", "Erro na etapa 1!")
     
     #GUI A1MatListas.
     local = ""
     local_template = ""
-    sel_lista = IntVar()
+    sel_lista = StringVar()
     trans_str = IntVar()
-    frame6 = Tk()
+    frame6 = Toplevel()
+    frame6.resizable(False,False)
+    frame6.title("A1MatListas")
+    frame6.focus_set()
+    frame6.grab_set()
     frame6.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg6 = Canvas(frame6, bg="white", width=400, height=210)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
@@ -735,13 +729,13 @@ def a1mat_listas_open():
     f6_cb.place(x=305, y=0)
     f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
     f6_c1.place(x=190, y=25)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value=0)
+    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
     f6_r1.place(x=5, y=0)
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value=1)
+    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
     f6_r2.place(x=5, y=20)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value=2)
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
     f6_r3.place(x=5, y=40)
-    f6_r4 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value=3)
+    f6_r4 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value="lst_iso" )
     f6_r4.place(x=5, y=60)
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
     f6_l3.place(width=40, height=40, x=5, y=170)
@@ -766,6 +760,8 @@ def a1_load_open():
         frame7 = Toplevel()
         frame7.resizable(False,False)
         frame7.title("A1_LOAD")
+        frame7.focus_set()
+        frame7.grab_set()
         frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
         f7_bg = Canvas(frame7, bg="white", width=200, height=250)
         f7_lf1 = LabelFrame(frame7)
@@ -803,6 +799,8 @@ def a1_load_open():
     frame7 = Toplevel()
     frame7.resizable(False,False)
     frame7.title("A1_LOAD")
+    frame7.focus_set()
+    frame7.grab_set()
     frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
     f7_bg = Canvas(frame7, bg="white", width=200, height=250)
     f7_lf1 = LabelFrame(frame7)
