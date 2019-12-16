@@ -5,12 +5,10 @@ Created on Mon Dec  9 11:10:25 2019
 @author: marcelo.filho
 """
 
-<<<<<<< HEAD
 from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-=======
 from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk
 from os import getcwd, makedirs
 from pyodbc import connect
@@ -18,8 +16,6 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from a1ferramentas_a1rev_pdf import compare_files3, switch_color
 from tkinter.filedialog import askdirectory
 from PIL import Image, ImageTk
-
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
 
 def A1_FluxoDoc():
     
@@ -64,16 +60,10 @@ def A1_FluxoDoc():
                 if verifica_Cons(str(cb3.get()), 'Documento'):
                     if verifica_Cons(str(cb4.get()), 'Revisão'):
                         print("Chamar tela do A1 rev image")
-<<<<<<< HEAD
-                    else:
-                        print("Num sei, to loko")
-            
-=======
                         a1_rev_pdf_open()                        
                     else:
                         print("Num sei, to loko")
         
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
     def verifica_Cad():
         try:
             str(cb1.get())
@@ -116,11 +106,6 @@ def A1_FluxoDoc():
         
     def Atualiza():
         nonlocal Cursor_Os, Cursor_Sub, Cursor_Doc, Cursor_Rev, cursor, con
-<<<<<<< HEAD
-        
-=======
-
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
         cursor.execute("select tb_doc_area_os from tb_doc_area") #Recebe as OS cadastradas
         Cursor_Os = [x[0] for x in cursor.fetchall()]
         cursor.execute("select tb_doc_subareas_desc from tb_doc_subareas") #Recebe as Sub-áreas cadastradas
@@ -155,15 +140,8 @@ def A1_FluxoDoc():
         except FileExistsError:
             existe = True
         pass
-<<<<<<< HEAD
-    
-    try:
-        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")
-=======
-
     try:
         con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
         cursor = con.cursor()
     except:
         messagebox("Erro","Não há conexão com o banco de dados")
@@ -240,9 +218,6 @@ def A1_FluxoDoc():
     Atualiza_cmb()
     
     bg.pack()
-<<<<<<< HEAD
-    frame1.mainloop()
-=======
     frame1.mainloop()
   
 def a1_rev_pdf_open():
@@ -361,4 +336,3 @@ def a1_rev_pdf_open():
     f_lf2_cont_canv_frame_l1.pack(side="left", fill="both")
     f_bg.pack()
     frame.mainloop()
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859

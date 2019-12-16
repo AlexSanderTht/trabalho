@@ -5,14 +5,9 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-'#F37B15'
 
 from os import startfile, getcwd
-<<<<<<< HEAD
-from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar,
-=======
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 from PIL import Image, ImageTk
@@ -28,12 +23,8 @@ from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from A1_Fluxodoc import A1_FluxoDoc
-<<<<<<< HEAD
-=======
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 
-
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -671,18 +662,19 @@ def a1mat_listas_open():
     #Gera típico.
     
     def verifica_tip():
-<<<<<<< HEAD
+
         try:
             sel_lista.get()
         except:
             messagebox.showinfo("Aviso", "Selecione um tipo de lista!")
             frame6.focus()
             return False
-        if sel_lista.get() == "lst_sec" or sel_lista.get() == "lst_pri" or sel_lista.get() == "mat_sec":
+        if sel_lista.get() == "lst_iso" or sel_lista.get() == "lst_sec" or sel_lista.get() == "lst_pri" or sel_lista.get() == "mat_sec":
             return True
         else:
             return False
         print(sel_lista.get())
+        
     def gerar_tip():
         
         if verifica_tip():
@@ -713,7 +705,7 @@ def a1mat_listas_open():
                         return
                 else:
                     messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
-=======
+
         sel = sel_lista.get()
         if sel == 0:
             return "mat_sec"
@@ -722,55 +714,18 @@ def a1mat_listas_open():
         elif sel == 2:
             return "lst_pri"
         elif sel == 3:
-            return "lst_iso"        
-    def gerar_tip():
-        tipo_lista = verifica_tip()
-        nonlocal local_template
-        if tipo_lista == "mat_sec":
-            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
-                                                                                             "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
-        elif tipo_lista == "lst_sec":
-            func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
-        elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, None, None, None
-        elif tipo_lista == "lst_iso":
-            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {"Relatório Geral":[1,2], "Anexo II Relat Total Linha":[1,1], "Anexo III Lista Iso":[2,2]}
+            return "lst_iso"
         
-        tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
-        if not tip.empty:                
-            rev = verifica_valor(f6_cb.get(), int)
-            if type(rev) == int:
-                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
-                if printip != None:
-                    if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=["CAPA", "Anexo II Relat Total Linha", "Anexo III Lista Iso"]) #Verifica as mudanças no workbook.
-                    saveas = askdirectory()
-                    if saveas != "":
-                        printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                        printip.close()
-                        messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
-                        startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
-                    return
-            
-            messagebox.showinfo("Aviso", "Não foi possível criar a lista de materiais!")
-            return
-    
     #GUI A1MatListas.
     local = ""
     local_template = ""
     sel_lista = IntVar()
     trans_str = IntVar()
-<<<<<<< HEAD
     frame6 = Toplevel()
     frame6.resizable(False,False)
     frame6.title("A1MatListas")
     frame6.focus_set()
     frame6.grab_set()
-=======
-    frame6 = Tk()
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
     frame6.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg6 = Canvas(frame6, bg="white", width=400, height=210)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
@@ -791,7 +746,6 @@ def a1mat_listas_open():
     f6_l3.place(x=190, y=0)
     f6_cb = ttk.Combobox(f6_lf2,values = [0,1,2,3,4,5,6,7,8,9,10],width=10)
     f6_cb.place(x=305, y=0)
-<<<<<<< HEAD
     f6_c1 = Checkbutton(f6_lf2, text="Mat Sec in English", variable=trans_str, onvalue=True, offvalue=False)
     f6_c1.place(x=5, y=60)
     f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
@@ -805,21 +759,6 @@ def a1mat_listas_open():
     f6_r3.option_clear()
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
     f6_l3.place(width=40, height=40, x=5, y=170)
-=======
-    f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
-    f6_c1.place(x=190, y=25)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value=0)
-    f6_r1.place(x=5, y=0)
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value=1)
-    f6_r2.place(x=5, y=20)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value=2)
-    f6_r3.place(x=5, y=40)
-    f6_r4 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value=3)
-    f6_r4.place(x=5, y=60)
-    f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
-    f6_l3.place(width=40, height=40, x=5, y=170)
-
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
     bg6.pack()
     frame6.mainloop()
 
@@ -840,6 +779,8 @@ def a1_load_open():
         frame7 = Toplevel()
         frame7.resizable(False,False)
         frame7.title("A1_LOAD")
+        frame7.focus_set()
+        frame7.grab_set()
         frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
         f7_bg = Canvas(frame7, bg="white", width=200, height=250)
         f7_lf1 = LabelFrame(frame7)
@@ -866,6 +807,7 @@ def a1_load_open():
         frame7.mainloop()
     else:
         messagebox.showinfo("Aviso", "Você não tem autorização para utilizar esse recurso no momento!")
+        frame7.destroy()
 
     def read():
             Moz = check1.get()
@@ -876,6 +818,8 @@ def a1_load_open():
         startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
     frame7 = Toplevel()
     frame7.resizable(False,False)
+    frame7.focus_set()
+    frame7.grab_set()
     frame7.title("A1_LOAD")
     frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
     f7_bg = Canvas(frame7, bg="white", width=200, height=250)
@@ -907,10 +851,7 @@ def a1_rev_pdf_open():
     """
     Abre a janela do A1_Fluxodoc.
     """
-<<<<<<< HEAD
-    
-=======
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
+
     A1_FluxoDoc()
 
 class Explica(object):
