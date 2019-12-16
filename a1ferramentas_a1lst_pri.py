@@ -39,8 +39,8 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
-                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[3] == "2"]
-                    arq_rows = DataFrame(rows[1:], columns=["CODE","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[37] == "2" and x != arq_rows[0]]
+                    arq_rows = DataFrame(rows[:], columns=["CODE","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({})
@@ -53,8 +53,9 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
-                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[37] == "2"]
-                    arq_rows = DataFrame(rows[1:], columns=rows[0])
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[3] == "2" and x != arq_rows[0]]
+                    header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
+                    arq_rows = DataFrame(rows[:], columns=header)
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({})
