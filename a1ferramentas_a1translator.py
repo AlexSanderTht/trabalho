@@ -34,10 +34,14 @@ def translate(template):
     try:
         pd_wb = ExcelFile(template)
 <<<<<<< HEAD
+<<<<<<< HEAD
         pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[4], skiprows=11, header=None)
 =======
         pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[1], skiprows=11, header=None)
 >>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
+=======
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[10], skiprows=1, header=None)
+>>>>>>> Luiz_Rocha
     except:
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
@@ -70,36 +74,44 @@ def translate(template):
         else:
             row.at[2] = str(int(row[2]))
         #Converte o valor para float com 2 casas.
+        #"""
         row.at[1] = format_dim(row[1])
+<<<<<<< HEAD
 <<<<<<< HEAD
         if isnull(row[8]) or type(row[8]) != float:
 =======
         if isnull(row[8]):
 >>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
             row.at[8] = 0
+=======
+        if isnull(row[4]):
+            row.at[4] = 0
+>>>>>>> Luiz_Rocha
         else:
-            row.at[8] = round(row[8], 2)
+            row.at[4] = round(row[4], 2)
+        #"""
         code = f"""{row[0]}-{row[1]}-{row[2]}-{row[3]}"""
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code=?", code)
         key = cursor.fetchone()
         if not key:
-            cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
-                                                                tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
-                               values ('{code}','{row[4]}','-',
-                               {row[2]}, {row[3]}, {row[8]}, '{row[1]}')""") 
+            pass
+            #cursor.execute(f"""insert into tb_primary_suports (tb_psup_code,
+            #                                                    tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
+            #                   values ('{code}',
+            #                   {row[2]}, {row[3]}, {row[4]}, '{row[1]}')""") 
         else:
-            cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[4]}', 
-                           tb_psup_eng_desc = '-',
-                           tb_psup_weight = {row[8]}
+            cursor.execute(f"""update tb_primary_suports set 
+                           tb_psup_weight = {row[4]}
                            where tb_psup_code = '{code}'""") 
         con.commit()
     #Lista de DC para primários. template = LISTA SUPORTES PRIMARIOS AC + DC.xlsx pd_wb.sheet_names[5]
     pd_sheet.dropna(subset=[0], inplace=True)
     for index, row in pd_sheet.iterrows():
         cursor.execute("select tb_supdc_pk from tb_suports_dc where tb_supdc_code=?", row[0])
-        row[1] = row[1].replace("'", '"')
+        #row[1] = row[1].replace("'", '"')
         key = cursor.fetchone()
         if not key:
+<<<<<<< HEAD
 <<<<<<< HEAD
             cursor.execute(f"""insert into tb_suports_dc (tb_supdc_code, tb_supdc_pt_desc) 
                                    values ('{row[0]}', '{row[1]}')""") 
@@ -112,6 +124,14 @@ def translate(template):
             cursor.execute(f"""update tb_suports_dc set tb_supdc_eng_desc = '{row[1]}', 
                            tb_supdc_weight = {0}
 >>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
+=======
+            pass
+            #cursor.execute(f"""insert into tb_suports_dc (tb_supdc_code, tb_supdc_weight, tb_supdc_supplied, tb_supdc_eng_desc) 
+            #                       values ('{row[0]}', {0}, '{row[5]}', '{row[1]}')""") 
+        else:
+            cursor.execute(f"""update tb_suports_dc set 
+                           tb_supdc_supplied = '{row[1]}'
+>>>>>>> Luiz_Rocha
                            where tb_supdc_code =? """, row[0]) 
         con.commit()
     #Lista de suportes por DC. template = LISTA COMPLETA DC SUP PRIM.xls pd_wb.sheet_names[1]

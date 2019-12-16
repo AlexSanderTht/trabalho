@@ -224,7 +224,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
         #Caso tenha um label para ser usado como barra de progresso.
         if label:
             label.place(width=int(350*i/df.shape[0])+40)
-            label.configure(text=f"ETAPA: 3/3\n{round((i+1)*100/df.shape[0], 2)}")
+            label.configure(text=f"ETAPA: 3/3\n{round((i+1)*100/df.shape[0], 2)}%")
             label.update()
         #Atualização caso a planilha seja Anexo II.
         loc = pyxl_sheet.max_row+1
@@ -275,6 +275,5 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                 if pyxl_sheet.cell(row=i,column=rev_column-1).value == None:
                     pyxl_sheet.cell(row=i,column=rev_column-1).value = 0
                 pyxl_sheet.cell(row=i,column=rev_column).value = round(pyxl_sheet.cell(row=i,column=rev_column).value, 2)
-                pyxl_sheet.cell(row=i,column=rev_column+2).value = round(pyxl_sheet.cell(row=i,column=rev_column+2).value, 2)
-        
+                pyxl_sheet.cell(row=i,column=rev_column+2).value = round(pyxl_sheet.cell(row=i,column=rev_column+2).value, 2)        
     return pyxl_wb, pd_wb
