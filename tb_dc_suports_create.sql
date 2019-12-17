@@ -14,3 +14,5 @@ select * from tb_suports_dc;
 select tb_supdc_code from tb_suports_dc where tb_supdc_pt_desc = 'nan' or tb_supdc_pt_desc = '-' or tb_supdc_pt_desc is null;
 select tb_supdc_code from tb_suports_dc where tb_supdc_eng_desc = 'nan' or tb_supdc_eng_desc = '-' or tb_supdc_eng_desc is null;
 select * from tb_suports_dc where tb_supdc_supplied = 'nan' or tb_supdc_supplied = '-' or tb_supdc_supplied is null;
+select * from tb_suports_dc;
+update tb_suports_dc set tb_supdc_supplied = 'Assembled' where tb_supdc_supplied = 'ASSEMBLED';  

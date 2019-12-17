@@ -68,7 +68,7 @@ def soma_lst_sec(loc_arq, **kwargs):
                                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
                         mat = mat.append(df, ignore_index=True)                         
     mat.dropna(subset=["TAG"], inplace=True)
-    mat.sort_values(by=["TIPO"], inplace=True)
+    mat.sort_values(by=["TIPO", "TAG"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
     return mat, mat2
 
@@ -83,6 +83,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
     """  
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 10, rev)
     label = kwargs.get("label")
+    eng = kwargs.get("eng")
     for i in range(df.shape[0]):
         if label:
             #Caso tenha um label para ser usado como barra de progresso.
@@ -107,11 +108,14 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                     pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=5).value = df["REV"].iloc[i]
                     pyxl_sheet.cell(row=loc,column=9).value = 0
-                    pyxl_sheet.cell(row=loc,column=12).value = "FABRICA"
+                    if eng:
+                        pyxl_sheet.cell(row=loc,column=12).value = "MANUFACTURE"
+                    else:
+                        pyxl_sheet.cell(row=loc,column=12).value = "FABRICA"
                     new_row = True
                 #Verifica se existe alguma alteração para marcar a revisão.
                 new_value = False
-                if df["TIPO"].iloc[i] == "ESPECIAL":
+                if "SPECIAL" in df["TIPO"].iloc[i]:
                     new_value = False
                 elif verificar_valores(pyxl_sheet.cell(row=loc,column=2).value,df["TIPI"].iloc[i]):
                     new_value = True
@@ -144,10 +148,14 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=10).value = round(column_j_value + df["QUANT"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i] - column_i_value,2)
                 #Marca revisa caso houver mudanças.
+                if eng:
+                    revision = "REVIEW"
+                else:
+                    revision = "REVISA"
                 if not new_row:
                     if new_value:
                         pyxl_sheet.cell(row=loc,column=5).value = round(column_e_value + 1,2)
-                        pyxl_sheet.cell(row=loc,column=12).value = "REVISA"
+                        pyxl_sheet.cell(row=loc,column=12).value = revision
                     else:
                         pyxl_sheet.cell(row=loc,column=12).value = "-" 
             elif title == title_list[1]:

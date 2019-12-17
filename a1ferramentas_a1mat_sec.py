@@ -154,7 +154,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             pd_sheet = pd_wb.parse(sheet_name=title)
             #Atualização caso a planilha seja Relatório Geral.
             if title == title_list[0]:
-                max_column = 11
+                max_column = 10
                 if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
                     loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2

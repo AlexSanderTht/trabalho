@@ -13,6 +13,7 @@ from pyodbc import connect
 
 from a1ferramentas_a1mat_listas import list_template
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
+from a1ferramentas_a1translator import format_dim
 
 
 def soma_lst_pri(loc_arq, **kwargs):
@@ -70,7 +71,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     values["QTD"] = verifica_valor(values["QTD"], float)
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
-                    values["Diam."] = "DN "+values["Diam."].replace('in', '"')
+                    #values["Diam."] = "DN "+values["Diam."].replace('in', '"')
                     key = False
                     cursor.execute("""select tb_psup_eng_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
                     key1 = cursor.fetchone()
@@ -159,23 +160,14 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=14).value = df["PESOU"].iloc[i]
                 #Quantidade da revisão anterior será utilizada para calcular o status atual.
                 pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=12).value = round(df["QUANT"].iloc[i] - pyxl_sheet.cell(row=loc,column=10).value,2)
                 pyxl_sheet.cell(row=loc,column=15).value = round(df["PESOT"].iloc[i],2)
-                #Sinalização do status do material.
-                column_l_value = pyxl_sheet.cell(row=loc,column=12).value
-                if column_l_value == 0.0:
-                    pyxl_sheet.cell(row=loc,column=13).value = "-"
-                elif column_l_value > 0.0:
-                    pyxl_sheet.cell(row=loc,column=13).value = "COMPRA"
-                elif column_l_value < 0.0:
-                    pyxl_sheet.cell(row=loc,column=13).value = "SOBRA"
                 #Faz os DCs no relatório geral.
-                cursor.execute("""
+                cursor.execute(f"""
                 select tb_supdc_supplied, tb_supdc_code, tb_rel_psup_supdc_size, tb_rel_psup_supdc_quantity, tb_supdc_pt_desc, tb_supdc_eng_desc 
                 from tb_primary_suports inner join (tb_rel_primary_suports_dc inner join tb_suports_dc 
                 on tb_rel_primary_suports_dc.tb_rel_psup_supdc_supdc_fk = tb_suports_dc.tb_supdc_pk) 
                 on tb_primary_suports.tb_psup_pk = tb_rel_primary_suports_dc.tb_rel_psup_supdc_psup_fk
-                where tb_primary_suports.tb_psup_code =?""", df["CODE"].iloc[i].replace("-"+df["SFRP"].iloc[i], ""))
+                where tb_primary_suports.tb_psup_code like '{df['TIPO'].iloc[i]}-{df['DIM'].iloc[i]}%'""")
                 key = cursor.fetchall()
                 j=16
                 for values in key:
@@ -248,12 +240,32 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
                 if j==6:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    #Formatação da coluna de revisão.            
-    for i in range(12, pyxl_sheet.max_row):
+    #Formatação da coluna de revisão.
+    if eng:
+        desc = ["PURCHASE", "REMAINING/LEFTOVERS"]  
+    else:
+        desc = ["COMPRA", "SOBRA"]          
+    for i in range(12, pyxl_sheet.max_row+1):
         for title in title_list[:-1]:
             pyxl_sheet = pyxl_wb[title]
             if title == title_list[0]:
-                pass
+                #Sinalização do status do material.
+                column_j_value = verifica_valor(pyxl_sheet.cell(row=i,column=10).value,float)
+                column_k_value = verifica_valor(pyxl_sheet.cell(row=i,column=11).value,float)
+                if type(column_j_value) != float:
+                    column_j_value = 0.0
+                if type(column_k_value) != float:
+                    column_k_value = 0.0
+                pyxl_sheet.cell(row=i,column=12).value = round(column_k_value - column_j_value,2)
+                column_l_value = pyxl_sheet.cell(row=i,column=12).value
+                if type(column_l_value) != float:
+                    column_l_value = 0.0
+                if column_l_value == 0.0:
+                    pyxl_sheet.cell(row=i,column=13).value = "-"
+                elif column_l_value > 0.0:
+                    pyxl_sheet.cell(row=i,column=13).value = desc[0]
+                elif column_l_value < 0.0:
+                    pyxl_sheet.cell(row=i,column=13).value = desc[1]
             elif title == title_list[1]:
                 if pyxl_sheet.cell(row=i,column=rev_column).value == None:
                     pyxl_sheet.cell(row=i,column=rev_column).value = 0
@@ -279,8 +291,8 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
         pyxl_sheet.cell(row=loc,column=2).value = df2["ID"].iloc[i]
         pyxl_sheet.cell(row=loc,column=3).value = df2["DESC"].iloc[i]
         pyxl_sheet.cell(row=loc,column=7).value = df2["DIM"].iloc[i]
-        pyxl_sheet.cell(row=loc,column=8).value = df2["L"].iloc[i]
-        pyxl_sheet.cell(row=loc,column=9).value = df2["H"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=8).value = df2["H"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=9).value = df2["L"].iloc[i]
         pyxl_sheet.cell(row=loc,column=10).value = df2["DESP"].iloc[i]
         #Formatação das células.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
