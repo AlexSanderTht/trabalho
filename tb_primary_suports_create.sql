@@ -17,3 +17,4 @@ select * from tb_primary_suports;
 select * from tb_primary_suports where tb_psup_pt_desc = 'nan' or tb_psup_pt_desc = '-' or tb_psup_pt_desc is null;
 select * from tb_primary_suports where tb_psup_eng_desc = 'nan' or tb_psup_eng_desc = '-' or tb_psup_eng_desc is null;
 select * from tb_primary_suports where tb_psup_weight = 0 or tb_psup_weight is null;
+select * from tb_primary_suports where tb_psup_code like 'SAC102-8in%';

@@ -11,7 +11,7 @@ from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
 
 def format_dim(str_num):
-    #Retorna o diâmetro formatado.
+    #Retorna o diâmetro formatado. 1.5in
     str_num = str_num.replace("DN ", "").replace('"', "")
     int_num = str_num.split(".")
     if "/" in str_num:
@@ -29,11 +29,26 @@ def format_dim(str_num):
         float_num = 0
         return str(int(int_num+float_num))+"in"
 
+def reformat_dim(str_num):
+    #Retorna o diâmetro formatado. DN 1.1/2"
+    str_num = str_num.replace('in', '')
+    int_num = str_num.split(".")
+    float_num = ''
+    if "." in str_num:
+        if int_num[1] == '5':
+            float_num = '.1/2' 
+        elif int_num[1] == '75':
+            float_num = '.3/4'
+        elif int_num[1] == '25':
+            float_num = '.1/4'
+    int_num = int_num[0]
+    return 'DN '+int_num+float_num+'"'
+
 
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[1], skiprows=11, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[6], skiprows=1, header=None)
     except:
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
@@ -67,13 +82,14 @@ def translate(template):
             row.at[2] = str(int(row[2]))
         #Converte o valor para float com 2 casas.
         #"""
-        row.at[7] = format_dim(row[7])
-        #if isnull(row[7]) or type(row[7]) != float:
-        #    row.at[7] = 0
+        #row.at[1] = format_dim(row[1])
+        #if isnull(row[8]) or type(row[8]) != float:
+        #    row.at[8] = 0
         #else:
-        #    row.at[7] = round(row[7], 2)
+        #    row.at[8] = round(row[8], 2)
         #"""
-        code = f"""{row[0]}-{row[7]}-{row[2]}-{row[3]}"""
+        code = f"""{row[0]}-{row[1]}-{row[2]}-{row[3]}"""
+        #code = row[0]
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code=?", code)
         key = cursor.fetchone()
         if not key:
@@ -84,9 +100,9 @@ def translate(template):
             #                   {row[2]}, {row[3]}, {row[7]}, '{row[1]}')""") 
         else:
             cursor.execute(f"""update tb_primary_suports set 
-                           tb_psup_eng_desc = '{row[5]}'
+                           tb_psup_pt_desc = '{row[5]}'
                            where tb_psup_code = '{code}'""") 
-        con.commit()
+    con.commit()
     #Lista de DC para primários. template = LISTA SUPORTES PRIMARIOS AC + DC.xlsx pd_wb.sheet_names[5]
     pd_sheet.dropna(subset=[0], inplace=True)
     for index, row in pd_sheet.iterrows():
@@ -105,11 +121,24 @@ def translate(template):
     pd_sheet.dropna(subset=[2,3], inplace=True)
     #Daqui
     for index, row in pd_sheet.iterrows():
-        row.at[7] = format_dim(row[7])
-        if isnull(row[13]):
-            row.at[13] = 0
+         #Caso dimensão L  estiver como não se aplica.
+        if type(row[3]) == str:
+            row.at[3] = '0'
         else:
-            row.at[13] = round(float(row[13]), 2)
+            row.at[3] = str(int(row[3]))
+        #Caso dimensão H  estiver como não se aplica.
+        if type(row[2]) == str:
+            row.at[2] = '0'
+        else:
+            row.at[2] = str(int(row[2]))
+        #Converte o valor para float com 2 casas.
+        #"""
+        row.at[7] = format_dim(row[7])
+        #if isnull(row[8]) or type(row[8]) != float:
+        #    row.at[8] = 0
+        #else:
+        #    row.at[8] = round(row[8], 2)
+        #"""
         code = f"""{row[0]}-{row[7]}-{row[3]}-{row[2]}"""
         for column in [15, 18, 21, 24, 27, 30, 33]:
             if column > 21:
@@ -132,18 +161,16 @@ def translate(template):
             cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", code)
             key1 = cursor.fetchone()
             if not key1:
-                cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_eng_desc,
-                                                                    tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
+                cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc,
+                                                                    tb_psup_h, tb_psup_l, tb_psup_dimension) 
                                    values ('{code}','{row[5]}',
-                                   {row[3]}, {row[2]}, {row[13]}, '{row[7]}')""")
+                                   {row[3]}, {row[2]}, '{row[7]}')""")
                 con.commit()
                 cursor.execute(f"select last_insert_id() from tb_primary_suports")
                 key1 = cursor.fetchone()
             else:
-                cursor.execute(f"""update tb_primary_suports set tb_psup_eng_desc = '{row[5]}', 
-                               tb_psup_weight = {row[13]}
+                cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[5]}' 
                                where tb_psup_code = '{code}'""") 
-                con.commit()
             #Encontra a chave primária da tabela suports_dc.
             if '-' not in dc:
                 cursor.execute("select tb_supdc_pk from tb_suports_dc where tb_supdc_code =?", dc)
@@ -165,10 +192,13 @@ def translate(template):
                                                                           tb_rel_psup_supdc_size, tb_rel_psup_supdc_quantity, tb_rel_psup_supdc_code) 
                                            values ({key1[0]}, {key2[0]}, {sz}, {qnt}, '{dc_code}')""") 
                 else:
-                    cursor.execute(f"""update tb_rel_primary_suports_dc set tb_rel_psup_supdc_size = {sz}, 
+                    cursor.execute(f"""update tb_rel_primary_suports_dc set 
+                                   tb_rel_psup_supdc_psup_fk = {key1[0]},
+                                   tb_rel_psup_supdc_supdc_fk = {key2[0]},
+                                   tb_rel_psup_supdc_size = {sz}, 
                                    tb_rel_psup_supdc_quantity = {qnt}
                                    where tb_rel_psup_supdc_pk =? """, key[0]) 
-                con.commit()
+    con.commit()
     #Aki.
     con.close()
 
