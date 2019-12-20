@@ -69,7 +69,6 @@ def list_template(template, total_column, rev):
         pyxl_wb.save(bk_template)
         pd_wb = ExcelFile(bk_template)
         remove(bk_template)
-        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)#apagar
         for i in range(12, pyxl_sheet.max_row+1):
             qtd = 0
             for j in range(1, rev_column):
@@ -94,7 +93,6 @@ def list_template(template, total_column, rev):
     pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
     #Faz o balanço para todo o relatório geral.
     pyxl_sheet = pyxl_wb[title_list[0]]
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)#apagar
     for i in range(12, pyxl_sheet.max_row+1):        
         column_g_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column-1).value,float)
         column_h_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)

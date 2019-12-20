@@ -10,8 +10,9 @@ from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
 
+
 def format_dim(str_num):
-    #Retorna o diâmetro formatado. 1.5in
+    #Retorna o diâmetro formatado. 1.1/5" -> 1.5in
     str_num = str_num.replace("DN ", "").replace('"', "")
     int_num = str_num.split(".")
     if "/" in str_num:
@@ -29,8 +30,9 @@ def format_dim(str_num):
         float_num = 0
         return str(int(int_num+float_num))+"in"
 
+
 def reformat_dim(str_num):
-    #Retorna o diâmetro formatado. DN 1.1/2"
+    #Retorna o diâmetro formatado. 1.5in -> DN 1.1/2"
     str_num = str_num.replace('in', '')
     int_num = str_num.split(".")
     float_num = ''
@@ -48,7 +50,7 @@ def reformat_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[6], skiprows=1, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[0], skiprows=10, header=None)
     except:
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
@@ -82,11 +84,11 @@ def translate(template):
             row.at[2] = str(int(row[2]))
         #Converte o valor para float com 2 casas.
         #"""
-        #row.at[1] = format_dim(row[1])
-        #if isnull(row[8]) or type(row[8]) != float:
-        #    row.at[8] = 0
-        #else:
-        #    row.at[8] = round(row[8], 2)
+        row.at[1] = format_dim(row[1])
+        if isnull(row[8]) or type(row[8]) != float:
+            row.at[8] = 0
+        else:
+            row.at[8] = round(row[8], 2)
         #"""
         code = f"""{row[0]}-{row[1]}-{row[2]}-{row[3]}"""
         #code = row[0]
@@ -100,7 +102,7 @@ def translate(template):
             #                   {row[2]}, {row[3]}, {row[7]}, '{row[1]}')""") 
         else:
             cursor.execute(f"""update tb_primary_suports set 
-                           tb_psup_pt_desc = '{row[5]}'
+                           tb_psup_weight = {row[8]}
                            where tb_psup_code = '{code}'""") 
     con.commit()
     #Lista de DC para primários. template = LISTA SUPORTES PRIMARIOS AC + DC.xlsx pd_wb.sheet_names[5]

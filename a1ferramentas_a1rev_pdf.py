@@ -10,7 +10,6 @@ from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
 from time import time
-from matplotlib.pyplot import imshow
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
 

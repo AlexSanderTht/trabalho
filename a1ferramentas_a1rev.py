@@ -161,13 +161,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     dict_keys = kwargs.get("dict_keys")
     sequential = kwargs.get("seq")
     tipo_lista = kwargs.get("tipo_lista")
-    ignore_title = kwargs.get("ignore_title")
-    if not ignore_title:
+    ignore_title = kwargs.get("ignore_title")    
+    if ignore_title:
+        ignore_title = [x for x in pyxl_wb.sheetnames if x not in ignore_title]
+    else:
         if tipo_lista == "outra" or not tipo_lista:
             ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
         elif tipo_lista == "controladoria":
             ignore_title = pyxl_wb.sheetnames
-            ignore_title.remove("FC")
+            ignore_title.remove("FC")  
     if not lini:
         lini=1
     if not sequential:

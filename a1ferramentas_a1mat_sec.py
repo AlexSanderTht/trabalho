@@ -91,20 +91,20 @@ def soma_mat_sec(loc_arq, **kwargs):
                     #Pega os descritivos dos ids encontrados.
                     for values in new_values:
                         key = False
-                        #Sescritivos em inglês.
+                        #Descritivos em inglês.
                         cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
                         from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
                         where material_code=?""", values[1])
                         key1 = cursor.fetchone()
-                        #Sescritivos em português.
+                        #Descritivos em português.
                         cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
                         from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
                         where material_code=?""", values[1])
                         key2 = cursor.fetchone()
-                        if key1[1] and eng:
+                        if key1 and eng:
                             #Lista em inglês e tem o descritivo.
                             key = key1
-                        elif key2[1]:
+                        elif key2:
                             #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
                             key = key2
                         else:
@@ -154,7 +154,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             pd_sheet = pd_wb.parse(sheet_name=title)
             #Atualização caso a planilha seja Relatório Geral.
             if title == title_list[0]:
-                max_column = 10
+                max_column = 11
                 if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
                     loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
@@ -276,4 +276,4 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                     pyxl_sheet.cell(row=i,column=rev_column-1).value = 0
                 pyxl_sheet.cell(row=i,column=rev_column).value = round(pyxl_sheet.cell(row=i,column=rev_column).value, 2)
                 pyxl_sheet.cell(row=i,column=rev_column+2).value = round(pyxl_sheet.cell(row=i,column=rev_column+2).value, 2)        
-    return pyxl_wb, pd_wb
+    return pyxl_wb, pd_wb, title_list

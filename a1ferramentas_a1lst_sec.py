@@ -57,14 +57,14 @@ def soma_lst_sec(loc_arq, **kwargs):
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                         values["DESENHO"] = values["DESENHO"].replace("\n", "")
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
-                                        "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
+                                        "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
                         mat = mat.append(df, ignore_index=True)
                 elif "LISTA-SECUNDÁRIOS" in file:
                     for index, values in arq_rows.iterrows():
                         if values["NOTAS"] == " ":
                             values["NOTAS"] = "-"
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]], "TIPO":[values["Tipo"]],
-                                        "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "ELEV":[values["Elevação"]],
+                                        "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
                                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
                         mat = mat.append(df, ignore_index=True)                         
     mat.dropna(subset=["TAG"], inplace=True)
@@ -127,6 +127,8 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                     new_value = True
                 elif verificar_valores(pyxl_sheet.cell(row=loc,column=8).value,df["C"].iloc[i]):
                     new_value = True
+                elif verificar_valores(pyxl_sheet.cell(row=loc,column=9).value,df["D"].iloc[i]):
+                    new_value = True
                 #Atualização dos campos
                 pyxl_sheet.cell(row=loc,column=2).value = df["TIPI"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["TIPO"].iloc[i]
@@ -134,19 +136,17 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=6).value = df["A"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=7).value = df["B"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=8).value = df["C"].iloc[i]
-                pyxl_sheet.cell(row=loc,column=13).value = df["NOTA"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=9).value = df["D"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=14).value = df["NOTA"].iloc[i]
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_e_value = verifica_valor(pyxl_sheet.cell(row=loc,column=5).value,float)
                 column_j_value = verifica_valor(pyxl_sheet.cell(row=loc,column=10).value,float)
-                column_i_value = verifica_valor(pyxl_sheet.cell(row=loc,column=9).value,float)
                 if type(column_e_value) != float:
                     column_e_value = 0.0
                 if type(column_j_value) != float:
                     column_j_value = 0.0
-                if type(column_i_value) != float:
-                    column_i_value = 0.0
-                pyxl_sheet.cell(row=loc,column=10).value = round(column_j_value + df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i] - column_i_value,2)
+                pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i],2)
+                pyxl_sheet.cell(row=loc,column=12).value = round(df["QUANT"].iloc[i] - column_j_value,2)
                 #Marca revisa caso houver mudanças.
                 if eng:
                     revision = "REVIEW"
@@ -155,9 +155,9 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                 if not new_row:
                     if new_value:
                         pyxl_sheet.cell(row=loc,column=5).value = round(column_e_value + 1,2)
-                        pyxl_sheet.cell(row=loc,column=12).value = revision
+                        pyxl_sheet.cell(row=loc,column=13).value = revision
                     else:
-                        pyxl_sheet.cell(row=loc,column=12).value = "-" 
+                        pyxl_sheet.cell(row=loc,column=13).value = "-" 
             elif title == title_list[1]:
                 #Atualização caso a planilha seja Anexo I Relat Revisões.
                 max_column = rev_column+1
@@ -177,6 +177,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=5).value = df["A"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=6).value = df["B"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=7).value = df["C"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=8).value = df["D"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=rev_column+1).value = df["NOTA"].iloc[i]
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_d_value = verifica_valor(pyxl_sheet.cell(row=loc,column=4).value,float)
@@ -204,4 +205,4 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
         pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
         pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
         
-    return pyxl_wb, pd_wb
+    return pyxl_wb, pd_wb, title_list

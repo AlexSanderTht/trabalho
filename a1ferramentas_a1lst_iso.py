@@ -172,4 +172,4 @@ def imprimir_lst_iso(template, df, rev, **kwargs):
             pyxl_sheet.cell(row=i,column=10).value = status[1]
         elif column_h_value < 0.0:
             pyxl_sheet.cell(row=i,column=10).value = status[2]
-    return pyxl_wb, pd_wb
+    return pyxl_wb, pd_wb, title_list

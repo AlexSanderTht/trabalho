@@ -679,10 +679,10 @@ def a1mat_listas_open():
         if not tip.empty:                
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
-                printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
+                printip, pd_wb, title_list = func2(local_template, tip, rev, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 if printip != None:
                     if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=["CAPA", "Anexo II Relat Total Linha", "Anexo III Lista Iso"]) #Verifica as mudanças no workbook.
+                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=title_list) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
@@ -729,17 +729,16 @@ def a1mat_listas_open():
     f6_cb.place(x=305, y=0)
     f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
     f6_c1.place(x=190, y=25)
-    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
+    f6_r1 = Radiobutton(f6_lf2, text="Materiais Secundários", variable=sel_lista, value="mat_sec")
     f6_r1.place(x=5, y=0)
-    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
+    f6_r2 = Radiobutton(f6_lf2, text="Lista de Secundários", variable=sel_lista, value="lst_sec")
     f6_r2.place(x=5, y=20)
-    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
+    f6_r3 = Radiobutton(f6_lf2, text="Lista de Primários", variable=sel_lista, value="lst_pri")
     f6_r3.place(x=5, y=40)
-    f6_r4 = Radiobutton(f6_lf2, text="Lista Isolamento", variable=sel_lista, value="lst_iso" )
+    f6_r4 = Radiobutton(f6_lf2, text="Lista de Isolamento", variable=sel_lista, value="lst_iso" )
     f6_r4.place(x=5, y=60)
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
     f6_l3.place(width=40, height=40, x=5, y=170)
-
     bg6.pack()
     frame6.mainloop()
 

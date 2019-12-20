@@ -7,7 +7,7 @@ Created on Wed Oct  9 18:05:58 2019
 from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, np
+from pandas import DataFrame, np, isnull
 from tkinter import messagebox
 from pyodbc import connect
 
@@ -70,6 +70,8 @@ def soma_lst_pri(loc_arq, **kwargs):
                     #Verifica se tem a descrição em inglês e se ela foi habilitada.
                     values["QTD"] = verifica_valor(values["QTD"], float)
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
+                    values["H(mm)"] = str(int(values["H(mm)"]))
+                    values["L(mm)"] = str(int(values["L(mm)"]))
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
                     values["Diam."] = reformat_dim(values["Diam."])
                     key = False
@@ -116,6 +118,22 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
     df2 = kwargs.get("df2")
     eng = kwargs.get("eng")
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 11, rev)
+    pyxl_sheet = pyxl_wb[title_list[0]]
+    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,10,13,14]) 
+    pd_sheet.dropna(subset=[2,3], inplace=True)
+    pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
+    pd_sheet[9] = [max(row[9], row[10]) for index, row in pd_sheet.iterrows()]
+    pd_sheet[14] = 0
+    pd_sheet.drop(columns=10, axis=1, inplace=True)
+    pd_sheet.columns = ["CODE","TIPO","SFRP","L","H","DESP","DESC","UNID","DIM","FAM","QUANT","PESOU","PESOT"]
+    df = df.append(pd_sheet, ignore_index=True)
+    df.drop_duplicates(["CODE"], keep="first", inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    df["H"] = df["H"].astype(int).astype(str)
+    df["L"] = df["L"].astype(int).astype(str)    
+    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)#apagar
+    pyxl_sheet = pyxl_wb[title_list[1]]
+    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)#apagar
     label = kwargs.get("label")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
@@ -181,7 +199,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 on tb_primary_suports.tb_psup_pk = tb_rel_primary_suports_dc.tb_rel_psup_supdc_psup_fk
                 where tb_primary_suports.tb_psup_code like '{df['TIPO'].iloc[i]}-{format_dim(df['DIM'].iloc[i])}%'""")
                 key = cursor.fetchall()
-                j=16
+                j=19
                 for values in key:
                     if values[0] == "In Pieces" and j < 25:
                         j = 25
@@ -233,9 +251,12 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=9).value = df["FAM"].iloc[i]
                 #Faz o balanço.
                 if old_row:
-                    for k in range(10, rev_column):
-                        old_value += pd_sheet[k-1].iloc[j]
-                        pyxl_sheet.cell(row=loc,column=k).value = pd_sheet[k-1].iloc[j]
+                    for k in range(10, rev_column+1):
+                        if isnull(pd_sheet[k-1].iloc[j]):
+                            pyxl_sheet.cell(row=loc,column=k).value = 0
+                        else:
+                            old_value += pd_sheet[k-1].iloc[j]
+                            pyxl_sheet.cell(row=loc,column=k).value = pd_sheet[k-1].iloc[j]
                 pyxl_sheet.cell(row=loc,column=rev_column).value = round(df["QUANT"].iloc[i] - old_value,2)
                 pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESOU"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(df["PESOT"].iloc[i],2)
@@ -340,4 +361,4 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
             pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
             if j == 2:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    return pyxl_wb, pd_wb
+    return pyxl_wb, pd_wb, title_list
