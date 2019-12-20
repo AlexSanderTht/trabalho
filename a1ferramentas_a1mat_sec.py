@@ -48,6 +48,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
                     arq_rows = DataFrame(rows)
                 except:
+                    #pass
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
@@ -64,6 +65,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                         key = cursor.fetchone()
                         #Verifica se é um conjunto.
                         if not key:
+                            #pass
                             messagebox.showinfo("Aviso", f"Os descritivos não foram encontrados em {arq} para o código {values[1]}")
                             return DataFrame({})
                         else:
