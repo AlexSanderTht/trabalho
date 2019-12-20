@@ -40,7 +40,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
-                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[37] != "2" and x != arq_rows[0]]
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     arq_rows = DataFrame(rows[:], columns=["CODE","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
@@ -54,7 +54,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
-                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[3] != "2" and x != arq_rows[0]]
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
                     arq_rows = DataFrame(rows[:], columns=header)
                 except:
@@ -83,10 +83,10 @@ def soma_lst_pri(loc_arq, **kwargs):
                     if not key1 or not key2:
                         print(values["CODE"])
                     else:
-                        if key1[1] and eng:
+                        if key1 and eng:
                             #Lista em inglês e tem o descritivo.
                             key = key1
-                        elif key2[1]:
+                        elif key2:
                             #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
                             key = key2
                         else:
@@ -118,19 +118,18 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
     df2 = kwargs.get("df2")
     eng = kwargs.get("eng")
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 11, rev)
-    pyxl_sheet = pyxl_wb[title_list[0]]
-    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,10,13,14]) 
+    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14]) 
     pd_sheet.dropna(subset=[2,3], inplace=True)
     pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
-    pd_sheet[9] = [max(row[9], row[10]) for index, row in pd_sheet.iterrows()]
+    pd_sheet[9] = 0
     pd_sheet[14] = 0
-    pd_sheet.drop(columns=10, axis=1, inplace=True)
     pd_sheet.columns = ["CODE","TIPO","SFRP","L","H","DESP","DESC","UNID","DIM","FAM","QUANT","PESOU","PESOT"]
     df = df.append(pd_sheet, ignore_index=True)
     df.drop_duplicates(["CODE"], keep="first", inplace=True)
     df.reset_index(inplace=True, drop=True)
     df["H"] = df["H"].astype(int).astype(str)
-    df["L"] = df["L"].astype(int).astype(str)    
+    df["L"] = df["L"].astype(int).astype(str)
+    pyxl_sheet = pyxl_wb[title_list[0]]    
     pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)#apagar
     pyxl_sheet = pyxl_wb[title_list[1]]
     pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)#apagar
@@ -199,7 +198,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 on tb_primary_suports.tb_psup_pk = tb_rel_primary_suports_dc.tb_rel_psup_supdc_psup_fk
                 where tb_primary_suports.tb_psup_code like '{df['TIPO'].iloc[i]}-{format_dim(df['DIM'].iloc[i])}%'""")
                 key = cursor.fetchall()
-                j=19
+                j=16
                 for values in key:
                     if values[0] == "In Pieces" and j < 25:
                         j = 25
