@@ -15,6 +15,7 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from a1ferramentas_a1rev_pdf import compare_files3, switch_color
 from tkinter.filedialog import askopenfilename
 from PIL import Image, ImageTk
+from shutil import copy # permite copiar arquivos de uma pasta até outra
 
 def A1_FluxoDoc():
     #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
@@ -24,67 +25,56 @@ def A1_FluxoDoc():
         return usuario
     
     def add_doc(): #ESSA FUNÇÃO É UTILIZADA PARA CADASTRO DE NOVOS DOCUMENTOS
-        
         Pdate() # Atualiza o campo de área com as OS e os dados de EAP´s
         if verifica_Cad(): #UTILIZA UMA FUNÇÃO QUE VERIFICA TODOS OS CMB
-            print("Verificou mas n viu a cagada")
-            Documento = cb3.get() # Recebe a str do documento
             Rev = cb4.get() # Recebe a str da revisão inserida no CMB
-
-            cursor.execute("select * from tb_doc_documentos where tb_doc_documentos_nome=?",Documento) #Verifica se o nome do documento escolhido já não está cadastrado
-            if not cursor.fetchone(): #Verifica se já não está cadastrado
-                
-                cursor.execute("select * from tb_doc_rev where tb_doc_rev_rev=?",Rev," and tb_doc_documentos_nome=?",Documento) #verifica todos os itens da tabela de revisões
+            path = askopenfilename() #Pega o caminho Do documento
+            Ext = path.split("/")[-1].split(".")[-1] #Pega apenas a extensão do documento
+            nomeDoc = path.split("/")[-1] #Pega o nome do documento
+            if Ext == "pdf":
+                cursor.execute("select * from tb_doc_documentos where tb_doc_documentos_nome=?",nomeDoc) #Verifica se o nome do documento escolhido já não está cadastrado
                 if not cursor.fetchone(): #Verifica se já não está cadastrado
-                    cursor.execute(f"insert into tb_doc_rev(tb_doc_rev_rev) values ('{Rev}')") #Salva no BD o número da revisão para o documento 
-                    
-                    path = askopenfilename() #Pega o caminho Do documento
-                    cursor.execute(f"insert into tb_doc_rev(tb_doc_rev_path) values ('{path}')") #Salva na tabela de revisões o path do documento para abrir posteriormente
-                    nomeDoc = path.split("/")[-1].split(".")[1] #Pega apenas o nome do documento com a extensão
-                    cursor.execute(f"insert into tb_doc_documentos(tb_doc_documentos_nome) values ('{nomeDoc}')") #Salva o nome do documento com extensão no BD
+                    usuario = GetUser()
+                    cursor.execute(f"insert into tb_doc_documentos(tb_doc_documentos_nome,tb_doc_documentos_tb_subareas_fk) values ('{nomeDoc}','{cb2.get()}')") #Salva o nome do documento com extensão no BD
+                    cursor.execute(f"SELECT tb_doc_documentos_pk FROM tb_doc_documentos WHERE tb_doc_documentos_nome=?",nomeDoc)
+                    KEY = [x[0] for x in cursor.fetchall()]
+                    des = r"P:\APL\SEA\A1_Fluxodoc"
+                    caminho = des + "/" + nomeDoc + Ext
+                    cursor.execute(f"insert into tb_doc_rev(tb_doc_rev_rev,tb_doc_rev_path,tb_doc_rev_usuario,tb_doc_rev_tb_doc_documentos_fk) values ('{Rev}','{caminho}','{usuario}','{KEY}')") #Salva na tabela de revisões o path do documento para abrir posteriormente
                     con.commit() #Commit nas mudanças realizadas
-
+                    copy(path,des)
                     Atualiza_cmb() #Limpa os dados do combobox
                 else:
                     messagebox.showinfo("Aviso","Essa revisão de documento já foi cadastrada!")
                     frame1.focus()
             else:
-                messagebox.showinfo("Aviso","Esse documento já está cadastrado! Mude o nome do arquivo.")
+                messagebox.showinfo("Aviso","A Extensão do documento deve ser .pdf!")
                 frame1.focus()
-                
+    
     def A1_Rev_PDF(): #Verifica se os valores digitados estão realmente cadastrados no bando de dados para consulta no A1 REV  PDF
         if verifica_Cons(str(cb1.get()), 'Os'):
-            if verifica_Cons(str(cb2.get()), 'Sub-Área'):
+            if verifica_Cons(str(cb2.get()), 'Disciplina'):
                 if verifica_Cons(str(cb3.get()), 'Documento'):
                     if verifica_Cons(str(cb4.get()), 'Revisão'):
-                        a1_rev_pdf_open()                        
+                        a1_rev_pdf_open()
                     else:
                         messagebox.showinfo("Aviso","Esse documento já está cadastrado! Mude o nome do arquivo.")
                         frame1.focus()
-    
-    def ver_cad(item):    
-        print("sim")
     
     def verifica_Cad(): #Verifica se os dados a ser cadastrados são válidos
         try: #Tenta converter para String
             str(cb1.get())
             str(cb2.get())
-            str(cb3.get())
             str(cb4.get())
         except:
             messagebox.showinfo("Aviso","Informe corretamente todos os parâmetros")
             frame1.focus()
             return False
-    
         if str(cb1.get()) == "":
             messagebox.showinfo("Aviso","Informe a Os a ser pesquisada")
             frame1.focus()
             return False
         elif str(cb2.get()) == "":
-            messagebox.showinfo("Aviso","Informe corretamente todos os parâmetros")
-            frame1.focus()
-            return False
-        elif str(cb3.get()) == "": 
             messagebox.showinfo("Aviso","Informe corretamente todos os parâmetros")
             frame1.focus()
             return False
@@ -95,7 +85,7 @@ def A1_FluxoDoc():
         else:
             return True
             
-    def verifica_Cons(s,cmb):
+    def verifica_Cons(s,cmb): #Verifica se o item está cadastrado ou não no BD
         cursor.execute("select tb_doc_area_os from tb_doc_area where tb_doc_area_os like '"+s+"%'")
         Cons = [x[0] for x in cursor.fetchall()]
         if Cons != "" and len(Cons) > 0:
@@ -104,7 +94,7 @@ def A1_FluxoDoc():
             messagebox.showinfo("Aviso","O Parâmetro "+ cmb + " não está cadastrado! Utilize o campo de pesquisa ou cadastre o documento.")
             frame1.focus()
             return False
-        
+    
     def Atualiza(): # Essa função atualiza os 4 dataframes dos comboboxes 
         nonlocal Cursor_Os, Cursor_Sub, Cursor_Doc, Cursor_Rev, cursor, con
         cursor.execute("select tb_doc_area_os from tb_doc_area") #Recebe as OS cadastradas
@@ -122,26 +112,48 @@ def A1_FluxoDoc():
     
     def Atualiza_cmb(): #Insere nos comboboxes os dados atualizados pela função 'Atualiza()'
         nonlocal Cursor_Os, Cursor_Sub, Cursor_Doc, Cursor_Rev
-        Atualiza()
+        #Atualiza()
         cb1.config(value=Cursor_Os)
         cb2.config(value=Cursor_Sub)
         cb3.config(value=Cursor_Doc)
         cb4.config(value=Cursor_Rev)
-    
+
     def on_keyrelease1(event): #Habilita busca dinâmica pelos comboboxes
         cursor.execute("select tb_doc_area_os from tb_doc_area where tb_doc_area_os like '"+str(event.widget.get())+"%'") #busca os valores iniciados pelo valor digitado
         pesquisa = [x[0] for x in cursor.fetchall()] # Retorna array com os dados da pesquisa
         cb1.config(value=pesquisa) 
     
-    def on_keyrelease2(event): #Habilita busca dinâmica pelos comboboxes
-        cursor.execute("select tb_doc_subareas_desc from tb_doc_subareas where tb_doc_subareas_desc like '"+str(event.widget.get())+"%'") #busca os valores iniciados pelo valor digitado
-        pesquisa = [x[0] for x in cursor.fetchall()] # Retorna array com os dados da pesquisa
-        cb2.config(value=pesquisa)
-    
     def on_keyrelease3(event): #Habilita busca dinâmica pelos comboboxes
         cursor.execute("select tb_doc_documentos_nome from tb_doc_documentos where tb_doc_documentos_nome like '"+str(event.widget.get())+"%'") #busca os valores iniciados pelo valor digitado
         pesquisa = [x[0] for x in cursor.fetchall()] # Retorna array com os dados da pesquisa
         cb3.config(value=pesquisa)
+    
+    def onselect1(event): #Assim que uma OS é selecionada no primeiro campo, uma pesquisa é realizada com as eap´s, não vai dar problema, uma vez que o banco é atualizado toda vez
+        global Cursor_Sub
+        if cb1.get() != '':
+            con3 = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_msys;USER=root;PASSWORD=lembrei")
+            cursor3 = con3.cursor()
+            cursor3.execute("SELECT eap_nome FROM eap LEFT JOIN proposta ON eap.id_proposta = proposta.id_proposta WHERE id_os like '"+cb1.get()+"%'")
+            pesquisa = [x[0] for x in cursor3.fetchall()] # Retorna array com os dados da pesquisa
+            cb2.config(value=pesquisa)
+    
+    def onselect2(event): #Assim que uma EAP/subárea é selecionada uma pesquisa é realizada com os documentos
+        global Cursor_Doc
+        if cb2.get() != '':
+            con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+            cursor = con.cursor()
+            cursor.execute("SELECT tb_doc_documentos_nome FROM tb_doc_documentos INNER JOIN tb_doc_subareas on tb_doc_subareas_pk = tb_doc_documentos_tb_subareas_fk WHERE tb_doc_subareas_desc like '"+cb2.get()+"%'")
+            pesquisa = [x[0] for x in cursor.fetchall()] # Retorna array com os dados da pesquisa
+            cb3.config(value=pesquisa)
+    
+    def onselect3(event): #Assim que um Documento é selecionado, uma pesquisa é realizada com as revisões
+        global Cursor_Rev
+        if cb3.get() != '':
+            con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+            cursor = con.cursor()
+            cursor.execute("SELECT tb_doc_rev_rev FROM tb_doc_rev INNER JOIN tb_doc_documentos on tb_doc_rev_tb_doc_documentos_fk = tb_doc_documentos_pk WHERE tb_doc_documentos_nome like '"+cb3.get()+"%'")
+            pesquisa = [x[0] for x in cursor.fetchall()] # Retorna array com os dados da pesquisa
+            cb3.config(value=pesquisa)
     
     def create(path): #Função que cria um novo diretório
         nonlocal existe
@@ -150,12 +162,7 @@ def A1_FluxoDoc():
         except FileExistsError:
             existe = True
         pass
-    
-    def cad_user():
-        
-        return True
-        
-        
+
     def Pdate(): #Essa função faz o update do banco DB_MATERIALS com os da intranet e EAP´s do banco MSYS
         #Conexão com o banco de dados DB_INTRANET
         con2 = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei")
@@ -167,7 +174,6 @@ def A1_FluxoDoc():
         #Puxa as descrições das OS acima 
         cursor2.execute("select tb_os_descricao from tb_os where tb_os_exibir = 'sim' and tb_os_tipo = 'os'")
         descOs = [x[0] for x in cursor2.fetchall()]
-        
         #Estabelece conexão com o banco de dados DB_MSYS
         con3 = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_msys;USER=root;PASSWORD=lembrei")
         cursor3 = con3.cursor()
@@ -182,12 +188,15 @@ def A1_FluxoDoc():
                     
                     try:
                         cursor.execute(f"insert into tb_doc_area(tb_doc_area_os,tb_doc_area_descricao) values ('{intraOs[x]}','{descOs[x]}')")
+                        con.commit()
+                        cursor.execute(f"select last_insert_id() from tb_doc_area where tb_doc_area_os = '{intraOs[x]}'")
+                        KEYOS = [y[0] for y in cursor3.fetchall()]
                         cursor3.execute(f"SELECT eap_nome FROM eap LEFT JOIN proposta ON eap.id_proposta = proposta.id_proposta WHERE id_os like '{intraOs[x]}%'")
                         EapNome = [y[0] for y in cursor3.fetchall()]
-            
+                        
                         for k in range (0,len(EapNome)): #Varre as 'k' EAP´s e as cadastra no BD
                             if EapNome[k] != 'null' or EapNome[k] != '' or EapNome[k] != []: #Cadastra só se não for vazio ou nulo
-                                cursor.execute(f"insert into tb_doc_subareas(tb_doc_subareas_desc) values ('{EapNome[k]}')")
+                                cursor.execute(f"insert into tb_doc_subareas(tb_doc_subareas_desc,tb_doc_subareas_tb_area_fk) values ('{EapNome[k]}','{KEYOS}')")
                                 con.commit()
                     except:
                         next
@@ -239,6 +248,8 @@ def A1_FluxoDoc():
     cb1 = ttk.Combobox(lf0, values=Cursor_Os ,width=20)
     cb1.place(x=0, y=20)
     cb1.bind('<KeyRelease>', on_keyrelease1)
+    cb1.bind('<<ComboboxSelected>>', onselect1)
+    
     lf1 = LabelFrame(frame1, text="")
     lf1.place(width=150,height=60,x=0,y=50)
     l1 = Label(lf1, text="Disciplina")
@@ -246,7 +257,7 @@ def A1_FluxoDoc():
     
     cb2 = ttk.Combobox(lf1, values=Cursor_Sub, width=20)
     cb2.place(x=0, y=20)
-    cb2.bind('<KeyRelease>', on_keyrelease2)
+    cb2.bind('<<ComboboxSelected>>', onselect2)
     lf2 = LabelFrame(frame1, text="")
     lf2.place(width=150,height=60,x=0,y=100)
     l2 = Label(lf2, text="Documento")
@@ -255,6 +266,7 @@ def A1_FluxoDoc():
     cb3 = ttk.Combobox(lf2, values=Cursor_Doc, width=20)
     cb3.place(x=0, y=20)
     cb3.bind('<KeyRelease>', on_keyrelease3)
+    cb3.bind('<<ComboboxSelected>>', onselect3)
     lf3 = LabelFrame(frame1, text="")
     lf3.place(width=150,height=60,x=0,y=150)
     l3 = Label(lf3, text="Revisão")

@@ -148,6 +148,5 @@ def GetUser():
 
 '''
 https://greendocs.a1.ind.br/api/v2/items?ID_Documento=365937&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
-
 https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=GPC-2017-160-C-CZZ-0001&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
 '''

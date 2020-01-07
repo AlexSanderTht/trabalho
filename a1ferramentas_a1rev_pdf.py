@@ -2,6 +2,8 @@
 """
 Created on Thu Nov 14 16:02:55 2019
 
+LIMITE DE PIXELS = 89478485
+
 @author: luiz.rocha
 """
 
@@ -304,8 +306,8 @@ def compare_path(path1, path2, **kwargs):
                 label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
                 label.update()
             try:
-                img_seq.append(compare_files3(arq1, arq2))
-                #compare_files2(arq1, arq2, saveas=saveas)
+                #img_seq.append(compare_files3(arq1, arq2))
+                compare_files2(arq1, arq2, saveas=saveas)
             except:
                 pass
         else:

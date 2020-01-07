@@ -46,7 +46,6 @@ def reformat_dim(str_num):
     int_num = int_num[0]
     return 'DN '+int_num+float_num+'"'
 
-
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
@@ -203,7 +202,6 @@ def translate(template):
     con.commit()
     #Aki.
     con.close()
-
 
 def a1trans_open():
     """
