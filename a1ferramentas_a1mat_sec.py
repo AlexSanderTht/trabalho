@@ -7,7 +7,7 @@ Created on Wed Oct  9 18:05:58 2019
 from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, np
+from pandas import DataFrame, np, isnull
 from tkinter import messagebox
 from pyodbc import connect
 
@@ -131,7 +131,7 @@ def soma_mat_sec(loc_arq, **kwargs):
     return mat, mat2
 
 
-def imprimir_mat_sec(template, df, rev, **kwargs):
+def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
     """
     Recebe um DataFrame com os materiais somados,
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
@@ -142,7 +142,7 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
     rev : int
         Número da revisão.
     """
-    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 7, rev)
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     #Varredura nos valores somados, skiprows=10.
     label = kwargs.get("label")
     for i in range(df.shape[0]):
@@ -153,25 +153,25 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             label.update()
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
-            pd_sheet = pd_wb.parse(sheet_name=title)
+            pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
             #Atualização caso a planilha seja Relatório Geral.
             if title == title_list[0]:
                 max_column = 11
-                if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
+                max_value = 0
+                loc = pyxl_sheet.max_row
+                if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
+                    loc += 1                
+                if pd_sheet[0].isin([df["CODA1"].iloc[i]]).any():
                     #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
-                else:
-                    #Caso o código não exista na lista.
-                    loc = pyxl_sheet.max_row
-                    if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
-                        loc += 1
-                    pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=6).value = 0
-                #Atualização dos campos.
+                    ind = pd_sheet[pd_sheet[0]==df["CODA1"].iloc[i]].index[0]
+                    max_value = max(pd_sheet[5].iloc[ind], pd_sheet[6].iloc[ind])
+                #Atualização dos campos.    
+                pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=5).value = df["FAM"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=6).value = max_value
                 pyxl_sheet.cell(row=loc,column=10).value = round(df["PESO"].iloc[i],2)
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_g_value = verifica_valor(pyxl_sheet.cell(row=loc,column=7).value,float)
@@ -185,16 +185,27 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == title_list[1]:
                 max_column = rev_column+2
-                if pd_sheet[pd_sheet.columns[0]].isin([df["CODA1"].iloc[i]]).any():
-                    #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["CODA1"].iloc[i]].index[0]+2
-                else:
-                    #Caso o código não exista na lista.
-                    loc = pyxl_sheet.max_row
-                    if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
-                        loc += 1
-                    pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
+                loc = pyxl_sheet.max_row
+                if pyxl_sheet.cell(row=loc,column=1).value != df["CODA1"].iloc[i]:
+                    loc += 1               
+                #Encontra o índice caso existir e faz o balanço da quantidade anterior.
+                if pyxl_sheet.cell(row=loc,column=rev_column).value == None:
+                    ind = None
+                    if pd_sheet[0].isin([df["CODA1"].iloc[i]]).any():
+                        ind = pd_sheet[pd_sheet[0]==df["CODA1"].iloc[i]].index[0]
+                    qtd_rev = 0
+                    for j in range(6, rev_column):
+                        if ind != None:
+                            qtd = pd_sheet[j-1].iloc[ind]
+                            if isnull(qtd):
+                                qtd = 0
+                        else:
+                            qtd = 0
+                        qtd_rev += qtd
+                        pyxl_sheet.cell(row=loc,column=j).value = qtd
+                    pyxl_sheet.cell(row=loc,column=rev_column).value = -qtd_rev
                 #Atualização dos campos.
+                pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=4).value = df["DIM"].iloc[i]
@@ -274,8 +285,6 @@ def imprimir_mat_sec(template, df, rev, **kwargs):
                 elif column_h_value < 0.0:
                     pyxl_sheet.cell(row=i,column=9).value = status[2]
             elif title == title_list[1]:
-                if pyxl_sheet.cell(row=i,column=rev_column-1).value == None:
-                    pyxl_sheet.cell(row=i,column=rev_column-1).value = 0
                 pyxl_sheet.cell(row=i,column=rev_column).value = round(pyxl_sheet.cell(row=i,column=rev_column).value, 2)
                 pyxl_sheet.cell(row=i,column=rev_column+2).value = round(pyxl_sheet.cell(row=i,column=rev_column+2).value, 2)        
     return pyxl_wb, pd_wb, title_list

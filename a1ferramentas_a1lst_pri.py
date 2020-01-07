@@ -41,12 +41,13 @@ def soma_lst_pri(loc_arq, **kwargs):
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-                    arq_rows = DataFrame(rows[:], columns=["CODE","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
+                    arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({})
                 #Coleta dos dados
-                arq_rows.dropna(subset=["CODE", "TIPO"], inplace=True)
+                arq_rows["CODE"] = [f"{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
+                arq_rows.dropna(subset=["NAME", "TIPO"], inplace=True)
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
                 mat2 = arq_rows
@@ -99,12 +100,9 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
-    mat2.dropna(subset=["CODE"], inplace=True)
-    mat2.sort_values(by=["CODE"], inplace=True)
-    mat2.reset_index(inplace=True, drop=True)
     return mat, mat2
 
-def imprimir_lst_pri(template, df, rev, **kwargs):
+def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     """
     Recebe um DataFrame com os materiais somados,
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
@@ -117,7 +115,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
     """ 
     df2 = kwargs.get("df2")
     eng = kwargs.get("eng")
-    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 11, rev)
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14]) 
     pd_sheet.dropna(subset=[2,3], inplace=True)
     pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
@@ -129,10 +127,6 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
     df.reset_index(inplace=True, drop=True)
     df["H"] = df["H"].astype(int).astype(str)
     df["L"] = df["L"].astype(int).astype(str)
-    pyxl_sheet = pyxl_wb[title_list[0]]    
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)#apagar
-    pyxl_sheet = pyxl_wb[title_list[1]]
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)#apagar
     label = kwargs.get("label")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
@@ -153,16 +147,10 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 loc = pyxl_sheet.max_row+1
                 old_row = False
                 max_value = 0
-                if pd_sheet[0].isin([df["TIPO"].iloc[i]]).any():
+                if pd_sheet[36].isin([df["CODE"].iloc[i]]).any():
                     #Caso o código já exista na lista.
-                    area = pd_sheet[pd_sheet[0]==df["TIPO"].iloc[i]]
-                    for j, value in area.iterrows():
-                        code = f"""{value[0]}-{format_dim(value[7])}-{int(value[3])}-{int(value[2])}-{value[1]}"""
-                        if code == df["CODE"].iloc[i]:
-                            old_row = True
-                            break
-                    if old_row:
-                        max_value = max(pd_sheet[10].iloc[j], pd_sheet[9].iloc[j])
+                    ind = pd_sheet[pd_sheet[36]==df["CODE"].iloc[i]].index[0]
+                    max_value = max(pd_sheet[10].iloc[ind], pd_sheet[9].iloc[ind])
                 #Adiciona a lnha nova.
                 pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
@@ -173,6 +161,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=7).value = df["UNID"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=8).value = df['DIM'].iloc[i]
                 pyxl_sheet.cell(row=loc,column=9).value = df["FAM"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=37).value = df["CODE"].iloc[i]
                 #Faz o balanço das revisões.
                 df_value = df["QUANT"].iloc[i] - max_value
                 pyxl_sheet.cell(row=loc,column=10).value = round(max_value,2)
@@ -230,14 +219,9 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 old_row = False
                 old_value = 0
                 loc = pyxl_sheet.max_row+1
-                if pd_sheet[0].isin([df["TIPO"].iloc[i]]).any():
-                    #Caso o código já exista na lista.
-                    area = pd_sheet[pd_sheet[0]==df["TIPO"].iloc[i]]
-                    for j, value in area.iterrows():
-                        code = f"""{value[0]}-{format_dim(value[7])}-{int(value[3])}-{int(value[2])}-{value[1]}"""
-                        if code == df["CODE"].iloc[i]:
-                            old_row = True
-                            break
+                #Caso o código já exista na lista.
+                if pd_sheet[12].isin([df["CODE"].iloc[i]]).any():
+                    old_row = True
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
@@ -248,6 +232,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=7).value = df["UNID"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=8).value = df['DIM'].iloc[i]
                 pyxl_sheet.cell(row=loc,column=9).value = df["FAM"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=13).value = df["CODE"].iloc[i]
                 #Faz o balanço.
                 if old_row:
                     for k in range(10, rev_column+1):
@@ -316,7 +301,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
             label.update()
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
-        pyxl_sheet.cell(row=loc,column=1).value = df2["CODE"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=1).value = df2["NAME"].iloc[i]
         pyxl_sheet.cell(row=loc,column=6).value = df2["TIPO"].iloc[i]
         pyxl_sheet.cell(row=loc,column=2).value = df2["ID"].iloc[i]
         pyxl_sheet.cell(row=loc,column=3).value = df2["DESC"].iloc[i]
@@ -324,6 +309,7 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
         pyxl_sheet.cell(row=loc,column=8).value = df2["H"].iloc[i]
         pyxl_sheet.cell(row=loc,column=9).value = df2["L"].iloc[i]
         pyxl_sheet.cell(row=loc,column=10).value = df2["DESP"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=11).value = df2["CODE"].iloc[i]
         #Formatação das células.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         pyxl_sheet.row_dimensions[loc].height = 30
@@ -360,4 +346,5 @@ def imprimir_lst_pri(template, df, rev, **kwargs):
             pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
             if j == 2:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+        pyxl_sheet.cell(row=loc,column=j).value = row[0]
     return pyxl_wb, pd_wb, title_list

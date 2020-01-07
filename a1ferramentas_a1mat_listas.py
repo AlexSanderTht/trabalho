@@ -11,9 +11,9 @@ from openpyxl.utils import get_column_letter as gcl
 from pandas import ExcelFile
 from time import strftime
 from tkinter import messagebox
-
-from a1ferramentas_a1rev import verifica_valor
 from pyodbc import connect
+
+from a1ferramentas_a1translator import format_dim
 
 
 def list_db_mat(code):
@@ -31,30 +31,38 @@ def list_db_mat(code):
         list_group_id.append((row[0], row[1]))
 
 
-def list_template(template, total_column, rev):
+def list_template(template, rev, tipo_lista):
     try:
         pyxl_wb = load_workbook(template)
         pd_wb = ExcelFile(template)
     except:
         messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
         return None, None
-    #Remove as linhas vazias do template.
+    #Remove a CAPA e o COVER A1.
     title_list = pyxl_wb.sheetnames[1:]
     if "COVER A1" in title_list:
         title_list.remove("COVER A1")
-    for title in title_list:
-        pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=10)
-        if not pd_sheet.empty:
-            pd_sheet.dropna(axis=1, how="all", inplace=True)
-            pd_sheet.dropna(axis=0, how="all", inplace=True)
-        if pyxl_sheet.max_row > pd_sheet.shape[0]+11:
-            if rev == 0:
-                pyxl_sheet.delete_rows(12, pyxl_sheet.max_row)
-            else:
-                pyxl_sheet.delete_rows(pd_sheet.shape[0]+12, pyxl_sheet.max_row)
-        #if pyxl_sheet.max_column > pd_sheet.shape[1]:
-        #    pyxl_sheet.delete_cols(pd_sheet.shape[1]+1, pyxl_sheet.max_column)
+    #Cria a coluna dos IDS em todas as planilhas.
+    if rev != 0:
+        for title in title_list:
+            pyxl_sheet = pyxl_wb[title]
+            for i in range(12, pyxl_sheet.max_row+1):
+                if pyxl_sheet.cell(row=i,column=1).value == None:
+                    break
+                if tipo_lista == 'lst_pri':
+                    #Insere o ID para lista de primários.
+                    if title == title_list[0]:
+                        pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""
+                    elif title == title_list[1]:
+                        pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""                   
+                    elif title == title_list[2]:
+                        pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=4).value}-{pyxl_sheet.cell(row=i,column=5).value}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=6).value}"""                   
+                    elif title == title_list[3]:
+                        pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""                                     
+                elif tipo_lista == 'lst_iso':
+                    #Insere o ID para lista de isolamento.
+                    if title == title_list[0]:
+                        pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb[title_list[1]]
     rev_column=0
@@ -62,49 +70,28 @@ def list_template(template, total_column, rev):
         value = str(pyxl_sheet.cell(row=11, column=j).value)
         if "REV" in value:
             rev_column = j+1
-    #Faz o balanço para todo o Anexo I.           
+    #Cria a coluna revisão atual.           
     if rev > 0:
-        pyxl_sheet.insert_cols(rev_column, 1)
+        #Formatação da coluna de revisão.
+        if rev_column != 0:
+            pyxl_sheet.insert_cols(rev_column, 1)
+            pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
+            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
+            pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
+            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))        
         bk_template = template.replace('.xlsx', '_bk.xlsx')
         pyxl_wb.save(bk_template)
         pd_wb = ExcelFile(bk_template)
         remove(bk_template)
-        for i in range(12, pyxl_sheet.max_row+1):
-            qtd = 0
-            for j in range(1, rev_column):
-                if "REV" in pyxl_sheet.cell(row=11, column=j).value:
-                    qtd_rev_anterior = verifica_valor(pyxl_sheet.cell(row=i, column=j).value, float)
-                    if type(qtd_rev_anterior) != float:
-                        qtd_rev_anterior = 0.0
-                        pyxl_sheet.cell(row=i, column=j).value = 0
-                    qtd += qtd_rev_anterior                
-            pyxl_sheet.cell(row=i, column=rev_column).value = -1*qtd
-            if type(pyxl_sheet.cell(row=11, column=rev_column+2).value) == str:
-                pyxl_sheet.cell(row=i, column=rev_column+2).value = 0
     else:
         rev_column-=1
-    #Formatação da coluna de revisão.
-    pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-    pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-    pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-    pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-    pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
-    pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
-    pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-    #Faz o balanço para todo o relatório geral.
+    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
+    #Remove as linhas do relatório geral.
     pyxl_sheet = pyxl_wb[title_list[0]]
-    for i in range(12, pyxl_sheet.max_row+1):        
-        column_g_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column-1).value,float)
-        column_h_value = verifica_valor(pyxl_sheet.cell(row=i, column=total_column).value,float)
-        if type(column_g_value) != float:
-            column_g_value = 0
-        if type(column_h_value) != float:
-            column_h_value = 0
-        pyxl_sheet.cell(row=i, column=total_column-1).value = max(column_g_value, column_h_value)
-        pyxl_sheet.cell(row=i, column=total_column).value = 0
-        pyxl_sheet.cell(row=i, column=total_column+2).value = "CANCELADA"
-        if type(pyxl_sheet.cell(row=11, column=total_column+4).value) == str:
-            pyxl_sheet.cell(row=i, column=total_column+4).value = 0
+    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
     #Apaga os dados do Anexo II.
     if len(title_list) > 2:
         pyxl_sheet = pyxl_wb[title_list[2]]
