@@ -235,22 +235,22 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         pd_sheet = pd_sheet.drop(index=del_list)
                         new_sheet = DataFrame(pyxl_sheet.values)
                         new_sheet.fillna(value=np.nan, inplace=True)
-                        new_sheet = new_sheet.dropna(subset=[new_sheet.columns[key1-1], new_sheet.columns[key2-1]])
-                        new_sheet[new_sheet.columns[key1-1]] = new_sheet[new_sheet.columns[key1-1]].astype(str)
-                        new_sheet[new_sheet.columns[key2-1]] = new_sheet[new_sheet.columns[key2-1]].astype(str)
+                        new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
+                        new_sheet[key1-1] = new_sheet[key1-1].astype(str)
+                        new_sheet[key2-1] = new_sheet[key2-1].astype(str)
                         plin=0
                         for values in pd_sheet.values:
                             if values[key1-1] != "nan" and values[key2-1] != "nan":
-                                if new_sheet[new_sheet.columns[key1-1]].isin([values[key1-1]]).any():
+                                if new_sheet[key1-1].isin([values[key1-1]]).any():
                                     #Chave 1 com repetição de valores e chave 2 com valores em sequência.
-                                    area = new_sheet[new_sheet[new_sheet.columns[key1-1]] == values[key1-1]]
-                                    row = area[area[area.columns[key2-1]] < values[key2-1]]
+                                    area = new_sheet[new_sheet[key1-1] == values[key1-1]]
+                                    row = area[area[key2-1] < values[key2-1]]
                                     
                                 else:
                                     #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
-                                    row = new_sheet[new_sheet[new_sheet.columns[key1-1]] < values[key1-1]]
+                                    row = new_sheet[new_sheet[key1-1] < values[key1-1]]
                                 if row.empty:
-                                    row = new_sheet[new_sheet[new_sheet.columns[key1-1]] > values[key1-1]]
+                                    row = new_sheet[new_sheet[key1-1] > values[key1-1]]
                                     if row.empty:
                                         m = pyxl_sheet.max_row+1
                                     else:
