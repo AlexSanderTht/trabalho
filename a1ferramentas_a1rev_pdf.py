@@ -5,7 +5,7 @@ Created on Thu Nov 14 16:02:55 2019
 @author: luiz.rocha
 """
 
-from PIL import Image, ImageTk
+from PIL import Image, ImageTk, ImageDraw, ImageFont
 from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
@@ -13,11 +13,26 @@ from time import time
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
 
-def text_to_image():
+def text_to_image(text, x, y, RGB, B):
     """
     Recebe um texto e retorna uma imagem do texto.
     """
-
+    size = (60, 80)
+    y -= size[0]
+    font = ImageFont.truetype("arial.ttf", size[0])
+    img = Image.new('L', (len(text)*size[1], size[0]))
+    d = ImageDraw.Draw(img)
+    d.text((0, 0), text, fill=255, font=font, align='center')
+    img = array(img)
+    ty = img.shape[0]
+    tx = img.shape[1]
+    RGB[y:y+ty,x:x+tx,2] += img
+    RGB[y:y+ty,x:x+tx,1] -= img
+    RGB[y:y+ty,x:x+tx,0] -= img
+    B[y:y+ty,x:x+tx,2] += img
+    B[y:y+ty,x:x+tx,1] -= img
+    B[y:y+ty,x:x+tx,0] -= img
+    return RGB, B
 
 def segmentation_files(file1, file2):
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
