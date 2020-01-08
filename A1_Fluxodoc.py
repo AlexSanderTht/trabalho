@@ -57,7 +57,7 @@ def A1_FluxoDoc():
                 if verifica_Cons(str(cb3.get()), 'Documento'):
                     if verifica_Cons(str(cb4.get()), 'Revisão'):
                         print("Chamar tela do A1 rev image")
-                        a1_rev_pdf_open()                        
+                        a1_rev_pdf_open(cb1.get(), cb2.get(), cb3.get())                        
                     else:
                         print("Num sei, to loko")
         
@@ -220,8 +220,8 @@ def A1_FluxoDoc():
     
     bg.pack()
     frame1.mainloop()
-  
-def a1_rev_pdf_open():
+
+def a1_rev_pdf_open(os, sub_area, doc):
 
     def prev_image():
         nonlocal seq_img
@@ -282,13 +282,25 @@ def a1_rev_pdf_open():
     
     def get_arqs():
         nonlocal seq_img
-        seq_img = compare_files3(arq1, arq2)
+        nonlocal pos
+        pos = 1
+        seq_img = compare_files3(values[int(f_lf1_c1.get())], values[int(f_lf1_c2.get())])
+        prev_image()
     
-    arq1 = ""#Fluxograma Anterior
-    arq2 = ""#Fluxograma Atual
     seq_img = []
     pos = 1
     RGB, R, G, B = 0, 0, 0, 0
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
+    cursor.execute(f"""select tb_doc_rev.tb_doc_rev_rev, tb_doc_rev.tb_doc_rev_path from tb_doc_area inner join (tb_doc_subareas inner join (tb_doc_documentos inner join tb_doc_rev
+                    on tb_doc_documentos.tb_doc_documentos_pk = tb_doc_rev.tb_doc_rev_tb_doc_documentos_fk) 
+                    on tb_doc_subareas.tb_doc_subareas_pk = tb_doc_documentos.tb_doc_documentos_tb_subareas_fk) 
+                    on tb_doc_area.tb_doc_area_pk = tb_doc_subareas.tb_doc_subareas_tb_area_fk
+                    where tb_doc_area.tb_doc_area_os = '{os}' and tb_doc_subareas.tb_doc_subareas_desc = '{sub_area}' and  tb_doc_documentos.tb_doc_documentos_nome = '{doc}'""")
+    values = cursor.fetchall()
+    values.sort()
+    values = {x[0]:x[1] for x in values}
+    #values = {1:'U:/Programas/A1RevPDF/teste6/Revisão 1/3142.P.FLX.0006.pdf', 2:'U:/Programas/A1RevPDF/teste6/Revisão 2/3142.P.FLX.0006.pdf'}
     #GUI Revisar Arquivo.
     frame = Toplevel()
     frame.resizable(False,False)
@@ -312,7 +324,13 @@ def a1_rev_pdf_open():
     f_lf1_b1 = Button(f_lf1, text="Prev", command=prev_image)
     f_lf1_b1.place(width=50, height=25, x=400, y=0)
     f_lf1_b2 = Button(f_lf1, text="Next", command=next_image)
-    f_lf1_b2.place(width=50, height=25, x=450, y=0)
+    f_lf1_b2.place(width=50, height=25, x=450, y=0)    
+    f_lf1_c1 = ttk.Combobox(f_lf1, values=list(values.keys()))
+    f_lf1_c1.place(width=50, height=25, x=500, y=0)
+    f_lf1_c2 = ttk.Combobox(f_lf1, values=list(values.keys()))
+    f_lf1_c2.place(width=50, height=25, x=550, y=0) 
+    f_lf1_b2 = Button(f_lf1, text="Compare", command=get_arqs)
+    f_lf1_b2.place(width=60, height=25, x=600, y=0)  
     f_lf2 = LabelFrame(frame, text="Image")
     f_lf2.place(x=5, y=50, width=1000, height=750)
     f_lf2_cont = ttk.Frame(f_lf2)

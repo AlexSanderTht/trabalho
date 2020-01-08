@@ -671,11 +671,10 @@ def a1mat_listas_open():
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {"Relatório Geral":[37,37],"Anexo I Relat Revisões":[13,13],"Anexo II Primários por Linha":[11,11],"DC Suportes":[9,9],
-                                                                                             "General Report":[37,37],"Appendix I Revision Report":[13,13],"Appendix II Prymary per line":[11,11],"Support CD":[9,9]}
+            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {"Relatório Geral":[37,37],"Anexo I Relat Revisões":[18,18],"Anexo II Primários por Linha":[11,11],"DC Suportes":[9,9],
+                                                                                             "General Report":[37,37],"Appendix I Revision Report":[18,18],"Appendix II Prymary per line":[11,11],"Support CD":[9,9]}
         elif tipo_lista == "lst_iso":
-            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {"Relatório Geral":[13,13], "Anexo II Relat Total Linha":[1,1], "Anexo III Lista Iso":[2,2]}
-        
+            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {"Relatório Geral":[13,13], "Anexo II Relat Total Linha":[1,1], "Anexo III Lista Iso":[2,2]}        
         tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
         if not tip.empty:                
             rev = verifica_valor(f6_cb.get(), int)

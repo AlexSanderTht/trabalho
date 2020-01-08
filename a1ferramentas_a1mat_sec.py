@@ -195,12 +195,10 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
                         ind = pd_sheet[pd_sheet[0]==df["CODA1"].iloc[i]].index[0]
                     qtd_rev = 0
                     for j in range(6, rev_column):
-                        if ind != None:
-                            qtd = pd_sheet[j-1].iloc[ind]
-                            if isnull(qtd):
-                                qtd = 0
-                        else:
-                            qtd = 0
+                        qtd = 0
+                        if ind != None:                            
+                            if not isnull(pd_sheet[j-1].iloc[ind]):
+                                qtd = pd_sheet[j-1].iloc[ind]
                         qtd_rev += qtd
                         pyxl_sheet.cell(row=loc,column=j).value = qtd
                     pyxl_sheet.cell(row=loc,column=rev_column).value = -qtd_rev

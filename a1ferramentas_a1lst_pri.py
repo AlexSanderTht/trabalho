@@ -137,7 +137,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
             label.place(width=int(300*i/df.shape[0])+50)
             label.configure(text=f"ETAPA: 2/4\n{round((i+1)*100/df.shape[0], 2)}%")
             label.update()
-        for title in title_list:
+        for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
             #pd_sheet.dropna(subset=[2, 3], inplace=True)
@@ -145,7 +145,6 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 #Atualização caso a planilha seja Relatório Geral.
                 max_column = 15                 
                 loc = pyxl_sheet.max_row+1
-                old_row = False
                 max_value = 0
                 if pd_sheet[36].isin([df["CODE"].iloc[i]]).any():
                     #Caso o código já exista na lista.
@@ -216,12 +215,12 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == title_list[1]:
                 max_column = rev_column+2
-                old_row = False
+                ind = None
                 old_value = 0
                 loc = pyxl_sheet.max_row+1
                 #Caso o código já exista na lista.
                 if pd_sheet[12].isin([df["CODE"].iloc[i]]).any():
-                    old_row = True
+                    ind = pd_sheet[pd_sheet[12]==df["CODE"].iloc[i]].index[0]
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
@@ -232,16 +231,15 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=7).value = df["UNID"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=8).value = df['DIM'].iloc[i]
                 pyxl_sheet.cell(row=loc,column=9).value = df["FAM"].iloc[i]
-                pyxl_sheet.cell(row=loc,column=13).value = df["CODE"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=18).value = df["CODE"].iloc[i]
                 #Faz o balanço.
-                if old_row:
-                    for k in range(10, rev_column+1):
-                        qtd = pd_sheet[k-1].iloc[j]
-                        if isnull(qtd):
-                            pyxl_sheet.cell(row=loc,column=k).value = 0
-                        else:
-                            old_value += qtd
-                            pyxl_sheet.cell(row=loc,column=k).value = qtd
+                for k in range(10, rev_column):
+                    qtd = 0
+                    if ind != None:
+                       if not isnull(pd_sheet[k-1].iloc[ind]):
+                            qtd = pd_sheet[k-1].iloc[ind]
+                    old_value += qtd
+                    pyxl_sheet.cell(row=loc,column=k).value = qtd
                 pyxl_sheet.cell(row=loc,column=rev_column).value = round(df["QUANT"].iloc[i] - old_value,2)
                 pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESOU"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(df["PESOT"].iloc[i],2)
