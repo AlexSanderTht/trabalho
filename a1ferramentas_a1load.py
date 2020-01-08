@@ -18,6 +18,10 @@ ID dos itens do SGQ:
     OS                                   30032
 Esse código tem o intuito de realizar o download de N arquivos pertencentes a um arquivo .XLSX
 Dos documentos da qualidade SGQ do greendocs da A1.
+
+login: ia@a1.ind.br
+senha: A1engenharia*
+
 """
 #Importando as bibliotecas e funções 
 import webbrowser #Permite conexão com o Greendocs
@@ -148,6 +152,5 @@ def GetUser():
 
 '''
 https://greendocs.a1.ind.br/api/v2/items?ID_Documento=365937&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
-
 https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=GPC-2017-160-C-CZZ-0001&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
 '''

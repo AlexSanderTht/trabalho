@@ -134,7 +134,6 @@ def a1tip_open():
     bg1.pack()
     frame1.mainloop()
 
-
 def a1rev_open():
     """
     Abre a janela do A1Rev.
