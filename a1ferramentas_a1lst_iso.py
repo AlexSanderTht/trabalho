@@ -34,7 +34,7 @@ def soma_lst_iso(arq1, **kwargs):
     return mat1, mat2
 
 
-def imprimir_lst_iso(template, df, rev, **kwargs):
+def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
     """
     Recebe um DataFrame com os materiais somados,
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
@@ -45,34 +45,7 @@ def imprimir_lst_iso(template, df, rev, **kwargs):
     rev : int
         Número da revisão.
     """
-    try:
-        pyxl_wb = load_workbook(template)
-        pd_wb = ExcelFile(template)
-    except:
-        messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
-        return None, None
-    
-    title_list = pyxl_wb.sheetnames[1:]    
-    #Faz o balanço para todo o relatório geral.
-    pyxl_sheet = pyxl_wb[title_list[0]]
-    pd_sheet = pd_wb.parse(sheet_name=title_list[0], header=None, skiprows=11)
-    tam = pd_sheet.shape[0]+12
-    for i in range(12, tam):
-        column_g_value = verifica_valor(pyxl_sheet.cell(row=i, column=7).value,float)
-        column_h_value = verifica_valor(pyxl_sheet.cell(row=i, column=8).value,float)
-        if type(column_g_value) != float:
-            column_g_value = 0
-        if type(column_h_value) != float:
-            column_h_value = 0
-        pyxl_sheet.cell(row=i, column=7).value = max(column_g_value, column_h_value)
-        pyxl_sheet.cell(row=i, column=8).value = 0
-    pyxl_sheet.delete_rows(tam, pyxl_sheet.max_row+1)
-    #Apaga os dados do Anexo II.
-    pyxl_sheet = pyxl_wb[title_list[1]]
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
-    #Apaga os dados do Anexo III.
-    pyxl_sheet = pyxl_wb[title_list[2]]
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     #Varredura nos valores somados.
     label = kwargs.get("label")
     for i in range(df.shape[0]):
@@ -87,17 +60,14 @@ def imprimir_lst_iso(template, df, rev, **kwargs):
             #Atualização caso a planilha seja Relatório Geral.
             if title == title_list[0]:
                 max_column = 12
-                pd_sheet[12] = [row[1]+", "+str(row[2])+", "+row[5] for index, row in pd_sheet.iterrows()]
+                ind = None
+                loc = pyxl_sheet.max_row
+                if pyxl_sheet.cell(row=loc,column=13).value != df[8].iloc[i]:
+                    loc += 1
+                #Caso o código já exista na lista.
                 if pd_sheet[12].isin([df[8].iloc[i]]).any():
-                    #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[12]==df[8].iloc[i]].index[0]+12
-                else:
-                    #Caso o código não exista na lista.
-                    loc = pyxl_sheet.max_row
-                    code = pyxl_sheet.cell(row=loc,column=2).value+", "+str(pyxl_sheet.cell(row=loc,column=3).value)+", "+pyxl_sheet.cell(row=loc,column=6).value
-                    if code != df[8].iloc[i]:
-                        loc += 1
-                    pyxl_sheet.cell(row=loc,column=7).value = 0
+                    ind = pd_sheet[pd_sheet[12]==df[8].iloc[i]].index[0]
+                    max_value = max(pd_sheet[6].iloc[ind], pd_sheet[7].iloc[ind])
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = '-'
                 pyxl_sheet.cell(row=loc,column=2).value = df[5].iloc[i]
@@ -108,8 +78,10 @@ def imprimir_lst_iso(template, df, rev, **kwargs):
                     pyxl_sheet.cell(row=loc,column=4).value = 'pç'
                 pyxl_sheet.cell(row=loc,column=5).value = '-'
                 pyxl_sheet.cell(row=loc,column=6).value = df[6].iloc[i]
+                pyxl_sheet.cell(row=loc,column=7).value = max_value
                 pyxl_sheet.cell(row=loc,column=11).value = '-'
                 pyxl_sheet.cell(row=loc,column=12).value = '-'
+                pyxl_sheet.cell(row=loc,column=13).value = df[8].iloc[i]
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
                 column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
                 if type(column_h_value) != float:

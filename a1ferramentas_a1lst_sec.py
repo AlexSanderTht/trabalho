@@ -7,7 +7,7 @@ Created on Wed Oct  9 18:05:58 2019
 from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, np
+from pandas import DataFrame, np, isnull
 from tkinter import messagebox
 
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
@@ -73,7 +73,7 @@ def soma_lst_sec(loc_arq, **kwargs):
     return mat, mat2
 
 
-def imprimir_lst_sec(template, df, rev, **kwargs):
+def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
     """
     Recebe os valores em:
         - template = local do arquivo que será usado como referência;
@@ -81,7 +81,7 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
         - rev = Número da revisão.
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
     """  
-    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, 10, rev)
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     label = kwargs.get("label")
     eng = kwargs.get("eng")
     for i in range(df.shape[0]):
@@ -92,44 +92,46 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
             label.update()
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
-            pd_sheet = pd_wb.parse(sheet_name=title)
+            pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
             if title == title_list[0]:
                 #Atualização caso a planilha seja Relatório Geral.
                 max_column = 14
-                if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
-                    #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TAG"].iloc[i]].index[0]+2
-                    new_row = False
-                else:
+                loc = pyxl_sheet.max_row+1
+                ind = None
+                new_row = True
+                #Caso o código já exista na lista.
+                if pd_sheet[0].isin([df["TAG"].iloc[i]]).any():
+                    ind = pd_sheet[pd_sheet[0]==df["TAG"].iloc[i]].index[0]
+                    pyxl_sheet.cell(row=loc,column=5).value = pd_sheet[4].iloc[ind]
+                    pyxl_sheet.cell(row=loc,column=10).value = max(pd_sheet[9].iloc[ind], pd_sheet[10].iloc[ind])
+                    new_row = False                
+                else:               
                     #Caso o código não exista na lista.
-                    loc = pyxl_sheet.max_row
-                    if pyxl_sheet.cell(row=loc,column=1).value != df["TAG"].iloc[i]:
-                        loc += 1
-                    pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=5).value = df["REV"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=9).value = 0
+                    pyxl_sheet.cell(row=loc,column=5).value = 0
+                    pyxl_sheet.cell(row=loc,column=10).value = 0
                     if eng:
-                        pyxl_sheet.cell(row=loc,column=12).value = "MANUFACTURE"
+                        pyxl_sheet.cell(row=loc,column=13).value = "MANUFACTURE"
                     else:
-                        pyxl_sheet.cell(row=loc,column=12).value = "FABRICA"
-                    new_row = True
+                        pyxl_sheet.cell(row=loc,column=13).value = "FABRICA"
                 #Verifica se existe alguma alteração para marcar a revisão.
                 new_value = False
-                if "SPECIAL" in df["TIPO"].iloc[i]:
-                    new_value = False
-                elif verificar_valores(pyxl_sheet.cell(row=loc,column=2).value,df["TIPI"].iloc[i]):
-                    new_value = True
-                elif verificar_valores(pyxl_sheet.cell(row=loc,column=3).value,df["TIPO"].iloc[i]):
-                    new_value = True
-                elif verificar_valores(pyxl_sheet.cell(row=loc,column=6).value,df["A"].iloc[i]):
-                    new_value = True
-                elif verificar_valores(pyxl_sheet.cell(row=loc,column=7).value,df["B"].iloc[i]):
-                    new_value = True
-                elif verificar_valores(pyxl_sheet.cell(row=loc,column=8).value,df["C"].iloc[i]):
-                    new_value = True
-                elif verificar_valores(pyxl_sheet.cell(row=loc,column=9).value,df["D"].iloc[i]):
-                    new_value = True
+                if ind != None:
+                    if "SPECIAL" in df["TIPO"].iloc[i]:
+                        new_value = False
+                    elif verificar_valores(pd_sheet[1].iloc[ind],df["TIPI"].iloc[i]):
+                        new_value = True
+                    elif verificar_valores(pd_sheet[2].iloc[ind],df["TIPO"].iloc[i]):
+                        new_value = True
+                    elif verificar_valores(pd_sheet[5].iloc[ind],df["A"].iloc[i]):
+                        new_value = True
+                    elif verificar_valores(pd_sheet[6].iloc[ind],df["B"].iloc[i]):
+                        new_value = True
+                    elif verificar_valores(pd_sheet[7].iloc[ind],df["C"].iloc[i]):
+                        new_value = True
+                    elif verificar_valores(pd_sheet[8].iloc[ind],df["D"].iloc[i]):
+                        new_value = True
                 #Atualização dos campos
+                pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["TIPI"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=4).value = df["ELEV"].iloc[i]
@@ -139,14 +141,14 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                 pyxl_sheet.cell(row=loc,column=9).value = df["D"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=14).value = df["NOTA"].iloc[i]
                 #Quantidade da revisão anterior será utilizada para calcular o valor atual.
-                column_e_value = verifica_valor(pyxl_sheet.cell(row=loc,column=5).value,float)
-                column_j_value = verifica_valor(pyxl_sheet.cell(row=loc,column=10).value,float)
-                if type(column_e_value) != float:
-                    column_e_value = 0.0
-                if type(column_j_value) != float:
-                    column_j_value = 0.0
-                pyxl_sheet.cell(row=loc,column=11).value = round(df["QUANT"].iloc[i],2)
-                pyxl_sheet.cell(row=loc,column=12).value = round(df["QUANT"].iloc[i] - column_j_value,2)
+                column_e_value = verifica_valor(pyxl_sheet.cell(row=loc,column=5).value,int)
+                column_j_value = verifica_valor(pyxl_sheet.cell(row=loc,column=10).value,int)
+                if type(column_e_value) != int:
+                    column_e_value = 0
+                if type(column_j_value) != int:
+                    column_j_value = 0
+                pyxl_sheet.cell(row=loc,column=11).value = int(df["QUANT"].iloc[i])
+                pyxl_sheet.cell(row=loc,column=12).value = int(df["QUANT"].iloc[i] - column_j_value)
                 #Marca revisa caso houver mudanças.
                 if eng:
                     revision = "REVIEW"
@@ -154,24 +156,37 @@ def imprimir_lst_sec(template, df, rev, **kwargs):
                     revision = "REVISA"
                 if not new_row:
                     if new_value:
-                        pyxl_sheet.cell(row=loc,column=5).value = round(column_e_value + 1,2)
+                        pyxl_sheet.cell(row=loc,column=5).value = int(column_e_value + 1)
                         pyxl_sheet.cell(row=loc,column=13).value = revision
                     else:
                         pyxl_sheet.cell(row=loc,column=13).value = "-" 
             elif title == title_list[1]:
                 #Atualização caso a planilha seja Anexo I Relat Revisões.
                 max_column = rev_column+1
-                if pd_sheet[pd_sheet.columns[0]].isin([df["TAG"].iloc[i]]).any():
-                    #Caso o código já exista na lista.
-                    loc = pd_sheet[pd_sheet[pd_sheet.columns[0]]==df["TAG"].iloc[i]].index[0]+2
+                loc = pyxl_sheet.max_row+1                
+                
+                if pd_sheet[0].isin([df["TAG"].iloc[i]]).any():
+                    ind = pd_sheet[pd_sheet[0]==df["TAG"].iloc[i]].index[0]
                 else:
                     #Caso o código não exista na lista.
-                    loc = pyxl_sheet.max_row
-                    if pyxl_sheet.cell(row=loc,column=1).value != df["TAG"].iloc[i]:
-                        loc += 1
-                    pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
-                    pyxl_sheet.cell(row=loc,column=4).value = df["REV"].iloc[i]
-                #Atualização dos campos.                
+                    pyxl_sheet.cell(row=loc,column=4).value = 0                
+                                              
+                ind = None
+                if pd_sheet[0].isin([df["TAG"].iloc[i]]).any():
+                    ind = pd_sheet[pd_sheet[0]==df["TAG"].iloc[i]].index[0]
+                qtd_rev = 0
+                for j in range(9, rev_column):
+                    if ind != None:
+                        qtd = pd_sheet[j-1].iloc[ind]
+                        if isnull(qtd):
+                            qtd = 0
+                    else:
+                        qtd = 0
+                    qtd_rev += qtd
+                    pyxl_sheet.cell(row=loc,column=j).value = qtd
+                pyxl_sheet.cell(row=loc,column=rev_column).value = -qtd_rev
+                #Atualização dos campos.
+                pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]                
                 pyxl_sheet.cell(row=loc,column=2).value = df["TIPI"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=5).value = df["A"].iloc[i]

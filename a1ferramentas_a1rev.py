@@ -181,104 +181,106 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     for title in pyxl_wb.sheetnames:
         if title not in ignore_title:
             if tipo_lista == "controladoria":
-                pd_sheet = pd_wb.parse(sheet_name="Extrato")
+                pd_title = "Extrato"
             else:
                 if sequential:
                     ind = pyxl_wb.sheetnames.index(title)
-                    pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[ind])
+                    pd_title = pd_wb.sheet_names[ind]
                 else:
                     if title in pd_wb.sheet_names:
-                        pd_sheet = pd_wb.parse(sheet_name=title)
+                        pd_title = title
                     else:
-                        pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
-            if dict_keys:
-                key1, key2 = dict_keys[title][0], dict_keys[title][1]
-            #pd_sheet.dropna(axis=1, how="all", inplace=True)
-            pyxl_sheet = pyxl_wb[title]
-            pyxl_sheet.sheet_view.view ="pageBreakPreview"
-            if rev !=0 and new_template != True:
-                del_list = [x for x in range(lini-2)]
-                pd_sheet[pd_sheet.columns[key1-1]] = pd_sheet[pd_sheet.columns[key1-1]].astype(str)
-                pd_sheet[pd_sheet.columns[key2-1]] = pd_sheet[pd_sheet.columns[key2-1]].astype(str)
-                for m in range(lini, pyxl_sheet.max_row+1):
-                    #Separa por área e depois verifica se a sequência está na área.
-                    #Converte as colunas chaves e os valores de comparação para string.
-                    #verificar se tem repetição na coluna no caso de key1=key2
-                    area = pd_sheet[pd_sheet[pd_sheet.columns[key1-1]]==str(pyxl_sheet.cell(row=m, column=key1).value)]
-                    new_row = None
-                    #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
-                    if area[area.columns[key2-1]].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
-                        new_row = True
-                    elif pyxl_sheet.cell(row=m, column=key2).value != None:
-                        new_row = False
-                        loc = area[area[area.columns[key2-1]]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
-                    for n in range(1, pyxl_sheet.max_column+1):
-                        if (n-1) == pd_sheet.shape[1]:
-                            break
-                        if new_row == True:
-                            #Pinta a linha inteira de amarelo (linha nova).
-                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                        elif new_row == False:
-                            #Pinta o que mudou de amarelo (valor novo).
-                            #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
-                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
-                            if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[pd_sheet.columns[n-1]].iloc[loc]):
+                        pd_title = pyxl_wb.sheetnames[0]
+            pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)
+            if not pd_sheet.empty:
+                if dict_keys:
+                    key1, key2 = dict_keys[title][0], dict_keys[title][1]
+                #pd_sheet.dropna(axis=1, how="all", inplace=True)
+                pyxl_sheet = pyxl_wb[title]
+                pyxl_sheet.sheet_view.view ="pageBreakPreview"
+                if rev !=0 and new_template != True:
+                    del_list = [x for x in range(lini-2)]
+                    pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
+                    pd_sheet[key2-1] = pd_sheet[key2-1].astype(str)
+                    for m in range(lini, pyxl_sheet.max_row+1):
+                        #Separa por área e depois verifica se a sequência está na área.
+                        #Converte as colunas chaves e os valores de comparação para string.
+                        #verificar se tem repetição na coluna no caso de key1=key2
+                        area = pd_sheet[pd_sheet[key1-1]==str(pyxl_sheet.cell(row=m, column=key1).value)]
+                        new_row = None
+                        #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
+                        if area[key2-1].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
+                            new_row = True
+                        elif pyxl_sheet.cell(row=m, column=key2).value != None:
+                            new_row = False
+                            loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
+                        for n in range(1, pyxl_sheet.max_column+1):
+                            if (n-1) == pd_sheet.shape[1]:
+                                break
+                            if new_row == True:
+                                #Pinta a linha inteira de amarelo (linha nova).
                                 pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                    if new_row == False:
-                        del_list.append(loc)                
-                #Linhas apagadas devem ser tachadas e inseridas em sequênia.
-                row_height = pyxl_sheet.row_dimensions[lini].height
-                if del_list:
-                    pd_sheet = pd_sheet.drop(index=del_list)
-                    new_sheet = DataFrame(pyxl_sheet.values)
-                    new_sheet.fillna(value=np.nan, inplace=True)
-                    new_sheet = new_sheet.dropna(subset=[new_sheet.columns[key1-1], new_sheet.columns[key2-1]])
-                    new_sheet[new_sheet.columns[key1-1]] = new_sheet[new_sheet.columns[key1-1]].astype(str)
-                    new_sheet[new_sheet.columns[key2-1]] = new_sheet[new_sheet.columns[key2-1]].astype(str)
-                    plin=0
-                    for values in pd_sheet.values:
-                        if values[key1-1] != "nan" and values[key2-1] != "nan":
-                            if new_sheet[new_sheet.columns[key1-1]].isin([values[key1-1]]).any():
-                                #Chave 1 com repetição de valores e chave 2 com valores em sequência.
-                                area = new_sheet[new_sheet[new_sheet.columns[key1-1]] == values[key1-1]]
-                                row = area[area[area.columns[key2-1]] < values[key2-1]]
-                                
-                            else:
-                                #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
-                                row = new_sheet[new_sheet[new_sheet.columns[key1-1]] < values[key1-1]]
-                            if row.empty:
-                                row = new_sheet[new_sheet[new_sheet.columns[key1-1]] > values[key1-1]]
-                                if row.empty:
-                                    m = pyxl_sheet.max_row+1
+                            elif new_row == False:
+                                #Pinta o que mudou de amarelo (valor novo).
+                                #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
+                                if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
+                                    pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
+                                if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[n-1].iloc[loc]):
+                                    pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                        if new_row == False:
+                            del_list.append(loc)                
+                    #Linhas apagadas devem ser tachadas e inseridas em sequênia.
+                    row_height = pyxl_sheet.row_dimensions[lini].height
+                    if del_list:
+                        pd_sheet = pd_sheet.drop(index=del_list)
+                        new_sheet = DataFrame(pyxl_sheet.values)
+                        new_sheet.fillna(value=np.nan, inplace=True)
+                        new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
+                        new_sheet[key1-1] = new_sheet[key1-1].astype(str)
+                        new_sheet[key2-1] = new_sheet[key2-1].astype(str)
+                        plin=0
+                        for values in pd_sheet.values:
+                            if values[key1-1] != "nan" and values[key2-1] != "nan":
+                                if new_sheet[key1-1].isin([values[key1-1]]).any():
+                                    #Chave 1 com repetição de valores e chave 2 com valores em sequência.
+                                    area = new_sheet[new_sheet[key1-1] == values[key1-1]]
+                                    row = area[area[key2-1] < values[key2-1]]
+                                    
                                 else:
-                                    m = row.index[0]+3+plin
-                            else:
-                                m = row.index[-1]+2+plin
-                            n=1
-                            pyxl_sheet.insert_rows(m, 1)
-                            pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
-                            plin+=1
-                            for value in values:
-                                pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
-                                pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
-                                pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
-                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                                if title == "Lista Instrumentos":
-                                    if n == 29:
-                                        value = "CANCELADA"
-                                elif title == "Lista de Linhas":
-                                    if n == 17:
-                                        value = "CANCELADA"
-                                elif title == "Lista Valv. Manuais":
-                                    if n == 13:
-                                        value = "CANCELADA"                                
-                                if "CANCELADA" not in str(value):
-                                    pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
-                                
-                                pyxl_sheet.cell(row=m, column=n).value = value
-                                n+=1
-                
+                                    #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
+                                    row = new_sheet[new_sheet[key1-1] < values[key1-1]]
+                                if row.empty:
+                                    row = new_sheet[new_sheet[key1-1] > values[key1-1]]
+                                    if row.empty:
+                                        m = pyxl_sheet.max_row+1
+                                    else:
+                                        m = row.index[0]+3+plin
+                                else:
+                                    m = row.index[-1]+2+plin
+                                n=1
+                                pyxl_sheet.insert_rows(m, 1)
+                                pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
+                                plin+=1
+                                for value in values:
+                                    pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
+                                    pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
+                                    pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
+                                    pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                                    if title == "Lista Instrumentos":
+                                        if n == 29:
+                                            value = "CANCELADA"
+                                    elif title == "Lista de Linhas":
+                                        if n == 17:
+                                            value = "CANCELADA"
+                                    elif title == "Lista Valv. Manuais":
+                                        if n == 13:
+                                            value = "CANCELADA"                                
+                                    if "CANCELADA" not in str(value):
+                                        pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
+                                    
+                                    pyxl_sheet.cell(row=m, column=n).value = value
+                                    n+=1
+                    
             #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb

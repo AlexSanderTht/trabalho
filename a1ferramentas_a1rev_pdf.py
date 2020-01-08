@@ -64,8 +64,8 @@ def switch_color(img, color):
 
 def compare_files3(arq1, arq2):
     """
-    Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
-    ao final retorna um array (size[0], size[1], 4).
+    Compara dois arquivos em pdf utilizando técnicas de processamento de imagem,
+    ao final retorna um array (img.shape, 4) para todas páginas.
     """
     #Salva todas as páginas do pdf como imagens.
     file1_pgs = []
