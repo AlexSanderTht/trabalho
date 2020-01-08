@@ -2,8 +2,6 @@
 """
 Created on Thu Nov 14 16:02:55 2019
 
-LIMITE DE PIXELS = 89478485
-
 @author: luiz.rocha
 """
 
@@ -118,8 +116,16 @@ def compare_files2(arq1, arq2, **kwargs):
     ao final salva em azul onde as diferenças foram encontradas.
     """
     #Salva todas as páginas do pdf como imagens.
+    #Tamanho 485,84*59,41 (cm) Altura do A1
     file1_pgs = []
-    pages = convert_from_path(arq1, poppler_path=poppler_path)
+    for value in [200, 175, 150, 125, 100]:
+        pages = None
+        try:
+            pages = convert_from_path(arq1, dpi=value, poppler_path=poppler_path)
+            if pages != None:
+                break
+        except:
+            pass
     arq1 = arq1.replace(".pdf", "")
     c = 0
     for page in pages:
@@ -128,7 +134,14 @@ def compare_files2(arq1, arq2, **kwargs):
         page.save(file, "JPEG")
         file1_pgs.append(file)
     file2_pgs = []
-    pages = convert_from_path(arq2, poppler_path=poppler_path)
+    for value in [200, 175, 150, 125, 100]:
+        pages = None
+        try:
+            pages = convert_from_path(arq2, dpi=value, poppler_path=poppler_path)
+            if pages != None:
+                break
+        except:
+            pass
     arq2 = arq2.replace(".pdf", "")
     c = 0
     for page in pages:

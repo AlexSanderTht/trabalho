@@ -18,6 +18,10 @@ ID dos itens do SGQ:
     OS                                   30032
 Esse código tem o intuito de realizar o download de N arquivos pertencentes a um arquivo .XLSX
 Dos documentos da qualidade SGQ do greendocs da A1.
+
+login: ia@a1.ind.br
+senha: A1engenharia*
+
 """
 #Importando as bibliotecas e funções 
 import webbrowser #Permite conexão com o Greendocs
