@@ -16,7 +16,7 @@ from a1ferramentas_a1rev_pdf import compare_files3, switch_color
 from tkinter.filedialog import askopenfilename
 from PIL import Image, ImageTk
 from shutil import copy # permite copiar arquivos de uma pasta até outra
-from datetime import datetime #Permite pegar a hora e data do momento presente
+import datetime #Permite pegar a hora e data do momento presente
 
 def A1_FluxoDoc():
     #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
@@ -29,26 +29,54 @@ def A1_FluxoDoc():
         Pdate() # Atualiza o campo de área com as OS e os dados de EAP´s
         if verifica_Cad(): #UTILIZA UMA FUNÇÃO QUE VERIFICA TODOS OS CMB
             Rev = cb4.get() # Recebe a str da revisão inserida no CMB
+            OS = str(cb1.get())
+            EAP = cb2.get()
+            des = "P:/APL/SEA/A1_Fluxodoc"
+            caminho = des+"/"+OS
+            try:
+                makedirs(caminho)
+            except:
+                pass
+            caminho += "/"+EAP
+            try:
+                makedirs(caminho)
+            except:
+                pass
+            caminho += "/REV"+str(Rev)
+            try:
+                makedirs(caminho)
+            except:
+                pass
             path = askopenfilename() #Pega o caminho Do documento
             Ext = path.split("/")[-1].split(".")[-1] #Pega apenas a extensão do documento
             nomeDoc = path.split("/")[-1] #Pega o nome do documento
             if Ext == "pdf":
-                cursor.execute("select * from tb_doc_documentos where tb_doc_documentos_nome=?",nomeDoc) #Verifica se o nome do documento escolhido já não está cadastrado
-                if not cursor.fetchone(): #Verifica se já não está cadastrado
+                
+                cursor.execute("select * from tb_doc_documentos where tb_doc_documentos_nome=?",nomeDoc)
+                if not cursor.fetchone():
+                    
+                    cursor.execute(f"SELECT tb_doc_subareas_pk FROM tb_doc_subareas INNER JOIN tb_doc_area WHERE tb_doc_subareas_desc = '{EAP}' AND tb_doc_area_os = '{OS}'")
+                    EAPpk = cursor.fetchone()[0]
+                    cursor.execute(f"insert into tb_doc_documentos(tb_doc_documentos_nome,tb_doc_documentos_tb_subareas_fk) values ('{nomeDoc}',{EAPpk})") #Salva o nome do documento com extensão no BD
+                    con.commit()
+                
+                cursor.execute(f"select * from tb_doc_rev where tb_doc_rev_path like '%{nomeDoc}' and tb_doc_rev_rev = {Rev}")
+                if not cursor.fetchone():
                     usuario = GetUser()
-                    cursor.execute(f"insert into tb_doc_documentos(tb_doc_documentos_nome,tb_doc_documentos_tb_subareas_fk) values ('{nomeDoc}','{cb2.get()}')") #Salva o nome do documento com extensão no BD
                     cursor.execute(f"SELECT tb_doc_documentos_pk FROM tb_doc_documentos WHERE tb_doc_documentos_nome=?",nomeDoc)
-                    KEY = [x[0] for x in cursor.fetchall()]
-                    des = "P:/APL/SEA/A1_Fluxodoc"
-                    caminho = des + "/" + nomeDoc
+                    KEY = cursor.fetchone()[0]
+                    caminho += "/"+nomeDoc
                     date = datetime.datetime.now()
-                    cursor.execute(f"insert into tb_doc_rev(tb_doc_rev_rev,tb_doc_rev_path,tb_doc_rev_usuario,tb_doc_rev_tb_doc_documentos_fk,tb_doc_rev_data) values ('{Rev}','{caminho}','{usuario}','{KEY}','{date}')") #Salva na tabela de revisões o path do documento para abrir posteriormente
+                    cursor.execute(f"insert into tb_doc_rev(tb_doc_rev_rev,tb_doc_rev_path,tb_doc_rev_usuario,tb_doc_rev_tb_doc_documentos_fk,tb_doc_rev_data) values ('{Rev}','{caminho}','{usuario}',{KEY},'{date}')") #Salva na tabela de revisões o path do documento para abrir posteriormente
                     con.commit() #Commit nas mudanças realizadas
-                    copy(path,des)
+                    copy(path,caminho)
                     Atualiza_cmb() #Limpa os dados do combobox
+                    messagebox.showinfo("Aviso","Documento cadastrado com sucesso!")
+                    frame1.focus()
                 else:
                     messagebox.showinfo("Aviso","Essa revisão de documento já foi cadastrada!")
                     frame1.focus()
+            
             else:
                 messagebox.showinfo("Aviso","A Extensão do documento deve ser .pdf!")
                 frame1.focus()
@@ -190,16 +218,20 @@ def A1_FluxoDoc():
                 if not cursor.fetchone():
 
                     try:
-                        cursor.execute(f"insert into tb_doc_area(tb_doc_area_os,tb_doc_area_descricao) values ('{intraOs[x]}','{descOs[x]}')")
-                        con.commit()
-                        cursor.execute(f"select tb_doc_area_pk from tb_doc_area where tb_doc_area_os = '{intraOs[x]}'")
-                        pk = [y[0] for y in cursor.fetchall()]
                         cursor3.execute(f"SELECT eap_nome FROM eap LEFT JOIN proposta ON eap.id_proposta = proposta.id_proposta WHERE id_os like '{intraOs[x]}%'")
                         EapNome = [y[0] for y in cursor3.fetchall()]
-                        for k in range (0,len(EapNome)): #Varre as 'k' EAP´s e as cadastra no BD
-                            if EapNome[k] != 'null' or EapNome[k] != '' or EapNome[k] != []: #Cadastra só se não for vazio ou nulo
-                                cursor.execute(f"insert into tb_doc_subareas(tb_doc_subareas_desc,tb_doc_subareas_tb_area_fk) values ('{EapNome[k]}','{pk}')")
-                                con.commit()
+                        
+                        if EapNome: #Caso haja EAP´s associadas à OS em questão
+                            cursor.execute(f"insert into tb_doc_area(tb_doc_area_os,tb_doc_area_descricao) values ('{intraOs[x]}','{descOs[x]}')")
+                            con.commit()
+                            cursor.execute(f"select tb_doc_area_pk from tb_doc_area where tb_doc_area_os = '{intraOs[x]}'")
+                            pk = cursor.fetchone()[0]
+                            for k in range (0,len(EapNome)): #Varre as 'k' EAP´s e as cadastra no BD
+                                if EapNome[k] != 'null' or EapNome[k] != '' or EapNome[k] != []: #Cadastra só se não for vazio ou nulo
+                                    cursor.execute(f"insert into tb_doc_subareas(tb_doc_subareas_desc,tb_doc_subareas_tb_area_fk) values ('{EapNome[k]}',{pk})")
+                                    con.commit()
+                        else:
+                            next
                     except:
                         next
         con2.close() #Fecha a comunicação com o DB_intranet
