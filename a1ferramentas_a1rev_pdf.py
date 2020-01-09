@@ -6,11 +6,74 @@ Created on Thu Nov 14 16:02:55 2019
 """
 
 from PIL import Image, ImageTk, ImageDraw, ImageFont
-from numpy import array, maximum, minimum, zeros
+from numpy import array, maximum, minimum, zeros, rot90, NaN
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
-from time import time
+from time import time, sleep
+from win32com.client import Dispatch
+import pytesseract as ocr
+from matplotlib.pyplot import imshow, show
+ocr.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
+
+
+def get_text_from_dwg(file):
+    acad = Dispatch("AutoCAD.Application")
+    dwg = acad.Documents.Open(file)
+    dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
+    file = file.replace(".dwg", ".pdf")
+    dwg.Plot.PlotToFile(file)
+    path = file.replace("/"+file.split("/")[-1], "")    
+    while True:
+        if file.split("/")[-1] in listdir(path):
+            break
+    acad.Documents.Close()   
+    sleep(5)
+    file1_pgs = []
+    pages = convert_from_path(file, poppler_path=poppler_path)
+    arq = file.replace(".pdf", "")
+    c = 0
+    for page in pages:
+        c+=1
+        file = f"{arq}-p{c}.jpg"
+        page.save(file, "JPEG")
+        file1_pgs.append(file)
+    
+    img = Image.open(file).convert('L') # Para converter imagem em PB
+    img = array(img)
+    
+    keys = ['revisao_fornecedor', 'num_fornecedor', 'subtitulo', 'titulo', 
+            'area', 'revisao_projeto', 'num_projeto', 'desenho', 
+            'nome_doc', 'revisao_atual']
+    values = [img[-199:-149, -399:-256], img[-199:-147, -1239:-759], img[-249:-207, -1089:-197], img[-283:-247, -1065:-181], 
+              img[-344:-305, -1129:-555], img[-426:-392, -541:-385], img[-490:-440, -722:-177], img[-488:-438, -1338:-913],
+              rot90(img[-703:-355, -121:-73], k=3), img[-670:-486, -1557:-153]]
+    text = {keys[i]:values[i] for i in range(len(keys))}
+    for key in text:
+        imshow(text[key], cmap="gray")
+        show()
+        text[key] = ocr.image_to_string(text[key], lang='por') #Convertendo imagem em texto
+        if key == "revisao_atual":
+            revisao_atual = [format_ind(x[0]) for x in text['revisao_atual'].split("\n") if x != ""]
+            text[key] = str(max(revisao_atual))
+        else:
+            if ':' in text[key]:
+                text[key] = text[key].split(":")[-1]
+            text[key] = text[key].strip()
+            if text[key] == "O":
+                text[key] = "0"
+    return text
+
+
+def format_ind(ind):
+    try:
+        ind = int(ind)
+    except:
+        if ind == "O":
+            ind = 0
+        else:
+            ind = NaN
+    return ind
 
 
 def text_to_image(text, x, y, RGB, B):
