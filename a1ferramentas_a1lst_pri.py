@@ -244,6 +244,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESOU"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(df["PESOT"].iloc[i],2)
             #Formatação.
+            """
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
             for j in range(1,pyxl_sheet.max_column+1):
@@ -252,6 +253,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
                 if j==6:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+            #"""
     #Atualização para Anexo II
     title = title_list[2]
     max_column = 10
@@ -275,6 +277,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
         pyxl_sheet.cell(row=loc,column=10).value = df2["DESP"].iloc[i]
         pyxl_sheet.cell(row=loc,column=11).value = df2["CODE"].iloc[i]
         #Formatação das células.
+        """
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         pyxl_sheet.row_dimensions[loc].height = 30
         for j in range(1,max_column+1):
@@ -283,6 +286,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
             pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
             if j==2:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+        #"""
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
     #Atualização dos DC
     mat3.dropna(subset=["CODE"], inplace=True)
@@ -303,11 +307,13 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1].split("-")[0]
             else:
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1]
+            """
             #Formatação
             pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
             pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
             pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
             if j == 2:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+            #"""
         pyxl_sheet.cell(row=loc,column=9).value = row[0]
     return pyxl_wb, pd_wb, title_list

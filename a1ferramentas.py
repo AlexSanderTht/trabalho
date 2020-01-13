@@ -25,6 +25,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from A1_Fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
+from time import time
 
 
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
@@ -662,6 +663,7 @@ def a1mat_listas_open():
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
     def gerar_tip():
+        tempo = time()
         tipo_lista = sel_lista.get()
         nonlocal local_template
         if tipo_lista == "mat_sec":
@@ -679,6 +681,7 @@ def a1mat_listas_open():
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
+                print(time()-tempo)
                 if printip != None:
                     if key1:
                         printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=title_list) #Verifica as mudanças no workbook.
@@ -688,7 +691,6 @@ def a1mat_listas_open():
                         printip.close()
                         messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                         startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-
                     return
             
             messagebox.showinfo("Aviso", "Selecione o número da revisão!")
