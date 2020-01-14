@@ -8,7 +8,7 @@ Created on Fri Dec 20 15:27:03 2019
 import pytesseract as ocr
 from PIL import Image, ImageDraw, ImageFont
 from win32com.client import Dispatch
-from numpy import array, rot90, NaN, float32
+from numpy import array, rot90, NaN, float64
 from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir
@@ -16,11 +16,138 @@ from time import sleep
 ocr.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r"U:\Programas\A1\a1ferramentas\poppler-0.68.0\bin"
 
+def get_result(text_data, greendocs_data):
+    erros = ('Falta de dados para comparação.',
+            'A codificação da área deve seguir conforme descrito na LD.',
+            'A nomenclatura da área deve seguir conforme descrito na LD.',
+            'O campo área está divergente da área indicada na numeração.',
+            'Campo área não preenchido.',
+            'O padrão do arquivo eletrônico não foi reconhecido. Seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
+            'Arquivo eletrônico em branco.', 
+            '1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada automaticamente na hora da impressão do documento, está configurada no rodapé.',
+            'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
+            'Marca com um "X" a finalidade do documento.',
+            'O documento está com seu conteúdo incompleto.',
+            ' histórico de descrição das revisões deve ser mantido.',
+            'Favor preencher a descrição da revisão com as alterações feitas no documento.',
+            'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.',
+            'Documento carregado não corresponde à numeração do cadastro.',
+            'Finalidade não aceita para esta fase de fluxo.',
+            'Tabela de Finalidade não encontrada.',
+            'Líder da Ilha, favor verificar se a finalidade indicada atende esta etapa do processo.',
+            'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.', 
+            'A finalidade do documento deve ser a mesma do cadastro, ou deve ser atualizada na GRDT.',
+            'O documento deve seguir a fonte padrão indicado no template.',
+            'Em projeto na legenda preencher Três Barras Expansion Project.',
+            'Não preenchida logo do fornecedor.',
+            'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.', 
+            'Quando não houver numeração do fornecedor preencher com "N/A".',
+            'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.',
+            'Verificar quantidade total de páginas e preencher corretamente na capa do documento.',
+            'A data deve seguir o padrão DD/MM/AA.',
+            'Corrigir o subtítulo para que o que esta descrito no título não se repita, lembrando que na migração eles vão se unir. (Exemplo: Título-Lista Subtítulo- Lista de Materiais)',
+            'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
+            'A cada reprovação do documento é necessário subir a revisão e preencher corretamente no documento e na GRDT.',
+            'Revisão do Fornecedor: Preencher a revisão do fornecedor no cadastro/documento/GRDT.',
+            'Preencher a revisão do fornecedor somente se houver a numeração do fornecedor, caso contrário preencher com "-".',
+            'Verificar subtítulo do cabeçalho, deve ser igual da capa.',
+            'O subtítulo no documento deve ser o mesmo da GRDT',
+            'A posição da tabela de finalidade não deve ser alterada.',
+            'Em Projeto preencher: TBEP na tabela de revisões',
+            'Em Execução, Verificador, Aprovador preencher com sigla',
+            'Indicar o motivo da revisão N',
+            'Subir revisão do documento e indicar o motivo da revisão N',
+            'A informação da TAG deve ser preenchida no campo específico na GRDT.',
+            'O template não deve ser modificado.',
+            'Utilizar template/formato padrão do projeto.',
+            'Preencher o tipo documental no documento conforme indicação na LD',
+            'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema',
+            'Versão do documento deve ser a padrão estipulada no WSR-1965-100-G-GZZ-0006 (Versão AutoCAD 2000)',
+            'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
+            'NÚMERO DO PROJETO - Preencher o número do proejto no cadastro/documento/GRDT')
+    error_list = []
+    rev = num_rev(text_data["Numero_Revisao"])
+    for key in text_data:
+        if key == "Revisão_Fornecedor":
+            if not text_data["Numero_Fornecedor"] and text_data["Revisão_Fornecedor"]:
+                error_list.append(32)
+            if not text_data["Revisão_Fornecedor"]:
+                error_list.append(31)
+            if text_data["Revisão_Fornecedor"] != greendocs_data["Revisão_Fornecedor"]:
+                error_list.append(29)
+        elif key == "Numero_Fornecedor":
+            if not text_data["Numero_Fornecedor"]:
+                error_list.append(24)
+            if text_data["Numero_Fornecedor"] != greendocs_data["Numero_Fornecedor"]:
+                error_list.append(23)
+        elif key == "Subtitulo":
+            if text_data["Titulo"] in text_data["Subtitulo"]:
+                error_list.append(28)
+            if text_data["Subtitulo"] != greendocs_data["Subtitulo"]:
+                error_list.append(34)
+        elif key == "Titulo":
+            if text_data["Titulo"] != greendocs_data["Titulo"]:
+                error_list.append(44)
+        elif key == "Ilha":
+            if not text_data["Ilha"]:
+                error_list.append(4)
+            if text_data["Ilha"] != greendocs_data["Ilha"]:
+                error_list.append(1)
+            if text_data["Ilha"][:3] != text_data["Nome_Documento"][4:7]:
+                error_list.append(3)
+        elif key == "Revisao_Projeto":
+            if text_data["Revisao_Projeto"] != rev:
+                error_list.append(39)
+        elif key == "Nome_Documento":
+            if text_data["Nome_Documento"] != greendocs_data["Nome_Documento"]:
+                error_list.append(2)
+            if not text_data["Nome_Documento"]:
+                error_list.append(47)
+        elif key == "Tipo_Documento":
+            if text_data["Tipo_Documento"][:2] != text_data["Nome_Documento"].split("-")[4]:
+                error_list.append(43)
+        elif key == "Tag_Documento":
+            if not text_data["Tag_Documento"]:
+                error_list.append(25)
+        elif key == "Numero_Revisao":
+            if rev != greendocs_data["Numero_Revisao"]:
+                error_list.append(29)
+            lines = text_data["Numero_Revisao"].split("\n")
+            rev_value = int(lines[0][0])
+            for line in lines:
+                if line[0] == "0" or line[0] == "o":
+                    if "emissão inicial" not in line:
+                        error_list.append(13)
+                elif line[0] != "n":
+                    if int(line[0]) == rev_value: 
+                        rev_value += 1
+                    else:
+                        error_list.append(11)
+                    line_words = line.split(" ")
+                    if not line_words[1]:
+                        error_list.append(38)
+                    if not line_words[-1] or not line_words[-2] or not line_words[-3]:
+                        error_list.append(37)
+                    if not line_words[-4]:
+                        error_list.append(36)
+                    if not line_words[-5]:
+                        error_list.append(27)                        
+    text_error = []
+    for ind in error_list:
+        text_error.append(erros[ind])
+    return text_error
+          
+            
+def num_rev(text):
+    revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
+    text = str(max(revisao_atual))
+    return text
+
 def format_ind(ind):
     try:
         ind = int(ind)
     except:
-        if ind == "O":
+        if ind == "o":
             ind = 0
         else:
             ind = NaN
@@ -34,14 +161,13 @@ def get_text_from_dwg(file):
     #Configuração de impressão.
     dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
     dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-    dwg.ActiveLayout.PlotRotation = 1#Landscape
+    dwg.ActiveLayout.PlotRotation = 0#Portrait
     dwg.ActiveLayout.PaperUnits = 1#acMillimeters
     dwg.ActiveLayout.PlotType = 4#acWindow
     area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
-    dwg.Plot.
-    point1 = (float32(area[0][0]+656), float32(area[0][1]))
-    point2 = (float32(area[1][0]), float32(area[1][1]-484))
-    dwg.ActiveLayout.SetWindowToPlot(point1, point2) 
+    point1 = (float64(area[0][0]+656), float64(area[0][1]), float64(area[0][2]))
+    point2 = (float64(area[1][0]), float64(area[1][1]-484), float64(area[1][2]))
+    #dwg.ActiveLayout.SetWindowToPlot(point1, point2) 
     dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
     dwg.ActiveLayout.CenterPlot = True
     #Converte de DWG para PDF.
@@ -66,31 +192,20 @@ def get_text_from_dwg(file):
     #Carrega o arquivo de imagem.
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
-    img = 255*(img >= 230)
-    #Encontra o limite inferior
-    for y in range(img.shape[0]-1, 0, -1):
-        if img[y, int(img.shape[1]/2)] == 0:
-            break
-    #Encontra o limite a direita
-    for x in range(img.shape[1]-1, 0, -1):
-        if img[int(img.shape[0]/2), x] == 0:
-            break
     #Reduz o tamanho da imagem.
-    y = img.shape[0]-y#Limite inferior em y
-    x = img.shape[1]-x#Limite inferior em x
-    img = img[-4255:-y, -6540:-x]
+    img = img[-5915:-710, -4635:-50]
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
     keys = ['Revisao_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_Documento', 'Tag_Documento',
-            'Numero_Revisao']
+            'Numero_Revisao', 'Unidade', 'Finalidade']
     #Lista de imagens.
-    values = [(img[-600:-355, -930:-355],'10'), (img[-600:-360, -4495:-2975],'9'), (img[-900:-630, -4550:-370],'7'), 
-                  (img[-1085:-905, -4725:-380],'7'), (img[-1265:-1095, -4805:-2070],'7'), (img[-1680:-1500, -1665:-390],'10'), 
-                  (img[-1960:-1720, -2965:-370],'9'), (img[-1965:-1715, -6430:-3420],'9'), (rot90(img[-2930:-1345, -330:-5], k=3),'3'), 
-                  (img[-2930:-1990, -6445:-360],'3')]
+    values = [(img[-420:-250, -660:-250],'10'), (img[-420:-260, -3195:-2110],'3'), (img[-625:-450, -3245:-270],'7'), 
+                  (img[-770:-660, -3270:-290],'7'), (img[-920:-785, -3410:-1485],'7'), (img[-1190:-1075, -1190:-270],'10'), 
+                  (img[-1385:-1220, -2100:-265],'9'), (img[-1370:-1225, -4470:-2450],'9'), (rot90(img[-2085:-953, -235:-5], k=3),'3'), 
+                  (img[-2720:-1420, -4575:-260],'3'), (img[-1055:-930, -3310:-1490],'3'), (img[-5170:-2990, -1740:-1490],'10')]
     #Dicionário que ira recber os textos.
     text = {keys[i]:values[i] for i in range(len(keys))}
     for key in text:
@@ -98,21 +213,22 @@ def get_text_from_dwg(file):
         figure(figsize=(9.6, 7.2))
         imshow(text[key][0], cmap="gray")
         show()
+        if key == 'Finalidade':
+            for k in range(11):
+                figure(figsize=(9.6, 7.2))
+                imshow(text['Finalidade'][0][200*k:200*(k+1), 5:250], cmap="gray")
+                #imshow(text['Finalidade'][0][5:200, 5:250], cmap="gray")                                  
+                show()
         text[key] = ocr.image_to_string(text[key][0], lang='por', config='--psm '+text[key][1]) #Convertendo imagem em texto
-        if key == "Numero_Revisao":
-            revisao_atual = [format_ind(x[0]) for x in text['Numero_Revisao'].split("\n") if x != ""]
-            text[key] = str(max(revisao_atual))
-        else:
-            text[key] = text[key].strip()
-            if text[key] == "O":
-                text[key] = "0"
-            elif key == "Numero_Fornecedor":
-                text[key] = text[key].replace(" ", "_")
-            elif key == "Tipo_Documento" or key == "Titulo":
-                 text[key] = text[key].title()
+        text[key] = text[key].strip()
+        if text[key] == "O":
+            text[key] = "0"
+        elif key == "Numero_Fornecedor":
+            text[key] = text[key].replace(" ", "_")
+        text[key] = text[key].lower()
     return text
 
-file = r'U:\Programas\A1RevPDF\dwg\Documentos_Manutenção_W3K\FTB-039-CIV-CPC-DE-0039\FTB-039-CIV-CPC-DE-0039_1.dwg'.replace("\\", "/")
+file = r'U:\Programas\A1RoboDoc\Documentos_Manutenção_W3K\FTB-039-CIV-CPC-DE-0039\FTB-039-CIV-CPC-DE-0039_1.dwg'.replace("\\", "/")
 text_data = get_text_from_dwg(file)
 
 text = 'Hello'
