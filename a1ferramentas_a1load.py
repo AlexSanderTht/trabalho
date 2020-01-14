@@ -37,7 +37,7 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
     if ("marcelo.filho" or "silmara.pierdona" or "gabriel.seabra" or "luiz.assis" or "rudnei.paim" or "criziane.lima" or "samuel.carara" or "murilo.andreatto" or "mayron.ferreira" or 
-        "joel.hoffman" or "rafael.silva" or "gelson.bieber" or "ronaldo.leite") == GetUser():
+        "joel.hoffman" or "rafael.silva" or "gelson.bieber" or "ronaldo.leite" or "orlando.junior") == GetUser():
         return True
     else:
         return False
@@ -45,7 +45,7 @@ def Autoriza():
 # Essa função lê a planilha de excel e varre linha a linha para fazer download
 def ler(Moz,Chr,Edge): 
     Ok = False
-    if Autoriza:
+    if Autoriza() == True:
         if (Moz or Chr or Edge) and not(Moz and Chr or Chr and Edge or Edge and Moz):
             FILE = askopenfilename() #Pede ao usuário o arquivo desejado
             book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo

@@ -2,7 +2,7 @@
 """
 Created on Thu Jan  9 08:27:18 2020
 
-@author: marcelo.filho
+@author: marcelo.filho, Luiz.Rocha
 """
 
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
@@ -18,12 +18,11 @@ def encontre_ex(e,lista): #Essa função encontra em uma lista o parâmetro soli
         if e in lista[x]: #Caso o programa encontre na lista o valor
             return lista[x+1].split(":")[-1].replace('"',"") #Quando encontra na lista o valor solicitado, o programa pega a linha de baixo com o VALOR solicitado
 
-
 keys = ['revisao_fornecedor', 'num_fornecedor', 'subtitulo', 'titulo',
             'area', 'revisao_projeto', 'num_projeto', 'desenho',
             'nome_doc', 'revisao_atual']
 
-def lista_val(nome_doc):
+def lista_val(nome_doc): #nome_doc é o cnome do documento no greendocs, com a mesma formatação
     r = requests.get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + nome_doc + "&TipoItem=30083", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     resp_doc = r.text.split(",")
     
