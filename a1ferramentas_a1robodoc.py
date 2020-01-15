@@ -6,13 +6,15 @@ Created on Fri Dec 20 15:27:03 2019
 """
 
 import pytesseract as ocr
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
 from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir
 from time import sleep
+from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
+from requests import get, put
 ocr.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r"U:\Programas\A1\a1ferramentas\poppler-0.68.0\bin"
 
@@ -82,12 +84,12 @@ def get_text_error(text_data, greendocs_data):
     error_list = []
     rev = num_rev(text_data["Numero_Revisao"])
     for key in text_data:
-        if key == "Revisão_Fornecedor":
-            if not text_data["Numero_Fornecedor"] and text_data["Revisão_Fornecedor"]:
+        if key == "Revisao_do_Fornecedor":
+            if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
                 error_list.append(32)
-            if not text_data["Revisão_Fornecedor"]:
+            if not text_data["Revisao_do_Fornecedor"]:
                 error_list.append(31)
-            if text_data["Revisão_Fornecedor"] != greendocs_data["Revisão_Fornecedor"]:
+            if text_data["Revisao_do_Fornecedor"] != greendocs_data["Revisao_do_Fornecedor"]:
                 error_list.append(29)
         elif key == "Numero_Fornecedor":
             if not text_data["Numero_Fornecedor"]:
@@ -102,12 +104,12 @@ def get_text_error(text_data, greendocs_data):
         elif key == "Titulo":
             if text_data["Titulo"] != greendocs_data["Titulo"]:
                 error_list.append(44)
-        elif key == "Ilha":
-            if not text_data["Ilha"]:
+        elif key == "Ilha_AreaSubarea":
+            if not text_data["Ilha_AreaSubarea"]:
                 error_list.append(4)
-            if text_data["Ilha"] != greendocs_data["Ilha"]:
+            if text_data["Ilha_AreaSubarea"] != greendocs_data["Ilha_AreaSubarea"]:
                 error_list.append(1)
-            if text_data["Ilha"][:3] != text_data["Nome_Documento"][4:7]:
+            if text_data["Ilha_AreaSubarea"][:3] != text_data["Nome_Documento"][4:7]:
                 error_list.append(3)
         elif key == "Revisao_Projeto":
             if text_data["Revisao_Projeto"] != rev:
@@ -117,8 +119,8 @@ def get_text_error(text_data, greendocs_data):
                 error_list.append(2)
             if not text_data["Nome_Documento"]:
                 error_list.append(47)
-        elif key == "Tipo_Documento":
-            if text_data["Tipo_Documento"][:2] != text_data["Nome_Documento"].split("-")[4]:
+        elif key == "Tipo_de_Documento":
+            if text_data["Tipo_de_Documento"][:2] != text_data["Nome_Documento"].split("-")[4]:
                 error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
@@ -149,13 +151,13 @@ def get_text_error(text_data, greendocs_data):
         elif key == "Unidade":
             if text_data["Unidade"] != "três barras expansion project":
                 error_list.append(21)
-        elif key == "Finalidade":
-            if text_data["Finalidade"]:
-                ind, value = text_data["Finalidade"].split(" ")
+        elif key == "Finalidade_de_Emissao":
+            if text_data["Finalidade_de_Emissao"]:
+                ind, value = text_data["Finalidade_de_Emissao"].split(" ")
                 finalidade = finalidades[int(ind)]
                 if value != "x":
                     error_list.append(9)
-                if finalidade != greendocs_data["Finalidade"]:
+                if finalidade != greendocs_data["Finalidade_de_Emissao"]:
                     error_list.append(8)
             else:
                 error_list.append(16)
@@ -248,7 +250,7 @@ def get_text_data(file):
             file1_pgs.append(file)
     #Carrega o arquivo de imagem.
     if ".jpg" not in file:
-        return
+        return 'O Arquivo de imagem fo'
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Reduz o tamanho da imagem.
@@ -256,10 +258,10 @@ def get_text_data(file):
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
-    keys = ['Revisao_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
-            'Titulo', 'Ilha', 'Revisao_Projeto',
-            'Nome_Documento', 'Tipo_Documento', 'Tag_Documento',
-            'Numero_Revisao', 'Unidade', 'Finalidade',
+    keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
+            'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
+            'Nome_Documento', 'Tipo_de_Documento', 'Tag_Documento',
+            'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor']
     #Lista de imagens.
     values = [(img[-420:-250, -660:-250],'10'), (img[-420:-260, -3195:-2110],'3'), (img[-625:-450, -3245:-270],'7'), 
@@ -274,9 +276,9 @@ def get_text_data(file):
         figure(figsize=(9.6, 7.2))
         imshow(text_data[key][0], cmap="gray")
         show()
-        if key == 'Finalidade':
-            tabela_finalidade = text_data['Finalidade'][0]
-            text_data['Finalidade'] == ""
+        if key == 'Finalidade_de_Emissao':
+            tabela_finalidade = text_data['Finalidade_de_Emissao'][0]
+            text_data['Finalidade_de_Emissao'] == ""
             for k in range(11):
                 img2 = tabela_finalidade[200*k+10:200*(k+1)-20, 10:250]
                 figure(figsize=(9.6, 7.2))
@@ -321,33 +323,60 @@ def format_greendocs_data(dict_data):
                  "Subtítulo":"Subtitulo",
                  "Ilha (Área/Subárea)":"Ilha",
                  "Unidade":"Unidade",
-                 "Finalidade de Emissão":"Finalidade"}
+                 "Finalidade de Emissão":"Finalidade_de_Emissao"}
     for dados in Valores_Metadados:
         if dados["Nome"] in list(name_list.keys()):
-            greendocs_data.append((name_list[dados["Nome"]], dados["Valor"]))
-    greendocs_data = {x[0]:x[1].lower() for x in greendocs_data}
+            greendocs_data.append((name_list[dados["Nome"]], dados["Valor"].lower()))
+    greendocs_data = {x[0]:x[1] for x in greendocs_data}
     return greendocs_data
 
 
-def check_file(file, dict_data):
+def lista_val(nome_doc):
+    """
+    nome_doc é o cnome do documento no greendocs, com a mesma formatação
+    """
+    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response_doc = request1.json()
+    request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response_id  = request2.json()
+    response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+    #Verifica se a revisão já foi liberada
+    if response_doc['ID_RevisaoLiberada']:#Verificar qual campo libera a revisão
+        return 'Revisão não foi liberada!'       
+    else:
+        return response_doc
+
+
+def put_text(text_error, nome_doc):
+    """
+    Atualiza o campo de revisão da crítica.
+    """
+    text = ""
+    if type(text_error) == list:
+        for sub_text in text_error:
+            text += sub_text+"\n"
+        if text:
+            status = "IA Verificou e encontrou erros"
+        else:
+            status = "IA Verificou e não encontrou erros"
+    else:
+        status = "IA Falhou"
+    url_value = f'{nome_doc}&TipoItem=30083&Campos={"{"}"Resumo_da_Critica":"{text}", "Status":"{status}", "IA_VERIFICOU":True{"}"}'
+    request1 = put(f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={url_value}', auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    return request1.reason
+
+
+def check_file(file):
     """
     Verifica os erros do arquivo.
     """
     text_data = get_text_data(file)
-    greendocs_data = format_greendocs_data(dict_data)
+    nome_doc = text_data['File'].split('_')[0]
+    greendocs_data = lista_val(nome_doc)
+    #greendocs_data = format_greendocs_data(greendocs_data)
     text_error = get_text_error(text_data, greendocs_data)
-    return text_error
+    return put_text(text_error, nome_doc)
 
 
-file = r'U:/Programas/A1RoboDoc/Documentos_Manutenção_W3K/FTB-039-CIV-CPC-DE-0039/FTB-039-CIV-CPC-DE-0039_1.pdf'
-text_error = check_file(file, dict_data)
-
-"""
-text = 'Hello'
-font = ImageFont.truetype("arial.ttf", 40)
-img = Image.new('L', (len(text)*20, 40))
-d = ImageDraw.Draw(img)
-d.text((0, 0), text, fill=255, font=font, align='center')
-img = array(img)
-img.show()
-"""
+#file = r'U:/Programas/A1RoboDoc/Documentos_Manutenção_W3K/FTB-039-CIV-CPC-DE-0039/FTB-039-CIV-CPC-DE-0039_1.pdf'
+#text_error = check_file(file)
