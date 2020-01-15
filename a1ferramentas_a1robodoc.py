@@ -16,7 +16,10 @@ from time import sleep
 ocr.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r"U:\Programas\A1\a1ferramentas\poppler-0.68.0\bin"
 
-def get_result(text_data, greendocs_data):
+def get_text_error(text_data, greendocs_data):
+    """
+    Cria uma lista com os erros encontrados.
+    """
     erros = ('Falta de dados para comparação.',
             'A codificação da área deve seguir conforme descrito na LD.',
             'A nomenclatura da área deve seguir conforme descrito na LD.',
@@ -65,6 +68,17 @@ def get_result(text_data, greendocs_data):
             'Versão do documento deve ser a padrão estipulada no WSR-1965-100-G-GZZ-0006 (Versão AutoCAD 2000)',
             'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
             'NÚMERO DO PROJETO - Preencher o número do proejto no cadastro/documento/GRDT')
+    finalidades = ('para comentários',
+                   'para informação',
+                   'para cotação',
+                   'para compra',
+                   'para detalhamento',
+                   'para construção',
+                   'para fabricação',
+                   'certificado',
+                   'conforme fornecido',
+                   'conforme construído',
+                   'cancelado')
     error_list = []
     rev = num_rev(text_data["Numero_Revisao"])
     for key in text_data:
@@ -131,7 +145,39 @@ def get_result(text_data, greendocs_data):
                     if not line_words[-4]:
                         error_list.append(36)
                     if not line_words[-5]:
-                        error_list.append(27)                        
+                        error_list.append(27)
+        elif key == "Unidade":
+            if text_data["Unidade"] != "três barras expansion project":
+                error_list.append(21)
+        elif key == "Finalidade":
+            if text_data["Finalidade"]:
+                ind, value = text_data["Finalidade"].split(" ")
+                finalidade = finalidades[int(ind)]
+                if value != "x":
+                    error_list.append(9)
+                if finalidade != greendocs_data["Finalidade"]:
+                    error_list.append(8)
+            else:
+                error_list.append(16)
+        elif key == "File":
+            if text_data["File"]:
+                len_str = (3, 3, 3, 3, 2, 6)
+                c=0
+                for sub_str in text_data["File"].split("-"):
+                    if len(sub_str) != len_str[c]:
+                        error_list.append(5)
+                        break
+                    if c==5:
+                        if sub_str[-2] != "_":
+                            error_list.append(5)
+                    c+=1
+                if text_data["File"][:-2] != text_data["Nome_Documento"]:
+                    error_list.append(14)
+            else:
+                error_list.append(6)
+        elif key == 'Logo':
+            if not text_data["Logo"]:
+                error_list.append(22)        
     text_error = []
     for ind in error_list:
         text_error.append(erros[ind])
@@ -139,11 +185,17 @@ def get_result(text_data, greendocs_data):
           
             
 def num_rev(text):
+    """
+    Encontra o valor da revisão atual.
+    """
     revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
     text = str(max(revisao_atual))
     return text
 
 def format_ind(ind):
+    """
+    Formata o índice.
+    """
     try:
         ind = int(ind)
     except:
@@ -154,42 +206,49 @@ def format_ind(ind):
     return ind
 
 
-def get_text_from_dwg(file):
+def get_text_data(file):
+    """
+    Verifica o tipo de arquivo e faz as converções necessárias para conseguir os textos.
+    """
     #Abre o AutoCAD.
-    acad = Dispatch("AutoCAD.Application")
-    dwg = acad.Documents.Open(file)
-    #Configuração de impressão.
-    dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
-    dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-    dwg.ActiveLayout.PlotRotation = 0#Portrait
-    dwg.ActiveLayout.PaperUnits = 1#acMillimeters
-    dwg.ActiveLayout.PlotType = 4#acWindow
-    area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
-    point1 = (float64(area[0][0]+656), float64(area[0][1]), float64(area[0][2]))
-    point2 = (float64(area[1][0]), float64(area[1][1]-484), float64(area[1][2]))
-    #dwg.ActiveLayout.SetWindowToPlot(point1, point2) 
-    dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
-    dwg.ActiveLayout.CenterPlot = True
-    #Converte de DWG para PDF.
-    file = file.replace(".dwg", ".pdf")
-    dwg.Plot.PlotToFile(file)
-    path = file.replace("/"+file.split("/")[-1], "")    
-    while True:
-        if file.split("/")[-1] in listdir(path):
-            break
-    acad.Documents.Close()   
-    sleep(5)
+    if ".dwg" in file:
+        acad = Dispatch("AutoCAD.Application")
+        dwg = acad.Documents.Open(file)
+        #Configuração de impressão.
+        dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
+        dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
+        dwg.ActiveLayout.PlotRotation = 0#Portrait
+        dwg.ActiveLayout.PaperUnits = 1#acMillimeters
+        dwg.ActiveLayout.PlotType = 4#acWindow
+        area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
+        point1 = (float64(area[0][0]+656), float64(area[0][1]))
+        point2 = (float64(area[1][0]), float64(area[1][1]-384))
+        dwg.ActiveLayout.SetWindowToPlot(point1, point2) 
+        dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
+        dwg.ActiveLayout.CenterPlot = True
+        #Converte de DWG para PDF.
+        file = file.replace(".dwg", ".pdf")
+        dwg.Plot.PlotToFile(file)
+        path = file.replace("/"+file.split("/")[-1], "")    
+        while True:
+            if file.split("/")[-1] in listdir(path):
+                break
+        acad.Documents.Close()   
+        sleep(5)
     #Converte de PDF para JPG.
-    file1_pgs = []
-    pages = convert_from_path(file, poppler_path=poppler_path)
-    arq = file.replace(".pdf", "")
-    c = 0
-    for page in pages:
-        c+=1
-        file = f"{arq}-p{c}.jpg"
-        page.save(file, "JPEG")
-        file1_pgs.append(file)
+    if ".pdf" in file:
+        file1_pgs = []
+        pages = convert_from_path(file, poppler_path=poppler_path)
+        arq = file.replace(".pdf", "")
+        c = 0
+        for page in pages:
+            c+=1
+            file = f"{arq}-p{c}.jpg"
+            page.save(file, "JPEG")
+            file1_pgs.append(file)
     #Carrega o arquivo de imagem.
+    if ".jpg" not in file:
+        return
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Reduz o tamanho da imagem.
@@ -200,37 +259,90 @@ def get_text_from_dwg(file):
     keys = ['Revisao_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_Documento', 'Tag_Documento',
-            'Numero_Revisao', 'Unidade', 'Finalidade']
+            'Numero_Revisao', 'Unidade', 'Finalidade',
+            'Logo_Fornecedor']
     #Lista de imagens.
     values = [(img[-420:-250, -660:-250],'10'), (img[-420:-260, -3195:-2110],'3'), (img[-625:-450, -3245:-270],'7'), 
                   (img[-770:-660, -3270:-290],'7'), (img[-920:-785, -3410:-1485],'7'), (img[-1190:-1075, -1190:-270],'10'), 
                   (img[-1385:-1220, -2100:-265],'9'), (img[-1370:-1225, -4470:-2450],'9'), (rot90(img[-2085:-953, -235:-5], k=3),'3'), 
-                  (img[-2720:-1420, -4575:-260],'3'), (img[-1055:-930, -3310:-1490],'3'), (img[-5170:-2990, -1740:-1490],'10')]
+                  (img[-2720:-1420, -4575:-260],'3'), (img[-1055:-930, -3310:-1490],'3'), (img[-5170:-2990, -1740:-1490],'10'),
+                  (img[-760:-255, -4580:-3625],'10')]
     #Dicionário que ira recber os textos.
-    text = {keys[i]:values[i] for i in range(len(keys))}
-    for key in text:
+    text_data = {keys[i]:values[i] for i in range(len(keys))}
+    for key in text_data:
         #Mostra a imagem
         figure(figsize=(9.6, 7.2))
-        imshow(text[key][0], cmap="gray")
+        imshow(text_data[key][0], cmap="gray")
         show()
         if key == 'Finalidade':
+            tabela_finalidade = text_data['Finalidade'][0]
+            text_data['Finalidade'] == ""
             for k in range(11):
+                img2 = tabela_finalidade[200*k+10:200*(k+1)-20, 10:250]
                 figure(figsize=(9.6, 7.2))
-                imshow(text['Finalidade'][0][200*k:200*(k+1), 5:250], cmap="gray")
-                #imshow(text['Finalidade'][0][5:200, 5:250], cmap="gray")                                  
+                imshow(img2, cmap="gray")                              
                 show()
-        text[key] = ocr.image_to_string(text[key][0], lang='por', config='--psm '+text[key][1]) #Convertendo imagem em texto
-        text[key] = text[key].strip()
-        if text[key] == "O":
-            text[key] = "0"
+                msg = ocr.image_to_string(img2, lang='por', config='--psm '+text_data[key][1])
+                if msg != "":
+                    text_data[key] = f"{k} {msg}"
+                    break
+        elif key == 'Logo_Fornecedor':
+            img2 = 1*(text_data['Logo_Fornecedor'][0] < 220)
+            size = img2.shape[0]*img2.shape[1]
+            rel_size = img2.sum()/size
+            if rel_size > 0.05:
+                text_data['Logo_Fornecedor'] = 'logo'
+            else:
+                text_data['Logo_Fornecedor'] = ''
+        else:
+            text_data[key] = ocr.image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto
+        text_data[key] = text_data[key].strip()
+        if text_data[key] == "O":
+            text_data[key] = "0"
         elif key == "Numero_Fornecedor":
-            text[key] = text[key].replace(" ", "_")
-        text[key] = text[key].lower()
-    return text
+            text_data[key] = text_data[key].replace(" ", "_")
+        text_data[key] = text_data[key].lower()
+    text_data.update({'File':file.split("/")[-1][:-7].lower()})
+    return text_data
 
-file = r'U:\Programas\A1RoboDoc\Documentos_Manutenção_W3K\FTB-039-CIV-CPC-DE-0039\FTB-039-CIV-CPC-DE-0039_1.dwg'.replace("\\", "/")
-text_data = get_text_from_dwg(file)
 
+def format_greendocs_data(dict_data):
+    """
+    Formata a string criando um dicionário.
+    """
+    greendocs_data = []
+    greendocs_data.append(("Nome_Documento", dict_data["Nome_Documento"]))
+    greendocs_data.append(("Numero_Revisao", dict_data["Numero_Revisao"]))
+    Valores_Metadados = dict_data["Valores_Metadados"]
+    name_list = {"Número Fornecedor":"Numero_Fornecedor", 
+                 "Revisão do Fornecedor":"Revisao_Fornecedor",
+                 "Tipo de Documento":"Tipo_Documento",
+                 "Título.":"Titulo",
+                 "Subtítulo":"Subtitulo",
+                 "Ilha (Área/Subárea)":"Ilha",
+                 "Unidade":"Unidade",
+                 "Finalidade de Emissão":"Finalidade"}
+    for dados in Valores_Metadados:
+        if dados["Nome"] in list(name_list.keys()):
+            greendocs_data.append((name_list[dados["Nome"]], dados["Valor"]))
+    greendocs_data = {x[0]:x[1].lower() for x in greendocs_data}
+    return greendocs_data
+
+
+def check_file(file, dict_data):
+    """
+    Verifica os erros do arquivo.
+    """
+    text_data = get_text_data(file)
+    greendocs_data = format_greendocs_data(dict_data)
+    text_error = get_text_error(text_data, greendocs_data)
+    return text_error
+
+
+file = r'U:/Programas/A1RoboDoc/Documentos_Manutenção_W3K/FTB-039-CIV-CPC-DE-0039/FTB-039-CIV-CPC-DE-0039_1.pdf'
+text_error = check_file(file, dict_data)
+
+"""
 text = 'Hello'
 font = ImageFont.truetype("arial.ttf", 40)
 img = Image.new('L', (len(text)*20, 40))
@@ -238,3 +350,4 @@ d = ImageDraw.Draw(img)
 d.text((0, 0), text, fill=255, font=font, align='center')
 img = array(img)
 img.show()
+"""
