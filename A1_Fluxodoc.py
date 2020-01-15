@@ -5,7 +5,7 @@ Created on Mon Dec  9 11:10:25 2019
 not cursor.fetchone() GARANTE QUE NÃO SERÃO CADASTRADOS ITENS COM MESMO NOME
 asksaveasfilename salva o arquivo com nome
 
-@author: marcelo.filho
+@author: marcelo.filho, Luiz.Rocha
 """
 
 from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Entry

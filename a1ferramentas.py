@@ -12,6 +12,7 @@ from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radio
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 from PIL import Image, ImageTk
+from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -22,7 +23,6 @@ from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
-from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from A1_Fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 from time import time
@@ -745,7 +745,7 @@ def a1mat_listas_open():
 
 def a1_load_open():
 
-    if Autoriza():
+    if Autoriza() == True:
         def read():
                 Moz = check1.get()
                 Chr = check2.get()
@@ -796,35 +796,6 @@ def a1_load_open():
             ler(Moz,Chr,Edge)
     def abrir_padrão():
         startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
-    frame7 = Toplevel()
-    frame7.resizable(False,False)
-    frame7.title("A1_LOAD")
-    frame7.focus_set()
-    frame7.grab_set()
-    frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
-    f7_bg = Canvas(frame7, bg="white", width=200, height=250)
-    f7_lf1 = LabelFrame(frame7)
-    f7_lf1.place(width=200,height=250,x=0,y=0)
-    f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="#f58c32")
-    f7_b1.place(width=100, height=70, x=90, y=175)
-    # Variáveis dos CheckButtons
-    check1 = IntVar()
-    check2 = IntVar()
-    check3 = IntVar()
-    f7_c1 = Checkbutton(f7_lf1, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
-    f7_c1.place(width=70, height=20, x=4, y=180)
-    f7_c2 = Checkbutton(f7_lf1, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
-    f7_c2.place(width=70, height=20, x=6, y=200)
-    f7_c2 = Checkbutton(f7_lf1, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
-    f7_c2.place(width=70, height=20, x=6, y=220)
-    #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
-    f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
-               "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
-    f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
-    f7_b2.place(width=50, height=15, x=120, y=99)
-    f7_l1.place(x=5,y=5)
-    f7_bg.pack()
-    frame7.mainloop()
 
 def a1_rev_pdf_open():
 

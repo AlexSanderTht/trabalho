@@ -30,7 +30,7 @@ def soma_lst_pri(loc_arq, **kwargs):
         list_dir = listdir(loc_arq)
     except:
         messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
-        return DataFrame({})   
+        return DataFrame({})
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq

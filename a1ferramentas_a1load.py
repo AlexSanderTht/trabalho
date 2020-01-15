@@ -16,6 +16,10 @@ ID dos itens do SGQ:
     LD Documento SubContratada           30037
     LD Documento Externo                 30034
     OS                                   30032
+    WESTROCK -----> 30083
+    
+    https://greendocs.docs.apiary.io/#reference/itens/atualizar-item/get-api/v2/items
+    
 Esse código tem o intuito de realizar o download de N arquivos pertencentes a um arquivo .XLSX
 Dos documentos da qualidade SGQ do greendocs da A1.
 
@@ -33,7 +37,7 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
     if ("marcelo.filho" or "silmara.pierdona" or "gabriel.seabra" or "luiz.assis" or "rudnei.paim" or "criziane.lima" or "samuel.carara" or "murilo.andreatto" or "mayron.ferreira" or 
-        "joel.hoffman" or "rafael.silva" or "gelson.bieber" or "ronaldo.leite") == GetUser():
+        "joel.hoffman" or "rafael.silva" or "gelson.bieber" or "ronaldo.leite" or "orlando.junior") == GetUser():
         return True
     else:
         return False
@@ -41,7 +45,7 @@ def Autoriza():
 # Essa função lê a planilha de excel e varre linha a linha para fazer download
 def ler(Moz,Chr,Edge): 
     Ok = False
-    if Autoriza:
+    if Autoriza() == True:
         if (Moz or Chr or Edge) and not(Moz and Chr or Chr and Edge or Edge and Moz):
             FILE = askopenfilename() #Pede ao usuário o arquivo desejado
             book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
@@ -152,5 +156,6 @@ def GetUser():
 
 '''
 https://greendocs.a1.ind.br/api/v2/items?ID_Documento=365937&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
+https://greendocs.a1.ind.br/api/v2/items?ID_Documento=365937&TipoItem=30047&authorization
 https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=GPC-2017-160-C-CZZ-0001&TipoItem=30047&LoginUsuario=marcelo.filho@a1.ind.br
 '''
