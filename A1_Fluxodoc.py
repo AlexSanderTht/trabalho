@@ -8,26 +8,18 @@ asksaveasfilename salva o arquivo com nome
 @author: marcelo.filho, Luiz.Rocha
 """
 
-<<<<<<< HEAD
-from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar
-=======
-from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk
->>>>>>> a94f5941105b3552727f57c74748068988c5d806
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from a1ferramentas_a1rev_pdf import compare_files3, switch_color
 from tkinter.filedialog import askopenfilename
 from PIL import Image, ImageTk
-<<<<<<< HEAD
 from shutil import copy # permite copiar arquivos de uma pasta até outra
 import datetime #Permite pegar a hora e data do momento presente
-=======
->>>>>>> a94f5941105b3552727f57c74748068988c5d806
 
 def A1_FluxoDoc():
     #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
@@ -207,7 +199,6 @@ def A1_FluxoDoc():
         except FileExistsError:
             existe = True
         pass
-<<<<<<< HEAD
 
     def Pdate(): #Essa função faz o update do banco DB_MATERIALS com os da intranet e EAP´s do banco MSYS
         #Conexão com o banco de dados DB_INTRANET
@@ -253,9 +244,6 @@ def A1_FluxoDoc():
         con3.close() #Fecha a comunicação com o DB_MSYS
     
     try: #AO INICIAR O PROGRAMA HÁ UM TENTATIVA DE CONEXÃO COM O BD
-=======
-    try:
->>>>>>> a94f5941105b3552727f57c74748068988c5d806
         con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
         cursor = con.cursor()
     except:

@@ -30,7 +30,7 @@ from tkinter.filedialog import askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 import requests
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
-import base64
+#import base64
 
 def GetMail():
     user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
@@ -104,12 +104,13 @@ def pload_ld():
             messagebox.showinfo("Aviso","Cadastre no greendocs a Lista de Documentos para prosseguirmos (não encerre o programa)!")
     else:
         messagebox.showinfo("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
-        
+"""       
 def codificar(doc_dir): #Função que codifica o arquivo para BASE64
     with open(doc_dir, 'rb') as binary_file:
         binary_file_data = binary_file.read()
         base64_e = base64.b64encode(binary_file_data)
         return base64_e
+"""
         
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido
     req = requests.get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))

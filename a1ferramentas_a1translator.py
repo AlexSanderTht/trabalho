@@ -49,14 +49,7 @@ def reformat_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-<<<<<<< HEAD
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[-1], skiprows=11, header=None)
-=======
-
         pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[4], skiprows=11, header=None)
-
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[10], skiprows=1, header=None)
->>>>>>> a94f5941105b3552727f57c74748068988c5d806
     except:
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
@@ -91,25 +84,9 @@ def translate(template):
             row.at[2] = str(int(row[2]))
         #Converte o valor para float com 2 casas.
         #"""
-<<<<<<< HEAD
-        row.at[7] = format_dim(row[7])
-        if isnull(row[13]) or type(row[13]) != float:
-            row.at[13] = 0
-=======
         row.at[1] = format_dim(row[1])
         if isnull(row[8]) or type(row[8]) != float:
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-        if isnull(row[8]) or type(row[8]) != float:
-=======
-        if isnull(row[8]):
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
-=======
->>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
             row.at[8] = 0
->>>>>>> a94f5941105b3552727f57c74748068988c5d806
         else:
             row.at[13] = round(row[13], 2)
         #"""
@@ -118,12 +95,10 @@ def translate(template):
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code=?", code)
         key = cursor.fetchone()
         if not key:
-<<<<<<< HEAD
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                                 tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
                                values ('{code}','{row[4]}','-',
                                {row[2]}, {row[3]}, {row[8]}, '{row[1]}')""") 
-<<<<<<< HEAD
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[4]}', 
                            tb_psup_eng_desc = '-',
@@ -145,24 +120,6 @@ def translate(template):
         con.commit()
     #Lista de suportes por DC. template = LISTA COMPLETA DC SUP PRIM.xls pd_wb.sheet_names[1]
     pd_sheet.dropna(subset=[2,3], inplace=True)
-    #Daqui
-=======
-=======
-            pass
-            #cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
-            #                                                    tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
-<<<<<<< HEAD
-            #                   values ('{code}', '{row[8]}', '{row[9]}',
-            #                   {row[2]}, {row[3]}, {row[7]}, '{row[1]}')""") 
-=======
-            #                   values ('{code}',
-            #                   {row[2]}, {row[3]}, {row[4]}, '{row[1]}')""") 
->>>>>>> 8f4ece99078fd120a0716df3ca4c0eef78e22457
->>>>>>> a94f5941105b3552727f57c74748068988c5d806
-        else:
-            cursor.execute(f"""update tb_primary_suports set 
-                           tb_psup_weight = {row[13]}
-                           where tb_psup_code = '{code}'""") 
     con.commit()
     #Lista de DC para primários. template = LISTA SUPORTES PRIMARIOS AC + DC.xlsx pd_wb.sheet_names[5]
     pd_sheet.dropna(subset=[0], inplace=True)
@@ -181,9 +138,6 @@ def translate(template):
     #Lista de suportes por DC. template = LISTA COMPLETA DC SUP PRIM.xls pd_wb.sheet_names[1]
     pd_sheet.dropna(subset=[2,3], inplace=True)
     #Daqui
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
     components = [15,18,21,24,27,30,33]
     for x in components:
         for index, row in pd_sheet.iterrows():
@@ -260,11 +214,6 @@ def translate(template):
                 con.commit()
         #Aki.
         con.close()
-<<<<<<< HEAD
-=======
-=======
-=======
->>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
     for index, row in pd_sheet.iterrows():
          #Caso dimensão L  estiver como não se aplica.
         if type(row[3]) == str:
@@ -346,11 +295,6 @@ def translate(template):
     con.commit()
     #Aki.
     con.close()
-<<<<<<< HEAD
->>>>>>> bf4ce438cae63a3683b9fd10d310ecae4c9d616d
->>>>>>> 62c08b7486d80abc9f57605f0989df52586c7859
-=======
->>>>>>> d7aadc41bb789f8a7e026a9f7ea448a01b0679d5
 
 def a1trans_open():
     """
