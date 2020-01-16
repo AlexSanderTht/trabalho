@@ -45,7 +45,9 @@ def chines():
                 next
         
         new = copy(temp)
+        new._Workbook__worksheets = ["Remessa " + ]
         try: #Tenta salvar
+            
             new.save(dir_doc+"/Lista_Doc_"+nome_arq+".xlsx")
             ld_gerada = True
         except: #Se não conseguir, dá uma sugestão ao usuário

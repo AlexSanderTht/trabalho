@@ -5,7 +5,6 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-'#F37B15'
 
 from os import startfile, getcwd
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
@@ -25,7 +24,10 @@ from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from A1_Fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
+<<<<<<< HEAD
 from a1ferramentas_a1listdoc import a1_list_doc
+=======
+>>>>>>> a94f5941105b3552727f57c74748068988c5d806
 
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
@@ -661,7 +663,23 @@ def a1mat_listas_open():
         else:
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
+    
+    def verifica_tip():
+
+        try:
+            sel_lista.get()
+        except:
+            messagebox.showinfo("Aviso", "Selecione um tipo de lista!")
+            frame6.focus()
+            return False
+        if sel_lista.get() == "lst_iso" or sel_lista.get() == "lst_sec" or sel_lista.get() == "lst_pri" or sel_lista.get() == "mat_sec":
+            return True
+        else:
+            return False
+        print(sel_lista.get())
+        
     def gerar_tip():
+<<<<<<< HEAD
         tipo_lista = sel_lista.get()
         nonlocal local_template
         if tipo_lista == "mat_sec":
@@ -690,12 +708,48 @@ def a1mat_listas_open():
                         startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
 
                     return
+=======
+        
+        if verifica_tip():
+            nonlocal local_template
+            tipo_lista = sel_lista.get()
+            if tipo_lista == "mat_sec":
+                func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
+                                                                                                 "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
+            elif tipo_lista == "lst_sec":
+                func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
+            elif tipo_lista == "lst_pri":
+                func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, None, None, None
+>>>>>>> a94f5941105b3552727f57c74748068988c5d806
             
-            messagebox.showinfo("Aviso", "Selecione o número da revisão!")
-            return
-        else:
-            messagebox.showinfo("Aviso", "Erro na etapa 1!")
-    
+            tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
+            if not tip.empty:                
+                rev = verifica_valor(f6_cb.get(), int)
+                if type(rev) == int:
+                    printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
+                    if printip != None:
+                        if key1:
+                            printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12) #Verifica as mudanças no workbook.
+                        saveas = askdirectory()
+                        if saveas != "":
+                            printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
+                            printip.close()
+                            messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
+                            startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
+                        return
+                else:
+                    messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+
+        sel = sel_lista.get()
+        if sel == 0:
+            return "mat_sec"
+        elif sel == 1:
+            return "lst_sec"
+        elif sel == 2:
+            return "lst_pri"
+        elif sel == 3:
+            return "lst_iso"
+        
     #GUI A1MatListas.
     local = ""
     local_template = ""
@@ -726,6 +780,7 @@ def a1mat_listas_open():
     f6_l3.place(x=190, y=0)
     f6_cb = ttk.Combobox(f6_lf2,values = [0,1,2,3,4,5,6,7,8,9,10],width=10)
     f6_cb.place(x=305, y=0)
+<<<<<<< HEAD
     f6_c1 = Checkbutton(f6_lf2, text="English", variable=trans_str, onvalue=True, offvalue=False)
     f6_c1.place(x=190, y=25)
     f6_r1 = Radiobutton(f6_lf2, text="Materiais Secundários", variable=sel_lista, value="mat_sec")
@@ -736,6 +791,19 @@ def a1mat_listas_open():
     f6_r3.place(x=5, y=40)
     f6_r4 = Radiobutton(f6_lf2, text="Lista de Isolamento", variable=sel_lista, value="lst_iso" )
     f6_r4.place(x=5, y=60)
+=======
+    f6_c1 = Checkbutton(f6_lf2, text="Mat Sec in English", variable=trans_str, onvalue=True, offvalue=False)
+    f6_c1.place(x=5, y=60)
+    f6_r1 = Radiobutton(f6_lf2, text="Materiais Sec", variable=sel_lista, value="mat_sec")
+    f6_r1.place(x=5, y=0)
+    f6_r1.option_clear()
+    f6_r2 = Radiobutton(f6_lf2, text="Lista Sec", variable=sel_lista, value="lst_sec")
+    f6_r2.place(x=5, y=20)
+    f6_r2.option_clear()
+    f6_r3 = Radiobutton(f6_lf2, text="Lista Pri", variable=sel_lista, value="lst_pri")
+    f6_r3.place(x=5, y=40)
+    f6_r3.option_clear()
+>>>>>>> a94f5941105b3552727f57c74748068988c5d806
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
     f6_l3.place(width=40, height=40, x=5, y=170)
     bg6.pack()
@@ -786,6 +854,7 @@ def a1_load_open():
         frame7.mainloop()
     else:
         messagebox.showinfo("Aviso", "Você não tem autorização para utilizar esse recurso no momento!")
+        frame7.destroy()
 
     def read():
             Moz = check1.get()
@@ -794,12 +863,47 @@ def a1_load_open():
             ler(Moz,Chr,Edge)
     def abrir_padrão():
         startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
+<<<<<<< HEAD
+=======
+    frame7 = Toplevel()
+    frame7.resizable(False,False)
+    frame7.focus_set()
+    frame7.grab_set()
+    frame7.title("A1_LOAD")
+    frame7.focus_set()
+    frame7.grab_set()
+    frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
+    f7_bg = Canvas(frame7, bg="white", width=200, height=250)
+    f7_lf1 = LabelFrame(frame7)
+    f7_lf1.place(width=200,height=250,x=0,y=0)
+    f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="#f58c32")
+    f7_b1.place(width=100, height=70, x=90, y=175)
+    # Variáveis dos CheckButtons
+    check1 = IntVar()
+    check2 = IntVar()
+    check3 = IntVar()
+    f7_c1 = Checkbutton(f7_lf1, text="Mozilla", variable=check1, onvalue=True, offvalue=False)
+    f7_c1.place(width=70, height=20, x=4, y=180)
+    f7_c2 = Checkbutton(f7_lf1, text="Chrome", variable=check2, onvalue=True, offvalue=False, anchor="w")
+    f7_c2.place(width=70, height=20, x=6, y=200)
+    f7_c2 = Checkbutton(f7_lf1, text="Explorer", variable=check3, onvalue=True, offvalue=False, anchor="w")
+    f7_c2.place(width=70, height=20, x=6, y=220)
+    #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
+    f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Selecione o navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
+               "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
+    f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
+    f7_b2.place(width=50, height=15, x=120, y=99)
+    f7_l1.place(x=5,y=5)
+    f7_bg.pack()
+    frame7.mainloop()
+>>>>>>> a94f5941105b3552727f57c74748068988c5d806
 
 def a1_rev_pdf_open():
 
     """
     Abre a janela do A1_Fluxodoc.
     """
+
     A1_FluxoDoc()
 
 def a1_ListDoc_open():

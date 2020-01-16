@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+g# -*- coding: utf-8 -*-
 """
 Created on Wed Oct  9 18:05:58 2019
 
@@ -40,8 +40,13 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
+<<<<<<< HEAD
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
+=======
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[3] != "2"]
+                    arq_rows = DataFrame(rows[1:], columns=["CODE","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
+>>>>>>> a94f5941105b3552727f57c74748068988c5d806
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({})
@@ -55,9 +60,14 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
+<<<<<<< HEAD
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
                     arq_rows = DataFrame(rows[:], columns=header)
+=======
+                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x[37] != "2"]
+                    arq_rows = DataFrame(rows[1:], columns=rows[0])
+>>>>>>> a94f5941105b3552727f57c74748068988c5d806
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({})
