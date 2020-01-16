@@ -25,7 +25,7 @@ from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from A1_Fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
-
+from a1ferramentas_a1listdoc import a1_list_doc
 
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
@@ -802,6 +802,9 @@ def a1_rev_pdf_open():
     """
     A1_FluxoDoc()
 
+def a1_ListDoc_open():
+    a1_list_doc()
+    
 class Explica(object):
     '''
     Explica qual a funcionalidade do botão quando o usuário posiciona o mouse sobre seu respectivo botão, o formato para inclusão de novo botão é:
@@ -819,7 +822,7 @@ class Explica(object):
         
     def enter(self, event=None):
         lf4 = LabelFrame(root) #Recria o labelFrame 3
-        lf4.place(width=360,height=50,x=0,y=150) #Posiciona o LabelFrame 3
+        lf4.place(width=360,height=50,x=0,y=200) #Posiciona o LabelFrame 3
         lb0 = Label(lf4, wraplength=350, text=self.text, justify='left', 
                        background="#f58c32", relief='solid', borderwidth=1,
                        font=("times", "11", "normal"), fg="#FFFFFF") #Escreve a mensagem explicativa e escreve no label0 desse frame
@@ -827,7 +830,7 @@ class Explica(object):
 
     def close(self, event=None):
         lf4 = LabelFrame(root)
-        lf4.place(width=360,height=50,x=0,y=150)
+        lf4.place(width=360,height=50,x=0,y=200)
         lb0 = Label(lf4, wraplength=350, text="Posicione o cursor sobre um botão para visualizar aqui sua funcionalidade", justify='left',
                     background='#e5e5e5', relief='solid', borderwidth=1,
                     font=("times", "11", "normal"))
@@ -840,7 +843,7 @@ root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
 root.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
 w = 360 # Largura da tela da interface
-h = 200 # Altura da tela da interface
+h = 250 # Altura da tela da interface
 bg = Canvas(root, bg="white", width=w, height=h)
 # Altura e largura da tela em que o programa está rodando
 ws = root.winfo_screenwidth() # largura da tela
@@ -860,9 +863,10 @@ A1MatListas = PhotoImage(file = getcwd()+"/Icons/btnA1MatListas.png")
 A1Load = PhotoImage(file = getcwd()+"/Icons/btnA1Load.png")
 A1RevPdf = PhotoImage(file = getcwd()+"/Icons/btnA1RevPdf.png")
 A1Manual = PhotoImage(file = getcwd()+"/Icons/btnA1Manual.png")
+A1ListDoc = PhotoImage(file = getcwd()+"/Icons/btnA1ListDoc.png")
 
 lf1 = LabelFrame(root)
-lf1.place(width=360,height=150,x=0,y=0)
+lf1.place(width=360,height=200,x=0,y=0)
 b1 = Button(lf1)
 b1.config(image=A1Tip, command=a1tip_open, width="100", height="40", bd=0)
 b1.place(x=7, y=1.5)
@@ -902,8 +906,13 @@ b0.config(image=A1Manual, command=a1fer_open, width="100", height="40", bd=0)
 b0.place(x=250, y=101.5)
 button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
 
+b9 = Button(lf1)
+b9.config(image=A1ListDoc, command=a1_ListDoc_open, width="100", height="40", bd=0)
+b9.place(x=128.5, y=151.5)
+button0_ttp = Explica(b9, "Abre o a1ListDoc para gerar listas de documentos e realizar Uploads no GD.")
+
 lf4 = LabelFrame(root)
-lf4.place(width=360,height=50,x=0,y=150)
+lf4.place(width=360,height=50,x=0,y=200)
 lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
                        background='#e5e5e5', relief='solid', borderwidth=1,
                        font=("times", "11", "normal"))
