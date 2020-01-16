@@ -14,7 +14,7 @@ from pdf2image import convert_from_path
 from os import listdir
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
-from requests import get, put
+from requests import get, put, urlopen
 ocr.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r"U:\Programas\A1\a1ferramentas\poppler-0.68.0\bin"
 
@@ -301,6 +301,8 @@ def get_text_data(file):
         text_data[key] = text_data[key].strip()
         if text_data[key] == "O":
             text_data[key] = "0"
+        elif text_data[key] == "l":
+            text_data[key] = "1"
         elif key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
         text_data[key] = text_data[key].lower()
@@ -340,6 +342,9 @@ def lista_val(nome_doc):
     request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+    for key in response_doc:
+        if type(response_doc[key]) == str:
+            response_doc[key] = response_doc[key].lower()
     #Verifica se a revisão já foi liberada
     if response_doc['ID_RevisaoLiberada']:#Verificar qual campo libera a revisão
         return 'Revisão não foi liberada!'       
@@ -347,7 +352,7 @@ def lista_val(nome_doc):
         return response_doc
 
 
-def put_text(text_error, nome_doc):
+def put_text(text_error, nome_doc, rev):
     """
     Atualiza o campo de revisão da crítica.
     """
@@ -360,10 +365,14 @@ def put_text(text_error, nome_doc):
         else:
             status = "IA Verificou e não encontrou erros"
     else:
-        status = "IA Falhou"
-    url_value = f'{nome_doc}&TipoItem=30083&Campos={"{"}"Resumo_da_Critica":"{text}", "Status":"{status}", "IA_VERIFICOU":True{"}"}'
-    request1 = put(f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={url_value}', auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        status = "IA Falhou"                 
+    text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
+    text = "abc"
+    status = "a1"
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
+    request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     return request1.reason
+    request1.json()
 
 
 def check_file(file):
@@ -371,11 +380,12 @@ def check_file(file):
     Verifica os erros do arquivo.
     """
     text_data = get_text_data(file)
-    nome_doc = text_data['File'].split('_')[0]
+    nome_doc = text_data['File'].split('_')[0].upper()
     greendocs_data = lista_val(nome_doc)
     #greendocs_data = format_greendocs_data(greendocs_data)
     text_error = get_text_error(text_data, greendocs_data)
-    return put_text(text_error, nome_doc)
+    rev=1
+    return put_text(text_error, nome_doc, rev)
 
 
 #file = r'U:/Programas/A1RoboDoc/Documentos_Manutenção_W3K/FTB-039-CIV-CPC-DE-0039/FTB-039-CIV-CPC-DE-0039_1.pdf'
