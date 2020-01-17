@@ -240,7 +240,7 @@ def get_text_data(file):
     #Converte de PDF para JPG.
     if ".pdf" in file:
         file1_pgs = []
-        pages = convert_from_path(file), poppler_path=poppler_path)
+        pages = convert_from_path(file, poppler_path=poppler_path)
         arq = file.replace(".pdf", "")
         c = 0
         for page in pages:
