@@ -9,7 +9,7 @@ conda install -c conda-forge pandas
 conda install -c conda-forge openpyxl
 conda install -c intel pywin32
 conda install -c conda-forge pyodbc
-conda install -c delichon pdf2image
+conda install -c conda-forge pdf2image
 conda install -c conda-forge xlrd
 conda install -c conda-forge pytesseract
 conda install -c conda-forge pyinstaller

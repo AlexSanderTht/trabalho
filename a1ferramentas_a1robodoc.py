@@ -11,12 +11,14 @@ from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
 from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
-from os import listdir, getcwd
+from os import listdir
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
-ocr.pytesseract.tesseract_cmd =  getcwd()+r'\Tesseract-OCR\tesseract.exe'
-poppler_path = getcwd()+r'\poppler-0.68.0\bin'
+from tkinter.filedialog import askopenfilename
+from tkinter import Tk
+ocr.pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+poppler_path = r'C:\Program Files\poppler-0.68.0\bin'
 
 def get_text_error(text_data, greendocs_data):
     """
@@ -208,6 +210,17 @@ def format_ind(ind):
     return ind
 
 
+def psm_test(img):
+    """
+    Retorna o texto para cada opção de psm
+    """
+    for j in range(14):
+        try:
+            text = ocr.image_to_string(img, lang='por', config=f'--psm {j}')
+            print(f"{text}\n{j}\n")
+        except:
+            pass
+
 def get_text_data(file):
     """
     Verifica o tipo de arquivo e faz as converções necessárias para conseguir os textos.
@@ -264,10 +277,10 @@ def get_text_data(file):
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor']
     #Lista de imagens.
-    values = [(img[-420:-250, -660:-250],'10'), (img[-420:-260, -3195:-2110],'3'), (img[-625:-450, -3245:-270],'7'), 
-                  (img[-770:-660, -3270:-290],'7'), (img[-920:-785, -3410:-1485],'7'), (img[-1190:-1075, -1190:-270],'10'), 
-                  (img[-1385:-1220, -2100:-265],'9'), (img[-1370:-1225, -4470:-2450],'9'), (rot90(img[-2085:-953, -235:-5], k=3),'3'), 
-                  (img[-2720:-1420, -4575:-260],'3'), (img[-1055:-930, -3310:-1490],'3'), (img[-5170:-2990, -1740:-1490],'10'),
+    values = [(img[-430:-250, -925:-250],'6'), (img[-425:-260, -3600:-2110],'6'), (img[-645:-450, -3600:-270],'6'), 
+                  (img[-770:-660, -3610:-290],'6'), (img[-920:-785, -3600:-1485],'6'), (img[-1200:-1075, -1485:-270],'6'), 
+                  (img[-1395:-1220, -2410:-265],'11'), (img[-1370:-1225, -4470:-2450],'9'), (rot90(img[-2085:-953, -235:-5], k=3),'3'), 
+                  (img[-2720:-1420, -4575:-260],'3'), (img[-1190:-930, -3610:-1490],'3'), (img[-5170:-2990, -1740:-1490],'10'),
                   (img[-760:-255, -4580:-3625],'10')]
     #Dicionário que ira recber os textos.
     text_data = {keys[i]:values[i] for i in range(len(keys))}
@@ -276,6 +289,8 @@ def get_text_data(file):
         figure(figsize=(9.6, 7.2))
         imshow(text_data[key][0], cmap="gray")
         show()
+        text_data[key] = ocr.image_to_string(text_data[key][0], lang='por', config='--psm 7')#+text_data[key][1]) #Convertendo imagem em texto
+        psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':
             tabela_finalidade = text_data['Finalidade_de_Emissao'][0]
             text_data['Finalidade_de_Emissao'] == ""
@@ -286,7 +301,7 @@ def get_text_data(file):
                 show()
                 msg = ocr.image_to_string(img2, lang='por', config='--psm '+text_data[key][1])
                 if msg != "":
-                    text_data[key] = f"{k} {msg}"
+                    text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
                     break
         elif key == 'Logo_Fornecedor':
             img2 = 1*(text_data['Logo_Fornecedor'][0] < 220)
@@ -298,10 +313,14 @@ def get_text_data(file):
                 text_data['Logo_Fornecedor'] = ''
         else:
             text_data[key] = ocr.image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto
+        if ':' in text_data[key]:
+            text_data[key] = text_data[key].split(':')[-1]
         text_data[key] = text_data[key].strip()
         if text_data[key] == "O":
             text_data[key] = "0"
         elif text_data[key] == "l":
+            text_data[key] = "1"
+        elif text_data[key] == "|":
             text_data[key] = "1"
         elif key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
@@ -346,10 +365,7 @@ def lista_val(nome_doc):
         if type(response_doc[key]) == str:
             response_doc[key] = response_doc[key].lower()
     #Verifica se a revisão já foi liberada
-    if response_doc['ID_RevisaoLiberada']:#Verificar qual campo libera a revisão
-        return 'Revisão não foi liberada!'       
-    else:
-        return response_doc
+    return response_doc
 
 
 def put_text(text_error, nome_doc, rev):
@@ -367,12 +383,9 @@ def put_text(text_error, nome_doc, rev):
     else:
         status = "IA Falhou"                 
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    text = "abc"
-    status = "a1"
-    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&GerarRevisao=True&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
     request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     return request1.reason
-    request1.json()
 
 
 def check_file(file):
@@ -384,9 +397,10 @@ def check_file(file):
     greendocs_data = lista_val(nome_doc)
     #greendocs_data = format_greendocs_data(greendocs_data)
     text_error = get_text_error(text_data, greendocs_data)
-    rev=1
+    rev = int(greendocs_data['Numero_Revisao']) + 1
     return put_text(text_error, nome_doc, rev)
 
-
-#file = r'U:/Programas/A1RoboDoc/Documentos_Manutenção_W3K/FTB-039-CIV-CPC-DE-0039/FTB-039-CIV-CPC-DE-0039_1.pdf'
+root = Tk()
+file = askopenfilename()
+root.mainloop()
 #text_error = check_file(file)
