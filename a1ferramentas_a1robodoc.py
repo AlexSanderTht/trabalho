@@ -11,12 +11,12 @@ from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
 from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
-from os import listdir
+from os import listdir, getcwd
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
-from requests import get, put, urlopen
-ocr.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-poppler_path = r"U:\Programas\A1\a1ferramentas\poppler-0.68.0\bin"
+from requests import get, put
+ocr.pytesseract.tesseract_cmd =  getcwd()+r'\Tesseract-OCR\tesseract.exe'
+poppler_path = getcwd()+r'\poppler-0.68.0\bin'
 
 def get_text_error(text_data, greendocs_data):
     """
@@ -240,7 +240,7 @@ def get_text_data(file):
     #Converte de PDF para JPG.
     if ".pdf" in file:
         file1_pgs = []
-        pages = convert_from_path(file, poppler_path=poppler_path)
+        pages = convert_from_path(file), poppler_path=poppler_path)
         arq = file.replace(".pdf", "")
         c = 0
         for page in pages:
