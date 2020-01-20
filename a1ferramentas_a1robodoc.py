@@ -94,6 +94,8 @@ def get_text_error(text_data, greendocs_data):
             if text_data["Revisao_do_Fornecedor"] != greendocs_data["Revisao_do_Fornecedor"]:
                 error_list.append(29)
         elif key == "Numero_Fornecedor":
+            if '_' not in greendocs_data["Numero_Fornecedor"]:
+                text_data["Numero_Fornecedor"] = text_data["Numero_Fornecedor"].replace('_', ' ')
             if not text_data["Numero_Fornecedor"]:
                 error_list.append(24)
             if text_data["Numero_Fornecedor"] != greendocs_data["Numero_Fornecedor"]:
@@ -163,6 +165,7 @@ def get_text_error(text_data, greendocs_data):
                     error_list.append(8)
             else:
                 error_list.append(16)
+                error_list.append(35)
         elif key == "File":
             if text_data["File"]:
                 len_str = (3, 3, 3, 3, 2, 6)
@@ -181,10 +184,17 @@ def get_text_error(text_data, greendocs_data):
                 error_list.append(6)
         elif key == 'Logo':
             if not text_data["Logo"]:
-                error_list.append(22)        
+                error_list.append(22)
+        elif key == 'Conteudo':
+            if not text_data['Conteudo']:
+                error_list.append(10)
+        if not text_data[key]:
+            error_list.append(41)
+            error_list.append(42)
+    error_list = set(error_list)
     text_error = []
     for ind in error_list:
-        text_error.append(erros[ind])
+        text_error.append((ind, erros[ind]))
     return text_error
           
             
@@ -221,9 +231,14 @@ def psm_test(img):
         except:
             pass
 
-def get_text_data(file):
+def get_text_data(file, file2=False):
     """
-    Verifica o tipo de arquivo e faz as converções necessárias para conseguir os textos.
+    Verifica o tipo de arquivo e faz as converções necessárias para conseguir os textos,
+    as posições precisam ser ajustadas para o correto funcionamento.
+    file: str
+        Arquivo que os textos serão extraidos da legenda.
+    file2: bool
+        Caso seja necessário utilizar o arquivo com desenho.
     """
     #Abre o AutoCAD.
     if ".dwg" in file:
@@ -236,14 +251,21 @@ def get_text_data(file):
         dwg.ActiveLayout.PaperUnits = 1#acMillimeters
         dwg.ActiveLayout.PlotType = 4#acWindow
         area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
+        dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
+        dwg.ActiveLayout.CenterPlot = True
         point1 = (float64(area[0][0]+656), float64(area[0][1]))
         point2 = (float64(area[1][0]), float64(area[1][1]-384))
         dwg.ActiveLayout.SetWindowToPlot(point1, point2) 
-        dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
-        dwg.ActiveLayout.CenterPlot = True
         #Converte de DWG para PDF.
         file = file.replace(".dwg", ".pdf")
         dwg.Plot.PlotToFile(file)
+        #Área de impressão do desenho
+        if file2:
+            point1 = (float64(area[0][0]+656), float64(area[0][1]))#Ajustar
+            point2 = (float64(area[1][0]), float64(area[1][1]-384))#Ajustar
+            dwg.ActiveLayout.SetWindowToPlot(point1, point2)
+            file2 = file.replace('.pdf', '-draw.pdf')
+            dwg.Plot.PlotToFile(file)          
         path = file.replace("/"+file.split("/")[-1], "")    
         while True:
             if file.split("/")[-1] in listdir(path):
@@ -263,11 +285,27 @@ def get_text_data(file):
             file1_pgs.append(file)
     #Carrega o arquivo de imagem.
     if ".jpg" not in file:
-        return 'O Arquivo de imagem fo'
+        return 'O Arquivo de imagem foi perdido'
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Reduz o tamanho da imagem.
     img = img[-5915:-710, -4635:-50]
+    #Opção para conteúdo.
+    img2 = array([[0,0],[0,0]])
+    if file2:
+        if ".pdf" in file2:
+            file2_pgs = []
+            pages2 = convert_from_path(file2, poppler_path=poppler_path)
+            arq2 = file2.replace(".pdf", "")
+            c = 0
+            for page2 in pages2:
+                c+=1
+                file2 = f"{arq2}-p{c}.jpg"
+                page2.save(file2, "JPEG")
+                file2_pgs.append(file2)
+        if '.jpg' in file2:
+            img2 = Image.open(file2).convert('L') #Para converter imagem em PB
+            img2 = array(img2)
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
@@ -275,13 +313,13 @@ def get_text_data(file):
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento', 'Tag_Documento',
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
-            'Logo_Fornecedor']
+            'Logo_Fornecedor', 'Conteudo']
     #Lista de imagens.
-    values = [(img[-430:-250, -925:-250],'6'), (img[-425:-260, -3600:-2110],'6'), (img[-645:-450, -3600:-270],'6'), 
-                  (img[-770:-660, -3610:-290],'6'), (img[-920:-785, -3600:-1485],'6'), (img[-1200:-1075, -1485:-270],'6'), 
-                  (img[-1395:-1220, -2410:-265],'11'), (img[-1370:-1225, -4470:-2450],'9'), (rot90(img[-2085:-953, -235:-5], k=3),'3'), 
-                  (img[-2720:-1420, -4575:-260],'3'), (img[-1190:-930, -3610:-1490],'3'), (img[-5170:-2990, -1740:-1490],'10'),
-                  (img[-760:-255, -4580:-3625],'10')]
+    values = [(img[-430:-250, -925:-250],'6'), (img[-425:-260, -3600:-2110],'11'), (img[-645:-450, -3600:-270],'7'), 
+                  (img[-770:-600, -3610:-300],'13'), (img[-920:-800, -3600:-1452],'13'), (img[-1200:-1075, -1485:-270],'6'), 
+                  (img[-1395:-1220, -2410:-265],'13'), (img[-1370:-1225, -4470:-2450],'9'), (rot90(img[-2085:-953, -235:-5], k=3),'3'), 
+                  (img[-2720:-1420, -4575:-260],'1'), (img[-1060:-930, -3610:-1490],'1'), (img[-5170:-2990, -1740:-1490],'10'),
+                  (img[-760:-255, -4580:-3625],'10'), (img2,'3')]
     #Dicionário que ira recber os textos.
     text_data = {keys[i]:values[i] for i in range(len(keys))}
     for key in text_data:
@@ -289,7 +327,6 @@ def get_text_data(file):
         figure(figsize=(9.6, 7.2))
         imshow(text_data[key][0], cmap="gray")
         show()
-        text_data[key] = ocr.image_to_string(text_data[key][0], lang='por', config='--psm 7')#+text_data[key][1]) #Convertendo imagem em texto
         psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':
             tabela_finalidade = text_data['Finalidade_de_Emissao'][0]
@@ -311,16 +348,24 @@ def get_text_data(file):
                 text_data['Logo_Fornecedor'] = 'logo'
             else:
                 text_data['Logo_Fornecedor'] = ''
+        elif key == 'Conteudo':
+            img2 = 1*(text_data['Conteudo'][0] < 220)
+            size = img2.shape[0]*img2.shape[1]
+            rel_size = img2.sum()/size
+            if rel_size > 0.005:
+                text_data['Conteudo'] = 'conteudo'
+            else:
+                text_data['Conteudo'] = ''            
         else:
             text_data[key] = ocr.image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto
         if ':' in text_data[key]:
-            text_data[key] = text_data[key].split(':')[-1]
+            text_data[key] = text_data[key].split(':')[1]
         text_data[key] = text_data[key].strip()
-        if text_data[key] == "O":
+        if text_data[key][0] == "O":
             text_data[key] = "0"
-        elif text_data[key] == "l":
+        elif text_data[key][0] == "l":
             text_data[key] = "1"
-        elif text_data[key] == "|":
+        elif text_data[key][0] == "|":
             text_data[key] = "1"
         elif key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
@@ -362,9 +407,8 @@ def lista_val(nome_doc):
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
     for key in response_doc:
-        if type(response_doc[key]) == str:
+        if type(response_doc[key]) == str:#Verificar se a revisão já foi liberada
             response_doc[key] = response_doc[key].lower()
-    #Verifica se a revisão já foi liberada
     return response_doc
 
 
@@ -374,6 +418,7 @@ def put_text(text_error, nome_doc, rev):
     """
     text = ""
     if type(text_error) == list:
+        text_error = [x[1] for x in text_error]
         for sub_text in text_error:
             text += sub_text+"\n"
         if text:
@@ -393,10 +438,12 @@ def check_file(file):
     Verifica os erros do arquivo.
     """
     text_data = get_text_data(file)
-    nome_doc = text_data['File'].split('_')[0].upper()
+    nome_doc = file.split('/')[-1].split('_')[0].upper()
     greendocs_data = lista_val(nome_doc)
-    #greendocs_data = format_greendocs_data(greendocs_data)
-    text_error = get_text_error(text_data, greendocs_data)
+    if text_data:
+        text_error = get_text_error(text_data, greendocs_data)
+    else:
+        text_error = None
     rev = int(greendocs_data['Numero_Revisao']) + 1
     return put_text(text_error, nome_doc, rev)
 
