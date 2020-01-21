@@ -26,6 +26,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from A1_Fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 from a1ferramentas_a1listdoc import a1_list_doc
+from a1ferramentas_a1verify import a1_verify
 
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
@@ -805,6 +806,9 @@ def a1_rev_pdf_open():
 def a1_ListDoc_open():
     a1_list_doc()
     
+def a1_verify_open():
+    a1_verify()
+    
 class Explica(object):
     '''
     Explica qual a funcionalidade do botão quando o usuário posiciona o mouse sobre seu respectivo botão, o formato para inclusão de novo botão é:
@@ -861,9 +865,10 @@ A1Pro = PhotoImage(file = getcwd()+"/Icons/btnA1Pro.png")
 A1Book = PhotoImage(file = getcwd()+"/Icons/btnA1Book.png")
 A1MatListas = PhotoImage(file = getcwd()+"/Icons/btnA1MatListas.png")
 A1Load = PhotoImage(file = getcwd()+"/Icons/btnA1Load.png")
-A1RevPdf = PhotoImage(file = getcwd()+"/Icons/btnA1RevPdf.png")
+A1RevPdf = PhotoImage(file = getcwd()+"/Icons/btnA1RevPDF.png")
 A1Manual = PhotoImage(file = getcwd()+"/Icons/btnA1Manual.png")
 A1ListDoc = PhotoImage(file = getcwd()+"/Icons/btnA1ListDoc.png")
+A1Verify = PhotoImage(file = getcwd()+"/Icons/A1Verify.png")
 
 lf1 = LabelFrame(root)
 lf1.place(width=360,height=200,x=0,y=0)
@@ -909,7 +914,11 @@ button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
 b9 = Button(lf1)
 b9.config(image=A1ListDoc, command=a1_ListDoc_open, width="100", height="40", bd=0)
 b9.place(x=128.5, y=151.5)
-button0_ttp = Explica(b9, "Abre o a1ListDoc para gerar listas de documentos e realizar Uploads no GD.")
+button9_ttp = Explica(b9, "Abre o a1ListDoc para gerar listas de documentos e realizar Uploads no GD.")
+b10 = Button(lf1)
+b10.config(image=A1Verify, command=a1_verify_open, width="100", height="40", bd=0)
+b10.place(x=7, y=151.5)
+button10_ttp = Explica(b10, "Abre o a1Verify para verificar Falhas em PDF´s.")
 
 lf4 = LabelFrame(root)
 lf4.place(width=360,height=50,x=0,y=200)
