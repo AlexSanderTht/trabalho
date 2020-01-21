@@ -5,7 +5,7 @@ Created on Fri Dec 20 15:27:03 2019
 @author: luiz.rocha, marcelo.filho
 """
 
-import pytesseract as ocr
+from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
@@ -17,7 +17,7 @@ from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a aute
 from requests import get, put
 from tkinter.filedialog import askopenfilename
 from tkinter import Tk
-ocr.pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r'C:\Program Files\poppler-0.68.0\bin'
 
 def get_text_error(text_data, greendocs_data):
@@ -111,7 +111,7 @@ def get_text_error(text_data, greendocs_data):
         elif key == "Ilha_AreaSubarea":
             if not text_data["Ilha_AreaSubarea"]:
                 error_list.append(4)
-            if text_data["Ilha_AreaSubarea"] != greendocs_data["Ilha_AreaSubarea"]:
+            if text_data["Ilha_AreaSubarea"][:3] != greendocs_data["Ilha_AreaSubarea"][:3]:
                 error_list.append(1)
             if text_data["Ilha_AreaSubarea"][:3] != text_data["Nome_Documento"][4:7]:
                 error_list.append(3)
@@ -162,7 +162,7 @@ def get_text_error(text_data, greendocs_data):
                 if value != "x":
                     error_list.append(9)
                 if finalidade != greendocs_data["Finalidade_de_Emissao"]:
-                    error_list.append(8)
+                    error_list.append(18)
             else:
                 error_list.append(16)
                 error_list.append(35)
@@ -226,7 +226,7 @@ def psm_test(img):
     """
     for j in range(14):
         try:
-            text = ocr.image_to_string(img, lang='por', config=f'--psm {j}')
+            text = image_to_string(img, lang='por', config=f'--psm {j}')
             print(f"{text}\n{j}\n")
         except:
             pass
@@ -250,6 +250,7 @@ def get_text_data(file, file2=False):
         dwg.ActiveLayout.PlotRotation = 0#Portrait
         dwg.ActiveLayout.PaperUnits = 1#acMillimeters
         dwg.ActiveLayout.PlotType = 4#acWindow
+        #Shade plot = As displayed
         area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
         dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
         dwg.ActiveLayout.CenterPlot = True
@@ -261,11 +262,11 @@ def get_text_data(file, file2=False):
         dwg.Plot.PlotToFile(file)
         #Área de impressão do desenho
         if file2:
-            point1 = (float64(area[0][0]+656), float64(area[0][1]))#Ajustar
-            point2 = (float64(area[1][0]), float64(area[1][1]-384))#Ajustar
+            point1 = (float64(area[0][0]), float64(area[0][1]))#Ajustar
+            point2 = (float64(area[1][0]+656), float64(area[1][1]))#Ajustar
             dwg.ActiveLayout.SetWindowToPlot(point1, point2)
             file2 = file.replace('.pdf', '-draw.pdf')
-            dwg.Plot.PlotToFile(file)          
+            dwg.Plot.PlotToFile(file2)          
         path = file.replace("/"+file.split("/")[-1], "")    
         while True:
             if file.split("/")[-1] in listdir(path):
@@ -284,8 +285,6 @@ def get_text_data(file, file2=False):
             page.save(file, "JPEG")
             file1_pgs.append(file)
     #Carrega o arquivo de imagem.
-    if ".jpg" not in file:
-        return 'O Arquivo de imagem foi perdido'
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Reduz o tamanho da imagem.
@@ -311,14 +310,18 @@ def get_text_data(file, file2=False):
     #Chaves iguais do greendocs.
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
-            'Nome_Documento', 'Tipo_de_Documento', 'Tag_Documento',
+            'Nome_Documento', 'Tipo_de_Documento',
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor', 'Conteudo']
     #Lista de imagens.
-    values = [(img[-430:-250, -925:-250],'6'), (img[-425:-260, -3600:-2110],'11'), (img[-645:-450, -3600:-270],'7'), 
-                  (img[-770:-600, -3610:-300],'13'), (img[-920:-800, -3600:-1452],'13'), (img[-1200:-1075, -1485:-270],'6'), 
-                  (img[-1395:-1220, -2410:-265],'13'), (img[-1370:-1225, -4470:-2450],'9'), (rot90(img[-2085:-953, -235:-5], k=3),'3'), 
-                  (img[-2720:-1420, -4575:-260],'1'), (img[-1060:-930, -3610:-1490],'1'), (img[-5170:-2990, -1740:-1490],'10'),
+    tag_documento = (rot90(img[-2085:-953, -235:-5], k=3),'3')
+    tag_documento = image_to_string(tag_documento[0], lang='por', config='--psm '+tag_documento[1])
+    if not tag_documento:
+        return 
+    values = [(img[-430:-250, -925:-250],'12'), (img[-425:-260, -3600:-2110],'11'), (img[-645:-450, -3600:-270],'10'), 
+                  (img[-770:-600, -3610:-300],'6'), (img[-920:-800, -3600:-1452],'7'), (img[-1200:-1075, -1485:-270],'6'), 
+                  (img[-1395:-1220, -2410:-265],'13'), (img[-1370:-1225, -4470:-2450],'9'), 
+                  (img[-2720:-1420, -4575:-260],'4'), (img[-1060:-930, -3610:-1490],'1'), (img[-5170:-2990, -1740:-1490],'10'),
                   (img[-760:-255, -4580:-3625],'10'), (img2,'3')]
     #Dicionário que ira recber os textos.
     text_data = {keys[i]:values[i] for i in range(len(keys))}
@@ -327,17 +330,17 @@ def get_text_data(file, file2=False):
         figure(figsize=(9.6, 7.2))
         imshow(text_data[key][0], cmap="gray")
         show()
-        psm_test(text_data[key][0])
+        #psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':
-            tabela_finalidade = text_data['Finalidade_de_Emissao'][0]
-            text_data['Finalidade_de_Emissao'] == ""
+            tabela_finalidade, psm = text_data['Finalidade_de_Emissao'][0], text_data['Finalidade_de_Emissao'][1]
+            text_data['Finalidade_de_Emissao'] = ""
             for k in range(11):
                 img2 = tabela_finalidade[200*k+10:200*(k+1)-20, 10:250]
                 figure(figsize=(9.6, 7.2))
                 imshow(img2, cmap="gray")                              
                 show()
-                msg = ocr.image_to_string(img2, lang='por', config='--psm '+text_data[key][1])
-                if msg != "":
+                msg = image_to_string(img2, lang='por', config='--psm '+psm)
+                if msg.lower() == "x":
                     text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
                     break
         elif key == 'Logo_Fornecedor':
@@ -357,15 +360,15 @@ def get_text_data(file, file2=False):
             else:
                 text_data['Conteudo'] = ''            
         else:
-            text_data[key] = ocr.image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto
+            text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto
         if ':' in text_data[key]:
             text_data[key] = text_data[key].split(':')[1]
         text_data[key] = text_data[key].strip()
-        if text_data[key][0] == "O":
-            text_data[key] = "0"
-        elif text_data[key][0] == "l":
+        if text_data[key] == "O":
+            text_data[key] = '0'
+        elif text_data[key] == "l":
             text_data[key] = "1"
-        elif text_data[key][0] == "|":
+        elif text_data[key] == "|":
             text_data[key] = "1"
         elif key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
@@ -438,12 +441,12 @@ def check_file(file):
     Verifica os erros do arquivo.
     """
     text_data = get_text_data(file)
-    nome_doc = file.split('/')[-1].split('_')[0].upper()
+    nome_doc = file.split('/')[-1][:23].upper()
     greendocs_data = lista_val(nome_doc)
     if text_data:
         text_error = get_text_error(text_data, greendocs_data)
     else:
-        text_error = None
+        text_error = [(25, 'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.')]
     rev = int(greendocs_data['Numero_Revisao']) + 1
     return put_text(text_error, nome_doc, rev)
 
