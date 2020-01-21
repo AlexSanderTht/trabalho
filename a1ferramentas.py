@@ -23,7 +23,7 @@ from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
-from A1_Fluxodoc import A1_FluxoDoc
+from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify

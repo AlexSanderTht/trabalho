@@ -31,7 +31,7 @@ def verify(**kwargs):
         
     for txt in files:
         if "lista_FAIL.txt" in txt:
-            messagebox.showinfo("Aviso","Lista de falhas já foi gerada nessa pasta" + dir_FILE)
+            messagebox.showinfo("Aviso","Lista de falhas já foi gerada nessa pasta! " + dir_FILE)
             return
     i = 0
     k = 0
@@ -85,7 +85,7 @@ def verify(**kwargs):
         next
         txte.close()
     
-    messagebox.showinfo("Aviso","txt com arquivos salvo em:" + dir_FILE)
+    messagebox.showinfo("Aviso","txt com arquivos salvo em: " + dir_FILE)
     
 def a1_verify():
     frame1 = Toplevel() 
