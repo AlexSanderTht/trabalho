@@ -11,13 +11,13 @@ from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
 from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
-from os import listdir
+from os import listdir, mkdir
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
 from tkinter.filedialog import askopenfilename
 from tkinter import Tk
-from pandas import ExcelFile
+from pandas import ExcelFile, isnull
 import tkinter.filedialog as dialog
 pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r'C:\Program Files\poppler-0.68.0\bin'
@@ -39,22 +39,23 @@ def verify_string(text1, text2):
     for i in range(len(text1)):
         #A lista de casos deve ser atualizada com as possíveis soluções.
         sub_result = False
-        if text1[i] == text2[i]:
-            sub_result = True
-        elif text1[i].replace('l', '1') == text2[i]:
-            sub_result = True
-        elif text1[i].replace('|', '1') == text2[i]:
-            sub_result = True
-        elif text1[i].replace('o', '0') == text2[i]:
-            sub_result = True
-        elif text1[i].replace('e', 'é') == text2[i]:
-            sub_result = True
+        if i < len(text2):
+            if text1[i] == text2[i]:
+                sub_result = True
+            elif text1[i].replace('l', '1') == text2[i]:
+                sub_result = True
+            elif text1[i].replace('|', '1') == text2[i]:
+                sub_result = True
+            elif text1[i].replace('o', '0') == text2[i]:
+                sub_result = True
+            elif text1[i].replace('e', 'é') == text2[i]:
+                sub_result = True
         result_list.append(sub_result)
     #RVerifica se algum erro foi encontrado.
-    if False not in result_list:
-        return False
-    else:
+    if False in result_list:
         return True
+    else:
+        return False
           
             
 def num_rev(text):
@@ -103,6 +104,8 @@ def get_response(nome_doc):
     for key in response_doc:
         if type(response_doc[key]) == str:#Verificar se a revisão já foi liberada
             response_doc[key] = response_doc[key].lower()
+        else:
+            response_doc[key] = ''
     return response_doc
 
 
@@ -223,7 +226,7 @@ def dwg_template(file, file2=False):
                 imshow(img2, cmap="gray")                              
                 show()
                 msg = image_to_string(img2, lang='por', config='--psm '+psm)
-                if msg.lower() == "x":
+                if msg.lower().replace(' ','') != '':
                     text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
                     break
         elif key == 'Logo_Fornecedor':
@@ -246,16 +249,76 @@ def dwg_template(file, file2=False):
             text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto
         if ':' in text_data[key]:
             text_data[key] = text_data[key].split(':')[1]
-        text_data[key] = text_data[key].strip()
+        text_data[key] = text_data[key].strip().lower()
         if key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
-        text_data[key] = text_data[key].lower()
-    text_data.update({'File':file.split("/")[-1][:-7].lower()})
+    text_data.update({'File':file.split("/")[-1][:23].lower()})
     return text_data
 
 
 def xlsx_template(file):
-    pass
+    excel = Dispatch("Excel.Application")
+    win32_wb = excel.Workbooks.open(file)
+    win32_wb.Sheets(1).ExportAsFixedFormat(Type=0, Filename=file.replace('.xlsx', '-CAPA.pdf'))
+    excel.Close()
+    pd_wb = ExcelFile(file)
+    pd_sheet = pd_wb.parse(header=None)
+    keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
+            'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
+            'Nome_Documento', 'Tipo_de_Documento',
+            'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao']
+    for j in range(pd_sheet.shape[1]):
+        if not isnull(pd_sheet[j].iloc[-1]):
+            tag_documento = pd_sheet[j].iloc[-1]
+            break
+    if not tag_documento:
+        return
+    if 'WSR-1965-100-G-TEM-0031' in tag_documento: 
+        #Coluna linha.
+        Numero_Revisao = ''
+        c = 0
+        for j in range(2, 17):
+            if not isnull(pd_sheet[j].iloc[76]):
+                sub_str = f'{pd_sheet[0].iloc[c+12]} {pd_sheet[1].iloc[c+12]} {pd_sheet[j].iloc[76].strftime("%d/%m/%Y")} '           
+                for i in range(77, 81):
+                    sub_str += str(pd_sheet[j].iloc[i])+' '
+                Numero_Revisao += sub_str+'\n'
+        Finalidade_de_Emissao = ''
+        c = 0                              
+        for i in range(38, 60, 2):
+            if not isnull(pd_sheet[13].iloc[i]):
+                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
+            c+=1       
+        values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6], 
+                      pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1], 
+                      pd_sheet[10].iloc[0], pd_sheet[0].iloc[0], 
+                      Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao]
+    elif 'WSR-1965-100-G-TEM-0030' in tag_documento: 
+        #Coluna linha.
+        Numero_Revisao = ''
+        c = 0
+        for j in range(20, 30):
+            if not isnull(pd_sheet[j].iloc[2]):
+                sub_str = f'{c} - {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
+                for i in range(3, 7):
+                    sub_str += str(pd_sheet[j].iloc[i])+' '
+                Numero_Revisao += sub_str+'\n'
+        Finalidade_de_Emissao = ''
+        """
+        c = 0                              
+        for i in range(38, 60, 2):
+            if not isnull(pd_sheet[13].iloc[i]):
+                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
+            c+=1       
+        """
+        values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
+                      pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
+                      pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
+                      Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao]
+    #Dicionário que ira recber os textos.
+    text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
+    text_data.update({'File':file.split("/")[-1][:23].lower()})
+    return text_data
 
 
 def docx_template(file):
@@ -271,7 +334,7 @@ def get_text_error(text_data, greendocs_data):
             'A nomenclatura da área deve seguir conforme descrito na LD.',
             'O campo área está divergente da área indicada na numeração.',
             'Campo área não preenchido.',
-            'O padrão do arquivo eletrônico não foi reconhecido. Seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
+            'O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
             'Arquivo eletrônico em branco.', 
             '1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada automaticamente na hora da impressão do documento, está configurada no rodapé.',
             'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
@@ -343,7 +406,7 @@ def get_text_error(text_data, greendocs_data):
             if verify_string(text_data["Numero_Fornecedor"], greendocs_data["Numero_Fornecedor"]):
                 error_list.append(23)
         elif key == "Subtitulo":
-            if text_data["Titulo"] not in text_data["Subtitulo"]:
+            if text_data["Titulo"] in text_data["Subtitulo"]:
                 error_list.append(28)
             if verify_string(text_data["Subtitulo"], greendocs_data["Subtitulo"]):
                 error_list.append(34)
@@ -377,7 +440,6 @@ def get_text_error(text_data, greendocs_data):
             lines = text_data["Numero_Revisao"].split("\n")
             rev_value = int(lines[0][0].replace('o', '0').replace('l', '1'))
             for line in lines:
-                line = line.strip()
                 if line:
                     if line[0] == "0" or line[0] == "o":
                         if "emissão inicial" not in line:
@@ -472,12 +534,14 @@ def check_file(nome_doc, file):
         Local onde está o arquivo.
     """
     greendocs_data = get_response(nome_doc)
+    #Verifica o tipo de arquivo para obter os textos.
     if '.dwg' in file:
         text_data = dwg_template(file)
-    elif '.xlxs' in file:
+    elif '.xlsx' in file:
         text_data = xlsx_template(file)
     elif '.docx' in file:
         text_data = docx_template(file)
+    #Caso o template tenha a tag.
     if text_data:
         text_error = get_text_error(text_data, greendocs_data)
     else:
@@ -487,14 +551,40 @@ def check_file(nome_doc, file):
 
 
 def download_doc(nome_doc):
+    """
+    Faz o download do documento com base no nome.
+    """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     arq = 'greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    if 'greendocs' not in listdir():
+        mkdir('greendocs')
     with open(arq, 'wb') as file:
         file.write(request2.content)
     return arq
+
+
+def get_list_docs():
+    """
+    Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
+    """
+    list_docs = []
+    """
+    url = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
+    request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response = request1.json()
+    for doc in response:
+        list_docs.append(doc['Nome_Documento'])
+    #"""
+    url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
+    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response2 = request2.json()
+    for doc in response2:
+        list_docs.append(doc['Nome_Documento'])
+    return list_docs
+
 
 def check_files(list_docs=None):
     """
@@ -502,23 +592,22 @@ def check_files(list_docs=None):
     """
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     if not list_docs:
-        #A fazer.
-        pass
+        list_docs = get_list_docs()
     elif '.xlsx' in list_docs:
         pd_wb = ExcelFile(list_docs)
         pd_sheet = pd_wb.parse(sheet_name=0, skiprows=4, header=None)
         list_docs = list(pd_sheet[0].values)
+    else:
+        return
     #Faz o download do documento e em seguida faz a verificação.
     for nome_doc in list_docs:
         file = download_doc(nome_doc)
         reason = check_file(nome_doc, file)
-        if nome_doc == list_docs[-1]:
-            return reason
-        else:
-            yield reason
+        yield reason
     
-    
+#"""       
 root = Tk()
-list_files = askopenfilename()
+file = askopenfilename()
 root.mainloop()
+#"""
 #text_error = check_file(file)
