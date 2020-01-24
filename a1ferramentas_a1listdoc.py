@@ -35,19 +35,9 @@ from tkinter.filedialog import askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 from zipfile import ZipFile
-=======
 #import base64
->>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
-=======
-#import base64
->>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
-=======
-from zipfile import ZipFile
->>>>>>> Marcelo_Filho
+
 
 def GetMail():
     user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
@@ -159,10 +149,6 @@ def pload_ld(**kwargs):
         else:
             messagebox.showwarning("Aviso","Cadastre no Greendocs a Lista de Documentos para prosseguirmos (não encerre o programa)!")
     else:
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> Marcelo_Filho
         messagebox.showwarning("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
 
 
@@ -242,42 +228,17 @@ def put_text(tx, nome_doc, rev):
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30029&RevisaoDocumento={rev}&Campos={tx}'
     request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
     return request1.reason
-
-def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido C-07-835462-024-C-DRW-0051
-    documento = "C-07-835462-024-K-DRW-0359"
-    try:
-        req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-        if not("No document with Name" in req.text) or not (req.status_code != 200): #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
-            atividade = req.text.split(",")[5].split(":")[-1].replace('"',"")
-            if atividade == "Disponível para informação" or atividade == "Criado/Em alteração": #Se for nulo, o documento deve ser liberado pelo setor de documentação
-                return True
-            else:
-                return "nao" #Se não estiver disponível
-        elif "Incorrect Parameters" in req.text:
-            return False
-<<<<<<< HEAD
-=======
-        messagebox.showinfo("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
-"""       
-def codificar(doc_dir): #Função que codifica o arquivo para BASE64
-    with open(doc_dir, 'rb') as binary_file:
-        binary_file_data = binary_file.read()
-        base64_e = base64.b64encode(binary_file_data)
-        return base64_e
-"""
         
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido
-    req = requests.get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    if not("No document with Name" in req.text) and req.status_code == 200: #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
-        print(req.text.split(",")[5].split(":")[-1].replace('"',"")) #O ID da revisão é consultado
-        if req.text.split(",")[5].split(":")[-1].replace('"',"") != "Disponível para informação": #Se for nulo, o documento deve ser liberado pelo setor de documentação
-            print(req.url + "\nREVISÃO NÃO LIBERADA AINDA")
-            return True
->>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
-=======
->>>>>>> Marcelo_Filho
-        else:
-            return False #Se não estiver cadastrado
+    try:
+        req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        if not("No document with Name" in req.text) and req.status_code == 200: #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
+            print(req.text.split(",")[5].split(":")[-1].replace('"',"")) #O ID da revisão é consultado
+            if req.text.split(",")[5].split(":")[-1].replace('"',"") != "Disponível para informação": #Se for nulo, o documento deve ser liberado pelo setor de documentação
+                print(req.url + "\nREVISÃO NÃO LIBERADA AINDA")
+                return True
+            else:
+                return False #Se não estiver cadastrado
     except:
         return "conex"
 
