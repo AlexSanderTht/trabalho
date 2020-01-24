@@ -23,6 +23,7 @@ from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 <<<<<<< HEAD
+<<<<<<< HEAD
 from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 =======
 #from A1_Fluxodoc import A1_FluxoDoc
@@ -39,10 +40,19 @@ from a1ferramentas_a1verify import a1_verify
 >>>>>>> Marcelo_Filho
 
 =======
+=======
+#from A1_Fluxodoc import A1_FluxoDoc
+from a1ferramentas_a1rev_pdf import compare_path
+from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
+from a1ferramentas_a1listdoc import a1_list_doc
+>>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
 from time import time
 #Caminho das bibliotecas auxiliares.
 pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
 poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
+<<<<<<< HEAD
+>>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
+=======
 >>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'

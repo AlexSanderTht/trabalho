@@ -36,7 +36,11 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 <<<<<<< HEAD
+<<<<<<< HEAD
 from zipfile import ZipFile
+=======
+#import base64
+>>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
 =======
 #import base64
 >>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
