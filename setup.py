@@ -34,7 +34,7 @@ setup(name='A1Ferramentas',
     description='Executável com as ferramentas da A1. Contém A1Tip, A1Rev ,A1Listas ,A1Pro, A1Book, A1MatL, A1Load e A1RevPDF.',
     options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
                                         "pytesseract","zipfile"], 
-                           'include_files': [(distutils_path, 'distutils'), getcwd()+r"\DLL\sqlite3.dll", "Template_LME.xlsx"],
+                           'include_files': [(distutils_path, 'distutils'), getcwd()+r"\DLL\sqlite3.dll", "Template_LME.xlsx", 'icons'],
                            'excludes' : ["distutils"]}},
     executables = [Executable(
                    script='a1ferramentas.py',
