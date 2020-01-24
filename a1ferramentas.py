@@ -12,6 +12,7 @@ from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radio
 from tkinter.filedialog import askdirectory, askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from pytesseract import pytesseract
+from time import time
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -27,7 +28,7 @@ from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
-from time import time
+from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
 pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
 poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
@@ -888,6 +889,43 @@ def a1_ListDoc_open():
     
 def a1_verify_open():
     a1_verify()
+
+def a1_RoboDoc_open():
+    """
+    Abre a janela do A1RoboDoc.
+    """
+    def sel_file():
+        nonlocal list_docs
+        list_docs = askopenfilename()
+        if list_docs != "":
+            f3_l1.config(text="File: "+list_docs.split("/")[-1])
+        else:
+            f3_l1.config(text="Selecione o arquivo do excel com a lista de documentos que devem ser analisados.")
+    
+    def gerar_doc():
+        saveas = check_files(list_docs)
+        if saveas != None:
+            messagebox.showinfo("Aviso", f"Arquivo de lista {tipo_lista} foi criado com sucesso!")
+            startfile(saveas)    
+    #GUI A1Listas.
+    list_docs = ""
+    frame5 = Toplevel()
+    frame5.resizable(False,False)
+    frame5.title("A1RoboDoc")
+    frame5.focus_set()
+    frame5.grab_set()
+    frame5.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    bg5 = Canvas(frame5, bg="white", width=400, height=125)
+    f3_lf1 = LabelFrame(frame5, text="Arquivos")
+    f3_lf1.place(width=400,height=60,x=0,y=0)
+    f3_b1 = Button(f3_lf1, text="...", command=sel_file)
+    f3_b1.place(width=20, height=20, x=0, y=0)
+    f3_l1 = Label(f3_lf1, text="Selecione o arquivo do excel com a lista de documentos que devem ser analisados.", bg="#f58c32", anchor="nw")
+    f3_l1.place(width=300, height=20, x=20, y=0)
+    f3_b3 = Button(f3_lf1, text="Gerar", command=gerar_doc)
+    f3_b3.place(width=100, height=40, x=295, y=0)
+    bg5.pack()
+    frame5.mainloop()
     
 class Explica(object):
     '''
@@ -950,6 +988,7 @@ A1RevPdf = PhotoImage(file = getcwd()+"/Icons/btnA1RevPDF.png")
 A1Manual = PhotoImage(file = getcwd()+"/Icons/btnA1Manual.png")
 A1ListDoc = PhotoImage(file = getcwd()+"/Icons/btnA1ListDoc.png")
 A1Verify = PhotoImage(file = getcwd()+"/Icons/A1Verify.png")
+A1RoboDoc = PhotoImage(file = getcwd()+"/Icons/btnA1RoboDoc.png")
 
 lf1 = LabelFrame(root)
 lf1.place(width=360,height=200,x=0,y=0)
@@ -999,6 +1038,11 @@ button9_ttp = Explica(b9, "Abre o a1ListDoc para gerar listas de documentos e re
 b10 = Button(lf1)
 b10.config(image=A1Verify, command=a1_verify_open, width="100", height="40", bd=0)
 b10.place(x=7, y=151.5)
+button10_ttp = Explica(b10, "Abre o a1Verify para verificar Falhas em PDF´s.")
+
+b11 = Button(lf1)
+b11.config(image=A1Verify, command=a1_verify_open, width="100", height="40", bd=0)
+b11.place(x=7, y=151.5)
 button10_ttp = Explica(b10, "Abre o a1Verify para verificar Falhas em PDF´s.")
 
 lf4 = LabelFrame(root)

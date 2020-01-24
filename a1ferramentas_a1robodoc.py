@@ -11,7 +11,7 @@ from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
 from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
-from os import listdir, mkdir
+from os import listdir, mkdir, getcwd
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
@@ -94,6 +94,36 @@ def psm_test(img):
             pass
 
 
+def file_converter(file, ext='pdf'):
+    """
+    Converte o formato do arquivo para o arquivo indicado,
+    o formato padrão final é em pdf.
+    """
+    if '.dwg' in file:
+        pass
+    elif '.xls' in file:
+        excel = Dispatch("Excel.Application")
+        win32_wb = excel.Workbooks.open(file)
+        file = file.replace('.xlsx', '.pdf')
+        win32_wb.Sheets(1).ExportAsFixedFormat(0, file)
+        excel.Quit()
+    elif '.doc' in file:
+        pass
+    if ext == 'pdf':
+        return file
+    elif ext == 'jpg':
+        file_pgs = []
+        pages = convert_from_path(file, poppler_path=poppler_path)
+        arq = file.replace(".pdf", "")
+        c = 0
+        for page in pages:
+            c+=1
+            page_file = f"{arq}-p{c}.jpg"
+            page.save(page_file, "JPEG")
+            file_pgs.append(page_file)
+        return file_pgs
+    
+
 def get_response(nome_doc):
     """
     nome_doc é o nome do documento no greendocs.
@@ -109,6 +139,40 @@ def get_response(nome_doc):
         else:
             response_doc[key] = ''
     return response_doc
+
+
+def get_finalidade_emissao(tabela_finalidade):
+    """
+    Encontra a finalidade de emissão por meio da tabela de finalidade.
+    """
+    psm = '10'
+    shape = tabela_finalidade.shape()
+    y, x = int(shape[0]/11), shape[1]
+    finalidade_emissao = ""
+    for k in range(11):
+        img2 = tabela_finalidade[y*k+10:y*(k+1)-20, 10:x]
+        figure(figsize=(9.6, 7.2))
+        imshow(img2, cmap="gray")                              
+        show()
+        msg = image_to_string(img2, lang='por', config='--psm '+psm)
+        if msg.lower().replace(' ','') != '':
+            finalidade_emissao = f"{k} {msg}"
+            break
+    return finalidade_emissao
+
+
+def get_logo(img, rel=0.05):
+    """
+    Verifica se o preenchimento da área é maior que a relação fornecida,
+    ao final retorna 
+    """
+    img = 1*(img < 220)
+    size = img.shape[0]*img.shape[1]
+    rel_size = img.sum()/size
+    if rel_size > rel:
+        return 'logo'
+    else:
+        return ''
 
 
 def dwg_template(file, file2=False):
@@ -220,6 +284,7 @@ def dwg_template(file, file2=False):
         show()
         #psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':
+            
             tabela_finalidade, psm = text_data['Finalidade_de_Emissao'][0], text_data['Finalidade_de_Emissao'][1]
             text_data['Finalidade_de_Emissao'] = ""
             for k in range(11):
@@ -231,6 +296,7 @@ def dwg_template(file, file2=False):
                 if msg.lower().replace(' ','') != '':
                     text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
                     break
+        
         elif key == 'Logo_Fornecedor':
             img2 = 1*(text_data['Logo_Fornecedor'][0] < 220)
             size = img2.shape[0]*img2.shape[1]
@@ -281,21 +347,21 @@ def dwg_template2(file):
 
 
 def xlsx_template(file):
-    excel = Dispatch("Excel.Application")
-    win32_wb = excel.Workbooks.open(file)
-    win32_wb.Sheets(1).ExportAsFixedFormat(0, file.replace('.xlsx', '.pdf'))
-    excel.Quit()
-    
-    pyxl_wb = load_workbook(file)
-    file = file.replace('.xlsx', '-CAPA.pdf')
-    pyxl_wb.save(file.replace('.xlsx', '-CAPA.pdf'))
-     
+    """
+    Extrai os textos do arquivo excel.
+    """
+    #Abre o arquivo de excel para converter de excel para pdf
+    jpg_file = file_converter(file, 'jpg')[0]
+    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
+    img = array(img)    
+    #Extrai as outras informações do excel.
     pd_wb = ExcelFile(file)
     pd_sheet = pd_wb.parse(header=None)
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento',
-            'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao']
+            'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
+            'Logo_Fornecedor']
     for j in range(pd_sheet.shape[1]):
         if not isnull(pd_sheet[j].iloc[-1]):
             tag_documento = pd_sheet[j].iloc[-1]
@@ -303,7 +369,7 @@ def xlsx_template(file):
     if not tag_documento:
         return
     if 'WSR-1965-100-G-TEM-0031' in tag_documento: 
-        #Coluna linha.
+        Logo_Fornecedor = get_logo(img[340:480, 290:520])
         Numero_Revisao = ''
         c = 0
         for j in range(2, 17):
@@ -321,9 +387,10 @@ def xlsx_template(file):
         values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6], 
                       pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1], 
                       pd_sheet[10].iloc[0], pd_sheet[0].iloc[0], 
-                      Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao]
+                      Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
+                      Logo_Fornecedor]
     elif 'WSR-1965-100-G-TEM-0030' in tag_documento: 
-        #Coluna linha.
+        Logo_Fornecedor = get_logo(img[340:480, 290:520])
         Numero_Revisao = ''
         c = 0
         for j in range(20, 30):
@@ -332,18 +399,12 @@ def xlsx_template(file):
                 for i in range(3, 7):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
-        Finalidade_de_Emissao = ''
-        """
-        c = 0                              
-        for i in range(38, 60, 2):
-            if not isnull(pd_sheet[13].iloc[i]):
-                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
-            c+=1       
-        """
+        Finalidade_de_Emissao = get_finalidade_emissao(img[340:480, 290:520])
         values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
                       pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
                       pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
-                      Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao]
+                      Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
+                      Logo_Fornecedor]
     #Dicionário que ira recber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
     text_data.update({'File':file.split("/")[-1][:23].lower()})
@@ -585,7 +646,7 @@ def download_doc(nome_doc):
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    arq = 'greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = getcwd()+'/greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     if 'greendocs' not in listdir():
@@ -634,7 +695,7 @@ def check_files(list_docs=None):
         reason = check_file(nome_doc, file)
         yield reason
     
-#"""       
+"""       
 root = Tk()
 file = askopenfilename()
 root.mainloop()
