@@ -21,6 +21,7 @@ conda install -c intel pywin32
 conda install -c conda-forge pillow
 conda install -c conda-forge pytesseract
 conda install -c conda-forge cx_freeze=6.0.0
+conda install -c conda-forge ezdxf
 """
 
 #pip install Pywin32==224, xlrd, Pillow

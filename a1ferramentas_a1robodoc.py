@@ -18,7 +18,9 @@ from requests import get, put
 from tkinter.filedialog import askopenfilename
 from tkinter import Tk
 from pandas import ExcelFile, isnull
+from ezdxf import readfile
 import tkinter.filedialog as dialog
+from openpyxl import load_workbook
 pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r'C:\Program Files\poppler-0.68.0\bin'
 
@@ -256,11 +258,38 @@ def dwg_template(file, file2=False):
     return text_data
 
 
+def dwg_template2(file):
+    """    
+    """
+    for i in range(2):
+        try:
+            acad = Dispatch("AutoCAD.Application")
+            break
+        except:
+            sleep(10)
+    dwg = acad.Documents.Open(file)
+    file = file.replace('.dwg', '.dxf')
+    dwg.SaveAs(file, 13)
+    dwg.Close()
+    dxf = readfile(file)
+    msp = dxf.modelspace()
+    all_texts = []
+    for text in msp.query('TEXT'):
+        all_texts.append(text.dxf.text)
+    for mtext in msp.query('MTEXT'):
+        all_texts.append(mtext.text)    
+
+
 def xlsx_template(file):
     excel = Dispatch("Excel.Application")
     win32_wb = excel.Workbooks.open(file)
-    win32_wb.Sheets(1).ExportAsFixedFormat(Type=0, Filename=file.replace('.xlsx', '-CAPA.pdf'))
-    excel.Close()
+    win32_wb.Sheets(1).ExportAsFixedFormat(0, file.replace('.xlsx', '.pdf'))
+    excel.Quit()
+    
+    pyxl_wb = load_workbook(file)
+    file = file.replace('.xlsx', '-CAPA.pdf')
+    pyxl_wb.save(file.replace('.xlsx', '-CAPA.pdf'))
+     
     pd_wb = ExcelFile(file)
     pd_sheet = pd_wb.parse(header=None)
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
