@@ -35,7 +35,11 @@ from tkinter.filedialog import askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
+<<<<<<< HEAD
 from zipfile import ZipFile
+=======
+#import base64
+>>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
 
 def GetMail():
     user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
@@ -147,6 +151,7 @@ def pload_ld(**kwargs):
         else:
             messagebox.showwarning("Aviso","Cadastre no Greendocs a Lista de Documentos para prosseguirmos (não encerre o programa)!")
     else:
+<<<<<<< HEAD
         messagebox.showwarning("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
 
 
@@ -239,6 +244,24 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
                 return "nao" #Se não estiver disponível
         elif "Incorrect Parameters" in req.text:
             return False
+=======
+        messagebox.showinfo("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
+"""       
+def codificar(doc_dir): #Função que codifica o arquivo para BASE64
+    with open(doc_dir, 'rb') as binary_file:
+        binary_file_data = binary_file.read()
+        base64_e = base64.b64encode(binary_file_data)
+        return base64_e
+"""
+        
+def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido
+    req = requests.get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    if not("No document with Name" in req.text) and req.status_code == 200: #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
+        print(req.text.split(",")[5].split(":")[-1].replace('"',"")) #O ID da revisão é consultado
+        if req.text.split(",")[5].split(":")[-1].replace('"',"") != "Disponível para informação": #Se for nulo, o documento deve ser liberado pelo setor de documentação
+            print(req.url + "\nREVISÃO NÃO LIBERADA AINDA")
+            return True
+>>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
         else:
             return False #Se não estiver cadastrado
     except:
