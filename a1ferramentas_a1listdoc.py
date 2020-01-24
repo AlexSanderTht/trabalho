@@ -229,7 +229,7 @@ def put_text(tx, nome_doc, rev):
 
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido C-07-835462-024-C-DRW-0051
     documento = "C-07-835462-024-K-DRW-0359"
-    try:    
+    try:
         req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
         if not("No document with Name" in req.text) or not (req.status_code != 200): #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
             atividade = req.text.split(",")[5].split(":")[-1].replace('"',"")
@@ -308,7 +308,7 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
             if(i>8 and i<=lis_doc.nrows): #Pula as linhas do cabeçalho
                 
                 #Traduzindo as finalidades
-                finalidade = lis_doc.cell(rowx=i,colx=11).value #Tepga a finalidade para tradução
+                finalidade = lis_doc.cell(rowx=i,colx=12).value #Tepga a finalidade para tradução
                 if "For Approval/Comments" in finalidade:
                     finalidade = "Para Aprovação"
                 elif "Commented" in finalidade:
