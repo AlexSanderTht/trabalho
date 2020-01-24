@@ -2,15 +2,22 @@
 """
 Created on Wed Jan 15 15:06:30 2020
 is null
+cabe = [lis_doc.cell(row=9,column=6).value,lis_doc.cell(row=9,column=9).value,lis_doc.cell(row=2,column=15).value,lis_doc.cell(row=5,column=17).value]#Obtem os dados do cabeçalho
+
+        # Escrevendo cabeçalho
+        temp_values.cell(row=2,column=4).value = cabe[0] # Cliente final
+        temp_values.cell(row=3,column=4).value = cabe[1] # Nome do Projeto
+        temp_values.cell(row=1,column=11).value = cabe[2] # Número da GR
+        temp_values.cell(row=2,column=11).value = cabe[3] # Data
 @author: marcelo.filho
 """
 
-import xlrd# Permite carregar excel
 from os import getcwd
-from xlutils.copy import copy
 from tkinter.filedialog import askopenfilename
 from tkinter import messagebox
-import xlwt
+from openpyxl import load_workbook
+from pandas import DataFrame
+
 
 def chines():
     global dir_doc, ld_gerada, ld
@@ -19,36 +26,35 @@ def chines():
     FILE = dir_FILE.split("/")[-1]
     if ".xls" in FILE: #Só prossegue se houver pelo menos o .xls como extensão do documento
         dir_doc = dir_FILE.replace("/"+FILE,"") #Encontra apenas o diretório do documento, para posterior uso
-        book = xlrd.open_workbook(dir_FILE) #abre a workbook que contém o arquivo
-        temp = xlrd.open_workbook(getcwd().replace("\\","/") + "/template_remessa.xlsx") #Carrega o template para gerar lista
+        book = load_workbook(dir_FILE) #abre a workbook que contém o arquivo das remessas do cliente
+        temp = load_workbook(getcwd().replace("\\","/") + "/template_remessa.xlsx") #Carrega o template para gerar lista
         nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
-        lis_doc = book.sheet_by_index(0) #Encontra a primeira planilha
-        temp_values = temp.sheet_by_index(0)
+        lis_doc = book[book.sheetnames[0]] #Encontra a primeira planilha
+        temp_values = temp[temp.sheetnames[0]]
+        df = DataFrame(temp_values.values)
         
-        cabe = [lis_doc.cell(rowx=8,colx=5).value,lis_doc.cell(rowx=8,colx=8).value,lis_doc.cell(rowx=1,colx=14).value,lis_doc.cell(rowx=4,colx=16).value]#Obtem os dados do cabeçalho
-
-        # Escrevendo cabeçalho
-        temp_values.cell(rowx=1,colx=3).value = cabe[0]
-        temp_values.cell(rowx=2,colx=3).value = cabe[1]
-        temp_values.cell(rowx=0,colx=10).value = cabe[2]
-        temp_values.cell(rowx=1,colx=10).value = cabe[3]
-    
-        for i in range(lis_doc.nrows): #Esse for varre por linha a planilha selecionada
-            if(i>20 and i<=lis_doc.nrows) and not(lis_doc.cell(rowx=i,colx=2).value == None): #Pula as linhas do cabeçalho
+        for i in range(lis_doc.max_row): #Esse for varre por linha a planilha selecionada
+            if(i>21 and i<=lis_doc.max_row) and not(lis_doc.cell(row=i,column=3).value == None): #Pula as linhas do cabeçalho
                 #Escrevendo no template as informações da linha, uma linha por vez
-                temp_values.cell(rowx=i-12,colx=0).value = lis_doc.cell(rowx=i,colx=3).value
-                temp_values.cell(rowx=i-12,colx=1).value = lis_doc.cell(rowx=i,colx=4).value
-                temp_values.cell(rowx=i-12,colx=2).value = lis_doc.cell(rowx=i,colx=8).value
-                temp_values.cell(rowx=i-12,colx=3).value = lis_doc.cell(rowx=i,colx=10).value
-                temp_values.cell(rowx=i-12,colx=4).value = lis_doc.cell(rowx=i,colx=12).value
-                temp_values.cell(rowx=i-12,colx=5).value = lis_doc.cell(rowx=i,colx=16).value
+                lis_doc.cell(row=i,column=3).value = temp_values.cell(row=i-13,column=1).value #Número do Documento
+                lis_doc.cell(row=i,column=10).value = temp_values.cell(row=i-13,column=2).value #Tag
+                lis_doc.cell(row=i,column=8).value = temp_values.cell(row=i-13,column=4).value #Título 
+                lis_doc.cell(row=i,column=4).value = temp_values.cell(row=i-13,column=8).value # Revisão
+                lis_doc.cell(row=i,column=17).value = temp_values.cell(row=i-13,column=9).value # Finalidade
+                #lis_doc.insert_rows(i+1,amount=1)
                 next
+<<<<<<< HEAD
         
         new = copy(temp)
         new._Workbook__worksheets = ["Remessa " + ]
         try: #Tenta salvar
             
             new.save(dir_doc+"/Lista_Doc_"+nome_arq+".xlsx")
+=======
+
+        try: #Tenta salvar
+            book.save(dir_doc+"/Remessa_A1_"+nome_arq+".xlsx")
+>>>>>>> Marcelo_Filho
             ld_gerada = True
         except: #Se não conseguir, dá uma sugestão ao usuário
             messagebox.showinfo("Aviso","Não foi possível salvar o documento na pasta selecionada, talvez você não tenha permissão, salve no disco U: e tente novamente!")
