@@ -37,6 +37,7 @@ from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 from zipfile import ZipFile
 =======
 #import base64
@@ -44,6 +45,9 @@ from zipfile import ZipFile
 =======
 #import base64
 >>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
+=======
+from zipfile import ZipFile
+>>>>>>> Marcelo_Filho
 
 def GetMail():
     user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
@@ -156,6 +160,9 @@ def pload_ld(**kwargs):
             messagebox.showwarning("Aviso","Cadastre no Greendocs a Lista de Documentos para prosseguirmos (não encerre o programa)!")
     else:
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> Marcelo_Filho
         messagebox.showwarning("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
 
 
@@ -248,6 +255,7 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
                 return "nao" #Se não estiver disponível
         elif "Incorrect Parameters" in req.text:
             return False
+<<<<<<< HEAD
 =======
         messagebox.showinfo("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
 """       
@@ -266,6 +274,8 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
             print(req.url + "\nREVISÃO NÃO LIBERADA AINDA")
             return True
 >>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
+=======
+>>>>>>> Marcelo_Filho
         else:
             return False #Se não estiver cadastrado
     except:
