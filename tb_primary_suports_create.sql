@@ -1,4 +1,4 @@
-use db_materials;
+use db_materials_mapa;
 create table tb_primary_suports(
 	tb_psup_pk bigint auto_increment not null,
 	tb_psup_code varchar(50) not null,
@@ -20,3 +20,5 @@ select * from tb_primary_suports where tb_psup_weight = 0 or tb_psup_weight is n
 select * from tb_primary_suports where tb_psup_code like 'SAG106-12in%';
 
 select * from tb_material where material_code = 'MPEZZD16241';
+
+select material_extra_1, material_code from tb_material where material_extra_1 like 'T3%';

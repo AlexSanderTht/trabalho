@@ -8,14 +8,18 @@ asksaveasfilename salva o arquivo com nome
 @author: marcelo.filho, Luiz.Rocha
 """
 
+<<<<<<< HEAD
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk
+=======
+from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Entry
+>>>>>>> Luiz_Rocha
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from a1ferramentas_a1rev_pdf import compare_files3, switch_color
+from a1ferramentas_a1rev_pdf import compare_files3, switch_color, text_to_image
 from tkinter.filedialog import askopenfilename
 from PIL import Image, ImageTk
 from shutil import copy # permite copiar arquivos de uma pasta até outra
@@ -380,12 +384,7 @@ def a1_rev_pdf_open(os, sub_area, doc):
     def motion(event):
         nonlocal RGB, B
         x, y = event.x, event.y
-        RGB[y:y+10,x:x+10,2] = 255
-        RGB[y:y+10,x:x+10,1] = 0
-        RGB[y:y+10,x:x+10,0] = 0
-        B[y:y+10,x:x+10,2] = 255
-        B[y:y+10,x:x+10,1] = 0
-        B[y:y+10,x:x+10,0] = 0
+        RGB, B = text_to_image(f_lf1_e1.get(), x, y, RGB, B)        
         color_options()
     
     def get_arqs():
@@ -438,7 +437,9 @@ def a1_rev_pdf_open(os, sub_area, doc):
     f_lf1_c2 = ttk.Combobox(f_lf1, values=list(values.keys()))
     f_lf1_c2.place(width=50, height=25, x=550, y=0) 
     f_lf1_b2 = Button(f_lf1, text="Compare", command=get_arqs)
-    f_lf1_b2.place(width=60, height=25, x=600, y=0)  
+    f_lf1_b2.place(width=60, height=25, x=600, y=0)
+    f_lf1_e1 = Entry(f_lf1)
+    f_lf1_e1.place(width=120, height=25, x=660, y=0)  
     f_lf2 = LabelFrame(frame, text="Image")
     f_lf2.place(x=5, y=50, width=1000, height=750)
     f_lf2_cont = ttk.Frame(f_lf2)
