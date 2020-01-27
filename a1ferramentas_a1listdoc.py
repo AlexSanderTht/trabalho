@@ -228,21 +228,25 @@ def put_text(tx, nome_doc, rev):
     return request1.reason
 
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido C-07-835462-024-C-DRW-0051
-    documento = "C-07-835462-024-K-DRW-0359"
-    try:
+    try:    
         req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-        if not("No document with Name" in req.text) or not (req.status_code != 200): #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
-            atividade = req.text.split(",")[5].split(":")[-1].replace('"',"")
-            if atividade == "Disponível para informação" or atividade == "Criado/Em alteração": #Se for nulo, o documento deve ser liberado pelo setor de documentação
-                return True
-            else:
-                return "nao" #Se não estiver disponível
-        elif "Incorrect Parameters" in req.text:
-            return False
-        else:
-            return False #Se não estiver cadastrado
     except:
-        return "conex"
+        return "conex"    
+    
+    try:
+        atividade = req.text.split(",")[5].split(":")[-1].replace('"',"")
+    except:
+        return False
+        
+    if (not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) or not(req.status_code != 200): #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
+        if atividade == "Disponível para informação" or atividade == "Criado/Em alteração": #Se for nulo, o documento deve ser liberado pelo setor de documentação
+            return True
+        else:
+            return "nao" #Se não estiver disponível
+    elif "Incorrect Parameters" in req.text:
+        return False
+    else:
+        return False #Se não estiver cadastrado
 
 def unzip(**kwargs):
     """
@@ -270,7 +274,7 @@ def unzip(**kwargs):
                 with ZipFile(dir_files+"/"+file) as myzip:
                     name_list = myzip.namelist()
                     for name in name_list:
-                        myzip.extract(name, path=dir_files+"/"+file[0:-4])              
+                        myzip.extract(name, path=dir_files+"/"+file[0:-4])            
     
             if label: #Cria barra de progresso
                 label.place(width=int(200*n_arq/n_arqs))

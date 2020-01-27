@@ -9,6 +9,8 @@ from cx_Freeze import setup, Executable
 from os import getcwd, path, environ
 from opcode import __file__
 #import distutils
+#Copiar e colar o comentário abaixo após a1fer_venv\scripts\activate
+#pip install pywin32==224 xlrd Pillow openpyxl pyodbc pdf2image requests pytesseract pandas cx_Freeze-6.0-cp37-cp37m-win_amd64.whl
 #pip install Pywin32==224, xlrd, Pillow
 environ['TCL_LIBRARY'] = getcwd()+r"\a1fer_venv\tcl\tcl8.6"
 environ['TK_LIBRARY'] = getcwd()+r"\a1fer_venv\tcl\tk8.6"
@@ -20,7 +22,7 @@ setup(name='A1Ferramentas',
     options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
                                         "pytesseract","zipfile"], 
                            'include_files': [(distutils_path, 'distutils'),getcwd()+r"\a1fer_venv\DLLs\sqlite3.dll", "Template_LME.xlsx",
-                                             "poppler-0.68.0","icons"],
+                                             "P:\APL\SEA\poppler-0.68.0","icons"],
                            'excludes' : ["distutils"]}},
     executables = [Executable(
                    script='a1ferramentas.py',
