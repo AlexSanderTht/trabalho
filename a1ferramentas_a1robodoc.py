@@ -21,6 +21,9 @@ from pandas import ExcelFile, isnull
 from ezdxf import readfile
 import tkinter.filedialog as dialog
 from openpyxl import load_workbook
+
+
+from a1ferramentas_a1tools import progress_bar
 pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 poppler_path = r'C:\Program Files\poppler-0.68.0\bin'
 
@@ -146,16 +149,16 @@ def get_finalidade_emissao(tabela_finalidade):
     Encontra a finalidade de emissão por meio da tabela de finalidade.
     """
     psm = '10'
-    shape = tabela_finalidade.shape()
+    shape = tabela_finalidade.shape
     y, x = int(shape[0]/11), shape[1]
     finalidade_emissao = ""
     for k in range(11):
-        img2 = tabela_finalidade[y*k+10:y*(k+1)-20, 10:x]
-        figure(figsize=(9.6, 7.2))
-        imshow(img2, cmap="gray")                              
-        show()
+        img2 = tabela_finalidade[y*k+5:y*(k+1)-5, 10:x-10]
+        #figure(figsize=(9.6, 7.2))
+        #imshow(img2, cmap="gray")                              
+        #show()
         msg = image_to_string(img2, lang='por', config='--psm '+psm)
-        if msg.lower().replace(' ','') != '':
+        if msg.lower().strip() == 'x':
             finalidade_emissao = f"{k} {msg}"
             break
     return finalidade_emissao
@@ -184,6 +187,28 @@ def dwg_template(file, file2=False):
     file2: bool
         Caso seja necessário utilizar o arquivo com desenho.
     """
+    for i in range(2):
+        try:
+            acad = Dispatch("AutoCAD.Application")
+            break
+        except:
+            sleep(10)
+    dwg = acad.Documents.Open(file)
+    file = file.replace('.dwg', '.dxf')
+    dwg.SaveAs(file, 13)
+    dwg.Close()
+    dxf = readfile(file)
+    dxf.active_layout().set_plot_type(4)#window
+    dxf.active_layout().set_plot_window(point1, point2)#lower left -> upper_right
+    dxf.active_layout().plot_centered(True)
+    dxf.active_layout().use_standard_scale(True)
+    dir(dxf.active_layout())
+    
+
+    
+    
+    
+    
     #Abre o AutoCAD.
     for i in range(2):
         try:
@@ -192,25 +217,27 @@ def dwg_template(file, file2=False):
         except:
             sleep(10)
     dwg = acad.Documents.Open(file)        
+    
     #Configuração de impressão.
     dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
     dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
     dwg.ActiveLayout.PlotRotation = 0#Portrait
     dwg.ActiveLayout.PaperUnits = 1#acMillimeters
-    dwg.ActiveLayout.PlotType = 4#acWindow
-    dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
-    dwg.ActiveLayout.CenterPlot = True
+    #dwg.ActiveLayout.PlotType = 4#acWindow
+    #dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
+    #dwg.ActiveLayout.CenterPlot = True
     #Shade plot = As displayed
     area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
     point1 = (float64(area[0][0]+656), float64(area[0][1]))
     point2 = (float64(area[1][0]), float64(area[1][1]-384))
-    dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
+    #dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
     #dwg.ActiveLayout.GetWindowToPlot()
     #dwg.ActiveLayout.SetWindowToPlot(float64(dwg.Utility.GetPoint())[:2], float64(dwg.Utility.GetPoint())[:2])
     #Converte de DWG para PDF.
     file = file.replace(".dwg", ".pdf")
     dwg.Plot.PlotToFile(file)
     #Área de impressão do desenho
+    
     if file2:
         point1 = (float64(area[0][0]), float64(area[0][1]))
         point2 = (float64(area[1][0]+656), float64(area[1][1]))
@@ -390,16 +417,16 @@ def xlsx_template(file):
                       Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
                       Logo_Fornecedor]
     elif 'WSR-1965-100-G-TEM-0030' in tag_documento: 
-        Logo_Fornecedor = get_logo(img[340:480, 290:520])
+        Logo_Fornecedor = get_logo(img[2040:2245, 1845:2155])
         Numero_Revisao = ''
         c = 0
         for j in range(20, 30):
             if not isnull(pd_sheet[j].iloc[2]):
-                sub_str = f'{c} - {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
+                sub_str = f'{c} @ {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
                 for i in range(3, 7):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
-        Finalidade_de_Emissao = get_finalidade_emissao(img[340:480, 290:520])
+        Finalidade_de_Emissao = get_finalidade_emissao(img[770:1630, 2720:2810])
         values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
                       pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
                       pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
@@ -531,7 +558,7 @@ def get_text_error(text_data, greendocs_data):
             rev_value = int(lines[0][0].replace('o', '0').replace('l', '1'))
             for line in lines:
                 if line:
-                    if line[0] == "0" or line[0] == "o":
+                    if line[0] == "0" and line[2] != "@":
                         if "emissão inicial" not in line:
                             error_list.append(13)
                     elif line[0] != "n":
@@ -649,8 +676,6 @@ def download_doc(nome_doc):
     arq = getcwd()+'/greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    if 'greendocs' not in listdir():
-        mkdir('greendocs')
     with open(arq, 'wb') as file:
         file.write(request2.content)
     return arq
@@ -676,7 +701,7 @@ def get_list_docs():
     return list_docs
 
 
-def check_files(list_docs=None):
+def check_files(list_docs=None, label=None):
     """
     Verifica os documentos que estão em pendência, faz o download e verifica se as informações estão corretas.
     """
@@ -685,15 +710,42 @@ def check_files(list_docs=None):
         list_docs = get_list_docs()
     elif '.xlsx' in list_docs:
         pd_wb = ExcelFile(list_docs)
-        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=4, header=None)
+        pd_sheet = pd_wb.parse(header=None)
         list_docs = list(pd_sheet[0].values)
     else:
         return
     #Faz o download do documento e em seguida faz a verificação.
-    for nome_doc in list_docs:
-        file = download_doc(nome_doc)
-        reason = check_file(nome_doc, file)
-        yield reason
+    if 'greendocs' not in listdir():
+        mkdir('greendocs')
+    bar = progress_bar(label, len(list_docs)*5)
+    next(bar)
+    with open('greendocs/report.txt', 'w') as new_file:
+        for nome_doc in list_docs:
+            file = download_doc(nome_doc)  
+            next(bar)
+            greendocs_data = get_response(nome_doc)
+            next(bar)
+            #Verifica o tipo de arquivo para obter os textos.
+            if '.dwg' in file:
+                text_data = dwg_template(file)
+            elif '.xlsx' in file:
+                text_data = xlsx_template(file)
+            elif '.docx' in file:
+                text_data = docx_template(file)
+            next(bar)
+            #Caso o template tenha a tag.
+            if text_data:
+                text_error = get_text_error(text_data, greendocs_data)
+            else:
+                text_error = [(25, 'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.')]
+            next(bar)
+            rev = int(greendocs_data['Numero_Revisao'])
+            reason = put_text(text_error, nome_doc, rev)
+            next(bar)
+            new_file.write(f'Nome Documento: {nome_doc}\n')
+            new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
+            new_file.write(f'Reason: {reason}\n\n')
+    return getcwd()+'/greendocs/report.txt'
     
 """       
 root = Tk()

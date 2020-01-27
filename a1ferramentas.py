@@ -5,7 +5,6 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-
 from os import startfile, getcwd
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox, PhotoImage)
@@ -97,7 +96,7 @@ def a1tip_open():
     frame1.title("A1Tip")
     frame1.focus_set()
     frame1.grab_set()
-    frame1.iconbitmap(getcwd()+"\icons\A1Tip.ico")
+    frame1.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg1 = Canvas(frame1, bg="white", width=400, height=125)
     var_rev = IntVar()
     check1 = IntVar()
@@ -184,7 +183,7 @@ def a1rev_open():
     frame2.title("A1Rev")
     frame2.focus_set()
     frame2.grab_set()
-    frame2.iconbitmap(getcwd()+"\icons\A1Rev.ico")
+    frame2.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg2 = Canvas(frame2, bg="white", width=400, height=140)
     check1 = IntVar()
     sel_lista = StringVar()
@@ -277,7 +276,7 @@ def a1list_open():
     frame3.title("A1Listas")
     frame3.focus_set()
     frame3.grab_set()
-    frame3.iconbitmap(getcwd()+"\icons\A1Listas.ico")
+    frame3.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg3 = Canvas(frame3, bg="white", width=400, height=125)
     sel_lista = StringVar()
     arq1 = ""
@@ -477,7 +476,7 @@ def a1pro_open():
     frame4.title("A1Pro")
     frame4.focus_set()
     frame4.grab_set()
-    frame4.iconbitmap(getcwd()+"\icons\A1Pro.ico")
+    frame4.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
     bg4 = Canvas(frame4, bg="white", width=400, height=550)
     var1 = StringVar()
     var2 = StringVar()
@@ -672,15 +671,12 @@ def a1mat_listas_open():
         tipo_lista = sel_lista.get()
         nonlocal local_template
         if tipo_lista == "mat_sec":
-            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {"Relatório Geral":[1,1], "Anexo I Relat Revisões":[1,1], "Anexo II Relat Total Suporte":[1,2],
-                                                                                             "General Report":[1,1],"Revision Report":[1,1],"Total List Report":[1,2]}
+            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2]}
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {"Relatório Geral":[37,37],"Anexo I Relat Revisões":[18,18],"Anexo II Primários por Linha":[11,11],"DC Suportes":[9,9],
-                                                                                             "General Report":[37,37],"Appendix I Revision Report":[18,18],"Appendix II Prymary per line":[11,11],"Support CD":[9,9]}
-        elif tipo_lista == "lst_iso":
-            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {"Relatório Geral":[13,13], "Anexo II Relat Total Linha":[1,1], "Anexo III Lista Iso":[2,2]}        
+            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11],3:[9,9]}
+            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}        
         tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
         if not tip.empty:                
             rev = verifica_valor(f6_cb.get(), int)
@@ -689,7 +685,7 @@ def a1mat_listas_open():
                 print(time()-tempo)
                 if printip != None:
                     if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=title_list) #Verifica as mudanças no workbook.
+                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, title_list=title_list) #Verifica as mudanças no workbook.
                     saveas = askdirectory()
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
@@ -697,24 +693,8 @@ def a1mat_listas_open():
                         messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                         startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
                     return
-            
-            tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
-            if not tip.empty:                
-                rev = verifica_valor(f6_cb.get(), int)
-                if type(rev) == int:
-                    printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
-                    if printip != None:
-                        if key1:
-                            printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12) #Verifica as mudanças no workbook.
-                        saveas = askdirectory()
-                        if saveas != "":
-                            printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                            printip.close()
-                            messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
-                            startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                        return
-                else:
-                    messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+            else:
+                messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
 
         sel = sel_lista.get()
         if sel == 0:
@@ -890,7 +870,7 @@ def a1_ListDoc_open():
 def a1_verify_open():
     a1_verify()
 
-def a1_RoboDoc_open():
+def a1_robodoc_open():
     """
     Abre a janela do A1RoboDoc.
     """
@@ -898,34 +878,38 @@ def a1_RoboDoc_open():
         nonlocal list_docs
         list_docs = askopenfilename()
         if list_docs != "":
-            f3_l1.config(text="File: "+list_docs.split("/")[-1])
+            f_l1.config(text="File: "+list_docs.split("/")[-1])
         else:
-            f3_l1.config(text="Selecione o arquivo do excel com a lista de documentos que devem ser analisados.")
+            f_l1.config(text="Selecione o arquivo com os documentos em pendência.")
     
     def gerar_doc():
-        saveas = check_files(list_docs)
-        if saveas != None:
-            messagebox.showinfo("Aviso", f"Arquivo de lista {tipo_lista} foi criado com sucesso!")
-            startfile(saveas)    
+        report = check_files(list_docs, f_l3)
+        if report != None:
+            messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
+            startfile(report)    
     #GUI A1Listas.
     list_docs = ""
-    frame5 = Toplevel()
-    frame5.resizable(False,False)
-    frame5.title("A1RoboDoc")
-    frame5.focus_set()
-    frame5.grab_set()
-    frame5.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
-    bg5 = Canvas(frame5, bg="white", width=400, height=125)
-    f3_lf1 = LabelFrame(frame5, text="Arquivos")
-    f3_lf1.place(width=400,height=60,x=0,y=0)
-    f3_b1 = Button(f3_lf1, text="...", command=sel_file)
-    f3_b1.place(width=20, height=20, x=0, y=0)
-    f3_l1 = Label(f3_lf1, text="Selecione o arquivo do excel com a lista de documentos que devem ser analisados.", bg="#f58c32", anchor="nw")
-    f3_l1.place(width=300, height=20, x=20, y=0)
-    f3_b3 = Button(f3_lf1, text="Gerar", command=gerar_doc)
-    f3_b3.place(width=100, height=40, x=295, y=0)
-    bg5.pack()
-    frame5.mainloop()
+    frame = Toplevel()
+    frame.resizable(False,False)
+    frame.title("A1RoboDoc")
+    frame.focus_set()
+    frame.grab_set()
+    frame.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    bg = Canvas(frame, bg="white", width=400, height=125)
+    f_lf1 = LabelFrame(frame, text="Arquivos")
+    f_lf1.place(width=400,height=80,x=0,y=0)
+    f_b1 = Button(f_lf1, text="...", command=sel_file)
+    f_b1.place(width=20, height=20, x=0, y=0)
+    f_l1 = Label(f_lf1, text="Selecione o arquivo com os documentos em pendência.", 
+                  bg="#f58c32", anchor="nw")
+    f_l1.place(height=20, x=20, y=0)
+    f_b3 = Button(f_lf1, text="Gerar", command=gerar_doc)
+    f_b3.place(width=100, height=40, x=150, y=20)
+    f_l3 = Label(frame, bg="#f58c32", anchor="center")
+    f_l3.place(width=390, height=40, x=5, y=80)
+    bg.pack()
+    frame.mainloop()
+
     
 class Explica(object):
     '''
@@ -1041,9 +1025,9 @@ b10.place(x=7, y=151.5)
 button10_ttp = Explica(b10, "Abre o a1Verify para verificar Falhas em PDF´s.")
 
 b11 = Button(lf1)
-b11.config(image=A1Verify, command=a1_verify_open, width="100", height="40", bd=0)
-b11.place(x=7, y=151.5)
-button10_ttp = Explica(b10, "Abre o a1Verify para verificar Falhas em PDF´s.")
+b11.config(image=A1RoboDoc, command=a1_robodoc_open, width="100", height="40", bd=0)
+b11.place(x=250, y=151.5)
+button11_ttp = Explica(b11, "Verifica se as informações do greendocs estão no documento.")
 
 lf4 = LabelFrame(root)
 lf4.place(width=360,height=50,x=0,y=200)

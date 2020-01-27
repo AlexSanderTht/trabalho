@@ -161,9 +161,9 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     dict_keys = kwargs.get("dict_keys")
     sequential = kwargs.get("seq")
     tipo_lista = kwargs.get("tipo_lista")
-    ignore_title = kwargs.get("ignore_title")    
-    if ignore_title:
-        ignore_title = [x for x in pyxl_wb.sheetnames if x not in ignore_title]
+    title_list = kwargs.get("title_list")    
+    if title_list:
+        ignore_title = [x for x in pyxl_wb.sheetnames if x not in title_list]
     else:
         if tipo_lista == "outra" or not tipo_lista:
             ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
@@ -194,7 +194,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)
             if not pd_sheet.empty:
                 if dict_keys:
-                    key1, key2 = dict_keys[title][0], dict_keys[title][1]
+                    ind = title_list.index(title)
+                    key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
                 #pd_sheet.dropna(axis=1, how="all", inplace=True)
                 pyxl_sheet = pyxl_wb[title]
                 pyxl_sheet.sheet_view.view ="pageBreakPreview"
@@ -241,6 +242,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         plin=0
                         for values in pd_sheet.values:
                             if values[key1-1] != "nan" and values[key2-1] != "nan":
+                                """
                                 if new_sheet[key1-1].isin([values[key1-1]]).any():
                                     #Chave 1 com repetição de valores e chave 2 com valores em sequência.
                                     area = new_sheet[new_sheet[key1-1] == values[key1-1]]
@@ -257,8 +259,10 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                         m = row.index[0]+3+plin
                                 else:
                                     m = row.index[-1]+2+plin
+                                """    
                                 n=1
-                                pyxl_sheet.insert_rows(m, 1)
+                                m = pyxl_sheet.max_row+1 
+                                #pyxl_sheet.insert_rows(m, 1)
                                 pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
                                 plin+=1
                                 for value in values:

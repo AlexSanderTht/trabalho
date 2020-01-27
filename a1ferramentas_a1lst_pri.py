@@ -116,17 +116,19 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     df2 = kwargs.get("df2")
     eng = kwargs.get("eng")
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
-    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14]) 
-    pd_sheet.dropna(subset=[2,3], inplace=True)
-    pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
-    pd_sheet[9] = 0
-    pd_sheet[14] = 0
-    pd_sheet.columns = ["CODE","TIPO","SFRP","L","H","DESP","DESC","UNID","DIM","FAM","QUANT","PESOU","PESOT"]
-    df = df.append(pd_sheet, ignore_index=True)
-    df.drop_duplicates(["CODE"], keep="first", inplace=True)
-    df.reset_index(inplace=True, drop=True)
-    df["H"] = df["H"].astype(int).astype(str)
-    df["L"] = df["L"].astype(int).astype(str)
+    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14])
+    if not pd_sheet.empty:
+        #Verifica se tem dados da revisão anterior, os códigos que foram cancelados tem o total necessário zerado.
+        pd_sheet.dropna(subset=[2,3], inplace=True)
+        pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
+        pd_sheet[9] = 0
+        pd_sheet[14] = 0
+        pd_sheet.columns = ["CODE","TIPO","SFRP","L","H","DESP","DESC","UNID","DIM","FAM","QUANT","PESOU","PESOT"]
+        df = df.append(pd_sheet, ignore_index=True)
+        df.drop_duplicates(["CODE"], keep="first", inplace=True)
+        df.reset_index(inplace=True, drop=True)
+        df["H"] = df["H"].astype(int).astype(str)
+        df["L"] = df["L"].astype(int).astype(str)
     label = kwargs.get("label")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
@@ -140,6 +142,8 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+            if pd_sheet.empty:
+                pd_sheet = DataFrame(columns=[x for x in range(37)])
             #pd_sheet.dropna(subset=[2, 3], inplace=True)
             if title == title_list[0]:
                 #Atualização caso a planilha seja Relatório Geral.
@@ -244,7 +248,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESOU"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(df["PESOT"].iloc[i],2)
             #Formatação.
-            """
+            #"""
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
             for j in range(1,pyxl_sheet.max_column+1):
@@ -277,7 +281,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
         pyxl_sheet.cell(row=loc,column=10).value = df2["DESP"].iloc[i]
         pyxl_sheet.cell(row=loc,column=11).value = df2["CODE"].iloc[i]
         #Formatação das células.
-        """
+        #"""
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         pyxl_sheet.row_dimensions[loc].height = 30
         for j in range(1,max_column+1):
@@ -307,7 +311,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1].split("-")[0]
             else:
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1]
-            """
+            #"""
             #Formatação
             pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
             pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
