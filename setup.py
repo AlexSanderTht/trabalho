@@ -16,12 +16,12 @@ conda install openpyxl
 conda install pyodbc
 conda install requests
 conda install xlrd
-conda install -c delichon pdf2image
+conda install -c conda-forge pdf2image
 conda install -c intel pywin32
-conda install -c conda-forge pillow
+conda install pillow
 conda install -c conda-forge pytesseract
-conda install -c conda-forge cx_freeze=6.0.0
 conda install -c conda-forge ezdxf
+conda install matplotlib
 """
 
 #pip install Pywin32==224, xlrd, Pillow

@@ -49,7 +49,7 @@ def list_template(template, rev, tipo_lista):
             for i in range(12, pyxl_sheet.max_row+1):
                 if pyxl_sheet.cell(row=i,column=1).value == None:
                     break
-                if tipo_lista == 'lst_pri':
+                if tipo_lista == 'lst_pri' and title not in title_list[2:4]:
                     #Insere o ID para lista de primários.
                     if title == title_list[0]:
                         pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""

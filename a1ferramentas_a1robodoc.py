@@ -18,7 +18,7 @@ from requests import get, put
 from tkinter.filedialog import askopenfilename
 from tkinter import Tk
 from pandas import ExcelFile, isnull
-from ezdxf import readfile
+from ezdxf import readfile, layouts
 import tkinter.filedialog as dialog
 from openpyxl import load_workbook
 
@@ -198,12 +198,13 @@ def dwg_template(file, file2=False):
     dwg.SaveAs(file, 13)
     dwg.Close()
     dxf = readfile(file)
-    dxf.active_layout().set_plot_type(4)#window
-    dxf.active_layout().set_plot_window(point1, point2)#lower left -> upper_right
-    dxf.active_layout().plot_centered(True)
-    dxf.active_layout().use_standard_scale(True)
-    dir(dxf.active_layout())
-    
+    layouts.Layout.set_plot_type(dxf.modelspace(), 4)#window
+    layouts.Layout.set_plot_window(point1, point2)#lower left -> upper_right
+    layouts.Layout.plot_centered(dxf.modelspace(), True)
+    layouts.Layout.use_standard_scale(dxf.modelspace(), True)
+    layouts.Paperspace.page_setup(dxf.active_layout(), units='mm', rotation=0, name='ISO_expand_A1_(594.00_x_841.00_MM)', device='DWG To PDF.pc3')
+    layouts.Paperspace.get_paper_limits(dxf)
+ 
 
     
     
@@ -219,10 +220,10 @@ def dwg_template(file, file2=False):
     dwg = acad.Documents.Open(file)        
     
     #Configuração de impressão.
-    dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
-    dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-    dwg.ActiveLayout.PlotRotation = 0#Portrait
-    dwg.ActiveLayout.PaperUnits = 1#acMillimeters
+    #dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
+    #dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
+    #dwg.ActiveLayout.PlotRotation = 0#Portrait
+    #dwg.ActiveLayout.PaperUnits = 1#acMillimeters
     #dwg.ActiveLayout.PlotType = 4#acWindow
     #dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
     #dwg.ActiveLayout.CenterPlot = True
