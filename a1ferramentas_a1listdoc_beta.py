@@ -24,7 +24,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
     LD Documento SubContratada           30037
     LD Documento Externo                 30034
     OS                                   30032
-    WESTROCK -----> 30083
+    WESTROCK                             30083
 
     CONTATO Igor. +55 51 9 9158-0124
 
@@ -36,7 +36,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
 
 from os import getcwd, listdir
 import xlrd# Permite carregar excel
-from pandas import DataFrame, np
+from pandas import DataFrame, np, ExcelFile
 from tkinter import (messagebox, Canvas, Button, LabelFrame, Toplevel, PhotoImage, Label)
 from tkinter.filedialog import askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
@@ -198,7 +198,7 @@ def config_put():
     
     bg.pack()
     frame2.mainloop()
-    
+
 def criar_item(nome_doc,tx,usuario):
     """
     Essa função permite criar um item no greendocs
@@ -217,21 +217,27 @@ def put_text(tx, nome_doc, rev):
     return request1.reason
 
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido C-07-835462-024-C-DRW-0051
-    #documento = "C-07-835462-024-E-DTS-0142"
     try:    
         req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-        if not("No document with Name" in req.text) or not (req.status_code != 200): #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
-            atividade = req.text.split(",")[5].split(":")[-1].replace('"',"")
-            if atividade == "Disponível para informação" or atividade == "Criado/Em alteração": #Se for nulo, o documento deve ser liberado pelo setor de documentação
-                return True
-            else:
-                return "nao" #Se não estiver disponível
-        else:
-            return False #Se não estiver cadastrado
     except:
-        return "leite" #conex é a string necessária para 
-
-def unzip(**kwargs):
+        return "conex"    
+    
+    try:
+        atividade = req.text.split(",")[5].split(":")[-1].replace('"',"")
+    except:
+        return False
+        
+    if (not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) or not(req.status_code != 200): #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
+        if atividade == "Disponível para informação" or atividade == "Criado/Em alteração": #Se for nulo, o documento deve ser liberado pelo setor de documentação
+            return True
+        else:
+            return "nao" #Se não estiver disponível
+    elif "Incorrect Parameters" in req.text:
+        return False
+    else:
+        return False #Se não estiver cadastrado
+    
+def unzip(dir_doc):
     """
     Extrai todos os arquivos de todas as pastas zipadas
     saveas: str
@@ -239,141 +245,229 @@ def unzip(**kwargs):
     path: str
         Diretório onde estão os arquivos
     """
-    global dir_doc
-    try:
-        dir_FILE = askopenfilename(title="Escolha o caminho do arquivo .zip desejado:")
-        FILE = dir_FILE.split("/")[-1]
-        dir_doc = dir_FILE.replace("/"+FILE,"") #Encontra apenas o diretório do documento, para posterior uso
-        files = listdir(dir_doc)
-        label = kwargs.get("label")
-        n_arq = 0
-        n_arqs = 1
-        
-        for file in files:
-            if ".zip" in file:
-                n_arqs += 1
-        
-        for file in files:
-            if ".zip" in file:
-                with ZipFile(dir_doc+"/"+file) as myzip:
-                    name_list = myzip.namelist()
-                    for name in name_list:
-                        myzip.extract(name, path=dir_doc+"/")              
+    global label
+    #try:
+    files = listdir(dir_doc)
+    n_arq = 0
+    n_arqs = 1
     
-            if label: #Cria barra de progresso
-                label.place(width=int(200*n_arq/n_arqs))
-                if 100*n_arq/n_arqs > 25:
-                    label.configure(text=str(round(100*n_arq/n_arqs,2))+"%",anchor="center")
-                label.update()
-                n_arq += 1  
-        messagebox.showinfo("Aviso","Todas as pastas foram descompactadas em: " + dir_doc + " com sucesso!")
-        label.place(width=5)
-        label.configure(text="")
-        label.update() 
-    except:
-        messagebox.showinfo("Aviso","Não foi possível descompactar!")
-         
-def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
-    global dir_doc, ld_gerada, ld
-    cadastro = xlrd.open_workbook("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
-    area_os = cadastro.sheet_by_index(0)
-    disciplinas = cadastro.sheet_by_index(1)
-    tipo_item = cadastro.sheet_by_index(2)
-    finalidades = cadastro.sheet_by_index(3)
-    usuarios = cadastro.sheet_by_index(4)
+    for file in files:
+        if ".zip" in file:
+            n_arqs += 1
     
-    #Encontra o nome completo do usuário da máquina
-    usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
-    
-    ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
-    for FILE in dir_doc:
-        if (".xls" in FILE) and ("-" in FILE) and (len(FILE) < 15) : #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
-            book = xlrd.open_workbook(dir_doc + "/" + FILE) #abre a workbook que contém o arquivo da vez
-            nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
-            lis_doc = book.sheet_by_index(0) #Encontra a primeira planilha
-            ld = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de todos os documentos
-            ld1 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos novos
-            ld2 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos já cadastrados
-            label = kwargs.get("label")
-            n_doc = 1
-            n_arqs = lis_doc.nrows - 8
-            gera_novo = False
-            
-            for i in range(lis_doc.nrows): #Esse for varre por linha a planilha selecionada
-                if(i>8 and i<=lis_doc.nrows): #Pula as linhas do cabeçalho
-                    
-                    #A disciplina é utilizado no método PUT dos metadados
-                    disciplina = disciplinas[disciplinas["Discipline"] == lis_doc.cell(rowx=i,colx=5).value]["Disciplina"] #Encontra correspondência entre as colunas
-                    
-                    #Traduzindo as finalidades
-                    finalidade = finalidades[finalidades["ANDRITZ"] == lis_doc.cell(rowx=i,colx=12).value]["A1"] #Encontra correspondência entre as colunas
+    for file in files:
+        if ".zip" in file:
+            with ZipFile(dir_doc+"/"+file) as myzip:
+                name_list = myzip.namelist()
+                for name in name_list:
+                    myzip.extract(name, path=dir_doc+"/")              
 
-                    #Tratando as revisões com formatação errônea
-                    rev_doc = lis_doc.cell(rowx=i,colx=10).value
-                    if "_" in rev_doc:
-                        rev_doc = rev_doc.split("_")[0]
-                    
-                    df = DataFrame({"CÓDIGO":[lis_doc.cell(rowx=i,colx=3).value],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[lis_doc.cell(rowx=i,colx=1).value],
-                                     "REV CLIENTE 1":[rev_doc],"NÚMERO CLIENTE 2":[lis_doc.cell(rowx=i,colx=2).value], "REV CLIENTE 2":[rev_doc],
-                                     "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],
-                                     "DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], "FINALIDADE DOC":[finalidade],
-                                     "TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
-                    ld = ld.append(df,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                    print(lis_doc.cell(rowx=i,colx=3).value)
-                    if (cons_nome(lis_doc.cell(rowx=i,colx=3).value) == "conex"): #Se a função retornar conex, significa que houve algum problema de conexão, então o ciclo é interrompido
-                        messagebox.showinfo("Aviso","O servidor do greendocs provavelmente está fora do ar, tente novamente mais tarde!")
-                        next
-                    #A condição abaixo verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
-                    elif (cons_nome(lis_doc.cell(rowx=i,colx=3).value) == False) and (cons_nome(lis_doc.cell(rowx=i,colx=2).value) == False) and (cons_nome(lis_doc.cell(rowx=i,colx=1).value) == False):
-                    #Gerando o DataFrame com as informações da linha, uma linha por vez
-                        df1 = DataFrame({"CÓDIGO":[lis_doc.cell(rowx=i,colx=3).value],"REV_DOC":[lis_doc.cell(rowx=i,colx=10).value],"NÚMERO CLIENTE 1":[lis_doc.cell(rowx=i,colx=1).value],
-                                        "REV CLIENTE 1":[lis_doc.cell(rowx=i,colx=10).value],"NÚMERO CLIENTE 2":[lis_doc.cell(rowx=i,colx=2).value], "REV CLIENTE 2":[lis_doc.cell(rowx=i,colx=10).value],
-                                        "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],
-                                        "DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], "FINALIDADE DOC":[finalidade],
-                                        "TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
-                        ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                        gera_novo = True
-                    else:
-                        #Gerando o DataFrame com as informações da linha, uma linha por vez
-                        df2 = DataFrame({"CÓDIGO":[lis_doc.cell(rowx=i,colx=3).value],"REV_DOC":[lis_doc.cell(rowx=i,colx=10).value],"NÚMERO CLIENTE 1":[lis_doc.cell(rowx=i,colx=1).value],
-                                        "REV CLIENTE 1":[lis_doc.cell(rowx=i,colx=10).value],"NÚMERO CLIENTE 2":[lis_doc.cell(rowx=i,colx=2).value], "REV CLIENTE 2":[lis_doc.cell(rowx=i,colx=10).value],
-                                        "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],
-                                        "DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], "FINALIDADE DOC":[finalidade],
-                                        "TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
-                        ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                    
-                    if label: #Cria barra de progresso
-                        label.place(width=int(200*n_doc/n_arqs))
-                        if 100*n_doc/n_arqs > 25:
-                            label.configure(text=str(round(100*n_doc/n_arqs,2))+"%",anchor="center")
-                        label.update()
-                        n_doc += 1
+        if label: #Cria barra de progresso
+            label.place(width=int(200*n_arq/n_arqs))
+            if 100*n_arq/n_arqs > 25:
+                label.configure(text=str(round(100*n_arq/n_arqs,2))+"%",anchor="center")
+            label.update()
+            n_arq += 1  
+    messagebox.showinfo("Aviso","Todas as pastas foram descompactadas em: " + dir_doc + " com sucesso!")
+    label.place(width=5)
+    label.configure(text="")
+    label.update()
+    return True
+    #except:
+        #messagebox.showinfo("Aviso","Não foi possível descompactar!")
+        #return False
+#def cria_dic(dic,text1,text2):
+#    for i in range(dic.nrows):
+#        if i > 1:
+#            df = DataFrame({text1:[dic.cell(rowx=i,colx=1)],text2:[dic.cell(rowx=i,colx=2)]})
+
+def criar_tx(arq,user_final,disciplina):
+    global ld, num_os
+    ext_arq = arq.split(".")[-1]
+    ext = "." + ext_arq
+    try:
+        nome = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["CÓDIGO"].iloc[0] #Nome do documento Em forma de Tupple
+        rev = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["REV_DOC"].iloc[0] #Número da revisão Em forma de Tupple
+        n_cliente1 = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["NÚMERO CLIENTE 1"].iloc[0] #Número do cliente
+        nome_doc_tb = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["NOME DOC"].iloc[0] #Nome do documento com tradução em inglês
+        n_cliente2 = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["NÚMERO CLIENTE 2"].iloc[0] #Número do segundo cliente
+        data_gr = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["DATA_GR"].iloc[0]
+        cod_gr = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["CÓDIGO GR"].iloc[0]
+        fin_doc = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["FINALIDADE DOC"].iloc[0]
+        tag = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["TAG"].iloc[0]
+        
+        campos_text = f'''"Nome_Documento":{nome},"Finalidade_do_documento":{fin_doc},"Numero_do_cliente":{+n_cliente1},"Revisao_do_cliente":{rev},
+                      "Numero_do_Cliente_2":{n_cliente2},"Revisao_do_cliente_2":{rev},"Cadastrado_Por":{user_final},"GR_Cliente":{cod_gr},
+                      "Data_GRC":{data_gr},"Cliente_Doc_Externo":"ANDRITZ","Disciplina":{disciplina},"Titulo_do_Documento_Externo":{nome_doc_tb}
+                      "TAG":{tag},"Codigo_do_Documento":{nome},"Numero_da_OS":{num_os}'''
+        #,"Arquivos":[{"ID_Arquivo":630707,"Nome_Arquivo":"{arq}"}]
+    except:
+        try:
+            nome = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["CÓDIGO"].iloc[0] #Nome do documento Em forma de Tupple
+            rev = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["REV_DOC"].iloc[0] #Número da revisão Em forma de Tupple
+            n_cliente1 = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["NÚMERO CLIENTE 1"].iloc[0] #Número do cliente
+            nome_doc_tb = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["NOME DOC"].iloc[0] #Nome do documento com tradução em inglês
+            n_cliente2 = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["NÚMERO CLIENTE 2"].iloc[0] #Número do segundo cliente
+            data_gr = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["DATA_GR"].iloc[0]
+            cod_gr = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["CÓDIGO GR"].iloc[0]
+            fin_doc = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["FINALIDADE DOC"].iloc[0]
+            tag = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["TAG"].iloc[0]    
+            campos_text = f'''"Nome_Documento":{nome},"Finalidade_do_documento":{fin_doc},"Numero_do_cliente":{+n_cliente1},"Revisao_do_cliente":{rev},
+                              "Numero_do_Cliente_2":{n_cliente2},"Revisao_do_cliente_2":{rev},"Cadastrado_Por":{user_final},"GR_Cliente":{cod_gr},
+                              "Data_GRC":{data_gr},"Cliente_Doc_Externo":"ANDRITZ","Disciplina":{disciplina},"Titulo_do_Documento_Externo":{nome_doc_tb}
+                              "TAG":{tag},"Codigo_do_Documento":{nome},"Numero_da_OS":{num_os}'''
+        except:
+            return 
+    
+    print(campos_text)
+    return campos_text
+
+def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
+    global dir_doc, ld_gerada, ld, label, cadastro, num_os
+    num_os = 2121
+    cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
+    
+    area_os = cadastro.parse()
+    disciplinas = cadastro.parse(sheet_name=1)
+    tipo_item = cadastro.parse(sheet_name=2)
+    finalidades = cadastro.parse(sheet_name=3)
+    usuarios = cadastro.parse(sheet_name=4)
+    gera_novo = False
+    #Encontra o nome completo do usuário da máquina
+    try:
+        usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
+        user_final = usuario[usuario.index[0]]
+    except:
+        messagebox.showwarning("Aviso","Cadastre o nome completo associado ao login: " + GetUser() + "\nNa planilha de usuários do caminho: \nP:\APL\SEA\a1_list_doc.xlsx")
+        user_final = GetUser()
+    
+    label = kwargs.get("label")
+    ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
+    dir_FILE = askopenfilename(title="Escolha o caminho do arquivo .xls/xlsx desejado:")
+    FILE = dir_FILE.split("/")[-1]
+    dir_doc = dir_FILE.replace("/"+FILE,"") #Encontra apenas o diretório do documento, para posterior uso
+    arq_blank = []
+    
+    ld = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de todos os documentos
+    ld1 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos novos
+    ld2 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos já cadastrados
+    
+    try:
+        FILES = listdir(dir_doc)
+    except:
+        messagebox.showerror("Erro","Selecione algum arquivo!")
+        return
+    arq_lin = "" #Variável do arquivo da linha em questão
+    
+    if unzip(dir_doc): #Realiza Unzip de todos os arquivos
+    
+        ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
+        for FILE in FILES:
+            
+            if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) < 15) : #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
+                print(FILE)
+                book = xlrd.open_workbook(dir_doc + "/" + FILE) #abre a workbook que contém o arquivo da vez
+                nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
+                lis_doc = book.sheet_by_index(0) #Encontra a primeira planilha
+                label = kwargs.get("label")
+                
+                n_doc = 1
+                n_arqs = lis_doc.nrows - 8
+                
+                for i in range(lis_doc.nrows): #Esse for varre por linha a planilha selecionada
+                    if(i>8 and i<=lis_doc.nrows): #Pula as linhas do cabeçalho
                         
-                        
-                        
-                next
+                        for arq in FILES:
+                            ext_arq = arq.split(".")[-1]
+                            ext = "." + ext_arq
+                            arq_name = arq.replace(ext,"")
+                            if not((".xls" in arq_name) and (arq_name[2]=="-") and (len(arq_name) < 15)) and (arq_name in lis_doc.cell(rowx=i,colx=1).value) or (arq_name in lis_doc.cell(rowx=i,colx=2).value) or (arq_name in lis_doc.cell(rowx=i,colx=3).value):
+                                arq_lin = arq_name #Arquivo da linha em questão
+
+                        if arq_lin != "":
+                            #A disciplina é utilizado no método PUT dos metadados
+                            disciplina = disciplinas[disciplinas["Discipline"] == lis_doc.cell(rowx=i,colx=5).value]["Disciplina"] #Encontra correspondência entre as colunas
+                            #disciplina = disciplina[disciplina.index[0]]
+                            
+                            #Traduzindo as finalidades
+                            finalidade = finalidades[finalidades["ANDRITZ"] == lis_doc.cell(rowx=i,colx=12).value]["A1"] #Encontra correspondência entre as colunas
+                            finalidade = finalidade[finalidade.index[0]]
+                            
+                            if label: #Cria barra de progresso
+                                label.place(width=int(200*n_doc/n_arqs))
+                                if 100*n_doc/n_arqs > 25:
+                                    label.configure(text=str(round(100*n_doc/n_arqs,2))+"%",anchor="center")
+                                label.update()
+                                n_doc += 1
+        
+                            #Tratando as revisões com formatação errônea
+                            rev_doc = lis_doc.cell(rowx=i,colx=10).value
+                            if "_" in rev_doc:
+                                rev_doc = rev_doc.split("_")[0] #Pega o número 
+                            
+                            n_cliente_1 = lis_doc.cell(rowx=i,colx=1).value
+                            
+                            df = DataFrame({"CÓDIGO":[lis_doc.cell(rowx=i,colx=3).value],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
+                                             "REV CLIENTE 1":[rev_doc],"NÚMERO CLIENTE 2":[lis_doc.cell(rowx=i,colx=2).value], "REV CLIENTE 2":[rev_doc],
+                                             "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],
+                                             "DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], "FINALIDADE DOC":[finalidade],
+                                             "TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                            ld = ld.append(df,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+                            print(lis_doc.cell(rowx=i,colx=3).value)
+                            
+                            criar_tx(arq_lin,user_final,disciplina)
+                            
+                            if (cons_nome(lis_doc.cell(rowx=i,colx=3).value) == "conex"): #Se a função retornar conex, significa que houve algum problema de conexão, então o ciclo é interrompido
+                                messagebox.showinfo("Aviso","O servidor do greendocs provavelmente está fora do ar, tente novamente mais tarde!")
+                                next
+                            #A condição abaixo verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
+                            elif (cons_nome(lis_doc.cell(rowx=i,colx=3).value) == False) and (cons_nome(lis_doc.cell(rowx=i,colx=2).value) == False) and (cons_nome(lis_doc.cell(rowx=i,colx=1).value) == False):
+                            #Gerando o DataFrame com as informações da linha, uma linha por vez
+                                df1 = DataFrame({"CÓDIGO":[lis_doc.cell(rowx=i,colx=3).value],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
+                                                "REV CLIENTE 1":[rev_doc],"NÚMERO CLIENTE 2":[lis_doc.cell(rowx=i,colx=2).value], "REV CLIENTE 2":[rev_doc],
+                                                "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],
+                                                "DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], "FINALIDADE DOC":[finalidade],
+                                                "TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                                ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+                                gera_novo = True
+                                
+                                #Criar 
+                                #Realizar Upload
+                                
+                            else: #Documentos já cadastrados
+                                #Gerando o DataFrame com as informações da linha, uma linha por vez
+                                df2 = DataFrame({"CÓDIGO":[lis_doc.cell(rowx=i,colx=3).value],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
+                                                "REV CLIENTE 1":[rev_doc],"NÚMERO CLIENTE 2":[lis_doc.cell(rowx=i,colx=2).value], "REV CLIENTE 2":[rev_doc],
+                                                "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],
+                                                "DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], "FINALIDADE DOC":[finalidade],
+                                                "TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                                ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+                                
+                                #Update da informação
+                                #Upload do arquivo
+                                
+                        else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
+                            arq_blank.append(FILE)
+                            next
+                    next
 
         try: #Tenta salvar
             if gera_novo == True:
-                ld2.to_excel(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                ld.to_excel(dir_doc+"/Lista_Doc_Todos"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                 ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
-            ld.to_excel(dir_doc+"/Lista_Doc_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+            ld2.to_excel(dir_doc+"/Lista_Doc_Cadastrados"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
             ld_gerada = True
         except: #Se não conseguir, dá uma sugestão ao usuário
             messagebox.showinfo("Aviso","Não foi possível salvar o documento na pasta selecionada!")
             ld_gerada = False
         if ld_gerada:
             messagebox.showinfo("Sucesso!","A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
-    
-    #elif ".zip" in FILE: #Se o arquivo escolhido foi zipado
-    #    unzip(dir_doc)
-    #    messagebox.showinfo("Aviso","Todas as pastas compactadas do diretório foram descompactadas com sucesso! Click novamente em GerarLD e escolha uma GR dentro de cada pasta")
-        
-    else:
-        messagebox.showinfo("Aviso","Você deve selecionar um arquivo do Excel (.xls ou .xlsx)!")
-    
-    label.place(width=5)
-    label.configure(text="")
+
+    print(arq_blank)
+    if arq_blank.__len__() > 0: #Se a lista de documentos cagados for maior que zero, então:
+        messagebox.showerror("Erro de preenchimento","Os arquivos a seguir não constam em nenhuma das LDs" + str(arq_blank))
+    label.place(width=200)
+    label.configure(text="100%")
     label.update()
     
 def a1_list_doc():
@@ -403,8 +497,7 @@ def a1_list_doc():
     
     gerar_ld = PhotoImage(file = getcwd()+"/icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
     pload = PhotoImage(file = getcwd()+"/icons/btnUpload.png") #Carrega o botão de Upload da pasta icons
-    uniz = PhotoImage(file = getcwd()+"/icons/btnUnzip.png") #Carrega o botão de Unzip da pasta icons
-    
+
     l1 = Label(frame1, text="Barra de Progresso:", bg="#f0f0f0", anchor="center")
     l1.place(width=120, height=20, x=5, y=255)
     
@@ -421,10 +514,6 @@ def a1_list_doc():
     b1 = Button(lf0)
     b1.config(image=pload, command=lambda: pload_ld(label = l0),width="150", height="60", bd=0)
     b1.place(x=30,y=180)
-    
-    b2 = Button(lf0)
-    b2.config(image=uniz, command=lambda: unzip(label = l0), width="150", height="60", bd=0)
-    b2.place(x=30,y=20)
     
     bg.pack()
     frame1.mainloop()

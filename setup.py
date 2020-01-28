@@ -27,6 +27,8 @@ conda install -c conda-forge ezdxf
 >>>>>>> Luiz_Rocha
 """
 
+#Copiar e colar o comentário abaixo após a1fer_venv\scripts\activate
+#pip install pywin32==224 xlrd Pillow openpyxl pyodbc pdf2image requests pytesseract pandas cx_Freeze-6.0-cp37-cp37m-win_amd64.whl
 #pip install Pywin32==224, xlrd, Pillow
 environ['TCL_LIBRARY'] = getcwd()+r"\DLL\tcl8.6"
 environ['TK_LIBRARY'] = getcwd()+r"\DLL\tk8.6"
@@ -35,31 +37,9 @@ distutils_path = path.join(path.dirname(__file__), 'distutils')
 setup(name='A1Ferramentas',
     version='1.3.4',
     description='Executável com as ferramentas da A1. Contém A1Tip, A1Rev ,A1Listas ,A1Pro, A1Book, A1MatL, A1Load e A1RevPDF.',
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> Marcelo_Filho
-    options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
-                                        "pytesseract","zipfile"], 
-                           'include_files': [(distutils_path, 'distutils'),getcwd()+r"\a1fer_venv\DLLs\sqlite3.dll", "Template_LME.xlsx",
-=======
-<<<<<<< HEAD
-    options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests"], 
-                           'include_files': [(distutils_path, 'distutils'),getcwd()+r"\DLL\sqlite3.dll",
-                                             getcwd()+r"\DLL\tk8.6\tk86t.dll",getcwd()+r"\DLL\tcl8.6\tcl86t.dll", "Template_LME.xlsx",
->>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
-=======
-    options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests"], 
-                           'include_files': [(distutils_path, 'distutils'),getcwd()+r"\DLL\sqlite3.dll",
-                                             getcwd()+r"\DLL\tk8.6\tk86t.dll",getcwd()+r"\DLL\tcl8.6\tcl86t.dll", "Template_LME.xlsx",
->>>>>>> a2136f4f3351f85753544a35879dd37f040fccbf
-                                             "poppler-0.68.0","icons"],
-=======
     options={'build_exe': {'packages': ['tkinter','os', "numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests","copy"],
                            'include_files': [(distutils_path, 'distutils'),getcwd()+r"\DLL\sqlite3.dll",
-                                             getcwd()+r"\DLL\tk8.6\tk86t.dll",getcwd()+r"\DLL\tcl8.6\tcl86t.dll", "Template_LME.xlsx","icons"],
->>>>>>> Luiz_Rocha
+                                             getcwd()+r"\DLL\tk8.6\tk86t.dll",getcwd()+r"\DLL\tcl8.6\tcl86t.dll", "Template_LME.xlsx","P:\APL\SEA\poppler-0.68.0","icons"],
                            'excludes' : ["distutils"]}},
     executables = [Executable(
                    script='a1ferramentas.py',

@@ -69,7 +69,11 @@ def verify(**kwargs):
             label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
         label.update()
         i+=1
-        
+    
+    label.place(width=160)
+    label.configure(text="100%")
+    label.update()
+    
     txt = open(dir_FILE+"/lista_FAIL.txt", "w")
     txt.write("Documentos que apresentam 'FAIL' no escopo:\n\n")
     for i in range(0,len(arqs),1):
@@ -109,6 +113,9 @@ def a1_verify():
     lf0.place(width=w,height=h,x=0,y=0)
     
     VerFail = PhotoImage(file = getcwd()+"/icons/btnVerFail.png") #Carrega o botão de gerar LD da pasta icons  
+    
+    l2 = Label(frame1, bg="#c8c8c8", anchor="center")
+    l2.place(width=160, height=20, x=10, y=85)
     
     l0 = Label(frame1,text="Barra de progresso:",anchor="nw")
     l0.place(width=160, height=20, x=10, y=85)       
