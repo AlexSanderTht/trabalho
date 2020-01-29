@@ -161,13 +161,14 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     dict_keys = kwargs.get("dict_keys")
     sequential = kwargs.get("seq")
     tipo_lista = kwargs.get("tipo_lista")
-    title_list = kwargs.get("title_list")    
+    title_list = kwargs.get("title_list")
+    eng = kwargs.get("eng")    
     if title_list:
         ignore_title = [x for x in pyxl_wb.sheetnames if x not in title_list]
     else:
-        if tipo_lista == "outra" or not tipo_lista:
+        if tipo_lista != 'controladoria':
             ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
-        elif tipo_lista == "controladoria":
+        else:
             ignore_title = pyxl_wb.sheetnames
             ignore_title.remove("FC")  
     if not lini:
@@ -278,7 +279,14 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                             value = "CANCELADA"
                                     elif title == "Lista Valv. Manuais":
                                         if n == 13:
-                                            value = "CANCELADA"                                
+                                            value = "CANCELADA"
+                                    elif tipo_lista == 'lst_sec':
+                                        if title == title_list[0]:
+                                            if eng:
+                                                pass
+                                    elif tipo_lista == 'mat_sec':
+                                        if title == title_list[0]:
+                                            pass
                                     if "CANCELADA" not in str(value):
                                         pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
                                     

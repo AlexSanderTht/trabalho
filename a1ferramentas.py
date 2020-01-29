@@ -676,12 +676,13 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11],3:[9,9]}
-            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}        
         tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
+        #tip, tip2 = func1(local, label=label, eng=eng)
         if not tip.empty:                
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
+                #printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
                 print(time()-tempo)
                 if printip != None:
                     if key1:

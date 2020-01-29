@@ -10,20 +10,6 @@ from os import getcwd, path, environ
 from opcode import __file__
 #import distutils
 
-"""
-conda install pandas
-conda install openpyxl
-conda install pyodbc
-conda install requests
-conda install xlrd
-conda install -c conda-forge pdf2image
-conda install -c intel pywin32
-conda install pillow
-conda install -c conda-forge pytesseract
-conda install -c conda-forge ezdxf
-conda install matplotlib
-"""
-
 #pip install Pywin32==224, xlrd, Pillow
 environ['TCL_LIBRARY'] = getcwd()+r"\DLL\tcl8.6"
 environ['TK_LIBRARY'] = getcwd()+r"\DLL\tk8.6"
@@ -33,7 +19,7 @@ setup(name='A1Ferramentas',
     version='1.3.5',
     description='Executável com as ferramentas da A1. Contém A1Tip, A1Rev ,A1Listas ,A1Pro, A1Book, A1MatL, A1Load e A1RevPDF.',
     options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
-                                        "pytesseract","zipfile", 'PIL'], 
+                                        "pytesseract","zipfile", 'ezdxf', 'matplotlib'], 
                            'include_files': [(distutils_path, 'distutils'), getcwd()+r"\DLL\sqlite3.dll", "Template_LME.xlsx", 'icons'],
                            'excludes' : ["distutils"]}},
     executables = [Executable(

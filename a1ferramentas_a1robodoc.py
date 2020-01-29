@@ -433,6 +433,8 @@ def xlsx_template(file):
                       pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
                       Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
                       Logo_Fornecedor]
+    else:
+        return
     #Dicionário que ira recber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
     text_data.update({'File':file.split("/")[-1][:23].lower()})
@@ -682,6 +684,18 @@ def download_doc(nome_doc):
     return arq
 
 
+def verify_doc(nome_doc):
+    """
+    Verifica se o documento está no greendocs.
+    """
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+    request= get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    if request.reason == 'OK':
+        return True
+    else:
+        return False
+
+
 def get_list_docs():
     """
     Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
@@ -698,11 +712,16 @@ def get_list_docs():
     request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     response2 = request2.json()
     for doc in response2:
-        list_docs.append(doc['Nome_Documento'])
+        nome_doc = doc['Nome_Documento']
+        url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+        request3 = get(url3, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        response3 = request3.json()
+        ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1]
+        list_docs.append((nome_doc, ext))
     return list_docs
 
 
-def check_files(list_docs=None, label=None):
+def check_files(list_docs=None, label=None, extensions=['xlsx']):
     """
     Verifica os documentos que estão em pendência, faz o download e verifica se as informações estão corretas.
     """
@@ -721,28 +740,34 @@ def check_files(list_docs=None, label=None):
     bar = progress_bar(label, len(list_docs)*5)
     next(bar)
     with open('greendocs/report.txt', 'w') as new_file:
-        for nome_doc in list_docs:
-            file = download_doc(nome_doc)  
-            next(bar)
-            greendocs_data = get_response(nome_doc)
-            next(bar)
-            #Verifica o tipo de arquivo para obter os textos.
-            if '.dwg' in file:
-                text_data = dwg_template(file)
-            elif '.xlsx' in file:
-                text_data = xlsx_template(file)
-            elif '.docx' in file:
-                text_data = docx_template(file)
-            next(bar)
-            #Caso o template tenha a tag.
-            if text_data:
-                text_error = get_text_error(text_data, greendocs_data)
+        for nome_doc, ext in list_docs:
+            if ext in extensions and verify_doc(nome_doc):
+                file = download_doc(nome_doc)  
+                next(bar)
+                greendocs_data = get_response(nome_doc)
+                next(bar)
+                #Verifica o tipo de arquivo para obter os textos.
+                if '.dwg' in file:
+                    text_data = dwg_template(file)
+                elif '.xlsx' in file:
+                    text_data = xlsx_template(file)
+                elif '.docx' in file:
+                    text_data = docx_template(file)
+                next(bar)
+                #Caso o template tenha a tag.
+                if text_data:
+                    text_error = get_text_error(text_data, greendocs_data)
+                else:
+                    text_error = [(25, 'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.')]
+                next(bar)
+                rev = int(greendocs_data['Numero_Revisao'])
+                reason = put_text(text_error, nome_doc, rev)
+                next(bar)
             else:
-                text_error = [(25, 'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.')]
-            next(bar)
-            rev = int(greendocs_data['Numero_Revisao'])
-            reason = put_text(text_error, nome_doc, rev)
-            next(bar)
+                text_error = [(0,'A verificação para esse tipo de template não está habilitada')]
+                reason = 'Document Not Found'
+                for k in range(5):
+                    next(bar)
             new_file.write(f'Nome Documento: {nome_doc}\n')
             new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
             new_file.write(f'Reason: {reason}\n\n')
