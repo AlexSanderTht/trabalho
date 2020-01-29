@@ -5,14 +5,13 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-'#F37B15'
 
 from os import startfile, getcwd
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
-from PIL import Image, ImageTk
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
+from pytesseract import pytesseract
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -23,11 +22,15 @@ from a1ferramentas_a1load import ler, Autoriza
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
-from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
+#from A1_Fluxodoc import A1_FluxoDoc
+from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
-
+from time import time
+#Caminho das bibliotecas auxiliares.
+pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
+poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -662,7 +665,9 @@ def a1mat_listas_open():
         else:
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
+        
     def gerar_tip():
+        tempo = time()
         tipo_lista = sel_lista.get()
         nonlocal local_template
         if tipo_lista == "mat_sec":
@@ -680,6 +685,7 @@ def a1mat_listas_open():
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
+                print(time()-tempo)
                 if printip != None:
                     if key1:
                         printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, ignore_title=title_list) #Verifica as mudanças no workbook.
@@ -689,14 +695,36 @@ def a1mat_listas_open():
                         printip.close()
                         messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                         startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-
                     return
             
-            messagebox.showinfo("Aviso", "Selecione o número da revisão!")
-            return
-        else:
-            messagebox.showinfo("Aviso", "Erro na etapa 1!")
-    
+            tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
+            if not tip.empty:                
+                rev = verifica_valor(f6_cb.get(), int)
+                if type(rev) == int:
+                    printip, pd_wb = func2(local_template, tip, rev, label=f6_l3, df2=tip2) #Gera um workbook e um dataframe.
+                    if printip != None:
+                        if key1:
+                            printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12) #Verifica as mudanças no workbook.
+                        saveas = askdirectory()
+                        if saveas != "":
+                            printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
+                            printip.close()
+                            messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
+                            startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
+                        return
+                else:
+                    messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+
+        sel = sel_lista.get()
+        if sel == 0:
+            return "mat_sec"
+        elif sel == 1:
+            return "lst_sec"
+        elif sel == 2:
+            return "lst_pri"
+        elif sel == 3:
+            return "lst_iso"
+        
     #GUI A1MatListas.
     local = ""
     local_template = ""
@@ -742,6 +770,7 @@ def a1mat_listas_open():
     bg6.pack()
     frame6.mainloop()
 
+
 def a1_load_open():
 
     if Autoriza() == True:
@@ -755,7 +784,7 @@ def a1_load_open():
                 startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
             except:
                 messagebox.showinfo("Aviso", "Você não tem acesso ao arquivo padrão pela rede, contate o setor de suportação")
-                
+
         frame7 = Toplevel()
         frame7.resizable(False,False)
         frame7.title("A1_LOAD")
@@ -787,21 +816,64 @@ def a1_load_open():
         frame7.mainloop()
     else:
         messagebox.showinfo("Aviso", "Você não tem autorização para utilizar esse recurso no momento!")
-
-    def read():
-            Moz = check1.get()
-            Chr = check2.get()
-            Edge = check3.get()
-            ler(Moz,Chr,Edge)
-    def abrir_padrão():
-        startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
+        frame7.destroy()
 
 def a1_rev_pdf_open():
+    """
+    Abre a janela do A1RevPDF.
+    """
+    global poppler_path
+    def sel_arq1():
+        nonlocal arq1
+        arq1 = askdirectory()
+        if arq1 != "":
+            f8_l1.config(text="Diretório 1: "+arq1.split("/")[-1])
+        else:
+            f8_l1.config(text="Selecione o diretório da revisão anterior.")
+    
+    def sel_arq2():
+        nonlocal arq2
+        arq2 = askdirectory()
+        if arq2 != "":
+            f8_l2.config(text="Diretório 2: "+arq2.split("/")[-1])
+        else:
+            f8_l2.config(text="Selecione o diretório da revisão atual.")
+    
+    def revisar_arq():
+        file_count, saveas = compare_path(arq1, arq2, poppler_path, label=f8_l3)
+        if file_count:
+            messagebox.showinfo("Aviso", f"{file_count} arquivos revisados com sucesso!")
+            startfile(saveas)
+        else:
+            messagebox.showinfo("Aviso", "Falha ao revisar arquivos!")
+    
+    frame8 = Toplevel()
+    frame8.resizable(False,False)
+    frame8.title("A1RevPDF")
+    frame8.focus_set()
+    frame8.grab_set()
+    frame8.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    bg8 = Canvas(frame8, bg="white", width=400, height=100)
+    arq1 = ""
+    arq2 = ""
+    #GUI A1Tip.
+    f8_lf1 = LabelFrame(frame8, text="Arquivos")
+    f8_lf1.place(width=400,height=60,x=0,y=0)
+    f8_b1 = Button(f8_lf1, text="...", command=sel_arq1)
+    f8_b1.place(width=20, height=20, x=0, y=0)
+    f8_l1 = Label(f8_lf1, text="Selecione o diretório da revisão anterior.", bg="#f58c32", anchor="nw")
+    f8_l1.place(width=300, height=20, x=20, y=0)
+    f8_b2 = Button(f8_lf1, text="...", command=sel_arq2)
+    f8_b2.place(width=20, height=20, x=0, y=20)
+    f8_l2 = Label(f8_lf1, text="Selecione o diretório da revisão atual.", bg="#f58c32", anchor="nw")
+    f8_l2.place(width=300, height=20, x=20, y=20)
+    f8_b3 = Button(f8_lf1, text="Revisar", command=revisar_arq)
+    f8_b3.place(width=100, height=40, x=295, y=0)
+    f8_l3 = Label(frame8, bg="#f58c32", anchor="center")
+    f8_l3.place(width=390, height=40, x=5, y=60)
+    bg8.pack()
+    frame8.mainloop()
 
-    """
-    Abre a janela do A1_Fluxodoc.
-    """
-    A1_FluxoDoc()
 
 def a1_ListDoc_open():
     a1_list_doc()
@@ -840,8 +912,9 @@ class Explica(object):
                     font=("times", "11", "normal"))
         lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 
-Usuario = GetUser()
+
 #GUI Principal.
+Usuario = GetUser()
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)

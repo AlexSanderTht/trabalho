@@ -43,9 +43,24 @@ def chines():
                 lis_doc.cell(row=i,column=17).value = temp_values.cell(row=i-13,column=9).value # Finalidade
                 #lis_doc.insert_rows(i+1,amount=1)
                 next
+<<<<<<< HEAD
+<<<<<<< HEAD
+        
+        new = copy(temp)
+        new._Workbook__worksheets = ["Remessa " + ]
+        try: #Tenta salvar
+            
+            new.save(dir_doc+"/Lista_Doc_"+nome_arq+".xlsx")
+=======
 
         try: #Tenta salvar
             book.save(dir_doc+"/Remessa_A1_"+nome_arq+".xlsx")
+>>>>>>> Marcelo_Filho
+=======
+
+        try: #Tenta salvar
+            book.save(dir_doc+"/Remessa_A1_"+nome_arq+".xlsx")
+>>>>>>> Marcelo_Filho
             ld_gerada = True
         except: #Se não conseguir, dá uma sugestão ao usuário
             messagebox.showinfo("Aviso","Não foi possível salvar o documento na pasta selecionada, talvez você não tenha permissão, salve no disco U: e tente novamente!")

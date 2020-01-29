@@ -93,3 +93,11 @@ l1.pack(side="left", fill="both")
 bg.pack()
 root.mainloop()
 
+"""
+text = 'Hello'
+font = ImageFont.truetype("arial.ttf", 40)
+img = Image.new('L', (len(text)*20, 40))
+d = ImageDraw.Draw(img)
+d.text((0, 0), text, fill=255, font=font, align='center')
+img = array(img)
+img.show()

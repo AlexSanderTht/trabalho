@@ -230,8 +230,8 @@ def put_text(tx, nome_doc, rev):
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido C-07-835462-024-C-DRW-0051
     try:    
         req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-    except:
-        return "conex"    
+    except Exception as err:
+        return messagebox.showerror("Aviso",err)   
     
     try:
         atividade = req.text.split(",")[5].split(":")[-1].replace('"',"")

@@ -31,7 +31,7 @@ def soma_mat_sec(loc_arq, **kwargs):
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()
     for arq in list_dir:
-        if "~$" not in arq:
+        if "~$" not in arq: #Evita leitura de arquivo de backup do excel
             file = loc_arq+"/"+arq
             label = kwargs.get("label")
             if label:

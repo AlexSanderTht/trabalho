@@ -5,19 +5,34 @@ Created on Thu Nov 14 16:02:55 2019
 @author: luiz.rocha
 """
 
-from PIL import Image, ImageTk
+from PIL import Image, ImageTk, ImageDraw, ImageFont
 from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, getcwd
 from pdf2image import convert_from_path
 from time import time
-poppler_path = f"{getcwd()}/poppler-0.68.0/bin"
 
+from a1ferramentas_a1tools import progress_bar
 
-def text_to_image():
+def text_to_image(text, x, y, RGB, B):
     """
     Recebe um texto e retorna uma imagem do texto.
     """
-
+    size = (60, 80)
+    y -= size[0]
+    font = ImageFont.truetype("arial.ttf", size[0])
+    img = Image.new('L', (len(text)*size[1], size[0]))
+    d = ImageDraw.Draw(img)
+    d.text((0, 0), text, fill=255, font=font, align='center')
+    img = array(img)
+    ty = img.shape[0]
+    tx = img.shape[1]
+    RGB[y:y+ty,x:x+tx,2] += img
+    RGB[y:y+ty,x:x+tx,1] -= img
+    RGB[y:y+ty,x:x+tx,0] -= img
+    B[y:y+ty,x:x+tx,2] += img
+    B[y:y+ty,x:x+tx,1] -= img
+    B[y:y+ty,x:x+tx,0] -= img
+    return RGB, B
 
 def segmentation_files(file1, file2):
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
@@ -110,7 +125,7 @@ def compare_files3(arq1, arq2):
     return img_seq
 
 
-def compare_files2(arq1, arq2, **kwargs):
+def compare_files2(arq1, arq2, poppler_path, **kwargs):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
@@ -275,7 +290,7 @@ def compare_files(arq1, arq2, **kwargs):
         im4.save(file2.replace(".jpg", "_color.jpg"))
     
 
-def compare_path(path1, path2, **kwargs):
+def compare_path(path1, path2, poppler_path, **kwargs):
     """
     Revisão entre dois diretórios.
     """
@@ -309,23 +324,32 @@ def compare_path(path1, path2, **kwargs):
     for sub_str in path2.split("/")[:-1]:
         saveas += sub_str+"/"
     saveas += "rev"
-    label = kwargs.get("label")
+    file_count = 0
+    label = kwargs.get('label')
+    bar = progress_bar(label, len(arq1_dict))
+    next(bar)
+    #arq_list = list(arq1_dict.keys())
     for key in arq1_dict: 
         arq1 = arq1_dict.get(key)
         arq2 = arq2_dict.get(key)
         if arq1 and arq2:
+            """
             if label:
-                arq_list = list(arq1_dict.keys())
-                label.configure(text=f"Processando: {key}\nStatus: {arq_list.index(key)+1}/{len(arq_list)}")
+                stats = arq_list.index(key)/len(arq_list)
+                label.place(width=335*stats+60)
+                label.configure(text=f"Processando: {key}\nStatus: {100*stats}%")
                 label.update()
+            """
             try:
                 #img_seq.append(compare_files3(arq1, arq2))
-                compare_files2(arq1, arq2, saveas=saveas)
+                compare_files2(arq1, arq2, poppler_path, saveas=saveas)
+                file_count += 1
             except:
                 pass
         else:
             print("Nomes diferentes")
+        next(bar)
     time2 = time() - time1
     print(time2)
-    return img_seq
+    return file_count, saveas
     
