@@ -4,7 +4,8 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
-
+from tkinter.filedialog import askopenfilename
+from tkinter import Tk
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
@@ -15,18 +16,12 @@ from os import listdir, mkdir, getcwd
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
-from tkinter.filedialog import askopenfilename
-from tkinter import Tk
-from pandas import ExcelFile, isnull
+from pandas import ExcelFile, isnull, DataFrame
 from ezdxf import readfile, layouts
-import tkinter.filedialog as dialog
-from openpyxl import load_workbook
 from docx import Document
 
 
 from a1ferramentas_a1tools import progress_bar
-pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-poppler_path = r'C:\Program Files\poppler-0.68.0\bin'
 
 
 def file_converter(file, ext='pdf'):
@@ -34,6 +29,7 @@ def file_converter(file, ext='pdf'):
     Converte o formato do arquivo para o arquivo indicado,
     o formato padrão final é em pdf.
     """
+    poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
         pass
     elif '.xls' in file:
@@ -479,11 +475,13 @@ def docx_template(file):
     """
     docx = Document(file)
     table = docx.tables[0]
+    table_values = [[cell.text for cell in row.cells] for row in table.rows]
+    table = DataFrame(table_values)
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao', 
             'Unidade', 'Finalidade_de_Emissao', 'Logo_Fornecedor']
-    values = [table.cell(12,17).text, table.cell(0,0).text, table.cell(0,0).text,
+    values = [table.cell(13,17).text, table.cell(0,0).text, table.cell(0,0).text,
               table.cell(0,0).text, table.cell(0,0).text, table.cell(0,0).text,
               table.cell(0,0).text, table.cell(0,0).text, table.cell(0,0).text,
               table.cell(0,0).text, table.cell(0,0).text, table.cell(0,0).text]
@@ -733,6 +731,7 @@ def check_files(list_docs=None, label=None, extensions=['xlsx']):
     else:
         return
     #Faz o download do documento e em seguida faz a verificação.
+    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
     if 'greendocs' not in listdir():
         mkdir('greendocs')
     bar = progress_bar(label, len(list_docs)*5)

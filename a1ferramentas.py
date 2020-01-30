@@ -10,7 +10,6 @@ from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radio
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from pytesseract import pytesseract
 from time import time
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
@@ -29,8 +28,8 @@ from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
-pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
-poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
+#pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
+#poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
