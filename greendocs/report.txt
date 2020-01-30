@@ -1,0 +1,28 @@
+Nome Documento: FTB-025-SEG-CET-LI-0001
+34: O subtítulo no documento deve ser o mesmo da GRDT.
+35: A posição da tabela de finalidade não deve ser alterada.
+37: Em Execução, Verificador, Aprovador preencher com sigla.
+5: O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.
+39: Subir revisão do documento e indicar o motivo da revisão N.
+11:  histórico de descrição das revisões deve ser mantido.
+44: O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.
+16: Tabela de Finalidade não encontrada.
+23: A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.
+29: A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.
+Reason: OK
+
+Nome Documento: FTB-602-INS-CBC-FD-0002
+5: O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.
+43: Preencher o tipo documental no documento conforme indicação na LD.
+29: A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.
+39: Subir revisão do documento e indicar o motivo da revisão N.
+Reason: OK
+
+Nome Documento: FTB-701-CDP-CBC-LI-0011
+5: O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.
+39: Subir revisão do documento e indicar o motivo da revisão N.
+13: O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.
+28: Corrigir o subtítulo para que o que esta descrito no título não se repita, lembrando que na migração eles vão se unir. (Exemplo: Título-Lista Subtítulo- Lista de Materiais).
+29: A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.
+Reason: OK
+
