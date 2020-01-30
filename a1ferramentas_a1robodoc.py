@@ -350,7 +350,7 @@ def dwg_template(file, file2=False):
                   (img[-760:-255, -4580:-3625],'10'), (img2,'3')]
     #keys = ['Conteudo']
     #values = [(img2, '3')]
-    #Dicionário que ira recber os textos.
+    #Dicionário que ira receber os textos.
     text_data = {keys[i]:values[i] for i in range(len(keys))}
     for key in text_data:
         #Mostra a imagem
@@ -420,7 +420,7 @@ def xlsx_template(file):
             'Nome_Documento', 'Tipo_de_Documento',
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor']
-    xlsx_template_30 = ( 'WSR-1965-100-G-TEM-0030', 'WSR-1965-100-G-TEM-0015', 'WSR-1965-100-G-TEM-0016', 'WSR-1965-100-G-TEM-0017', 
+    xlsx_template_30 = ('WSR-1965-100-G-TEM-0030', 'WSR-1965-100-G-TEM-0015', 'WSR-1965-100-G-TEM-0016', 'WSR-1965-100-G-TEM-0017', 
                         'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022', 
                         'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037')
     xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
@@ -463,7 +463,7 @@ def xlsx_template(file):
                       Logo_Fornecedor]
     else:
         return
-    #Dicionário que ira recber os textos.
+    #Dicionário que ira receber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
     text_data.update({'File':file.split("/")[-1][:23].lower()})
     return text_data
@@ -473,18 +473,42 @@ def docx_template(file):
     """
     Extrai os textos do arquivo word.
     """
+    #Abre o arquivo de excel para converter de excel para pdf
+    jpg_file = file_converter(file, 'jpg')[0]
+    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
+    img = array(img)    
     docx = Document(file)
     table = docx.tables[0]
     table_values = [[cell.text for cell in row.cells] for row in table.rows]
     table = DataFrame(table_values)
+    tag_documento = ''
+    #verificar se a identificação do template foi encontrada.
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao', 
             'Unidade', 'Finalidade_de_Emissao', 'Logo_Fornecedor']
-    values = [table.cell(13,17).text, table.cell(0,0).text, table.cell(0,0).text,
-              table.cell(0,0).text, table.cell(0,0).text, table.cell(0,0).text,
-              table.cell(0,0).text, table.cell(0,0).text, table.cell(0,0).text,
-              table.cell(0,0).text, table.cell(0,0).text, table.cell(0,0).text]
+    docx_template_12 = ('WSR-1965-100-G-TEM-0012')
+    if tag_documento in docx_template_12:
+        Numero_Revisao = ''
+        c = 0
+        for j in [2, 5, 6, 7, 8, 10, 12, 15, 18]:
+            if table[j].iloc[-7] != '':
+                sub_str = f'{table[0].iloc[c+9]} {table[1].iloc[c+9]} {table[j].iloc[-7]} '.replace('\n', '')           
+                for i in [-6, -5, -4, -3]:
+                    sub_str += str(table[j].iloc[i])+' '
+                Numero_Revisao += sub_str+'\n'
+        Finalidade_de_Emissao = ''
+        Logo_Fornecedor = ''
+        values = [table[17].iloc[6], table[4].iloc[6], table[4].iloc[5],
+                  table[4].iloc[4], table[3].iloc[3], table[16].iloc[1],
+                  table[11].iloc[0], table[0].iloc[0], Numero_Revisao,
+                  table[3].iloc[2], Finalidade_de_Emissao, Logo_Fornecedor]
+    else:
+        return
+    #Dicionário que ira receber os textos.
+    text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
+    text_data.update({'File':file.split("/")[-1][:23].lower()})
+    return text_data
 
 
 def get_text_error(text_data, greendocs_data):
