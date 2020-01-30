@@ -10,6 +10,7 @@ from os import getcwd, path, environ
 from opcode import __file__
 #import distutils
 
+<<<<<<< HEAD
 """
 conda install pandas
 conda install openpyxl
@@ -26,6 +27,8 @@ conda install -c conda-forge ezdxf
 
 #Copiar e colar o comentário abaixo após a1fer_venv\scripts\activate
 #pip install pywin32==224 xlrd Pillow openpyxl pyodbc pdf2image requests pytesseract pandas cx_Freeze-6.0-cp37-cp37m-win_amd64.whl
+=======
+>>>>>>> Luiz_Rocha
 #pip install Pywin32==224, xlrd, Pillow
 environ['TCL_LIBRARY'] = getcwd()+r"\DLL\tcl8.6"
 environ['TK_LIBRARY'] = getcwd()+r"\DLL\tk8.6"
@@ -40,7 +43,7 @@ setup(name='A1Ferramentas',
                                              getcwd()+r"\DLL\tk8.6\tk86t.dll",getcwd()+r"\DLL\tcl8.6\tcl86t.dll", "Template_LME.xlsx","P:\APL\SEA\poppler-0.68.0","icons"],
 =======
     options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
-                                        "pytesseract","zipfile"], 
+                                        "pytesseract","zipfile", 'ezdxf', 'matplotlib'], 
                            'include_files': [(distutils_path, 'distutils'), getcwd()+r"\DLL\sqlite3.dll", "Template_LME.xlsx", 'icons'],
 >>>>>>> bf6e4dee34f28eba2e40a1af188be1f16c9d0845
                            'excludes' : ["distutils"]}},

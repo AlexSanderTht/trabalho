@@ -56,7 +56,7 @@ def list_template(template, rev, tipo_lista):
                     elif title == title_list[1]:
                         pyxl_sheet.cell(row=i,column=18).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""                   
                     elif title == title_list[2]:
-                        pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=4).value}-{pyxl_sheet.cell(row=i,column=5).value}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=6).value}"""                   
+                        pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{pyxl_sheet.cell(row=i,column=6).value}-{pyxl_sheet.cell(row=i,column=7).value}-{int(pyxl_sheet.cell(row=i,column=9).value)}-{int(pyxl_sheet.cell(row=i,column=8).value)}"""                   
                     elif title == title_list[3]:
                         pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""                                     
                 elif tipo_lista == 'lst_iso':

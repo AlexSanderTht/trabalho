@@ -14,6 +14,7 @@ from pyodbc import connect
 from a1ferramentas_a1mat_listas import list_template
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
 from a1ferramentas_a1translator import format_dim, reformat_dim
+from a1ferramentas_a1rev import verifica_valor
 
 
 def soma_lst_pri(loc_arq, **kwargs):
@@ -46,7 +47,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({})
                 #Coleta dos dados
-                arq_rows["CODE"] = [f"{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
+                arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
                 arq_rows.dropna(subset=["NAME", "TIPO"], inplace=True)
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
@@ -92,6 +93,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                             key = key2
                         else:
                             key = key1
+                        key[1] = verifica_valor(key[1], float)
                         df = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]], 
                                         "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
                                         "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[key[1]], "PESOT":[values["QTD"]*key[1]]})
@@ -116,17 +118,22 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     df2 = kwargs.get("df2")
     eng = kwargs.get("eng")
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
-    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14]) 
-    pd_sheet.dropna(subset=[2,3], inplace=True)
-    pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
-    pd_sheet[9] = 0
-    pd_sheet[14] = 0
-    pd_sheet.columns = ["CODE","TIPO","SFRP","L","H","DESP","DESC","UNID","DIM","FAM","QUANT","PESOU","PESOT"]
-    df = df.append(pd_sheet, ignore_index=True)
-    df.drop_duplicates(["CODE"], keep="first", inplace=True)
-    df.reset_index(inplace=True, drop=True)
-    df["H"] = df["H"].astype(int).astype(str)
-    df["L"] = df["L"].astype(int).astype(str)
+    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14])
+    """
+    if not pd_sheet.empty:
+        #Verifica se tem dados da revisão anterior, os códigos que foram cancelados tem o total necessário zerado.
+        pd_sheet.dropna(subset=[2,3], inplace=True)
+        pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
+        pd_sheet[9] = 0
+        pd_sheet[13] = [verifica_valor(x, float) for x in pd_sheet[13]]
+        pd_sheet[14] = 0
+        pd_sheet.columns = ["CODE","TIPO","SFRP","L","H","DESP","DESC","UNID","DIM","FAM","QUANT","PESOU","PESOT"]
+        df = df.append(pd_sheet, ignore_index=True)
+        df.drop_duplicates(["CODE"], keep="first", inplace=True)
+        df.reset_index(inplace=True, drop=True)
+        df["H"] = df["H"].astype(int).astype(str)
+        df["L"] = df["L"].astype(int).astype(str)
+    """
     label = kwargs.get("label")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
@@ -140,6 +147,8 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+            if pd_sheet.empty:
+                pd_sheet = DataFrame(columns=[x for x in range(37)])
             #pd_sheet.dropna(subset=[2, 3], inplace=True)
             if title == title_list[0]:
                 #Atualização caso a planilha seja Relatório Geral.
@@ -244,7 +253,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(df["PESOU"].iloc[i],2)
                 pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(df["PESOT"].iloc[i],2)
             #Formatação.
-            """
+            #"""
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
             for j in range(1,pyxl_sheet.max_column+1):
@@ -277,7 +286,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
         pyxl_sheet.cell(row=loc,column=10).value = df2["DESP"].iloc[i]
         pyxl_sheet.cell(row=loc,column=11).value = df2["CODE"].iloc[i]
         #Formatação das células.
-        """
+        #"""
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
         pyxl_sheet.row_dimensions[loc].height = 30
         for j in range(1,max_column+1):
@@ -307,7 +316,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1].split("-")[0]
             else:
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1]
-            """
+            #"""
             #Formatação
             pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
             pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)

@@ -4,25 +4,129 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
-
+from tkinter.filedialog import askopenfilename
+from tkinter import Tk
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
 from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
-from os import listdir, mkdir
+from os import listdir, mkdir, getcwd
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
-from tkinter.filedialog import askopenfilename
-from tkinter import Tk
-from pandas import ExcelFile, isnull
-from ezdxf import readfile
-import tkinter.filedialog as dialog
-from openpyxl import load_workbook
-pytesseract.tesseract_cmd =  r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-poppler_path = r'C:\Program Files\poppler-0.68.0\bin'
+from pandas import ExcelFile, isnull, DataFrame
+from ezdxf import readfile, layouts
+from docx import Document
+
+from a1ferramentas_a1tools import progress_bar
+
+
+def file_converter(file, ext='pdf'):
+    """
+    Converte o formato do arquivo para o arquivo indicado,
+    o formato padrão final é em pdf.
+    """
+    poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
+    if '.dwg' in file:
+        pass
+    elif '.xlsx' in file:
+        excel = Dispatch("Excel.Application")
+        win32_wb = excel.Workbooks.open(file)
+        file = file.replace('.xlsx', '.pdf')
+        win32_wb.Sheets(1).ExportAsFixedFormat(0, file)
+        win32_wb.Close()
+        #excel.Quit()
+    elif '.docx' in file:
+        docx = Dispatch('Word.Application')
+        win32_docx = docx.Documents.Open(file)
+        file = file.replace('.docx', '.pdf')
+        win32_docx.ExportAsFixedFormat(file, 17)
+        win32_docx.Close()
+        #docx.Quit()
+    if ext == 'pdf':
+        return file
+    elif ext == 'jpg':
+        file_pgs = []
+        pages = convert_from_path(file, poppler_path=poppler_path)
+        arq = file.replace(".pdf", "")
+        c = 0
+        for page in pages:
+            c+=1
+            page_file = f"{arq}-p{c}.jpg"
+            page.save(page_file, "JPEG")
+            file_pgs.append(page_file)
+        return file_pgs
+
+
+def psm_test(img):
+    """
+    Retorna o texto para cada opção de psm
+    """
+    for j in range(14):
+        try:
+            text = image_to_string(img, lang='por', config=f'--psm {j}')
+            print(f"{text}\n{j}\n")
+        except:
+            pass
+          
+
+def get_finalidade_emissao(tabela_finalidade):
+    """
+    Encontra a finalidade de emissão por meio da tabela de finalidade.
+    """
+    psm = '10'
+    shape = tabela_finalidade.shape
+    y, x = int(shape[0]/11), shape[1]
+    finalidade_emissao = ""
+    for k in range(11):
+        img2 = tabela_finalidade[y*k+5:y*(k+1)-5, 10:x-10]
+        #figure(figsize=(9.6, 7.2))
+        #imshow(img2, cmap="gray")                              
+        #show()
+        msg = image_to_string(img2, lang='por', config='--psm '+psm)
+        if msg.lower().strip() == 'x':
+            finalidade_emissao = f"{k} {msg}"
+            break
+    return finalidade_emissao
+
+
+def get_logo(img, rel=0.05):
+    """
+    Verifica se o preenchimento da área é maior que a relação fornecida,
+    ao final retorna 
+    """
+    img = 1*(img < 220)
+    size = img.shape[0]*img.shape[1]
+    rel_size = img.sum()/size
+    if rel_size > rel:
+        return 'logo'
+    else:
+        return ''
+
+            
+def num_rev(text):
+    """
+    Encontra o valor da revisão atual.
+    """
+    revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
+    text = str(max(revisao_atual))
+    return text
+
+
+def format_ind(ind):
+    """
+    Formata o índice.
+    """
+    try:
+        ind = int(ind)
+    except:
+        if ind == "o":
+            ind = 0
+        else:
+            ind = NaN
+    return ind
 
 
 def verify_string(text1, text2):
@@ -58,40 +162,55 @@ def verify_string(text1, text2):
         return True
     else:
         return False
-          
-            
-def num_rev(text):
-    """
-    Encontra o valor da revisão atual.
-    """
-    revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
-    text = str(max(revisao_atual))
-    return text
-
-def format_ind(ind):
-    """
-    Formata o índice.
-    """
-    try:
-        ind = int(ind)
-    except:
-        if ind == "o":
-            ind = 0
-        else:
-            ind = NaN
-    return ind
 
 
-def psm_test(img):
+def get_list_docs(docs=[]):
     """
-    Retorna o texto para cada opção de psm
+    Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
     """
-    for j in range(14):
-        try:
-            text = image_to_string(img, lang='por', config=f'--psm {j}')
-            print(f"{text}\n{j}\n")
-        except:
-            pass
+    list_docs = []
+    url1 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
+    request1 = get(url1, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response1 = request1.json()
+    url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
+    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response2 = request2.json()
+    response = response1 + response2
+    for doc in response:
+        nome_doc = doc['Nome_Documento']
+        if nome_doc in docs or not docs:           
+            url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+            request3 = get(url3, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+            response3 = request3.json()
+            ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1]
+            list_docs.append((nome_doc, ext))
+    return list_docs    
+
+
+def verify_doc(nome_doc):
+    """
+    Verifica se o documento está no greendocs.
+    """
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+    request= get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    if request.reason == 'OK':
+        return True
+    else:
+        return False
+
+
+def download_doc(nome_doc):
+    """
+    Faz o download do documento com base no nome.
+    """
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+    request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    arq = getcwd()+'/greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
+    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    with open(arq, 'wb') as file:
+        file.write(request2.content)
+    return arq
 
 
 def get_response(nome_doc):
@@ -120,6 +239,29 @@ def dwg_template(file, file2=False):
     file2: bool
         Caso seja necessário utilizar o arquivo com desenho.
     """
+    for i in range(2):
+        try:
+            acad = Dispatch("AutoCAD.Application")
+            break
+        except:
+            sleep(10)
+    dwg = acad.Documents.Open(file)
+    file = file.replace('.dwg', '.dxf')
+    dwg.SaveAs(file, 13)
+    dwg.Close()
+    dxf = readfile(file)
+    layouts.Layout.set_plot_type(dxf.modelspace(), 4)#window
+    layouts.Layout.set_plot_window(point1, point2)#lower left -> upper_right
+    layouts.Layout.plot_centered(dxf.modelspace(), True)
+    layouts.Layout.use_standard_scale(dxf.modelspace(), True)
+    layouts.Paperspace.page_setup(dxf.active_layout(), units='mm', rotation=0, name='ISO_expand_A1_(594.00_x_841.00_MM)', device='DWG To PDF.pc3')
+    layouts.Paperspace.get_paper_limits(dxf)
+ 
+
+    
+    
+    
+    
     #Abre o AutoCAD.
     for i in range(2):
         try:
@@ -128,25 +270,27 @@ def dwg_template(file, file2=False):
         except:
             sleep(10)
     dwg = acad.Documents.Open(file)        
+    
     #Configuração de impressão.
-    dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
-    dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-    dwg.ActiveLayout.PlotRotation = 0#Portrait
-    dwg.ActiveLayout.PaperUnits = 1#acMillimeters
-    dwg.ActiveLayout.PlotType = 4#acWindow
-    dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
-    dwg.ActiveLayout.CenterPlot = True
+    #dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
+    #dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
+    #dwg.ActiveLayout.PlotRotation = 0#Portrait
+    #dwg.ActiveLayout.PaperUnits = 1#acMillimeters
+    #dwg.ActiveLayout.PlotType = 4#acWindow
+    #dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
+    #dwg.ActiveLayout.CenterPlot = True
     #Shade plot = As displayed
     area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
     point1 = (float64(area[0][0]+656), float64(area[0][1]))
     point2 = (float64(area[1][0]), float64(area[1][1]-384))
-    dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
+    #dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
     #dwg.ActiveLayout.GetWindowToPlot()
     #dwg.ActiveLayout.SetWindowToPlot(float64(dwg.Utility.GetPoint())[:2], float64(dwg.Utility.GetPoint())[:2])
     #Converte de DWG para PDF.
     file = file.replace(".dwg", ".pdf")
     dwg.Plot.PlotToFile(file)
     #Área de impressão do desenho
+    
     if file2:
         point1 = (float64(area[0][0]), float64(area[0][1]))
         point2 = (float64(area[1][0]+656), float64(area[1][1]))
@@ -211,7 +355,7 @@ def dwg_template(file, file2=False):
                   (img[-760:-255, -4580:-3625],'10'), (img2,'3')]
     #keys = ['Conteudo']
     #values = [(img2, '3')]
-    #Dicionário que ira recber os textos.
+    #Dicionário que ira receber os textos.
     text_data = {keys[i]:values[i] for i in range(len(keys))}
     for key in text_data:
         #Mostra a imagem
@@ -219,7 +363,7 @@ def dwg_template(file, file2=False):
         imshow(text_data[key][0], cmap="gray")
         show()
         #psm_test(text_data[key][0])
-        if key == 'Finalidade_de_Emissao':
+        if key == 'Finalidade_de_Emissao':           
             tabela_finalidade, psm = text_data['Finalidade_de_Emissao'][0], text_data['Finalidade_de_Emissao'][1]
             text_data['Finalidade_de_Emissao'] = ""
             for k in range(11):
@@ -230,7 +374,7 @@ def dwg_template(file, file2=False):
                 msg = image_to_string(img2, lang='por', config='--psm '+psm)
                 if msg.lower().replace(' ','') != '':
                     text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
-                    break
+                    break        
         elif key == 'Logo_Fornecedor':
             img2 = 1*(text_data['Logo_Fornecedor'][0] < 220)
             size = img2.shape[0]*img2.shape[1]
@@ -255,55 +399,38 @@ def dwg_template(file, file2=False):
         if key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
     text_data.update({'File':file.split("/")[-1][:23].lower()})
-    return text_data
-
-
-def dwg_template2(file):
-    """    
-    """
-    for i in range(2):
-        try:
-            acad = Dispatch("AutoCAD.Application")
-            break
-        except:
-            sleep(10)
-    dwg = acad.Documents.Open(file)
-    file = file.replace('.dwg', '.dxf')
-    dwg.SaveAs(file, 13)
-    dwg.Close()
-    dxf = readfile(file)
-    msp = dxf.modelspace()
-    all_texts = []
-    for text in msp.query('TEXT'):
-        all_texts.append(text.dxf.text)
-    for mtext in msp.query('MTEXT'):
-        all_texts.append(mtext.text)    
+    return text_data  
 
 
 def xlsx_template(file):
-    excel = Dispatch("Excel.Application")
-    win32_wb = excel.Workbooks.open(file)
-    win32_wb.Sheets(1).ExportAsFixedFormat(0, file.replace('.xlsx', '.pdf'))
-    excel.Quit()
-    
-    pyxl_wb = load_workbook(file)
-    file = file.replace('.xlsx', '-CAPA.pdf')
-    pyxl_wb.save(file.replace('.xlsx', '-CAPA.pdf'))
-     
+    """
+    Extrai os textos do arquivo excel.
+    """
+    #Abre o arquivo de excel para converter de excel para pdf
+    jpg_file = file_converter(file, 'jpg')[0]
+    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
+    img = array(img)    
+    #Extrai as outras informações do excel.
     pd_wb = ExcelFile(file)
     pd_sheet = pd_wb.parse(header=None)
-    keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
-            'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
-            'Nome_Documento', 'Tipo_de_Documento',
-            'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao']
+    tag_documento = ''
     for j in range(pd_sheet.shape[1]):
         if not isnull(pd_sheet[j].iloc[-1]):
-            tag_documento = pd_sheet[j].iloc[-1]
+            tag_documento = pd_sheet[j].iloc[-1][:23]
             break
     if not tag_documento:
         return
-    if 'WSR-1965-100-G-TEM-0031' in tag_documento: 
-        #Coluna linha.
+    keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
+            'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
+            'Nome_Documento', 'Tipo_de_Documento',
+            'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
+            'Logo_Fornecedor']
+    xlsx_template_30 = ('WSR-1965-100-G-TEM-0030', 'WSR-1965-100-G-TEM-0015', 'WSR-1965-100-G-TEM-0016', 'WSR-1965-100-G-TEM-0017', 
+                        'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022', 
+                        'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037')
+    xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
+    if tag_documento in xlsx_template_31: 
+        Logo_Fornecedor = get_logo(img[340:480, 290:520])
         Numero_Revisao = ''
         c = 0
         for j in range(2, 17):
@@ -321,37 +448,73 @@ def xlsx_template(file):
         values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6], 
                       pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1], 
                       pd_sheet[10].iloc[0], pd_sheet[0].iloc[0], 
-                      Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao]
-    elif 'WSR-1965-100-G-TEM-0030' in tag_documento: 
-        #Coluna linha.
+                      Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
+                      Logo_Fornecedor]
+    elif tag_documento in xlsx_template_30: 
+        Logo_Fornecedor = get_logo(img[2040:2245, 1845:2155])
         Numero_Revisao = ''
         c = 0
         for j in range(20, 30):
             if not isnull(pd_sheet[j].iloc[2]):
-                sub_str = f'{c} - {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
+                sub_str = f'{c} @ {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
                 for i in range(3, 7):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
-        Finalidade_de_Emissao = ''
-        """
-        c = 0                              
-        for i in range(38, 60, 2):
-            if not isnull(pd_sheet[13].iloc[i]):
-                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
-            c+=1       
-        """
+        Finalidade_de_Emissao = get_finalidade_emissao(img[770:1630, 2720:2810])
         values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
                       pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
                       pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
-                      Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao]
-    #Dicionário que ira recber os textos.
+                      Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
+                      Logo_Fornecedor]
+    else:
+        return
+    #Dicionário que ira receber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
     text_data.update({'File':file.split("/")[-1][:23].lower()})
     return text_data
 
 
 def docx_template(file):
-    pass
+    """
+    Extrai os textos do arquivo word.
+    """
+    #Abre o arquivo de excel para converter de excel para pdf
+    jpg_file = file_converter(file, 'jpg')[0]
+    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
+    img = array(img)
+    #Extrai as outras informações do word.    
+    docx = Document(file)
+    table = docx.tables[0]
+    table_values = [[cell.text for cell in row.cells] for row in table.rows]
+    table = DataFrame(table_values)
+    tag_documento = ''
+    #verificar se a identificação do template foi encontrada.
+    keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
+            'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
+            'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao', 
+            'Unidade', 'Finalidade_de_Emissao', 'Logo_Fornecedor']
+    docx_template_12 = ('WSR-1965-100-G-TEM-0012')
+    if tag_documento in docx_template_12:
+        Numero_Revisao = ''
+        c = 0
+        for j in [2, 5, 6, 7, 8, 10, 12, 15, 18]:
+            if table[j].iloc[-7] != '':
+                sub_str = f'{table[0].iloc[c+9]} {table[1].iloc[c+9]} {table[j].iloc[-7]} '.replace('\n', '')           
+                for i in [-6, -5, -4, -3]:
+                    sub_str += str(table[j].iloc[i])+' '
+                Numero_Revisao += sub_str+'\n'
+        Finalidade_de_Emissao = ''
+        Logo_Fornecedor = ''
+        values = [table[17].iloc[6], table[4].iloc[6], table[4].iloc[5],
+                  table[4].iloc[4], table[3].iloc[3], table[16].iloc[1],
+                  table[11].iloc[0], table[0].iloc[0], Numero_Revisao,
+                  table[3].iloc[2], Finalidade_de_Emissao, Logo_Fornecedor]
+    else:
+        return
+    #Dicionário que ira receber os textos.
+    text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
+    text_data.update({'File':file.split("/")[-1][:23].lower()})
+    return text_data
 
 
 def get_text_error(text_data, greendocs_data):
@@ -462,7 +625,7 @@ def get_text_error(text_data, greendocs_data):
                 error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
-                error_list.append(25)
+                return [(25, erros[25])]
         elif key == "Numero_Revisao":
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
@@ -470,7 +633,7 @@ def get_text_error(text_data, greendocs_data):
             rev_value = int(lines[0][0].replace('o', '0').replace('l', '1'))
             for line in lines:
                 if line:
-                    if line[0] == "0" or line[0] == "o":
+                    if line[0] == "0" and line[2] != "@":
                         if "emissão inicial" not in line:
                             error_list.append(13)
                     elif line[0] != "n":
@@ -538,7 +701,8 @@ def put_text(text_error, nome_doc, rev):
     Atualiza o campo de revisão da crítica.
     """
     text = ""
-    if type(text_error) == list:
+    dict_error = {x[0]:x[1] for x in text_error}
+    if 25 not in dict_error:
         text_error = [x[1] for x in text_error]
         for sub_text in text_error:
             text += sub_text+"\n"
@@ -547,7 +711,8 @@ def put_text(text_error, nome_doc, rev):
         else:
             status = "IA Verificou e não encontrou erros"
     else:
-        status = "IA Falhou"                 
+        status = "IA Falhou" 
+        text = dict_error[25]                
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
     request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
@@ -579,62 +744,63 @@ def check_file(nome_doc, file):
     return put_text(text_error, nome_doc, rev)
 
 
-def download_doc(nome_doc):
+def check_files(list_docs=None, label=None, extensions=['xlsx']):
     """
-    Faz o download do documento com base no nome.
-    """
-    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
-    request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    arq = 'greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
-    url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
-    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    if 'greendocs' not in listdir():
-        mkdir('greendocs')
-    with open(arq, 'wb') as file:
-        file.write(request2.content)
-    return arq
-
-
-def get_list_docs():
-    """
-    Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
-    """
-    list_docs = []
-    """
-    url = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
-    request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    response = request1.json()
-    for doc in response:
-        list_docs.append(doc['Nome_Documento'])
-    #"""
-    url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
-    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    response2 = request2.json()
-    for doc in response2:
-        list_docs.append(doc['Nome_Documento'])
-    return list_docs
-
-
-def check_files(list_docs=None):
-    """
-    Verifica os documentos que estão em pendência, faz o download e verifica se as informações estão corretas.
+    Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
+    ao final retorna um relatório do que foi revisado.
     """
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     if not list_docs:
         list_docs = get_list_docs()
     elif '.xlsx' in list_docs:
         pd_wb = ExcelFile(list_docs)
-        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=4, header=None)
-        list_docs = list(pd_sheet[0].values)
+        pd_sheet = pd_wb.parse(header=None)
+        list_docs = get_list_docs(list(pd_sheet[0].values))
+    elif type(list_docs) == list:
+        list_docs = get_list_docs(list_docs)
     else:
         return
     #Faz o download do documento e em seguida faz a verificação.
-    for nome_doc in list_docs:
-        file = download_doc(nome_doc)
-        reason = check_file(nome_doc, file)
-        yield reason
-    
-#"""       
+    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
+    if 'greendocs' not in listdir():
+        mkdir('greendocs')
+    bar = progress_bar(label, len(list_docs)*5)
+    next(bar)
+    with open('greendocs/report.txt', 'w') as new_file:
+        for nome_doc, ext in list_docs:
+            if ext in extensions and verify_doc(nome_doc):
+                file = download_doc(nome_doc)  
+                next(bar)
+                greendocs_data = get_response(nome_doc)
+                next(bar)
+                #Verifica o tipo de arquivo para obter os textos, 
+                #as funções devem retornar None caso a identificação do template não seja encontrada.
+                if '.dwg' in file:
+                    text_data = dwg_template(file)
+                elif '.xlsx' in file:
+                    text_data = xlsx_template(file)
+                elif '.docx' in file:
+                    text_data = docx_template(file)
+                next(bar)
+                #Caso o template tenha a tag.
+                if text_data:
+                    text_error = get_text_error(text_data, greendocs_data)
+                else:
+                    text_error = [(25, 'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.')]
+                next(bar)
+                rev = int(greendocs_data['Numero_Revisao'])
+                reason = put_text(text_error, nome_doc, rev)
+                next(bar)
+            else:
+                text_error = [(0,'O documento não está cadastrado no greendocs ou a extensão não está habilitada para verificação.')]
+                reason = 'Document Not Found'
+                for k in range(5):
+                    next(bar)
+            new_file.write(f'Nome Documento: {nome_doc}\n')
+            new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
+            new_file.write(f'Reason: {reason}\n\n')
+    return getcwd()+'/greendocs/report.txt'    
+"""       
 root = Tk()
 file = askopenfilename()
 root.mainloop()
