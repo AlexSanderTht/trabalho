@@ -20,7 +20,6 @@ from pandas import ExcelFile, isnull, DataFrame
 from ezdxf import readfile, layouts
 from docx import Document
 
-
 from a1ferramentas_a1tools import progress_bar
 
 
@@ -32,14 +31,20 @@ def file_converter(file, ext='pdf'):
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
         pass
-    elif '.xls' in file:
+    elif '.xlsx' in file:
         excel = Dispatch("Excel.Application")
         win32_wb = excel.Workbooks.open(file)
         file = file.replace('.xlsx', '.pdf')
         win32_wb.Sheets(1).ExportAsFixedFormat(0, file)
-        excel.Quit()
-    elif '.doc' in file:
-        pass
+        win32_wb.Close()
+        #excel.Quit()
+    elif '.docx' in file:
+        docx = Dispatch('Word.Application')
+        win32_docx = docx.Documents.Open(file)
+        file = file.replace('.docx', '.pdf')
+        win32_docx.ExportAsFixedFormat(file, 17)
+        win32_docx.Close()
+        #docx.Quit()
     if ext == 'pdf':
         return file
     elif ext == 'jpg':
@@ -476,7 +481,8 @@ def docx_template(file):
     #Abre o arquivo de excel para converter de excel para pdf
     jpg_file = file_converter(file, 'jpg')[0]
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
-    img = array(img)    
+    img = array(img)
+    #Extrai as outras informações do word.    
     docx = Document(file)
     table = docx.tables[0]
     table_values = [[cell.text for cell in row.cells] for row in table.rows]
