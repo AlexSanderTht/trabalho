@@ -24,7 +24,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
-from a1ferramentas_a1listdoc import a1_list_doc
+from a1ferramentas_a1listdoc_beta import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
@@ -765,15 +765,7 @@ def a1_load_open():
                 startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
             except:
                 messagebox.showinfo("Aviso", "Você não tem acesso ao arquivo padrão pela rede, contate o setor de suportação")
-                
-        def read():
-            Moz = check1.get()
-            Chr = check2.get()
-            Edge = check3.get()
-            ler(Moz,Chr,Edge)
-        def abrir_padrão():
-            startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
-               
+
         frame7 = Toplevel()
         frame7.resizable(False,False)
         frame7.title("A1_LOAD")
