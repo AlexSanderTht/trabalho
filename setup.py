@@ -11,6 +11,10 @@ from opcode import __file__
 #import distutils
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+
+>>>>>>> Marcelo_Filho
 """
 conda install pandas
 conda install openpyxl
@@ -23,6 +27,14 @@ conda install -c conda-forge pillow
 conda install -c conda-forge pytesseract
 conda install -c conda-forge cx_freeze=6.0.0
 conda install -c conda-forge ezdxf
+<<<<<<< HEAD
+=======
+>>>>>>> Luiz_Rocha
+
+"tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
+                                        "pytesseract","zipfile"
+'tkinter','os', "numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests","copy"
+>>>>>>> Marcelo_Filho
 """
 
 #Copiar e colar o comentário abaixo após a1fer_venv\scripts\activate
@@ -38,8 +50,14 @@ setup(name='A1Ferramentas',
     version='1.3.5',
     description='Executável com as ferramentas da A1. Contém A1Tip, A1Rev ,A1Listas ,A1Pro, A1Book, A1MatL, A1Load e A1RevPDF.',
 <<<<<<< HEAD
+<<<<<<< HEAD
     options={'build_exe': {'packages': ['tkinter','os', "numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests","copy"],
                            'include_files': [(distutils_path, 'distutils'),getcwd()+r"\DLL\sqlite3.dll",
+=======
+
+    options={'build_exe': {'packages': [],
+                           'include_files': [(distutils_path, 'distutils'),getcwd()+r"\DLL\sqlite3.dll",getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll",
+>>>>>>> Marcelo_Filho
                                              getcwd()+r"\DLL\tk8.6\tk86t.dll",getcwd()+r"\DLL\tcl8.6\tcl86t.dll", "Template_LME.xlsx","P:\APL\SEA\poppler-0.68.0","icons"],
 =======
     options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
