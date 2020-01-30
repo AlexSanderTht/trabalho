@@ -6,6 +6,8 @@ Created on Tue Jan 21 10:28:52 2020
 """
 
 def progress_bar(label=None, size=1, full_size=335, initial_size=60):
+    if size < 1:
+        size=1
     for count in range(size+1):
         stats = count/size
         if label:
