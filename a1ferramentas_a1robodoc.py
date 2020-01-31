@@ -503,8 +503,8 @@ def docx_template(file):
                 for i in [-6, -5, -4, -3]:
                     sub_str += str(table[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
-        Finalidade_de_Emissao = ''
-        Logo_Fornecedor = ''
+        Finalidade_de_Emissao = get_finalidade_emissao(img[1095:1640, 1060:1150])
+        Logo_Fornecedor = get_logo(img[290:460, 160:290])
         values = [table[17].iloc[6], table[4].iloc[6], table[4].iloc[5],
                   table[4].iloc[4], table[3].iloc[3], table[16].iloc[1],
                   table[11].iloc[0], table[0].iloc[0], Numero_Revisao,
