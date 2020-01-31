@@ -10,7 +10,9 @@ from os import getcwd, path, environ
 from opcode import __file__
 #import distutils
 
-#pip install Pywin32==224, xlrd, Pillow
+#pip install Pywin32==224, xlrd, Pillow, python-docx
+#"tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
+#                                        "pytesseract","zipfile", 'ezdxf'
 environ['TCL_LIBRARY'] = getcwd()+r"\DLL\tcl8.6"
 environ['TK_LIBRARY'] = getcwd()+r"\DLL\tk8.6"
 
@@ -18,8 +20,7 @@ distutils_path = path.join(path.dirname(__file__), 'distutils')
 setup(name='A1Ferramentas',
     version='1.3.5',
     description='Executável com as ferramentas da A1. Contém A1Tip, A1Rev ,A1Listas ,A1Pro, A1Book, A1MatL, A1Load e A1RevPDF.',
-    options={'build_exe': {'packages': ["tkinter","os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
-                                        "pytesseract","zipfile", 'ezdxf', 'matplotlib'], 
+    options={'build_exe': {'packages': [], 
                            'include_files': [(distutils_path, 'distutils'), getcwd()+r"\DLL\sqlite3.dll", "Template_LME.xlsx", 'icons'],
                            'excludes' : ["distutils"]}},
     executables = [Executable(

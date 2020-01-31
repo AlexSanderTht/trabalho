@@ -10,7 +10,7 @@ from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
-from matplotlib.pyplot import imshow, show, figure
+#from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, getcwd
 from time import sleep
@@ -359,18 +359,18 @@ def dwg_template(file, file2=False):
     text_data = {keys[i]:values[i] for i in range(len(keys))}
     for key in text_data:
         #Mostra a imagem
-        figure(figsize=(9.6, 7.2))
-        imshow(text_data[key][0], cmap="gray")
-        show()
+        #figure(figsize=(9.6, 7.2))
+        #imshow(text_data[key][0], cmap="gray")
+        #show()
         #psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':           
             tabela_finalidade, psm = text_data['Finalidade_de_Emissao'][0], text_data['Finalidade_de_Emissao'][1]
             text_data['Finalidade_de_Emissao'] = ""
             for k in range(11):
                 img2 = tabela_finalidade[200*k+10:200*(k+1)-20, 10:250]
-                figure(figsize=(9.6, 7.2))
-                imshow(img2, cmap="gray")                              
-                show()
+                #figure(figsize=(9.6, 7.2))
+                #imshow(img2, cmap="gray")                              
+                #show()
                 msg = image_to_string(img2, lang='por', config='--psm '+psm)
                 if msg.lower().replace(' ','') != '':
                     text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
