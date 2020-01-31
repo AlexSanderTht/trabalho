@@ -493,8 +493,8 @@ def docx_template(file):
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao', 
             'Unidade', 'Finalidade_de_Emissao', 'Logo_Fornecedor']
-    docx_template_12 = ('WSR-1965-100-G-TEM-0012')
-    if tag_documento in docx_template_12:
+    docx_template = ('WSR-1965-100-G-TEM-0012', 'WSR-1965-100-G-TEM-0041')
+    if tag_documento in docx_template:
         Numero_Revisao = ''
         c = 0
         for j in [2, 5, 6, 7, 8, 10, 12, 15, 18]:

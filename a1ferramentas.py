@@ -940,7 +940,7 @@ Usuario = GetUser()
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
-root.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+root.iconbitmap(getcwd()+"/icons/A1Ferramentas.ico")
 w = 360 # Largura da tela da interface
 h = 250 # Altura da tela da interface
 bg = Canvas(root, bg="white", width=w, height=h)
