@@ -70,7 +70,7 @@ def verify(**kwargs):
         label.update()
         i+=1
     
-    label.place(width=160)
+    label.place(width=190)
     label.configure(text="100%")
     label.update()
     
@@ -114,12 +114,12 @@ def a1_verify():
     
     VerFail = PhotoImage(file = getcwd()+"/icons/btnVerFail.png") #Carrega o botão de gerar LD da pasta icons  
     
-    l2 = Label(frame1, bg="#c8c8c8", anchor="center")
-    l2.place(width=160, height=20, x=10, y=85)
-    
     l0 = Label(frame1,text="Barra de progresso:",anchor="nw")
     l0.place(width=160, height=20, x=10, y=85)       
-        
+    
+    l2 = Label(frame1,bg="#c8c8c8",anchor="nw")
+    l2.place(width=190, height=15, x=10, y=110)  
+    
     l1 = Label(frame1,bg="#f58c32",anchor="nw")
     l1.place(width=1, height=15, x=10, y=110)  
     l1.update()

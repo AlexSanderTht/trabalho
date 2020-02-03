@@ -36,6 +36,11 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from zipfile import ZipFile
+<<<<<<< HEAD
+=======
+#import base64
+
+>>>>>>> bf6e4dee34f28eba2e40a1af188be1f16c9d0845
 
 def GetMail():
     user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
@@ -226,6 +231,7 @@ def put_text(tx, nome_doc, rev):
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30029&RevisaoDocumento={rev}&Campos={tx}'
     request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
     return request1.reason
+<<<<<<< HEAD
 
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido C-07-835462-024-C-DRW-0051
     try:    
@@ -247,6 +253,21 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
         return False
     else:
         return False #Se não estiver cadastrado
+=======
+        
+def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido
+    try:
+        req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        if not("No document with Name" in req.text) and req.status_code == 200: #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
+            print(req.text.split(",")[5].split(":")[-1].replace('"',"")) #O ID da revisão é consultado
+            if req.text.split(",")[5].split(":")[-1].replace('"',"") != "Disponível para informação": #Se for nulo, o documento deve ser liberado pelo setor de documentação
+                print(req.url + "\nREVISÃO NÃO LIBERADA AINDA")
+                return True
+            else:
+                return False #Se não estiver cadastrado
+    except:
+        return "conex"
+>>>>>>> bf6e4dee34f28eba2e40a1af188be1f16c9d0845
 
 def unzip(**kwargs):
     """

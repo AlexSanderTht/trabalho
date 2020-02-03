@@ -35,6 +35,7 @@ def soma_lst_sec(loc_arq, **kwargs):
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
+            """
             label = kwargs.get("label")
             if label:
                 #Caso tenha um label para ser usado como barra de progresso.
@@ -43,23 +44,25 @@ def soma_lst_sec(loc_arq, **kwargs):
                 label.place(width=int(350*index_arq/len_dir)+40)
                 label.configure(text=f"ETAPA: 1/2\n{round(index_arq*100/len_dir, 2)}%")
                 label.update()
+            """
             if "LISTA-SECUNDÁRIOS" in file:
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
                     arq_rows = DataFrame(rows[1:], columns=rows[0])
                 except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
-                    return DataFrame({})
+                    print('error')
+                    #messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                    #return DataFrame({})
                 
-                if "LISTA-SECUNDÁRIOS_ESPECIAIS" in file:
+                if file == loc_arq+"/LISTA-SECUNDÁRIOS_ESPECIAIS":
                     for index, values in arq_rows.iterrows():
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                         values["DESENHO"] = values["DESENHO"].replace("\n", "")
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
                         mat = mat.append(df, ignore_index=True)
-                elif "LISTA-SECUNDÁRIOS" in file:
+                elif file == loc_arq+"/LISTA-SECUNDÁRIOS":
                     for index, values in arq_rows.iterrows():
                         if values["NOTAS"] == " ":
                             values["NOTAS"] = "-"
