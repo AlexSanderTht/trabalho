@@ -193,10 +193,10 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             if title not in pyxl_wb.sheetnames:
                 messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
                 return
-    print(title_list)
+    #print(title_list)
     for title in pyxl_wb.sheetnames:
         if title not in ignore_title:
-            print(title)
+            #print(title)
             if tipo_lista == "controladoria":
                 pd_title = "Extrato"
             else:
@@ -261,10 +261,9 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         plin=0
                         for values in pd_sheet.values:
                             if values[key1-1] != "nan" and values[key2-1] != "nan":
-                                by_index = False
+                                by_index = True
                                 if tipo_lista == 'mat_sec':
-                                    if title == title_list[2]:
-                                        by_index = True
+                                    by_index = False
                                 if by_index:
                                     if new_sheet[key1-1].isin([values[key1-1]]).any():
                                         #Chave 1 com repetição de valores e chave 2 com valores em sequência.

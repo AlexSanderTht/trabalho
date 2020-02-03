@@ -14,7 +14,7 @@ from pyodbc import connect
 from a1ferramentas_a1mat_listas import list_template
 from a1ferramentas_a1rev import verifica_valor, verificar_valores
 from a1ferramentas_a1translator import format_dim, reformat_dim
-from a1ferramentas_a1rev import verifica_valor
+from a1ferramentas_a1rev import verifica_valor, progress_bar
 
 
 def soma_lst_pri(loc_arq, **kwargs):
@@ -32,11 +32,11 @@ def soma_lst_pri(loc_arq, **kwargs):
     except:
         messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
         return DataFrame({})
+    label = kwargs.get("label")
+    eng = kwargs.get("eng")
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
-            label = kwargs.get("label")
-            eng = kwargs.get("eng")
             if "LISTA-PRIM-LINHAS" in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
@@ -63,12 +63,9 @@ def soma_lst_pri(loc_arq, **kwargs):
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({})
                 #Coleta dos dados
+                bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
+                next(bar)
                 for index, values in arq_rows.iterrows():
-                    if label:
-                        #Caso tenha um label para ser usado como barra de progresso.
-                        label.place(width=int(340*(index+1)/arq_rows.shape[0])+50)
-                        label.configure(text=f"ETAPA: 1/4\n{round(100*(index+1)/arq_rows.shape[0], 2)}%")
-                        label.update()
                     #Verifica se tem a descrição em inglês e se ela foi habilitada.
                     values["QTD"] = verifica_valor(values["QTD"], float)
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
@@ -98,6 +95,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                                         "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
                                         "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[key[1]], "PESOT":[values["QTD"]*key[1]]})
                         mat = mat.append(df, ignore_index=True)
+                    next(bar)
     con.close()                             
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
@@ -138,12 +136,9 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     mat3 = DataFrame({"CODE":[np.nan], "DESC":[np.nan], "UNID":[np.nan], "TAM":[np.nan], "QNT":[np.nan], "SUP":[np.nan], "L":[np.nan], "H":[np.nan]})
+    bar = progress_bar(label, df.shape[0], 'ETAPA 2/4')
+    next(bar)
     for i in range(df.shape[0]):
-        if label:
-            #Caso tenha um label para ser usado como barra de progresso.
-            label.place(width=int(300*i/df.shape[0])+50)
-            label.configure(text=f"ETAPA: 2/4\n{round((i+1)*100/df.shape[0], 2)}%")
-            label.update()
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
@@ -263,17 +258,15 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 if j==6:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
             #"""
+        next(bar)
     #Atualização para Anexo II
     title = title_list[2]
     max_column = 10
     pyxl_sheet = pyxl_wb[title]
     pd_sheet = pd_wb.parse(sheet_name=title)
+    bar = progress_bar(label, df2.shape[0], 'ETAPA 3/4')
+    next(bar)
     for i in range(df2.shape[0]):
-        if label:
-            #Caso tenha um label para ser usado como barra de progresso.
-            label.place(width=int(350*i/df2.shape[0])+40)
-            label.configure(text=f"ETAPA: 3/4\n{round((i+1)*100/df2.shape[0], 2)}%")
-            label.update()
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
         pyxl_sheet.cell(row=loc,column=1).value = df2["NAME"].iloc[i]
@@ -296,6 +289,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
             if j==2:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
         #"""
+        next(bar)
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
     #Atualização dos DC
     mat3.dropna(subset=["CODE"], inplace=True)
@@ -304,13 +298,9 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     title = title_list[3]
     pyxl_sheet = pyxl_wb[title]
     max_column = 8
+    bar = progress_bar(label, mat3.shape[0], 'ETAPA 4/4')
+    next(bar)
     for index, row in mat3.iterrows():
-        if label:
-            #Caso tenha um label para ser usado como barra de progresso.
-            label.place(width=int(350*i/df2.shape[0])+40)
-            label.configure(text=f"ETAPA: 4/4\n{round((index+1)*100/mat3.shape[0], 2)}%")
-            label.update()
-        loc = pyxl_sheet.max_row+1
         for j in range(1, 9):
             if j == 1:
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1].split("-")[0]
@@ -325,4 +315,5 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
             #"""
         pyxl_sheet.cell(row=loc,column=9).value = row[0]
+        next(bar)
     return pyxl_wb, pd_wb, title_list

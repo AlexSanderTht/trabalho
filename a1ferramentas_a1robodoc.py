@@ -45,19 +45,16 @@ def file_converter(file, ext='pdf'):
         win32_docx.ExportAsFixedFormat(file, 17)
         win32_docx.Close()
         #docx.Quit()
+    elif '.pdf' in file:
+        pass
     if ext == 'pdf':
         return file
     elif ext == 'jpg':
-        file_pgs = []
         pages = convert_from_path(file, poppler_path=poppler_path)
-        arq = file.replace(".pdf", "")
-        c = 0
         for page in pages:
-            c+=1
-            page_file = f"{arq}-p{c}.jpg"
-            page.save(page_file, "JPEG")
-            file_pgs.append(page_file)
-        return file_pgs
+            file = file.replace('.pdf', '.jpg')
+            page.save(file, "JPEG")
+            return file
 
 
 def psm_test(img):
@@ -164,26 +161,31 @@ def verify_string(text1, text2):
         return False
 
 
-def get_list_docs(docs=[]):
+def get_list_docs(docs=[], extensions=None, label=None):
     """
     Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
     """
     list_docs = []
-    url1 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
-    request1 = get(url1, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    response1 = request1.json()
-    url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
-    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    response2 = request2.json()
-    response = response1 + response2
-    for doc in response:
-        nome_doc = doc['Nome_Documento']
-        if nome_doc in docs or not docs:           
-            url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
-            request3 = get(url3, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-            response3 = request3.json()
-            ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1]
-            list_docs.append((nome_doc, ext))
+    if extensions:
+        url1 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
+        request1 = get(url1, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        response1 = request1.json()
+        url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
+        request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        response2 = request2.json()
+        response = response1 + response2
+        bar = progress_bar(label, len(response), 'ETAPA 1/2')
+        next(bar)
+        for doc in response:
+            nome_doc = doc['Nome_Documento']
+            if nome_doc in docs or not docs:           
+                url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+                request3 = get(url3, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+                response3 = request3.json()
+                ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1]
+                if ext in extensions:
+                    list_docs.append((nome_doc, ext))
+            next(bar)
     return list_docs    
 
 
@@ -205,7 +207,7 @@ def download_doc(nome_doc):
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    arq = 'greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = 'P:/APL/SEA/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
@@ -479,7 +481,7 @@ def docx_template(file):
     Extrai os textos do arquivo word.
     """
     #Abre o arquivo de excel para converter de excel para pdf
-    jpg_file = file_converter(file, 'jpg')[0]
+    jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Extrai as outras informações do word.    
@@ -744,32 +746,32 @@ def check_file(nome_doc, file):
     return put_text(text_error, nome_doc, rev)
 
 
-def check_files(list_docs=None, label=None, extensions=['xlsx']):
+def check_files(list_docs=None, label=None, extensions=['docx']):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     if not list_docs:
-        list_docs = get_list_docs()
+        list_docs = get_list_docs([], extensions, label)
     elif '.xlsx' in list_docs:
         pd_wb = ExcelFile(list_docs)
         pd_sheet = pd_wb.parse(header=None)
-        list_docs = get_list_docs(list(pd_sheet[0].values))
+        list_docs = get_list_docs(list(pd_sheet[0].values), extensions, label)
     elif type(list_docs) == list:
-        list_docs = get_list_docs(list_docs)
+        list_docs = get_list_docs(list_docs, extensions, label)
     else:
         return
     #Faz o download do documento e em seguida faz a verificação.
     pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
-    if 'greendocs' not in listdir():
-        mkdir('greendocs')
-    bar = progress_bar(label, len(list_docs)*5)
+    if 'greendocs_robodoc' not in listdir(r'P:\APL\SEA'):
+        mkdir(r'P:\APL\SEA\greendocs_robodoc')
+    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2')
     next(bar)
-    with open('greendocs/report.txt', 'w') as new_file:
+    with open(r'P:\APL\SEA\greendocs_robodoc\report.txt', 'w') as new_file:
         for nome_doc, ext in list_docs:
             if ext in extensions and verify_doc(nome_doc):
-                file = download_doc(nome_doc)  
+                file = download_doc(nome_doc)
                 next(bar)
                 greendocs_data = get_response(nome_doc)
                 next(bar)
@@ -799,7 +801,7 @@ def check_files(list_docs=None, label=None, extensions=['xlsx']):
             new_file.write(f'Nome Documento: {nome_doc}\n')
             new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
             new_file.write(f'Reason: {reason}\n\n')
-    return getcwd()+'/greendocs/report.txt'    
+    return r'P:\APL\SEA\greendocs_robodoc\report.txt'    
 """       
 root = Tk()
 file = askopenfilename()

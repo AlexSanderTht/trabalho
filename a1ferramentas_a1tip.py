@@ -14,6 +14,8 @@ from pandas import ExcelFile
 from time import strftime, sleep
 from tkinter import messagebox
 
+from a1ferramentas_a1rev import progress_bar
+
 
 def arredondar(qtd):
     """
@@ -80,17 +82,13 @@ def soma_tip(loc_arq, **kwargs):
                 #print("Falha na criação do AutoCAD.Application, execute o AutoCAD e tente novamente!")
                 return
             else:
-                sleep(30)   
+                sleep(30)
+    label = kwargs.get("label")
+    bar = progress_bar(label, len(list_dir), 'ETAPA 1/2')
+    next(bar)
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
-            index_arq = list_dir.index(arq)+1
-            len_dir = len(list_dir)
-            label = kwargs.get("label")
-            if label:
-                label.place(width=int(350*index_arq/len_dir)+40)
-                label.configure(text=str(index_arq)+"/"+str(len_dir))
-                label.update()
             if ".dwg" in file:
                 #Típicos dentro de arquivos do autocad.
                 try:
@@ -154,7 +152,8 @@ def soma_tip(loc_arq, **kwargs):
                             mat = vstack((mat,newrow))                       
                         else:
                             pos = list(mat["CODA1"]).index(sheet(row=i, column=2).value)
-                            mat["QUANT"][pos] += arredondar(sheet.cell(row=i, column=13).value)                                 
+                            mat["QUANT"][pos] += arredondar(sheet.cell(row=i, column=13).value)
+        next(bar)                                 
     mat = delete(mat, (0), axis=0)
     mat = sort(mat, order="CODA1",axis=0)
     return mat
@@ -220,7 +219,9 @@ def imprimir_tip(template, array, ext1, ext2, rev):
         rev_column = 10
     elif rev == 4:
         rev_column = 12
-    
+    label = kwargs.get("label")
+    bar = progress_bar(label, size(array,0), 'ETAPA 2/2')
+    next(bar)
     for i in range(size(array,0)):
         #Verifica a família do típico e criar uma nova planilha caso ela não exista.
         if "JA" in array["CODA1"].item(i):
@@ -306,7 +307,7 @@ def imprimir_tip(template, array, ext1, ext2, rev):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
             else:
                 pyxl_sheet.cell(row=loc,column=j).alignment = Alignment(horizontal="center", vertical="center")
-    
+        next(bar)
     if "Lista Materiais" in pyxl_wb.sheetnames:
         pyxl_wb.remove(pyxl_wb["Lista Materiais"])        
     

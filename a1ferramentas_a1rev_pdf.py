@@ -11,7 +11,7 @@ from os import listdir, mkdir
 from pdf2image import convert_from_path
 from time import time
 
-from a1ferramentas_a1tools import progress_bar
+from a1ferramentas_a1rev import progress_bar
 
 def text_to_image(text, x, y, RGB, B):
     """
