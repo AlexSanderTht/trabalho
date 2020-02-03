@@ -376,16 +376,13 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
     ld1 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos novos
     ld2 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos já cadastrados
     
-    try:
-        FILES = listdir(dir_doc)
-    except:
-        messagebox.showerror("Erro","Selecione algum arquivo!")
-        return
-    
-    
     if unzip(dir_doc): #Realiza Unzip de todos os arquivos
 
-        FILES = listdir(dir_doc)
+        try:
+            FILES = listdir(dir_doc)
+        except:
+            messagebox.showerror("Erro","Selecione algum arquivo!")
+            return
         
         ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
         for FILE in FILES:

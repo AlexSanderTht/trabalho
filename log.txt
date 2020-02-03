@@ -9,3 +9,5 @@ Entrou luiz.rocha 13:29:38 03/02/2020
 Saiu luiz.rocha 13:30:10 03/02/2020
 
 Entrou marcelo.filho 13:52:28 03/02/2020
+
+Saiu marcelo.filho 14:07:17 03/02/2020

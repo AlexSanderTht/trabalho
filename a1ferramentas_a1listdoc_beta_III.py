@@ -126,7 +126,7 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
     except:
         return False
         
-    if (not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) or not(req.status_code != 200): #Se o documento estiver cadastrado e a resposta da URL for 200 (online)
+    if (not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) or not(req.status_code != 200): #Se o documento estiver cadastrado e a resposta for 200 (online)
         if atividade == "Disponível para informação" or atividade == "Criado/Em alteração": #Se for nulo, o documento deve ser liberado pelo setor de documentação
             return True
         else:
@@ -175,54 +175,7 @@ def unzip(dir_doc):
     label.update()
     return True
 
-def criar_tx(arq,user_final,disciplina,pasta):
-    global ld, num_os
-    ext_arq = arq.split(".")[-1]
-    ext = "." + ext_arq
-    try:
-        nome = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["CÓDIGO"].iloc[0] #Nome do documento Em forma de Tupple
-        print(nome)
-        print(nome.iloc[0])
-        rev = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["REV_DOC"].iloc[0] #Número da revisão Em forma de Tupple
-        n_cliente1 = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["NÚMERO CLIENTE 1"].iloc[0] #Número do cliente
-        nome_doc_tb = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["NOME DOC"].iloc[0] #Nome do documento com tradução em inglês
-        n_cliente2 = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["NÚMERO CLIENTE 2"].iloc[0] #Número do segundo cliente
-        data_gr = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["DATA_GR"].iloc[0]
-        cod_gr = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["CÓDIGO GR"].iloc[0]
-        fin_doc = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["FINALIDADE DOC"].iloc[0]
-        tag = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["TAG"].iloc[0]
-        
-        campos_text = f'''"Nome_Documento":{nome},"NomeAtividade":"Criado/Em alteração","Finalidade_do_documento":{fin_doc},"Numero_do_cliente":{+n_cliente1},
-                          "Revisao_do_cliente":{rev},"Numero_do_Cliente_2":{n_cliente2},"Revisao_do_cliente_2":{rev},"Cadastrado_Por":{user_final},"Pastas":{pasta},
-                          "GR_Cliente":{cod_gr},"Data_GRC":{data_gr},"Cliente_Doc_Externo":"ANDRITZ","Disciplina":{disciplina},"Titulo_do_Documento_Externo":{nome_doc_tb}
-                          "TAG":{tag},"Codigo_do_Documento":{nome},"Numero_da_OS":{num_os}'''
-        #,"Arquivos":[{"ID_Arquivo":630707,"Nome_Arquivo":"{arq}"}]
-        print(campos_text)
-    except:
-        try:
-            nome = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["CÓDIGO"] #Nome do documento Em forma de Tupple
-            print(nome)
-            print(nome.iloc[0])
-            rev = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["REV_DOC"].iloc[0] #Número da revisão Em forma de Tupple
-            n_cliente1 = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["NÚMERO CLIENTE 1"].iloc[0] #Número do cliente
-            nome_doc_tb = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["NOME DOC"].iloc[0] #Nome do documento com tradução em inglês
-            n_cliente2 = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["NÚMERO CLIENTE 2"].iloc[0] #Número do segundo cliente
-            data_gr = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["DATA_GR"].iloc[0]
-            cod_gr = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["CÓDIGO GR"].iloc[0]
-            fin_doc = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["FINALIDADE DOC"].iloc[0]
-            tag = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["TAG"].iloc[0]    
-            campos_text = f'''"Nome_Documento":{nome},"NomeAtividade":"Criado/Em alteração","Finalidade_do_documento":{fin_doc},"Numero_do_cliente":{+n_cliente1},
-                              "Revisao_do_cliente":{rev},"Numero_do_Cliente_2":{n_cliente2},"Revisao_do_cliente_2":{rev},"Cadastrado_Por":{user_final},"Pastas":{pasta},
-                              "GR_Cliente":{cod_gr},"Data_GRC":{data_gr},"Cliente_Doc_Externo":"ANDRITZ","Disciplina":{disciplina},"Titulo_do_Documento_Externo":{nome_doc_tb}
-                              "TAG":{tag},"Codigo_do_Documento":{nome},"Numero_da_OS":{num_os}'''
-            print(campos_text)                  
-        except:
-            return 
-    
-    print(campos_text)
-    return campos_text
-
-def upload_cad(arq,ldu):
+def upload(arq,ldu):
     ext_arq = arq.split(".")[-1] 
     ext = "." + ext_arq #Constroi a extensão do arquivo
     try:
@@ -267,15 +220,15 @@ def upload_cad(arq,ldu):
         print("Não funcionou o Upload")
 
 def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
-    global dir_doc, ld_gerada, ld, label, cadastro, num_os
-    num_os = "2121"
+    global dir_doc, ld_gerada, ld, label, cadastro
+    
     try:
         cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
     except:
         messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
     area_os = cadastro.parse()
     disciplinas = cadastro.parse(sheet_name=1)
-    tipo_item = cadastro.parse(sheet_name=2)
+    tipos_item = cadastro.parse(sheet_name=2)
     finalidades = cadastro.parse(sheet_name=3)
     usuarios = cadastro.parse(sheet_name=4)
     unidades = cadastro.parse(sheet_name=5)
@@ -283,13 +236,17 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
     gera_cad = False
     #Encontra o nome completo do usuário da máquina
 
+    pasta = unidades.unidade[unidades.index[1]] #Recebe a pasta (POR ENQUANTO AUTOMATICO, SPRINT 4 É MANUAL, SELECIONADO PELO USUÁRIO)
+    num_os = area_os.NUMERO_OS[area_os.index[0]] #Recebe o número da os [AUTOMAGICAMENTE]
+    tipo_item = tipos_item.NUMERO[tipos_item.index[0]]
+
     try:
         usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
         user_final = usuario[usuario.index[0]]
     except:
         messagebox.showwarning("Aviso","Cadastre o nome completo associado ao login: " + GetUser() + "\nNa planilha de usuários do caminho: \nP:\APL\SEA\a1_list_doc.xlsx")
-        user_final = GetUser()
-
+        #user_final = GetUser()
+        user_final = ""
     label = kwargs.get("label")
     ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
     dir_FILE = askopenfilename(title="Escolha o caminho do arquivo .xls/xlsx desejado:")
@@ -305,12 +262,11 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
         FILES = listdir(dir_doc)
     except:
         messagebox.showerror("Erro","Selecione algum arquivo!")
-        return
-
+        return        
+    
     if unzip(dir_doc): #Realiza Unzip de todos os arquivos
-
-        FILES = listdir(dir_doc)
         
+        FILES = listdir(dir_doc)
         ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
         for FILE in FILES:
             if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
@@ -335,7 +291,6 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
                             arq_name = arq.replace(ext,"")
                             if not((".xls" in arq_name) and (arq_name[2]=="-") and (len(arq_name) < 15)) and ((arq_name in lis_doc.cell(rowx=i,colx=1).value) or 
                                    (arq_name in lis_doc.cell(rowx=i,colx=2).value) or (arq_name in lis_doc.cell(rowx=i,colx=3).value)):
-                                    
                                 arq_lin = arq_name #Arquivo da linha em questão
                             else:
                                 arq_tx = arq_name
@@ -373,6 +328,9 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
                             
                             #Condições adversas de código dos clientes.....
                             cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
+                            cod_gr = lis_doc.cell(rowx=5,colx=1).value #Recebe o código da GR
+                            data_gr = lis_doc.cell(rowx=6,colx=1).value #Recebe a data da GR 
+                            tag = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
                             n_cliente_1 = lis_doc.cell(rowx=i,colx=1).value #Recebe o número do cliente 1 proveniente da lista da GR
                             n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
                             if not(n_cliente_1) and not(n_cliente_2): #Se ambos não forem preenchidos o n_cliente_1 recebe o código do negocio
@@ -395,7 +353,7 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
                             df = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
                                              "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
                                              "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],
-                                             "DESC. CATEGORIA":[np.nan],"DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], 
+                                             "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
                                              "FINALIDADE DOC":[finalidade],"TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                             ld = ld.append(df,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                             print(lis_doc.cell(rowx=i,colx=3).value)
@@ -415,9 +373,9 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
                                         #Gerando o DataFrame de documentos novos com as informações da linha, uma linha por vez
 
                                         df1 = DataFrame(({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
-                                                          "REV CLIENTE 1":[rev_doc],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc],
+                                                          "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
                                                           "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],
-                                                          "DESC. CATEGORIA":[np.nan],"DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], 
+                                                          "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
                                                           "FINALIDADE DOC":[finalidade],"TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]}))
                                         ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                         gera_novo = True
@@ -438,17 +396,24 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
                                 #Gerando o DataFrame com as informações da linha, uma linha por vez
                                 cod = cod = lis_doc.cell(rowx=i,colx=3).value
                                 df2 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
-                                                 "REV CLIENTE 1":[rev_doc],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc],
+                                                 "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
                                                  "NOME DOC":[lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value], "CATEGORIA":[np.nan],
-                                                 "DESC. CATEGORIA":[np.nan],"DATA_GR":[lis_doc.cell(rowx=6,colx=1).value],"CÓDIGO GR":[lis_doc.cell(rowx=5,colx=1).value], 
-                                                 "FINALIDADE DOC":[finalidade],"TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                                                 "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
+                                                 "FINALIDADE DOC":[finalidade],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                 ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                 gera_cad = True
-                                
-                                
+                            
                                 #Update da informação
                                 #Upload do arquivo
-                                
+                                campos_text = f'''"Nome_Documento":{cod},"NomeAtividade":"Criado/Em alteração","Finalidade_do_documento":{finalidade},"Numero_do_cliente":{n_cliente_1},
+                                                  "Revisao_do_cliente":{rev_doc},"Numero_do_Cliente_2":{n_cliente_2},"Revisao_do_cliente_2":{rev_doc2},"Cadastrado_Por":{user_final},
+                                                  "Pastas":{pasta},"GR_Cliente":{cod_gr},"Data_GRC":{data_gr},"Cliente_Doc_Externo":"ANDRITZ","Disciplina":{disciplina},
+                                                  "Titulo_do_Documento_Externo":{arq_name},"TAG":{tag},"Codigo_do_Documento":{cod},"Numero_da_OS":{num_os}'''
+                                update_url = f"""https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario=&Campos={campos_text}
+                                                 &RevisaoDocumento={rev_doc}&GerarRevisao=SIM"""
+                                req_pdate = put(update_url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
+                                print(req_pdate.text)
+                                print(req_pdate.response)
                         else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
                             arq_blank.append(arq_tx)
                             next
@@ -474,7 +439,7 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
     label.configure(text="100%")
     label.update()
 
-def salva_txt(dir_F, arqs):
+def salva_txt(dir_F, arqs): #Essa função salva em um TXT um vetor 
     txt = open(dir_F+"/lista_Faltante.txt", "w")
     txt.write("Documentos que não estão em nenhuma das LD´s:\n\n")
     for i in range(0,len(arqs),1):
@@ -508,8 +473,7 @@ def a1_list_doc():
     lf0.place(width=w,height=h,x=0,y=0)
     
     gerar_ld = PhotoImage(file = "icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
-    pload = PhotoImage(file = "icons/btnUpload.png") #Carrega o botão de Upload da pasta icons
-
+    
     l1 = Label(frame1, text="Barra de Progresso:", bg="#f0f0f0", anchor="center")
     l1.place(width=120, height=20, x=1, y=185)
     
@@ -522,10 +486,6 @@ def a1_list_doc():
     b0 = Button(lf0)
     b0.config(image=gerar_ld, command=lambda: gera_ld(label = l0), width="150", height="60", bd=0)
     b0.place(x=30,y=20)
-    
-    b1 = Button(lf0)
-    b1.config(image=pload, command=lambda: pload_ld(label = l0),width="150", height="60", bd=0)
-    b1.place(x=30,y=100)
     
     bg.pack()
     frame1.mainloop()
