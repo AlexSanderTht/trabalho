@@ -70,7 +70,7 @@ def verify(**kwargs):
         label.update()
         i+=1
     
-    label.place(width=160)
+    label.place(width=190)
     label.configure(text="100%")
     label.update()
     

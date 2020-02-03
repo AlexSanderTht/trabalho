@@ -24,7 +24,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
-from a1ferramentas_a1listdoc_beta import a1_list_doc
+from a1ferramentas_a1listdoc_beta_II import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
@@ -148,7 +148,6 @@ def a1rev_open():
             f2_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
         else:
             f2_l1.config(text="Selecione o arquivo de revisão anterior.")
-    
     
     def sel_arq2():
         nonlocal arq2
