@@ -10,9 +10,9 @@ from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
-from matplotlib.pyplot import imshow, show, figure
+#from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
-from os import listdir, mkdir, getcwd
+from os import listdir, mkdir
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
@@ -20,7 +20,7 @@ from pandas import ExcelFile, isnull, DataFrame
 from ezdxf import readfile, layouts
 from docx import Document
 
-from a1ferramentas_a1tools import progress_bar
+from a1ferramentas_a1rev import progress_bar
 
 
 def file_converter(file, ext='pdf'):
@@ -205,7 +205,7 @@ def download_doc(nome_doc):
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    arq = getcwd()+'/greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = 'greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
@@ -359,18 +359,18 @@ def dwg_template(file, file2=False):
     text_data = {keys[i]:values[i] for i in range(len(keys))}
     for key in text_data:
         #Mostra a imagem
-        figure(figsize=(9.6, 7.2))
-        imshow(text_data[key][0], cmap="gray")
-        show()
+        #figure(figsize=(9.6, 7.2))
+        #imshow(text_data[key][0], cmap="gray")
+        #show()
         #psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':           
             tabela_finalidade, psm = text_data['Finalidade_de_Emissao'][0], text_data['Finalidade_de_Emissao'][1]
             text_data['Finalidade_de_Emissao'] = ""
             for k in range(11):
                 img2 = tabela_finalidade[200*k+10:200*(k+1)-20, 10:250]
-                figure(figsize=(9.6, 7.2))
-                imshow(img2, cmap="gray")                              
-                show()
+                #figure(figsize=(9.6, 7.2))
+                #imshow(img2, cmap="gray")                              
+                #show()
                 msg = image_to_string(img2, lang='por', config='--psm '+psm)
                 if msg.lower().replace(' ','') != '':
                     text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
@@ -487,14 +487,14 @@ def docx_template(file):
     table = docx.tables[0]
     table_values = [[cell.text for cell in row.cells] for row in table.rows]
     table = DataFrame(table_values)
-    tag_documento = ''
+    tag_documento = image_to_string(img[2070:425, 150:2090], lang='por', config='--psm 3')
     #verificar se a identificação do template foi encontrada.
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao', 
             'Unidade', 'Finalidade_de_Emissao', 'Logo_Fornecedor']
-    docx_template_12 = ('WSR-1965-100-G-TEM-0012')
-    if tag_documento in docx_template_12:
+    docx_template = ('WSR-1965-100-G-TEM-0012', 'WSR-1965-100-G-TEM-0041')
+    if tag_documento in docx_template:
         Numero_Revisao = ''
         c = 0
         for j in [2, 5, 6, 7, 8, 10, 12, 15, 18]:
@@ -503,8 +503,8 @@ def docx_template(file):
                 for i in [-6, -5, -4, -3]:
                     sub_str += str(table[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
-        Finalidade_de_Emissao = ''
-        Logo_Fornecedor = ''
+        Finalidade_de_Emissao = get_finalidade_emissao(img[1095:1640, 1060:1150])
+        Logo_Fornecedor = get_logo(img[290:460, 160:290])
         values = [table[17].iloc[6], table[4].iloc[6], table[4].iloc[5],
                   table[4].iloc[4], table[3].iloc[3], table[16].iloc[1],
                   table[11].iloc[0], table[0].iloc[0], Numero_Revisao,
