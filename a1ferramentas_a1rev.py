@@ -11,6 +11,20 @@ from pandas import ExcelFile, DataFrame, np, isnull
 from openpyxl import load_workbook
 from copy import copy
 
+
+def progress_bar(label=None, size=1, text='', full_size=335, initial_size=60):
+    if size < 1:
+        size=1
+    for count in range(size+1):
+        stats = count/size
+        if label:
+            #label.place(width=int(full_size*stats)+initial_size)
+            label.configure(text=f'{text}\nStatus: {int(100*stats)}%')
+            yield label.update()
+        else:
+            yield None
+
+
 def fc_extrato(template):
     """
     Recebe um template com fc e extrato, 
@@ -179,8 +193,10 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             if title not in pyxl_wb.sheetnames:
                 messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
                 return
+    print(title_list)
     for title in pyxl_wb.sheetnames:
         if title not in ignore_title:
+            print(title)
             if tipo_lista == "controladoria":
                 pd_title = "Extrato"
             else:
@@ -240,59 +256,65 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
                         new_sheet[key1-1] = new_sheet[key1-1].astype(str)
                         new_sheet[key2-1] = new_sheet[key2-1].astype(str)
+                        new_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
+                        new_sheet.reset_index(inplace=True, drop=True)
                         plin=0
                         for values in pd_sheet.values:
                             if values[key1-1] != "nan" and values[key2-1] != "nan":
-                                """
-                                if new_sheet[key1-1].isin([values[key1-1]]).any():
-                                    #Chave 1 com repetição de valores e chave 2 com valores em sequência.
-                                    area = new_sheet[new_sheet[key1-1] == values[key1-1]]
-                                    row = area[area[key2-1] < values[key2-1]]
-                                    
-                                else:
-                                    #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
-                                    row = new_sheet[new_sheet[key1-1] < values[key1-1]]
-                                if row.empty:
-                                    row = new_sheet[new_sheet[key1-1] > values[key1-1]]
-                                    if row.empty:
-                                        m = pyxl_sheet.max_row+1
+                                by_index = False
+                                if tipo_lista == 'mat_sec':
+                                    if title == title_list[2]:
+                                        by_index = True
+                                if by_index:
+                                    if new_sheet[key1-1].isin([values[key1-1]]).any():
+                                        #Chave 1 com repetição de valores e chave 2 com valores em sequência.
+                                        area = new_sheet[new_sheet[key1-1] == values[key1-1]]
+                                        row = area[area[key2-1] < values[key2-1]]
+                                        
                                     else:
-                                        m = row.index[0]+3+plin
+                                        #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
+                                        row = new_sheet[new_sheet[key1-1] < values[key1-1]]
+                                    if row.empty:
+                                        row = new_sheet[new_sheet[key1-1] > values[key1-1]]
+                                        if row.empty:
+                                            m = pyxl_sheet.max_row+1
+                                        else:
+                                            m = row.index[0]+3+plin
+                                    else:
+                                        m = row.index[-1]+2+plin
+                                    pyxl_sheet.insert_rows(m, 1)
+                                    plin+=1
                                 else:
-                                    m = row.index[-1]+2+plin
-                                """    
+                                    m = pyxl_sheet.max_row+1
+                                #Texto e coluna da linha cancelada
+                                cancel_column, cancel_text = 0, ''
+                                if tipo_lista == 'mat_sec':
+                                    if title == title_list[0]:
+                                        cancel_column = 9
+                                        if eng:
+                                            cancel_text = 'REMAINING/LEFTOVERS'
+                                        else:
+                                            cancel_text = 'SOBRA'
+                                elif title == 'Lista Instrumentos':
+                                    cancel_column, cancel_text = 29, 'CANCELADA'
+                                elif title == 'Lista de Linhas':
+                                    cancel_column, cancel_text = 17, 'CANCELADA'
+                                elif title == 'Lista Valv. Manuais':
+                                    cancel_column, cancel_text = 13, 'CANCELADA'
+                                #Formata as linhas canceladas.
                                 n=1
-                                m = pyxl_sheet.max_row+1 
-                                #pyxl_sheet.insert_rows(m, 1)
                                 pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
-                                plin+=1
                                 for value in values:
                                     pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
                                     pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
                                     pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
                                     pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                                    if title == "Lista Instrumentos":
-                                        if n == 29:
-                                            value = "CANCELADA"
-                                    elif title == "Lista de Linhas":
-                                        if n == 17:
-                                            value = "CANCELADA"
-                                    elif title == "Lista Valv. Manuais":
-                                        if n == 13:
-                                            value = "CANCELADA"
-                                    elif tipo_lista == 'lst_sec':
-                                        if title == title_list[0]:
-                                            if eng:
-                                                pass
-                                    elif tipo_lista == 'mat_sec':
-                                        if title == title_list[0]:
-                                            pass
-                                    if "CANCELADA" not in str(value):
-                                        pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
-                                    
+                                    pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
                                     pyxl_sheet.cell(row=m, column=n).value = value
                                     n+=1
-                    
+                                if cancel_column:
+                                    pyxl_sheet.cell(row=m, column=cancel_column).value = cancel_text
+                                    pyxl_sheet.cell(row=m, column=cancel_column).font = Font(strikethrough=False)                   
             #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb

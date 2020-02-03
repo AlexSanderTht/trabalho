@@ -35,7 +35,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
 @author: marcelo.filho, Luiz.Rocha
 """
 
-from os import getcwd, listdir
+from os import listdir
 import xlrd# Permite carregar excel
 from pandas import DataFrame, np, ExcelFile
 from tkinter import (messagebox, Canvas, Button, LabelFrame, Toplevel, PhotoImage, Label)
@@ -345,7 +345,7 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
     global dir_doc, ld_gerada, ld, label, cadastro, num_os
     num_os = "2121"
     try:
-        cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
+        cadastro = ExcelFile("a1_list_doc.xlsx") #abre a workbook que contém o arquivo
     except:
         messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
     area_os = cadastro.parse()

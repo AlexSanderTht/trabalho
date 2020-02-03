@@ -7,15 +7,10 @@ asksaveasfilename salva o arquivo com nome
 
 @author: marcelo.filho, Luiz.Rocha
 """
-
-<<<<<<< HEAD
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk
-=======
-from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Entry
->>>>>>> Luiz_Rocha
+from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk, Entry
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário

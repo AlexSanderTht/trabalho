@@ -5,12 +5,12 @@ Created on Thu Jul 11 18:18:58 2019
 @author: luiz.rocha
 @author: marcelo.filho
 """
-from os import startfile, getcwd
+from os import startfile
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from time import time
+from time import time, strftime
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -35,7 +35,7 @@ from a1ferramentas_a1robodoc import check_files
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
 def a1fer_open():
-    startfile(r"P:\APL\SEA\manual a1ferramentas.pptx")    
+    startfile("manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")    
 
 #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
 def GetUser():
@@ -79,7 +79,7 @@ def a1tip_open():
                 printip = revisar_excel(printip, pd_wb, "B", None, rev) #Verifica as mudanças no workbook.
                 
                 if printip:
-                    saveas = askdirectory()
+                    saveas = local
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
                         printip.close()
@@ -95,7 +95,7 @@ def a1tip_open():
     frame1.title("A1Tip")
     frame1.focus_set()
     frame1.grab_set()
-    frame1.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame1.iconbitmap("icons\A1Ferramentas.ico")
     bg1 = Canvas(frame1, bg="white", width=400, height=125)
     var_rev = IntVar()
     check1 = IntVar()
@@ -181,7 +181,7 @@ def a1rev_open():
     frame2.title("A1Rev")
     frame2.focus_set()
     frame2.grab_set()
-    frame2.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame2.iconbitmap("icons\A1Ferramentas.ico")
     bg2 = Canvas(frame2, bg="white", width=400, height=140)
     check1 = IntVar()
     sel_lista = StringVar()
@@ -274,7 +274,7 @@ def a1list_open():
     frame3.title("A1Listas")
     frame3.focus_set()
     frame3.grab_set()
-    frame3.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame3.iconbitmap("icons\A1Ferramentas.ico")
     bg3 = Canvas(frame3, bg="white", width=400, height=125)
     sel_lista = StringVar()
     arq1 = ""
@@ -474,7 +474,7 @@ def a1pro_open():
     frame4.title("A1Pro")
     frame4.focus_set()
     frame4.grab_set()
-    frame4.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame4.iconbitmap("icons\A1Ferramentas.ico")
     bg4 = Canvas(frame4, bg="white", width=400, height=550)
     var1 = StringVar()
     var2 = StringVar()
@@ -621,7 +621,7 @@ def a1book_open():
     frame5.title("A1Book")
     frame5.focus_set()
     frame5.grab_set()
-    frame5.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame5.iconbitmap("icons\A1Ferramentas.ico")
     bg5 = Canvas(frame5, bg="white", width=400, height=125)
     f3_lf1 = LabelFrame(frame5, text="Arquivos")
     f3_lf1.place(width=400,height=60,x=0,y=0)
@@ -667,6 +667,7 @@ def a1mat_listas_open():
     def gerar_tip():
         tempo = time()
         tipo_lista = sel_lista.get()
+        eng=trans_str.get()
         nonlocal local_template
         if tipo_lista == "mat_sec":
             func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2]}
@@ -674,7 +675,7 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11],3:[9,9]}
-        tip, tip2 = func1(local, label=f6_l3, eng=trans_str.get())
+        tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
         if not tip.empty:                
             rev = verifica_valor(f6_cb.get(), int)
@@ -684,8 +685,8 @@ def a1mat_listas_open():
                 print(time()-tempo)
                 if printip != None:
                     if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, dict_keys=dict_keys, linha_inicial=12, title_list=title_list) #Verifica as mudanças no workbook.
-                    saveas = askdirectory()
+                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
+                    saveas = local
                     if saveas != "":
                         printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
                         printip.close()
@@ -715,7 +716,7 @@ def a1mat_listas_open():
     frame6.title("A1MatListas")
     frame6.focus_set()
     frame6.grab_set()
-    frame6.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame6.iconbitmap("icons\A1Ferramentas.ico")
     bg6 = Canvas(frame6, bg="white", width=400, height=210)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
     f6_lf1.place(width=400,height=60,x=0,y=0)
@@ -746,7 +747,7 @@ def a1mat_listas_open():
     f6_r4 = Radiobutton(f6_lf2, text="Lista de Isolamento", variable=sel_lista, value="lst_iso" )
     f6_r4.place(x=5, y=60)
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
-    f6_l3.place(width=40, height=40, x=5, y=170)
+    f6_l3.place(width=390, height=40, x=5, y=165)
     bg6.pack()
     frame6.mainloop()
 
@@ -770,7 +771,7 @@ def a1_load_open():
         frame7.title("A1_LOAD")
         frame7.focus_set()
         frame7.grab_set()
-        frame7.iconbitmap(getcwd()+"\icons\A1ferramentas.ico")
+        frame7.iconbitmap("icons\A1ferramentas.ico")
         f7_bg = Canvas(frame7, bg="white", width=200, height=250)
         f7_lf1 = LabelFrame(frame7)
         f7_lf1.place(width=200,height=250,x=0,y=0)
@@ -832,7 +833,7 @@ def a1_rev_pdf_open():
     frame8.title("A1RevPDF")
     frame8.focus_set()
     frame8.grab_set()
-    frame8.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame8.iconbitmap("icons\A1Ferramentas.ico")
     bg8 = Canvas(frame8, bg="white", width=400, height=100)
     arq1 = ""
     arq2 = ""
@@ -885,7 +886,7 @@ def a1_robodoc_open():
     frame.title("A1RoboDoc")
     frame.focus_set()
     frame.grab_set()
-    frame.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+    frame.iconbitmap("icons\A1Ferramentas.ico")
     bg = Canvas(frame, bg="white", width=400, height=125)
     f_lf1 = LabelFrame(frame, text="Arquivos")
     f_lf1.place(width=400,height=80,x=0,y=0)
@@ -936,10 +937,12 @@ class Explica(object):
 
 #GUI Principal.
 Usuario = GetUser()
+with open('log.txt', 'a+') as log_file:
+    log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
-root.iconbitmap(getcwd()+"\icons\A1Ferramentas.ico")
+root.iconbitmap("icons/A1Ferramentas.ico")
 w = 360 # Largura da tela da interface
 h = 250 # Altura da tela da interface
 bg = Canvas(root, bg="white", width=w, height=h)
@@ -952,18 +955,18 @@ y = (hs/2) - (h/2)
 # Posiciona o centro da interface no centro da tela
 root.geometry('%dx%d+%d+%d' % (w, h, x, y))
 #Importando as imagens dos botões
-A1Tip = PhotoImage(file = getcwd()+"/Icons/btnA1Tip.png")
-A1Rev = PhotoImage(file = getcwd()+"/Icons/btnA1Rev.png")
-A1Listas = PhotoImage(file = getcwd()+"/Icons/btnA1Listas.png")
-A1Pro = PhotoImage(file = getcwd()+"/Icons/btnA1Pro.png")
-A1Book = PhotoImage(file = getcwd()+"/Icons/btnA1Book.png")
-A1MatListas = PhotoImage(file = getcwd()+"/Icons/btnA1MatListas.png")
-A1Load = PhotoImage(file = getcwd()+"/Icons/btnA1Load.png")
-A1RevPdf = PhotoImage(file = getcwd()+"/Icons/btnA1RevPDF.png")
-A1Manual = PhotoImage(file = getcwd()+"/Icons/btnA1Manual.png")
-A1ListDoc = PhotoImage(file = getcwd()+"/Icons/btnA1ListDoc.png")
-A1Verify = PhotoImage(file = getcwd()+"/Icons/A1Verify.png")
-A1RoboDoc = PhotoImage(file = getcwd()+"/Icons/btnA1RoboDoc.png")
+A1Tip = PhotoImage(file = "icons/btnA1Tip.png")
+A1Rev = PhotoImage(file = "icons/btnA1Rev.png")
+A1Listas = PhotoImage(file = "icons/btnA1Listas.png")
+A1Pro = PhotoImage(file = "icons/btnA1Pro.png")
+A1Book = PhotoImage(file = "icons/btnA1Book.png")
+A1MatListas = PhotoImage(file = "icons/btnA1MatListas.png")
+A1Load = PhotoImage(file = "icons/btnA1Load.png")
+A1RevPdf = PhotoImage(file = "icons/btnA1RevPDF.png")
+A1Manual = PhotoImage(file = "icons/btnA1Manual.png")
+A1ListDoc = PhotoImage(file = "icons/btnA1ListDoc.png")
+A1Verify = PhotoImage(file = "icons/A1Verify.png")
+A1RoboDoc = PhotoImage(file = "icons/btnA1RoboDoc.png")
 
 lf1 = LabelFrame(root)
 lf1.place(width=360,height=200,x=0,y=0)
@@ -1028,3 +1031,5 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
 root.mainloop()
+with open('log.txt', 'a+') as log_file:
+    log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')

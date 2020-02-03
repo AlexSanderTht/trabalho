@@ -5,7 +5,6 @@ Created on Mon Oct 14 16:25:53 2019
 @author: luiz.rocha
 """
 from pandas import ExcelFile, isnull
-from os import getcwd
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
@@ -320,7 +319,7 @@ def a1trans_open():
     frame7.title("A1Translator")
     frame7.focus_set()
     frame7.grab_set()
-    frame7.iconbitmap(getcwd()+"\A1Ferramentas.ico")
+    frame7.iconbitmap("\A1Ferramentas.ico")
     bg7 = Canvas(frame7, bg="white", width=400, height=55)
     arq1 = ""
     f7_lf1 = LabelFrame(frame7, text="Arquivos")
@@ -343,7 +342,7 @@ def a1trans_open():
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas")
-root.iconbitmap(getcwd()+"\A1Ferramentas.ico")
+root.iconbitmap("\A1Ferramentas.ico")
 bg = Canvas(root, bg="white", width=450, height=350)
 lf7 = LabelFrame(root)
 lf7.place(width=450,height=50,x=0,y=300)
