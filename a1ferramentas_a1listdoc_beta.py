@@ -35,7 +35,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
 @author: marcelo.filho, Luiz.Rocha
 """
 
-from os import getcwd, listdir
+from os import listdir
 import xlrd# Permite carregar excel
 from pandas import DataFrame, np, ExcelFile
 from tkinter import (messagebox, Canvas, Button, LabelFrame, Toplevel, PhotoImage, Label)
@@ -186,7 +186,7 @@ def config_put():
     frame2.title("A1_Fluxodoc, Olá "+ Usuario)
     frame2.focus_set()
     frame2.grab_set()
-    frame2.iconbitmap(getcwd()+"/icons/A1Ferramentas.ico")
+    frame2.iconbitmap("icons/A1Ferramentas.ico")
     w = 210 # Largura da tela da interface
     h = 230 # Altura da tela da interface
     bg = Canvas(frame2, bg="white", width=w, height=h)
@@ -201,7 +201,7 @@ def config_put():
     lf0 = LabelFrame(frame2, text="")
     lf0.place(width=w,height=h,x=0,y=0)
     
-    pload = PhotoImage(file = getcwd()+"/icons/btnUpload.png") #Carrega o botão de Cadastrar da pasta icons
+    pload = PhotoImage(file = "icons/btnUpload.png") #Carrega o botão de Cadastrar da pasta icons
     
     l0 = Label(frame2, text="Barra de Progresso:", bg="#f0f0f0", anchor="center")
     l0.place(width=120, height=20, x=5, y=175)
@@ -522,7 +522,7 @@ def a1_list_doc():
     frame1.title("A1_Fluxodoc, Olá "+ Usuario)
     frame1.focus_set()
     frame1.grab_set()
-    frame1.iconbitmap(getcwd()+"/icons/A1Ferramentas.ico")
+    frame1.iconbitmap("icons/A1Ferramentas.ico")
     w = 210 # Largura da tela da interface
     h = 240 # Altura da tela da interface
     bg = Canvas(frame1, bg="white", width=w, height=h)
@@ -537,8 +537,8 @@ def a1_list_doc():
     lf0 = LabelFrame(frame1, text="")
     lf0.place(width=w,height=h,x=0,y=0)
     
-    gerar_ld = PhotoImage(file = getcwd()+"/icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
-    pload = PhotoImage(file = getcwd()+"/icons/btnUpload.png") #Carrega o botão de Upload da pasta icons
+    gerar_ld = PhotoImage(file = "icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
+    pload = PhotoImage(file = "icons/btnUpload.png") #Carrega o botão de Upload da pasta icons
 
     l1 = Label(frame1, text="Barra de Progresso:", bg="#f0f0f0", anchor="center")
     l1.place(width=120, height=20, x=1, y=185)

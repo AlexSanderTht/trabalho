@@ -7,7 +7,7 @@ Created on Thu Nov 14 16:02:55 2019
 
 from PIL import Image, ImageTk, ImageDraw, ImageFont
 from numpy import array, maximum, minimum, zeros
-from os import listdir, mkdir, getcwd
+from os import listdir, mkdir
 from pdf2image import convert_from_path
 from time import time
 

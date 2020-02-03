@@ -11,7 +11,7 @@ from pandas import DataFrame, np, isnull
 from tkinter import messagebox
 from pyodbc import connect
 
-from a1ferramentas_a1rev import verifica_valor
+from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
 
@@ -30,17 +30,10 @@ def soma_mat_sec(loc_arq, **kwargs):
     eng = kwargs.get("eng")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()
+    label = kwargs.get("label")
     for arq in list_dir:
         if "~$" not in arq: #Evita leitura de arquivo de backup do excel
             file = loc_arq+"/"+arq
-            label = kwargs.get("label")
-            if label:
-                #Caso tenha um label para ser usado como barra de progresso.
-                index_arq = list_dir.index(arq)+1
-                len_dir = len(list_dir)
-                label.place(width=int(350*index_arq/len_dir)+40)
-                label.configure(text=f"ETAPA: 1/3\n{round(index_arq*100/len_dir, 2)}%")
-                label.update()
             if ".csv" in file or ".txt" in file:
                 #Caso o arquivo tenha a extensão .txt o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
@@ -52,6 +45,8 @@ def soma_mat_sec(loc_arq, **kwargs):
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
+                bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3 Arquivo: {arq}')
+                next(bar)
                 for index, values in arq_rows.iterrows():
                     #Seleciona as três primeiras colunas e remove os espaços da string.
                     values = values[:3]
@@ -124,6 +119,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                             mat = mat.append(df, ignore_index=True)
                         else:
                             mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
+                    next(bar)
     #Organiza por código e remove os nulos.                              
     mat.dropna(subset=["TAG", "CODA1"], inplace=True)
     mat.sort_values(by=["CODA1"], inplace=True)
@@ -145,12 +141,9 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     #Varredura nos valores somados, skiprows=10.
     label = kwargs.get("label")
+    bar = progress_bar(label, df.shape[0], 'ETAPA 2/3')
+    next(bar)
     for i in range(df.shape[0]):
-        #Caso tenha um label para ser usado como barra de progresso.
-        if label:
-            label.place(width=int(350*i/df.shape[0])+40)
-            label.configure(text=f"ETAPA: 2/3\n{round((i+1)*100/df.shape[0], 2)}%")
-            label.update()
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
@@ -227,16 +220,14 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
                 if j==2:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+        next(bar)
     #Organiza por tag para refazer Anexo II.
     df.sort_values(by=["TAG"], inplace=True)
     max_column = 10
     pyxl_sheet = pyxl_wb[title_list[2]]
+    bar = progress_bar(label, df.shape[0], 'ETAPA 3/3')
+    next(bar)
     for i in range(df.shape[0]):
-        #Caso tenha um label para ser usado como barra de progresso.
-        if label:
-            label.place(width=int(350*i/df.shape[0])+40)
-            label.configure(text=f"ETAPA: 3/3\n{round((i+1)*100/df.shape[0], 2)}%")
-            label.update()
         #Atualização caso a planilha seja Anexo II.
         loc = pyxl_sheet.max_row+1
         pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]
@@ -257,6 +248,7 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
             pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
             if j==5:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+        next(bar)
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
     #Faz o balanço no anexo I.            
     eng = kwargs.get("eng")

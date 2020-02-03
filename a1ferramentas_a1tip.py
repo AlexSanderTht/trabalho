@@ -180,7 +180,7 @@ def imprimir_tip(template, array, ext1, ext2, rev):
     new_list.discard("KW")
     
     if template == "":
-        template = f"{getcwd()}/Template_LME.xlsx"
+        template = "Template_LME.xlsx"
     
     try:
         pyxl_wb = load_workbook(template)

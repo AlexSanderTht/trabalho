@@ -9,7 +9,6 @@ from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side
 from numpy import dtype, vstack, array, delete, sort
 from tkinter import messagebox
-from os import getcwd
 
 from a1ferramentas_a1tip import arredondar, db_mat
   
@@ -117,7 +116,7 @@ def gerar_mat(cabos, opcoes, template):
             messagebox.showinfo("Aviso", "Template deve ter a extensão .xlsx e ter a planilha 'Lista Materiais'!")
             return None, template
     else:
-        template = f"{getcwd()}/Template_LME.xlsx"
+        template = "Template_LME.xlsx"
         wb= load_workbook(template)
         wb["Lista Materiais"]
     

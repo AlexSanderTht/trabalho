@@ -12,7 +12,7 @@ from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
 #from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
-from os import listdir, mkdir, getcwd
+from os import listdir, mkdir
 from time import sleep
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
@@ -20,7 +20,7 @@ from pandas import ExcelFile, isnull, DataFrame
 from ezdxf import readfile, layouts
 from docx import Document
 
-from a1ferramentas_a1tools import progress_bar
+from a1ferramentas_a1rev import progress_bar
 
 
 def file_converter(file, ext='pdf'):
@@ -205,7 +205,7 @@ def download_doc(nome_doc):
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    arq = getcwd()+'/greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = 'greendocs/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
@@ -487,7 +487,7 @@ def docx_template(file):
     table = docx.tables[0]
     table_values = [[cell.text for cell in row.cells] for row in table.rows]
     table = DataFrame(table_values)
-    tag_documento = ''
+    tag_documento = image_to_string(img[2070:425, 150:2090], lang='por', config='--psm 3')
     #verificar se a identificação do template foi encontrada.
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
