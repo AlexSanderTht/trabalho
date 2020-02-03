@@ -307,7 +307,6 @@ def a1list_open():
     bg3.pack()
     frame3.mainloop()
 
-
 def a1pro_open():
     """
     Abre a janela do A1Pro.

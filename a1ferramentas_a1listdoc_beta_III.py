@@ -35,7 +35,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
 @author: marcelo.filho, Luiz.Rocha
 """
 
-from os import getcwd, listdir
+from os import listdir
 import xlrd# Permite carregar excel
 import numpy as np
 from pandas import DataFrame, ExcelFile
@@ -55,126 +55,6 @@ def GetUser():
     user = shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
     usuario = user[9:-8] #+"@a1.ind.br" #Caso o e-mail seja requerido
     return usuario
-
-#Essa função utiliza a API do greendocs para realizar Upload dos documentos
-def pload_ld(**kwargs):
-    global dir_doc, ld_gerada, ld
-    label = kwargs.get("label") #Pega o label em questão passado pelo argumento chave
-
-    if ld_gerada == True:
-        ld_pasta = False
-        
-        if messagebox.askyesno("Aviso","Você tem certeza que o cadastro da LD foi realizado no Greendocs?"):
-            arqs = listdir(dir_doc) #Lista todos os documentos da pasta
-            notlib = DataFrame({}) #Cria dataframe dos arquivos não liberados
-            n_doc = 1 #Variável com o número de documentos durante o 'FOR'
-            len_arqs = 1 #Variável com a quantidade de arquivos
-            libere = False
-            
-            for arq in arqs: # Varre a pasta de arquivo em arquivo
-                if ("Lista" not in arq) or (not(".xls" in arq) and not(arq[2]=="-") and not(len(arq) == 13)): # Caso não haja a extenção do excel, o upload é realizado
-                    len_arqs += 1
-                else: #SE HOUVER .XLS NO NOME DO ARQUIVO, O PROGRAMA VERIFICA SE O NOME "LISTA" PERTENCE AO ARQUIVO
-                    if "Lista" in arq:
-                        ld_pasta = True
-                next
-                
-            if ld_pasta == True:
-                for arq in arqs: # Varre a pasta de arquivo em arquivo
-                    if ("Lista" not in arq) or (not(".xls" in arq) and not(arq[2]=="-") and not(len(arq) == 13)) or not(len(arq) == 13): # Caso não haja a extenção do excel, o upload é realizado
-                        
-                        if label: #Cria barra de progresso
-                            label.place(width=int(190*n_doc/len_arqs)) #Faz o cálculo da largura em função da quantidade de documentos processados
-                            if 100*n_doc/len_arqs > 22:
-                                label.configure(text=str(round(100*n_doc/len_arqs,2))+"%",anchor="center") #Imprime no label o percentual de arquivos concluídos
-                                label.update()
-                            else:
-                                label.configure(text="",anchor="center") #Imprime no label o percentual de arquivos concluídos
-                                label.update()
-                            n_doc += 1
-                        
-                        ext_arq = arq.split(".")[-1]
-                        ext = "." + ext_arq
-                        try:
-                            print(arq.replace(ext,""))
-                            nome = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["CÓDIGO"] #Nome do documento Em forma de Tupple
-                            cod =  nome[nome.index[0]]
-                            print(cod)
-                            rev = ld[ld["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["REV_DOC"] #Número da revisão Em forma de Tupple
-                            print(rev)
-                            rev = rev[rev.index[0]]
-                            print(rev)
-                        except:
-                            try:
-                                nome = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["CÓDIGO"] #Nome do documento Em forma de Tupple
-                                cod =  nome[nome.index[0]]
-                                print(cod)
-                                rev = ld[ld["CÓDIGO"] == arq.replace(ext,"")]["REV_DOC"] #Número da revisão Em forma de Tupple
-                                rev = rev[rev.index[0]]
-                            except:
-                                print("Deu tudo errado")
-                                cod = ""
-                                next
-                                
-                        #Gerando URL
-                        url = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento=" + nome + "&TipoItem=30029"#&RevisaoDocumento=" + rev
-                        
-                        try:
-                            urlf = url[url.index[0]] #Url Final em formato de string
-                        except:
-                            urlf = url
-                        nome_ex = "" #Nome existente
-                        #txt = '{""}'
-                        #txtf = txt[txt.index[0]]
-                        print(cod)
-                        if cons_nome(cod)==True: #Verifica se o nome principal já não está cadastrado e Faz uma requisição para validar se o documento está cadastrado
-                            nome_ex = cod #Esse é o nome existente da primeira condição
-                        
-                        else: #Se o primeiro nome estiver cadastrado
-                            if cons_nome(arq.replace(ext,""))==True: #Verifica o cadastro do segundo nome
-                                nome_ex = arq.replace(ext,"") #Se a frase não estiver na resposta da API, testa-se cadastro com o segundo nome
-                                
-                            else:
-                                if cons_nome("OTZ." + arq.replace(ext,""))==True: #Observa o cadastro do terceiro nome
-                                    nome_ex = "OTZ." + arq.replace(ext,"") #Caso o segundo nome não esteja cadastrado, deve-se testar o último nome do cadastro, com 'OTZ.'
-                                    
-                                #else:
-                                    #SE NENHUM DOS TRÊS NOMES ESTIVER CADASTRADO, O DOCUMENTO É GENUINAMENTE NOVO! PORTANTO DEVE SER REALIZADO O UPLOAD SEM LIBERAÇÃO
-                                    #criar_item(nome,txtf) #Faz o primeiro cadastro do item no sistema
-                                    #up = {'file': open(dir_doc + "/" + arq, 'rb')} #Informa arquivo para Upload
-                                    #r = post(urlf,files=up,auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-                                    
-                        if nome_ex: #Se o nome excluso não for vazio
-                                #text = f'"NomeAtividade":"Criado/Em alteração"' #Campo para liberação do documento
-                                #text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-                                #urlib = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_ex}&TipoItem=30029&RevisaoDocumento={rev}&Campos={text}'                                   
-                                #lib = put(urlib, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-                                #print(lib.status_code)
-                                #if lib.status_code == 200:
-                                    print(dir_doc + "/" + arq)
-                                    up = {'file': open(dir_doc + "/" + arq, 'rb')} #Informa arquivo para Upload
-                                    print(urlf)
-                                    r = put(urlf,files=up,auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-                                    print(r.text)
-                                    print(r.status_code)
-                                #else:
-                                 #   notlib = notlib.append({"Liberar esses documentos:":[cod]},ignore_index=True)
-                                  #  libere = True #Flag de liberação manual
-                        
-                if libere == True:
-                    messagebox.showwarning("Atenção!","Documentos Não Liberados: \n" + str(notlib))
-                else:
-                    messagebox.showinfo("Aviso","Uploads realizados com sucesso!")
-            else:
-                messagebox.showwarning("Aviso","Gere uma Lista de Documentos para prosseguirmos (não encerre o programa)!")
-        else:
-            messagebox.showwarning("Aviso","Cadastre no Greendocs a Lista de Documentos para prosseguirmos (não encerre o programa)!")
-    else:
-        messagebox.showwarning("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
-
-    label.place(width=190)
-    label.configure(text="100%")
-    label.update()
 
 def config_put():
     """
@@ -365,7 +245,7 @@ def upload_cad(arq,ldu):
         except:
             print("Deu tudo errado")
             cod = ""
-            next
+            return
             
     #Gerando URL
     url = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento=" + nome + "&TipoItem=30029"#&RevisaoDocumento=" + rev
@@ -374,43 +254,17 @@ def upload_cad(arq,ldu):
         urlf = url[url.index[0]] #Url Final em formato de string
     except:
         urlf = url
-    nome_ex = "" #Nome existente
-    #txt = '{""}'
-    #txtf = txt[txt.index[0]]
-    print(cod)
-    if cons_nome(cod)==True: #Verifica se o nome principal já não está cadastrado e Faz uma requisição para validar se o documento está cadastrado
-        nome_ex = cod #Esse é o nome existente da primeira condição
-    
-    else: #Se o primeiro nome estiver cadastrado
-        if cons_nome(arq.replace(ext,""))==True: #Verifica o cadastro do segundo nome
-            nome_ex = arq.replace(ext,"") #Se a frase não estiver na resposta da API, testa-se cadastro com o segundo nome
-            
-        else:
-            if cons_nome("OTZ." + arq.replace(ext,""))==True: #Observa o cadastro do terceiro nome
-                nome_ex = "OTZ." + arq.replace(ext,"") #Caso o segundo nome não esteja cadastrado, deve-se testar o último nome do cadastro, com 'OTZ.'
-                
-            #else:
-                #SE NENHUM DOS TRÊS NOMES ESTIVER CADASTRADO, O DOCUMENTO É GENUINAMENTE NOVO! PORTANTO DEVE SER REALIZADO O UPLOAD SEM LIBERAÇÃO
-                #criar_item(nome,txtf) #Faz o primeiro cadastro do item no sistema
-                #up = {'file': open(dir_doc + "/" + arq, 'rb')} #Informa arquivo para Upload
-                #r = post(urlf,files=up,auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-                
-    if nome_ex: #Se o nome existente não for vazio
-            #text = f'"NomeAtividade":"Criado/Em alteração"' #Campo para liberação do documento
-            #text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-            #urlib = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_ex}&TipoItem=30029&RevisaoDocumento={rev}&Campos={text}'                                   
-            #lib = put(urlib, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-            #print(lib.status_code)
-            #if lib.status_code == 200:
-                print(dir_doc + "/" + arq)
-                up = {'file': open(dir_doc + "/" + arq, 'rb')} #Informa arquivo para Upload
-                print(urlf)
-                r = put(urlf,files=up,auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-                print(r.text)
-                print(r.status_code)
-            #else:
-             #   notlib = notlib.append({"Liberar esses documentos:":[cod]},ignore_index=True)
-              #  libere = True #Flag de liberação manual
+
+
+    print(dir_doc + "/" + arq)
+    up = {'file': open(dir_doc + "/" + arq, 'rb')} #Informa arquivo para Upload
+    print(urlf)
+    try:
+        r = put(urlf,files=up,auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        print(r.text)
+        print(r.status_code)
+    except:
+        print("Não funcionou o Upload")
 
 def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
     global dir_doc, ld_gerada, ld, label, cadastro, num_os
@@ -452,7 +306,7 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
     except:
         messagebox.showerror("Erro","Selecione algum arquivo!")
         return
-    
+
     if unzip(dir_doc): #Realiza Unzip de todos os arquivos
 
         FILES = listdir(dir_doc)
@@ -590,6 +444,8 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
                                                  "FINALIDADE DOC":[finalidade],"TAG":[lis_doc.cell(rowx=i,colx=8).value], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                 ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                 gera_cad = True
+                                
+                                
                                 #Update da informação
                                 #Upload do arquivo
                                 

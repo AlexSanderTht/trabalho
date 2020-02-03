@@ -35,7 +35,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
 @author: marcelo.filho, Luiz.Rocha
 """
 
-from os import getcwd, listdir
+from os import listdir
 import xlrd# Permite carregar excel
 from pandas import DataFrame, np, ExcelFile
 from tkinter import (messagebox, Canvas, Button, LabelFrame, Toplevel, PhotoImage, Label)
