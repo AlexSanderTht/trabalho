@@ -855,19 +855,29 @@ def a1_robodoc_open():
             f_l1.config(text="Selecione o arquivo com os documentos em pendência.")
     
     def gerar_doc():
-        report = check_files(list_docs, f_l3)
+        extensions = []
+        if check1.get():
+            extensions.append('docx')
+        if check2.get():
+            extensions.append('xlsx')
+        #if check3.get():
+        #    extensions.append('dwg')
+        report = check_files(list_docs, f_l3, extensions)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
     #GUI A1Listas.
     list_docs = ""
+    check1 = IntVar()
+    check2 = IntVar()
+    #check3 = IntVar()
     frame = Toplevel()
     frame.resizable(False,False)
     frame.title("A1RoboDoc")
     frame.focus_set()
     frame.grab_set()
     frame.iconbitmap("icons\A1Ferramentas.ico")
-    bg = Canvas(frame, bg="white", width=400, height=125)
+    bg = Canvas(frame, bg="white", width=400, height=165)
     f_lf1 = LabelFrame(frame, text="Arquivos")
     f_lf1.place(width=400,height=80,x=0,y=0)
     f_b1 = Button(f_lf1, text="...", command=sel_file)
@@ -877,8 +887,16 @@ def a1_robodoc_open():
     f_l1.place(height=20, x=20, y=0)
     f_b3 = Button(f_lf1, text="Gerar", command=gerar_doc)
     f_b3.place(width=100, height=40, x=150, y=20)
-    f_l3 = Label(frame, bg="#f58c32", anchor="center")
-    f_l3.place(width=390, height=40, x=5, y=80)
+    f_lf2 = LabelFrame(frame, text="Opções")
+    f_lf2.place(width=400,height=40,x=0,y=80)
+    f_c1 = Checkbutton(f_lf2, text=".docx", variable=check1, onvalue=True, offvalue=False, anchor="w")
+    f_c1.place(width=55, height=20, x=5, y=0)
+    f_c2 = Checkbutton(f_lf2, text=".xlsx", variable=check2, onvalue=True, offvalue=False, anchor="w")
+    f_c2.place(width=55, height=20, x=60, y=0)
+    #f_c3 = Checkbutton(f_lf2, text=".dwg", variable=check3, onvalue=True, offvalue=False, anchor="w")
+    #f_c3.place(width=55, height=20, x=110, y=0)
+    f_l3 = Label(frame, bg="#f58c32", anchor="center", text='')
+    f_l3.place(width=390, height=40, x=5, y=125)
     bg.pack()
     frame.mainloop()
 

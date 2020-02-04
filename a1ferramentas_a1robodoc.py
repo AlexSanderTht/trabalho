@@ -64,9 +64,10 @@ def psm_test(img):
     for j in range(14):
         try:
             text = image_to_string(img, lang='por', config=f'--psm {j}')
-            print(f"{text}\n{j}\n")
         except:
-            pass
+            text = ''
+        print(f"{text}\n{j}\n")
+        yield
           
 
 def get_finalidade_emissao(tabela_finalidade):
@@ -102,6 +103,21 @@ def get_logo(img, rel=0.05):
     else:
         return ''
 
+
+def get_numero_revisao(img):
+    """
+    Pega o numero da revisão de uma imagem.
+    """
+    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
+    text = image_to_string(img, lang='por', config='--psm 6')
+    format_text = ''
+    for sub in text.split('\n'):
+        if sub[0].isnumeric():
+            format_text += '\n'+sub
+        else:
+            format_text += ' '+sub
+    return format_text[1:]
+
             
 def num_rev(text):
     """
@@ -110,6 +126,18 @@ def num_rev(text):
     revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
     text = str(max(revisao_atual))
     return text
+
+
+def tipo_format(text):
+    words = text.split(' ')
+    if len(words[0]) == 2:
+        return words[0]
+    else:
+        tipo = ''
+        for word in words:
+            if word != 'de' and len(tipo) < 2:
+                tipo += word[0]
+        return tipo
 
 
 def format_ind(ind):
@@ -153,6 +181,8 @@ def verify_string(text1, text2):
                 sub_result = True
             elif text1[i].replace('e', 'é') == text2[i]:
                 sub_result = True
+            elif text1[i].replace('a', 'à') == text2[i]:
+                sub_result = True
         result_list.append(sub_result)
     #RVerifica se algum erro foi encontrado.
     if False in result_list:
@@ -161,7 +191,7 @@ def verify_string(text1, text2):
         return False
 
 
-def get_list_docs(docs=[], extensions=None, label=None):
+def get_list_docs(docs=[], extensions=[], label=None):
     """
     Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
     """
@@ -400,7 +430,7 @@ def dwg_template(file, file2=False):
         text_data[key] = text_data[key].strip().lower()
         if key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
-    text_data.update({'File':file.split("/")[-1][:23].lower()})
+    text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
     return text_data  
 
 
@@ -409,6 +439,7 @@ def xlsx_template(file):
     Extrai os textos do arquivo excel.
     """
     #Abre o arquivo de excel para converter de excel para pdf
+    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
     jpg_file = file_converter(file, 'jpg')[0]
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)    
@@ -472,7 +503,7 @@ def xlsx_template(file):
         return
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
-    text_data.update({'File':file.split("/")[-1][:23].lower()})
+    text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
     return text_data
 
 
@@ -480,6 +511,7 @@ def docx_template(file):
     """
     Extrai os textos do arquivo word.
     """
+    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
     #Abre o arquivo de excel para converter de excel para pdf
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
@@ -489,7 +521,7 @@ def docx_template(file):
     table = docx.tables[0]
     table_values = [[cell.text for cell in row.cells] for row in table.rows]
     table = DataFrame(table_values)
-    tag_documento = image_to_string(img[2070:425, 150:2090], lang='por', config='--psm 3')
+    tag_documento = image_to_string(img[2070:2100, 150:420], lang='por', config='--psm 3')[:23]
     #verificar se a identificação do template foi encontrada.
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
@@ -498,13 +530,15 @@ def docx_template(file):
     docx_template = ('WSR-1965-100-G-TEM-0012', 'WSR-1965-100-G-TEM-0041')
     if tag_documento in docx_template:
         Numero_Revisao = ''
+        indice_revisoes = get_numero_revisao(img[570:1060,160:1550]).split('\n')
         c = 0
         for j in [2, 5, 6, 7, 8, 10, 12, 15, 18]:
             if table[j].iloc[-7] != '':
-                sub_str = f'{table[0].iloc[c+9]} {table[1].iloc[c+9]} {table[j].iloc[-7]} '.replace('\n', '')           
+                sub_str = indice_revisoes[c]+' '           
                 for i in [-6, -5, -4, -3]:
                     sub_str += str(table[j].iloc[i])+' '
-                Numero_Revisao += sub_str+'\n'
+                Numero_Revisao += sub_str.strip()+'\n'
+            c+=1
         Finalidade_de_Emissao = get_finalidade_emissao(img[1095:1640, 1060:1150])
         Logo_Fornecedor = get_logo(img[290:460, 160:290])
         values = [table[17].iloc[6], table[4].iloc[6], table[4].iloc[5],
@@ -515,7 +549,7 @@ def docx_template(file):
         return
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
-    text_data.update({'File':file.split("/")[-1][:23].lower()})
+    text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
     return text_data
 
 
@@ -534,7 +568,7 @@ def get_text_error(text_data, greendocs_data):
             'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
             'Marca com um "X" a finalidade do documento.',
             'O documento está com seu conteúdo incompleto.',
-            ' histórico de descrição das revisões deve ser mantido.',
+            'O histórico de descrição das revisões deve ser mantido.',
             'Favor preencher a descrição da revisão com as alterações feitas no documento.',
             'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.',
             'Documento carregado não corresponde à numeração do cadastro.',
@@ -623,7 +657,7 @@ def get_text_error(text_data, greendocs_data):
             if not text_data["Nome_Documento"]:
                 error_list.append(47)
         elif key == "Tipo_de_Documento":
-            if verify_string(text_data["Tipo_de_Documento"][:2], text_data["Nome_Documento"].split("-")[4]):
+            if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
                 error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
@@ -636,6 +670,7 @@ def get_text_error(text_data, greendocs_data):
             for line in lines:
                 if line:
                     if line[0] == "0" and line[2] != "@":
+                        rev_value += 1
                         if "emissão inicial" not in line:
                             error_list.append(13)
                     elif line[0] != "n":
@@ -648,6 +683,7 @@ def get_text_error(text_data, greendocs_data):
                             error_list.append(38)
                         if not line_words[-1] or not line_words[-2] or not line_words[-3]:
                             error_list.append(37)
+                            print(line)
                         if not line_words[-4]:
                             error_list.append(36)
                         if not line_words[-5]:
@@ -677,6 +713,7 @@ def get_text_error(text_data, greendocs_data):
                     if c==5:
                         if sub_str[-2] != "_":
                             error_list.append(5)
+                            break
                     c+=1
                 if verify_string(text_data["File"][:-2], text_data["Nome_Documento"]):
                     error_list.append(14)
@@ -746,7 +783,7 @@ def check_file(nome_doc, file):
     return put_text(text_error, nome_doc, rev)
 
 
-def check_files(list_docs=None, label=None, extensions=['docx']):
+def check_files(list_docs=None, label=None, extensions=[]):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -760,10 +797,9 @@ def check_files(list_docs=None, label=None, extensions=['docx']):
         list_docs = get_list_docs(list(pd_sheet[0].values), extensions, label)
     elif type(list_docs) == list:
         list_docs = get_list_docs(list_docs, extensions, label)
-    else:
+    if not list_docs:
         return
     #Faz o download do documento e em seguida faz a verificação.
-    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
     if 'greendocs_robodoc' not in listdir(r'P:\APL\SEA'):
         mkdir(r'P:\APL\SEA\greendocs_robodoc')
     bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2')

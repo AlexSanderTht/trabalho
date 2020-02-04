@@ -10,16 +10,40 @@ from tkinter import messagebox
 from pandas import ExcelFile, DataFrame, np, isnull
 from openpyxl import load_workbook
 from copy import copy
+#from PIL import Image, ImageTk
+#from numpy import zeros
+from tkinter import Label
 
 
-def progress_bar(label=None, size=1, text='', full_size=335, initial_size=60):
+def progress_bar(label=None, size=1, text=''):
+    """
+    Cria a barra de progresso com o preenchimento por imagem.
+    """
     if size < 1:
         size=1
+    #Verifica se é um label para ser usado como barra de progresso.
+    if type(label) == type(Label()):
+        progress = True
+        #width = label.winfo_width()
+        #height = label.winfo_height()
+        #img = zeros((height, width, 3)).astype("uint8")
+    else:
+        progress = False
     for count in range(size+1):
         stats = count/size
-        if label:
-            #label.place(width=int(full_size*stats)+initial_size)
-            label.configure(text=f'{text}\nStatus: {int(100*stats)}%')
+        #ind = int(stats*width)+1
+        if progress:
+            """
+            img[:,:ind,0] = 245#R
+            img[:,:ind,1] = 140#G
+            img[:,:ind,2] = 50#B
+            img[:,ind:,0] = 255#R
+            img[:,ind:,1] = 255#G
+            img[:,ind:,2] = 255#B
+            img2 = Image.fromarray(img)
+            photo = ImageTk.PhotoImage(img2)
+            """
+            label.configure(text=f'{text}\nStatus: {int(100*stats)}%')#, image=photo)
             yield label.update()
         else:
             yield None
@@ -261,7 +285,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         plin=0
                         for values in pd_sheet.values:
                             if values[key1-1] != "nan" and values[key2-1] != "nan":
-                                by_index = True
+                                by_index = False
                                 if tipo_lista == 'mat_sec':
                                     by_index = False
                                 if by_index:
