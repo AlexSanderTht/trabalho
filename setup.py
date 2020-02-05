@@ -12,6 +12,8 @@ from opcode import __file__
 environ['TCL_LIBRARY'] = "DLL/tcl8.6"
 environ['TK_LIBRARY'] = "DLL/tk8.6"
 
+# pip install numpy openpyxl xlrd pandas==0.25.3 pywin32==224 pyodbc Pillow pdf2image requests pytesseract python-docx ezdxf cx_Freeze-6.0-cp37-cp37m-win_amd64.whl
+
 distutils_path = path.join(path.dirname(__file__), 'distutils') 
 setup(name='A1Ferramentas',
     version='1.3.6',

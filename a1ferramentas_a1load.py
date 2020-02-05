@@ -27,7 +27,6 @@ login: ia@a1.ind.br
 senha: A1engenharia*
 """
 
-
 #Importando as bibliotecas e funções 
 import xlrd# Permite carregar excel
 import os
