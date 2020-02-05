@@ -74,18 +74,15 @@ def a1tip_open():
             rev = var_rev.get()
             sap = check1.get()
             ref_fab = check2.get()
-            printip, pd_wb, local_template = imprimir_tip(local_template, tip, sap, ref_fab, rev) #Gera um workbook e um dataframe.
+            printip, pd_wb, local_template = imprimir_tip(local_template, tip, sap, ref_fab, rev, label=f1_l3) #Gera um workbook e um dataframe.
             if printip != None:
                 printip = revisar_excel(printip, pd_wb, "B", None, rev) #Verifica as mudanças no workbook.
                 
                 if printip:
-                    saveas = local
-                    if saveas != "":
-                        printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                        printip.close()
-                        messagebox.showinfo("Aviso", "Típico foi criado com sucesso!")
-                        startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                    return
+                    printip.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    printip.close()
+                    messagebox.showinfo("Aviso", "Típico foi criado com sucesso!")
+                    startfile(local+f"/rev{rev}_{local_template.split('/')[-1]}")
         
         messagebox.showinfo("Aviso", "Não foi possível criar o típico!")
         return
@@ -166,16 +163,11 @@ def a1rev_open():
         if pyxl_wb != None and pd_wb != None:
             pyxl_wb = revisar_excel(pyxl_wb, pd_wb, f2_e1.get(), f2_e2.get(), 2, seq=check1.get(), tipo_lista=tipo_lista)
             if pyxl_wb != None:
-                saveas = askdirectory()
-                if saveas != "":
-                    pyxl_wb.save(saveas+f"/rev_{arq2.split('/')[-1]}")
-                    messagebox.showinfo("Aviso", "Arquivo revisado foi criado com sucesso!")
-                    startfile(saveas+f"/rev_{arq2.split('/')[-1]}")
-                return
-        
+                pyxl_wb.save(arq2.replace('.xls', 'revisado.xls'))
+                messagebox.showinfo("Aviso", "Arquivo revisado foi criado com sucesso!")
+                startfile(arq2.replace('.xls', 'revisado.xls'))        
             messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
             return
-    
     frame2 = Toplevel()
     frame2.resizable(False,False)
     frame2.title("A1Rev")
@@ -259,13 +251,9 @@ def a1list_open():
                 messagebox.showinfo("Aviso", "Selecione um tipo de lista!")
             
             if pyxl_wb != None:
-                saveas = askdirectory()
-                if saveas != "":
-                    pyxl_wb.save(saveas+f"/rev{rev}_{arq1.split('/')[-1]}")
-                    messagebox.showinfo("Aviso", f"Arquivo de {tipo_lista} rev{rev} foi criado com sucesso!")
-                    startfile(saveas+f"/rev{rev}_{arq1.split('/')[-1]}")
-                return
-            
+                pyxl_wb.save(arq1.replace('.xls', 'revisado.xls'))
+                messagebox.showinfo("Aviso", f"Arquivo de {tipo_lista} rev{rev} foi criado com sucesso!")
+                startfile(arq1.replace('.xls', 'revisado.xls'))
             messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
             return
     
@@ -435,13 +423,9 @@ def a1pro_open():
         if cabos_somados != None:
             wb, arq1 = gerar_mat(cabos_somados, opcoes_tip, arq1)
             if wb != None:
-                saveas = askdirectory()
-                if saveas != "":
-                    wb.save(saveas+f"/mat_{arq1.split('/')[-1]}")
-                    messagebox.showinfo("Aviso", "Arquivo de materiais planta foi criado com sucesso!")
-                    startfile(saveas+f"/mat_{arq1.split('/')[-1]}")
-                return
-            
+                wb.save(arq1.replace('.xls', 'revisado.xls'))
+                messagebox.showinfo("Aviso", "Arquivo de materiais planta foi criado com sucesso!")
+                startfile(arq1.replace('.xls', 'revisado.xls'))            
             messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo de materiais_planta!")
             return
 
@@ -664,7 +648,7 @@ def a1mat_listas_open():
     #Gera típico.
         
     def gerar_tip():
-        tempo = time()
+        #tempo = time()
         tipo_lista = sel_lista.get()
         eng=trans_str.get()
         nonlocal local_template
@@ -681,20 +665,16 @@ def a1mat_listas_open():
             if type(rev) == int:
                 printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 #printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
-                print(time()-tempo)
+                #print(time()-tempo)
                 if printip != None:
                     if key1:
                         printip = revisar_excel(printip, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
-                    saveas = local
-                    if saveas != "":
-                        printip.save(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                        printip.close()
-                        messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
-                        startfile(saveas+f"/rev{rev}_{local_template.split('/')[-1]}")
-                    return
+                    printip.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    printip.close()
+                    messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
+                    startfile(local+f"/rev{rev}_{local_template.split('/')[-1]}")
             else:
                 messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
-
         sel = sel_lista.get()
         if sel == 0:
             return "mat_sec"
@@ -862,19 +842,29 @@ def a1_robodoc_open():
             f_l1.config(text="Selecione o arquivo com os documentos em pendência.")
     
     def gerar_doc():
-        report = check_files(list_docs, f_l3)
+        extensions = []
+        if check1.get():
+            extensions.append('docx')
+        if check2.get():
+            extensions.append('xlsx')
+        #if check3.get():
+        #    extensions.append('dwg')
+        report = check_files(list_docs, extensions, f_l3)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
     #GUI A1Listas.
     list_docs = ""
+    check1 = IntVar()
+    check2 = IntVar()
+    #check3 = IntVar()
     frame = Toplevel()
     frame.resizable(False,False)
     frame.title("A1RoboDoc")
     frame.focus_set()
     frame.grab_set()
     frame.iconbitmap("icons\A1Ferramentas.ico")
-    bg = Canvas(frame, bg="white", width=400, height=125)
+    bg = Canvas(frame, bg="white", width=400, height=165)
     f_lf1 = LabelFrame(frame, text="Arquivos")
     f_lf1.place(width=400,height=80,x=0,y=0)
     f_b1 = Button(f_lf1, text="...", command=sel_file)
@@ -884,8 +874,16 @@ def a1_robodoc_open():
     f_l1.place(height=20, x=20, y=0)
     f_b3 = Button(f_lf1, text="Gerar", command=gerar_doc)
     f_b3.place(width=100, height=40, x=150, y=20)
-    f_l3 = Label(frame, bg="#f58c32", anchor="center")
-    f_l3.place(width=390, height=40, x=5, y=80)
+    f_lf2 = LabelFrame(frame, text="Opções")
+    f_lf2.place(width=400,height=40,x=0,y=80)
+    f_c1 = Checkbutton(f_lf2, text=".docx", variable=check1, onvalue=True, offvalue=False, anchor="w")
+    f_c1.place(width=55, height=20, x=5, y=0)
+    f_c2 = Checkbutton(f_lf2, text=".xlsx", variable=check2, onvalue=True, offvalue=False, anchor="w")
+    f_c2.place(width=55, height=20, x=60, y=0)
+    #f_c3 = Checkbutton(f_lf2, text=".dwg", variable=check3, onvalue=True, offvalue=False, anchor="w")
+    #f_c3.place(width=55, height=20, x=110, y=0)
+    f_l3 = Label(frame, bg="#f58c32", anchor="center", text='')
+    f_l3.place(width=390, height=40, x=5, y=125)
     bg.pack()
     frame.mainloop()
 

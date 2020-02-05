@@ -10,7 +10,7 @@ from openpyxl.utils import get_column_letter as gcl
 from pandas import DataFrame, np, isnull
 from tkinter import messagebox
 
-from a1ferramentas_a1rev import verifica_valor, verificar_valores
+from a1ferramentas_a1rev import verifica_valor, verificar_valores, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
 
@@ -32,19 +32,10 @@ def soma_lst_sec(loc_arq, **kwargs):
         desc = "SEE DRAWING"
     else:
         desc = "VER DESENHO"
+    label = kwargs.get("label")
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
-            """
-            label = kwargs.get("label")
-            if label:
-                #Caso tenha um label para ser usado como barra de progresso.
-                index_arq = list_dir.index(arq)+1
-                len_dir = len(list_dir)
-                label.place(width=int(350*index_arq/len_dir)+40)
-                label.configure(text=f"ETAPA: 1/2\n{round(index_arq*100/len_dir, 2)}%")
-                label.update()
-            """
             if "LISTA-SECUNDÁRIOS" in file:
                 try:
                     arq_rows = open(file).readlines()
@@ -54,22 +45,27 @@ def soma_lst_sec(loc_arq, **kwargs):
                     print('error')
                     #messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     #return DataFrame({})
-                
                 if file == loc_arq+"/LISTA-SECUNDÁRIOS_ESPECIAIS":
+                    bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/2 Arquivo: {arq}')
+                    next(bar)
                     for index, values in arq_rows.iterrows():
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                         values["DESENHO"] = values["DESENHO"].replace("\n", "")
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
                         mat = mat.append(df, ignore_index=True)
+                        next(bar)
                 elif file == loc_arq+"/LISTA-SECUNDÁRIOS":
+                    bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3 Arquivo: {arq}')
+                    next(bar)
                     for index, values in arq_rows.iterrows():
                         if values["NOTAS"] == " ":
                             values["NOTAS"] = "-"
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]], "TIPO":[values["Tipo"]],
                                         "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
                                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
-                        mat = mat.append(df, ignore_index=True)                         
+                        mat = mat.append(df, ignore_index=True)    
+                        next(bar)
     mat.dropna(subset=["TAG"], inplace=True)
     mat.sort_values(by=["TIPO", "TAG"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
@@ -87,12 +83,9 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     label = kwargs.get("label")
     eng = kwargs.get("eng")
+    bar = progress_bar(label, df.shape[0], f'ETAPA 2/2 Arquivo')
+    next(bar)
     for i in range(df.shape[0]):
-        if label:
-            #Caso tenha um label para ser usado como barra de progresso.
-            label.place(width=int(350*i/df.shape[0])+40)
-            label.configure(text=f"ETAPA: 2/2\n{round((i+1)*100/df.shape[0], 2)}%")
-            label.update()
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
@@ -214,6 +207,7 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+        next(bar)
     #Formatação da coluna revisão.            
     pyxl_sheet = pyxl_wb[title_list[1]]
     for i in range(12, pyxl_sheet.max_row):

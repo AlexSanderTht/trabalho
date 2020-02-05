@@ -12,7 +12,7 @@ from openpyxl import load_workbook
 from tkinter import messagebox
 from pyodbc import connect
 
-from a1ferramentas_a1rev import verifica_valor
+from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
 
@@ -25,9 +25,13 @@ def soma_lst_iso(arq1, **kwargs):
     pd_wb = ExcelFile(arq1)
     mat1 = pd_wb.parse(sheet_name=pd_wb.sheet_names[0], skiprows=1, header=None) 
     mat1[4] = mat1[4].astype("str")
+    label = kwargs.get("label")
+    bar = progress_bar(label, mat1.shape[0], 'ETAPA 1/2')
+    next(bar)
     for index, row in mat1.iterrows():
         mat1[1].at[index] = row[1].split("_")[0]
         mat1[4].at[index] = row[4].replace("degC", "")
+        next(bar)
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
     mat1.sort_values(by=[1], inplace=True)
     mat1.reset_index(inplace=True, drop=True)
@@ -48,12 +52,9 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     #Varredura nos valores somados.
     label = kwargs.get("label")
+    bar = progress_bar(label, df.shape[0], 'ETAPA 2/2')
+    next(bar)
     for i in range(df.shape[0]):
-        #Caso tenha um label para ser usado como barra de progresso.
-        if label:
-            label.place(width=int(350*i/df.shape[0])+40)
-            label.configure(text=f"ETAPA: 1/1\n{round((i+1)*100/df.shape[0], 2)}%")
-            label.update()
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, header=None, skiprows=11)
@@ -123,6 +124,7 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
                 elif title == title_list[1] and j==3:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+            next(bar)
     #Faz o balanço no Relatório Geral.            
     eng = kwargs.get("eng")
     if eng:
