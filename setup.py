@@ -11,7 +11,7 @@ from opcode import __file__
 #import distutils
 environ['TCL_LIBRARY'] = "DLL/tcl8.6"
 environ['TK_LIBRARY'] = "DLL/tk8.6"
-
+#pip install Pywin32==224, xlrd, Pillow, pandas==0.25.3
 distutils_path = path.join(path.dirname(__file__), 'distutils') 
 setup(name='A1Ferramentas',
     version='1.3.6',
