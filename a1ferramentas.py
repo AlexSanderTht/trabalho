@@ -922,8 +922,8 @@ class Explica(object):
 
 #GUI Principal.
 Usuario = GetUser()
-with open('log.txt', 'a+') as log_file:
-    log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
+#with open('log.txt', 'a+') as log_file:
+#    log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
 root = Tk()
 root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
@@ -1016,5 +1016,5 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
 root.mainloop()
-with open('log.txt', 'a+') as log_file:
-    log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
+#with open('log.txt', 'a+') as log_file:
+#    log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')

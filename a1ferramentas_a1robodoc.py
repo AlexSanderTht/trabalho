@@ -4,6 +4,7 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
+#1.0.0
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
