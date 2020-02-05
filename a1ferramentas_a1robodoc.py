@@ -4,8 +4,6 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
-from tkinter.filedialog import askopenfilename
-from tkinter import Tk
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
@@ -13,7 +11,7 @@ from numpy import array, rot90, NaN, float64
 #from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
-from time import sleep, time
+from time import sleep, time, strftime
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
 from pandas import ExcelFile, isnull, DataFrame
@@ -21,6 +19,93 @@ from ezdxf import readfile, layouts
 from docx import Document
 
 from a1ferramentas_a1rev import progress_bar
+
+
+def get_list_docs(docs=[], extensions=[], label=None):
+    """
+    Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
+    """
+    list_docs = []
+    if extensions:           
+        url1 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
+        request1 = get(url1, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        response1 = request1.json()
+        url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
+        request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        response2 = request2.json()
+        response = response1 + response2
+        bar = progress_bar(label, len(response), 'ETAPA 1/2')
+        next(bar)
+        for doc in response:
+            nome_doc = doc['Nome_Documento']
+            #print(nome_doc)
+            if nome_doc in docs or not docs:           
+                url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+                request3 = get(url3, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+                response3 = request3.json()
+                ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1].lower()
+                if ext in extensions:
+                    list_docs.append((nome_doc, ext))
+            next(bar)
+    return list_docs    
+
+
+def docs_options(docs, extensions, label):
+    list_docs = []
+    if not docs:
+        list_docs = get_list_docs([], extensions, label)
+    elif type(docs) == str:
+        if '.xlsx' in docs:
+            pd_wb = ExcelFile(docs)
+            pd_sheet = pd_wb.parse(header=None)
+            list_docs = get_list_docs(list(pd_sheet[0].values), extensions, label)
+    elif type(list_docs) == list:
+        list_docs = get_list_docs(docs, extensions, label)
+    return list_docs
+
+
+def download_doc(nome_doc):
+    """
+    Faz o download do documento com base no nome.
+    """
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+    request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    arq = 'P:/APL/SEA/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
+    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    with open(arq, 'wb') as file:
+        file.write(request2.content)
+    return arq
+
+
+def get_response(nome_doc):
+    """
+    nome_doc é o nome do documento no greendocs.
+    """
+    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response_doc = request1.json()
+    request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response_id  = request2.json()
+    response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+    for key in response_doc:
+        if type(response_doc[key]) == str:#Verificar se a revisão já foi liberada
+            response_doc[key] = response_doc[key].lower()
+        else:
+            response_doc[key] = ''
+    return response_doc
+
+
+def psm_test(img):
+    """
+    Retorna o texto para cada opção de psm
+    """
+    for j in range(14):
+        try:
+            text = image_to_string(img, lang='por', config=f'--psm {j}')
+        except:
+            text = ''
+        print(f"{text}\n{j}\n")
+        yield
 
 
 def file_converter(file, ext='pdf'):
@@ -51,24 +136,10 @@ def file_converter(file, ext='pdf'):
         return file
     elif ext == 'jpg':
         pages = convert_from_path(file, poppler_path=poppler_path)
-        remove(file)
         for page in pages:
             file = file.replace('.pdf', '.jpg')
             page.save(file, "JPEG")
             return file
-
-
-def psm_test(img):
-    """
-    Retorna o texto para cada opção de psm
-    """
-    for j in range(14):
-        try:
-            text = image_to_string(img, lang='por', config=f'--psm {j}')
-        except:
-            text = ''
-        print(f"{text}\n{j}\n")
-        yield
           
 
 def get_finalidade_emissao(tabela_finalidade):
@@ -109,7 +180,6 @@ def get_numero_revisao(img):
     """
     Pega o numero da revisão de uma imagem.
     """
-    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
     text = image_to_string(img, lang='por', config='--psm 6')
     format_text = ''
     for sub in text.split('\n'):
@@ -125,8 +195,7 @@ def num_rev(text):
     Encontra o valor da revisão atual.
     """
     revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
-    text = str(max(revisao_atual))
-    return text
+    return str(max(revisao_atual))
 
 
 def tipo_format(text):
@@ -185,96 +254,12 @@ def verify_string(text1, text2):
             elif text1[i].replace('a', 'à') == text2[i]:
                 sub_result = True
         result_list.append(sub_result)
-    #RVerifica se algum erro foi encontrado.
+    #Verifica se algum erro foi encontrado.
     if False in result_list:
         return True
     else:
-        return False
+        return False    
 
-
-def get_list_docs(docs=[], extensions=[], label=None):
-    """
-    Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
-    """
-    list_docs = []
-    if extensions:
-        url1 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
-        request1 = get(url1, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-        response1 = request1.json()
-        url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
-        request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-        response2 = request2.json()
-        response = response1 + response2
-        bar = progress_bar(label, len(response), 'ETAPA 1/2')
-        next(bar)
-        for doc in response:
-            nome_doc = doc['Nome_Documento']
-            if nome_doc in docs or not docs:           
-                url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
-                request3 = get(url3, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-                response3 = request3.json()
-                ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1]
-                list_docs.append((nome_doc, ext))
-            next(bar)
-    return list_docs    
-
-
-def verify_doc(nome_doc):
-    """
-    Verifica se o documento está no greendocs.
-    """
-    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
-    request= get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    if request.reason == 'OK':
-        return True
-    else:
-        return False
-
-
-def download_doc(nome_doc):
-    """
-    Faz o download do documento com base no nome.
-    """
-    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30047'#30083
-    request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    arq = 'P:/APL/SEA/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
-    url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30047'#30083
-    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    with open(arq, 'wb') as file:
-        file.write(request2.content)
-    return arq
-
-
-def get_response(nome_doc):
-    """
-    nome_doc é o nome do documento no greendocs.
-    """
-    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    response_doc = request1.json()
-    request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-    response_id  = request2.json()
-    response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
-    for key in response_doc:
-        if type(response_doc[key]) == str:#Verificar se a revisão já foi liberada
-            response_doc[key] = response_doc[key].lower()
-        else:
-            response_doc[key] = ''
-    return response_doc
-
-
-def templates(file):
-    """
-    Verifica o tipo de arquivo para selecionar o melhor template.
-    """
-    #as funções devem retornar o erro 25 caso a identificação do template não seja encontrada.
-    if '.dwg' in file:
-        text_data = dwg_template(file)
-    elif '.xlsx' in file:
-        text_data = xlsx_template(file)
-    elif '.docx' in file:
-        text_data = docx_template(file)
-    return text_data
-    
 
 def dwg_template(file, file2=False):
     """
@@ -453,8 +438,7 @@ def xlsx_template(file):
     Extrai os textos do arquivo excel.
     """
     #Abre o arquivo de excel para converter de excel para pdf
-    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
-    jpg_file = file_converter(file, 'jpg')[0]
+    jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)    
     #Extrai as outras informações do excel.
@@ -514,7 +498,7 @@ def xlsx_template(file):
                       Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
                       Logo_Fornecedor]
     else:
-        return
+        return {'Tag_Documento':''}
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
     text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
@@ -525,7 +509,6 @@ def docx_template(file):
     """
     Extrai os textos do arquivo word.
     """
-    pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
     #Abre o arquivo de excel para converter de excel para pdf
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
@@ -560,12 +543,25 @@ def docx_template(file):
                   table[11].iloc[0], table[0].iloc[0], Numero_Revisao,
                   table[3].iloc[2], Finalidade_de_Emissao, Logo_Fornecedor]
     else:
-        return
+        return {'Tag_Documento':''}
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:str(values[i]).strip().lower() for i in range(len(keys))}
     text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
-    remove(file)
-    remove(jpg_file)
+    return text_data
+
+
+def templates(file):
+    """
+    Verifica o tipo de arquivo para selecionar o melhor template.
+    """
+    #as funções devem retornar o erro 25 caso a identificação do template não seja encontrada.
+    pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
+    if '.dwg' in file:
+        text_data = dwg_template(file)
+    elif '.xlsx' in file:
+        text_data = xlsx_template(file)
+    elif '.docx' in file:
+        text_data = docx_template(file)
     return text_data
 
 
@@ -633,7 +629,11 @@ def get_text_error(text_data, greendocs_data):
                    'conforme construído',
                    'cancelado')
     error_list = []
-    rev = num_rev(text_data["Numero_Revisao"])
+    if text_data.get('Numero_Revisao'):
+        rev = num_rev(text_data["Numero_Revisao"])
+    else:
+        text_data.pop('Numero_Revisao')
+        text_data.pop('Revisao_Projeto')
     for key in text_data:
         if key == "Revisao_do_Fornecedor":
             if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
@@ -664,7 +664,7 @@ def get_text_error(text_data, greendocs_data):
                 error_list.append(1)
             if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
                 error_list.append(3)
-        elif key == "Revisao_Projeto":
+        elif key == "Revisao_Projeto":#
             if text_data["Revisao_Projeto"] != rev:
                 error_list.append(39)
         elif key == "Nome_Documento":
@@ -678,7 +678,7 @@ def get_text_error(text_data, greendocs_data):
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
                 return [(25, erros[25])]
-        elif key == "Numero_Revisao":
+        elif key == "Numero_Revisao":#
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
             lines = text_data["Numero_Revisao"].split("\n")
@@ -699,7 +699,7 @@ def get_text_error(text_data, greendocs_data):
                             error_list.append(38)
                         if not line_words[-1] or not line_words[-2] or not line_words[-3]:
                             error_list.append(37)
-                            print(line)
+                            #print(line)
                         if not line_words[-4]:
                             error_list.append(36)
                         if not line_words[-5]:
@@ -767,102 +767,60 @@ def put_text(text_error, nome_doc, rev):
             status = "IA Verificou e não encontrou erros"
     else:
         status = "IA Falhou" 
-        text = 'Verificar log de erro'                
+        text = dict_error[0]                
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
     request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
     return request1.reason
 
 
-def check_file(nome_doc, file):
-    """
-    Verifica os erros do arquivo.
-    nome_doc: str
-        Nome do arquivo para consulta no greendocs
-    file: str
-        Local onde está o arquivo.
-    """
-    greendocs_data = get_response(nome_doc)
-    #Verifica o tipo de arquivo para obter os textos.
-    text_data = templates(file)
-    if '.dwg' in file:
-        text_data = dwg_template(file)
-    elif '.xlsx' in file:
-        text_data = xlsx_template(file)
-    elif '.docx' in file:
-        text_data = docx_template(file)
-    #Caso o template tenha a tag.
-    if text_data:
-        text_error = get_text_error(text_data, greendocs_data)
-    else:
-        text_error = [(25, 'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.')]
-    rev = int(greendocs_data['Numero_Revisao'])
-    return put_text(text_error, nome_doc, rev)
-
-
-def check_files(list_docs=None, label=None, extensions=['xlsx', 'docx', 'dwg']):
+def check_files(docs=None, extensions=['xlsx', 'docx', 'dwg'], label=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     time1 = time()
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
-    if not list_docs:
-        list_docs = get_list_docs([], extensions, label)
-    elif '.xlsx' in list_docs:
-        pd_wb = ExcelFile(list_docs)
-        pd_sheet = pd_wb.parse(header=None)
-        list_docs = get_list_docs(list(pd_sheet[0].values), extensions, label)
-    elif type(list_docs) == list:
-        list_docs = get_list_docs(list_docs, extensions, label)
+    list_docs = docs_options(docs, extensions, label)
     if not list_docs:
         return
     #Faz o download do documento e em seguida faz a verificação.
-    if 'greendocs_robodoc' not in listdir(r'P:\APL\SEA'):
-        mkdir(r'P:\APL\SEA\greendocs_robodoc')
+    if 'greendocs_robodoc' not in listdir('P:/APL/SEA'):
+        mkdir('P:/APL/SEA/greendocs_robodoc')
     bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2')
     next(bar)
-    with open(r'P:\APL\SEA\greendocs_robodoc\report.txt', 'w') as new_file:
+    with open('P:/APL/SEA/greendocs_robodoc/report.txt', 'w') as new_file:
         for nome_doc, ext in list_docs:
-            if ext in extensions and verify_doc(nome_doc):
-                file = download_doc(nome_doc)
-                next(bar)
-                greendocs_data = get_response(nome_doc)
-                next(bar)
-                #Verifica o tipo de arquivo para obter os textos, 
-                code_error = ''
-                try:
-                    text_data = templates(file)
-                except Exception as error:
-                    code_error = error
-                    text_data = None
-                next(bar)
-                #Caso o template tenha a tag.
-                if text_data:
-                    text_error = get_text_error(text_data, greendocs_data)
-                    next(bar)
-                    rev = int(greendocs_data['Numero_Revisao'])
-                    reason = put_text(text_error, nome_doc, rev)
-                    next(bar)
-                else:
-                    text_error = [(0, code_error)]
-                    next(bar)
-                    reason = 'Document Not Found'
-                    next(bar)
+            code_error = ''
+            file = download_doc(nome_doc)
+            next(bar)
+            greendocs_data = get_response(nome_doc)
+            next(bar)
+            #Verifica o tipo de arquivo para obter os textos. 
+            try:
+                text_data = templates(file)
+            except Exception as error:
+                code_error = error
+                text_data = None
+            next(bar)
+            #Caso o template tenha a tag.
+            if text_data:
+                text_error = get_text_error(text_data, greendocs_data)       
             else:
-                text_error = [(0,'O documento não está cadastrado no greendocs ou a extensão não está habilitada para verificação.')]
-                reason = 'Document Not Found'
-                for k in range(5):
-                    next(bar)
+                text_error = [(0, 'Verificar log de erro')]
+            next(bar)
+            rev = int(greendocs_data['Numero_Revisao'])
+            reason = put_text(text_error, nome_doc, rev)
+            next(bar)
+            if code_error:
+                text_error = [(0, code_error)]
+            new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
             new_file.write(f'Nome Documento: {nome_doc}\n')
             new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
             new_file.write(f'Reason: {reason}\n\n')
     dtime = time() - time1
     print(dtime)
-    return r'P:\APL\SEA\greendocs_robodoc\report.txt'    
-"""       
-root = Tk()
-file = askopenfilename()
-root.mainloop()
-#"""
-#text_error = check_file(file)
+    for file in listdir('P:/APL/SEA/greendocs_robodoc'):
+        if file != 'report.txt':
+            remove('P:/APL/SEA/greendocs_robodoc/'+file)
+    return 'P:/APL/SEA/greendocs_robodoc/report.txt'    

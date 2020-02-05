@@ -862,7 +862,7 @@ def a1_robodoc_open():
             extensions.append('xlsx')
         #if check3.get():
         #    extensions.append('dwg')
-        report = check_files(list_docs, f_l3, extensions)
+        report = check_files(list_docs, extensions, f_l3)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
