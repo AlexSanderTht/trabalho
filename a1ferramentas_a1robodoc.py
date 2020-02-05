@@ -458,32 +458,11 @@ def xlsx_template(file):
             'Nome_Documento', 'Tipo_de_Documento',
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor']
-    xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
     xlsx_template_30 = ('WSR-1965-100-G-TEM-0030', 'WSR-1965-100-G-TEM-0015', 'WSR-1965-100-G-TEM-0016', 'WSR-1965-100-G-TEM-0017', 
                         'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022', 
                         'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037')
-    if tag_documento in xlsx_template_31: 
-        Logo_Fornecedor = get_logo(img[340:480, 290:520])
-        Numero_Revisao = ''
-        c = 0
-        for j in range(2, 17):
-            if not isnull(pd_sheet[j].iloc[76]):
-                sub_str = f'{pd_sheet[0].iloc[c+12]} {pd_sheet[1].iloc[c+12]} {pd_sheet[j].iloc[76].strftime("%d/%m/%Y")} '           
-                for i in range(77, 81):
-                    sub_str += str(pd_sheet[j].iloc[i])+' '
-                Numero_Revisao += sub_str+'\n'
-        Finalidade_de_Emissao = ''
-        c = 0                              
-        for i in range(38, 60, 2):
-            if not isnull(pd_sheet[13].iloc[i]):
-                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
-            c+=1       
-        values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6], 
-                      pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1], 
-                      pd_sheet[10].iloc[0], pd_sheet[0].iloc[0], 
-                      Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
-                      Logo_Fornecedor]
-    elif tag_documento in xlsx_template_30: 
+    xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
+    if tag_documento in xlsx_template_30: 
         Logo_Fornecedor = get_logo(img[2040:2245, 1845:2155])
         Numero_Revisao = ''
         c = 0
@@ -499,6 +478,28 @@ def xlsx_template(file):
                       pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
                       pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
                       Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
+                      Logo_Fornecedor]
+    elif tag_documento in xlsx_template_31: 
+        Logo_Fornecedor = get_logo(img[340:480, 290:520])
+        Numero_Revisao = ''
+        c = 0
+        for j in range(2, 17):
+            if not isnull(pd_sheet[j].iloc[76]):
+                sub_str = f'{pd_sheet[0].iloc[c+12]} {pd_sheet[1].iloc[c+12]} {pd_sheet[j].iloc[76].strftime("%d/%m/%Y")} '           
+                for i in range(77, 81):
+                    sub_str += str(pd_sheet[j].iloc[i])+' '
+                Numero_Revisao += sub_str+'\n'
+            c+=1
+        Finalidade_de_Emissao = ''
+        c = 0                              
+        for i in range(38, 60, 2):
+            if not isnull(pd_sheet[13].iloc[i]):
+                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
+            c+=1       
+        values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6], 
+                      pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1], 
+                      pd_sheet[10].iloc[0], pd_sheet[0].iloc[0], 
+                      Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
                       Logo_Fornecedor]
     else:
         return {'Tag_Documento':''}
