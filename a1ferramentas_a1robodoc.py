@@ -4,12 +4,12 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
-#1.0.0
+#1.0.1
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
-#from matplotlib.pyplot import imshow, show, figure
+from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from time import sleep, time, strftime
@@ -153,10 +153,11 @@ def get_finalidade_emissao(tabela_finalidade):
     finalidade_emissao = ""
     for k in range(11):
         img2 = tabela_finalidade[y*k+5:y*(k+1)-5, 10:x-10]
-        #figure(figsize=(9.6, 7.2))
-        #imshow(img2, cmap="gray")                              
-        #show()
+        figure(figsize=(9.6, 7.2))
+        imshow(img2, cmap="gray")                              
+        show()
         msg = image_to_string(img2, lang='por', config='--psm '+psm)
+        print(msg)
         if msg.lower().strip() == 'x':
             finalidade_emissao = f"{k} {msg}"
             break
@@ -457,10 +458,10 @@ def xlsx_template(file):
             'Nome_Documento', 'Tipo_de_Documento',
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor']
+    xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
     xlsx_template_30 = ('WSR-1965-100-G-TEM-0030', 'WSR-1965-100-G-TEM-0015', 'WSR-1965-100-G-TEM-0016', 'WSR-1965-100-G-TEM-0017', 
                         'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022', 
                         'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037')
-    xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
     if tag_documento in xlsx_template_31: 
         Logo_Fornecedor = get_logo(img[340:480, 290:520])
         Numero_Revisao = ''
@@ -492,6 +493,7 @@ def xlsx_template(file):
                 for i in range(3, 7):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
+                c+=1
         Finalidade_de_Emissao = get_finalidade_emissao(img[770:1630, 2720:2810])
         values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
                       pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
