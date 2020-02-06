@@ -4,12 +4,12 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
-#1.0.1
+#1.0.2
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
-from matplotlib.pyplot import imshow, show, figure
+#from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from time import sleep, time, strftime
@@ -153,9 +153,9 @@ def get_finalidade_emissao(tabela_finalidade):
     finalidade_emissao = ""
     for k in range(11):
         img2 = tabela_finalidade[y*k+5:y*(k+1)-5, 10:x-10]
-        figure(figsize=(9.6, 7.2))
-        imshow(img2, cmap="gray")                              
-        show()
+        #figure(figsize=(9.6, 7.2))
+        #imshow(img2, cmap="gray")                              
+        #show()
         msg = image_to_string(img2, lang='por', config='--psm '+psm)
         print(msg)
         if msg.lower().strip() == 'x':
