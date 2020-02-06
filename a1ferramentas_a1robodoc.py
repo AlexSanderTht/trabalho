@@ -35,7 +35,7 @@ def get_list_docs(docs=[], extensions=[], label=None):
         request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
         response2 = request2.json()
         response = response1 + response2
-        bar = progress_bar(label, len(response), 'ETAPA 1/2')
+        bar = progress_bar(label, len(response), 'ETAPA 1/2 - Extraindo Pendências')
         next(bar)
         for doc in response:
             nome_doc = doc['Nome_Documento']
@@ -791,7 +791,7 @@ def check_files(docs=None, extensions=['xlsx', 'docx', 'dwg'], label=None):
     #Faz o download do documento e em seguida faz a verificação.
     if 'greendocs_robodoc' not in listdir('P:/APL/SEA'):
         mkdir('P:/APL/SEA/greendocs_robodoc')
-    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2')
+    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     with open('P:/APL/SEA/greendocs_robodoc/report.txt', 'w') as new_file:
         for nome_doc, ext in list_docs:
