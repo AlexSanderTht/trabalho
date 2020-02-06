@@ -52,6 +52,9 @@ def get_list_docs(docs=[], extensions=[], label=None):
 
 
 def docs_options(docs, extensions, label):
+    """
+    Verifica o tipo de arquivo para pegar a lista de documentos.
+    """
     list_docs = []
     if not docs:
         list_docs = get_list_docs([], extensions, label)
@@ -116,7 +119,32 @@ def file_converter(file, ext='pdf'):
     """
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
-        pass
+        #Abre o AutoCAD.
+        for i in range(2):
+            try:
+                acad = Dispatch("AutoCAD.Application")
+                break
+            except:
+                sleep(10)
+        dwg = acad.Documents.Open(file)        
+        #Configuração de impressão.
+        dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
+        dwg.ActiveLayout.PlotRotation = 1#Landscape
+        dwg.ActiveLayout.PaperUnits = 1#acMillimeters
+        dwg.ActiveLayout.PlotType = 1#acExtents
+        dwg.ActiveLayout.StandardScale = 0#acScaleToFit
+        dwg.ActiveLayout.CenterPlot = True
+        dwg.ActivePViewport.ShadePlot = 0#acShadePlotAsDisplayed
+        #Converte de DWG para PDF.
+        file = file.replace(".dwg", ".pdf")
+        dwg.Plot.PlotToFile(file)
+        path = file.replace("/"+file.split("/")[-1], "")    
+        while True:
+            if file.split("/")[-1] in listdir(path):
+                break
+        #dwg.Close()
+        #acad.Documents.Close()  
+        sleep(5)
     elif '.xlsx' in file:
         excel = Dispatch("Excel.Application")
         win32_wb = excel.Workbooks.open(file)
@@ -201,6 +229,9 @@ def num_rev(text):
 
 
 def tipo_format(text):
+    """
+    Encontra a sigla do tipo de documento.
+    """
     words = text.split(' ')
     if len(words[0]) == 2:
         return words[0]
@@ -263,111 +294,19 @@ def verify_string(text1, text2):
         return False    
 
 
-def dwg_template(file, file2=False):
+def dwg_template(file):
     """
     Verifica o tipo de arquivo e faz as converções necessárias para conseguir os textos,
     as posições precisam ser ajustadas para o correto funcionamento.
     file: str
-        Arquivo que os textos serão extraidos da legenda.
-    file2: bool
-        Caso seja necessário utilizar o arquivo com desenho.
+        Arquivo que será verificado.
     """
-    for i in range(2):
-        try:
-            acad = Dispatch("AutoCAD.Application")
-            break
-        except:
-            sleep(10)
-    dwg = acad.Documents.Open(file)
-    file = file.replace('.dwg', '.dxf')
-    dwg.SaveAs(file, 13)
-    dwg.Close()
-    dxf = readfile(file)
-    layouts.Layout.set_plot_type(dxf.modelspace(), 4)#window
-    layouts.Layout.set_plot_window(point1, point2)#lower left -> upper_right
-    layouts.Layout.plot_centered(dxf.modelspace(), True)
-    layouts.Layout.use_standard_scale(dxf.modelspace(), True)
-    layouts.Paperspace.page_setup(dxf.active_layout(), units='mm', rotation=0, name='ISO_expand_A1_(594.00_x_841.00_MM)', device='DWG To PDF.pc3')
-    layouts.Paperspace.get_paper_limits(dxf)
- 
-
-    
-    
-    
-    
-    #Abre o AutoCAD.
-    for i in range(2):
-        try:
-            acad = Dispatch("AutoCAD.Application")
-            break
-        except:
-            sleep(10)
-    dwg = acad.Documents.Open(file)        
-    
-    #Configuração de impressão.
-    #dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
-    #dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-    #dwg.ActiveLayout.PlotRotation = 0#Portrait
-    #dwg.ActiveLayout.PaperUnits = 1#acMillimeters
-    #dwg.ActiveLayout.PlotType = 4#acWindow
-    #dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
-    #dwg.ActiveLayout.CenterPlot = True
-    #Shade plot = As displayed
-    area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
-    point1 = (float64(area[0][0]+656), float64(area[0][1]))
-    point2 = (float64(area[1][0]), float64(area[1][1]-384))
-    #dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
-    #dwg.ActiveLayout.GetWindowToPlot()
-    #dwg.ActiveLayout.SetWindowToPlot(float64(dwg.Utility.GetPoint())[:2], float64(dwg.Utility.GetPoint())[:2])
-    #Converte de DWG para PDF.
-    file = file.replace(".dwg", ".pdf")
-    dwg.Plot.PlotToFile(file)
-    #Área de impressão do desenho
-    
-    if file2:
-        point1 = (float64(area[0][0]), float64(area[0][1]))
-        point2 = (float64(area[1][0]+656), float64(area[1][1]))
-        dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
-        file2 = file.replace('.pdf', '-draw.pdf')
-        dwg.Plot.PlotToFile(file2)          
-    path = file.replace("/"+file.split("/")[-1], "")    
-    while True:
-        if file.split("/")[-1] in listdir(path):
-            break
-    acad.Documents.Close()  
-    sleep(5)
-    #Converte de PDF para JPG.
-    if ".pdf" in file:
-        file1_pgs = []
-        pages = convert_from_path(file, poppler_path=poppler_path)
-        arq = file.replace(".pdf", "")
-        c = 0
-        for page in pages:
-            c+=1
-            file = f"{arq}-p{c}.jpg"
-            page.save(file, "JPEG")
-            file1_pgs.append(file)
     #Carrega o arquivo de imagem.
-    img = Image.open(file).convert('L') #Para converter imagem em PB
+    jpg_file = file_converter(file, 'jpg')
+    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Reduz o tamanho da imagem.
     img = img[-5915:-710, -4635:-50]
-    #Opção para conteúdo.
-    img2 = array([[0,0],[0,0]])
-    if file2:
-        if ".pdf" in file2:
-            file2_pgs = []
-            pages2 = convert_from_path(file2, poppler_path=poppler_path)
-            arq2 = file2.replace(".pdf", "")
-            c = 0
-            for page2 in pages2:
-                c+=1
-                file2 = f"{arq2}-p{c}.jpg"
-                page2.save(file2, "JPEG")
-                file2_pgs.append(file2)
-        if '.jpg' in file2:
-            img2 = Image.open(file2).convert('L') #Para converter imagem em PB
-            img2 = array(img2)
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
