@@ -636,8 +636,10 @@ def get_text_error(text_data, greendocs_data):
     if text_data.get('Numero_Revisao'):
         rev = num_rev(text_data["Numero_Revisao"])
     else:
-        text_data.pop('Numero_Revisao')
-        text_data.pop('Revisao_Projeto')
+        if 'Numero_Revisao' in text_data:
+            text_data.pop('Numero_Revisao')
+        if 'Revisao_Projeto' in text_data:
+            text_data.pop('Revisao_Projeto')
     for key in text_data:
         if key == "Revisao_do_Fornecedor":
             if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
