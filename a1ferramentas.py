@@ -24,7 +24,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
-from a1ferramentas_a1listdoc_beta_II import a1_list_doc
+from a1ferramentas_a1listdoc_beta_III import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
@@ -918,7 +918,6 @@ class Explica(object):
                     background='#e5e5e5', relief='solid', borderwidth=1,
                     font=("times", "11", "normal"))
         lb0.place(width=350, height=40, x = 2.5, y = 2.5)
-
 
 #GUI Principal.
 Usuario = GetUser()

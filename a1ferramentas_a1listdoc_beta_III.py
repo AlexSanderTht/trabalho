@@ -114,8 +114,9 @@ def put_text(tx, nome_doc, rev):
     request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
     return request1.reason
 
-def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido C-07-835462-024-C-DRW-0051
-    try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa
+def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido  
+    try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa C-07-835462-024-K-DRW-0375
+        #https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-C-DRW-0051&TipoItem=30029
         req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + documento + "&TipoItem=30029", auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
     except Exception as err:
         messagebox.showerror("Erro!",err)
@@ -154,18 +155,25 @@ def unzip(dir_doc):
         if ".zip" in file:
             n_arqs += 1
     
+    label.place(width=400)
+    label.configure(text="DESCOMPACTANDO, AGUARDE")
+    label.update()
+    
     for file in files:
         if ".zip" in file:
             with ZipFile(dir_doc+"/"+file) as myzip:
                 name_list = myzip.namelist()
                 for name in name_list:
-                    myzip.extract(name, path=dir_doc+"/")
+                    try:
+                        myzip.extract(name, path=dir_doc+"/")
+                    except Exception as Ex: 
+                        messagebox.showerror("Erro!","Erro na descompactação do arquivo:"+ dir_doc+"/"+file +" \n"+Ex)
 
             if label: #Cria barra de progresso
                 label.place(width=int(400*n_arq/n_arqs))
-                if 100*n_arq/n_arqs > 25 and not(100*n_arq/n_arqs > 100):
+                if 100*n_arq/n_arqs > 12 and not(100*n_arq/n_arqs > 100):
                     label.configure(text=str(round(100*n_arq/n_arqs,2))+"%",anchor="center")
-                elif 100*n_arq/n_arqs > 25: #eASTER eGG
+                elif 100*n_arq/n_arqs > 100: #eASTER eGG
                     label.configure(text="STONK$%",anchor="center")
                 label.update()
                 n_arq += 1  
@@ -175,50 +183,6 @@ def unzip(dir_doc):
     label.configure(text="100%")
     label.update()
     return True
-
-def upload(arq,ldu):
-    ext_arq = arq.split(".")[-1] 
-    ext = "." + ext_arq #Constroi a extensão do arquivo
-    try:
-        print(arq.replace(ext,""))
-        
-        nome = ldu[ldu["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["CÓDIGO"] #Nome do documento Em forma de Tupple
-        cod =  nome[nome.index[0]]
-        print(cod)
-        rev = ldu[ldu["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["REV_DOC"] #Número da revisão Em forma de Tupple
-        print(rev)
-        rev = rev[rev.index[0]]
-        print(rev)
-    except:
-        try:
-            nome = ldu[ldu["CÓDIGO"] == arq.replace(ext,"")]["CÓDIGO"] #Nome do documento Em forma de Tupple
-            cod =  nome[nome.index[0]]
-            print(cod)
-            rev = ldu[ldu["CÓDIGO"] == arq.replace(ext,"")]["REV_DOC"] #Número da revisão Em forma de Tupple
-            rev = rev[rev.index[0]]
-        except:
-            print("Deu tudo errado")
-            cod = ""
-            return
-            
-    #Gerando URL
-    url = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento=" + nome + "&TipoItem=30029"#&RevisaoDocumento=" + rev
-    
-    try:
-        urlf = url[url.index[0]] #Url Final em formato de string
-    except:
-        urlf = url
-
-
-    print(dir_doc + "/" + arq)
-    up = {'file': open(dir_doc + "/" + arq, 'rb')} #Informa arquivo para Upload
-    print(urlf)
-    try:
-        r = put(urlf,files=up,auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-        print(r.text)
-        print(r.status_code)
-    except:
-        print("Não funcionou o Upload")
 
 def Verifica(direc,os,tipo):
     try:
@@ -289,6 +253,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
             FILES = listdir(dir_doc)
             ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
             for FILE in FILES:
+                 
                 if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
                     book = xlrd.open_workbook(dir_doc + "/" + FILE) #abre a workbook que contém o arquivo da vez
                     nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
@@ -309,11 +274,13 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 ext_arq = arq.split(".")[-1]
                                 ext = "." + ext_arq
                                 arq_name = arq.replace(ext,"")
-                                if not((".xls" in arq_name) and (arq_name[2]=="-") and (len(arq_name) < 15)) and ((arq_name in lis_doc.cell(rowx=i,colx=1).value) or 
-                                       (arq_name in lis_doc.cell(rowx=i,colx=2).value) or (arq_name in lis_doc.cell(rowx=i,colx=3).value)):
-                                    arq_lin = arq_name #Arquivo da linha em questão
+                                if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in lis_doc.cell(rowx=i,colx=1).value) or 
+                                       (arq_name in lis_doc.cell(rowx=i,colx=2).value) or (arq_name in lis_doc.cell(rowx=i,colx=3).value)) and not(".zip" in arq):
+                                    arq_lin = arq #Arquivo da linha em questão
+                                elif ((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) or (".zip" in arq):
+                                    print(arq)
                                 else:
-                                    arq_tx = arq_name
+                                    arq_tx = arq_name #O arquivo não está na lista
                                     
                             if arq_lin: #Se o arquivo da linha não for vazio
                                 #A disciplina é utilizado no método PUT dos metadados
@@ -330,10 +297,12 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 
                                 if label: #Cria barra de progresso
                                     label.place(width=int(400*n_doc/n_arqs))
-                                    if 100*n_doc/n_arqs > 25:
+                                    if 100*n_doc/n_arqs > 10 and 100*n_doc/n_arqs <= 100:
                                         label.configure(text=str(round(100*n_doc/n_arqs,2))+"%",anchor="center")
-                                    elif 100*n_doc/n_arqs > 25: #eASTER eGG
+                                    elif 100*n_doc/n_arqs > 100: #eASTER eGG
                                         label.configure(text="STONK$%",anchor="center")
+                                    else:
+                                        label.configure(text="",anchor="center")
                                     label.update()
                                     n_doc += 1
                                     
@@ -358,6 +327,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                     rev_doc1 = rev_doc
                                 elif not(n_cliente_1) and (n_cliente_2): #se número do cliente 2 estiver vazio, copiar código e rev do cliente 1
                                     n_cliente_1 = n_cliente_2
+                                    n_cliente_2 = np.nan
                                     rev_doc1 = rev_doc
                                     rev_doc2 = np.nan
                                 elif (n_cliente_1) and not(n_cliente_2): #se número do cliente 2 estiver vazio, deixar rev cliente 2 vazio 
@@ -399,7 +369,12 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                               "FINALIDADE DOC":[finalidade],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]}))
                                             ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                             gera_novo = True
-                                            
+                                            #disp = '{"NomeAtividade":"Disponível para informação"}'
+                                            #update_url2 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM&Campos='+str(disp)
+                                            #pdate2 = put(update_url2, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
+                                            #print("Texto do Update DE DOC NOVO: " + pdate2.text)
+                                            #print("Status: ",pdate2.status_code)
+                                    
                                             #Criar - SPRINT IV
                                             #Realizar Upload
                                         else:
@@ -411,7 +386,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                     cadastrado = True
                                     cod = lis_doc.cell(rowx=i,colx=2).value
                                 
-                                print("Cadastro: ", (cadastrado == True) and not(gera_novo))
+                                #print("Cadastro: ", (cadastrado == True) and not(gera_novo))
                                 if (cadastrado == True) and not(gera_novo): #Documentos já cadastrados
                                     #Gerando o DataFrame com as informações da linha, uma linha por vez
                                     cod = cod = lis_doc.cell(rowx=i,colx=3).value
@@ -422,19 +397,36 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                      "FINALIDADE DOC":[finalidade],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                     ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                     gera_cad = True
-                                
+                                    
                                     #Update da informação
-                                    campos_text = f'''"Nome_Documento":"{cod}","NomeAtividade":"Criado/Em alteração","Finalidade_do_documento":"{finalidade}","Numero_do_cliente":"{n_cliente_1}",
-                                                      "Revisao_do_cliente":"{rev_doc}","Numero_do_Cliente_2":"{n_cliente_2}","Revisao_do_cliente_2":"{rev_doc2}","Cadastrado_Por":"{user_final}",
-                                                      "Pastas":"{pasta}","GR_Cliente":"{cod_gr}","Data_GRC":"{data_gr}","Cliente_Doc_Externo":"ANDRITZ","Disciplina":"{disciplina}",
-                                                      "Titulo_do_Documento_Externo":"{arq_lin}","TAG":"{tag}","Codigo_do_Documento":"{cod}","Numero_da_OS":"{num_os}"'''
-                                    update_url = f'''https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario=&Campos={campos_text}
-                                                     &RevisaoDocumento={rev_doc}&GerarRevisao=SIM'''
+                                    campos_text = '{"Nome_Documento":"'+cod+'","NomeAtividade":"Criado/Em alteração","Finalidade_do_documento":"'+finalidade+'",'
+                                    campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
+                                    campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)+'",'
+                                    campos_text += '"Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(arq_name)+'",'
+                                    campos_text += '"TAG":"'+str(tag)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'+str(num_os)+'"}'
+                                    update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM&Campos='+str(campos_text)
+                                    
+                                    print("\n\n")
+                                    print(campos_text)
+                                    print("\n\n")
                                     print(update_url)
-                                    #req_pdate = put(update_url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-                                    #print(req_pdate.text)
-                                    #print(req_pdate.response)
+                                    print("\n\n")
+                                    #Update dos campos do arquivo
+                                    req_pdate = put(update_url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
+                                    print("Texto do pDate: " + req_pdate.text)
+                                    print("Pdate Status: ",req_pdate.status_code)
                                     #Upload do arquivo
+                                    urlf = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento=" + cod + "&TipoItem=30029"
+                                    up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
+                                    r = put(urlf,files=up,auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+                                    print("Texto Upload: "+r.text)
+                                    print("Status: ",r.status_code)
+                                    #Liberação para disponível para informação
+                                    disp = '{"NomeAtividade":"Disponível para informação"}'
+                                    update_url2 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM&Campos='+str(disp)
+                                    pdate2 = put(update_url2, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
+                                    print("Texto do Update: " + pdate2.text)
+                                    print("Status: ",pdate2.status_code)
                                     
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
                                 arq_blank.append(arq_tx)
@@ -459,7 +451,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                 label.update()
                 messagebox.showinfo("Sucesso!","A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
     
-        print(arq_blank)
+        print("ARQUIVOS EM BRANCO: \n",arq_blank)
         if arq_blank.__len__() > 0: #Se a lista de documentos cagados for maior que zero, então:
             messagebox.showerror("Erro de preenchimento","Os arquivos a seguir não constam em nenhuma das LDs" + str(arq_blank))
             salva_txt(dir_doc, arq_blank) #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
@@ -471,7 +463,8 @@ def salva_txt(dir_F, arqs): #Essa função salva em um TXT um vetor
     txt = open(dir_F+"/lista_Faltante.txt", "w")
     txt.write("Documentos que não estão em nenhuma das LD´s:\n\n")
     for i in range(0,len(arqs),1):
-        txt.write(arqs[i]+"\n\n")
+        if not(".zip" in arqs[i] or (".xls" in arqs[i] and arqs[i][2] == "-")):
+            txt.write(arqs[i]+"\n\n")
         next
     txt.close()
 
@@ -513,19 +506,19 @@ def a1_list_doc():
     
     lpasta = Label(frame1, text="Pasta:",anchor="center")
     lpasta.place(width=30, height=20, x=5, y=10)
-    cmb_pasta = ttk.Combobox(frame1, values = [row for row in unidades['unidade']], state = "readonly")
+    cmb_pasta = ttk.Combobox(frame1, values = [row for row in unidades['unidade']], state = "disabled") #readonly
     cmb_pasta.current(0)
     cmb_pasta.place(width=180, height=20, x=40, y=10)
     
     los = Label(frame1, text="OS:",anchor="center")
     los.place(width=30, height=20, x=5, y=50)
-    cmb_os = ttk.Combobox(frame1, values = [row for row in area_os['NUMERO_OS']], state = "readonly")
+    cmb_os = ttk.Combobox(frame1, values = [row for row in area_os['NUMERO_OS']], state = "disabled") #readonly
     cmb_os.current(0)
     cmb_os.place(width=180, height=20, x=40, y=50)
     
     ltipo = Label(frame1, text="Tipo:",anchor="center")
     ltipo.place(width=30, height=20, x=5, y=90)
-    cmb_tipo = ttk.Combobox(frame1, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "readonly")
+    cmb_tipo = ttk.Combobox(frame1, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "disabled") #readonly
     cmb_tipo.current(0)
     cmb_tipo.place(width=180, height=20, x=40, y=90)
     

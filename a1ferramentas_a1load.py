@@ -97,7 +97,7 @@ def ler():
             messagebox.showinfo("Aviso", "Download realizado com Sucesso! Na pasta: " + path)#"P:/TRANSF/A1_LOAD_"+GetUser().replace(".","_")+"/")
             gerar_book()
     else:
-        messagebox.showinfo("Aviso", "Você não tem permissão para usar esse recurso no momento, entre em contato com o SEA")
+        messagebox.showinfo("Aviso", "O seu usuário: "+ GetUser() +" não tem permissão para usar esse recurso no momento, entre em contato com o SEA")
     print(NDown)
     if NDown:
         try:
