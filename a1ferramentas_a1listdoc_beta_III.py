@@ -56,46 +56,6 @@ def GetUser():
     usuario = user[9:-8] #+"@a1.ind.br" #Caso o e-mail seja requerido
     return usuario
 
-def config_put():
-    """
-    Essa função cria uma tela para perguntar ao usuário o tipo de item necessário
-    """
-    Usuario = GetUser()
-    #GUI Principal.
-    frame2 = Toplevel() #MUDAR QUANDO PASSAR PARA O A1 FERRAMENTAS
-    frame2.resizable(False,False)
-    frame2.title("A1_Fluxodoc, Olá "+ Usuario)
-    frame2.focus_set()
-    frame2.grab_set()
-    frame2.iconbitmap("icons/A1Ferramentas.ico")
-    w = 210 # Largura da tela da interface
-    h = 230 # Altura da tela da interface
-    bg = Canvas(frame2, bg="white", width=w, height=h)
-    # Altura e largura da tela em que o programa está rodando
-    ws = frame2.winfo_screenwidth() # largura da tela
-    hs = frame2.winfo_screenheight() # altura da tela
-    # Calcula o centro da tela
-    x = (ws/2) - (w/2)
-    y = (hs/2) - (h/2)
-    # Posiciona o centro da interface no centro da tela
-    frame2.geometry('%dx%d+%d+%d' % (w, h, x, y))
-    lf0 = LabelFrame(frame2, text="")
-    lf0.place(width=w,height=h,x=0,y=0)
-    
-    pload = PhotoImage(file = "icons/btnUpload.png") #Carrega o botão de Cadastrar da pasta icons
-    
-    l0 = Label(frame2, text="Barra de Progresso:", bg="#f0f0f0", anchor="center")
-    l0.place(width=120, height=20, x=5, y=175)
-    
-    l0 = Label(frame2, bg="#f58c32", anchor="center")
-    l0.place(width=200, height=20, x=5, y=200)
-    
-    b0 = Button(lf0)
-    b0.config(image=pload, command=lambda: gera_ld(label = l0), width="150", height="60", bd=0)
-    b0.place(x=30,y=20)
-    
-    bg.pack()
-    frame2.mainloop()
 
 def criar_item(nome_doc,tx,usuario):
     """
@@ -479,6 +439,9 @@ def a1_list_doc():
     tipos_item = cadastro.parse(sheet_name=2)
     unidades = cadastro.parse(sheet_name=5)
     
+    with open('P:/APL/SEA/A1Ferramentas/exe_path.txt') as file:
+        exe_path = file.readline()
+    
     Usuario = GetUser()
     Email = GetMail()
     #GUI Principal.
@@ -487,7 +450,7 @@ def a1_list_doc():
     frame1.title("A1_Fluxodoc, Olá "+ Usuario)
     frame1.focus_set()
     frame1.grab_set()
-    frame1.iconbitmap("icons/A1Ferramentas.ico")
+    frame1.iconbitmap(exe_path+"icons/A1Ferramentas.ico")
     w = 410 # Largura da tela da interface
     h = 180 # Altura da tela da interface
     bg = Canvas(frame1, bg="white", width=w, height=h)
@@ -502,7 +465,7 @@ def a1_list_doc():
     lf0 = LabelFrame(frame1, text="")
     lf0.place(width=w,height=h,x=0,y=0)
     
-    gerar_ld = PhotoImage(file = "icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
+    gerar_ld = PhotoImage(file = exe_path+"icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
     
     lpasta = Label(frame1, text="Pasta:",anchor="center")
     lpasta.place(width=30, height=20, x=5, y=10)
