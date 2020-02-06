@@ -81,7 +81,6 @@ def download_doc(nome_doc):
         file.write(request2.content)
     return arq
 
-
 def get_response(nome_doc):
     """
     nome_doc é o nome do documento no greendocs.
