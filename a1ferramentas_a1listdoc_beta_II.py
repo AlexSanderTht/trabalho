@@ -441,6 +441,7 @@ def gera_ld(**kwargs): #Essa função gera uma LD com os dados provenientes da l
                                 rev_doc1 = rev_doc
                             elif not(n_cliente_1) and (n_cliente_2): #se número do cliente 2 estiver vazio, copiar código e rev do cliente 1
                                 n_cliente_1 = n_cliente_2
+                                n_cliente_2 = np.nan
                                 rev_doc1 = rev_doc
                                 rev_doc2 = np.nan
                             elif (n_cliente_1) and not(n_cliente_2): #se número do cliente 2 estiver vazio, deixar rev cliente 2 vazio 
