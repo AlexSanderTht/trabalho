@@ -42,7 +42,7 @@ from zipfile import ZipFile
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
     path = "C:/Users/"+GetUser()+"/Downloads/A1_LOAD_"+GetUser().replace(".","_")+"/"
-    users = open(f"P:\APL\SEA\A1Ferramentas\load.txt")
+    users = open(r"P:\APL\SEA\A1Ferramentas\load.txt")
     usuarios = users.read()
     if GetUser() in usuarios:
         try:
