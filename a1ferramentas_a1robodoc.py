@@ -4,7 +4,7 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
-#1.0.2
+#1.1.0
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
@@ -81,6 +81,7 @@ def download_doc(nome_doc):
         file.write(request2.content)
     return arq
 
+
 def get_response(nome_doc):
     """
     nome_doc é o nome do documento no greendocs.
@@ -116,6 +117,7 @@ def file_converter(file, ext='pdf'):
     Converte o formato do arquivo para o arquivo indicado,
     o formato padrão final é em pdf.
     """
+    #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
         #Abre o AutoCAD.
@@ -128,6 +130,7 @@ def file_converter(file, ext='pdf'):
         dwg = acad.Documents.Open(file)        
         #Configuração de impressão.
         dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
+        dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
         dwg.ActiveLayout.PlotRotation = 1#Landscape
         dwg.ActiveLayout.PaperUnits = 1#acMillimeters
         dwg.ActiveLayout.PlotType = 1#acExtents
@@ -158,8 +161,7 @@ def file_converter(file, ext='pdf'):
         win32_docx.ExportAsFixedFormat(file, 17)
         win32_docx.Close()
         #docx.Quit()
-    elif '.pdf' in file:
-        pass
+    #Segunda conversão de tipo.
     if ext == 'pdf':
         return file
     elif ext == 'jpg':
@@ -168,6 +170,8 @@ def file_converter(file, ext='pdf'):
             file = file.replace('.pdf', '.jpg')
             page.save(file, "JPEG")
             return file
+    elif ext == 'docx':
+        pass
           
 
 def get_finalidade_emissao(tabela_finalidade):
@@ -305,7 +309,6 @@ def dwg_template(file):
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Reduz o tamanho da imagem.
-    img = img[-5915:-710, -4635:-50]
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
