@@ -920,13 +920,13 @@ class Explica(object):
         lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 
 #GUI Principal.
-#with open('log.txt', 'a+') as log_file:
-#    log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
+Usuario = GetUser()
+with open('P:/APL/SEA/USUARIO/log.txt', 'a+') as log_file:
+    log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
 root = Tk()
 exe_path = ''
 with open('P:/APL/SEA/A1Ferramentas/exe_path.txt') as file:
     exe_path = file.readline()
-Usuario = GetUser()
 root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
 root.iconbitmap(exe_path+"icons/A1Ferramentas.ico")
@@ -1018,5 +1018,5 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
 root.mainloop()
-#with open('log.txt', 'a+') as log_file:
-#    log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
+with open('P:/APL/SEA/USUARIO/log.txt', 'a+') as log_file:
+    log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
