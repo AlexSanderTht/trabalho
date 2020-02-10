@@ -4,6 +4,7 @@ Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
 """
+#1.1.1
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
@@ -34,7 +35,7 @@ def get_list_docs(docs=[], extensions=[], label=None):
         request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
         response2 = request2.json()
         response = response1 + response2
-        bar = progress_bar(label, len(response), 'ETAPA 1/2')
+        bar = progress_bar(label, len(response), 'ETAPA 1/2 - Extraindo Pendências')
         next(bar)
         for doc in response:
             nome_doc = doc['Nome_Documento']
@@ -51,6 +52,9 @@ def get_list_docs(docs=[], extensions=[], label=None):
 
 
 def docs_options(docs, extensions, label):
+    """
+    Verifica o tipo de arquivo para pegar a lista de documentos.
+    """
     list_docs = []
     if not docs:
         list_docs = get_list_docs([], extensions, label)
@@ -113,9 +117,36 @@ def file_converter(file, ext='pdf'):
     Converte o formato do arquivo para o arquivo indicado,
     o formato padrão final é em pdf.
     """
+    #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
-        pass
+        #Abre o AutoCAD.
+        for i in range(2):
+            try:
+                acad = Dispatch("AutoCAD.Application")
+                break
+            except:
+                sleep(10)
+        dwg = acad.Documents.Open(file)        
+        #Configuração de impressão.
+        dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
+        dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
+        dwg.ActiveLayout.PlotRotation = 1#Landscape
+        dwg.ActiveLayout.PaperUnits = 1#acMillimeters
+        dwg.ActiveLayout.PlotType = 1#acExtents
+        dwg.ActiveLayout.StandardScale = 0#acScaleToFit
+        dwg.ActiveLayout.CenterPlot = True
+        dwg.ActivePViewport.ShadePlot = 0#acShadePlotAsDisplayed
+        #Converte de DWG para PDF.
+        file = file.replace(".dwg", ".pdf")
+        dwg.Plot.PlotToFile(file)
+        path = file.replace("/"+file.split("/")[-1], "")    
+        while True:
+            if file.split("/")[-1] in listdir(path):
+                break
+        #dwg.Close()
+        #acad.Documents.Close()  
+        sleep(5)
     elif '.xlsx' in file:
         excel = Dispatch("Excel.Application")
         win32_wb = excel.Workbooks.open(file)
@@ -130,8 +161,7 @@ def file_converter(file, ext='pdf'):
         win32_docx.ExportAsFixedFormat(file, 17)
         win32_docx.Close()
         #docx.Quit()
-    elif '.pdf' in file:
-        pass
+    #Segunda conversão de tipo.
     if ext == 'pdf':
         return file
     elif ext == 'jpg':
@@ -140,6 +170,8 @@ def file_converter(file, ext='pdf'):
             file = file.replace('.pdf', '.jpg')
             page.save(file, "JPEG")
             return file
+    elif ext == 'docx':
+        pass
           
 
 def get_finalidade_emissao(tabela_finalidade):
@@ -156,13 +188,14 @@ def get_finalidade_emissao(tabela_finalidade):
         #imshow(img2, cmap="gray")                              
         #show()
         msg = image_to_string(img2, lang='por', config='--psm '+psm)
+        print(msg)
         if msg.lower().strip() == 'x':
             finalidade_emissao = f"{k} {msg}"
             break
     return finalidade_emissao
 
 
-def get_logo(img, rel=0.05):
+def fill_verify(img, rel=0.05):
     """
     Verifica se o preenchimento da área é maior que a relação fornecida,
     ao final retorna 
@@ -171,9 +204,9 @@ def get_logo(img, rel=0.05):
     size = img.shape[0]*img.shape[1]
     rel_size = img.sum()/size
     if rel_size > rel:
-        return 'logo'
+        return True
     else:
-        return ''
+        return False
 
 
 def get_numero_revisao(img):
@@ -199,6 +232,9 @@ def num_rev(text):
 
 
 def tipo_format(text):
+    """
+    Encontra a sigla do tipo de documento.
+    """
     words = text.split(' ')
     if len(words[0]) == 2:
         return words[0]
@@ -261,111 +297,19 @@ def verify_string(text1, text2):
         return False    
 
 
-def dwg_template(file, file2=False):
+def dwg_template(file):
     """
     Verifica o tipo de arquivo e faz as converções necessárias para conseguir os textos,
     as posições precisam ser ajustadas para o correto funcionamento.
     file: str
-        Arquivo que os textos serão extraidos da legenda.
-    file2: bool
-        Caso seja necessário utilizar o arquivo com desenho.
+        Arquivo que será verificado.
     """
-    for i in range(2):
-        try:
-            acad = Dispatch("AutoCAD.Application")
-            break
-        except:
-            sleep(10)
-    dwg = acad.Documents.Open(file)
-    file = file.replace('.dwg', '.dxf')
-    dwg.SaveAs(file, 13)
-    dwg.Close()
-    dxf = readfile(file)
-    layouts.Layout.set_plot_type(dxf.modelspace(), 4)#window
-    layouts.Layout.set_plot_window(point1, point2)#lower left -> upper_right
-    layouts.Layout.plot_centered(dxf.modelspace(), True)
-    layouts.Layout.use_standard_scale(dxf.modelspace(), True)
-    layouts.Paperspace.page_setup(dxf.active_layout(), units='mm', rotation=0, name='ISO_expand_A1_(594.00_x_841.00_MM)', device='DWG To PDF.pc3')
-    layouts.Paperspace.get_paper_limits(dxf)
- 
-
-    
-    
-    
-    
-    #Abre o AutoCAD.
-    for i in range(2):
-        try:
-            acad = Dispatch("AutoCAD.Application")
-            break
-        except:
-            sleep(10)
-    dwg = acad.Documents.Open(file)        
-    
-    #Configuração de impressão.
-    #dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
-    #dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-    #dwg.ActiveLayout.PlotRotation = 0#Portrait
-    #dwg.ActiveLayout.PaperUnits = 1#acMillimeters
-    #dwg.ActiveLayout.PlotType = 4#acWindow
-    #dwg.ActiveLayout.StandardScale = 0#acScaleToFit  
-    #dwg.ActiveLayout.CenterPlot = True
-    #Shade plot = As displayed
-    area = dwg.ModelSpace.Item(0).GetBoundingBox()#Área de impressão x,y,z
-    point1 = (float64(area[0][0]+656), float64(area[0][1]))
-    point2 = (float64(area[1][0]), float64(area[1][1]-384))
-    #dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
-    #dwg.ActiveLayout.GetWindowToPlot()
-    #dwg.ActiveLayout.SetWindowToPlot(float64(dwg.Utility.GetPoint())[:2], float64(dwg.Utility.GetPoint())[:2])
-    #Converte de DWG para PDF.
-    file = file.replace(".dwg", ".pdf")
-    dwg.Plot.PlotToFile(file)
-    #Área de impressão do desenho
-    
-    if file2:
-        point1 = (float64(area[0][0]), float64(area[0][1]))
-        point2 = (float64(area[1][0]+656), float64(area[1][1]))
-        dwg.ActiveLayout.SetWindowToPlot(point1, point2)#Comando não está funcionando. 
-        file2 = file.replace('.pdf', '-draw.pdf')
-        dwg.Plot.PlotToFile(file2)          
-    path = file.replace("/"+file.split("/")[-1], "")    
-    while True:
-        if file.split("/")[-1] in listdir(path):
-            break
-    acad.Documents.Close()  
-    sleep(5)
-    #Converte de PDF para JPG.
-    if ".pdf" in file:
-        file1_pgs = []
-        pages = convert_from_path(file, poppler_path=poppler_path)
-        arq = file.replace(".pdf", "")
-        c = 0
-        for page in pages:
-            c+=1
-            file = f"{arq}-p{c}.jpg"
-            page.save(file, "JPEG")
-            file1_pgs.append(file)
     #Carrega o arquivo de imagem.
-    img = Image.open(file).convert('L') #Para converter imagem em PB
+    jpg_file = file_converter(file, 'jpg')
+    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
+    img = rot90(img, k=1)#Verificar se todas as imagens precisam de rotação.
     #Reduz o tamanho da imagem.
-    img = img[-5915:-710, -4635:-50]
-    #Opção para conteúdo.
-    img2 = array([[0,0],[0,0]])
-    if file2:
-        if ".pdf" in file2:
-            file2_pgs = []
-            pages2 = convert_from_path(file2, poppler_path=poppler_path)
-            arq2 = file2.replace(".pdf", "")
-            c = 0
-            for page2 in pages2:
-                c+=1
-                file2 = f"{arq2}-p{c}.jpg"
-                page2.save(file2, "JPEG")
-                file2_pgs.append(file2)
-        if '.jpg' in file2:
-            img2 = Image.open(file2).convert('L') #Para converter imagem em PB
-            img2 = array(img2)
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
@@ -375,15 +319,16 @@ def dwg_template(file, file2=False):
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor', 'Conteudo']
     #Lista de imagens.
-    tag_documento = (rot90(img[-2085:-953, -235:-5], k=3),'3')
-    tag_documento = image_to_string(tag_documento[0], lang='por', config='--psm '+tag_documento[1])
-    if not tag_documento:
-        return 
-    values = [(img[-430:-250, -925:-250],'12'), (img[-425:-260, -3600:-2110],'11'), (img[-645:-450, -3600:-270],'10'), 
-                  (img[-770:-600, -3610:-300],'6'), (img[-920:-800, -3600:-1452],'7'), (img[-1200:-1075, -1485:-270],'6'), 
-                  (img[-1395:-1220, -2410:-265],'13'), (img[-1370:-1225, -4470:-2450],'9'), 
-                  (img[-2720:-1420, -4575:-260],'4'), (img[-1060:-930, -3610:-1490],'1'), (img[-5170:-2990, -1740:-1490],'10'),
-                  (img[-760:-255, -4580:-3625],'10'), (img2,'3')]
+    tag_documento = (rot90(img[3975:4325, 6415:6480], k=3),'3')
+    tag_documento = image_to_string(tag_documento[0], lang='por', config='--psm '+tag_documento[1])[:23]
+    dwg_template = ['WSR-1965-100-G-TEM-0007']
+    if tag_documento not in dwg_template:
+        return {'Tag_Documento':''}
+    values = [(img[4490:4535, 6195:6400],'12'), (img[4490:4540, 5370:5825],'11'), (img[4425:4480, 5370:6400],'10'), 
+                  (img[4380:4425, 5370:6400],'6'), (img[4340:4375, 5375:6030],'7'), (img[4250:4285, 6030:6395],'6'), 
+                  (img[4190:4240, 5840:6400],'13'), (img[4190:4240, 5075:5730],'9'), 
+                  (img[3780:4180, 5075:6400],'4'), (img[4290:4335, 5370:6025],'1'), (img[3025:3690, 5950:6020],'10'),
+                  (img[4380:4535, 5070:5360],'10'), (img[145:4540, 230:5060],'3')]
     #keys = ['Conteudo']
     #values = [(img2, '3')]
     #Dicionário que ira receber os textos.
@@ -394,36 +339,14 @@ def dwg_template(file, file2=False):
         #imshow(text_data[key][0], cmap="gray")
         #show()
         #psm_test(text_data[key][0])
-        if key == 'Finalidade_de_Emissao':           
-            tabela_finalidade, psm = text_data['Finalidade_de_Emissao'][0], text_data['Finalidade_de_Emissao'][1]
-            text_data['Finalidade_de_Emissao'] = ""
-            for k in range(11):
-                img2 = tabela_finalidade[200*k+10:200*(k+1)-20, 10:250]
-                #figure(figsize=(9.6, 7.2))
-                #imshow(img2, cmap="gray")                              
-                #show()
-                msg = image_to_string(img2, lang='por', config='--psm '+psm)
-                if msg.lower().replace(' ','') != '':
-                    text_data['Finalidade_de_Emissao'] = f"{k} {msg}"
-                    break        
+        if key == 'Finalidade_de_Emissao':
+            text_data['Finalidade_de_Emissao'] = get_finalidade_emissao(text_data['Finalidade_de_Emissao'][0])
         elif key == 'Logo_Fornecedor':
-            img2 = 1*(text_data['Logo_Fornecedor'][0] < 220)
-            size = img2.shape[0]*img2.shape[1]
-            rel_size = img2.sum()/size
-            if rel_size > 0.05:
-                text_data['Logo_Fornecedor'] = 'logo'
-            else:
-                text_data['Logo_Fornecedor'] = ''
+            text_data['Logo_Fornecedor'] = fill_verify(text_data['Logo_Fornecedor'][0])
         elif key == 'Conteudo':
-            img2 = 1*(text_data['Conteudo'][0] < 220)
-            size = img2.shape[0]*img2.shape[1]
-            rel_size = img2.sum()/size
-            if rel_size > 0.005:
-                text_data['Conteudo'] = 'conteudo'
-            else:
-                text_data['Conteudo'] = ''            
+            text_data['Conteudo'] = fill_verify(text_data['Conteudo'][0], 0.005)#rel_size pode depender do documento.           
         else:
-            text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto
+            text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto.
         if ':' in text_data[key]:
             text_data[key] = text_data[key].split(':')[1]
         text_data[key] = text_data[key].strip().lower()
@@ -450,7 +373,7 @@ def xlsx_template(file):
             tag_documento = pd_sheet[j].iloc[-1][:23]
             break
     if not tag_documento:
-        return
+        return {'Tag_Documento':''}
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento',
@@ -460,8 +383,25 @@ def xlsx_template(file):
                         'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022', 
                         'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037')
     xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
-    if tag_documento in xlsx_template_31: 
-        Logo_Fornecedor = get_logo(img[340:480, 290:520])
+    if tag_documento in xlsx_template_30: 
+        Logo_Fornecedor = fill_verify(img[2040:2245, 1845:2155])
+        Numero_Revisao = ''
+        c = 0
+        for j in range(20, 30):
+            if not isnull(pd_sheet[j].iloc[2]):
+                sub_str = f'{c} @ {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
+                for i in range(3, 7):
+                    sub_str += str(pd_sheet[j].iloc[i])+' '
+                Numero_Revisao += sub_str+'\n'
+                c+=1
+        Finalidade_de_Emissao = get_finalidade_emissao(img[770:1630, 2720:2810])
+        values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
+                      pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
+                      pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
+                      Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
+                      Logo_Fornecedor]
+    elif tag_documento in xlsx_template_31: 
+        Logo_Fornecedor = fill_verify(img[340:480, 290:520])
         Numero_Revisao = ''
         c = 0
         for j in range(2, 17):
@@ -470,6 +410,7 @@ def xlsx_template(file):
                 for i in range(77, 81):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
+            c+=1
         Finalidade_de_Emissao = ''
         c = 0                              
         for i in range(38, 60, 2):
@@ -480,22 +421,6 @@ def xlsx_template(file):
                       pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1], 
                       pd_sheet[10].iloc[0], pd_sheet[0].iloc[0], 
                       Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
-                      Logo_Fornecedor]
-    elif tag_documento in xlsx_template_30: 
-        Logo_Fornecedor = get_logo(img[2040:2245, 1845:2155])
-        Numero_Revisao = ''
-        c = 0
-        for j in range(20, 30):
-            if not isnull(pd_sheet[j].iloc[2]):
-                sub_str = f'{c} @ {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
-                for i in range(3, 7):
-                    sub_str += str(pd_sheet[j].iloc[i])+' '
-                Numero_Revisao += sub_str+'\n'
-        Finalidade_de_Emissao = get_finalidade_emissao(img[770:1630, 2720:2810])
-        values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
-                      pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
-                      pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
-                      Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
                       Logo_Fornecedor]
     else:
         return {'Tag_Documento':''}
@@ -537,7 +462,7 @@ def docx_template(file):
                 Numero_Revisao += sub_str.strip()+'\n'
             c+=1
         Finalidade_de_Emissao = get_finalidade_emissao(img[1095:1640, 1060:1150])
-        Logo_Fornecedor = get_logo(img[290:460, 160:290])
+        Logo_Fornecedor = fill_verify(img[290:460, 160:290])
         values = [table[17].iloc[6], table[4].iloc[6], table[4].iloc[5],
                   table[4].iloc[4], table[3].iloc[3], table[16].iloc[1],
                   table[11].iloc[0], table[0].iloc[0], Numero_Revisao,
@@ -632,8 +557,10 @@ def get_text_error(text_data, greendocs_data):
     if text_data.get('Numero_Revisao'):
         rev = num_rev(text_data["Numero_Revisao"])
     else:
-        text_data.pop('Numero_Revisao')
-        text_data.pop('Revisao_Projeto')
+        if 'Numero_Revisao' in text_data:
+            text_data.pop('Numero_Revisao')
+        if 'Revisao_Projeto' in text_data:
+            text_data.pop('Revisao_Projeto')
     for key in text_data:
         if key == "Revisao_do_Fornecedor":
             if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
@@ -787,7 +714,7 @@ def check_files(docs=None, extensions=['xlsx', 'docx', 'dwg'], label=None):
     #Faz o download do documento e em seguida faz a verificação.
     if 'greendocs_robodoc' not in listdir('P:/APL/SEA'):
         mkdir('P:/APL/SEA/greendocs_robodoc')
-    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2')
+    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     with open('P:/APL/SEA/greendocs_robodoc/report.txt', 'w') as new_file:
         for nome_doc, ext in list_docs:

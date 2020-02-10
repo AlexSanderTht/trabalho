@@ -27,7 +27,6 @@ login: ia@a1.ind.br
 senha: A1engenharia*
 """
 
-
 #Importando as bibliotecas e funções 
 import xlrd# Permite carregar excel
 import os
@@ -42,7 +41,7 @@ from zipfile import ZipFile
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
     path = "C:/Users/"+GetUser()+"/Downloads/A1_LOAD_"+GetUser().replace(".","_")+"/"
-    users = open(f"P:\APL\SEA\A1Ferramentas\load.txt")
+    users = open(r"P:\APL\SEA\A1Ferramentas\load.txt")
     usuarios = users.read()
     if GetUser() in usuarios:
         try:
@@ -98,7 +97,7 @@ def ler():
             messagebox.showinfo("Aviso", "Download realizado com Sucesso! Na pasta: " + path)#"P:/TRANSF/A1_LOAD_"+GetUser().replace(".","_")+"/")
             gerar_book()
     else:
-        messagebox.showinfo("Aviso", "Você não tem permissão para usar esse recurso no momento, entre em contato com o SEA")
+        messagebox.showinfo("Aviso", "O seu usuário: "+ GetUser() +" não tem permissão para usar esse recurso no momento, entre em contato com o SEA")
     print(NDown)
     if NDown:
         try:

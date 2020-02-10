@@ -23,3 +23,6 @@ select * from tb_material where material_code = 'MPEZZD16241';
 
 select * from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id;
 select material_code, material_long_desc, material_short_desc, material_weight, material_extra_1, family_name from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id;
+
+use db_materials;
+select * from tb_material;
