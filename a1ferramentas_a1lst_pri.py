@@ -116,8 +116,8 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     df2 = kwargs.get("df2")
     eng = kwargs.get("eng")
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
-    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14])
     """
+    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14])
     if not pd_sheet.empty:
         #Verifica se tem dados da revisão anterior, os códigos que foram cancelados tem o total necessário zerado.
         pd_sheet.dropna(subset=[2,3], inplace=True)
@@ -301,6 +301,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     bar = progress_bar(label, mat3.shape[0], 'ETAPA 4/4')
     next(bar)
     for index, row in mat3.iterrows():
+        loc = pyxl_sheet.max_row+1
         for j in range(1, 9):
             if j == 1:
                 pyxl_sheet.cell(row=loc,column=j).value = row[j-1].split("-")[0]
@@ -316,4 +317,5 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
             #"""
         pyxl_sheet.cell(row=loc,column=9).value = row[0]
         next(bar)
+    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
     return pyxl_wb, pd_wb, title_list

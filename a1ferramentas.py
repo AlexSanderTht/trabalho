@@ -657,20 +657,20 @@ def a1mat_listas_open():
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11],3:[9,9]}
+            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
         if not tip.empty:                
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
-                printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
+                pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 #printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
                 #print(time()-tempo)
-                if printip != None:
+                if pyxl_wb != None:
                     if key1:
-                        printip = revisar_excel(printip, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
-                    printip.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
-                    printip.close()
+                        pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
+                    pyxl_wb.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    pyxl_wb.close()
                     messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                     startfile(local+f"/rev{rev}_{local_template.split('/')[-1]}")
             else:
