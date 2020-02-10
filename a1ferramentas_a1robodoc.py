@@ -124,6 +124,7 @@ def file_converter(file, ext='pdf'):
         for i in range(2):
             try:
                 acad = Dispatch("AutoCAD.Application")
+                acad = Dispatch("DraftSight.Application")
                 break
             except:
                 sleep(10)
