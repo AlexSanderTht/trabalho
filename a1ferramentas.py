@@ -24,7 +24,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
-from a1ferramentas_a1listdoc_beta_II import a1_list_doc
+from a1ferramentas_a1listdoc_beta_III import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
@@ -92,7 +92,7 @@ def a1tip_open():
     frame1.title("A1Tip")
     frame1.focus_set()
     frame1.grab_set()
-    frame1.iconbitmap("icons\A1Ferramentas.ico")
+    frame1.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg1 = Canvas(frame1, bg="white", width=400, height=125)
     var_rev = IntVar()
     check1 = IntVar()
@@ -173,7 +173,7 @@ def a1rev_open():
     frame2.title("A1Rev")
     frame2.focus_set()
     frame2.grab_set()
-    frame2.iconbitmap("icons\A1Ferramentas.ico")
+    frame2.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg2 = Canvas(frame2, bg="white", width=400, height=140)
     check1 = IntVar()
     sel_lista = StringVar()
@@ -262,7 +262,7 @@ def a1list_open():
     frame3.title("A1Listas")
     frame3.focus_set()
     frame3.grab_set()
-    frame3.iconbitmap("icons\A1Ferramentas.ico")
+    frame3.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg3 = Canvas(frame3, bg="white", width=400, height=125)
     sel_lista = StringVar()
     arq1 = ""
@@ -457,7 +457,7 @@ def a1pro_open():
     frame4.title("A1Pro")
     frame4.focus_set()
     frame4.grab_set()
-    frame4.iconbitmap("icons\A1Ferramentas.ico")
+    frame4.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg4 = Canvas(frame4, bg="white", width=400, height=550)
     var1 = StringVar()
     var2 = StringVar()
@@ -604,7 +604,7 @@ def a1book_open():
     frame5.title("A1Book")
     frame5.focus_set()
     frame5.grab_set()
-    frame5.iconbitmap("icons\A1Ferramentas.ico")
+    frame5.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg5 = Canvas(frame5, bg="white", width=400, height=125)
     f3_lf1 = LabelFrame(frame5, text="Arquivos")
     f3_lf1.place(width=400,height=60,x=0,y=0)
@@ -695,7 +695,7 @@ def a1mat_listas_open():
     frame6.title("A1MatListas")
     frame6.focus_set()
     frame6.grab_set()
-    frame6.iconbitmap("icons\A1Ferramentas.ico")
+    frame6.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg6 = Canvas(frame6, bg="white", width=400, height=210)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
     f6_lf1.place(width=400,height=60,x=0,y=0)
@@ -747,7 +747,7 @@ def a1_load_open():
         frame7.title("A1_LOAD")
         frame7.focus_set()
         frame7.grab_set()
-        frame7.iconbitmap("icons\A1ferramentas.ico")
+        frame7.iconbitmap(exe_path+"icons\A1ferramentas.ico")
         f7_bg = Canvas(frame7, bg="white", width=200, height=250)
         f7_lf1 = LabelFrame(frame7)
         f7_lf1.place(width=200,height=250,x=0,y=0)
@@ -800,7 +800,7 @@ def a1_rev_pdf_open():
     frame8.title("A1RevPDF")
     frame8.focus_set()
     frame8.grab_set()
-    frame8.iconbitmap("icons\A1Ferramentas.ico")
+    frame8.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg8 = Canvas(frame8, bg="white", width=400, height=100)
     arq1 = ""
     arq2 = ""
@@ -863,7 +863,7 @@ def a1_robodoc_open():
     frame.title("A1RoboDoc")
     frame.focus_set()
     frame.grab_set()
-    frame.iconbitmap("icons\A1Ferramentas.ico")
+    frame.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg = Canvas(frame, bg="white", width=400, height=165)
     f_lf1 = LabelFrame(frame, text="Arquivos")
     f_lf1.place(width=400,height=80,x=0,y=0)
@@ -919,15 +919,17 @@ class Explica(object):
                     font=("times", "11", "normal"))
         lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 
-
 #GUI Principal.
 Usuario = GetUser()
-with open('log.txt', 'a+') as log_file:
+with open('P:/APL/SEA/USUARIO/log.txt', 'a+') as log_file:
     log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
 root = Tk()
+exe_path = ''
+with open('P:/APL/SEA/A1Ferramentas/exe_path.txt') as file:
+    exe_path = file.readline()
 root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
-root.iconbitmap("icons/A1Ferramentas.ico")
+root.iconbitmap(exe_path+"icons/A1Ferramentas.ico")
 w = 360 # Largura da tela da interface
 h = 250 # Altura da tela da interface
 bg = Canvas(root, bg="white", width=w, height=h)
@@ -940,18 +942,18 @@ y = (hs/2) - (h/2)
 # Posiciona o centro da interface no centro da tela
 root.geometry('%dx%d+%d+%d' % (w, h, x, y))
 #Importando as imagens dos botões
-A1Tip = PhotoImage(file = "icons/btnA1Tip.png")
-A1Rev = PhotoImage(file = "icons/btnA1Rev.png")
-A1Listas = PhotoImage(file = "icons/btnA1Listas.png")
-A1Pro = PhotoImage(file = "icons/btnA1Pro.png")
-A1Book = PhotoImage(file = "icons/btnA1Book.png")
-A1MatListas = PhotoImage(file = "icons/btnA1MatListas.png")
-A1Load = PhotoImage(file = "icons/btnA1Load.png")
-A1RevPdf = PhotoImage(file = "icons/btnA1RevPDF.png")
-A1Manual = PhotoImage(file = "icons/btnA1Manual.png")
-A1ListDoc = PhotoImage(file = "icons/btnA1ListDoc.png")
-A1Verify = PhotoImage(file = "icons/A1Verify.png")
-A1RoboDoc = PhotoImage(file = "icons/btnA1RoboDoc.png")
+A1Tip = PhotoImage(file = exe_path+"icons/btnA1Tip.png")
+A1Rev = PhotoImage(file = exe_path+"icons/btnA1Rev.png")
+A1Listas = PhotoImage(file = exe_path+"icons/btnA1Listas.png")
+A1Pro = PhotoImage(file = exe_path+"icons/btnA1Pro.png")
+A1Book = PhotoImage(file = exe_path+"icons/btnA1Book.png")
+A1MatListas = PhotoImage(file = exe_path+"icons/btnA1MatListas.png")
+A1Load = PhotoImage(file = exe_path+"icons/btnA1Load.png")
+A1RevPdf = PhotoImage(file = exe_path+"icons/btnA1RevPDF.png")
+A1Manual = PhotoImage(file = exe_path+"icons/btnA1Manual.png")
+A1ListDoc = PhotoImage(file = exe_path+"icons/btnA1ListDoc.png")
+A1Verify = PhotoImage(file = exe_path+"icons/A1Verify.png")
+A1RoboDoc = PhotoImage(file = exe_path+"icons/btnA1RoboDoc.png")
 
 lf1 = LabelFrame(root)
 lf1.place(width=360,height=200,x=0,y=0)
@@ -1016,5 +1018,5 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
 root.mainloop()
-with open('log.txt', 'a+') as log_file:
+with open('P:/APL/SEA/USUARIO/log.txt', 'a+') as log_file:
     log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
