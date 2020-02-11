@@ -57,23 +57,6 @@ def GetUser():
     return usuario
 
 
-def criar_item(nome_doc,tx,usuario):
-    """
-    Essa função permite criar um item no greendocs
-    """
-    campos = tx
-    url = f'https://greendocs.a1.ind.br/api/v2/items?TipoItem=30029&NomeDocumento={nome_doc}&Usuario={usuario}&Campos={campos}'
-    request_criar = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-    return request_criar.status_code
-    
-def put_text(tx, nome_doc, rev):
-    """
-    Altera os itens que já foram cadastrados, preparando o arquivo para upload
-    """
-    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30029&RevisaoDocumento={rev}&Campos={tx}'
-    request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-    return request1.reason
-
 def cons_nome(documento): #Essa função consulta cadastro por meio do nome fornecido  
     try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa C-07-835462-024-K-DRW-0375
         #https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-C-DRW-0051&TipoItem=30029
@@ -415,8 +398,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                  "FINALIDADE DOC":[finalidade],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                 ld = ld.append(df,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                 print(lis_doc.cell(rowx=i,colx=3).value)
-                                
-                                #criar_tx(arq_lin,user_final,disciplina)
+
     
                                 if (cons_nome(lis_doc.cell(rowx=i,colx=3).value) == "conex"): #Se a função retornar conex, significa que houve algum problema de conexão, então o ciclo é interrompido
                                     messagebox.showinfo("Aviso","O servidor do greendocs provavelmente está fora do ar, tente novamente mais tarde!")
@@ -437,14 +419,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                               "FINALIDADE DOC":[finalidade],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]}))
                                             ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                             gera_novo = True
-                                            #disp = '{"NomeAtividade":"Disponível para informação"}'
-                                            #update_url2 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM&Campos='+str(disp)
-                                            #pdate2 = put(update_url2, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-                                            #print("Texto do Update DE DOC NOVO: " + pdate2.text)
-                                            #print("Status: ",pdate2.status_code)
-                                    
-                                            #Criar - SPRINT IV
-                                            #Realizar Upload
+
                                         else:
                                             cadastrado = True
                                             cod = lis_doc.cell(rowx=i,colx=1).value
