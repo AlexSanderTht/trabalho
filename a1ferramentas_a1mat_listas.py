@@ -43,9 +43,9 @@ def list_template(template, rev, tipo_lista):
     if "COVER A1" in title_list:
         title_list.remove("COVER A1")
     #Cria a coluna dos IDS em todas as planilhas.
-    if rev != 0:
-        for title in title_list:
-            pyxl_sheet = pyxl_wb[title]
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        if rev != 0:
             for i in range(12, pyxl_sheet.max_row+1):
                 if pyxl_sheet.cell(row=i,column=1).value == None:
                     break
@@ -63,6 +63,9 @@ def list_template(template, rev, tipo_lista):
                     #Insere o ID para lista de isolamento.
                     if title == title_list[0]:
                         pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
+        else:
+            for j in range(1, pyxl_sheet.max_column+1):
+                pyxl_sheet.cell(row=12,column=j).value = None
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb[title_list[1]]
     rev_column=0
@@ -82,22 +85,14 @@ def list_template(template, rev, tipo_lista):
             pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
             pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
             pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))        
-        bk_template = template.replace('.xlsx', '_bk.xlsx')
-        pyxl_wb.save(bk_template)
-        pd_wb = ExcelFile(bk_template)
-        remove(bk_template)
     else:
         rev_column-=1
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
-    #Remove as linhas do relatório geral.
-    pyxl_sheet = pyxl_wb[title_list[0]]
-    pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
-    #Apaga os dados do Anexo II.
-    if len(title_list) > 2:
-        pyxl_sheet = pyxl_wb[title_list[2]]
-        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
-    #Apaga os dados dos DCs.
-    if len(title_list) > 3:
-        pyxl_sheet = pyxl_wb[title_list[3]]
+    bk_template = template.replace('.xlsx', '_bk.xlsx')
+    pyxl_wb.save(bk_template)
+    pd_wb = ExcelFile(bk_template)
+    remove(bk_template)
+    #Remove as linhas.
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
         pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
     return pyxl_wb, pd_wb, title_list, rev_column
