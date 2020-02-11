@@ -109,7 +109,7 @@ def psm_test(img):
         except:
             text = ''
         print(f"{text}\n{j}\n")
-        yield
+        #yield
 
 
 def file_converter(file, ext='pdf'):
@@ -123,47 +123,29 @@ def file_converter(file, ext='pdf'):
         #Abre o AutoCAD.
         for i in range(2):
             try:
-                acad = Dispatch("AutoCAD.Application")
                 dsapp = Dispatch("DraftSight.Application")
                 dsapp.AbortRunningCommand()
                 break
             except:
                 sleep(10)
-        file = 'U:/Programas/A1RoboDoc/Template_DWG/WSR-1965-100-G-TEM-0043-rev1.dwg'
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        sheet = dsdoc.GetSheet('Layout1')
-        sheet.Activate()
+        dsdoc.GetSheet('Layout1').Activate()
         settings = dsapp.GetPrintManager()
         settings.SetSheets(['Layout1'])
         settings.Printer = 'PDF'
         settings.paperSize = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-        settings.Orientation = 1#Landscape
-        settings.scaleToFit = True#acScaleToFit
+        settings.Orientation = 0#Portrait
+        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)#All_Geometry, Named_View, Window, x1, y1, x2, y2.
+        settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
-        settings.GetPrintRange()
+        settings.scaleToFit = True
+        settings.PrintOut(1, file.replace(".dwg", ".pdf"))
+        #dsapp.CloseDocument(file, True)
         file = file.replace(".dwg", ".pdf")
-        settings.PrintOut(1, file)
         path = file.replace("/"+file.split("/")[-1], "")    
         while True:
             if file.split("/")[-1] in listdir(path):
                 break
-        sleep(5)
-        
-        
-        
-        dwg = acad.Documents.Open(file)        
-        #Configuração de impressão.
-        dwg.ActiveLayout.PlotType = 1#acExtents
-        dwg.ActivePViewport.ShadePlot = 0#acShadePlotAsDisplayed
-        #Converte de DWG para PDF.
-        file = file.replace(".dwg", ".pdf")
-        dwg.Plot.PlotToFile(file)
-        path = file.replace("/"+file.split("/")[-1], "")    
-        while True:
-            if file.split("/")[-1] in listdir(path):
-                break
-        #dwg.Close()
-        #acad.Documents.Close()  
         sleep(5)
     elif '.xlsx' in file:
         excel = Dispatch("Excel.Application")
@@ -190,8 +172,8 @@ def file_converter(file, ext='pdf'):
             return file
     elif ext == 'docx':
         pass
-          
-
+        
+        
 def get_finalidade_emissao(tabela_finalidade):
     """
     Encontra a finalidade de emissão por meio da tabela de finalidade.
@@ -326,7 +308,7 @@ def dwg_template(file):
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
-    img = rot90(img, k=1)#Verificar se todas as imagens precisam de rotação.
+    #img = rot90(img, k=1)#Verificar se todas as imagens precisam de rotação.
     #Reduz o tamanho da imagem.
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
@@ -337,7 +319,7 @@ def dwg_template(file):
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor', 'Conteudo']
     #Lista de imagens.
-    tag_documento = (rot90(img[3975:4325, 6415:6480], k=3),'3')
+    tag_documento = (rot90(img[3975:4325, 6415:6480], k=3),'3')    
     tag_documento = image_to_string(tag_documento[0], lang='por', config='--psm '+tag_documento[1])[:23]
     dwg_template = ['WSR-1965-100-G-TEM-0007']
     if tag_documento not in dwg_template:
@@ -768,4 +750,10 @@ def check_files(docs=None, extensions=['xlsx', 'docx', 'dwg'], label=None):
     for file in listdir('P:/APL/SEA/greendocs_robodoc'):
         if file != 'report.txt':
             remove('P:/APL/SEA/greendocs_robodoc/'+file)
-    return 'P:/APL/SEA/greendocs_robodoc/report.txt'    
+    return 'P:/APL/SEA/greendocs_robodoc/report.txt'
+
+"""
+for file in listdir(path):
+    if '.dwg' in file:
+        file_converter(path+file, 'jpg')
+"""
