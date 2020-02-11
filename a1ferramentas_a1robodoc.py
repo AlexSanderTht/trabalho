@@ -124,18 +124,36 @@ def file_converter(file, ext='pdf'):
         for i in range(2):
             try:
                 acad = Dispatch("AutoCAD.Application")
+                dsapp = Dispatch("DraftSight.Application")
+                dsapp.AbortRunningCommand()
                 break
             except:
                 sleep(10)
+        file = 'U:/Programas/A1RoboDoc/Template_DWG/WSR-1965-100-G-TEM-0043-rev1.dwg'
+        dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+        sheet = dsdoc.GetSheet('Layout1')
+        sheet.Activate()
+        settings = dsapp.GetPrintManager()
+        settings.SetSheets(['Layout1'])
+        settings.Printer = 'PDF'
+        settings.paperSize = 'ISO_expand_A1_(594.00_x_841.00_MM)'
+        settings.Orientation = 1#Landscape
+        settings.scaleToFit = True#acScaleToFit
+        settings.PrintOnCenter = True
+        settings.GetPrintRange()
+        file = file.replace(".dwg", ".pdf")
+        settings.PrintOut(1, file)
+        path = file.replace("/"+file.split("/")[-1], "")    
+        while True:
+            if file.split("/")[-1] in listdir(path):
+                break
+        sleep(5)
+        
+        
+        
         dwg = acad.Documents.Open(file)        
         #Configuração de impressão.
-        dwg.ActiveLayout.ConfigName = "DWG To PDF.pc3"
-        dwg.ActiveLayout.CanonicalMediaName = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-        dwg.ActiveLayout.PlotRotation = 1#Landscape
-        dwg.ActiveLayout.PaperUnits = 1#acMillimeters
         dwg.ActiveLayout.PlotType = 1#acExtents
-        dwg.ActiveLayout.StandardScale = 0#acScaleToFit
-        dwg.ActiveLayout.CenterPlot = True
         dwg.ActivePViewport.ShadePlot = 0#acShadePlotAsDisplayed
         #Converte de DWG para PDF.
         file = file.replace(".dwg", ".pdf")
