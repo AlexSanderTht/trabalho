@@ -554,6 +554,7 @@ def a1_list_doc():
     
     gerar_ld = PhotoImage(file = "icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
     pload = PhotoImage(file = "icons/btnUpload.png") #Carrega o botão de Upload da pasta icons
+    
 
     l1 = Label(frame1, text="Barra de Progresso:", bg="#f0f0f0", anchor="center")
     l1.place(width=120, height=20, x=1, y=185)

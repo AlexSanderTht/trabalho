@@ -10,7 +10,7 @@ from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radio
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from time import time, strftime
+from time import strftime
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -24,7 +24,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
-from a1ferramentas_a1listdoc_beta_III import a1_list_doc
+from a1ferramentas_a1listdoc_beta_IV import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
@@ -919,14 +919,15 @@ class Explica(object):
                     font=("times", "11", "normal"))
         lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 
+Usuario = GetUser()
 #GUI Principal.
-#with open('log.txt', 'a+') as log_file:
+#with open('P:\APL\SEA\A1Ferramentas\log.txt', 'a+') as log_file:
 #    log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
 root = Tk()
 exe_path = ''
 with open('P:/APL/SEA/A1Ferramentas/exe_path.txt') as file:
     exe_path = file.readline()
-Usuario = GetUser()
+
 root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
 root.iconbitmap(exe_path+"icons/A1Ferramentas.ico")
@@ -1018,5 +1019,5 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
 root.mainloop()
-#with open('log.txt', 'a+') as log_file:
+#with open(r'P:\APL\SEA\A1Ferramentas\log.txt', 'a+') as log_file:
 #    log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
