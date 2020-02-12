@@ -54,6 +54,7 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
     label = kwargs.get("label")
     bar = progress_bar(label, df.shape[0], 'ETAPA 2/2')
     next(bar)
+    item_ind = 1
     for i in range(df.shape[0]):
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
@@ -66,6 +67,7 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                 if pyxl_sheet.cell(row=loc,column=13).value != df[8].iloc[i]:
                     loc += 1
                 #Caso o código já exista na lista.
+                max_value = 0
                 if pd_sheet[12].isin([df[8].iloc[i]]).any():
                     ind = pd_sheet[pd_sheet[12]==df[8].iloc[i]].index[0]
                     max_value = max(pd_sheet[6].iloc[ind], pd_sheet[7].iloc[ind])
@@ -109,11 +111,12 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                 loc = pyxl_sheet.max_row
                 if pyxl_sheet.cell(row=loc,column=2).value != df[1].iloc[i]:
                     loc += 1
-                pyxl_sheet.cell(row=loc,column=1).value = i+1
+                pyxl_sheet.cell(row=loc,column=1).value = item_ind
                 pyxl_sheet.cell(row=loc,column=2).value = df[1].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df[3].iloc[i]
                 #pyxl_sheet.cell(row=loc,column=4).value = rev
-            #Formatação das células.        
+            #Formatação das células.
+            item_ind += 1
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
             for j in range(1,max_column+1):
@@ -124,7 +127,7 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
                 elif title == title_list[1] and j==3:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-            next(bar)
+        next(bar)
     #Faz o balanço no Relatório Geral.            
     eng = kwargs.get("eng")
     if eng:
