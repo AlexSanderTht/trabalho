@@ -3,13 +3,17 @@
 Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
+
+Pytesseract:   
+https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
+
 """
 #1.1.1
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
-#from matplotlib.pyplot import imshow, show, figure
+from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from time import sleep, time, strftime
@@ -109,7 +113,7 @@ def psm_test(img):
         except:
             text = ''
         print(f"{text}\n{j}\n")
-        yield
+        #yield
 
 
 def file_converter(file, ext='pdf'):
@@ -148,8 +152,6 @@ def file_converter(file, ext='pdf'):
             if file.split("/")[-1] in listdir(path):
                 break
         sleep(5)
-        
-        
         
         dwg = acad.Documents.Open(file)        
         #Configuração de impressão.
@@ -322,11 +324,13 @@ def dwg_template(file):
     file: str
         Arquivo que será verificado.
     """
+    file = "P:/TRANSF/LGSR/A1_WSR-1965-100-G-TEM-0007_4.jpg"
     #Carrega o arquivo de imagem.
-    jpg_file = file_converter(file, 'jpg')
+    #jpg_file = file_converter(file, 'jpg')
+    jpg_file = file
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
-    img = rot90(img, k=1)#Verificar se todas as imagens precisam de rotação.
+    #img = rot90(img, k=1)#Verificar se todas as imagens precisam de rotação.
     #Reduz o tamanho da imagem.
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
@@ -337,25 +341,74 @@ def dwg_template(file):
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor', 'Conteudo']
     #Lista de imagens.
-    tag_documento = (rot90(img[3975:4325, 6415:6480], k=3),'3')
+    
+    tag_documento = (rot90(img[4200:6600, 4454:6573], k=3),'3')
     tag_documento = image_to_string(tag_documento[0], lang='por', config='--psm '+tag_documento[1])[:23]
-    dwg_template = ['WSR-1965-100-G-TEM-0007']
-    if tag_documento not in dwg_template:
+    
+    dwg_templates = ['WSR-1965-100-G-TEM-0006', 'WSR-1965-100-G-TEM-0007', 'WSR-1965-100-G-TEM-0008', 'WSR-1965-100-G-TEM-0009', 'WSR-1965-100-G-TEM-0010','WSR-1965-100-G-TEM-0013']
+    if dwg_template not in tag_documento:
         return {'Tag_Documento':''}
-    values = [(img[4490:4535, 6195:6400],'12'), (img[4490:4540, 5370:5825],'11'), (img[4425:4480, 5370:6400],'10'), 
-                  (img[4380:4425, 5370:6400],'6'), (img[4340:4375, 5375:6030],'7'), (img[4250:4285, 6030:6395],'6'), 
-                  (img[4190:4240, 5840:6400],'13'), (img[4190:4240, 5075:5730],'9'), 
-                  (img[3780:4180, 5075:6400],'4'), (img[4290:4335, 5370:6025],'1'), (img[3025:3690, 5950:6020],'10'),
-                  (img[4380:4535, 5070:5360],'10'), (img[145:4540, 230:5060],'3')]
+    
+    if "A0" in tag_documento: #A0 - 
+        values = [(img[4400:4510, 6020:6450],'12'), (img[4400:5275, 4320:4510],'11'), (img[4320:6620, 4185:4300],'10'), 
+                  (img[4280:6450, 4320:4400],'6'), (img[4075:4330, 4180:5680],'7'), (img[3915:4000, 5675:6450],'6'), 
+                  (img[3780:3900, 5080:6450],'13'), (img[3780:3900, 3700:5070],'9'), 
+                  (img[2950:3780, 3680:6450],'4'), (img[4000:4100, 4330:5680],'1'), (img[1400:2775, 5500:5670],'10'),
+                  (img[4190:4500, 3700:4310],'10'), (img[180:4500, 410:3700],'3')]
+
+    elif "0007" in tag_documento: #A1
+        values = [(img[4540:4590, 6325:6540],'12'), (img[4540:4590, 5470:5950],'11'), (img[4470:4535, 5475:6535],'10'), 
+                  (img[4430:4490, 5475:6535],'6'), (img[4380:4430, 5475:6150],'7'), (img[4300:4330, 6165:6535],'6'), 
+                  (img[4230:4290, 5855:6540],'13'), (img[4230:5170, 4290:5850],'9'), 
+                  (img[3800:4230, 5170:6530],'4'), (img[4330:4380, 5480:6150],'1'), (img[3040:3720, 6070:6150],'10'),
+                  (img[4430:4590, 5170:5470],'10'), (img[85:4600, 200:5160],'3')]
+
+    elif "0008" in tag_documento: #A2 - OK 100%
+        values = [(img[4480:4560, 6200:6500],'12'), (img[4500:4560, 5000:5665],'11'), (img[4380:4480, 5000:6500],'10'), 
+                  (img[4330:4410, 5000:6500],'6'), (img[4270:4325, 5000:5960],'7'), (img[4140:4200, 5675:6500],'6'), 
+                  (img[4050:4200, 5530:6500],'13'), (img[4050:4130, 4560:5530],'9'), 
+                  (img[3380:4040, 4560:6500],'4'), (img[4200:4260, 5000:5960],'1'), (img[2357:3330, 5840:5950],'10'),
+                  (img[4330:4550, 4560:4985],'10'), (img[120:4555, 190:4555],'3')]
+
+    elif "0009" in tag_documento: #A3 - OK 100%
+        values = [(img[4400:4510, 6020:6450],'12'), (img[4400:4510, 4320:5275],'11'), (img[4265:4400, 4320:6450],'10'), 
+                  (img[4190:4300, 4320:6450],'6'), (img[4075:4180, 4330:5680],'7'), (img[3915:4000, 5675:6450],'6'), 
+                  (img[3780:3900, 5080:6450],'13'), (img[3780:3900, 3700:5070],'9'), 
+                  (img[2950:3785, 3705:6450],'4'), (img[4000:4100, 4330:5680],'1'), (img[1400:2775, 5500:5670],'10'),
+                  (img[4190:4500, 3700:4310],'10'), (img[180:4500, 410:3700],'3')]
+
+    elif "0010" in tag_documento: #A4 - OK 100%
+        values = [(img[4480:4590, 4445:4870],'12'), (img[4480:4590, 2690:3670],'11'), (img[4325:4470, 2700:4870],'10'), 
+                  (img[4260:4365, 2700:4870],'6'), (img[4140:4250, 2700:4100],'7'), (img[3970:4060, 4100:4870],'6'), 
+                  (img[3850:3960, 3475:4870],'13'), (img[3850:3960, 2060:3460],'9'), 
+                  (img[3030:3840, 2060:4870],'4'), (img[4060:4160, 2690:4090],'1'), (img[1830:3000, 4080:4210],'10'),
+                  (img[4260:4580, 2060:2680],'10'), (img[100:2060, 3280:4060],'3')]
+    
+    #figure(figsize=(9.6, 7.2))
+    #imshow(, cmap="gray")
+    #show()
+
+    
     #keys = ['Conteudo']
     #values = [(img2, '3')]
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:values[i] for i in range(len(keys))}
+    
+    def image_test(text_data):
+        for key in text_data:
+            figure(figsize=(9.6, 7.2))
+            imshow(text_data[key][0], cmap="gray")
+            show()
+            psm_test(text_data[key][0])
+            yield
+    func = image_test(text_data)
+    next(func)
+    
     for key in text_data:
         #Mostra a imagem
-        #figure(figsize=(9.6, 7.2))
-        #imshow(text_data[key][0], cmap="gray")
-        #show()
+        figure(figsize=(9.6, 7.2))
+        imshow(text_data[key][0], cmap="gray")
+        show()
         #psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':
             text_data['Finalidade_de_Emissao'] = get_finalidade_emissao(text_data['Finalidade_de_Emissao'][0])
@@ -370,8 +423,14 @@ def dwg_template(file):
         text_data[key] = text_data[key].strip().lower()
         if key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
+        print(text_data[key])
     text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
+        
+    
+    
     return text_data  
+
+
 
 
 def xlsx_template(file):
@@ -424,7 +483,7 @@ def xlsx_template(file):
         c = 0
         for j in range(2, 17):
             if not isnull(pd_sheet[j].iloc[76]):
-                sub_str = f'{pd_sheet[0].iloc[c+12]} {pd_sheet[1].iloc[c+12]} {pd_sheet[j].iloc[76].strftime("%d/%m/%Y")} '           
+                sub_str = f'{pd_sheet[0].iloc[c+12]} {pd_sheet[1].iloc[c+12]} {pd_sheet[j].iloc[76].strftime("%d/%m/%Y")}'
                 for i in range(77, 81):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
