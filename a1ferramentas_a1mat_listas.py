@@ -64,8 +64,11 @@ def list_template(template, rev, tipo_lista):
                     if title == title_list[0]:
                         pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
         else:
-            for j in range(1, pyxl_sheet.max_column+1):
-                pyxl_sheet.cell(row=12,column=j).value = None
+            for j in range(1, pyxl_sheet.max_column+2):
+                try:
+                    pyxl_sheet.cell(row=12,column=j).value = '-'
+                except:
+                    pass
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb[title_list[1]]
     rev_column=0
