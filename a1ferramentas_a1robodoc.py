@@ -304,11 +304,9 @@ def dwg_template(file):
     file: str
         Arquivo que será verificado.
     """
-    #psm_test(tag_documento)
-    #figure(figsize=(9.6, 7.2))
-    #imshow(tag_documento, cmap="gray")                              
-    #show()
-    #image_to_string(tag_documento, lang='por', config='--psm 6')
+    pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
+    jpg_file = 'U:/Programas/A1RoboDoc/Template_DWG/jpg/A0_WSR-1965-100-G-TEM-0006.jpg'
+    
     #Carrega o arquivo de imagem.
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
@@ -340,11 +338,11 @@ def dwg_template(file):
             'Conteudo']
     #Lista de imagens.
     values = {'WSR-1965-100-G-TEM-0006':#A0
-        [(img[4580:4620, 6410:6560],'12'), (img[4580:4620, 5810:6145],'11'), (img[4535:4580, 5810:6560],'10'),
-         (img[4510:4540, 5810:6560],'6'), (img[4470:4500, 5810:6290],'7'), (img[4410:4440, 6290:6560],'6'),
+        [(img[4580:4620, 6405:6560],'4'), (img[4580:4620, 5810:6140],'11'), (img[4535:4580, 5810:6560],'10'), 
+         (img[4505:4540, 5810:6560],'6'), (img[4475:4505, 5810:6290],'7'), (img[4410:4435, 6290:6560],'6'), 
          (img[4365:4405, 6080:6560],'13'), (img[4365:4405, 5590:6075],'9'), (img[4065:4360, 5590:6560],'4'), 
-         (img[4440:4470, 5810:6285],'1'), (img[3520:4010, 6230:6280],'10'), (img[4510:4620, 5590:5805],'10'), 
-         (img[65:4620, 150:5585],'3')],
+         (img[4440:4470, 5810:6290],'1'), (img[3520:4005, 6230:6280],'10'), (img[4505:4620, 5590:5810],'10'), 
+         (img[60:4620, 150:5585],'3')],
          'WSR-1965-100-G-TEM-0007':#A1
         [(img[4490:4535, 6195:6400],'12'), (img[4490:4540, 5370:5825],'11'), (img[4425:4480, 5370:6400],'10'),
          (img[4380:4425, 5370:6400],'6'), (img[4340:4375, 5375:6030],'7'), (img[4250:4285, 6030:6395],'6'),
@@ -413,12 +411,28 @@ def dwg_template(file):
          (img[145:4540, 230:5060],'3')]}
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:values[tag_documento][i] for i in range(len(keys))}
+    
+    
+    def image_test(text_data):
+        for key in text_data:
+            figure(figsize=(9.6, 7.2))
+            imshow(text_data[key][0], cmap="gray")
+            show()
+            psm_test(text_data[key][0])
+            yield
+    
+    func = image_test(text_data)
+    next(func)
+    
+    
+    
+    
     for key in text_data:
         #Mostra a imagem
-        #figure(figsize=(9.6, 7.2))
-        #imshow(text_data[key][0], cmap="gray")
-        #show()
-        #psm_test(text_data[key][0])
+        figure(figsize=(9.6, 7.2))
+        imshow(text_data[key][0], cmap="gray")
+        show()
+        psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':
             text_data['Finalidade_de_Emissao'] = get_finalidade_emissao(text_data['Finalidade_de_Emissao'][0])
         elif key == 'Logo_Fornecedor':
