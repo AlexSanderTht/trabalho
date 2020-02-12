@@ -477,11 +477,15 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                         next
     
             try: #Tenta salvar
-                if gera_novo == True:
+                if gera_novo == True and not gera_cad == True:
                     ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o 
                     ld_gerada = True
-                if gera_novo == True and gera_cad == True:
+                elif gera_novo == True and gera_cad == True:
+                    ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o
                     ld.to_excel(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                    ld2.to_excel(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                    ld_gerada = True
+                elif gera_cad == True and not gera_novo == True:
                     ld2.to_excel(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
             except: #Se não conseguir, dá uma sugestão ao usuário
@@ -495,7 +499,8 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                 label.configure(text="100%")
                 label.update()
                 messagebox.showinfo("Sucesso!","A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
-    
+            else:
+                messagebox.showinfo("Erro!","Nenhuma das LD´s puderam ser geradas")
         print("ARQUIVOS EM BRANCO: \n",arq_blank)
         if arq_blank.__len__() > 0: #Se a lista de documentos cagados for maior que zero, então:
             messagebox.showerror("Erro de preenchimento","Os arquivos a seguir não constam em nenhuma das LDs" + str(arq_blank))
