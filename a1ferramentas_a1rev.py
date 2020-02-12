@@ -310,14 +310,28 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 else:
                                     m = pyxl_sheet.max_row+1
                                 #Texto e coluna da linha cancelada
-                                cancel_column, cancel_text = 0, ''
-                                if tipo_lista == 'mat_sec':
+                                if eng:
+                                    cancel_text = 'REMAINING/LEFTOVERS'
+                                else:
+                                    cancel_text = 'SOBRA'
+                                cancel_column = 0
+                                if tipo_lista == 'mat_sec' and title == title_list[0]:
+                                    cancel_column = 9
+                                elif tipo_lista == 'lst_pri' and title == title_list[0]:
+                                    cancel_column = 13
+                                elif tipo_lista == 'lst_sec':
                                     if title == title_list[0]:
-                                        cancel_column = 9
-                                        if eng:
-                                            cancel_text = 'REMAINING/LEFTOVERS'
+                                        cancel_column = 13
+                                        values[9] = 1
+                                        values[10] = 0
+                                        values[11] = -1
+                                    elif title == title_list[1]:
+                                        cancel_column = len(values)
+                                        if values[-3] == -1:
+                                            values[-2] = 0
                                         else:
-                                            cancel_text = 'SOBRA'
+                                            values[-2] = -1
+                                    cancel_text = 'CANCELADO'
                                 elif title == 'Lista Instrumentos':
                                     cancel_column, cancel_text = 29, 'CANCELADA'
                                 elif title == 'Lista de Linhas':

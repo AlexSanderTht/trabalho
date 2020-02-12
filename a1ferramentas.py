@@ -646,18 +646,24 @@ def a1mat_listas_open():
         else:
             f6_l2.config(text="Selecione o arquivo de template/revisão.")
     #Gera típico.
-        
     def gerar_tip():
         #tempo = time()
         tipo_lista = sel_lista.get()
         eng=trans_str.get()
+        nonlocal local
         nonlocal local_template
         if tipo_lista == "mat_sec":
             func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2]}
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
+<<<<<<< HEAD
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11],3:[9,9]}
+=======
+            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
+        elif tipo_lista == "lst_iso":
+            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}        
+>>>>>>> 424e48206366a73194ff5288e9ae1362465e5938
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
         if not tip.empty:                
@@ -666,25 +672,24 @@ def a1mat_listas_open():
                 printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 #printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
                 #print(time()-tempo)
+<<<<<<< HEAD
                 if printip != None:
                     if key1:
                         printip = revisar_excel(printip, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
                     printip.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
                     printip.close()
+=======
+                if pyxl_wb != None:
+                    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
+                    if '.xlsx' in local:
+                        local = local.replace('/'+local.split('/')[-1], '')
+                    pyxl_wb.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    pyxl_wb.close()
+>>>>>>> 424e48206366a73194ff5288e9ae1362465e5938
                     messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                     startfile(local+f"/rev{rev}_{local_template.split('/')[-1]}")
             else:
-                messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
-        sel = sel_lista.get()
-        if sel == 0:
-            return "mat_sec"
-        elif sel == 1:
-            return "lst_sec"
-        elif sel == 2:
-            return "lst_pri"
-        elif sel == 3:
-            return "lst_iso"
-        
+                messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")        
     #GUI A1MatListas.
     local = ""
     local_template = ""

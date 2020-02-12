@@ -50,7 +50,7 @@ def soma_lst_sec(loc_arq, **kwargs):
                     next(bar)
                     for index, values in arq_rows.iterrows():
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
-                        values["DESENHO"] = values["DESENHO"].replace("\n", "")
+                        values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
                         mat = mat.append(df, ignore_index=True)
@@ -83,6 +83,10 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     label = kwargs.get("label")
     eng = kwargs.get("eng")
+    if eng:
+        status = ('MANUFACTURE', 'REVIEW', 'SEE DRAWING')
+    else:
+        status = ('FABRICA', 'REVISA', 'VER DESENHO')
     bar = progress_bar(label, df.shape[0], f'ETAPA 2/2 Arquivo')
     next(bar)
     for i in range(df.shape[0]):
@@ -105,16 +109,11 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
                     #Caso o código não exista na lista.
                     pyxl_sheet.cell(row=loc,column=5).value = 0
                     pyxl_sheet.cell(row=loc,column=10).value = 0
-                    if eng:
-                        pyxl_sheet.cell(row=loc,column=13).value = "MANUFACTURE"
-                    else:
-                        pyxl_sheet.cell(row=loc,column=13).value = "FABRICA"
+                    pyxl_sheet.cell(row=loc,column=13).value = status[0]
                 #Verifica se existe alguma alteração para marcar a revisão.
                 new_value = False
                 if ind != None:
-                    if "SPECIAL" in df["TIPO"].iloc[i]:
-                        new_value = False
-                    elif verificar_valores(pd_sheet[1].iloc[ind],df["TIPI"].iloc[i]):
+                    if verificar_valores(pd_sheet[1].iloc[ind],df["TIPI"].iloc[i]):
                         new_value = True
                     elif verificar_valores(pd_sheet[2].iloc[ind],df["TIPO"].iloc[i]):
                         new_value = True
@@ -146,30 +145,25 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=11).value = int(df["QUANT"].iloc[i])
                 pyxl_sheet.cell(row=loc,column=12).value = int(df["QUANT"].iloc[i] - column_j_value)
                 #Marca revisa caso houver mudanças.
-                if eng:
-                    revision = "REVIEW"
-                else:
-                    revision = "REVISA"
                 if not new_row:
                     if new_value:
                         pyxl_sheet.cell(row=loc,column=5).value = int(column_e_value + 1)
-                        pyxl_sheet.cell(row=loc,column=13).value = revision
+                        pyxl_sheet.cell(row=loc,column=13).value = status[1]
                     else:
-                        pyxl_sheet.cell(row=loc,column=13).value = "-" 
+                        pyxl_sheet.cell(row=loc,column=13).value = "-"
+                if "SPECIAL" in df["TIPO"].iloc[i]:
+                    pyxl_sheet.cell(row=loc,column=5).value = status[2]
             elif title == title_list[1]:
                 #Atualização caso a planilha seja Anexo I Relat Revisões.
                 max_column = rev_column+1
-                loc = pyxl_sheet.max_row+1                
-                
+                loc = pyxl_sheet.max_row+1
+                ind = None                
                 if pd_sheet[0].isin([df["TAG"].iloc[i]]).any():
                     ind = pd_sheet[pd_sheet[0]==df["TAG"].iloc[i]].index[0]
+                    pyxl_sheet.cell(row=loc,column=4).value = pd_sheet[3].iloc[ind]
                 else:
                     #Caso o código não exista na lista.
-                    pyxl_sheet.cell(row=loc,column=4).value = 0                
-                                              
-                ind = None
-                if pd_sheet[0].isin([df["TAG"].iloc[i]]).any():
-                    ind = pd_sheet[pd_sheet[0]==df["TAG"].iloc[i]].index[0]
+                    pyxl_sheet.cell(row=loc,column=4).value = 0
                 qtd_rev = 0
                 for j in range(9, rev_column):
                     if ind != None:
@@ -199,7 +193,9 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
                     column_rev_value = 0.0
                 if new_value and not new_row:
                     pyxl_sheet.cell(row=loc,column=4).value = column_d_value+1
-                pyxl_sheet.cell(row=loc,column=rev_column).value = round(column_rev_value + df["QUANT"].iloc[i],2)                    
+                pyxl_sheet.cell(row=loc,column=rev_column).value = round(column_rev_value + df["QUANT"].iloc[i],2)
+                if "SPECIAL" in df["TIPO"].iloc[i]:
+                    pyxl_sheet.cell(row=loc,column=4).value = status[2]                    
             #Formatação das células.
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
