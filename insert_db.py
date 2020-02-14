@@ -35,10 +35,10 @@ pd_sheet = pd_wb.parse(sheet_name='REF', skiprows=1, header=None)#remove a heade
 dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
             'material_weight':6}
 #Seleciona todas as familias.
-#Selecionar banco e servidor
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
+#Selecionar banco e servidor.
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")#Login do SEA
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#login master
 cursor = con.cursor()
 #Seleciona as familias
 cursor.execute("select family_name, family_id from tb_family")
