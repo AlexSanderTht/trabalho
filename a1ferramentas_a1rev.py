@@ -317,8 +317,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 cancel_column = 0
                                 if tipo_lista == 'mat_sec' and title == title_list[0]:
                                     cancel_column = 9
-                                elif tipo_lista == 'lst_pri' and title == title_list[0]:
-                                    cancel_column = 13
+                                elif tipo_lista == 'lst_pri':
+                                    if title == title_list[0]:
+                                        cancel_column = 13
+                                        values[9] = max(values[9], values[10])
+                                        values[10] = 0
+                                        values[11] = -1*values[9]
+                                    elif title == title_list[1]:
+                                        
+                                        pass
                                 elif tipo_lista == 'lst_sec':
                                     if title == title_list[0]:
                                         cancel_column = 13
