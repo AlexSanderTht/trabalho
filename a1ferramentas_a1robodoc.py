@@ -316,7 +316,7 @@ def dwg_template(file):
         Arquivo que será verificado.
     """
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    jpg_file = 'U:/Programas/A1RoboDoc/Template_DWG/jpg/A2_WSR-1965-100-G-TEM-0008.jpg'
+    jpg_file = 'U:/Programas/A1RoboDoc/Template_DWG/jpg/A3_WSR-1965-100-G-TEM-0025.jpg'
     #Carrega o arquivo de imagem.
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
@@ -367,7 +367,7 @@ def dwg_template(file):
          (img[120:4555, 295:4555],'10')],
          'A3':#WSR-1965-100-G-TEM-0009
         [(img[4400:4510, 6020:6450],'6'), (img[4400:4510, 4320:5275],'6'), (img[4265:4400, 4320:6450],'4'), 
-         (img[4190:4295, 4320:6450],'8'), (img[4075:4180, 4330:5680],'6'), (img[3915:4000, 5675:6450],'6'), 
+         (img[4190:4290, 4320:6450],'4'), (img[4075:4180, 4330:5680],'6'), (img[3915:4000, 5675:6450],'6'), 
          (img[3780:3900, 5080:6450],'6'), (img[3780:3900, 3700:5070],'4'), (img[2950:3715, 3705:6450],'4'), 
          (img[4000:4100, 4330:5680],'6'), (img[1400:2775, 5500:5670],'10'), (img[4190:4500, 3700:4310],'10'), 
          (img[170:3370, 410:5445],'10')],
