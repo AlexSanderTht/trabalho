@@ -914,8 +914,6 @@ class Explica(object):
 
 #GUI Principal.
 Usuario = GetUser()
-with open('P:/APL/SEA/USUARIO/log.txt', 'a+') as log_file:
-    log_file.write(f'\nEntrou {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
 root = Tk()
 exe_path = ''
 with open('P:/APL/SEA/A1Ferramentas/exe_path.txt') as file:
@@ -1011,5 +1009,3 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 bg.pack()
 root.mainloop()
-with open('P:/APL/SEA/USUARIO/log.txt', 'a+') as log_file:
-    log_file.write(f'\nSaiu {Usuario} {strftime("%H:%M:%S %d/%m/%Y")}\n')
