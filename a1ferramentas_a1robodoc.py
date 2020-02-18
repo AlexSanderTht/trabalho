@@ -97,6 +97,10 @@ def get_response(nome_doc):
         else:
             response_doc[key] = ''
     return response_doc
+    
+    nome_doc = 'FTB-602-INS-CBC-FD-0002'
+    request1 = get('https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={"Nome_Documento":"'+nome_doc+'"}', auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    response_doc = request1.json()
 
 
 def psm_test(img):
@@ -140,9 +144,9 @@ def file_converter(file, ext='pdf'):
             except:
                 sleep(10)
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        dsdoc.GetSheet('Layout1').Activate()
+        dsdoc.GetSheet('Modelo').Activate()
         settings = dsapp.GetPrintManager()
-        settings.SetSheets(['Layout1'])
+        settings.SetSheets(['Modelo'])
         settings.Printer = 'PDF'
         settings.paperSize = 'ISO_expand_A1_(594.00_x_841.00_MM)'
         settings.Orientation = 0#Portrait
@@ -316,7 +320,7 @@ def dwg_template(file):
         Arquivo que será verificado.
     """
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    jpg_file = 'U:/Programas/A1RoboDoc/Template_DWG/jpg/A3_WSR-1965-100-G-TEM-0025.jpg'
+    jpg_file = 'U:/Programas/A1RoboDoc/Template_DWG/jpg/A4_WSR-1965-100-G-TEM-0010.jpg'
     #Carrega o arquivo de imagem.
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
@@ -357,8 +361,8 @@ def dwg_template(file):
         [(img[4540:4590, 6325:6540],'6'), (img[4540:4590, 5470:5950],'6'), (img[4475:4535, 5475:6535],'4'), 
          (img[4430:4485, 5475:6535],'8'), (img[4380:4430, 5475:6150],'6'), (img[4300:4330, 6160:6535],'6'),
          (img[4230:4290, 5855:6540],'6'), (img[4230:4290, 5170:5850],'4'), (img[3800:4195, 5170:6540],'4'), 
-         (img[4330:4380, 5480:6150],'6'), (img[3040:3720, 6070:6150],'10'), (img[4430:4590, 5170:5470],'10'), 
-         (img[85:4590, 205:5160],'10')],
+         (img[4330:4380, 5480:6150],'6'), (img[3035:3730, 6070:6150],'10'), (img[4430:4590, 5170:5470],'10'), 
+         (img[85:4595, 200:5160],'10')],
          'A2':#WSR-1965-100-G-TEM-0008
         [(img[4480:4560, 6200:6500],'6'), (img[4500:4560, 5000:5665],'6'), (img[4380:4480, 5000:6500],'4'),
          (img[4330:4405, 5000:6500],'8'), (img[4270:4325, 5000:5960],'6'), (img[4140:4200, 5955:6500],'6'), 
@@ -366,27 +370,34 @@ def dwg_template(file):
          (img[4200:4260, 5000:5960],'6'), (img[2357:3330, 5840:5950],'10'), (img[4330:4550, 4560:4985],'10'), 
          (img[120:4555, 295:4555],'10')],
          'A3':#WSR-1965-100-G-TEM-0009
-        [(img[4400:4510, 6020:6450],'6'), (img[4400:4510, 4320:5275],'6'), (img[4265:4400, 4320:6450],'4'), 
-         (img[4190:4290, 4320:6450],'4'), (img[4075:4180, 4330:5680],'6'), (img[3915:4000, 5675:6450],'6'), 
-         (img[3780:3900, 5080:6450],'6'), (img[3780:3900, 3700:5070],'4'), (img[2950:3715, 3705:6450],'4'), 
+        [(img[4400:4510, 6020:6450],'6'), (img[4400:4510, 4320:5275],'6'), (img[4280:4400, 4600:6450],'4'), 
+         (img[4190:4285, 4515:6450],'4'), (img[4075:4180, 4330:5680],'6'), (img[3915:4000, 5675:6450],'6'), 
+         (img[3780:3900, 5080:6450],'6'), (img[3785:3900, 3710:5070],'4'), (img[3405:3715, 3705:6450],'6'), 
          (img[4000:4100, 4330:5680],'6'), (img[1400:2775, 5500:5670],'10'), (img[4190:4500, 3700:4310],'10'), 
-         (img[170:3370, 410:5445],'10')],
+         (img[170:3400, 410:5515],'10')],
          'A4':#WSR-1965-100-G-TEM-0010
         [(img[4480:4590, 4445:4870],'6'), (img[4480:4590, 2690:3670],'12'), (img[4340:4470, 2700:4870],'7'), 
          (img[4260:4360, 2700:4870],'12'), (img[4140:4250, 2700:4100],'6'), (img[3970:4060, 4095:4870],'6'), 
          (img[3850:3960, 3475:4870],'12'), (img[3850:3960, 2060:3460],'4'), (img[3030:3745, 2060:4870],'4'), 
          (img[4060:4160, 2690:4090],'6'), (img[1830:3000, 4080:4210],'10'), (img[4260:4580, 2060:2680],'10'), 
-         (img[90:3000, 2060:4060],'10')]}
+         (img[90:3300, 2060:4080],'10')]}
+    #Lista de ajustes comentada.
+    if paper_size == 'A3' and tag_documento != 'WSR-1965-100-G-TEM-0009':
+        #a tabela finalidade está em outro posição nos outros templates.
+        values['A3'][10] = (img[1750:3135, 5515:5675],'10')
+        if tag_documento != 'WSR-1965-100-G-TEM-0035':
+            #A área de conteúdo é diferente, exceto tag 35.
+            values['A3'][12] = (img[165:3770, 410:3690],'10')
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:values[paper_size][i] for i in range(len(keys))}
     #func = image_test(text_data)
     #next(func)
+    #psm_test(img[4270:4400, 4320:6450])
     for key in text_data:
         #Mostra a imagem
         figure(figsize=(9.6, 7.2))
         imshow(text_data[key][0], cmap="gray")
         show()
-        #psm_test(text_data[key][0])
         if key == 'Finalidade_de_Emissao':
             text_data['Finalidade_de_Emissao'] = get_finalidade_emissao(text_data['Finalidade_de_Emissao'][0])
         elif key == 'Logo_Fornecedor':
@@ -402,6 +413,9 @@ def dwg_template(file):
             text_data[key] = text_data[key].replace(" ", "_")
         elif key == 'Numero_Revisao':
             text_data[key] = text_data[key].replace('|', '').replace(')', '').replace('(', '').replace('[', '').replace(']', '')
+        elif key == 'Revisao_Projeto' or key == 'Revisao_do_Fornecedor':
+            if not text_data[key]:
+                text_data[key] = '-'
     text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
     return text_data  
 
