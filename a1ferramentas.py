@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Created on Thu Jul 11 18:18:58 2019
-
+pdfam
 @author: luiz.rocha
 @author: marcelo.filho
 """
@@ -35,7 +35,7 @@ from a1ferramentas_a1robodoc import check_files
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
 
 def a1fer_open():
-    startfile("manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")    
+    startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")    
 
 #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
 def GetUser():
@@ -573,7 +573,6 @@ def a1pro_open():
     bg4.pack()
     frame4.mainloop()
 
-
 def a1book_open():
     """
     Abre a janela do A1Book.
@@ -814,7 +813,6 @@ def a1_rev_pdf_open():
     bg8.pack()
     frame8.mainloop()
 
-
 def a1_ListDoc_open():
     a1_list_doc()
     
@@ -844,7 +842,7 @@ def a1_robodoc_open():
         report = check_files(list_docs, extensions, f_l3)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
-            startfile(report)    
+            startfile(report)
     #GUI A1Listas.
     list_docs = ""
     check1 = IntVar()
