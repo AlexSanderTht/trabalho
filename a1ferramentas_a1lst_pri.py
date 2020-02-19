@@ -73,27 +73,23 @@ def soma_lst_pri(loc_arq, **kwargs):
                     values["L(mm)"] = str(int(values["L(mm)"]))
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
                     values["Diam."] = reformat_dim(values["Diam."])
-                    key = False
-                    cursor.execute("""select tb_psup_eng_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
-                    key1 = cursor.fetchone()
-                    cursor.execute("""select tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    cursor.execute("""select tb_psup_eng_desc, select tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    key = cursor.fetchone()
                     values["CODE"] += "-"+values["SpecFRP"]
-                    key2 = cursor.fetchone()
-                    if not key1 or not key2:
+                    if not key:
+                        #Código não cadastrado deve ser incluido no log.
                         print(values["CODE"])
                     else:
-                        if key1 and eng:
+                        description, weight = key[0], verifica_valor(key[2], float)
+                        if key[0] and eng:
                             #Lista em inglês e tem o descritivo.
-                            key = key1
-                        elif key2:
+                            description = key[0]
+                        elif key[1]:
                             #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
-                            key = key2
-                        else:
-                            key = key1
-                        key[1] = verifica_valor(key[1], float)
+                            description = key[1]
                         df = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]], 
-                                        "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
-                                        "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[key[1]], "PESOT":[values["QTD"]*key[1]]})
+                                        "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[description], "UNID":["PÇ"], "DIM":[values["Diam."]], 
+                                        "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[weight], "PESOT":[values["QTD"]*weight]})
                         mat = mat.append(df, ignore_index=True)
                     next(bar)
     con.close()                             
