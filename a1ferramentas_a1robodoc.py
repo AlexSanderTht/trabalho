@@ -396,6 +396,7 @@ def dwg_template(file):
         figure(figsize=(9.6, 7.2))
         imshow(text_data[key][0], cmap="gray")
         show()
+        #Tratamento de imagem.
         if key == 'Finalidade_de_Emissao':
             if tag_documento == 'WSR-1965-100-G-TEM-0043':
                 text_data['Finalidade_de_Emissao'] = 'x_'+image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1])
@@ -405,8 +406,12 @@ def dwg_template(file):
             text_data['Logo_Fornecedor'] = fill_verify(text_data['Logo_Fornecedor'][0])
         elif key == 'Conteudo':
             text_data['Conteudo'] = fill_verify(text_data['Conteudo'][0], 0.005)#rel_size pode depender do documento.
+        elif key == 'Numero_Revisao':
+            text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm 1')
+            text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm 4')
         else:
             text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto.
+        #Tratameno de string.
         if ':' in text_data[key]:
             text_data[key] = text_data[key].split(':')[1]
         text_data[key] = text_data[key].strip().lower()
@@ -681,7 +686,6 @@ def get_text_error(text_data, greendocs_data):
                             error_list.append(38)
                         if not line_words[-1] or not line_words[-2] or not line_words[-3]:
                             error_list.append(37)
-                            #print(line)
                         if not line_words[-4]:
                             error_list.append(36)
                         if not line_words[-5]:
