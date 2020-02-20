@@ -3,6 +3,10 @@
 Created on Fri Dec 20 15:27:03 2019
 
 @author: luiz.rocha, marcelo.filho
+
+Pytesseract:   
+https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
+
 """
 #1.1.1
 from pytesseract import image_to_string, pytesseract
@@ -313,8 +317,10 @@ def dwg_template(file):
     file: str
         Arquivo que será verificado.
     """
+    file = "P:/TRANSF/LGSR/A1_WSR-1965-100-G-TEM-0007_4.jpg"
     #Carrega o arquivo de imagem.
-    jpg_file = file_converter(file, 'jpg')
+    #jpg_file = file_converter(file, 'jpg')
+    jpg_file = file
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Numero_Revisao = Revisao_Projeto

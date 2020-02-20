@@ -235,7 +235,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 ext = "." + ext_arq
                                 arq_name = arq.replace(ext,"")
                                 if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in lis_doc.cell(rowx=i,colx=1).value) or 
-                                       (arq_name in lis_doc.cell(rowx=i,colx=2).value) or (arq_name in lis_doc.cell(rowx=i,colx=3).value)) and not(".zip" in arq):
+                                       (arq_name in lis_doc.cell(rowx=i,colx=2).value) or (arq_name in lis_doc.cell(rowx=i,colx=3).value)) and not(".zip" in arq and (arq[2]=="-") and (len(arq) < 15)):
                                     arq_lin = arq #Arquivo da linha em questão
                                 elif ((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) or (".zip" in arq):
                                     print(arq)
@@ -282,9 +282,11 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 tag = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
                                 n_cliente_1 = lis_doc.cell(rowx=i,colx=1).value #Recebe o número do cliente 1 proveniente da lista da GR
                                 n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
+                                rev_doc2 = np.nan
                                 if not(n_cliente_1) and not(n_cliente_2): #Se ambos não forem preenchidos o n_cliente_1 recebe o código do negocio
                                     n_cliente_1 = cod
                                     rev_doc1 = rev_doc
+                                    rev_doc2 = np.nan
                                 elif not(n_cliente_1) and (n_cliente_2): #se número do cliente 2 estiver vazio, copiar código e rev do cliente 1
                                     n_cliente_1 = n_cliente_2
                                     n_cliente_2 = np.nan
@@ -294,7 +296,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                     rev_doc1 = rev_doc
                                     rev_doc2 = np.nan
                                 elif n_cliente_1 == n_cliente_2: #Caso os nomes sejam  iguais, o segundo é excluido
-                                    n_cliente_2 = np.null
+                                    n_cliente_2 = np.nan
                                     rev_doc2 = np.nan
                                 else: # Se nenhum dos dois for nulo, ou nenhum for igual carrega-se a revisão do documento nas revisões dos clientes
                                     rev_doc1 = rev_doc
@@ -329,14 +331,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                               "FINALIDADE DOC":[finalidade],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]}))
                                             ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                             gera_novo = True
-                                            #disp = '{"NomeAtividade":"Disponível para informação"}'
-                                            #update_url2 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM&Campos='+str(disp)
-                                            #pdate2 = put(update_url2, auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
-                                            #print("Texto do Update DE DOC NOVO: " + pdate2.text)
-                                            #print("Status: ",pdate2.status_code)
-                                    
-                                            #Criar - SPRINT IV
-                                            #Realizar Upload
+
                                         else:
                                             cadastrado = True
                                             cod = lis_doc.cell(rowx=i,colx=1).value
@@ -394,11 +389,13 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                         next
     
             try: #Tenta salvar
-                if gera_novo == True and gera_cad == True:
+                if gera_novo == True:
+                    ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o 
+                elif gera_novo == True and gera_cad == True:
                     ld.to_excel(dir_doc+"/Lista_Doc_Todos"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
-                    ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
-                ld2.to_excel(dir_doc+"/Lista_Doc_Cadastrados"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
-                ld_gerada = True
+                else:
+                    ld2.to_excel(dir_doc+"/Lista_Doc_Cadastrados"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                    ld_gerada = True
             except: #Se não conseguir, dá uma sugestão ao usuário
                 messagebox.showinfo("Aviso","Não foi possível salvar o documento na pasta selecionada!")
                 ld_gerada = False
@@ -469,19 +466,19 @@ def a1_list_doc():
     
     lpasta = Label(frame1, text="Pasta:",anchor="center")
     lpasta.place(width=30, height=20, x=5, y=10)
-    cmb_pasta = ttk.Combobox(frame1, values = [row for row in unidades['unidade']], state = "disabled") #readonly
+    cmb_pasta = ttk.Combobox(frame1, values = [row for row in unidades['unidade']], state = "readonly")
     cmb_pasta.current(0)
     cmb_pasta.place(width=180, height=20, x=40, y=10)
     
     los = Label(frame1, text="OS:",anchor="center")
     los.place(width=30, height=20, x=5, y=50)
-    cmb_os = ttk.Combobox(frame1, values = [row for row in area_os['NUMERO_OS']], state = "disabled") #readonly
+    cmb_os = ttk.Combobox(frame1, values = [row for row in area_os['NUMERO_OS']], state = "readonly")
     cmb_os.current(0)
     cmb_os.place(width=180, height=20, x=40, y=50)
     
     ltipo = Label(frame1, text="Tipo:",anchor="center")
     ltipo.place(width=30, height=20, x=5, y=90)
-    cmb_tipo = ttk.Combobox(frame1, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "disabled") #readonly
+    cmb_tipo = ttk.Combobox(frame1, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "readonly")
     cmb_tipo.current(0)
     cmb_tipo.place(width=180, height=20, x=40, y=90)
     

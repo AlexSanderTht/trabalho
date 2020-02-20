@@ -12,13 +12,13 @@ from opcode import __file__
 environ['TCL_LIBRARY'] = "DLL/tcl8.6"
 environ['TK_LIBRARY'] = "DLL/tk8.6"
 
-# pip install numpy openpyxl xlrd pandas==0.25.3 pywin32==224 pyodbc Pillow pdf2image requests pytesseract python-docx ezdxf cx_Freeze-6.0-cp37-cp37m-win_amd64.whl
+# pip install numpy openpyxl xlrd pandas==0.25.3 pywin32==224 pyodbc==4.0.27 Pillow pdf2image requests pytesseract python-docx ezdxf cx_Freeze-6.0-cp37-cp37m-win_amd64.whl
 
 #pip install Pywin32==224, xlrd, Pillow, pandas==0.25.3
 
 distutils_path = path.join(path.dirname(__file__), 'distutils') 
 setup(name='A1Ferramentas',
-    version='1.3.7',
+    version='1.3.8',
     description='Executável com as ferramentas da A1.',
     options={'build_exe': {'packages': ["os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
                                         "pytesseract","zipfile", 'ezdxf', 'copy'],
