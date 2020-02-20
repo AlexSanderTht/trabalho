@@ -44,7 +44,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
                     return DataFrame({})
                 #Coleta dos dados
                 arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
@@ -60,7 +60,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
                     arq_rows = DataFrame(rows[:], columns=header)
                 except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
                     return DataFrame({})
                 #Coleta dos dados
                 bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
