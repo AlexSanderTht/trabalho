@@ -317,10 +317,9 @@ def dwg_template(file):
     file: str
         Arquivo que será verificado.
     """
-    file = "P:/TRANSF/LGSR/A1_WSR-1965-100-G-TEM-0007_4.jpg"
     #Carrega o arquivo de imagem.
-    #jpg_file = file_converter(file, 'jpg')
-    jpg_file = file
+    #pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
+    jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
     #Numero_Revisao = Revisao_Projeto
@@ -399,9 +398,9 @@ def dwg_template(file):
     #psm_test(text_data[key][0])
     for key in text_data:
         #Mostra a imagem
-        figure(figsize=(9.6, 7.2))
-        imshow(text_data[key][0], cmap="gray")
-        show()
+        #figure(figsize=(9.6, 7.2))
+        #imshow(text_data[key][0], cmap="gray")
+        #show()
         #Tratamento de imagem.
         if key == 'Finalidade_de_Emissao':
             if tag_documento == 'WSR-1965-100-G-TEM-0043':
@@ -413,8 +412,14 @@ def dwg_template(file):
         elif key == 'Conteudo':
             text_data['Conteudo'] = fill_verify(text_data['Conteudo'][0], 0.005)#rel_size pode depender do documento.
         elif key == 'Numero_Revisao':
-            text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm 1')
-            text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm 4')
+            text_psm1 = image_to_string(text_data[key][0], lang='por', config='--psm 1').strip()
+            text_psm4 = image_to_string(text_data[key][0], lang='por', config='--psm 4').strip()
+            if text_psm4[0].isnumeric():
+                text_data[key] = text_psm4
+            elif text_psm1[0].isnumeric():
+                text_data[key] = text_psm1
+            else:
+                text_data[key] = ' '
         else:
             text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto.
         #Tratameno de string.
@@ -674,7 +679,13 @@ def get_text_error(text_data, greendocs_data):
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
             lines = text_data["Numero_Revisao"].split("\n")
-            rev_value = int(lines[0][0].replace('o', '0').replace('l', '1'))
+            rev_value = lines[0][0].replace('o', '0').replace('l', '1')
+            if rev_value.isnumeric():
+                rev_value = int(rev_value)
+            else:
+                #Erro ao obter o histórico de revisões, verificar a tratativa.
+                rev_value = 0
+                lines = [' ']
             for line in lines:
                 if line.strip():
                     line = line[0].replace('o', '0').replace('l', '1')+line[1:]
@@ -818,7 +829,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     for file in listdir('P:/APL/SEA/greendocs_robodoc'):
         if 'report.txt' not in file:
             remove('P:/APL/SEA/greendocs_robodoc/'+file)
-    return 'P:/APL/SEA/greendocs_robodoc/report.txt'
+    return 'P:/APL/SEA/greendocs_robodoc'
 
 """
 for file in listdir(path):

@@ -63,6 +63,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
                     return DataFrame({})
                 #Coleta dos dados
+                new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
                 bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
                 next(bar)
                 for index, values in arq_rows.iterrows():
@@ -72,14 +73,14 @@ def soma_lst_pri(loc_arq, **kwargs):
                     values["H(mm)"] = str(int(values["H(mm)"]))
                     values["L(mm)"] = str(int(values["L(mm)"]))
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
-                    values["Diam."] = reformat_dim(values["Diam."])
-                    cursor.execute("""select tb_psup_eng_desc, select tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
                     key = cursor.fetchone()
-                    values["CODE"] += "-"+values["SpecFRP"]
                     if not key:
                         #Código não cadastrado deve ser incluido no log.
-                        print(values["CODE"])
+                        new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
                     else:
+                        values["Diam."] = reformat_dim(values["Diam."])
+                        values["CODE"] += "-"+values["SpecFRP"]
                         description, weight = key[0], verifica_valor(key[2], float)
                         if key[0] and eng:
                             #Lista em inglês e tem o descritivo.
@@ -96,6 +97,8 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
+    with open(loc_arq+'/new_codes.txt', 'w') as new_file:
+        new_file.writelines(new_code)
     return mat, mat2
 
 def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):

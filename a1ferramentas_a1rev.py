@@ -32,7 +32,7 @@ def progress_bar(label=None, size=1, text=''):
     for count in range(size+1):
         stats = count/size
         #ind = int(stats*width)+1
-        text = f'{text}\nStatus: {int(100*stats)}%'
+        label_text = f'{text}\nStatus: {int(100*stats)}%'
         if progress:
             """
             img[:,:ind,0] = 245#R
@@ -44,10 +44,10 @@ def progress_bar(label=None, size=1, text=''):
             img2 = Image.fromarray(img)
             photo = ImageTk.PhotoImage(img2)
             """
-            label.configure(text=text)#, image=photo)
+            label.configure(text=label_text)#, image=photo)
             yield label.update()
         else:
-            print(text)
+            print(label_text)
             yield None
 
 
