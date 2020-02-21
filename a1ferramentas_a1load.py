@@ -34,9 +34,10 @@ from tkinter import messagebox
 from tkinter.filedialog import askopenfilename, askdirectory #Importa módulo para o usuário escolher o arquivo que deseja realizar donwload
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import get #Importa a biblioteca para API´s
-from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
+#from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 import webbrowser
 from zipfile import ZipFile
+from a1ferramentas_a1listdoc_beta_V import auth_gd
 
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
@@ -49,7 +50,7 @@ def Autoriza():
         try:
             os.mkdir(path)
         except:
-            print("n criou a pasta garai")
+            messagebox.showinfo("Aviso","SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS")
             path = askdirectory()
             os.mkdir(path)
             
@@ -59,8 +60,8 @@ def Autoriza():
         try:
             os.mkdir(path)
         except:
-            print("n criou a pasta garai")
-            path = askdirectory("SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS")
+            messagebox.showinfo("Aviso","SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS")
+            path = askdirectory()
             os.mkdir(path)
             pass
         return True
@@ -169,11 +170,11 @@ def download(Nome,V,path):
             except:
                 webbrowser.WindowsDefault.open(url)  #Abre a API do greendocs e realiza o download no navegador padrão do windows
                 
-        req = get(url,auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
+        req = get(url,auth=auth_gd)
         
         if req.status_code == 200:
             url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem=30047'
-            request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+            request1 = get(url, auth=auth_gd)
             arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']
             if (".pdf" in arq) or (".xls" in arq) or (".doc" in arq):
                 with open(arq, 'wb') as f:

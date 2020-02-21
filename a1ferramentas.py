@@ -24,7 +24,7 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
-from a1ferramentas_a1listdoc_beta_IV import a1_list_doc
+from a1ferramentas_a1listdoc_beta_V import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
 #Caminho das bibliotecas auxiliares.
@@ -210,7 +210,6 @@ def a1rev_open():
     f3_r1.place(height=20, x=100,y=20)
     bg2.pack()
     frame2.mainloop()
-
 
 def a1list_open():
     """
@@ -636,7 +635,6 @@ def a1mat_listas_open():
             f6_l1.config(text="Pasta: "+local.split("/")[-1])
         else:
             f6_l1.config(text="Selecione a pasta com os materiais.")
-    
     def sel_arq():
         nonlocal local_template
         local_template = askopenfilename()
@@ -661,12 +659,13 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}        
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
-        if not tip.empty:                
+        if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 #printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
                 if pyxl_wb != None:
+
                     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
                     if '.xlsx' in local:
                         local = local.replace('/'+local.split('/')[-1], '')
@@ -675,7 +674,9 @@ def a1mat_listas_open():
                     messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
                     startfile(local+f"/rev{rev}_{local_template.split('/')[-1]}")
             else:
-                messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")        
+                messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+        else:
+            messagebox.showinfo("Aviso", "Provavelmente não existem arquivos TXT na pasta!")
     #GUI A1MatListas.
     local = ""
     local_template = ""
@@ -876,7 +877,6 @@ def a1_robodoc_open():
     f_l3.place(width=390, height=40, x=5, y=125)
     bg.pack()
     frame.mainloop()
-
     
 class Explica(object):
     '''
@@ -987,7 +987,7 @@ button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
 b9 = Button(lf1)
 b9.config(image=A1ListDoc, command=a1_ListDoc_open, width="100", height="40", bd=0)
 b9.place(x=128.5, y=151.5)
-button9_ttp = Explica(b9, "Abre o a1ListDoc para gerar listas de documentos e realizar Uploads no GD.")
+button9_ttp = Explica(b9, "Abre o a1ListDoc para gerar listas de documentos e realizar Uploads no GreenDocs.")
 b10 = Button(lf1)
 b10.config(image=A1Verify, command=a1_verify_open, width="100", height="40", bd=0)
 b10.place(x=7, y=151.5)
