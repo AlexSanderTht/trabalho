@@ -29,5 +29,5 @@ setup(name='A1Ferramentas',
     executables = [Executable(
                    script='a1ferramentas.py',
                    base="Win32GUI",
-                   icon="icons/A1Ferramentas.ico"
+                   icon="P:/APL/SEA/A1Ferramentas/icons/A1Ferramentas.ico"
                    )])
