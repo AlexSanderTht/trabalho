@@ -844,6 +844,7 @@ def a1_robodoc_open():
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)
+      
     #GUI A1Listas.
     list_docs = ""
     check1 = IntVar()

@@ -31,6 +31,9 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
 
     greendocs@greendocs.net
     fwQ5vS2UZp
+    
+    api2@greendocs.net
+    fwQ5vS2UZp
 
 @author: marcelo.filho, Luiz.Rocha
 """
@@ -545,9 +548,9 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Criado/Em alteração","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                         campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                         campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)
-                                        campos_text += '"Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Data_Revisao":"'+str(date.today()).replace("-","/")+'00:00:00",'
+                                        campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Data_Revisao":"'+str(date.today()).replace("-","/")+'00:00:00",'
                                         campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada"'
-                                        campos_text += '",:"'+str(date.today()).replace("-","/")+' 00:00:00","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'+str(num_os)+'"}'
+                                        campos_text += ':"'+str(date.today()).replace("-","/")+' 00:00:00","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'+str(num_os)+'"}'
                                         update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                         update_url +='&GerarRevisao=SIM&Campos='+str(campos_text)
                                         
