@@ -29,8 +29,10 @@ def soma_lst_iso(arq1, **kwargs):
     bar = progress_bar(label, mat1.shape[0], 'ETAPA 1/2')
     next(bar)
     for index, row in mat1.iterrows():
-        mat1[1].at[index] = row[1].split("_")[0]
-        mat1[4].at[index] = row[4].replace("degC", "")
+        mat1[0].at[index] = row[0].replace('/', '')
+        mat1[1].at[index] = row[1].split('_')[0]
+        mat1[4].at[index] = row[4].replace('degC', '')
+        mat1[7].at[index] = float(row[7].replace('mm', ''))
         next(bar)
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
     mat1.sort_values(by=[1], inplace=True)

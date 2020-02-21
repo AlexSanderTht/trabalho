@@ -26,17 +26,17 @@ from docx import Document
 from a1ferramentas_a1rev import progress_bar
 
 
-def get_list_docs(docs=[], extensions=[], label=None):
+def get_list_docs(extensions=[], label=None):
     """
     Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
     """
-    list_docs = []
-    if extensions:           
+    list_docs = {x:[] for x in extensions}
+    if extensions:
         url1 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
-        request1 = get(url1, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
         response1 = request1.json()
         url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
-        request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
         response2 = request2.json()
         response = response1 + response2
         bar = progress_bar(label, len(response), 'ETAPA 1/2 - Extraindo Pendências')
@@ -44,31 +44,13 @@ def get_list_docs(docs=[], extensions=[], label=None):
         for doc in response:
             nome_doc = doc['Nome_Documento']
             #print(nome_doc)
-            if nome_doc in docs or not docs:           
-                url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
-                request3 = get(url3, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
-                response3 = request3.json()
-                ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1].lower()
-                if ext in extensions:
-                    list_docs.append((nome_doc, ext))
+            url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
+            request3 = get(url3, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+            response3 = request3.json()
+            ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1].lower()
+            if ext in extensions:
+                list_docs[ext].append(nome_doc)
             next(bar)
-    return list_docs    
-
-
-def docs_options(docs, extensions, label):
-    """
-    Verifica o tipo de arquivo para pegar a lista de documentos.
-    """
-    list_docs = []
-    if not docs:
-        list_docs = get_list_docs([], extensions, label)
-    elif type(docs) == str:
-        if '.xlsx' in docs:
-            pd_wb = ExcelFile(docs)
-            pd_sheet = pd_wb.parse(header=None)
-            list_docs = get_list_docs(list(pd_sheet[0].values), extensions, label)
-    elif type(list_docs) == list:
-        list_docs = get_list_docs(docs, extensions, label)
     return list_docs
 
 
@@ -77,10 +59,10 @@ def download_doc(nome_doc):
     Faz o download do documento com base no nome.
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
-    request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     arq = 'P:/APL/SEA/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
-    request2 = get(url2, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
         file.write(request2.content)
     return arq
@@ -90,9 +72,9 @@ def get_response(nome_doc):
     """
     nome_doc é o nome do documento no greendocs.
     """
-    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_doc = request1.json()
-    request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
     for key in response_doc:
@@ -102,10 +84,14 @@ def get_response(nome_doc):
             response_doc[key] = ''
     return response_doc
 
+    nome_doc = 'FTB-602-INS-CBC-FD-0002'
+    request1 = get('https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={"Nome_Documento":"'+nome_doc+'"}', auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+    response_doc = request1.json()
+
 
 def psm_test(img):
     """
-    Retorna o texto para cada opção de psm
+    Retorna o texto para cada opção de psm.
     """
     for j in range(14):
         try:
@@ -113,7 +99,18 @@ def psm_test(img):
         except:
             text = ''
         print(f"{text}\n{j}\n")
-        #yield
+
+
+def image_test(text_data):
+    """
+    Testa todas as opções de psm para cada imagem.
+    """
+    for key in text_data:
+        figure(figsize=(9.6, 7.2))
+        imshow(text_data[key][0], cmap="gray")
+        show()
+        psm_test(text_data[key][0])
+        yield
 
 
 def file_converter(file, ext='pdf'):
@@ -127,45 +124,30 @@ def file_converter(file, ext='pdf'):
         #Abre o AutoCAD.
         for i in range(2):
             try:
-                acad = Dispatch("AutoCAD.Application")
                 dsapp = Dispatch("DraftSight.Application")
-                dsapp.AbortRunningCommand()
                 break
             except:
                 sleep(10)
-        file = 'U:/Programas/A1RoboDoc/Template_DWG/WSR-1965-100-G-TEM-0043-rev1.dwg'
+        dsapp.AbortRunningCommand()
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        sheet = dsdoc.GetSheet('Layout1')
-        sheet.Activate()
+        name = dsdoc.GetSheets()[1].Name
+        dsdoc.GetSheet(name).Activate()
         settings = dsapp.GetPrintManager()
-        settings.SetSheets(['Layout1'])
+        settings.SetSheets([name])
         settings.Printer = 'PDF'
         settings.paperSize = 'ISO_expand_A1_(594.00_x_841.00_MM)'
-        settings.Orientation = 1#Landscape
-        settings.scaleToFit = True#acScaleToFit
+        settings.Orientation = 0#Portrait
+        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)#All_Geometry, Named_View, Window, x1, y1, x2, y2.
+        settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
-        settings.GetPrintRange()
+        settings.scaleToFit = True
+        settings.PrintOut(1, file.replace(".dwg", ".pdf"))
+        dsapp.CloseDocument(file, False)
         file = file.replace(".dwg", ".pdf")
-        settings.PrintOut(1, file)
-        path = file.replace("/"+file.split("/")[-1], "")    
+        path = file.replace("/"+file.split("/")[-1], "")
         while True:
             if file.split("/")[-1] in listdir(path):
                 break
-        sleep(5)
-        
-        dwg = acad.Documents.Open(file)        
-        #Configuração de impressão.
-        dwg.ActiveLayout.PlotType = 1#acExtents
-        dwg.ActivePViewport.ShadePlot = 0#acShadePlotAsDisplayed
-        #Converte de DWG para PDF.
-        file = file.replace(".dwg", ".pdf")
-        dwg.Plot.PlotToFile(file)
-        path = file.replace("/"+file.split("/")[-1], "")    
-        while True:
-            if file.split("/")[-1] in listdir(path):
-                break
-        #dwg.Close()
-        #acad.Documents.Close()  
         sleep(5)
     elif '.xlsx' in file:
         excel = Dispatch("Excel.Application")
@@ -192,7 +174,7 @@ def file_converter(file, ext='pdf'):
             return file
     elif ext == 'docx':
         pass
-          
+
 
 def get_finalidade_emissao(tabela_finalidade):
     """
@@ -202,15 +184,26 @@ def get_finalidade_emissao(tabela_finalidade):
     shape = tabela_finalidade.shape
     y, x = int(shape[0]/11), shape[1]
     finalidade_emissao = ""
+    finalidades = ('para comentários',
+                   'para informação',
+                   'para cotação',
+                   'para compra',
+                   'para detalhamento',
+                   'para construção',
+                   'para fabricação',
+                   'certificado',
+                   'conforme fornecido',
+                   'conforme construído',
+                   'cancelado')
     for k in range(11):
         img2 = tabela_finalidade[y*k+5:y*(k+1)-5, 10:x-10]
         #figure(figsize=(9.6, 7.2))
-        #imshow(img2, cmap="gray")                              
+        #imshow(img2, cmap="gray")
         #show()
         msg = image_to_string(img2, lang='por', config='--psm '+psm)
-        print(msg)
+        #print(msg)
         if msg.lower().strip() == 'x':
-            finalidade_emissao = f"{k} {msg}"
+            finalidade_emissao = f"{msg}_{finalidades[k]}"
             break
     return finalidade_emissao
 
@@ -218,15 +211,15 @@ def get_finalidade_emissao(tabela_finalidade):
 def fill_verify(img, rel=0.05):
     """
     Verifica se o preenchimento da área é maior que a relação fornecida,
-    ao final retorna 
+    ao final retorna
     """
     img = 1*(img < 220)
     size = img.shape[0]*img.shape[1]
     rel_size = img.sum()/size
     if rel_size > rel:
-        return True
+        return 'Logo'
     else:
-        return False
+        return ''
 
 
 def get_numero_revisao(img):
@@ -242,7 +235,7 @@ def get_numero_revisao(img):
             format_text += ' '+sub
     return format_text[1:]
 
-            
+
 def num_rev(text):
     """
     Encontra o valor da revisão atual.
@@ -314,7 +307,7 @@ def verify_string(text1, text2):
     if False in result_list:
         return True
     else:
-        return False    
+        return False
 
 
 def dwg_template(file):
@@ -324,113 +317,124 @@ def dwg_template(file):
     file: str
         Arquivo que será verificado.
     """
-    file = "P:/TRANSF/LGSR/A1_WSR-1965-100-G-TEM-0007_4.jpg"
     #Carrega o arquivo de imagem.
-    #jpg_file = file_converter(file, 'jpg')
-    jpg_file = file
+    #pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
+    jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
-    #img = rot90(img, k=1)#Verificar se todas as imagens precisam de rotação.
-    #Reduz o tamanho da imagem.
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
+    #Lista de imagens.
+    tag_list = (rot90(img[4210:4460, 6565:6620], k=3), rot90(img[4010:4370, 6550:6620], k=3), rot90(img[3740:4245, 6520:6620], k=3),
+                rot90(img[3350:4070, 6570:6620], k=3), img[4620:4670, 2000:2550])
+    #Verifica se a tag pode ser utilizada.
+    dwg_template = {'WSR-1965-100-G-TEM-0006':'A0', 'WSR-1965-100-G-TEM-0007':'A1', 'WSR-1965-100-G-TEM-0008':'A2', 'WSR-1965-100-G-TEM-0009':'A3',
+                    'WSR-1965-100-G-TEM-0010':'A4', 'WSR-1965-100-G-TEM-0013':'A1', 'WSR-1965-100-G-TEM-0025':'A3', 'WSR-1965-100-G-TEM-0026':'A3',
+                    'WSR-1965-100-G-TEM-0028':'A1', 'WSR-1965-100-G-TEM-0029':'A3', 'WSR-1965-100-G-TEM-0035':'A3', 'WSR-1965-100-G-TEM-0043':'A2'}
+    paper_size = ''
+    for tag_documento in tag_list:
+        tag_documento = image_to_string(tag_documento, lang='por', config='--psm 6')
+        if len(tag_documento) >= 23:
+            tag_documento = tag_documento[:23]
+            if tag_documento in dwg_template:
+                paper_size = dwg_template[tag_documento]
+                break
+    if not paper_size:
+        return {'Tag_Documento':''}
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
-            'Nome_Documento', 'Tipo_de_Documento',
-            'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
-            'Logo_Fornecedor', 'Conteudo']
+            'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao',
+            'Unidade', 'Finalidade_de_Emissao', 'Logo_Fornecedor',
+            'Conteudo']
     #Lista de imagens.
-    
-    tag_documento = (rot90(img[4200:6600, 4454:6573], k=3),'3')
-    tag_documento = image_to_string(tag_documento[0], lang='por', config='--psm '+tag_documento[1])[:23]
-    
-    dwg_templates = ['WSR-1965-100-G-TEM-0006', 'WSR-1965-100-G-TEM-0007', 'WSR-1965-100-G-TEM-0008', 'WSR-1965-100-G-TEM-0009', 'WSR-1965-100-G-TEM-0010','WSR-1965-100-G-TEM-0013']
-    if dwg_template not in tag_documento:
-        return {'Tag_Documento':''}
-    
-    if "A0" in tag_documento: #A0 - 
-        values = [(img[4400:4510, 6020:6450],'12'), (img[4400:5275, 4320:4510],'11'), (img[4320:6620, 4185:4300],'10'), 
-                  (img[4280:6450, 4320:4400],'6'), (img[4075:4330, 4180:5680],'7'), (img[3915:4000, 5675:6450],'6'), 
-                  (img[3780:3900, 5080:6450],'13'), (img[3780:3900, 3700:5070],'9'), 
-                  (img[2950:3780, 3680:6450],'4'), (img[4000:4100, 4330:5680],'1'), (img[1400:2775, 5500:5670],'10'),
-                  (img[4190:4500, 3700:4310],'10'), (img[180:4500, 410:3700],'3')]
-
-    elif "0007" in tag_documento: #A1
-        values = [(img[4540:4590, 6325:6540],'12'), (img[4540:4590, 5470:5950],'11'), (img[4470:4535, 5475:6535],'10'), 
-                  (img[4430:4490, 5475:6535],'6'), (img[4380:4430, 5475:6150],'7'), (img[4300:4330, 6165:6535],'6'), 
-                  (img[4230:4290, 5855:6540],'13'), (img[4230:5170, 4290:5850],'9'), 
-                  (img[3800:4230, 5170:6530],'4'), (img[4330:4380, 5480:6150],'1'), (img[3040:3720, 6070:6150],'10'),
-                  (img[4430:4590, 5170:5470],'10'), (img[85:4600, 200:5160],'3')]
-
-    elif "0008" in tag_documento: #A2 - OK 100%
-        values = [(img[4480:4560, 6200:6500],'12'), (img[4500:4560, 5000:5665],'11'), (img[4380:4480, 5000:6500],'10'), 
-                  (img[4330:4410, 5000:6500],'6'), (img[4270:4325, 5000:5960],'7'), (img[4140:4200, 5675:6500],'6'), 
-                  (img[4050:4200, 5530:6500],'13'), (img[4050:4130, 4560:5530],'9'), 
-                  (img[3380:4040, 4560:6500],'4'), (img[4200:4260, 5000:5960],'1'), (img[2357:3330, 5840:5950],'10'),
-                  (img[4330:4550, 4560:4985],'10'), (img[120:4555, 190:4555],'3')]
-
-    elif "0009" in tag_documento: #A3 - OK 100%
-        values = [(img[4400:4510, 6020:6450],'12'), (img[4400:4510, 4320:5275],'11'), (img[4265:4400, 4320:6450],'10'), 
-                  (img[4190:4300, 4320:6450],'6'), (img[4075:4180, 4330:5680],'7'), (img[3915:4000, 5675:6450],'6'), 
-                  (img[3780:3900, 5080:6450],'13'), (img[3780:3900, 3700:5070],'9'), 
-                  (img[2950:3785, 3705:6450],'4'), (img[4000:4100, 4330:5680],'1'), (img[1400:2775, 5500:5670],'10'),
-                  (img[4190:4500, 3700:4310],'10'), (img[180:4500, 410:3700],'3')]
-
-    elif "0010" in tag_documento: #A4 - OK 100%
-        values = [(img[4480:4590, 4445:4870],'12'), (img[4480:4590, 2690:3670],'11'), (img[4325:4470, 2700:4870],'10'), 
-                  (img[4260:4365, 2700:4870],'6'), (img[4140:4250, 2700:4100],'7'), (img[3970:4060, 4100:4870],'6'), 
-                  (img[3850:3960, 3475:4870],'13'), (img[3850:3960, 2060:3460],'9'), 
-                  (img[3030:3840, 2060:4870],'4'), (img[4060:4160, 2690:4090],'1'), (img[1830:3000, 4080:4210],'10'),
-                  (img[4260:4580, 2060:2680],'10'), (img[100:2060, 3280:4060],'3')]
-    
-    #figure(figsize=(9.6, 7.2))
-    #imshow(, cmap="gray")
-    #show()
-
-    
-    #keys = ['Conteudo']
-    #values = [(img2, '3')]
+    values = {'A0':#WSR-1965-100-G-TEM-0006
+        [(img[4580:4620, 6405:6560],'4'), (img[4580:4620, 5810:6140],'6'), (img[4535:4580, 5810:6560],'4'),
+         (img[4505:4540, 5810:6560],'8'), (img[4475:4505, 5810:6290],'6'), (img[4410:4435, 6290:6550],'6'),
+         (img[4365:4405, 6080:6555],'6'), (img[4365:4405, 5590:6075],'4'), (img[4250:4340, 5590:6560],'4'),
+         (img[4440:4470, 5810:6290],'6'), (img[3520:4005, 6230:6280],'10'), (img[4505:4620, 5590:5810],'10'),
+         (img[60:4615, 150:5585],'3')],
+         'A1':#WSR-1965-100-G-TEM-0007
+        [(img[4540:4590, 6325:6540],'6'), (img[4540:4590, 5470:5950],'6'), (img[4475:4535, 5475:6535],'4'),
+         (img[4430:4485, 5475:6535],'8'), (img[4380:4430, 5475:6150],'6'), (img[4300:4330, 6160:6535],'6'),
+         (img[4230:4290, 5855:6540],'6'), (img[4230:4290, 5170:5850],'4'), (img[3800:4195, 5170:6540],'1'),
+         (img[4330:4380, 5480:6150],'6'), (img[3035:3730, 6070:6150],'10'), (img[4430:4590, 5170:5470],'10'),
+         (img[85:4595, 200:5160],'10')],
+         'A2':#WSR-1965-100-G-TEM-0008
+        [(img[4480:4560, 6200:6500],'6'), (img[4500:4560, 5000:5665],'6'), (img[4380:4480, 5000:6500],'4'),
+         (img[4330:4405, 5000:6500],'8'), (img[4270:4325, 5000:5960],'6'), (img[4140:4200, 5955:6500],'6'),
+         (img[4050:4125, 5530:6500],'6'), (img[4050:4130, 4560:5530],'4'), (img[3380:3995, 4560:6500],'4'),
+         (img[4200:4260, 5000:5960],'6'), (img[2357:3330, 5840:5950],'10'), (img[4330:4550, 4560:4985],'10'),
+         (img[120:4555, 295:4555],'10')],
+         'A3':#WSR-1965-100-G-TEM-0009
+        [(img[4400:4510, 6020:6450],'6'), (img[4400:4510, 4320:5275],'6'), (img[4280:4400, 4600:6450],'4'),
+         (img[4190:4285, 4515:6450],'4'), (img[4075:4180, 4330:5680],'6'), (img[3915:4000, 5675:6450],'6'),
+         (img[3780:3900, 5080:6450],'6'), (img[3785:3900, 3710:5070],'4'), (img[3345:3715, 3705:6450],'1'),
+         (img[4000:4100, 4330:5680],'6'), (img[1400:2775, 5500:5670],'10'), (img[4190:4500, 3700:4310],'10'),
+         (img[170:3400, 410:5515],'10')],
+         'A4':#WSR-1965-100-G-TEM-0010
+        [(img[4480:4590, 4445:4870],'6'), (img[4480:4590, 2690:3670],'12'), (img[4340:4470, 2700:4870],'7'),
+         (img[4260:4360, 2700:4870],'12'), (img[4140:4250, 2700:4100],'6'), (img[3970:4060, 4095:4870],'6'),
+         (img[3850:3960, 3475:4870],'12'), (img[3850:3960, 2060:3460],'4'), (img[3030:3745, 2060:4870],'4'),
+         (img[4060:4160, 2690:4090],'6'), (img[1830:3000, 4080:4210],'10'), (img[4260:4580, 2060:2680],'10'),
+         (img[90:3300, 2060:4080],'10')]}
+    #Lista de ajustes comentada.
+    if paper_size == 'A3' and tag_documento != 'WSR-1965-100-G-TEM-0009':
+        #a tabela finalidade está em outro posição nos outros templates.
+        values['A3'][10] = (img[1750:3135, 5515:5675],'10')
+        if tag_documento != 'WSR-1965-100-G-TEM-0035':
+            #A área de conteúdo é diferente, exceto tag 35.
+            values['A3'][12] = (img[165:3770, 410:3690],'10')
+    elif paper_size == 'A2' and tag_documento == 'WSR-1965-100-G-TEM-0043':
+        #O documento 43 não tem a tabela finalidade, então a finalidade do documento deve ser utilizada
+        values['A2'][10] = (img[3590:3820, 4565:6500], '6')
+        #Área do conteúdo é diferente.
+        values['A2'][12] = (img[385:3865, 675:4550], '6')
     #Dicionário que ira receber os textos.
-    text_data = {keys[i]:values[i] for i in range(len(keys))}
-    
-    def image_test(text_data):
-        for key in text_data:
-            #figure(figsize=(9.6, 7.2))
-            #imshow(text_data[key][0], cmap="gray")
-            #show()
-            psm_test(text_data[key][0])
-            yield
-    func = image_test(text_data)
-    next(func)
-    
+    text_data = {keys[i]:values[paper_size][i] for i in range(len(keys))}
+    #func = image_test(text_data)
+    #next(func)
+    #key = 'Numero_Revisao'
+    #psm_test(text_data[key][0])
     for key in text_data:
         #Mostra a imagem
         #figure(figsize=(9.6, 7.2))
         #imshow(text_data[key][0], cmap="gray")
         #show()
-        #psm_test(text_data[key][0])
+        #Tratamento de imagem.
         if key == 'Finalidade_de_Emissao':
-            text_data['Finalidade_de_Emissao'] = get_finalidade_emissao(text_data['Finalidade_de_Emissao'][0])
+            if tag_documento == 'WSR-1965-100-G-TEM-0043':
+                text_data['Finalidade_de_Emissao'] = 'x_'+image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1])
+            else:
+                text_data['Finalidade_de_Emissao'] = get_finalidade_emissao(text_data['Finalidade_de_Emissao'][0])
         elif key == 'Logo_Fornecedor':
             text_data['Logo_Fornecedor'] = fill_verify(text_data['Logo_Fornecedor'][0])
         elif key == 'Conteudo':
-            text_data['Conteudo'] = fill_verify(text_data['Conteudo'][0], 0.005)#rel_size pode depender do documento.           
+            text_data['Conteudo'] = fill_verify(text_data['Conteudo'][0], 0.005)#rel_size pode depender do documento.
+        elif key == 'Numero_Revisao':
+            text_psm1 = image_to_string(text_data[key][0], lang='por', config='--psm 1').strip()
+            text_psm4 = image_to_string(text_data[key][0], lang='por', config='--psm 4').strip()
+            if text_psm4[0].isnumeric():
+                text_data[key] = text_psm4
+            elif text_psm1[0].isnumeric():
+                text_data[key] = text_psm1
+            else:
+                text_data[key] = ' '
         else:
             text_data[key] = image_to_string(text_data[key][0], lang='por', config='--psm '+text_data[key][1]) #Convertendo imagem em texto.
+        #Tratameno de string.
         if ':' in text_data[key]:
             text_data[key] = text_data[key].split(':')[1]
         text_data[key] = text_data[key].strip().lower()
         if key == "Numero_Fornecedor":
             text_data[key] = text_data[key].replace(" ", "_")
-        print(text_data[key])
+        elif key == 'Numero_Revisao':
+            text_data[key] = text_data[key].replace('|', '').replace(')', '').replace('(', '').replace('[', '').replace(']', '').replace('.', '')
+        elif key == 'Revisao_Projeto' or key == 'Revisao_do_Fornecedor':
+            if not text_data[key]:
+                text_data[key] = '-'
     text_data.update({'File':file.split("/")[-1].split('.')[0].lower()})
-        
-    
-    
-    return text_data  
-
-
+    return text_data
 
 
 def xlsx_template(file):
@@ -440,7 +444,7 @@ def xlsx_template(file):
     #Abre o arquivo de excel para converter de excel para pdf
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
-    img = array(img)    
+    img = array(img)
     #Extrai as outras informações do excel.
     pd_wb = ExcelFile(file)
     pd_sheet = pd_wb.parse(header=None)
@@ -456,47 +460,48 @@ def xlsx_template(file):
             'Nome_Documento', 'Tipo_de_Documento',
             'Numero_Revisao', 'Unidade', 'Finalidade_de_Emissao',
             'Logo_Fornecedor']
-    xlsx_template_30 = ('WSR-1965-100-G-TEM-0030', 'WSR-1965-100-G-TEM-0015', 'WSR-1965-100-G-TEM-0016', 'WSR-1965-100-G-TEM-0017', 
-                        'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022', 
-                        'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037')
-    xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042')
-    if tag_documento in xlsx_template_30: 
+    xlsx_template_30 = ('WSR-1965-100-G-TEM-0030', 'WSR-1965-100-G-TEM-0015', 'WSR-1965-100-G-TEM-0016', 'WSR-1965-100-G-TEM-0017',
+                        'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022',
+                        'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037', 'WSR-1965-100-G-TEM-0046')
+    xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042', 'WSR-1965-100-G-TEM-0045')
+    if tag_documento in xlsx_template_30:
         Logo_Fornecedor = fill_verify(img[2040:2245, 1845:2155])
         Numero_Revisao = ''
         c = 0
         for j in range(20, 30):
             if not isnull(pd_sheet[j].iloc[2]):
-                sub_str = f'{c} @ {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '           
+                sub_str = f'{c} @ {pd_sheet[j].iloc[2].strftime("%d/%m/%Y")} '
                 for i in range(3, 7):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
                 c+=1
         Finalidade_de_Emissao = get_finalidade_emissao(img[770:1630, 2720:2810])
-        values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35], 
-                      pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30], 
-                      pd_sheet[26].iloc[28], pd_sheet[19].iloc[28], 
+        values = [pd_sheet[30].iloc[38], pd_sheet[22].iloc[38], pd_sheet[23].iloc[35],
+                      pd_sheet[23].iloc[33], pd_sheet[22].iloc[32], pd_sheet[30].iloc[30],
+                      pd_sheet[26].iloc[28], pd_sheet[19].iloc[28],
                       Numero_Revisao, pd_sheet[22].iloc[31], Finalidade_de_Emissao,
                       Logo_Fornecedor]
-    elif tag_documento in xlsx_template_31: 
+    elif tag_documento in xlsx_template_31:
         Logo_Fornecedor = fill_verify(img[340:480, 290:520])
         Numero_Revisao = ''
         c = 0
         for j in range(2, 17):
             if not isnull(pd_sheet[j].iloc[76]):
-                sub_str = f'{pd_sheet[0].iloc[c+12]} {pd_sheet[1].iloc[c+12]} {pd_sheet[j].iloc[76].strftime("%d/%m/%Y")}'
+                sub_str = f'{pd_sheet[0].iloc[c+12]} {pd_sheet[1].iloc[c+12]} {pd_sheet[j].iloc[76].strftime("%d/%m/%Y")} '
                 for i in range(77, 81):
                     sub_str += str(pd_sheet[j].iloc[i])+' '
                 Numero_Revisao += sub_str+'\n'
             c+=1
         Finalidade_de_Emissao = ''
-        c = 0                              
+        c = 0
         for i in range(38, 60, 2):
             if not isnull(pd_sheet[13].iloc[i]):
-                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
-            c+=1       
-        values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6], 
-                      pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1], 
-                      pd_sheet[10].iloc[0], pd_sheet[0].iloc[0], 
+                Finalidade_de_Emissao = f'{c}_{pd_sheet[13].iloc[i]}'
+                break
+            c+=1
+        values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6],
+                      pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1],
+                      pd_sheet[10].iloc[0], pd_sheet[0].iloc[0],
                       Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
                       Logo_Fornecedor]
     else:
@@ -515,7 +520,7 @@ def docx_template(file):
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
-    #Extrai as outras informações do word.    
+    #Extrai as outras informações do word.
     docx = Document(file)
     table = docx.tables[0]
     table_values = [[cell.text for cell in row.cells] for row in table.rows]
@@ -524,7 +529,7 @@ def docx_template(file):
     #verificar se a identificação do template foi encontrada.
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
-            'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao', 
+            'Nome_Documento', 'Tipo_de_Documento', 'Numero_Revisao',
             'Unidade', 'Finalidade_de_Emissao', 'Logo_Fornecedor']
     docx_template = ('WSR-1965-100-G-TEM-0012', 'WSR-1965-100-G-TEM-0041')
     if tag_documento in docx_template:
@@ -533,7 +538,7 @@ def docx_template(file):
         c = 0
         for j in [2, 5, 6, 7, 8, 10, 12, 15, 18]:
             if table[j].iloc[-7] != '':
-                sub_str = indice_revisoes[c]+' '           
+                sub_str = indice_revisoes[c]+' '
                 for i in [-6, -5, -4, -3]:
                     sub_str += str(table[j].iloc[i])+' '
                 Numero_Revisao += sub_str.strip()+'\n'
@@ -577,7 +582,7 @@ def get_text_error(text_data, greendocs_data):
             'O campo área está divergente da área indicada na numeração.',
             'Campo área não preenchido.',
             'O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
-            'Arquivo eletrônico em branco.', 
+            'Arquivo eletrônico em branco.',
             '1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada automaticamente na hora da impressão do documento, está configurada no rodapé.',
             'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
             'Marca com um "X" a finalidade do documento.',
@@ -589,12 +594,12 @@ def get_text_error(text_data, greendocs_data):
             'Finalidade não aceita para esta fase de fluxo.',
             'Tabela de Finalidade não encontrada.',
             'Líder da Ilha, favor verificar se a finalidade indicada atende esta etapa do processo.',
-            'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.', 
+            'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.',
             'A finalidade do documento deve ser a mesma do cadastro, ou deve ser atualizada na GRDT.',
             'O documento deve seguir a fonte padrão indicado no template.',
             'Em projeto na legenda preencher Três Barras Expansion Project.',
             'Não preenchida logo do fornecedor.',
-            'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.', 
+            'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
             'Quando não houver numeração do fornecedor preencher com "N/A".',
             'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.',
             'Verificar quantidade total de páginas e preencher corretamente na capa do documento.',
@@ -618,18 +623,8 @@ def get_text_error(text_data, greendocs_data):
             'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.',
             'Versão do documento deve ser a padrão estipulada no WSR-1965-100-G-GZZ-0006 (Versão AutoCAD 2000).',
             'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
-            'NÚMERO DO PROJETO - Preencher o número do proejto no cadastro/documento/GRDT.')
-    finalidades = ('para comentários',
-                   'para informação',
-                   'para cotação',
-                   'para compra',
-                   'para detalhamento',
-                   'para construção',
-                   'para fabricação',
-                   'certificado',
-                   'conforme fornecido',
-                   'conforme construído',
-                   'cancelado')
+            'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
+            'Erro ao verificar tabela de revisão.')
     error_list = []
     if text_data.get('Numero_Revisao'):
         rev = num_rev(text_data["Numero_Revisao"])
@@ -686,15 +681,20 @@ def get_text_error(text_data, greendocs_data):
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
             lines = text_data["Numero_Revisao"].split("\n")
-            rev_value = int(lines[0][0].replace('o', '0').replace('l', '1'))
+            rev_value = lines[0][0].replace('o', '0').replace('l', '1')
+            if rev_value.isnumeric():
+                rev_value = int(rev_value)
+            else:
+                rev_value = 0
             for line in lines:
-                if line:
+                if line.strip():
+                    line = line[0].replace('o', '0').replace('l', '1')+line[1:]
                     if line[0] == "0" and line[2] != "@":
                         rev_value += 1
                         if "emissão inicial" not in line:
                             error_list.append(13)
-                    elif line[0] != "n":
-                        if int(line[0]) == rev_value: 
+                    elif line[0].isnumeric():
+                        if int(line[0]) == rev_value:
                             rev_value += 1
                         else:
                             error_list.append(11)
@@ -703,18 +703,19 @@ def get_text_error(text_data, greendocs_data):
                             error_list.append(38)
                         if not line_words[-1] or not line_words[-2] or not line_words[-3]:
                             error_list.append(37)
-                            #print(line)
                         if not line_words[-4]:
                             error_list.append(36)
                         if not line_words[-5]:
                             error_list.append(27)
+                    elif line[0] != 'n':
+                        #Erro ao obter o histórico de revisões, verificar a tratativa.
+                        error_list.append(48)
         elif key == "Unidade":
             if verify_string(text_data["Unidade"], "três barras expansion project"):
                 error_list.append(21)
         elif key == "Finalidade_de_Emissao":
             if text_data["Finalidade_de_Emissao"]:
-                ind, value = text_data["Finalidade_de_Emissao"].split(" ")
-                finalidade = finalidades[int(ind)]
+                value, finalidade = text_data["Finalidade_de_Emissao"].split("_")
                 if value != "x":
                     error_list.append(9)
                 if finalidade != greendocs_data["Finalidade_de_Emissao"]:
@@ -770,61 +771,71 @@ def put_text(text_error, nome_doc, rev):
         else:
             status = "IA Verificou e não encontrou erros"
     else:
-        status = "IA Falhou" 
-        text = dict_error[0]                
+        status = "IA Falhou"
+        text = dict_error[0]
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
-    request1 = put(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+    request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     return request1.reason
 
 
-def check_files(docs=None, extensions=['xlsx', 'docx', 'dwg'], label=None):
+def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     time1 = time()
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
-    list_docs = docs_options(docs, extensions, label)
+    list_docs = get_list_docs(extensions, label)
     if not list_docs:
         return
     #Faz o download do documento e em seguida faz a verificação.
     if 'greendocs_robodoc' not in listdir('P:/APL/SEA'):
         mkdir('P:/APL/SEA/greendocs_robodoc')
-    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2 - Verificando Arquivos')
+    total_len = 0
+    for ext in list_docs:
+        total_len += len(list_docs[ext])
+    bar = progress_bar(label, total_len*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
-    with open('P:/APL/SEA/greendocs_robodoc/report.txt', 'w') as new_file:
-        for nome_doc, ext in list_docs:
-            code_error = ''
-            file = download_doc(nome_doc)
-            next(bar)
-            greendocs_data = get_response(nome_doc)
-            next(bar)
-            #Verifica o tipo de arquivo para obter os textos. 
-            try:
-                text_data = templates(file)
-            except Exception as error:
-                code_error = error
-                text_data = None
-            next(bar)
-            #Caso o template tenha a tag.
-            if text_data:
-                text_error = get_text_error(text_data, greendocs_data)       
-            else:
-                text_error = [(0, 'Verificar log de erro')]
-            next(bar)
-            rev = int(greendocs_data['Numero_Revisao'])
-            reason = put_text(text_error, nome_doc, rev)
-            next(bar)
-            if code_error:
-                text_error = [(0, code_error)]
-            new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
-            new_file.write(f'Nome Documento: {nome_doc}\n')
-            new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
-            new_file.write(f'Reason: {reason}\n\n')
+    for ext in list_docs:
+        with open(f'P:/APL/SEA/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
+            for nome_doc in list_docs[ext]:
+                code_error = ''
+                file = download_doc(nome_doc)
+                next(bar)
+                greendocs_data = get_response(nome_doc)
+                next(bar)
+                #Verifica o tipo de arquivo para obter os textos.
+                try:
+                    text_data = templates(file)
+                except Exception as error:
+                    code_error = error
+                    text_data = None
+                next(bar)
+                #Caso o template tenha a tag.
+                if text_data:
+                    text_error = get_text_error(text_data, greendocs_data)
+                else:
+                    text_error = [(0, 'Verificar log de erro')]
+                next(bar)
+                rev = int(greendocs_data['Numero_Revisao'])
+                reason = put_text(text_error, nome_doc, rev)
+                next(bar)
+                if code_error:
+                    text_error = [(0, code_error)]
+                new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
+                new_file.write(f'Nome Documento: {nome_doc}\n')
+                new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
+                new_file.write(f'Reason: {reason}\n\n')
     dtime = time() - time1
     print(dtime)
     for file in listdir('P:/APL/SEA/greendocs_robodoc'):
-        if file != 'report.txt':
+        if 'report' not in file:
             remove('P:/APL/SEA/greendocs_robodoc/'+file)
-    return 'P:/APL/SEA/greendocs_robodoc/report.txt'    
+    return 'P:/APL/SEA/greendocs_robodoc'
+
+"""
+for file in listdir(path):
+    if '.dwg' in file:
+        file_converter(path+file, 'jpg')
+"""

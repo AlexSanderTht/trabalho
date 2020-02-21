@@ -91,13 +91,13 @@ def verify(**kwargs):
     
     messagebox.showinfo("Aviso","txt com arquivos salvo em: " + dir_FILE)
     
-def a1_verify():
+def a1_verify(exe_path):  
     frame1 = Toplevel() 
     frame1.resizable(False,False)
     frame1.title("A1_Verify, Olá")
     frame1.focus_set()
     frame1.grab_set()
-    frame1.iconbitmap("icons/A1Ferramentas.ico")
+    frame1.iconbitmap(exe_path + "icons/A1Ferramentas.ico")
     w = 210 # Largura da tela da interface
     h = 135 # Altura da tela da interface
     bg = Canvas(frame1, bg="white", width=w, height=h)
@@ -112,7 +112,7 @@ def a1_verify():
     lf0 = LabelFrame(frame1, text="")
     lf0.place(width=w,height=h,x=0,y=0)
     
-    VerFail = PhotoImage(file = "icons/btnVerFail.png") #Carrega o botão de gerar LD da pasta icons  
+    VerFail = PhotoImage(file = exe_path + "icons/btnVerFail.png") #Carrega o botão de gerar LD da pasta icons  
     
     l0 = Label(frame1,text="Barra de progresso:",anchor="nw")
     l0.place(width=160, height=20, x=10, y=85)       

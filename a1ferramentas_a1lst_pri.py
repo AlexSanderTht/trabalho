@@ -44,7 +44,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
                     return DataFrame({})
                 #Coleta dos dados
                 arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
@@ -60,9 +60,10 @@ def soma_lst_pri(loc_arq, **kwargs):
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
                     arq_rows = DataFrame(rows[:], columns=header)
                 except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
                     return DataFrame({})
                 #Coleta dos dados
+                new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
                 bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
                 next(bar)
                 for index, values in arq_rows.iterrows():
@@ -72,34 +73,32 @@ def soma_lst_pri(loc_arq, **kwargs):
                     values["H(mm)"] = str(int(values["H(mm)"]))
                     values["L(mm)"] = str(int(values["L(mm)"]))
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
-                    values["Diam."] = reformat_dim(values["Diam."])
-                    key = False
-                    cursor.execute("""select tb_psup_eng_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
-                    key1 = cursor.fetchone()
-                    cursor.execute("""select tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
-                    values["CODE"] += "-"+values["SpecFRP"]
-                    key2 = cursor.fetchone()
-                    if not key1 or not key2:
-                        print(values["CODE"])
+                    cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                    key = cursor.fetchone()
+                    if not key:
+                        #Código não cadastrado deve ser incluido no log.
+                        new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
                     else:
-                        if key1 and eng:
+                        values["Diam."] = reformat_dim(values["Diam."])
+                        values["CODE"] += "-"+values["SpecFRP"]
+                        description, weight = key[0], verifica_valor(key[2], float)
+                        if key[0] and eng:
                             #Lista em inglês e tem o descritivo.
-                            key = key1
-                        elif key2:
+                            description = key[0]
+                        elif key[1]:
                             #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
-                            key = key2
-                        else:
-                            key = key1
-                        key[1] = verifica_valor(key[1], float)
+                            description = key[1]
                         df = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]], 
-                                        "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[key[0]], "UNID":["PÇ"], "DIM":[values["Diam."]], 
-                                        "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[key[1]], "PESOT":[values["QTD"]*key[1]]})
+                                        "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[description], "UNID":["PÇ"], "DIM":[values["Diam."]], 
+                                        "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[weight], "PESOT":[values["QTD"]*weight]})
                         mat = mat.append(df, ignore_index=True)
                     next(bar)
     con.close()                             
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
+    with open(loc_arq+'/new_codes.txt', 'w') as new_file:
+        new_file.writelines(new_code)
     return mat, mat2
 
 def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
@@ -116,22 +115,6 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     df2 = kwargs.get("df2")
     eng = kwargs.get("eng")
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
-    """
-    pd_sheet = pd_wb.parse(sheet_name=title_list[0], skiprows=11, header=None, usecols=[0,1,2,3,4,5,6,7,8,9,13,14])
-    if not pd_sheet.empty:
-        #Verifica se tem dados da revisão anterior, os códigos que foram cancelados tem o total necessário zerado.
-        pd_sheet.dropna(subset=[2,3], inplace=True)
-        pd_sheet.insert(0, "CODE", [f"{row[0]}-{int(row[3])}-{int(row[2])}-{format_dim(row[7])}-{row[1]}" for index, row in pd_sheet.iterrows()], True)
-        pd_sheet[9] = 0
-        pd_sheet[13] = [verifica_valor(x, float) for x in pd_sheet[13]]
-        pd_sheet[14] = 0
-        pd_sheet.columns = ["CODE","TIPO","SFRP","L","H","DESP","DESC","UNID","DIM","FAM","QUANT","PESOU","PESOT"]
-        df = df.append(pd_sheet, ignore_index=True)
-        df.drop_duplicates(["CODE"], keep="first", inplace=True)
-        df.reset_index(inplace=True, drop=True)
-        df["H"] = df["H"].astype(int).astype(str)
-        df["L"] = df["L"].astype(int).astype(str)
-    """
     label = kwargs.get("label")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
@@ -223,8 +206,8 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 old_value = 0
                 loc = pyxl_sheet.max_row+1
                 #Caso o código já exista na lista.
-                if pd_sheet[12].isin([df["CODE"].iloc[i]]).any():
-                    ind = pd_sheet[pd_sheet[12]==df["CODE"].iloc[i]].index[0]
+                if pd_sheet[18].isin([df["CODE"].iloc[i]]).any():
+                    ind = pd_sheet[pd_sheet[18]==df["CODE"].iloc[i]].index[0]
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
