@@ -845,7 +845,7 @@ def a1_robodoc_open():
         else:
             next_time = '17:00'
         f_l1.config(text=f'Hora atual {new_time} próxima verificação {next_time}')
-        if new_time == '12:00' or new_time == '14:54':
+        if new_time == '12:00' or new_time == '17:00':
             startfile(check_files(['xlsx', 'docx', 'dwg'], f_l2))
         f_l1.after(100, auto_check)
     #GUI A1Listas.
