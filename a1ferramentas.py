@@ -165,9 +165,9 @@ def a1rev_open():
             if pyxl_wb != None:
                 pyxl_wb.save(arq2.replace('.xls', 'revisado.xls'))
                 messagebox.showinfo("Aviso", "Arquivo revisado foi criado com sucesso!")
-                startfile(arq2.replace('.xls', 'revisado.xls'))        
-            messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
-            return
+                startfile(arq2.replace('.xls', 'revisado.xls'))
+            else:
+                messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
     frame2 = Toplevel()
     frame2.resizable(False,False)
     frame2.title("A1Rev")
@@ -825,31 +825,33 @@ def a1_robodoc_open():
     """
     Abre a janela do A1RoboDoc.
     """
-    def sel_file():
-        nonlocal list_docs
-        list_docs = askopenfilename()
-        if list_docs != "":
-            f_l1.config(text="File: "+list_docs.split("/")[-1])
-        else:
-            f_l1.config(text="Selecione o arquivo com os documentos em pendência.")
-    
     def gerar_doc():
         extensions = []
         if check1.get():
             extensions.append('docx')
         if check2.get():
             extensions.append('xlsx')
-        #if check3.get():
-        #    extensions.append('dwg')
-        report = check_files(list_docs, extensions, f_l3)
+        if check3.get():
+            extensions.append('dwg')
+        report = check_files(extensions, f_l2)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
+    def auto_check():
+        new_time = strftime('%H:%M')
+        time_hour = int(new_time.split(':')[0])
+        if time_hour < 12 or time_hour > 17:
+            next_time = '12:00'
+        else:
+            next_time = '17:00'
+        f_l1.config(text=f'Hora atual {new_time} próxima verificação {next_time}')
+        if new_time == '12:00' or new_time == '14:54':
+            startfile(check_files(['xlsx', 'docx', 'dwg'], f_l2))
+        f_l1.after(100, auto_check)
     #GUI A1Listas.
-    list_docs = ""
     check1 = IntVar()
     check2 = IntVar()
-    #check3 = IntVar()
+    check3 = IntVar()
     frame = Toplevel()
     frame.resizable(False,False)
     frame.title("A1RoboDoc")
@@ -859,23 +861,21 @@ def a1_robodoc_open():
     bg = Canvas(frame, bg="white", width=400, height=165)
     f_lf1 = LabelFrame(frame, text="Arquivos")
     f_lf1.place(width=400,height=80,x=0,y=0)
-    f_b1 = Button(f_lf1, text="...", command=sel_file)
-    f_b1.place(width=20, height=20, x=0, y=0)
-    f_l1 = Label(f_lf1, text="Selecione o arquivo com os documentos em pendência.", 
-                  bg="#f58c32", anchor="nw")
-    f_l1.place(height=20, x=20, y=0)
-    f_b3 = Button(f_lf1, text="Gerar", command=gerar_doc)
-    f_b3.place(width=100, height=40, x=150, y=20)
+    f_l1 = Label(f_lf1, text="Hora", bg="#f58c32", anchor="nw")
+    f_l1.place(width=300, height=20, x=20, y=0)
+    f_b1 = Button(f_lf1, text="Gerar lista", command=gerar_doc)
+    f_b1.place(width=100, height=40, x=295, y=0)
     f_lf2 = LabelFrame(frame, text="Opções")
     f_lf2.place(width=400,height=40,x=0,y=80)
     f_c1 = Checkbutton(f_lf2, text=".docx", variable=check1, onvalue=True, offvalue=False, anchor="w")
     f_c1.place(width=55, height=20, x=5, y=0)
     f_c2 = Checkbutton(f_lf2, text=".xlsx", variable=check2, onvalue=True, offvalue=False, anchor="w")
     f_c2.place(width=55, height=20, x=60, y=0)
-    #f_c3 = Checkbutton(f_lf2, text=".dwg", variable=check3, onvalue=True, offvalue=False, anchor="w")
-    #f_c3.place(width=55, height=20, x=110, y=0)
-    f_l3 = Label(frame, bg="#f58c32", anchor="center", text='')
-    f_l3.place(width=390, height=40, x=5, y=125)
+    f_c3 = Checkbutton(f_lf2, text=".dwg", variable=check3, onvalue=True, offvalue=False, anchor="w")
+    f_c3.place(width=55, height=20, x=110, y=0)
+    f_l2 = Label(frame, bg="#f58c32", anchor="center", text='')
+    f_l2.place(width=390, height=40, x=5, y=125)
+    auto_check()
     bg.pack()
     frame.mainloop()
 
@@ -910,9 +910,8 @@ class Explica(object):
                     background='#e5e5e5', relief='solid', borderwidth=1,
                     font=("times", "11", "normal"))
         lb0.place(width=350, height=40, x = 2.5, y = 2.5)
-
-Usuario = GetUser()
 #GUI Principal.
+Usuario = GetUser()
 root = Tk()
 exe_path = ''
 with open('P:/APL/SEA/A1Ferramentas/exe_path.txt') as file:
