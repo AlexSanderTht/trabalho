@@ -496,7 +496,8 @@ def xlsx_template(file):
         c = 0
         for i in range(38, 60, 2):
             if not isnull(pd_sheet[13].iloc[i]):
-                Finalidade_de_Emissao = f'{c} {pd_sheet[13].iloc[i]}'
+                Finalidade_de_Emissao = f'{c}_{pd_sheet[13].iloc[i]}'
+                break
             c+=1
         values = [pd_sheet[16].iloc[8], pd_sheet[5].iloc[8], pd_sheet[5].iloc[6],
                       pd_sheet[5].iloc[4], pd_sheet[5].iloc[3], pd_sheet[16].iloc[1],
@@ -622,7 +623,8 @@ def get_text_error(text_data, greendocs_data):
             'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.',
             'Versão do documento deve ser a padrão estipulada no WSR-1965-100-G-GZZ-0006 (Versão AutoCAD 2000).',
             'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
-            'NÚMERO DO PROJETO - Preencher o número do proejto no cadastro/documento/GRDT.')
+            'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
+            'Erro ao verificar tabela de revisão.')
     error_list = []
     if text_data.get('Numero_Revisao'):
         rev = num_rev(text_data["Numero_Revisao"])
@@ -683,9 +685,7 @@ def get_text_error(text_data, greendocs_data):
             if rev_value.isnumeric():
                 rev_value = int(rev_value)
             else:
-                #Erro ao obter o histórico de revisões, verificar a tratativa.
                 rev_value = 0
-                lines = [' ']
             for line in lines:
                 if line.strip():
                     line = line[0].replace('o', '0').replace('l', '1')+line[1:]
@@ -693,7 +693,7 @@ def get_text_error(text_data, greendocs_data):
                         rev_value += 1
                         if "emissão inicial" not in line:
                             error_list.append(13)
-                    elif line[0] != "n":
+                    elif line[0].isnumeric():
                         if int(line[0]) == rev_value:
                             rev_value += 1
                         else:
@@ -707,6 +707,9 @@ def get_text_error(text_data, greendocs_data):
                             error_list.append(36)
                         if not line_words[-5]:
                             error_list.append(27)
+                    elif line[0] != 'n':
+                        #Erro ao obter o histórico de revisões, verificar a tratativa.
+                        error_list.append(48)
         elif key == "Unidade":
             if verify_string(text_data["Unidade"], "três barras expansion project"):
                 error_list.append(21)
@@ -827,7 +830,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     dtime = time() - time1
     print(dtime)
     for file in listdir('P:/APL/SEA/greendocs_robodoc'):
-        if 'report.txt' not in file:
+        if 'report' not in file:
             remove('P:/APL/SEA/greendocs_robodoc/'+file)
     return 'P:/APL/SEA/greendocs_robodoc'
 

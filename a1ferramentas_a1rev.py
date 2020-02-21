@@ -220,6 +220,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                 messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
                 return
     #print(title_list)
+    ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
     for title in pyxl_wb.sheetnames:
         if title not in ignore_title:
             #print(title)
@@ -277,18 +278,21 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     row_height = pyxl_sheet.row_dimensions[lini].height
                     if del_list:
                         pd_sheet = pd_sheet.drop(index=del_list)
+                        pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
+                        pd_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
+                        pd_sheet.reset_index(inplace=True, drop=True)
                         new_sheet = DataFrame(pyxl_sheet.values)
-                        new_sheet.fillna(value=np.nan, inplace=True)
-                        new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
+                        #new_sheet.fillna(value=np.nan, inplace=True)
+                        #new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
                         new_sheet[key1-1] = new_sheet[key1-1].astype(str)
                         new_sheet[key2-1] = new_sheet[key2-1].astype(str)
-                        new_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
-                        new_sheet.reset_index(inplace=True, drop=True)
+                        #new_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
+                        #new_sheet.reset_index(inplace=True, drop=True)
                         plin=0
                         for values in pd_sheet.values:
                             if values[key1-1] != "nan" and values[key2-1] != "nan":
-                                by_index = False
-                                if tipo_lista == 'mat_sec':
+                                by_index = True
+                                if tipo_lista in ignore_index:
                                     by_index = False
                                 if by_index:
                                     if new_sheet[key1-1].isin([values[key1-1]]).any():
@@ -326,7 +330,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                         values[10] = 0
                                         values[11] = -1*values[9]
                                     elif title == title_list[1]:
-                                        
                                         pass
                                 elif tipo_lista == 'lst_sec':
                                     if title == title_list[0]:

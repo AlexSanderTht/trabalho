@@ -165,9 +165,9 @@ def a1rev_open():
             if pyxl_wb != None:
                 pyxl_wb.save(arq2.replace('.xls', 'revisado.xls'))
                 messagebox.showinfo("Aviso", "Arquivo revisado foi criado com sucesso!")
-                startfile(arq2.replace('.xls', 'revisado.xls'))        
-            messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
-            return
+                startfile(arq2.replace('.xls', 'revisado.xls'))
+            else:
+                messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo revisado!")
     frame2 = Toplevel()
     frame2.resizable(False,False)
     frame2.title("A1Rev")
@@ -845,8 +845,8 @@ def a1_robodoc_open():
         else:
             next_time = '17:00'
         f_l1.config(text=f'Hora atual {new_time} próxima verificação {next_time}')
-        if new_time == '12:00' or new_time == '17:00':
-            check_files(['xlsx', 'docx', 'dwg'], f_l2)
+        if new_time == '12:00' or new_time == '14:54':
+            startfile(check_files(['xlsx', 'docx', 'dwg'], f_l2))
         f_l1.after(100, auto_check)
     #GUI A1Listas.
     check1 = IntVar()
