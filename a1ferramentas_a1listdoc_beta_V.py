@@ -97,7 +97,7 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
         req = get("https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=" + str(documento) + "&TipoItem="+str(tipo_item), auth=authen)
     except Exception as err:
         messagebox.showerror("Erro!",err)
-        return "conex"    
+        return "conex"
     
     if ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) or not(req.status_code != 200)) and not("Com Comentários" in req.text): 
         #Se o documento estiver cadastrado e a resposta for 200 (online)
@@ -112,7 +112,7 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
     elif "No document with Name" in req.text:
         return False
     else:
-        print("n ta cadastrado essa merda")
+        print("n cad")
         return False #Se não estiver cadastrado
     
 def unzip(dir_doc):
