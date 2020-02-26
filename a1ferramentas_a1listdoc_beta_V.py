@@ -65,11 +65,11 @@ def auth_gd(): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
     #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e sehha
     try:
         with open('P:/PRJ/GI/6_GREENDOCS/INSTRUÇÕES/greendocs.txt') as file:
-            gr_auth = file.read()   
+            gr_auth = file.read()
     except:
         try:
             with open('P:/APL/SEA/A1Ferramentas/greendocs.txt') as file:
-                gr_auth = file.read()   
+                gr_auth = file.read()
         except:
             greendocs_log = askopenfilename("Selecione o TXT com apenas login e senha do Greendocs")
             if "greendocs.txt" in greendocs_log:
@@ -111,7 +111,7 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
         return "Letra"
     elif "No document with Name" in req.text:
         return False
-    else:
+    else: # Qualquer situação não mapeada irá disparar falso + ncad no console
         print("n cad")
         return False #Se não estiver cadastrado
     
@@ -192,10 +192,13 @@ def Verifica(direc,os,tipo): #Essa função verifica se estão corretos os parâ
 def pload_new(**kwargs): #Essa função realiza upload dos arquivos novos
     upload_lds("Lista_Doc_Novos_",label = kwargs.get("label"))
 
-def pload_com(**kwargs):
+def pload_com(**kwargs): #
     upload_lds("Lista_Doc_Cadastrados_LETRA_",label = kwargs.get("label"))
     
 def upload_lds(nome_lista,**kwargs):
+    """
+    Tal função realiza as coisa tudo
+    """
     global dir_doc, tipo_item, authen
     lista_novos = ""
     arq_blank_new = []
@@ -238,20 +241,19 @@ def upload_lds(nome_lista,**kwargs):
             messagebox.showwarning("Aviso","Gere uma Lista de Documentos para prosseguirmos (não encerre o programa)!")
             return #Quebra a função e o fluxo do programa, avisando o usuário
         
-        lista_novos = ""
+        lista_novos = "" #Reinicia a variável da lista de novos documentos OU cadastrados com revisão letra
         if messagebox.askyesno("Aviso","Você tem certeza que o cadastro da LD de itens novos foi realizado no Greendocs?"):
             n_doc = 1
             n_arqs = ld_new.shape[0]
             
-            if len(nome_lista) > 16:
+            if nome_lista == "Lista_Doc_Cadastrados_LETRA_":
                 label.place(width=400)
                 label.configure(text="Iniciando Upload dos comentados")
                 label.update()
-            else:
+            else: #Senão, com certeza será de documentos novos
                 label.place(width=400)
                 label.configure(text="Iniciando Upload dos novos")
                 label.update()
-            
             
             for i in range(ld_new.shape[0]): #Esse for varre por linha a planilha selecionada
                 if(i>0 and i<=ld_new.shape[0]): #Pula as linhas do cabeçalho
@@ -351,8 +353,8 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
         usuarios = cadastro.parse(sheet_name=4)
         gera_novo = False
         gera_cad = False
-        #Encontra o nome completo do usuário da máquina
-    
+
+        # 
         tipos_item = cadastro.parse(sheet_name=2)
         tipo_item = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
         tipo_item = tipo_item[tipo_item.index[0]]
@@ -519,16 +521,16 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                               "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]}))
                                             ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                         
-                                            gera_novo = True
+                                            gera_novo = True #Controle para geração de lista de novos documentos
                                             novo_gerado = True #Controle se o documento da linha em questão é novo ou não
                                             next
-                                        else:
+                                        else: #Caso não seja encontrado, o código cadastrado recebe o nome encontrado no GD
                                             cadastrado = True
                                             cod = lis_doc.cell(rowx=i,colx=1).value
-                                    else:
+                                    else: #Caso não seja encontrado, o código cadastrado recebe o nome encontrado no GD
                                         cadastrado = True
                                         cod = lis_doc.cell(rowx=i,colx=2).value
-                                else:
+                                else: #Caso não seja encontrado, o código cadastrado recebe o nome encontrado no GD
                                     cadastrado = True
                                     cod = lis_doc.cell(rowx=i,colx=3).value
                                 
@@ -584,7 +586,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                         next
     
             try: #Tenta salvar
-                if gera_novo == True and not gera_cad == True:
+                if gera_novo == True and not gera_cad == True: 
                     ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o 
                     ld_gerada = True
                 elif gera_novo == True and gera_cad == True:
@@ -620,21 +622,21 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
         label.update()
 
 def salva_txt(dir_F, arqs, nome_arq): #Essa função salva em um TXT um vetor 
-    txt = open(dir_F+"/" + nome_arq + ".txt", "w")
-    txt.write("Documentos que não estão em nenhuma das LD´s:\n\n")
-    for i in range(0,len(arqs),1):
-        if not(".zip" in arqs[i] or (".xls" in arqs[i] and arqs[i][2] == "-")):
-            txt.write(arqs[i]+"\n\n")
+    txt = open(dir_F+"/" + nome_arq + ".txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+    txt.write("Documentos que não estão em nenhuma das LD´s:\n\n") #Escreve essa frase no arquivo selecionado
+    for i in range(0,len(arqs),1): #Varre o vetor de arquivos que não estão em nenhuma das linhas
+        if not((".zip" in arqs[i] and not arqs[i][2] == "-") or (".xls" in arqs[i] and arqs[i][2] == "-")): #Verifica novamente se o arquivo não encontrado não é uma LD
+            txt.write(arqs[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
         next
-    txt.close()
+    txt.close() #Fecha o arquivo TXT após escrever os itens
 
-def a1_list_doc():
-    global Email, cadastro, authen
-    authen = auth_gd()
-    
-    try:
+def a1_list_doc(): #Essa função abre o A1_LIST_DOC
+    global Email, cadastro, authen #Tais variáveis globais são utlizadas para saber quem é o usuário, carregar a base de dados do Excel para o List_Doc e  autenticação global no greendocs
+    authen = auth_gd() #Utiliza a função para ler um txt e retorna a request de autenticação no GD
+
+    try: #tENTA CARREGAR A PLANILHA COM O BD
         cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
-    except:
+    except: #Se não conseguir pede ao usuário fechar
         messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
     area_os = cadastro.parse()
     tipos_item = cadastro.parse(sheet_name=2)
@@ -666,48 +668,51 @@ def a1_list_doc():
     lf0 = LabelFrame(frame1, text="")
     lf0.place(width=w,height=h,x=0,y=0)
     
+    #Carrega as imagens dos botões da ferramenta
     gerar_ld = PhotoImage(file = exe_path+"icons/btnGerarLD.png") #Carrega o botão de gerar LD da pasta icons
     pload = PhotoImage(file = exe_path+"icons/btnUploadNew.png") #Carrega o botão de Upload da pasta icons
     ploadcom = PhotoImage(file = exe_path+"icons/btnUploadLetra.png") #Carrega o botão de Upload da pasta icons
     
+    # Cria o combo para seleção da pasta na qual as GR´s serão cadastradas
     lpasta = Label(frame1, text="Pasta:",anchor="center")
     lpasta.place(width=30, height=20, x=5, y=32)
     cmb_pasta = ttk.Combobox(frame1, values = [row for row in unidades['unidade']], state = "readonly") #readonly
     cmb_pasta.current(0)
     cmb_pasta.place(width=180, height=20, x=40, y=32)
     
+    # Cria o combo de seleção da OS na qual o item será cadastrado
     los = Label(frame1, text="OS:",anchor="center")
     los.place(width=30, height=20, x=5, y=103)
     cmb_os = ttk.Combobox(frame1, values = [row for row in area_os['NUMERO_OS']], state = "readonly") #readonly
     cmb_os.current(0)
     cmb_os.place(width=180, height=20, x=40, y=103)
     
+    # Cria a combobox com o tipo e descrição do item 
     ltipo = Label(frame1, text="Tipo:",anchor="center")
     ltipo.place(width=30, height=20, x=5, y=174)
     cmb_tipo = ttk.Combobox(frame1, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "readonly") #readonly
     cmb_tipo.current(0)
     cmb_tipo.place(width=180, height=20, x=40, y=174)
     
+    #Geração dos LABELS da barra de progresso
     l1 = Label(frame1, text="Barra de Progresso:", bg="#f0f0f0", anchor="center")
     l1.place(width=120, height=20, x=1, y=225)
-    
     l2 = Label(frame1, bg="#c8c8c8", anchor="center")
     l2.place(width=400, height=20, x=5, y=250)
-        
     l0 = Label(frame1, bg="#f58c32", anchor="center")
     l0.place(width=400, height=20, x=5, y=250)
 
+    # Criando os botões da aplicação
     b0 = Button(lf0)
     b0.config(image=gerar_ld, command=lambda: gera_ld(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),label = l0), width="150", height="60", bd=0)
     b0.place(x=240,y=10)
-    
     b1 = Button(lf0)
     b1.config(image=pload, command=lambda: pload_new(label = l0),width="150", height="60", bd=0)
     b1.place(x=240,y=80)
-    
     b2 = Button(lf0)
     b2.config(image=ploadcom, command=lambda: pload_com(label = l0),width="150", height="60", bd=0)
     b2.place(x=240,y=150)
         
+    #Fecha a malha de exibição da interface do A1FLUXODOC
     bg.pack()
     frame1.mainloop()
