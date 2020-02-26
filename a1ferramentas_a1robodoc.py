@@ -119,6 +119,7 @@ def file_converter(file, ext='pdf'):
     o formato padrão final é em pdf.
     """
     #Primeira conversão de tipo.
+    file = r'U:\Programas\A1RoboDoc\Documentos_Manutenção_W3K\Documentos_Stefany_Tortato\WSR-1965-100-G-TEM-0043.dwg'.replace('\\', '/')
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
         #Abre o AutoCAD.
@@ -130,7 +131,7 @@ def file_converter(file, ext='pdf'):
                 sleep(10)
         dsapp.AbortRunningCommand()
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        name = dsdoc.GetSheets()[1].Name
+        name = dsdoc.GetSheets()[0].Name
         dsdoc.GetSheet(name).Activate()
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
@@ -141,9 +142,9 @@ def file_converter(file, ext='pdf'):
         settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
         settings.scaleToFit = True
-        settings.PrintOut(1, file.replace(".dwg", ".pdf"))
-        dsapp.CloseDocument(file, False)
         file = file.replace(".dwg", ".pdf")
+        settings.PrintOut(1, file)
+        dsapp.CloseDocument(dsdoc.GetPathName(), True)
         path = file.replace("/"+file.split("/")[-1], "")
         while True:
             if file.split("/")[-1] in listdir(path):
@@ -669,14 +670,14 @@ def get_text_error(text_data, greendocs_data):
         elif key == "Nome_Documento":
             if verify_string(text_data["Nome_Documento"], greendocs_data["Nome_Documento"]):
                 error_list.append(2)
-            if not text_data["Nome_Documento"]:
-                error_list.append(47)
         elif key == "Tipo_de_Documento":
-            if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
-                error_list.append(43)
+            if text_data["Nome_Documento"]:
+                if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
+                    error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
-                return [(25, erros[25])]
+                pass
+                #return [(25, erros[25])]
         elif key == "Numero_Revisao":#
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
