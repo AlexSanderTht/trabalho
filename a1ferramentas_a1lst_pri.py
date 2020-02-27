@@ -34,6 +34,7 @@ def soma_lst_pri(loc_arq, **kwargs):
         return DataFrame({})
     label = kwargs.get("label")
     eng = kwargs.get("eng")
+    new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
@@ -45,7 +46,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
-                    return DataFrame({})
+                    return DataFrame({}), DataFrame({})
                 #Coleta dos dados
                 arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
                 arq_rows.dropna(subset=["NAME", "TIPO"], inplace=True)
@@ -61,9 +62,8 @@ def soma_lst_pri(loc_arq, **kwargs):
                     arq_rows = DataFrame(rows[:], columns=header)
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
-                    return DataFrame({})
+                    return DataFrame({}), DataFrame({})
                 #Coleta dos dados
-                new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
                 bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
                 next(bar)
                 for index, values in arq_rows.iterrows():

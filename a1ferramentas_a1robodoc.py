@@ -119,7 +119,6 @@ def file_converter(file, ext='pdf'):
     o formato padrão final é em pdf.
     """
     #Primeira conversão de tipo.
-    file = r'U:\Programas\A1RoboDoc\Documentos_Manutenção_W3K\Documentos_Stefany_Tortato\WSR-1965-100-G-TEM-0043.dwg'.replace('\\', '/')
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
         #Abre o AutoCAD.
@@ -658,12 +657,13 @@ def get_text_error(text_data, greendocs_data):
             if verify_string(text_data["Titulo"], greendocs_data["Titulo"]):
                 error_list.append(44)
         elif key == "Ilha_AreaSubarea":
-            if not text_data["Ilha_AreaSubarea"]:
+            if text_data["Ilha_AreaSubarea"]:
+                if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
+                    error_list.append(1)
+                if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
+                    error_list.append(3)
+            else:    
                 error_list.append(4)
-            if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
-                error_list.append(1)
-            if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
-                error_list.append(3)
         elif key == "Revisao_Projeto":#
             if text_data["Revisao_Projeto"] != rev:
                 error_list.append(39)
