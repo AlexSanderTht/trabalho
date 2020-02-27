@@ -244,7 +244,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                 pyxl_sheet = pyxl_wb[title]
                 pyxl_sheet.sheet_view.view ="pageBreakPreview"
                 if rev !=0 and new_template != True:
-                    del_list = [x for x in range(lini-2)]
+                    del_list = []
                     pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
                     pd_sheet[key2-1] = pd_sheet[key2-1].astype(str)
                     for m in range(lini, pyxl_sheet.max_row+1):
