@@ -4,13 +4,13 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
-from os import listdir
+#from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, np, ExcelFile
-from openpyxl import load_workbook
-from tkinter import messagebox
-from pyodbc import connect
+from pandas import DataFrame, ExcelFile #, np
+#from openpyxl import load_workbook
+#from tkinter import messagebox
+#from pyodbc import connect
 
 from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1mat_listas import list_template

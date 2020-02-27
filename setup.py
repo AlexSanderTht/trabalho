@@ -18,16 +18,16 @@ environ['TK_LIBRARY'] = "DLL/tk8.6"
 
 distutils_path = path.join(path.dirname(__file__), 'distutils') 
 setup(name='A1Ferramentas',
-    version='1.3.8',
+    version='1.4.0',
     description='Executável com as ferramentas da A1.',
     options={'build_exe': {'packages': ["os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
                                         "pytesseract","zipfile", 'ezdxf', 'copy'],
                            'includes':['tkinter'],
                            'include_files': [(distutils_path, 'distutils'), "DLL/sqlite3.dll", "DLL/libcrypto-1_1-x64.dll", "DLL/libssl-1_1-x64.dll",
-                                             "DLL/tk8.6/tk86t.dll", "DLL/tcl8.6/tcl86t.dll", "Template_LME.xlsx","icons", 'a1_list_doc.xlsx', 'manuais'],
+                                             "DLL/tk8.6/tk86t.dll", "DLL/tcl8.6/tcl86t.dll", "Template_LME.xlsx", 'a1_list_doc.xlsx'],
                            'excludes' : ["distutils"]}},
     executables = [Executable(
                    script='a1ferramentas.py',
                    base="Win32GUI",
-                   icon="icons/A1Ferramentas.ico"
+                   icon="P:/APL/SEA/A1Ferramentas/icons/A1Ferramentas.ico"
                    )])

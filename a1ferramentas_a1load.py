@@ -34,12 +34,15 @@ from tkinter import messagebox
 from tkinter.filedialog import askopenfilename, askdirectory #Importa módulo para o usuário escolher o arquivo que deseja realizar donwload
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import get #Importa a biblioteca para API´s
-from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
+#from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 import webbrowser
 from zipfile import ZipFile
+from a1ferramentas_a1listdoc_beta_V import auth_gd
 
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
+    global path
+    path = ""
     path = "C:/Users/"+GetUser()+"/Downloads/A1_LOAD_"+GetUser().replace(".","_")+"/"
     users = open(r"P:\APL\SEA\A1Ferramentas\load.txt")
     usuarios = users.read()
@@ -47,6 +50,19 @@ def Autoriza():
         try:
             os.mkdir(path)
         except:
+            messagebox.showinfo("Aviso","SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS")
+            path = askdirectory()
+            os.mkdir(path)
+            
+            pass
+        return True
+    elif "luiz" in GetUser():
+        try:
+            os.mkdir(path)
+        except:
+            messagebox.showinfo("Aviso","SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS")
+            path = askdirectory()
+            os.mkdir(path)
             pass
         return True
     else:
@@ -54,17 +70,18 @@ def Autoriza():
     
 # Essa função lê a planilha de excel e varre linha a linha para fazer download
 def ler(): 
-
+    global NDown, path
     try:
         FILE = "P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx" #askopenfilename() 
     except:
-        FILE = askopenfilename() #Pede ao usuário o arquivo desejado
-        messagebox.showerror("ERRO FATAL!","A planilha padrão não se encontra no caminho: " + FILE + "Selecione a planilha")
-
+        FILE = askopenfilename("Selecione a Planilha DC POR SUPORTE.xlsx") #Pede ao usuário o arquivo desejado
+        if not("DC" in FILE) or not(".xlsx" in FILE):    
+            messagebox.showerror("ERRO FATAL!","A planilha padrão não se encontra no caminho: " + FILE + "Selecione a planilha")
+            exit
     if Autoriza() == True:
         
         NDown = []
-        path = "C:/Users/"+GetUser()+"/Downloads/A1_LOAD_"+GetUser().replace(".","_")
+        #path = "C:/Users/"+GetUser()+"/Downloads/A1_LOAD_"+GetUser().replace(".","_")
         book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
         nomes = book.sheet_by_index(-1) #Encontra a primeira planilha
         Ok = True
@@ -107,7 +124,7 @@ def ler():
             
 def salva_txt(dir_F, arqs): #Essa função salva em um TXT um vetor 
     txt = open(dir_F+"/Lista_Formato.txt", "w")
-    txt.write("Documentos que não apresentam nome formatado:\n\n")
+    txt.write("Documentos que não apresentam nome formatado ou não estão disponíveis para download:\n\n")
     for i in range(0,len(arqs),1):
         txt.write(arqs[i]+"\n\n")
         next
@@ -139,24 +156,25 @@ def formatarDC(sup,n):
         return messagebox.showinfo("Aviso", "Erro no formato do suporte localizado na linha "+str(n+1)+" do Excel")
 
 def download(Nome,V,path):
-
+    global nao_disp
+    nao_disp = []
     if V:
         url = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento="+str(Nome)+"&TipoItem=30047"
         try:
-            MozDir= 'C:/Program Files/Mozilla Firefox/Firefox.exe %s' #Diretório padrão do Mozilla
-            webbrowser.get(MozDir).open(url) #Abre a API do greendocs e realiza o download no MozillaFirefox
+            chromeDir= 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe %s' #Diretório padrão do chrome
+            webbrowser.get(chromeDir).open(url) #Abre a API do greendocs e realiza o download no MozillaFirefox
         except:
             try:
-                chromeDir= 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe %s' #Diretório padrão do chrome
-                webbrowser.get(chromeDir).open(url) #Abre a API do greendocs e realiza o download no MozillaFirefox
+                MozDir= 'C:/Program Files/Mozilla Firefox/Firefox.exe %s' #Diretório padrão do Mozilla
+                webbrowser.get(MozDir).open(url) #Abre a API do greendocs e realiza o download no MozillaFirefox
             except:
                 webbrowser.WindowsDefault.open(url)  #Abre a API do greendocs e realiza o download no navegador padrão do windows
                 
-        req = get(url,auth=HTTPBasicAuth('greendocs@greendocs.net','fwQ5vS2UZp'))
+        req = get(url,auth=auth_gd)
         
         if req.status_code == 200:
             url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem=30047'
-            request1 = get(url, auth=HTTPBasicAuth('greendocs@greendocs.net', 'fwQ5vS2UZp'))
+            request1 = get(url, auth=auth_gd)
             arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']
             if (".pdf" in arq) or (".xls" in arq) or (".doc" in arq):
                 with open(arq, 'wb') as f:
@@ -169,6 +187,7 @@ def download(Nome,V,path):
                     return True
         else:
             print("Errado Code: " + Nome)
+            nao_disp.append(Nome)
             return Nome
     else:
         print("Errado: " + Nome)
