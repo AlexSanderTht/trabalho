@@ -7,7 +7,7 @@ Created on Thu Jul 11 16:07:08 2019
 from openpyxl.utils import column_index_from_string as cifs, get_column_letter as gcl
 from openpyxl.styles import PatternFill, Font
 from tkinter import messagebox
-from pandas import ExcelFile, DataFrame, np, isnull
+from pandas import ExcelFile, DataFrame, isnull
 from openpyxl import load_workbook
 from copy import copy
 #from PIL import Image, ImageTk
@@ -235,7 +235,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         pd_title = title
                     else:
                         pd_title = pyxl_wb.sheetnames[0]
-            pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)
+            pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)#Revisão anterior.
             if not pd_sheet.empty:
                 if dict_keys:
                     ind = title_list.index(title)

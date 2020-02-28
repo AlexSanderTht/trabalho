@@ -45,6 +45,13 @@ def list_template(template, rev, tipo_lista):
     title_list = pyxl_wb.sheetnames[1:]
     if "COVER A1" in title_list:
         title_list.remove("COVER A1")
+    #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
+    pyxl_sheet = pyxl_wb[title_list[1]]
+    rev_column=0
+    for j in range(1, pyxl_sheet.max_column+1):
+        value = str(pyxl_sheet.cell(row=11, column=j).value)
+        if "REV" in value:
+            rev_column = j+1
     #Cria a coluna dos IDS em todas as planilhas.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -72,13 +79,6 @@ def list_template(template, rev, tipo_lista):
                     pyxl_sheet.cell(row=12,column=j).value = '-'
                 except:
                     pass
-    #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
-    pyxl_sheet = pyxl_wb[title_list[1]]
-    rev_column=0
-    for j in range(1, pyxl_sheet.max_column+1):
-        value = str(pyxl_sheet.cell(row=11, column=j).value)
-        if "REV" in value:
-            rev_column = j+1
     #Cria a coluna revisão atual.           
     if rev > 0:
         #Formatação da coluna de revisão.

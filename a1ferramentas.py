@@ -27,9 +27,6 @@ from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc_beta_V import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
-#Caminho das bibliotecas auxiliares.
-#pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
-#poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -663,6 +660,7 @@ def a1mat_listas_open():
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
+                #pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng)
                 if pyxl_wb != None:
                     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
                     if '.xlsx' in local:
@@ -760,7 +758,6 @@ def a1_rev_pdf_open():
     """
     Abre a janela do A1RevPDF.
     """
-    global poppler_path
     def sel_arq1():
         nonlocal arq1
         arq1 = askdirectory()
@@ -784,7 +781,7 @@ def a1_rev_pdf_open():
             startfile(saveas)
         else:
             messagebox.showinfo("Aviso", "Falha ao revisar arquivos!")
-    
+    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
     frame8 = Toplevel()
     frame8.resizable(False,False)
     frame8.title("A1RevPDF")

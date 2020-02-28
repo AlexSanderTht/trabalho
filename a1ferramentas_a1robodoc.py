@@ -130,7 +130,7 @@ def file_converter(file, ext='pdf'):
                 sleep(10)
         dsapp.AbortRunningCommand()
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        name = dsdoc.GetSheets()[0].Name
+        name = dsdoc.GetSheets()[1].Name#Layout
         dsdoc.GetSheet(name).Activate()
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
@@ -150,7 +150,12 @@ def file_converter(file, ext='pdf'):
                 break
         sleep(5)
     elif '.xlsx' in file:
-        excel = Dispatch("Excel.Application")
+        for i in range(2):
+            try:
+                excel = Dispatch("Excel.Application")
+                break
+            except:
+                sleep(10)
         win32_wb = excel.Workbooks.open(file)
         file = file.replace('.xlsx', '.pdf')
         win32_wb.Sheets(1).ExportAsFixedFormat(0, file)
@@ -563,7 +568,7 @@ def templates(file):
     """
     #as funções devem retornar o erro 25 caso a identificação do template não seja encontrada.
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    if '.dwg' in file:
+    if '.dwg' in file.lower():
         text_data = dwg_template(file)
     elif '.xlsx' in file:
         text_data = xlsx_template(file)
@@ -676,8 +681,7 @@ def get_text_error(text_data, greendocs_data):
                     error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
-                pass
-                #return [(25, erros[25])]
+                return [(25, erros[25])]
         elif key == "Numero_Revisao":#
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
