@@ -307,6 +307,8 @@ def verify_string(text1, text2):
                 sub_result = True
             elif text1[i].replace('a', 'à') == text2[i]:
                 sub_result = True
+            elif text1[i].replace('6', 'g') == text2[i]:
+                sub_result = True
         result_list.append(sub_result)
     #Verifica se algum erro foi encontrado.
     if False in result_list:
@@ -354,9 +356,9 @@ def dwg_template(file):
             'Conteudo']
     #Lista de imagens.
     values = {'A0':#WSR-1965-100-G-TEM-0006
-        [(img[4580:4620, 6405:6560],'4'), (img[4580:4620, 5810:6140],'6'), (img[4535:4580, 5810:6560],'4'),
+        [(img[4580:4620, 6405:6560],'6'), (img[4580:4620, 5810:6140],'6'), (img[4535:4580, 5810:6560],'4'),
          (img[4505:4540, 5810:6560],'8'), (img[4475:4505, 5810:6290],'6'), (img[4410:4435, 6290:6550],'6'),
-         (img[4365:4405, 6080:6555],'6'), (img[4365:4405, 5590:6075],'4'), (img[4250:4340, 5590:6560],'4'),
+         (img[4365:4405, 6080:6560],'6'), (img[4365:4405, 5590:6075],'4'), (img[4250:4340, 5590:6560],'4'),
          (img[4440:4470, 5810:6290],'6'), (img[3520:4005, 6230:6280],'10'), (img[4505:4620, 5590:5810],'10'),
          (img[60:4615, 150:5585],'3')],
          'A1':#WSR-1965-100-G-TEM-0007
@@ -577,7 +579,7 @@ def templates(file):
     return text_data
 
 
-def get_text_error(text_data, greendocs_data):
+def get_text_error(text_data, greendocs_data, ext):
     """
     Cria uma lista com os erros encontrados.
     """
@@ -681,7 +683,8 @@ def get_text_error(text_data, greendocs_data):
                     error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
-                return [(25, erros[25])]
+                #return [(25, erros[25])]
+                pass
         elif key == "Numero_Revisao":#
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
@@ -699,11 +702,15 @@ def get_text_error(text_data, greendocs_data):
                         if "emissão inicial" not in line:
                             error_list.append(13)
                     elif line[0].isnumeric():
+                        #print(int(line[0]), rev_value)
                         if int(line[0]) == rev_value:
-                            rev_value += 1
+                            if ext == 'dwg':
+                                rev_value -= 1
+                            else:
+                                rev_value += 1
                         else:
                             error_list.append(11)
-                        line_words = line.split(" ")
+                        line_words = line.replace('  ', ' ').split(" ")
                         if not line_words[1]:
                             error_list.append(38)
                         if not line_words[-1] or not line_words[-2] or not line_words[-3]:
@@ -819,7 +826,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
                 next(bar)
                 #Caso o template tenha a tag.
                 if text_data:
-                    text_error = get_text_error(text_data, greendocs_data)
+                    text_error = get_text_error(text_data, greendocs_data, ext)
                 else:
                     text_error = [(0, 'Verificar log de erro')]
                 next(bar)
@@ -839,8 +846,5 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
             remove('P:/APL/SEA/greendocs_robodoc/'+file)
     return 'P:/APL/SEA/greendocs_robodoc'
 
-"""
-for file in listdir(path):
-    if '.dwg' in file:
-        file_converter(path+file, 'jpg')
-"""
+
+#check_files(['xlsx', 'docx', 'dwg'], None)

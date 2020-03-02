@@ -52,6 +52,20 @@ def list_template(template, rev, tipo_lista):
         value = str(pyxl_sheet.cell(row=11, column=j).value)
         if "REV" in value:
             rev_column = j+1
+    #Cria a coluna revisão atual.      
+    if rev > 0:
+        #Formatação da coluna de revisão.
+        if rev_column != 0:
+            pyxl_sheet.insert_cols(rev_column, 1)
+            pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
+            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
+            pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
+            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))        
+    else:
+        rev_column-=1
     #Cria a coluna dos IDS em todas as planilhas.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -79,20 +93,6 @@ def list_template(template, rev, tipo_lista):
                     pyxl_sheet.cell(row=12,column=j).value = '-'
                 except:
                     pass
-    #Cria a coluna revisão atual.           
-    if rev > 0:
-        #Formatação da coluna de revisão.
-        if rev_column != 0:
-            pyxl_sheet.insert_cols(rev_column, 1)
-            pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
-            pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
-            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))        
-    else:
-        rev_column-=1
     bk_template = template.replace('.xlsx', '_bk.xlsx')
     pyxl_wb.save(bk_template)
     pd_wb = ExcelFile(bk_template)
