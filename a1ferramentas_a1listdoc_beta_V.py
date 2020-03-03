@@ -48,7 +48,7 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import put, get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from zipfile import ZipFile
-from datetime import date
+from datetime import date, timedelta
 
 def GetMail():
     #Constroi o email A1 do usuário da máquina
@@ -99,7 +99,7 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
         messagebox.showerror("Erro!",err)
         return "conex"
     
-    if ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) or not(req.status_code != 200)) and not("Com Comentários" in req.text): 
+    if ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200)) and not("Com Comentários" in req.text): 
         #Se o documento estiver cadastrado e a resposta for 200 (online)
         if ("Disponível para informação" in req.text or "Criado/Em alteração" in req.text): #Se for nulo, o documento deve ser liberado pelo setor de documentação
             return True
@@ -199,38 +199,40 @@ def upload_lds(nome_lista,**kwargs):
     """
     Tal função realiza as coisa tudo
     """
-    global dir_doc, tipo_item, authen
+    global dir_doc, tipo_item, authen, user_final, os, cadastro
     lista_novos = ""
     arq_blank_new = []
     label = kwargs.get("label")
     windup = True 
+    disciplinas = cadastro.parse(sheet_name=1)
     
+    #try:
+    #    arqs = listdir(dir_doc)
+    #    for arq in arqs: # Varre a pasta de arquivo em arquivo
+    #        if (nome_lista in arq): # Caso não haja a extenção do excel, o upload é realizado
+    #            lista_novos = arq
+    #            windup = False
+    #            break
+    #        else: #SE HOUVER .XLS NO NOME DO ARQUIVO, O PROGRAMA VERIFICA SE O NOME "LISTA" PERTENCE AO ARQUIVO
+    #            next
+    #except:
+    #1tab
+    dir_FILE = askopenfilename()
     try:
+        FILE = dir_FILE.split("/")[-1]
+        dir_doc = dir_FILE.replace("/"+FILE,"")    
         arqs = listdir(dir_doc)
-        for arq in arqs: # Varre a pasta de arquivo em arquivo
-            if (nome_lista in arq): # Caso não haja a extenção do excel, o upload é realizado
-                lista_novos = arq
-                windup = False
-                break
-            else: #SE HOUVER .XLS NO NOME DO ARQUIVO, O PROGRAMA VERIFICA SE O NOME "LISTA" PERTENCE AO ARQUIVO
-                next
-    except:
-        dir_FILE = askopenfilename()
-        try:
-            FILE = dir_FILE.split("/")[-1]
-            dir_doc = dir_FILE.replace("/"+FILE,"")    
-            arqs = listdir(dir_doc)
-            lista_novos = FILE
-            print(lista_novos)
-            if not(nome_lista in FILE and (".xls" in FILE)):
-                messagebox.showerror("ERRO!","Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
-                windup = False
-                return
-        except:
-            messagebox.showerror("ERRO!","Selecione um arquivo válido!")
+        lista_novos = FILE
+        print(lista_novos)
+        if not(nome_lista in FILE and (".xls" in FILE)):
+            messagebox.showerror("ERRO!","Selecione Uma lista de documentos novos gerada pelo A1_List_Doc!")
+            windup = False
             return
-        
-    if lista_novos and not(windup):
+    except:
+        messagebox.showerror("ERRO!","Selecione um arquivo válido!")
+        return
+    #1tab
+    if lista_novos and windup:
         try: #Tenta abrir o arquivo do excel com as ld´s NOVAS
             ld_nova = ExcelFile(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
             ld_new = ld_nova.parse(sheet_name = "LD")
@@ -254,8 +256,8 @@ def upload_lds(nome_lista,**kwargs):
                 label.place(width=400)
                 label.configure(text="Iniciando Upload dos novos")
                 label.update()
-            
-            for i in range(ld_new.shape[0]): #Esse for varre por linha a planilha selecionada
+            f = ld_new.shape[0]+1
+            for i in range(f): #Esse for varre por linha a planilha selecionada
                 if(i>0 and i<=ld_new.shape[0]): #Pula as linhas do cabeçalho
                     
                     arq_tx_new = ""
@@ -275,29 +277,56 @@ def upload_lds(nome_lista,**kwargs):
                             arq_tx_new = arq_name #O arquivo não está na lista
                         next
                     
+                    print("Arquivo da linha: "+str(arq_lin))
                     if arq_lin: #Se o arquivo da linha não for vazio
                         #A disciplina é utilizado no método PUT dos metadados
-                        ext_arq = arq.split(".")[-1]
+                        ext_arq = arq_lin.split(".")[-1]
                         ext = "." + ext_arq
-                            
+                        
                         nome_ex = "" #Nome existente
-                        if ld_new["CÓDIGO"].isin([arq.replace(ext,"")]).any(): #Verifica se o nome principal já não está cadastrado e Faz uma requisição para validar se o doc está cadastrado
-                            nome_ex = ld_new[ld_new["CÓDIGO"] == arq.replace(ext,"")]["CÓDIGO"] #Esse é o nome existente da primeira condição
-                        elif ld_new["NÚMERO CLIENTE 1"].isin([arq.replace(ext,"")]).any():
-                            nome_ex = ld_new[ld_new["NÚMERO CLIENTE 1"] == arq.replace(ext,"")]["CÓDIGO"]
-                        elif ld_new["NÚMERO CLIENTE 2"].isin([arq.replace(ext,"")]).any():
-                            nome_ex = ld_new[ld_new["NÚMERO CLIENTE 2"] == arq.replace(ext,"")]["CÓDIGO"]
+                        if ld_new["CÓDIGO"].isin([arq_lin.replace(ext,"")]).any(): #Verifica se o nome principal já não está cadastrado e Faz uma requisição para validar se o doc está cadastrado
+                            nome_ex = ld_new[ld_new["CÓDIGO"] == arq_lin.replace(ext,"")]["CÓDIGO"] #Esse é o nome existente da primeira condição
+                        elif ld_new["NÚMERO CLIENTE 1"].isin([arq_lin.replace(ext,"")]).any():
+                            nome_ex = ld_new[ld_new["NÚMERO CLIENTE 1"] == arq_lin.replace(ext,"")]["CÓDIGO"]
+                        elif ld_new["NÚMERO CLIENTE 2"].isin([arq_lin.replace(ext,"")]).any():
+                            nome_ex = ld_new[ld_new["NÚMERO CLIENTE 2"] == arq_lin.replace(ext,"")]["CÓDIGO"]
                         else: #Se o primeiro nome estiver cadastrado
                             nome_ex = ""
-                            
+                        
                         # Tenta converter o nome existente para string
                         try:
                             cod = nome_ex[nome_ex.index[0]]
                         except:
-                            print(nome_ex)
+                            print("nome ex da exception = " + str(nome_ex))
                             cod = ''
+                        
+#                        try: #Tenta extrair, se der errado, catch ex as ex
+                        for arqi in arqs:
+                            if ".xls" in arqi and ld_new_xlrd.cell(rowx=i,colx=10).value in arqi[0:9]:
+                                gr_book = xlrd.open_workbook(dir_doc + "/" + arqi) #abre a workbook que contém o arquivo da GR ORIGINAL
+                                gr_or = gr_book.sheet_by_index(0)
+                                for j in range(gr_or.nrows):
+                                    if(j>8 and j<=gr_or.nrows): #Pula as linhas do cabeçalho
+                                        if (cod in gr_or.cell(rowx=j,colx=1).value) or (cod in gr_or.cell(rowx=j,colx=2).value) or (cod in gr_or.cell(rowx=j,colx=3).value):
+                                            autor = gr_or.cell(rowx=j,colx=9).value
+                                            print("\nO Autor:\n"+str(autor)+"\n")
+                                            disp = gr_or.cell(rowx=j,colx=4).value
+                                            print("\nA Disciplina:\n"+str(disp)+"\n")
+                                            
+                                            disciplina = disciplinas[disciplinas["Discipline"] == disp]["Disciplina"] #Encontra correspondência entre as colunas
+                                            try:
+                                                disciplina = disciplina[disciplina.index[0]]
+                                            except:
+                                                print(disciplina)
+                                                disciplina = ""
+                                            break
+#                        except Exception as ex:
+#                            autor = ""
+#                            disciplina = ""
+#                            print("O arquivo de código: "+ str(cod) + " Apresentou: \n" + str(ex))
                             
-                        if nome_ex.empty: #Se o nome excluso não for vazio    
+                        print("nome ex = " + str(cod))
+                        if len(cod)>0: #Se o nome excluso não for vazio    
                             
                             url = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'
                             print(dir_doc + "/" + arq)
@@ -307,6 +336,26 @@ def upload_lds(nome_lista,**kwargs):
                             print(r.text)
                             print(r.status_code)
                         
+                            #Update da informação
+                            hoje = str(date.today()).replace("-","/")+" 00:00:00"
+                            hj = hoje[8:10]+hoje[4:8]+hoje[0:4]+hoje[10:]
+                            prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
+                            pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
+                            campos = '{"Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+disciplina
+                            campos += '","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'+autor+'",'
+                            campos += '"Pastas":"Externos","Numero_da_OS":"'+str(os)+'"}' #Campos para update de datas - AINDA FALTA DISP E AUTOR
+                            
+                            update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento=0'
+                            update_url +=f'&GerarRevisao=SIM&Campos='+campos
+                            
+                            print("\n\n")
+                            print(update_url)
+                            print("\n\n")
+                            #Update dos campos do arquivo
+                            req_pdate = put(update_url, auth=authen)
+                            #print("Texto do pDate: " + req_pdate.text)
+                            print("Pdate Status: ",req_pdate.status_code)
+            
                             if r.status_code == 401: #
                                 messagebox.showerror("Erro de Autenticação","Verifique se o login e senha mestres continuam os mesmos no caminho secreto!") 
                                 #P:/APL/SEA/A1Ferramentas/greendocs.txt
@@ -344,9 +393,9 @@ def upload_lds(nome_lista,**kwargs):
     label.update()
 
 def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
-    global dir_doc, ld_gerada, ld, label, cadastro, tipo_item
+    global dir_doc, ld_gerada, ld, label, cadastro, tipo_item, user_final
 
-    if Verifica(pasta,num_os,tipoitem):
+    if Verifica(pasta,num_os,tipoitem): #Caso a verificação dos comboboxes estejam corretamente selecionadas, 
         
         disciplinas = cadastro.parse(sheet_name=1)
         finalidades = cadastro.parse(sheet_name=3)
@@ -462,6 +511,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 tag = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
                                 n_cliente_1 = lis_doc.cell(rowx=i,colx=1).value #Recebe o número do cliente 1 proveniente da lista da GR
                                 n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
+                                autor = lis_doc.cell(rowx=i,colx=9).value
                                 rev_doc2 = ""
                                 if not(n_cliente_1) and not(n_cliente_2): #Se ambos não forem preenchidos o n_cliente_1 recebe o código do negocio
                                     n_cliente_1 = cod
@@ -500,6 +550,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                          "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                         ld3 = ld3.append(df3,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                         gera_letra = True
+                                        print(str(cod) + " Revisão com letra e ainda por cima comentado...")
                                         next
                                     
                                 if (cons_nome(lis_doc.cell(rowx=i,colx=3).value) == "conex"): 
@@ -520,7 +571,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                                               "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
                                                               "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]}))
                                             ld1 = ld1.append(df1,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                                        
+                                            print(str(cod) + " É novo!")
                                             gera_novo = True #Controle para geração de lista de novos documentos
                                             novo_gerado = True #Controle se o documento da linha em questão é novo ou não
                                             next
@@ -547,12 +598,16 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         gera_cad = True
                                         print("\nFinalidade = " + str(finalidade_final) + "\n")
                                         #Update da informação
+                                        hoje = str(date.today()).replace("-","/")+" 00:00:00"
+                                        hj = hoje[8:10]+hoje[4:8]+hoje[0:4]+hoje[10:]
+                                        prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
+                                        pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
                                         campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Criado/Em alteração","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                         campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                         campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)
-                                        campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Data_Revisao":"'+str(date.today()).replace("-","/")+'00:00:00",'
+                                        campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
                                         campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada"'
-                                        campos_text += ':"'+str(date.today()).replace("-","/")+' 00:00:00","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'+str(num_os)+'"}'
+                                        campos_text += ':"'+str(hj)+'","Status":"","Proprietario_do_documento":"'+autor+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'+str(num_os)+'"}'
                                         update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                         update_url +='&GerarRevisao=SIM&Campos='+str(campos_text)
                                         
@@ -631,7 +686,7 @@ def salva_txt(dir_F, arqs, nome_arq): #Essa função salva em um TXT um vetor
     txt.close() #Fecha o arquivo TXT após escrever os itens
 
 def a1_list_doc(): #Essa função abre o A1_LIST_DOC
-    global Email, cadastro, authen #Tais variáveis globais são utlizadas para saber quem é o usuário, carregar a base de dados do Excel para o List_Doc e  autenticação global no greendocs
+    global Email, cadastro, tipo_item, authen, user_final, os, pasta #Tais variáveis globais são utlizadas para saber quem é o usuário, carregar a base de dados do Excel para o List_Doc e  autenticação global no greendocs
     authen = auth_gd() #Utiliza a função para ler um txt e retorna a request de autenticação no GD
 
     try: #tENTA CARREGAR A PLANILHA COM O BD
@@ -641,6 +696,15 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     area_os = cadastro.parse()
     tipos_item = cadastro.parse(sheet_name=2)
     unidades = cadastro.parse(sheet_name=5)
+    usuarios = cadastro.parse(sheet_name=4)
+    
+    try:
+        usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
+        user_final = usuario[usuario.index[0]]
+    except:
+        messagebox.showwarning("Aviso","Cadastre o nome completo associado ao login: " + GetUser() + "\nNa planilha de usuários do caminho: \nP:\APL\SEA\a1_list_doc.xlsx")
+        #user_final = GetUser()
+        user_final = ""
     
     with open('P:/APL/SEA/A1Ferramentas/exe_path.txt') as file:
         exe_path = file.readline()
@@ -712,7 +776,18 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     b2 = Button(lf0)
     b2.config(image=ploadcom, command=lambda: pload_com(label = l0),width="150", height="60", bd=0)
     b2.place(x=240,y=150)
-        
+    
+    #Glocaliza a OS
+    os = str(cmb_os.get())
+    
+    #Glocaliza a Pasta
+    pasta = cmb_pasta.get()
+    
+    #Glocaliza o tipo_item
+    tipos_item = cadastro.parse(sheet_name=2)
+    tipo_item = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == cmb_tipo.get()]["NUMERO"]
+    tipo_item = tipo_item[tipo_item.index[0]]
+    
     #Fecha a malha de exibição da interface do A1FLUXODOC
     bg.pack()
     frame1.mainloop()

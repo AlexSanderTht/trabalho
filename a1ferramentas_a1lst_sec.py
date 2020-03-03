@@ -49,10 +49,12 @@ def soma_lst_sec(loc_arq, **kwargs):
                     bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/2 Arquivo: {arq}')
                     next(bar)
                     for index, values in arq_rows.iterrows():
+                        print(values)
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                         values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
+                        print(df)
                         mat = mat.append(df, ignore_index=True)
                         next(bar)
                 elif file == loc_arq+"/LISTA-SECUNDÁRIOS":
@@ -80,6 +82,7 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
         - rev = Número da revisão.
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
     """  
+    
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     label = kwargs.get("label")
     eng = kwargs.get("eng")
