@@ -13,7 +13,7 @@ from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
-#from matplotlib.pyplot import imshow, show, figure
+from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from time import sleep, time, strftime
@@ -356,7 +356,7 @@ def dwg_template(file):
             'Conteudo']
     #Lista de imagens.
     values = {'A0':#WSR-1965-100-G-TEM-0006
-        [(img[4580:4620, 6405:6560],'6'), (img[4580:4620, 5810:6140],'6'), (img[4535:4580, 5810:6560],'4'),
+        [(img[4580:4615, 6405:6560],'6'), (img[4580:4620, 5810:6140],'6'), (img[4535:4580, 5810:6560],'4'),
          (img[4505:4540, 5810:6560],'8'), (img[4475:4505, 5810:6290],'6'), (img[4410:4435, 6290:6550],'6'),
          (img[4365:4405, 6080:6560],'6'), (img[4365:4405, 5590:6075],'4'), (img[4250:4340, 5590:6560],'4'),
          (img[4440:4470, 5810:6290],'6'), (img[3520:4005, 6230:6280],'10'), (img[4505:4620, 5590:5810],'10'),
@@ -405,9 +405,9 @@ def dwg_template(file):
     #psm_test(text_data[key][0])
     for key in text_data:
         #Mostra a imagem
-        #figure(figsize=(9.6, 7.2))
-        #imshow(text_data[key][0], cmap="gray")
-        #show()
+        figure(figsize=(9.6, 7.2))
+        imshow(text_data[key][0], cmap="gray")
+        show()
         #Tratamento de imagem.
         if key == 'Finalidade_de_Emissao':
             if tag_documento == 'WSR-1965-100-G-TEM-0043':
@@ -840,7 +840,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
                 new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
                 new_file.write(f'Reason: {reason}\n\n')
     dtime = time() - time1
-    print(dtime)
+    #print(dtime)
     for file in listdir('P:/APL/SEA/greendocs_robodoc'):
         if 'report' not in file:
             remove('P:/APL/SEA/greendocs_robodoc/'+file)
