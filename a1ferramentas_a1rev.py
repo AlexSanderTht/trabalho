@@ -10,6 +10,7 @@ from tkinter import messagebox
 from pandas import ExcelFile, DataFrame, isnull
 from openpyxl import load_workbook
 from copy import copy
+from win32com.client import Dispatch
 #from PIL import Image, ImageTk
 #from numpy import zeros
 from tkinter import Label
@@ -367,3 +368,25 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb
+
+def rec_sheet(old_file, new_file):
+    titles = ("CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER")
+    excel1 = Dispatch("Excel.Application")
+    excel2 = Dispatch("Excel.Application")
+    wb_excel1 = excel1.Workbooks.open(old_file)
+    wb_excel2 = excel2.Workbooks.open(new_file)
+    #Apaga as abas na revisão atual.
+    for title in [sheet.Name for sheet in wb_excel2.Worksheets]:
+        if title in titles:
+            sheet_template = wb_excel2.Worksheets(title)
+            sheet_template.Delete()
+    #Recupera as aba da revisão anterior.
+    for title in [sheet.Name for sheet in wb_excel1.Worksheets]:
+        if title in titles:
+            sheet_template = wb_excel2.Worksheets(1)    
+            sheet_file = wb_excel1.Worksheets(title)
+            sheet_file.Copy(Before=sheet_template)
+    wb_excel1.Save()
+    wb_excel1.Close()
+    wb_excel2.Save()
+    wb_excel2.Close()

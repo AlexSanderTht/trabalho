@@ -664,7 +664,7 @@ def get_text_error(text_data, greendocs_data, ext):
             if verify_string(text_data["Titulo"], greendocs_data["Titulo"]):
                 error_list.append(44)
         elif key == "Ilha_AreaSubarea":
-            if text_data["Ilha_AreaSubarea"]:
+            if len(text_data["Ilha_AreaSubarea"]) >= 3 and len(text_data["Nome_Documento"]) >= 7:
                 if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
                     error_list.append(1)
                 if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
@@ -678,7 +678,7 @@ def get_text_error(text_data, greendocs_data, ext):
             if verify_string(text_data["Nome_Documento"], greendocs_data["Nome_Documento"]):
                 error_list.append(2)
         elif key == "Tipo_de_Documento":
-            if text_data["Nome_Documento"]:
+            if len(text_data["Nome_Documento"].split("-")) >= 5:
                 if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
                     error_list.append(43)
         elif key == "Tag_Documento":
