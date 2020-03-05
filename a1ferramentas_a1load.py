@@ -37,7 +37,7 @@ from requests import get #Importa a biblioteca para API´s
 #from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 import webbrowser
 from zipfile import ZipFile
-from a1ferramentas_a1listdoc_beta_V import auth_gd
+from a1ferramentas_a1listdoc import auth_gd
 
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 

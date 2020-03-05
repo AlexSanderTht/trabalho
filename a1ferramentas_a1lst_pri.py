@@ -119,7 +119,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     label = kwargs.get("label")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
-    mat3 = DataFrame({"CODE":[np.nan], "DESC":[np.nan], "UNID":[np.nan], "TAM":[np.nan], "QNT":[np.nan], "SUP":[np.nan], "L":[np.nan], "H":[np.nan]})
+    mat3 = DataFrame({"CODE":[nan], "DESC":[nan], "UNID":[nan], "TAM":[nan], "QNT":[nan], "SUP":[nan], "L":[nan], "H":[nan]})
     bar = progress_bar(label, df.shape[0], 'ETAPA 2/4')
     next(bar)
     for i in range(df.shape[0]):

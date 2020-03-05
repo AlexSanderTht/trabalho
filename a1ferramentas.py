@@ -11,6 +11,7 @@ from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radio
 from tkinter.filedialog import askdirectory, askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from time import strftime
+from pyodbc import connect
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -997,5 +998,11 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
                        background='#e5e5e5', relief='solid', borderwidth=1,
                        font=("times", "11", "normal"))
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
+try:
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
+except:
+    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas!")
+
 bg.pack()
 root.mainloop()
