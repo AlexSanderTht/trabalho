@@ -7,7 +7,8 @@ Created on Wed Oct  9 18:05:58 2019
 from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, np, isnull
+from pandas import DataFrame, isnull
+from numpy import nan
 from tkinter import messagebox
 from pyodbc import connect
 
@@ -22,8 +23,8 @@ def soma_lst_pri(loc_arq, **kwargs):
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    mat = DataFrame({"CODE":[np.nan], "TIPO":[np.nan], "SFRP":[np.nan], "L":[np.nan], "H":[np.nan], "DESP":[np.nan], "DESC":[np.nan], "UNID":[np.nan], 
-                     "DIM":[np.nan], "FAM":[np.nan], "QUANT":[np.nan], "PESOU":[np.nan], "PESOT":[np.nan]})
+    mat = DataFrame({"CODE":[nan], "TIPO":[nan], "SFRP":[nan], "L":[nan], "H":[nan], "DESP":[nan], "DESC":[nan], "UNID":[nan], 
+                     "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
     mat2 = DataFrame({})
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
@@ -34,6 +35,7 @@ def soma_lst_pri(loc_arq, **kwargs):
         return DataFrame({})
     label = kwargs.get("label")
     eng = kwargs.get("eng")
+    new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
     for arq in list_dir:
         if "~$" not in arq:
             file = loc_arq+"/"+arq
@@ -45,7 +47,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
-                    return DataFrame({})
+                    return DataFrame({}), DataFrame({})
                 #Coleta dos dados
                 arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
                 arq_rows.dropna(subset=["NAME", "TIPO"], inplace=True)
@@ -61,9 +63,8 @@ def soma_lst_pri(loc_arq, **kwargs):
                     arq_rows = DataFrame(rows[:], columns=header)
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
-                    return DataFrame({})
+                    return DataFrame({}), DataFrame({})
                 #Coleta dos dados
-                new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
                 bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
                 next(bar)
                 for index, values in arq_rows.iterrows():
@@ -206,8 +207,8 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 old_value = 0
                 loc = pyxl_sheet.max_row+1
                 #Caso o código já exista na lista.
-                if pd_sheet[18].isin([df["CODE"].iloc[i]]).any():
-                    ind = pd_sheet[pd_sheet[18]==df["CODE"].iloc[i]].index[0]
+                if pd_sheet[17].isin([df["CODE"].iloc[i]]).any():
+                    ind = pd_sheet[pd_sheet[17]==df["CODE"].iloc[i]].index[0]
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
