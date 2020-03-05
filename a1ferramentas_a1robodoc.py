@@ -13,7 +13,7 @@ from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
 from numpy import array, rot90, NaN, float64
-from matplotlib.pyplot import imshow, show, figure
+#from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from time import sleep, time, strftime
@@ -70,7 +70,7 @@ def download_doc(nome_doc):
 
 def get_response(nome_doc):
     """
-    nome_doc é o nome do documento no greendocs.
+    Pega as informações do greendocs para o documento.
     """
     request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_doc = request1.json()
@@ -78,15 +78,11 @@ def get_response(nome_doc):
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
     for key in response_doc:
-        if type(response_doc[key]) == str:#Verificar se a revisão já foi liberada
+        if type(response_doc[key]) == str:
             response_doc[key] = response_doc[key].lower()
         else:
             response_doc[key] = ''
     return response_doc
-
-    nome_doc = 'FTB-602-INS-CBC-FD-0002'
-    request1 = get('https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={"Nome_Documento":"'+nome_doc+'"}', auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-    response_doc = request1.json()
 
 
 def psm_test(img):
@@ -99,18 +95,6 @@ def psm_test(img):
         except:
             text = ''
         print(f"{text}\n{j}\n")
-
-
-def image_test(text_data):
-    """
-    Testa todas as opções de psm para cada imagem.
-    """
-    for key in text_data:
-        figure(figsize=(9.6, 7.2))
-        imshow(text_data[key][0], cmap="gray")
-        show()
-        psm_test(text_data[key][0])
-        yield
 
 
 def file_converter(file, ext='pdf'):
@@ -129,7 +113,8 @@ def file_converter(file, ext='pdf'):
             except:
                 sleep(10)
         dsapp.AbortRunningCommand()
-        dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+        dsapp.Visible = False
+        dsdoc = dsapp.OpenDocument2(file, 2, 0)#Default, Default.
         name = dsdoc.GetSheets()[1].Name#Layout
         dsdoc.GetSheet(name).Activate()
         settings = dsapp.GetPrintManager()
@@ -150,6 +135,7 @@ def file_converter(file, ext='pdf'):
                 break
         sleep(5)
     elif '.xlsx' in file:
+        #Abre o Excel.
         for i in range(2):
             try:
                 excel = Dispatch("Excel.Application")
@@ -162,6 +148,7 @@ def file_converter(file, ext='pdf'):
         win32_wb.Close()
         #excel.Quit()
     elif '.docx' in file:
+        #Abre o Word.
         docx = Dispatch('Word.Application')
         win32_docx = docx.Documents.Open(file)
         file = file.replace('.docx', '.pdf')
@@ -215,8 +202,7 @@ def get_finalidade_emissao(tabela_finalidade):
 
 def fill_verify(img, rel=0.05):
     """
-    Verifica se o preenchimento da área é maior que a relação fornecida,
-    ao final retorna
+    Verifica se o preenchimento da área é maior que a relação fornecida.
     """
     img = 1*(img < 220)
     size = img.shape[0]*img.shape[1]
@@ -229,7 +215,7 @@ def fill_verify(img, rel=0.05):
 
 def get_numero_revisao(img):
     """
-    Pega o numero da revisão de uma imagem.
+    Pega parte do histórico de revisões para docx.
     """
     text = image_to_string(img, lang='por', config='--psm 6')
     format_text = ''
@@ -243,7 +229,7 @@ def get_numero_revisao(img):
 
 def num_rev(text):
     """
-    Encontra o valor da revisão atual.
+    Encontra o valor da revisão atual pelo histórico de revisões.
     """
     revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
     return str(max(revisao_atual))
@@ -399,15 +385,12 @@ def dwg_template(file):
         values['A2'][12] = (img[385:3865, 675:4550], '6')
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:values[paper_size][i] for i in range(len(keys))}
-    #func = image_test(text_data)
-    #next(func)
-    #key = 'Numero_Revisao'
-    #psm_test(text_data[key][0])
     for key in text_data:
         #Mostra a imagem
-        figure(figsize=(9.6, 7.2))
-        imshow(text_data[key][0], cmap="gray")
-        show()
+        #figure(figsize=(9.6, 7.2))
+        #imshow(text_data[key][0], cmap="gray")
+        #show()
+        #psm_test(text_data[key][0])
         #Tratamento de imagem.
         if key == 'Finalidade_de_Emissao':
             if tag_documento == 'WSR-1965-100-G-TEM-0043':
@@ -671,7 +654,7 @@ def get_text_error(text_data, greendocs_data, ext):
                     error_list.append(3)
             else:    
                 error_list.append(4)
-        elif key == "Revisao_Projeto":#
+        elif key == "Revisao_Projeto":
             if text_data["Revisao_Projeto"] != rev:
                 error_list.append(39)
         elif key == "Nome_Documento":
@@ -683,8 +666,7 @@ def get_text_error(text_data, greendocs_data, ext):
                     error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
-                #return [(25, erros[25])]
-                pass
+                return [(25, erros[25])]
         elif key == "Numero_Revisao":#
             if verify_string(rev, greendocs_data["Numero_Revisao"]):
                 error_list.append(29)
@@ -702,7 +684,6 @@ def get_text_error(text_data, greendocs_data, ext):
                         if "emissão inicial" not in line:
                             error_list.append(13)
                     elif line[0].isnumeric():
-                        #print(int(line[0]), rev_value)
                         if int(line[0]) == rev_value:
                             if ext == 'dwg':
                                 rev_value -= 1
@@ -840,7 +821,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
                 new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
                 new_file.write(f'Reason: {reason}\n\n')
     dtime = time() - time1
-    #print(dtime)
+    print(dtime)
     for file in listdir('P:/APL/SEA/greendocs_robodoc'):
         if 'report' not in file:
             remove('P:/APL/SEA/greendocs_robodoc/'+file)

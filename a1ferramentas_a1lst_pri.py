@@ -7,7 +7,8 @@ Created on Wed Oct  9 18:05:58 2019
 from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, np, isnull
+from pandas import DataFrame, isnull
+from numpy import nan
 from tkinter import messagebox
 from pyodbc import connect
 
@@ -22,8 +23,8 @@ def soma_lst_pri(loc_arq, **kwargs):
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    mat = DataFrame({"CODE":[np.nan], "TIPO":[np.nan], "SFRP":[np.nan], "L":[np.nan], "H":[np.nan], "DESP":[np.nan], "DESC":[np.nan], "UNID":[np.nan], 
-                     "DIM":[np.nan], "FAM":[np.nan], "QUANT":[np.nan], "PESOU":[np.nan], "PESOT":[np.nan]})
+    mat = DataFrame({"CODE":[nan], "TIPO":[nan], "SFRP":[nan], "L":[nan], "H":[nan], "DESP":[nan], "DESC":[nan], "UNID":[nan], 
+                     "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
     mat2 = DataFrame({})
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
