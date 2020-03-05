@@ -70,7 +70,7 @@ def download_doc(nome_doc):
 
 def get_response(nome_doc):
     """
-    nome_doc é o nome do documento no greendocs.
+    Pega as informações do greendocs para o documento.
     """
     request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_doc = request1.json()
@@ -78,15 +78,11 @@ def get_response(nome_doc):
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
     for key in response_doc:
-        if type(response_doc[key]) == str:#Verificar se a revisão já foi liberada
+        if type(response_doc[key]) == str:
             response_doc[key] = response_doc[key].lower()
         else:
             response_doc[key] = ''
     return response_doc
-
-    nome_doc = 'FTB-602-INS-CBC-FD-0002'
-    request1 = get('https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={"Nome_Documento":"'+nome_doc+'"}', auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-    response_doc = request1.json()
 
 
 def psm_test(img):
@@ -99,18 +95,6 @@ def psm_test(img):
         except:
             text = ''
         print(f"{text}\n{j}\n")
-
-
-def image_test(text_data):
-    """
-    Testa todas as opções de psm para cada imagem.
-    """
-    for key in text_data:
-        figure(figsize=(9.6, 7.2))
-        imshow(text_data[key][0], cmap="gray")
-        show()
-        psm_test(text_data[key][0])
-        yield
 
 
 def file_converter(file, ext='pdf'):
@@ -129,8 +113,9 @@ def file_converter(file, ext='pdf'):
             except:
                 sleep(10)
         dsapp.AbortRunningCommand()
-        dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        name = dsdoc.GetSheets()[1].Name
+        dsapp.Visible = False
+        dsdoc = dsapp.OpenDocument2(file, 2, 0)#Default, Default.
+        name = dsdoc.GetSheets()[1].Name#Layout
         dsdoc.GetSheet(name).Activate()
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
@@ -141,22 +126,29 @@ def file_converter(file, ext='pdf'):
         settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
         settings.scaleToFit = True
-        settings.PrintOut(1, file.replace(".dwg", ".pdf"))
-        dsapp.CloseDocument(file, False)
         file = file.replace(".dwg", ".pdf")
+        settings.PrintOut(1, file)
+        dsapp.CloseDocument(dsdoc.GetPathName(), True)
         path = file.replace("/"+file.split("/")[-1], "")
         while True:
             if file.split("/")[-1] in listdir(path):
                 break
         sleep(5)
     elif '.xlsx' in file:
-        excel = Dispatch("Excel.Application")
+        #Abre o Excel.
+        for i in range(2):
+            try:
+                excel = Dispatch("Excel.Application")
+                break
+            except:
+                sleep(10)
         win32_wb = excel.Workbooks.open(file)
         file = file.replace('.xlsx', '.pdf')
         win32_wb.Sheets(1).ExportAsFixedFormat(0, file)
         win32_wb.Close()
         #excel.Quit()
     elif '.docx' in file:
+        #Abre o Word.
         docx = Dispatch('Word.Application')
         win32_docx = docx.Documents.Open(file)
         file = file.replace('.docx', '.pdf')
@@ -210,8 +202,7 @@ def get_finalidade_emissao(tabela_finalidade):
 
 def fill_verify(img, rel=0.05):
     """
-    Verifica se o preenchimento da área é maior que a relação fornecida,
-    ao final retorna
+    Verifica se o preenchimento da área é maior que a relação fornecida.
     """
     img = 1*(img < 220)
     size = img.shape[0]*img.shape[1]
@@ -224,7 +215,7 @@ def fill_verify(img, rel=0.05):
 
 def get_numero_revisao(img):
     """
-    Pega o numero da revisão de uma imagem.
+    Pega parte do histórico de revisões para docx.
     """
     text = image_to_string(img, lang='por', config='--psm 6')
     format_text = ''
@@ -238,7 +229,7 @@ def get_numero_revisao(img):
 
 def num_rev(text):
     """
-    Encontra o valor da revisão atual.
+    Encontra o valor da revisão atual pelo histórico de revisões.
     """
     revisao_atual = [format_ind(x[0]) for x in text.split("\n") if x != ""]
     return str(max(revisao_atual))
@@ -302,6 +293,8 @@ def verify_string(text1, text2):
                 sub_result = True
             elif text1[i].replace('a', 'à') == text2[i]:
                 sub_result = True
+            elif text1[i].replace('6', 'g') == text2[i]:
+                sub_result = True
         result_list.append(sub_result)
     #Verifica se algum erro foi encontrado.
     if False in result_list:
@@ -349,9 +342,9 @@ def dwg_template(file):
             'Conteudo']
     #Lista de imagens.
     values = {'A0':#WSR-1965-100-G-TEM-0006
-        [(img[4580:4620, 6405:6560],'4'), (img[4580:4620, 5810:6140],'6'), (img[4535:4580, 5810:6560],'4'),
+        [(img[4580:4615, 6405:6560],'6'), (img[4580:4620, 5810:6140],'6'), (img[4535:4580, 5810:6560],'4'),
          (img[4505:4540, 5810:6560],'8'), (img[4475:4505, 5810:6290],'6'), (img[4410:4435, 6290:6550],'6'),
-         (img[4365:4405, 6080:6555],'6'), (img[4365:4405, 5590:6075],'4'), (img[4250:4340, 5590:6560],'4'),
+         (img[4365:4405, 6080:6560],'6'), (img[4365:4405, 5590:6075],'4'), (img[4250:4340, 5590:6560],'4'),
          (img[4440:4470, 5810:6290],'6'), (img[3520:4005, 6230:6280],'10'), (img[4505:4620, 5590:5810],'10'),
          (img[60:4615, 150:5585],'3')],
          'A1':#WSR-1965-100-G-TEM-0007
@@ -392,15 +385,12 @@ def dwg_template(file):
         values['A2'][12] = (img[385:3865, 675:4550], '6')
     #Dicionário que ira receber os textos.
     text_data = {keys[i]:values[paper_size][i] for i in range(len(keys))}
-    #func = image_test(text_data)
-    #next(func)
-    #key = 'Numero_Revisao'
-    #psm_test(text_data[key][0])
     for key in text_data:
         #Mostra a imagem
         #figure(figsize=(9.6, 7.2))
         #imshow(text_data[key][0], cmap="gray")
         #show()
+        #psm_test(text_data[key][0])
         #Tratamento de imagem.
         if key == 'Finalidade_de_Emissao':
             if tag_documento == 'WSR-1965-100-G-TEM-0043':
@@ -563,7 +553,7 @@ def templates(file):
     """
     #as funções devem retornar o erro 25 caso a identificação do template não seja encontrada.
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    if '.dwg' in file:
+    if '.dwg' in file.lower():
         text_data = dwg_template(file)
     elif '.xlsx' in file:
         text_data = xlsx_template(file)
@@ -572,7 +562,7 @@ def templates(file):
     return text_data
 
 
-def get_text_error(text_data, greendocs_data):
+def get_text_error(text_data, greendocs_data, ext):
     """
     Cria uma lista com os erros encontrados.
     """
@@ -657,23 +647,23 @@ def get_text_error(text_data, greendocs_data):
             if verify_string(text_data["Titulo"], greendocs_data["Titulo"]):
                 error_list.append(44)
         elif key == "Ilha_AreaSubarea":
-            if not text_data["Ilha_AreaSubarea"]:
+            if len(text_data["Ilha_AreaSubarea"]) >= 3 and len(text_data["Nome_Documento"]) >= 7:
+                if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
+                    error_list.append(1)
+                if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
+                    error_list.append(3)
+            else:    
                 error_list.append(4)
-            if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
-                error_list.append(1)
-            if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
-                error_list.append(3)
-        elif key == "Revisao_Projeto":#
+        elif key == "Revisao_Projeto":
             if text_data["Revisao_Projeto"] != rev:
                 error_list.append(39)
         elif key == "Nome_Documento":
             if verify_string(text_data["Nome_Documento"], greendocs_data["Nome_Documento"]):
                 error_list.append(2)
-            if not text_data["Nome_Documento"]:
-                error_list.append(47)
         elif key == "Tipo_de_Documento":
-            if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
-                error_list.append(43)
+            if len(text_data["Nome_Documento"].split("-")) >= 5:
+                if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
+                    error_list.append(43)
         elif key == "Tag_Documento":
             if not text_data["Tag_Documento"]:
                 return [(25, erros[25])]
@@ -695,10 +685,13 @@ def get_text_error(text_data, greendocs_data):
                             error_list.append(13)
                     elif line[0].isnumeric():
                         if int(line[0]) == rev_value:
-                            rev_value += 1
+                            if ext == 'dwg':
+                                rev_value -= 1
+                            else:
+                                rev_value += 1
                         else:
                             error_list.append(11)
-                        line_words = line.split(" ")
+                        line_words = line.replace('  ', ' ').split(" ")
                         if not line_words[1]:
                             error_list.append(38)
                         if not line_words[-1] or not line_words[-2] or not line_words[-3]:
@@ -814,7 +807,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
                 next(bar)
                 #Caso o template tenha a tag.
                 if text_data:
-                    text_error = get_text_error(text_data, greendocs_data)
+                    text_error = get_text_error(text_data, greendocs_data, ext)
                 else:
                     text_error = [(0, 'Verificar log de erro')]
                 next(bar)
@@ -834,8 +827,5 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
             remove('P:/APL/SEA/greendocs_robodoc/'+file)
     return 'P:/APL/SEA/greendocs_robodoc'
 
-"""
-for file in listdir(path):
-    if '.dwg' in file:
-        file_converter(path+file, 'jpg')
-"""
+
+#check_files(['xlsx', 'docx', 'dwg'], None)
