@@ -303,6 +303,7 @@ def upload_lds(nome_lista,**kwargs):
                                                 print("\nA Disciplina:\n"+str(disp)+"\n")
                                                 
                                                 disciplina = disciplinas[disciplinas["Discipline"] == disp]["Disciplina"] #Encontra correspondência entre as colunas
+                                                print(disciplina)
                                                 try:
                                                     disciplina = disciplina[disciplina.index[0]]
                                                 except:
@@ -318,13 +319,14 @@ def upload_lds(nome_lista,**kwargs):
                         if len(cod)>0: #Se o nome excluso não for vazio    
                             #PLOAD dos documentos
                             url = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'
-                            print(dir_doc + "/" + arq)
-                            up = {'file': open(dir_doc + "/" + arq, 'rb')} #Informa arquivo para Upload
+                            print(dir_doc + "/" + arq_lin)
+                            up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                             print(url)
                             r = put(url,files=up,auth=authen)
                             print(r.text)
                             print(r.status_code)
-                        
+                            
+                            revs = str(ld_new_xlrd.cell(rowx=i,colx=1).value)
                             #Update da informação
                             #Datas de hoje e de prazo
                             hoje = str(date.today()).replace("-","/")+" 00:00:00"
@@ -335,7 +337,7 @@ def upload_lds(nome_lista,**kwargs):
                             campos += '","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'+str(autor)+'",'
                             campos += '"NomeAtividade":"Disponível para informação","Pastas":"Externos","Numero_da_OS":"'+str(os)+'"}' #Campos para update de datas
                             
-                            update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento=0'
+                            update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={revs}'
                             update_url +=f'&GerarRevisao=SIM&Campos='+campos
                             
                             print("\n\n")
