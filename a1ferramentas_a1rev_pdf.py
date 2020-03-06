@@ -295,7 +295,7 @@ def compare_path(path1, path2, poppler_path, **kwargs):
     Revisão entre dois diretórios.
     """
     time1 = time()
-    img_seq = []
+    #img_seq = []
     #Busca dentro das subpastas todos os arquivos.
     subs_path1 = [path1+"/"+x for x in listdir(path1)]
     subs_path2 = [path2+"/"+x for x in listdir(path2)]

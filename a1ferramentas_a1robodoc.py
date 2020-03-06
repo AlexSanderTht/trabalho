@@ -164,8 +164,6 @@ def file_converter(file, ext='pdf'):
             file = file.replace('.pdf', '.jpg')
             page.save(file, "JPEG")
             return file
-    elif ext == 'docx':
-        pass
 
 
 def get_finalidade_emissao(tabela_finalidade):
@@ -320,7 +318,7 @@ def dwg_template(file):
     #Chaves iguais do greendocs.
     #Lista de imagens.
     tag_list = (rot90(img[4210:4460, 6565:6620], k=3), rot90(img[4010:4370, 6550:6620], k=3), rot90(img[3740:4245, 6520:6620], k=3),
-                rot90(img[3350:4070, 6570:6620], k=3), img[4620:4670, 2000:2550])
+                rot90(img[3350:4070, 6570:6620], k=3), img[4620:4670, 2000:2550], img[2070:2100, 150:420])
     #Verifica se a tag pode ser utilizada.
     dwg_template = {'WSR-1965-100-G-TEM-0006':'A0', 'WSR-1965-100-G-TEM-0007':'A1', 'WSR-1965-100-G-TEM-0008':'A2', 'WSR-1965-100-G-TEM-0009':'A3',
                     'WSR-1965-100-G-TEM-0010':'A4', 'WSR-1965-100-G-TEM-0013':'A1', 'WSR-1965-100-G-TEM-0025':'A3', 'WSR-1965-100-G-TEM-0026':'A3',
@@ -553,7 +551,9 @@ def templates(file):
     """
     #as funções devem retornar o erro 25 caso a identificação do template não seja encontrada.
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    if '.dwg' in file.lower():
+    if '.pdf' in file:
+        text_data = verify_type(file)
+    elif '.dwg' in file.lower():
         text_data = dwg_template(file)
     elif '.xlsx' in file:
         text_data = xlsx_template(file)
