@@ -7,7 +7,8 @@ Created on Wed Oct  9 18:05:58 2019
 from os import listdir
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, np, isnull
+from pandas import DataFrame, isnull
+from numpy import nan
 from tkinter import messagebox
 from pyodbc import connect
 
@@ -20,7 +21,7 @@ def soma_mat_sec(loc_arq, **kwargs):
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    mat = DataFrame({"TAG":[np.nan], "CODA1":[np.nan], "QUANT":[np.nan], "UNID":[np.nan], "DESC":[np.nan], "DIM":[np.nan], "FAM":[np.nan], "PESO":[np.nan]})
+    mat = DataFrame({"TAG":[nan], "CODA1":[nan], "QUANT":[nan], "UNID":[nan], "DESC":[nan], "DIM":[nan], "FAM":[nan], "PESO":[nan]})
     mat2 = DataFrame({})
     try:
         list_dir = listdir(loc_arq)

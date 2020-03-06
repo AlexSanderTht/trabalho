@@ -11,6 +11,7 @@ from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radio
 from tkinter.filedialog import askdirectory, askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from time import strftime
+from pyodbc import connect
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
 from a1ferramentas_a1tip import soma_tip, imprimir_tip
@@ -27,13 +28,9 @@ from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
-#Caminho das bibliotecas auxiliares.
-#pytesseract.tesseract_cmd =  r'P:\APL\SEA\Tesseract-OCR\tesseract.exe'
-#poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
-
 def a1fer_open():
     startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")    
 
@@ -663,9 +660,8 @@ def a1mat_listas_open():
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
-                #printip, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
+                #pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng)
                 if pyxl_wb != None:
-
                     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
                     if '.xlsx' in local:
                         local = local.replace('/'+local.split('/')[-1], '')
@@ -762,7 +758,6 @@ def a1_rev_pdf_open():
     """
     Abre a janela do A1RevPDF.
     """
-    global poppler_path
     def sel_arq1():
         nonlocal arq1
         arq1 = askdirectory()
@@ -786,7 +781,7 @@ def a1_rev_pdf_open():
             startfile(saveas)
         else:
             messagebox.showinfo("Aviso", "Falha ao revisar arquivos!")
-    
+    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
     frame8 = Toplevel()
     frame8.resizable(False,False)
     frame8.title("A1RevPDF")
@@ -1003,5 +998,11 @@ lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui 
                        background='#e5e5e5', relief='solid', borderwidth=1,
                        font=("times", "11", "normal"))
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
+try:
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
+except:
+    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas!")
+
 bg.pack()
 root.mainloop()

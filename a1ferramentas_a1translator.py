@@ -4,7 +4,7 @@ Created on Mon Oct 14 16:25:53 2019
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile, isnull
+from pandas import ExcelFile, isnull, DataFrame
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
@@ -48,13 +48,34 @@ def reformat_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=pd_wb.sheet_names[4], skiprows=11, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=1, skiprows=1, header=None)
+        #Carrega o arquivo de faltantes.
+        file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
+        arq_rows = open(file).readlines()
+        rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
+        pd_sheet = DataFrame(rows[:], columns=header)
     except:
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
+    #Lista de materiais faltantes.
+    for index, row in pd_sheet.iterrows():
+        cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
+        key = cursor.fetchone()
+        if not key:
+            cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
+                                                            tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
+                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {float(row[5])}, '{row[6]}')""") 
+            
+        else:
+            cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 
+                           tb_psup_eng_desc = '{row[2]}',
+                           tb_psup_weight = {float(row[5])}
+                           where tb_psup_code = '{row[0]}'""") 
+        con.commit()
     #Lista de materiais em inglês.
     not_list = []
     for index, row in pd_sheet.iterrows():
