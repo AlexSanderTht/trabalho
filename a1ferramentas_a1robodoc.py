@@ -777,7 +777,6 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
-    next(0)
     time1 = time()
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     list_docs = get_list_docs(extensions, label)
