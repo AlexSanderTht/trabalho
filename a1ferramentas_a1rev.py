@@ -347,10 +347,10 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                         values[11] = -1
                                     elif title == title_list[1]:
                                         cancel_column = len(values)
-                                        if values[-3] == -1:
-                                            values[-2] = 0
-                                        else:
+                                        if values[-3] == 1:
                                             values[-2] = -1
+                                        else:
+                                            values[-2] = 0
                                     cancel_text = 'CANCELADO'
                                 elif title == 'Lista Instrumentos':
                                     cancel_column, cancel_text = 29, 'CANCELADA'
