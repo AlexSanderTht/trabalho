@@ -552,7 +552,7 @@ def templates(file):
     #as funções devem retornar o erro 25 caso a identificação do template não seja encontrada.
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
     if '.pdf' in file:
-        text_data = verify_type(file)
+        text_data = {'error':'pdf não pode ser revisado.'}
     elif '.dwg' in file.lower():
         text_data = dwg_template(file)
     elif '.xlsx' in file:
@@ -566,7 +566,7 @@ def get_text_error(text_data, greendocs_data, ext):
     """
     Cria uma lista com os erros encontrados.
     """
-    erros = ('Falta de dados para comparação.',
+    erros = ('O formato do arquivo não pode ser revisado.',
             'A codificação da área deve seguir conforme descrito na LD.',
             'A nomenclatura da área deve seguir conforme descrito na LD.',
             'O campo área está divergente da área indicada na numeração.',
@@ -739,6 +739,9 @@ def get_text_error(text_data, greendocs_data, ext):
         elif key == 'Conteudo':
             if not text_data['Conteudo']:
                 error_list.append(10)
+        elif key == 'error':
+            if text_data['error']:
+                error_list.append(0)
         if not text_data[key] and key != 'Finalidade_de_Emissao':
             error_list.append(41)
             error_list.append(42)
@@ -778,6 +781,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     ao final retorna um relatório do que foi revisado.
     """
     time1 = time()
+    extensions.append('pdf')
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     list_docs = get_list_docs(extensions, label)
     if not list_docs:

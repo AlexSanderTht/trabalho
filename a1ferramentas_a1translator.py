@@ -48,7 +48,7 @@ def reformat_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=1, skiprows=1, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=1, header=None)
         #Carrega o arquivo de faltantes.
         file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         arq_rows = open(file).readlines()

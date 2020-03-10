@@ -70,7 +70,7 @@ def soma_lst_sec(loc_arq, **kwargs):
                         mat = mat.append(df, ignore_index=True)    
                         next(bar)
     mat.dropna(subset=["TAG"], inplace=True)
-    mat.sort_values(by=["TAG", "TIPO"], inplace=True)
+    mat.sort_values(by=["TIPO", "TAG"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
     return mat, mat2
 
