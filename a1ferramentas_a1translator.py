@@ -48,7 +48,7 @@ def reformat_dim(str_num):
 def translate(template):
     try:
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=1, skiprows=1, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)
         #Carrega o arquivo de faltantes.
         file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         arq_rows = open(file).readlines()
@@ -68,7 +68,7 @@ def translate(template):
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                             tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
-                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {float(row[5])}, '{row[6]}')""") 
+                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {float(row[5])}, '{row[6]}')""")
             
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 

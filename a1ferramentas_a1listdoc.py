@@ -35,6 +35,8 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para poste
     api2@greendocs.net
     fwQ5vS2UZp
 
+https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-T-DRW-0125&TipoItem=30029
+
 @author: marcelo.filho, Luiz.Rocha
 """
 
@@ -333,12 +335,16 @@ def upload_lds(nome_lista,**kwargs):
                             hj = hoje[8:10]+hoje[4:8]+hoje[0:4]+hoje[10:]
                             prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                             pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
-                            campos = '{"Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
+                            campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
                             campos += '","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'+str(autor)+'",'
                             campos += '"NomeAtividade":"Disponível para informação","Pastas":"Externos","Numero_da_OS":"'+str(os)+'"}' #Campos para update de datas
                             
                             update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={revs}'
                             update_url +=f'&GerarRevisao=SIM&Campos='+campos
+                            
+                            act = '{"NomeAtividade":"Disponível para informação"}'
+                            acao = f'https://greendocs.a1.ind.br/api/v2/workflows?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&NomeAcao={act}'
+                            req_acao = put(acao, auth=authen)
                             
                             print("\n\n")
                             print(update_url)
@@ -347,12 +353,13 @@ def upload_lds(nome_lista,**kwargs):
                             req_pdate = put(update_url, auth=authen)
                             #print("Texto do pDate: " + req_pdate.text)
                             print("Pdate Status: ",req_pdate.status_code)
+                            print("\n"+"Ação_Status: "+str(req_acao.status_code)+"\n\nTexto: "+str(req_acao.text))
             
                             if r.status_code == 401: #
                                 messagebox.showerror("Erro de Autenticação","Verifique se o login e senha mestres continuam os mesmos no caminho secreto!") 
                                 #P:/APL/SEA/A1Ferramentas/greendocs.txt
                             elif r.status_code != 401 and r.status_code != 200:
-                                messagebox.showerror("ERRO GERAL","Erro número: " + r.status_code + "\n Status: " + r.raise_for_status()) #P:/APL/SEA/A1Ferramentas/greendocs.txt
+                                messagebox.showerror("ERRO GERAL","Erro número: " + str(r.status_code) + "\n Status: " + str(r.raise_for_status())) #P:/APL/SEA/A1Ferramentas/greendocs.txt
                         if label: #Cria barra de progresso
                             label.place(width=int(400*n_doc/n_arqs))
                             if 100*n_doc/n_arqs > 10 and 100*n_doc/n_arqs <= 100:
@@ -602,8 +609,9 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                         campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)
                                         campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
-                                        campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada"'
-                                        campos_text += ':"'+str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'+str(num_os)+'"}'
+                                        campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
+                                        campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
+                                        campos_text += str(num_os)+'"Aprovacao_do_Cliente_":"Não"}'
                                         update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                         update_url +='&GerarRevisao=SIM&Campos='+str(campos_text)
                                         
@@ -630,6 +638,13 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         pdate2 = put(update_url2, auth=authen)
                                         print("Texto do Update: " + pdate2.text)
                                         print("Status: ",pdate2.status_code)
+                                        
+                                        act = '{"NomeAtividade":"Disponível para informação"}'
+                                        acao = f'https://greendocs.a1.ind.br/api/v2/workflows?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&NomeAcao={act}'
+                                        req_acao = put(acao, auth=authen)
+                                        
+                                        print("Pdate Status: ",req_pdate.status_code)
+                                        print("\n"+"Ação_Status: "+str(req_acao.status_code)+"\n\nTexto: "+str(req_acao.text))
                                         
                                         if ((r.status_code!=200) or not("Arquivo atualizado com sucesso." in r.text) or (req_pdate.status_code!=200)):
                                             arq_blank.append("O arquivo de código: " +str(cod)+ " Aprsentou no Upload o status: " +str(r.status_code)+" Talvez não foi carregado no GD!")
