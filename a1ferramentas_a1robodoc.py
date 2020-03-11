@@ -54,13 +54,13 @@ def get_list_docs(extensions=[], label=None):
     return list_docs
 
 
-def download_doc(nome_doc):
+def download_doc(nome_doc, path):
     """
     Faz o download do documento com base no nome.
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-    arq = 'P:/APL/SEA/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = path+'/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
@@ -787,18 +787,20 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     if not list_docs:
         return
     #Faz o download do documento e em seguida faz a verificação.
-    if 'greendocs_robodoc' not in listdir('P:/APL/SEA'):
-        mkdir('P:/APL/SEA/greendocs_robodoc')
+    path = 'U:'
+    #path = 'P:/APL/SEA'
+    if 'greendocs_robodoc' not in listdir(path):
+        mkdir(path+'/greendocs_robodoc')
     total_len = 0
     for ext in list_docs:
         total_len += len(list_docs[ext])
     bar = progress_bar(label, total_len*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     for ext in list_docs:
-        with open(f'P:/APL/SEA/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
+        with open(f'{path}/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
             for nome_doc in list_docs[ext]:
                 code_error = ''
-                file = download_doc(nome_doc)
+                file = download_doc(nome_doc, path)
                 next(bar)
                 greendocs_data = get_response(nome_doc)
                 next(bar)
@@ -826,10 +828,10 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
                 new_file.write(f'Reason: {reason}\n\n')
     dtime = time() - time1
     print(dtime)
-    for file in listdir('P:/APL/SEA/greendocs_robodoc'):
+    for file in listdir(path+'/greendocs_robodoc'):
         if 'report' not in file:
-            remove('P:/APL/SEA/greendocs_robodoc/'+file)
-    return 'P:/APL/SEA/greendocs_robodoc'
+            remove(path+'/greendocs_robodoc/'+file)
+    return path+'/greendocs_robodoc'
 
 
 #check_files(['xlsx', 'docx', 'dwg'], None)
