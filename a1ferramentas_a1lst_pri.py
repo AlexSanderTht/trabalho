@@ -43,7 +43,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
-                    rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+                    rows = [[y.replace(" ", "") for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
@@ -71,8 +71,8 @@ def soma_lst_pri(loc_arq, **kwargs):
                     #Verifica se tem a descrição em inglês e se ela foi habilitada.
                     values["QTD"] = verifica_valor(values["QTD"], float)
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
-                    values["H(mm)"] = str(int(values["H(mm)"]))
-                    values["L(mm)"] = str(int(values["L(mm)"]))
+                    values["H(mm)"] = str(verifica_valor(values["H(mm)"], int))
+                    values["L(mm)"] = str(verifica_valor(values["L(mm)"], int))
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
                     cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
                     key = cursor.fetchone()
