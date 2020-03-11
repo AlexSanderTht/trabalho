@@ -22,6 +22,8 @@ from requests import get, put
 from pandas import ExcelFile, isnull, DataFrame
 from ezdxf import readfile, layouts
 from docx import Document
+from pythoncom import CoInitialize
+
 
 from a1ferramentas_a1rev import progress_bar
 
@@ -104,9 +106,10 @@ def file_converter(file, ext='pdf'):
     """
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
+    CoInitialize()
     if '.dwg' in file:
         #Abre o AutoCAD.
-        for i in range(2):
+        while True:
             try:
                 dsapp = Dispatch("DraftSight.Application")
                 break
@@ -136,7 +139,7 @@ def file_converter(file, ext='pdf'):
         sleep(5)
     elif '.xlsx' in file:
         #Abre o Excel.
-        for i in range(2):
+        while True:
             try:
                 excel = Dispatch("Excel.Application")
                 break
@@ -149,7 +152,12 @@ def file_converter(file, ext='pdf'):
         #excel.Quit()
     elif '.docx' in file:
         #Abre o Word.
-        docx = Dispatch('Word.Application')
+        while True:
+            try:
+                docx = Dispatch('Word.Application')
+                break
+            except:
+                sleep(10)
         win32_docx = docx.Documents.Open(file)
         file = file.replace('.docx', '.pdf')
         win32_docx.ExportAsFixedFormat(file, 17)
