@@ -52,9 +52,10 @@ def Autoriza():
         except:
             messagebox.showinfo("Aviso","SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS")
             path = askdirectory()
-            os.mkdir(path)
-            
-            pass
+            try:
+                os.mkdir(path)
+            except:
+                pass
         return True
     elif "luiz" in GetUser():
         try:
@@ -112,7 +113,7 @@ def ler():
                         NDown.append(Ok)
         if Ok == True:
             messagebox.showinfo("Aviso", "Download realizado com Sucesso! Na pasta: " + path)#"P:/TRANSF/A1_LOAD_"+GetUser().replace(".","_")+"/")
-            gerar_book()
+            gerar_book(path)
     else:
         messagebox.showinfo("Aviso", "O seu usuário: "+ GetUser() +" não tem permissão para usar esse recurso no momento, entre em contato com o SEA")
     print(NDown)
@@ -160,24 +161,14 @@ def download(Nome,V,path):
     nao_disp = []
     if V:
         url = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento="+str(Nome)+"&TipoItem=30047"
-        try:
-            chromeDir= 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe %s' #Diretório padrão do chrome
-            webbrowser.get(chromeDir).open(url) #Abre a API do greendocs e realiza o download no MozillaFirefox
-        except:
-            try:
-                MozDir= 'C:/Program Files/Mozilla Firefox/Firefox.exe %s' #Diretório padrão do Mozilla
-                webbrowser.get(MozDir).open(url) #Abre a API do greendocs e realiza o download no MozillaFirefox
-            except:
-                webbrowser.WindowsDefault.open(url)  #Abre a API do greendocs e realiza o download no navegador padrão do windows
-                
-        req = get(url,auth=auth_gd)
         
+        req = get(url,auth=auth_gd())
         if req.status_code == 200:
             url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem=30047'
-            request1 = get(url, auth=auth_gd)
+            request1 = get(url, auth=auth_gd())
             arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']
             if (".pdf" in arq) or (".xls" in arq) or (".doc" in arq):
-                with open(arq, 'wb') as f:
+                with open(arq.replace(".pdf",".zip"), 'wb') as f:
                     f.write(req.content)
                     return True
             else:
@@ -193,9 +184,9 @@ def download(Nome,V,path):
         print("Errado: " + Nome)
         return Nome
 
-def gerar_book():
+def gerar_book(down):
     
-    down = askdirectory()
+    
     files = os.listdir(down)
     try:
         os.mkdir(down+"/A1_LOAD_"+GetUser().replace(".","_")+"/")

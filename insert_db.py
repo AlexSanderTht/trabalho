@@ -26,17 +26,19 @@ def code_redu(code):
     return redu_code, code
 
 #Modificar file para o arquivo que será utilizado para o insert.
-file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
+#file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
+file ="P:/TRANSF/lgs/Pasta1.xlsx"
 pd_wb = ExcelFile(file)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
+pd_sheet[9] = ['-' for x in range(len(pd_sheet))]
 #Corrigir as posições caso necessário.
-dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':2, 'material_dimension':[3,4], 
-            'material_weight':5}
+dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,9], 
+            'material_weight':6}
 #Seleciona todas as familias.
 #Selecionar banco e servidor.
 con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")#Login do SEA
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
 cursor = con.cursor()
 #Seleciona as familias
 cursor.execute("select family_name, family_id from tb_family")
@@ -56,7 +58,7 @@ for material_code in {code for code in pd_sheet[dict_map['material_code']]}:
 for index, row in pd_sheet.iterrows():
     material_code, material_extra_1 = code_redu(row[dict_map['material_code']])
     material_long_desc = row[dict_map['material_long_desc']].replace("'", "")
-    material_short_desc = '-'#row[dict_map['material_short_desc']].replace("'", "")
+    material_short_desc = row[dict_map['material_short_desc']].replace("'", "")
     if 'TUB' in row[dict_map['family_name']]:
         material_unit, material_unit_buy = 'M', 'KG'
     else:
