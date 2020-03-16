@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+	<meta charset="utf-8">
+	<style type="text/css">
+		.size{
+			height: 40px;
+			width: 98px;
+			margin-left: 8px;
+			margin-right:8px;
+			margin-top: 5px;
+			margin-bottom: 5px;
+			text-align: center;
+			background-color: orange;
+		}
+		.custonBtn{
+			color: black;
+			background-color: white;
+			border: 1px solid #000;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+		.custonBtn:hover{
+			color: black;
+			background-color: #f58c32;
+		}
+	</style>
+	<script type="text/javascript">
+		function setToNormal(){
+			$('#explainText').text('Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade');
+		}
+		function explainText(text){
+			$('#explainText').text(text);
+		}
+		function openPopup(name, width, heigth){
+			var w = window.open(name, name, `left=300,top=200,width=${width},height=${heigth},toolbar=1,scrollbars=0,status=1,menubar=1`);
+		}
+	</script>
+
+</head>
+<body style="background-color: black">
+	<div style="background-color: #a0a0a0; margin: 5px;">
+
+		<button type="button" class="custonBtn size" onclick="openPopup('A1Tip', 640, 351.5)" 
+			onmouseover="explainText('Soma típicos de vários arquivos e gera uma lista de materiais separados por família.')" 
+			onmouseleave="setToNormal()">A1Tip</button>
+
+		<button type="button" class="custonBtn size" onclick="openPopup('A1Rev', 640, 260)" onmouseover="explainText('Revisa as alterações entre dois arquivos com o mesmo template e faz uma marcação nas mudanças.')"
+			onmouseleave="setToNormal()">A1Rev</button>
+
+		<button type="button" class="custonBtn size" onclick="openPopup('A1Listas', 640, 260)" onmouseover="explainText('Gera a lista de instrumentos, linhas e válvulas manuais.')"
+			onmouseleave="setToNormal()">A1Listas</button>
+
+		<button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Gera a lista de materiais da planta utilizando o relatório de cabos do A1Cabos.')" 
+			onmouseleave="setToNormal()">A1Pro</button>
+
+		<button type="button" class="custonBtn size" onclick="openPopup('A1Book', 640, 179)" onmouseover="explainText('Agrupa as planilhas de vários arquivos Excel em um único arquivo.')" 
+			onmouseleave="setToNormal()">A1Book</button>
+
+		<button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Gera as listas de materiais de secundários e lista de secundários.')"
+			onmouseleave="setToNormal()">A1MatList</button>
+
+		<button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Realiza o download automático de documentos do Greendocs provenientes de uma pasta do excel')" 
+			onmouseleave="setToNormal()">A1Load</button>
+
+		<button type="button" class="custonBtn size" onclick="window.open('A1FlxDoc', 'A1FlxDoc')" onmouseover="explainText('Realiza a revisão entre dois arquivos em formato pdf')"
+			onmouseleave="setToNormal()">A1FlxDoc</button>
+
+		<button type="button" class="custonBtn size" onclick="window.open('manual')" onmouseover="explainText('Abre o manual do A1Ferramentas')"
+			onmouseleave="setToNormal()">A1Manual</button>
+	</div>
+	<div style="background-color: #a0a0a0; margin: 5px; height: 45px">
+		<div style="height: 42px">
+			<div id="explainText" style="font-size: 13px; font-weight: 600; padding: 1px">
+				Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
+			</div>
+	</div>
+</body>
+</html>
