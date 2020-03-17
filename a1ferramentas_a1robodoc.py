@@ -12,7 +12,7 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
-from numpy import array, rot90, NaN, float64
+from numpy import array, rot90, NaN
 #from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
@@ -20,7 +20,6 @@ from time import sleep, time, strftime
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
 from pandas import ExcelFile, isnull, DataFrame
-from ezdxf import readfile, layouts
 from docx import Document
 
 from a1ferramentas_a1rev import progress_bar
@@ -780,7 +779,7 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
-    time1 = time()
+    #time1 = time()
     extensions.append('pdf')
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     list_docs = get_list_docs(extensions, label)
@@ -826,8 +825,8 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
                 new_file.write(f'Nome Documento: {nome_doc}\n')
                 new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
                 new_file.write(f'Reason: {reason}\n\n')
-    dtime = time() - time1
-    print(dtime)
+    #dtime = time() - time1
+    #print(dtime)
     for file in listdir(path+'/greendocs_robodoc'):
         if 'report' not in file:
             remove(path+'/greendocs_robodoc/'+file)
