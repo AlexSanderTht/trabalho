@@ -18,12 +18,6 @@ def hello(requests):
     return HttpResponse("Oieeeeeeeeeeeeeeeeee")
 
 
-def a1rev(requests):
-    if requests.POST:
-        print(requests.POST)
-    return render(requests, 'A1Rev.html')
-
-
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
     if requests.POST:
@@ -37,3 +31,9 @@ def robodoc(requests):
         print(extensions)
         #check_files(extensions)
     return render(requests, 'robodoc.html')
+
+
+def a1rev(requests):
+    if requests.POST:
+        print(requests.POST)
+    return render(requests, 'A1Rev.html')

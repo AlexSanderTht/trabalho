@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang='pt'>
+<head>
+    <title>Robodoc</title>
+</head>
+<body>
+    <form action="{% url 'robodoc' %}" method="POST">
+		{% csrf_token %}
+		<label>XLSX file</label>
+		<input type="checkbox" name="type1" value="xlsx"><br>
+		<label>DOCX file</label>
+		<input type="checkbox" name="type2" value="docx"><br>
+		<label>DWG file</label>
+		<input type="checkbox" name="type3" value="dwg"><br>
+		<button type="submit">Gerar</button>
+	</form>
+</body>
+</html>

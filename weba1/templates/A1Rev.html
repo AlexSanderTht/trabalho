@@ -64,7 +64,8 @@
 
 </head>
 <body style="background-color: black">
-	<form>
+	<form action="{% url 'a1rev' %}" method="POST">
+		{% csrf_token %}
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
 		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
 		    <input type="file" id="ant" hidden="hidden"  onchange="selectedFile(event)"/>
@@ -84,7 +85,7 @@
 			<input type="radio" name="options" value="lstLin"><span class = "select-text">Outra lista</span><br>
 		</fieldset>
 		<button style=" height: 114px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button">Gerar Lista</button>
-	<form>
+	</form>
 
 
 	<script type="text/javascript">
