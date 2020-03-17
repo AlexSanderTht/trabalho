@@ -329,23 +329,24 @@ def upload_lds(nome_lista,**kwargs):
                             pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
                             rev_doc = str(ld_new_xlrd.cell(rowx=i,colx=1).value)
                             rev_doc2 = str(ld_new_xlrd.cell(rowx=i,colx=5).value)
-                            if "+" in rev_doc:
-                                rev_doc = rev_doc[0] + r"\u002B" #"&#43;" 
-                            if "+" in revs:
-                                revs = revs[0] + r"\u002B" #"&#43;" 
-                            if "+" in rev_doc2:
-                                rev_doc2 = rev_doc2[0] + r"\u002B" #"&#43;" 
-                                                                
-
-                            campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
-                            campos += '","Revisao_do_cliente_2":"'+str(rev_doc2)+'","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
-                            campos += str(autor)+'","Pastas":"'+str(pasta)+'","NomeAtividade":"Disponível para informação","Numero_da_OS":"'+str(os)+'","Revisao_do_cliente":"'+str(revs)+'"}' 
+                            if autor == "A1":
+                                autor = "A1 Engenharia"
+                            
+                            if "+" in rev_doc or "+" in revs or "+" in rev_doc2:
+                                campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
+                                campos += '","Revisao_do_cliente_2":"'+str(rev_doc2)+'","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
+                                campos += str(autor)+'","Pastas":"'+str(pasta)+'","NomeAtividade":"Disponível para informação","Numero_da_OS":"'+str(os)+'","Revisao_do_cliente":"'+str(revs)+'"}' 
                             #Campos para update de datas
+                            else:
+                                campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
+                                campos += '","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
+                                campos += str(autor)+'","Pastas":"'+str(pasta)+'","NomeAtividade":"Disponível para informação","Numero_da_OS":"'+str(os)+'"}'
+                            
                             # ,"Pastas":"Externos"
-                            update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
+                            update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}'#&RevisaoDocumento={rev_doc}'
                             update_url += f'&GerarRevisao=SIM&Campos='+campos
                             
-                            url = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}&RevisaoDocumento={rev_doc}'
+                            url = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                             print(dir_doc + "/" + arq_lin)
                             up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                             print(url)
@@ -491,7 +492,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 except:
                                     print(disciplina)
                                     disciplina = ""
-                                    
+                                
                                 #Traduzindo as finalidades
                                 finalidade = finalidades[finalidades["ANDRITZ"] == lis_doc.cell(rowx=i,colx=12).value]["A1"] #Encontra correspondência entre as colunas
                                 finalidade_final = finalidade[finalidade.index[0]]
@@ -529,6 +530,8 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
                                 autor = lis_doc.cell(rowx=i,colx=9).value
                                 rev_doc2 = ""
+                                if autor == "A1":
+                                    autor = "A1 Engenharia"
                                 if not(n_cliente_1) and not(n_cliente_2): #Se ambos não forem preenchidos o n_cliente_1 recebe o código do negocio
                                     n_cliente_1 = cod
                                     rev_doc1 = rev_doc
