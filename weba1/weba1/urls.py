@@ -17,7 +17,9 @@ from django.contrib import admin
 from django.urls import path
 import sys
 sys.path.append('U:/Programas/A1/a1ferramentas')
-from views import home, hello, robodoc, a1rev
+from views import (home, hello, robodoc, a1rev, 
+                   a1tip, a1listas, a1book, flxdoc,
+                   a1mat_list)
 
 urlpatterns = [
     path('', home),
@@ -25,4 +27,9 @@ urlpatterns = [
     path('hello/', hello),
     path('robodoc/', robodoc, name='robodoc'),
     path('a1rev/', a1rev, name='a1rev'),
+    path('a1tip/', a1tip, name='a1tip'),
+    path('a1list/', a1listas, name='a1list'),
+    path('a1book/', a1book, name='a1book'),
+    path('flxdoc/', flxdoc, name='flxdoc'),
+    path('a1mat_list/', a1mat_list, name='a1mat_list'),
 ]
