@@ -152,11 +152,11 @@ def carregar_excel(file1, file2):
     Carrega os arquivos de revisão.
     """
     if file1 == "":
-        messagebox.showinfo("Aviso", "Arquivo anterior está faltando!")
+        #messagebox.showinfo("Aviso", "Arquivo anterior está faltando!")
         return None, None
     
     if file2 == "":
-        messagebox.showinfo("Aviso", "Arquivo atual está faltando!")
+        #messagebox.showinfo("Aviso", "Arquivo atual está faltando!")
         return None, None
     
     return load_workbook(file2), ExcelFile(file1)
@@ -175,25 +175,25 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     ao final retorna um workbook do openpyxl.
     """
     if not key1:
-        messagebox.showinfo("Aviso", "Chave 1 está faltando!")
-        #print("key0 está faltando")
+        #messagebox.showinfo("Aviso", "Chave 1 está faltando!")
+        print("key0 está faltando")
         return
     if not key2:
         key2 = key1
     
     key1 = verifica_valor(key1, str)
     if key1 == None:
-        messagebox.showinfo("Aviso", "Chave 1 deve ser uma letra!")
+        #messagebox.showinfo("Aviso", "Chave 1 deve ser uma letra!")
         return
     key2 = verifica_valor(key2, str)
     if key2 == None:
-        messagebox.showinfo("Aviso", "Chave 2 deve ser uma letra!")
+        #messagebox.showinfo("Aviso", "Chave 2 deve ser uma letra!")
         return
     
     try:
         rev = int(rev)
     except:
-        messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+        #messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
         return
     key1 = cifs(key1)
     key2 = cifs(key2)
@@ -218,7 +218,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
         #Verifica se o arquivo atual tem todas as planilhas da revisão anterior.
         for title in pd_wb.sheet_names:
             if title not in pyxl_wb.sheetnames:
-                messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
+                #messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
                 return
     #print(title_list)
     ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
