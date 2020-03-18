@@ -66,4 +66,11 @@ def flxdoc(requests):
 
 
 def a1mat_list(requests):
+    #upload de multiplos arquivos e download de arquivos.
+    if requests.method == 'POST':
+        tipo_lista = requests.POST.get('options')
+        eng = requests.POST.get('english')
+        path = requests.POST.get('path')
+        file = requests.POST.get('file1')
+        print(tipo_lista, eng, path, file)
     return render(requests, 'a1mat_list.html')

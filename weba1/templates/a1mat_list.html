@@ -66,14 +66,15 @@
 </head>
 <body style="background-color: black">
 	<form action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data">
+		{% csrf_token %}
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
 		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
-		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFolder(event)" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
+		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFolder(event)" webkitdirectory mozdirectory msdirectory odirectory directory multiple name="path"/>
 			<button type="button" id="bot-tipicos" class="custom-button" onclick="clicked('tipicos')">Escolher</button>
 			<span id="text-tipicos" style="font-size: 20px">Pasta com os materiais.</span>
 			<br>
 			<br>
-		    <input type="file" id="rev" hidden="hidden"  onchange="selectedFile(event)"/>
+		    <input type="file" id="rev" hidden="hidden"  onchange="selectedFile(event)" name="file1" />
 			<button type="button" id="bot-rev" class="custom-button" onclick="clicked('rev')">Escolher</button>
 			<span id="text-rev" style="font-size: 20px">Template/revisão.</span>
 		</fieldset>
@@ -88,7 +89,7 @@
 		<br>
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
 			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
-			<input type="checkbox" name="options" value="sap"><span class = "select-text">English</span><br>
+			<input type="checkbox" name="english" value="true"><span class = "select-text">English</span><br>
 		</fieldset>
 
 
