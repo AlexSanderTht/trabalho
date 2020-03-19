@@ -90,6 +90,14 @@
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
 			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
 			<input type="checkbox" name="english" value="true"><span class = "select-text">English</span><br>
+			
+			<label for="Rev">Selecione o número da revisão:</label>
+			<select id="Rev" name="revision">
+				{% for x in range %}
+					<option value={{x}}>{{x}}</option>
+				{% endfor %}
+			</select> 	
+		
 		</fieldset>
 
 

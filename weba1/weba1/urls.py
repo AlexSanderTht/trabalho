@@ -19,7 +19,7 @@ import sys
 sys.path.append('U:/Programas/A1/a1ferramentas')
 from views import (home, hello, robodoc, a1rev, 
                    a1tip, a1listas, a1book, flxdoc,
-                   a1mat_list)
+                   a1mat_list, manual)
 
 urlpatterns = [
     path('', home),
@@ -32,4 +32,5 @@ urlpatterns = [
     path('a1book/', a1book, name='a1book'),
     path('flxdoc/', flxdoc, name='flxdoc'),
     path('a1mat_list/', a1mat_list, name='a1mat_list'),
+    path('manual/', manual),
 ]
