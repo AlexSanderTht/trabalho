@@ -69,7 +69,7 @@
 		{% csrf_token %}
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
 		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
-		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFolder(event)" webkitdirectory mozdirectory msdirectory odirectory directory multiple name="path"/>
+		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFile(event)" name="path"/>
 			<button type="button" id="bot-tipicos" class="custom-button" onclick="clicked('tipicos')">Escolher</button>
 			<span id="text-tipicos" style="font-size: 20px">Pasta com os materiais.</span>
 			<br>
@@ -89,7 +89,7 @@
 		<br>
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
 			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
-			<input type="checkbox" name="english" value="true"><span class = "select-text">English</span><br>
+			<input type="checkbox" name="english" value="True"><span class = "select-text">English</span><br>
 			
 			<label for="Rev">Selecione o número da revisão:</label>
 			<select id="Rev" name="revision">
