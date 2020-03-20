@@ -13,9 +13,8 @@ from tkinter import messagebox
 from pyodbc import connect
 
 from a1ferramentas_a1mat_listas import list_template
-from a1ferramentas_a1rev import verifica_valor, verificar_valores
-from a1ferramentas_a1translator import format_dim, reformat_dim
 from a1ferramentas_a1rev import verifica_valor, progress_bar
+from a1ferramentas_a1translator import format_dim, reformat_dim
 
 
 def soma_lst_pri(loc_arq, **kwargs):

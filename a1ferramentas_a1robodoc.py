@@ -12,7 +12,7 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
-from numpy import array, rot90, NaN, float64
+from numpy import array, rot90, NaN
 #from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
@@ -20,7 +20,6 @@ from time import sleep, time, strftime
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
 from pandas import ExcelFile, isnull, DataFrame
-from ezdxf import readfile, layouts
 from docx import Document
 from pythoncom import CoInitialize
 
@@ -56,13 +55,13 @@ def get_list_docs(extensions=[], label=None):
     return list_docs
 
 
-def download_doc(nome_doc):
+def download_doc(nome_doc, path):
     """
     Faz o download do documento com base no nome.
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-    arq = 'P:/APL/SEA/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = path+'/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
@@ -788,25 +787,27 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
-    time1 = time()
+    #time1 = time()
     extensions.append('pdf')
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     list_docs = get_list_docs(extensions, label)
     if not list_docs:
         return
     #Faz o download do documento e em seguida faz a verificação.
-    if 'greendocs_robodoc' not in listdir('P:/APL/SEA'):
-        mkdir('P:/APL/SEA/greendocs_robodoc')
+    path = 'U:'
+    #path = 'P:/APL/SEA'
+    if 'greendocs_robodoc' not in listdir(path):
+        mkdir(path+'/greendocs_robodoc')
     total_len = 0
     for ext in list_docs:
         total_len += len(list_docs[ext])
     bar = progress_bar(label, total_len*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     for ext in list_docs:
-        with open(f'P:/APL/SEA/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
+        with open(f'{path}/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
             for nome_doc in list_docs[ext]:
                 code_error = ''
-                file = download_doc(nome_doc)
+                file = download_doc(nome_doc, path)
                 next(bar)
                 greendocs_data = get_response(nome_doc)
                 next(bar)
@@ -832,12 +833,12 @@ def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
                 new_file.write(f'Nome Documento: {nome_doc}\n')
                 new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
                 new_file.write(f'Reason: {reason}\n\n')
-    dtime = time() - time1
-    print(dtime)
-    for file in listdir('P:/APL/SEA/greendocs_robodoc'):
+    #dtime = time() - time1
+    #print(dtime)
+    for file in listdir(path+'/greendocs_robodoc'):
         if 'report' not in file:
-            remove('P:/APL/SEA/greendocs_robodoc/'+file)
-    return 'P:/APL/SEA/greendocs_robodoc'
+            remove(path+'/greendocs_robodoc/'+file)
+    return path+'/greendocs_robodoc'
 
 
 #check_files(['xlsx', 'docx', 'dwg'], None)
