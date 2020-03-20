@@ -151,15 +151,15 @@ def carregar_excel(file1, file2):
     """
     Carrega os arquivos de revisão.
     """
-    if file1 == "":
-        #messagebox.showinfo("Aviso", "Arquivo anterior está faltando!")
-        return None, None
-    
-    if file2 == "":
-        #messagebox.showinfo("Aviso", "Arquivo atual está faltando!")
-        return None, None
-    
-    return load_workbook(file2), ExcelFile(file1)
+    try:
+        pd_wb = ExcelFile(file1)
+    except:
+        raise Exception('Arquivo de revisão anterior deve ter a extensão .xlsx')
+    try:
+        pyxl_wb = load_workbook(file2)
+    except:
+        raise Exception('Arquivo de revisão atual deve ter a extensão .xlsx')
+    return pyxl_wb, pd_wb
 
 
 def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
@@ -171,208 +171,198 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
         - key2 = coluna seundária;
         - rev = revisão atual;
         **kwargs
-        - new_template = caso especial de reisão certificada.
+        - new_template = caso especial de revisão certificada.
     ao final retorna um workbook do openpyxl.
     """
     if not key1:
-        #messagebox.showinfo("Aviso", "Chave 1 está faltando!")
-        print("key0 está faltando")
-        return
+        raise Exception('Chave1 necessária')
+    elif not key1.isalpha():
+        raise Exception('Chave1 deve ser uma letra')
     if not key2:
         key2 = key1
-    
-    key1 = verifica_valor(key1, str)
-    if key1 == None:
-        #messagebox.showinfo("Aviso", "Chave 1 deve ser uma letra!")
-        return
-    key2 = verifica_valor(key2, str)
-    if key2 == None:
-        #messagebox.showinfo("Aviso", "Chave 2 deve ser uma letra!")
-        return
-    
-    try:
-        rev = int(rev)
-    except:
-        #messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
-        return
-    key1 = cifs(key1)
-    key2 = cifs(key2)
-    new_template = kwargs.get("new_template")
-    lini = kwargs.get("linha_inicial")
-    dict_keys = kwargs.get("dict_keys")
-    sequential = kwargs.get("seq")
-    tipo_lista = kwargs.get("tipo_lista")
-    title_list = kwargs.get("title_list")
-    eng = kwargs.get("eng")    
-    if title_list:
-        ignore_title = [x for x in pyxl_wb.sheetnames if x not in title_list]
-    else:
-        if tipo_lista != 'controladoria':
-            ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
-        else:
-            ignore_title = pyxl_wb.sheetnames
-            ignore_title.remove("FC")  
+    elif not key2.isalpha():
+        raise Exception('Chave2 deve ser uma letra')
+    if type(rev) != int:
+        raise Exception('Revisão deve ser um valor inteiro')
+    new_template = kwargs.get('new_template')
+    lini = kwargs.get('linha_inicial')
+    title_list = kwargs.get('title_list')
+    dict_keys = kwargs.get('dict_keys')
+    sequential = kwargs.get('seq')
+    tipo_lista = kwargs.get('tipo_lista')
+    eng = kwargs.get('eng')    
     if not lini:
         lini=1
+    elif type(lini) != int or lini < 1:
+        raise Exception('Linha inicial deve ser um valor inteiro maior que zero')
+    #ignore_title = ['CAPA', 'LEGEND1', 'MODELO DE PREENCHIMENTO', 'COVER', 'FC','COVER A1', 'COVER ARAUCO']
+    if type(title_list) != list:
+        title_list = pyxl_wb.sheetnames
+    else:
+        for title in title_list:
+            if title not in pyxl_wb.sheetnames:
+                raise Exception(f'A aba {title} não foi encontrada no arquivo de revisão atual')
+    if dict_keys:
+        if type(dict_keys) != dict:
+            raise Exception('dict_keys deve ser um dicionário')
+        elif len(dict_keys) != len(title_list):
+            raise Exception('dict_keys deve ter o mesmo tamanho que title_list')
     if not sequential:
-        #Verifica se o arquivo atual tem todas as planilhas da revisão anterior.
         for title in pd_wb.sheet_names:
             if title not in pyxl_wb.sheetnames:
-                #messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
-                return
-    #print(title_list)
+               raise Exception(f'A aba {title} foi removida')
+    key1 = cifs(key1)
+    key2 = cifs(key2)
     ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
-    for title in pyxl_wb.sheetnames:
-        if title not in ignore_title:
-            #print(title)
-            if tipo_lista == "controladoria":
-                pd_title = "Extrato"
+    for title in title_list:
+        if tipo_lista == "controladoria":
+            pd_title = "Extrato"
+        else:
+            if sequential:
+                ind = pyxl_wb.sheetnames.index(title)
+                pd_title = pd_wb.sheet_names[ind]
             else:
-                if sequential:
-                    ind = pyxl_wb.sheetnames.index(title)
-                    pd_title = pd_wb.sheet_names[ind]
+                if title in pd_wb.sheet_names:
+                    pd_title = title
                 else:
-                    if title in pd_wb.sheet_names:
-                        pd_title = title
-                    else:
-                        pd_title = pyxl_wb.sheetnames[0]
-            pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)#Revisão anterior.
-            if not pd_sheet.empty:
-                if dict_keys:
-                    ind = title_list.index(title)
-                    key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
-                #pd_sheet.dropna(axis=1, how="all", inplace=True)
-                pyxl_sheet = pyxl_wb[title]
-                pyxl_sheet.sheet_view.view ="pageBreakPreview"
-                if rev !=0 and new_template != True:
-                    del_list = []
-                    pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
-                    pd_sheet[key2-1] = pd_sheet[key2-1].astype(str)
-                    for m in range(lini, pyxl_sheet.max_row+1):
-                        #Separa por área e depois verifica se a sequência está na área.
-                        #Converte as colunas chaves e os valores de comparação para string.
-                        #verificar se tem repetição na coluna no caso de key1=key2
-                        area = pd_sheet[pd_sheet[key1-1]==str(pyxl_sheet.cell(row=m, column=key1).value)]
-                        new_row = None
-                        #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
-                        if area[key2-1].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
-                            new_row = True
-                        elif pyxl_sheet.cell(row=m, column=key2).value != None:
-                            new_row = False
-                            loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
-                        for n in range(1, pyxl_sheet.max_column+1):
-                            if (n-1) == pd_sheet.shape[1]:
-                                break
-                            if new_row == True:
-                                #Pinta a linha inteira de amarelo (linha nova).
+                    pd_title = pyxl_wb.sheetnames[0]
+        pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)#Revisão anterior.
+        if not pd_sheet.empty:
+            if dict_keys:
+                ind = title_list.index(title)
+                key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
+            #pd_sheet.dropna(axis=1, how="all", inplace=True)
+            pyxl_sheet = pyxl_wb[title]
+            pyxl_sheet.sheet_view.view ="pageBreakPreview"
+            if rev and new_template:
+                del_list = []
+                pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
+                pd_sheet[key2-1] = pd_sheet[key2-1].astype(str)
+                for m in range(lini, pyxl_sheet.max_row+1):
+                    #Separa por área e depois verifica se a sequência está na área.
+                    #Converte as colunas chaves e os valores de comparação para string.
+                    #verificar se tem repetição na coluna no caso de key1=key2
+                    area = pd_sheet[pd_sheet[key1-1]==str(pyxl_sheet.cell(row=m, column=key1).value)]
+                    new_row = None
+                    #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
+                    if area[key2-1].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
+                        new_row = True
+                    elif pyxl_sheet.cell(row=m, column=key2).value != None:
+                        new_row = False
+                        loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
+                    for n in range(1, pyxl_sheet.max_column+1):
+                        if (n-1) == pd_sheet.shape[1]:
+                            break
+                        if new_row == True:
+                            #Pinta a linha inteira de amarelo (linha nova).
+                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                        elif new_row == False:
+                            #Pinta o que mudou de amarelo (valor novo).
+                            #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
+                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
+                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
+                            if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[n-1].iloc[loc]):
                                 pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                            elif new_row == False:
-                                #Pinta o que mudou de amarelo (valor novo).
-                                #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
-                                if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
-                                    pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
-                                if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[n-1].iloc[loc]):
-                                    pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                        if new_row == False:
-                            del_list.append(loc)                
-                    #Linhas apagadas devem ser tachadas e inseridas em sequênia.
-                    row_height = pyxl_sheet.row_dimensions[lini].height
-                    if del_list:
-                        pd_sheet = pd_sheet.drop(index=del_list)
-                        pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
-                        pd_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
-                        pd_sheet.reset_index(inplace=True, drop=True)
-                        new_sheet = DataFrame(pyxl_sheet.values)
-                        #new_sheet.fillna(value=np.nan, inplace=True)
-                        #new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
-                        new_sheet[key1-1] = new_sheet[key1-1].astype(str)
-                        new_sheet[key2-1] = new_sheet[key2-1].astype(str)
-                        #new_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
-                        #new_sheet.reset_index(inplace=True, drop=True)
-                        plin=0
-                        for values in pd_sheet.values:
-                            if values[key1-1] != "nan" and values[key2-1] != "nan":
-                                by_index = True
-                                if tipo_lista in ignore_index:
-                                    by_index = False
-                                if by_index:
-                                    if new_sheet[key1-1].isin([values[key1-1]]).any():
-                                        #Chave 1 com repetição de valores e chave 2 com valores em sequência.
-                                        area = new_sheet[new_sheet[key1-1] == values[key1-1]]
-                                        row = area[area[key2-1] < values[key2-1]]
-                                        
-                                    else:
-                                        #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
-                                        row = new_sheet[new_sheet[key1-1] < values[key1-1]]
+                    if new_row == False:
+                        del_list.append(loc)                
+                #Linhas apagadas devem ser tachadas e inseridas em sequênia.
+                row_height = pyxl_sheet.row_dimensions[lini].height
+                if del_list:
+                    pd_sheet = pd_sheet.drop(index=del_list)
+                    pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
+                    pd_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
+                    pd_sheet.reset_index(inplace=True, drop=True)
+                    new_sheet = DataFrame(pyxl_sheet.values)
+                    #new_sheet.fillna(value=np.nan, inplace=True)
+                    #new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
+                    new_sheet[key1-1] = new_sheet[key1-1].astype(str)
+                    new_sheet[key2-1] = new_sheet[key2-1].astype(str)
+                    #new_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
+                    #new_sheet.reset_index(inplace=True, drop=True)
+                    plin=0
+                    for values in pd_sheet.values:
+                        if values[key1-1] != "nan" and values[key2-1] != "nan":
+                            by_index = True
+                            if tipo_lista in ignore_index:
+                                by_index = False
+                            if by_index:
+                                if new_sheet[key1-1].isin([values[key1-1]]).any():
+                                    #Chave 1 com repetição de valores e chave 2 com valores em sequência.
+                                    area = new_sheet[new_sheet[key1-1] == values[key1-1]]
+                                    row = area[area[key2-1] < values[key2-1]]
+                                    
+                                else:
+                                    #Chave 1 sem repetição de valores e com valores em sequência, chave 2 não informada.
+                                    row = new_sheet[new_sheet[key1-1] < values[key1-1]]
+                                if row.empty:
+                                    row = new_sheet[new_sheet[key1-1] > values[key1-1]]
                                     if row.empty:
-                                        row = new_sheet[new_sheet[key1-1] > values[key1-1]]
-                                        if row.empty:
-                                            m = pyxl_sheet.max_row+1
-                                        else:
-                                            m = row.index[0]+3+plin
+                                        m = pyxl_sheet.max_row+1
                                     else:
-                                        m = row.index[-1]+2+plin
-                                    pyxl_sheet.insert_rows(m, 1)
-                                    plin+=1
+                                        m = row.index[0]+3+plin
                                 else:
-                                    m = pyxl_sheet.max_row+1
-                                #Texto e coluna da linha cancelada
-                                if eng:
-                                    cancel_text = 'REMAINING/LEFTOVERS'
-                                else:
-                                    cancel_text = 'SOBRA'
-                                #Faz o balanço dos cancelados.
-                                cancel_column = 0
-                                if tipo_lista == 'mat_sec':
-                                    if title == title_list[0]:
-                                        cancel_column = 9
-                                        values[5] = max(values[5], values[6])
-                                        values[6] = 0
-                                        values[7] = -1*values[5]
-                                    elif title == title_list[1]:
-                                        pass
-                                elif tipo_lista == 'lst_pri':
-                                    if title == title_list[0]:
-                                        cancel_column = 13
-                                        values[9] = max(values[9], values[10])
-                                        values[10] = 0
-                                        values[11] = -1*values[9]
-                                    elif title == title_list[1]:
-                                        pass
-                                elif tipo_lista == 'lst_sec':
-                                    if title == title_list[0]:
-                                        cancel_column = 13
-                                        values[9] = 1
-                                        values[10] = 0
-                                        values[11] = -1
-                                    elif title == title_list[1]:
-                                        cancel_column = len(values)
-                                        if values[-3] == 1:
-                                            values[-2] = -1
-                                        else:
-                                            values[-2] = 0
-                                    cancel_text = 'CANCELADO'
-                                elif title == 'Lista Instrumentos':
-                                    cancel_column, cancel_text = 29, 'CANCELADA'
-                                elif title == 'Lista de Linhas':
-                                    cancel_column, cancel_text = 17, 'CANCELADA'
-                                elif title == 'Lista Valv. Manuais':
-                                    cancel_column, cancel_text = 13, 'CANCELADA'
-                                #Formata as linhas canceladas.
-                                n=1
-                                pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
-                                for value in values:
-                                    pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
-                                    pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
-                                    pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
-                                    pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                                    pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
-                                    pyxl_sheet.cell(row=m, column=n).value = value
-                                    n+=1
-                                if cancel_column:
-                                    pyxl_sheet.cell(row=m, column=cancel_column).value = cancel_text
-                                    pyxl_sheet.cell(row=m, column=cancel_column).font = Font(strikethrough=False)                   
-            #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
+                                    m = row.index[-1]+2+plin
+                                pyxl_sheet.insert_rows(m, 1)
+                                plin+=1
+                            else:
+                                m = pyxl_sheet.max_row+1
+                            #Texto e coluna da linha cancelada
+                            if eng:
+                                cancel_text = 'REMAINING/LEFTOVERS'
+                            else:
+                                cancel_text = 'SOBRA'
+                            #Faz o balanço dos cancelados.
+                            cancel_column = 0
+                            if tipo_lista == 'mat_sec':
+                                if title == title_list[0]:
+                                    cancel_column = 9
+                                    values[5] = max(values[5], values[6])
+                                    values[6] = 0
+                                    values[7] = -1*values[5]
+                                elif title == title_list[1]:
+                                    pass
+                            elif tipo_lista == 'lst_pri':
+                                if title == title_list[0]:
+                                    cancel_column = 13
+                                    values[9] = max(values[9], values[10])
+                                    values[10] = 0
+                                    values[11] = -1*values[9]
+                                elif title == title_list[1]:
+                                    pass
+                            elif tipo_lista == 'lst_sec':
+                                if title == title_list[0]:
+                                    cancel_column = 13
+                                    values[9] = 1
+                                    values[10] = 0
+                                    values[11] = -1
+                                elif title == title_list[1]:
+                                    cancel_column = len(values)
+                                    if values[-3] == 1:
+                                        values[-2] = -1
+                                    else:
+                                        values[-2] = 0
+                                cancel_text = 'CANCELADO'
+                            elif title == 'Lista Instrumentos':
+                                cancel_column, cancel_text = 29, 'CANCELADA'
+                            elif title == 'Lista de Linhas':
+                                cancel_column, cancel_text = 17, 'CANCELADA'
+                            elif title == 'Lista Valv. Manuais':
+                                cancel_column, cancel_text = 13, 'CANCELADA'
+                            #Formata as linhas canceladas.
+                            n=1
+                            pyxl_sheet.row_dimensions[pyxl_sheet.max_row].height = row_height
+                            for value in values:
+                                pyxl_sheet.cell(row=m, column=n).alignment = copy(pyxl_sheet.cell(row=m-1, column=n).alignment)
+                                pyxl_sheet.cell(row=m, column=n).border =copy(pyxl_sheet.cell(row=m-1, column=n).border)
+                                pyxl_sheet.cell(row=m, column=n).font = copy(pyxl_sheet.cell(row=m-1, column=n).font)
+                                pyxl_sheet.cell(row=m, column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                                pyxl_sheet.cell(row=m, column=n).font = Font(strikethrough=True)
+                                pyxl_sheet.cell(row=m, column=n).value = value
+                                n+=1
+                            if cancel_column:
+                                pyxl_sheet.cell(row=m, column=cancel_column).value = cancel_text
+                                pyxl_sheet.cell(row=m, column=cancel_column).font = Font(strikethrough=False)                   
+        #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
                                         
     return pyxl_wb
 
