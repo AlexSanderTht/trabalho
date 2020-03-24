@@ -214,10 +214,11 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     key1 = cifs(key1)
     key2 = cifs(key2)
     ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
+    if tipo_lista == 'controladoria':
+        title_list = ['FC']
+        pd_title = "Extrato"
     for title in title_list:
-        if tipo_lista == "controladoria":
-            pd_title = "Extrato"
-        else:
+        if tipo_lista != "controladoria":
             if sequential:
                 ind = pyxl_wb.sheetnames.index(title)
                 pd_title = pd_wb.sheet_names[ind]
