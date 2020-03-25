@@ -80,10 +80,9 @@ def a1mat_list(requests):
     if requests.method == 'POST':
         tipo_lista = requests.POST.get('options')
         eng = requests.POST.get('english')
-        path = requests.FILES.get('path')
+        path = requests.FILES.getlist('path')
         file = requests.FILES.get('file1')
         rev = requests.POST.get('revision')
-        print(tipo_lista, eng, path, file, rev)
         if tipo_lista == "mat_sec":
             func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2]}
         elif tipo_lista == "lst_sec":
@@ -99,6 +98,7 @@ def a1mat_list(requests):
         tmp = NamedTemporaryFile().name+'.xlsx'
         pyxl_wb.save(tmp)
         return FileResponse(open(tmp, 'rb'), content_type='application/xlsx')
+        '''
                     
     return render(requests, 'a1mat_list.html', {'range': range(10)})
 

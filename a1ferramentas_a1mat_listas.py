@@ -12,6 +12,7 @@ from pandas import ExcelFile
 from time import strftime
 from tkinter import messagebox
 from pyodbc import connect
+from tempfile import NamedTemporaryFile
 
 from a1ferramentas_a1translator import format_dim
 
@@ -41,6 +42,8 @@ def list_template(template, rev, tipo_lista):
     #Cria a aba DC para lista de primários caso não exista
     if tipo_lista == 'lst_pri' and 'DC' not in pyxl_wb.sheetnames:
         pyxl_wb.create_sheet(title='DC')
+    if rev.isdecimal():
+        rev = int(rev)
     #Remove a CAPA e o COVER A1.
     title_list = pyxl_wb.sheetnames[1:]
     if "COVER A1" in title_list:
@@ -93,7 +96,7 @@ def list_template(template, rev, tipo_lista):
                     pyxl_sheet.cell(row=12,column=j).value = '-'
                 except:
                     pass
-    bk_template = template.replace('.xlsx', '_bk.xlsx')
+    bk_template = NamedTemporaryFile().name+'.xlsx'
     pyxl_wb.save(bk_template)
     pd_wb = ExcelFile(bk_template)
     remove(bk_template)

@@ -15,39 +15,33 @@ from a1ferramentas_a1rev import verifica_valor, verificar_valores, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
 
-def soma_lst_sec(loc_arq, **kwargs):
+def soma_lst_sec(list_dir, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
+    if type(list_dir) != list:
+        raise Exception('Falha na lista de arquivos')
     mat = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan],
                      "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     mat2 = DataFrame({})
-    try:
-        list_dir = listdir(loc_arq)
-    except:
-        messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
-        return DataFrame({})
     eng = kwargs.get("eng")
     if eng:
         desc = "SEE DRAWING"
     else:
         desc = "VER DESENHO"
     label = kwargs.get("label")
-    for arq in list_dir:
-        if "~$" not in arq:
-            file = loc_arq+"/"+arq
+    for file in list_dir:
+        if "~$" not in file.name:
             if "LISTA-SECUNDÁRIOS" in file:
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
                     arq_rows = DataFrame(rows[1:], columns=rows[0])
                 except:
-                    #print('error')
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
-                    return DataFrame({})
-                if file == loc_arq+"/LISTA-SECUNDÁRIOS_ESPECIAIS":
-                    bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/2 Arquivo: {arq}')
+                    raise Exception(f"Arquivo {file.name} não pode ser lido!")
+                if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file.name:
+                    bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/3')
                     next(bar)
                     for index, values in arq_rows.iterrows():
                         #print(values)
@@ -58,8 +52,8 @@ def soma_lst_sec(loc_arq, **kwargs):
                         #print(df)
                         mat = mat.append(df, ignore_index=True)
                         next(bar)
-                elif file == loc_arq+"/LISTA-SECUNDÁRIOS":
-                    bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3 Arquivo: {arq}')
+                elif 'LISTA-SECUNDÁRIOS' in file.name:
+                    bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 2/3')
                     next(bar)
                     for index, values in arq_rows.iterrows():
                         if values["NOTAS"] == " ":
@@ -91,7 +85,7 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
         status = ('MANUFACTURE', 'REVIEW', 'SEE DRAWING')
     else:
         status = ('FABRICA', 'REVISA', 'VER DESENHO')
-    bar = progress_bar(label, df.shape[0], f'ETAPA 2/2 Arquivo')
+    bar = progress_bar(label, df.shape[0], f'ETAPA 3/3 Arquivo')
     next(bar)
     for i in range(df.shape[0]):
         for title in title_list:
