@@ -142,6 +142,7 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     #Varredura nos valores somados, skiprows=10.
     label = kwargs.get("label")
+    eng = kwargs.get("eng")
     bar = progress_bar(label, df.shape[0], 'ETAPA 2/3')
     next(bar)
     for i in range(df.shape[0]):
@@ -252,7 +253,6 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
         next(bar)
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
     #Faz o balanço no anexo I.            
-    eng = kwargs.get("eng")
     if eng:
         status = ["-", "PURCHASE", "REMAINING/LEFTOVERS"]
     else:

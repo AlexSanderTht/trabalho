@@ -101,4 +101,6 @@ def list_template(template, rev, tipo_lista):
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
+    if tipo_lista == 'mat_lst':
+        title_list = [title_list[-1]]
     return pyxl_wb, pd_wb, title_list, rev_column

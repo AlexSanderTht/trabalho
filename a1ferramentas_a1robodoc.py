@@ -21,6 +21,7 @@ from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a aute
 from requests import get, put
 from pandas import ExcelFile, isnull, DataFrame
 from docx import Document
+from tkinter import messagebox
 
 from a1ferramentas_a1rev import progress_bar
 
@@ -774,12 +775,14 @@ def put_text(text_error, nome_doc, rev):
     return request1.reason
 
 
-def check_files(extensions=['xlsx', 'docx', 'dwg'], label=None):
+def check_files(extensions, label=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     #time1 = time()
+    if not extensions:
+        messagebox.showinfo("Aviso", "Selecione pelo menos uma extensão!")
     extensions.append('pdf')
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
     list_docs = get_list_docs(extensions, label)
