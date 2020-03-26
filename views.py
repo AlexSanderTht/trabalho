@@ -97,9 +97,7 @@ def a1mat_list(requests):
         #Salva como arquivo temporário.
         tmp = NamedTemporaryFile().name+'.xlsx'
         pyxl_wb.save(tmp)
-        return FileResponse(open(tmp, 'rb'), content_type='application/xlsx')
-        '''
-                    
+        return FileResponse(open(tmp, 'rb'), content_type='application/xlsx')                    
     return render(requests, 'a1mat_list.html', {'range': range(10)})
 
 
