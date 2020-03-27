@@ -27,14 +27,16 @@ def soma_mat_sec(list_dir, **kwargs):
     cursor = con.cursor()
     label = kwargs.get("label")
     for file in list_dir:
-        if '~$' not in file.name and ('.csv' in file.name or '.txt' in file.name):
+        if '.txt' in file.name:
             #Caso o arquivo tenha a extensão .txt o programa faz uma varredura pelo arquivo para coletar os dados.      
-            try:
-                arq_rows = open(file).readlines()
-                rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
-                arq_rows = DataFrame(rows)
-            except:
-                return DataFrame({}), DataFrame({})
+            #try:
+            arq_rows = file.readlines()
+            print(arq_rows)
+            raise Exception('Pare')
+            rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+            arq_rows = DataFrame(rows)
+            #except:
+            #    return DataFrame({}), DataFrame({})
             #Coleta dos dados
             bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3')
             next(bar)
