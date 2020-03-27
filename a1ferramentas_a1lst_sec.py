@@ -202,13 +202,14 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
         next(bar)
-    #Formatação da coluna revisão.            
-    pyxl_sheet = pyxl_wb[title_list[1]]
-    for i in range(12, pyxl_sheet.max_row):
-        if pyxl_sheet.cell(row=i,column=rev_column).value == None:
-            pyxl_sheet.cell(row=i,column=rev_column).value = 0
-        pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-        pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
-        pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-        
+    #Formatação da coluna revisão.  
+    if len(title_list) > 1:          
+        pyxl_sheet = pyxl_wb[title_list[1]]
+        for i in range(12, pyxl_sheet.max_row):
+            if pyxl_sheet.cell(row=i,column=rev_column).value == None:
+                pyxl_sheet.cell(row=i,column=rev_column).value = 0
+            pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
+            pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+            
     return pyxl_wb, pd_wb, title_list
