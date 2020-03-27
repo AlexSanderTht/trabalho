@@ -15,7 +15,6 @@ from pandas import DataFrame, ExcelFile #, np
 from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
-
 def soma_lst_iso(arq1, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 

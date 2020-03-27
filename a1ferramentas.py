@@ -656,6 +656,7 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
+
         if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
@@ -718,7 +719,6 @@ def a1mat_listas_open():
     f6_l3.place(width=390, height=40, x=5, y=165)
     bg6.pack()
     frame6.mainloop()
-
 
 def a1_load_open():
 

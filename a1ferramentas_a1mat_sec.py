@@ -115,11 +115,18 @@ def soma_mat_sec(loc_arq, **kwargs):
                                 new_row = False
                                 pos = area[area["CODA1"]==values[1]].index[0]
                         if new_row:
-                            df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[0]], "DESC":[key[1]], 
+                            try:
+                                metro = float(values[2])
+                            except:
+                                metros = values[2].split(".")
+                                print(metros)
+                                metro = int(metros[0])*1000+int(metros[1])+float(metros[2])/1000
+                            print(metro)
+                            df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[metro], "UNID":[key[0]], "DESC":[key[1]], 
                                             "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
                             mat = mat.append(df, ignore_index=True)
                         else:
-                            mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
+                            mat.at[pos, "QUANT"] = float(metro) + mat["QUANT"].iloc[pos]
                     next(bar)
     #Organiza por código e remove os nulos.                              
     mat.dropna(subset=["TAG", "CODA1"], inplace=True)
@@ -159,7 +166,7 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
                     #Caso o código já exista na lista.
                     ind = pd_sheet[pd_sheet[0]==df["CODA1"].iloc[i]].index[0]
                     max_value = max(pd_sheet[5].iloc[ind], pd_sheet[6].iloc[ind])
-                #Atualização dos campos.    
+                #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]

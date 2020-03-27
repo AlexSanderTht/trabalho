@@ -47,15 +47,17 @@ def reformat_dim(str_num):
 
 def translate(template):
     try:
+        template = "U:/SPD101.xlsx"
         pd_wb = ExcelFile(template)
         pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)
         #Carrega o arquivo de faltantes.
-        file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
-        file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
-        arq_rows = open(file).readlines()
-        rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-        header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
-        pd_sheet = DataFrame(rows[:], columns=header)
+        #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
+        #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
+        #arq_rows = open(file).readlines()
+        #rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        #header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
+        
+        #pd_sheet = DataFrame(rows[:], columns=header)
     except:
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
@@ -75,7 +77,7 @@ def translate(template):
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                             tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
                                values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {
-                               (peso)}, '{row[6]}')""")
+                               (float(peso))}, '{row[6]}')""")
             
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 

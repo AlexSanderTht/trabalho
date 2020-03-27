@@ -9,7 +9,7 @@ Created on Thu Jan 23 10:12:37 2020
 """
 Created on Fri Jan 10 09:23:46 2020
 
-Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para posterior cadastro no greendocs e suportar a API de UPLOAD!
+Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para puterior cadastro no greendocs e suportar a API de UPLOAD!
     
     AC - AÇÃO CORRETIVA                  30049
     DQ - DOCUMENTO QUALIDADE             30047
@@ -66,20 +66,16 @@ def GetUser(): #Constroi o usuário A1 da máquina
 def auth_gd(): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
     #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e sehha
     try:
-        with open('P:/PRJ/GI/6_GREENDOCS/INSTRUÇÕES/greendocs.txt') as file:
+        with open('P:/APL/SEA/A1Ferramentas/greendocs.txt') as file:
             gr_auth = file.read()
     except:
-        try:
-            with open('P:/APL/SEA/A1Ferramentas/greendocs.txt') as file:
-                gr_auth = file.read()
-        except:
-            greendocs_log = askopenfilename("Selecione o TXT com apenas login: e senha: (deve ter ':') do Greendocs separados por linha!")
-            if "greendocs.txt" in greendocs_log:
-                with open(greendocs_log) as file:
-                        gr_auth = file.read() 
-            else:
-                messagebox.showerror("Erro de Arquivo","Selecione um arquivo válido (NOME = greendocs.txt) com novo login/senha master do GD!")
-                exit
+        greendocs_log = askopenfilename("Selecione o TXT com apenas login: e senha: (deve ter ':') do Greendocs separados por linha!")
+        if "greendocs.txt" in greendocs_log:
+            with open(greendocs_log) as file:
+                    gr_auth = file.read() 
+        else:
+            messagebox.showerror("Erro de Arquivo","Selecione um arquivo válido (NOME = greendocs.txt) com novo login/senha master do GD!")
+            exit
     authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
     return authen
                 
@@ -101,7 +97,7 @@ def cons_nome(documento): #Essa função consulta cadastro por meio do nome forn
         return "conex"
     
     if ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200)) and not("Com Comentários" in req.text): 
-        #Se o documento estiver cadastrado e a resposta for 200 (online)
+        #Se o documento estiver cadastrado e a resputa for 200 (online)
         if ("Disponível para informação" in req.text or "Criado/Em alteração" in req.text): #Se for nulo, o documento deve ser liberado pelo setor de documentação
             return True
         else:
@@ -164,6 +160,37 @@ def unzip(dir_doc):
     label.configure(text="100%")
     label.update()
     return True
+
+def ver_pend(ldq):
+    """
+    Verifica os documentos que estão em pendência e assinala os correspondentes da LD em questão (ldq) 
+    ao final retorna um relatório do que foi revisado.
+    """
+    global dir_doc, tipo_item, authen
+
+    url_cons = f'https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem={tipo_item}&camposPesquisa='
+    url_cons += '{0:"0|_|Documentos - Documento Externo - External Document"}'
+    pend = get(url_cons,auth=auth_gd())
+
+    lista_pend = [] #Cria a variável com a lista de pendências
+    
+    for i in range(ldq.nrows):
+        if (ldq.cell(rowx=i,colx=0).value in pend.text):
+            lista_pend.append(ldq.cell(rowx=i,colx=0).value)
+        elif (ldq.cell(rowx=i,colx=2).value in pend.text):
+            lista_pend.append(ldq.cell(rowx=i,colx=2).value)
+        elif (ldq.cell(rowx=i,colx=4).value in pend.text):
+            lista_pend.append(ldq.cell(rowx=i,colx=4).value)
+            
+    print(pend.text)
+    if len(lista_pend)>0: #Caso a lista tenha tamanho superior a 0, um txt é criado na mesma pasta
+        txt = open(dir_doc+"/.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+        txt.write("Documentos que estão Pendentes no greendocs:\n\n") #Escreve essa frase no arquivo selecionado
+        for i in range(0,len(lista_pend),1): #Varre o vetor de arquivos que não estão em nenhuma das linhas
+            txt.write(lista_pend[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
+            next
+        messagebox.showwarning("Aviso","Foram encontrados "+str(i)+" Documentos da lista em pendência!")
+        txt.close() #Fecha o arquivo TXT após escrever os itens
 
 def Verifica(direc,os,tipo): #Essa função verifica se estão corretos os parâmetros informados no checkbox
     #Só retorna Tru se todas as informações estiverem preenchidas corretamente
@@ -269,7 +296,7 @@ def upload_lds(nome_lista,**kwargs):
                     
                     print("Arquivo da linha: "+str(arq_lin))
                     if arq_lin: #Se o arquivo da linha não for vazio
-                        #A disciplina é utilizado no método PUT dos metadados
+                        #A disciplina é utilizado no método put dos metadados
                         ext_arq = arq_lin.split(".")[-1]
                         ext = "." + ext_arq
                         
@@ -329,22 +356,35 @@ def upload_lds(nome_lista,**kwargs):
                             pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
                             rev_doc = str(ld_new_xlrd.cell(rowx=i,colx=1).value)
                             rev_doc2 = str(ld_new_xlrd.cell(rowx=i,colx=5).value)
-                            if autor == "A1":
-                                autor = "A1 Engenharia"
+                            
+                            # Será cadastrado manualmente no sistema do GD
+                            #if autor == "A1":
+                            #    autor = "A1 Engenharia"
+                            #elif autor == "AOY":
+                            #    autor = "Andritz AOY"
+                            
                             
                             if "+" in rev_doc or "+" in revs or "+" in rev_doc2:
                                 campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
                                 campos += '","Revisao_do_cliente_2":"'+str(rev_doc2)+'","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
-                                campos += str(autor)+'","Pastas":"'+str(pasta)+'","NomeAtividade":"Disponível para informação","Numero_da_OS":"'+str(os)+'","Revisao_do_cliente":"'+str(revs)+'"}' 
+                                campos += str(autor)+'","Pastas":"'+str(pasta)+'","AtividadeDestino":"Disponível para informação","Numero_da_OS":"'+str(os)+'","Revisao_do_cliente":"'+str(revs)+'"}' 
                             #Campos para update de datas
                             else:
                                 campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
-                                campos += '","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
+                                campos += '","Data_Revisao":"'+str(hj)+'","AtividadeDestino":"Disponível para informação","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
                                 campos += str(autor)+'","Pastas":"'+str(pasta)+'","NomeAtividade":"Disponível para informação","Numero_da_OS":"'+str(os)+'"}'
                             
                             # ,"Pastas":"Externos"
                             update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}'#&RevisaoDocumento={rev_doc}'
-                            update_url += f'&GerarRevisao=SIM&Campos='+campos
+                            update_url += f'&AtividadeDestino=Disponível para informação&GerarRevisao=SIM&Campos='+campos
+                            
+                            print("\n\n")
+                            print(update_url)
+                            print("\n\n")
+                            #Update dos campos do arquivo
+                            req_pdate = put(update_url, auth=authen)
+                            #print("Texto do pDate: " + req_pdate.text)
+                            print("Pdate Status: ",req_pdate.status_code)
                             
                             url = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                             print(dir_doc + "/" + arq_lin)
@@ -355,20 +395,13 @@ def upload_lds(nome_lista,**kwargs):
                             print(r.status_code)
                             
                             #Realiza a ação de liberar para informação
-                            act = '{"Disponibilizar para informação"}'
-                            acao = f'https://greendocs.a1.ind.br/api/v2/workflows?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&NomeAcao={act}'
+                            act = '{"AtividadeDestino":"Disponível para informação"}'
+                            dispo = '{Disponível para informação}'
+                            acao = f'https://greendocs.a1.ind.br/api/v2/workflows?NomeDocumento={cod}&TipoItem={tipo_item}&AtividadeDestino={dispo}&Usuario={user_final}&NomeAcao={act}'
                             req_acao = put(acao, auth=authen)
                             req_acao.status_code
-                            
-                            print("\n\n")
-                            print(update_url)
-                            print("\n\n")
-                            #Update dos campos do arquivo
-                            req_pdate = put(update_url, auth=authen)
-                            #print("Texto do pDate: " + req_pdate.text)
-                            print("Pdate Status: ",req_pdate.status_code)
                             print("\n"+"Ação_Status: "+str(req_acao.status_code)+"\n\nTexto UPDATE: "+str(req_pdate.text))
-            
+                          
                             if r.status_code == 401: #
                                 messagebox.showerror("Erro de Autenticação","Verifique se o login e senha mestres continuam os mesmos no caminho secreto!") 
                                 #O CAMINHO SECRETO É = P:/APL/SEA/A1Ferramentas/greendocs.txt
@@ -386,7 +419,9 @@ def upload_lds(nome_lista,**kwargs):
                             n_doc += 1
     
                     else:
-                        arq_blank_new.append(arq_tx_new)
+                        arq_blank_new.append(arq_tx_new) #Incrementa lista dos arquivos que não estão com nomes nas LDS
+                        
+            ver_pend(ld_new_xlrd) #Assim que termina de varrer a planilha verifica se está em pendência
         else:
             messagebox.showinfo("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
             return
@@ -432,7 +467,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
         ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
         dir_FILE = askopenfilename(title="Escolha o caminho do arquivo .xls/xlsx desejado:")
         FILE = dir_FILE.split("/")[-1]
-        dir_doc = dir_FILE.replace("/"+FILE,"") #Encontra apenas o diretório do documento, para posterior uso
+        dir_doc = dir_FILE.replace("/"+FILE,"") #Encontra apenas o diretório do documento, para puterior uso
         arq_blank = [] #Lista de arquivos não cadastrados nas GR´s
         gera_letra = False
         
@@ -485,7 +520,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                     arq_tx = arq_name #O arquivo não está na lista
                                     
                             if arq_lin: #Se o arquivo da linha não for vazio
-                                #A disciplina é utilizado no método PUT dos metadados
+                                #A disciplina é utilizado no método put dos metadados
                                 disciplina = disciplinas[disciplinas["Discipline"] == lis_doc.cell(rowx=i,colx=4).value]["Disciplina"] #Encontra correspondência entre as colunas
                                 try:
                                     disciplina = disciplina[disciplina.index[0]]
@@ -647,7 +682,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         print("Texto do pDate: " + req_pdate.text)
                                         print("Pdate Status: ",req_pdate.status_code)
                                         #Upload do arquivo
-                                        urlf = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}&RevisaoDocumento={rev_doc}'
+                                        urlf = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                                         up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                         r = put(urlf,files=up,auth=authen)
                                         print("\n ARQUIVO: " + dir_doc + "/" + arq_lin + "\n")
@@ -661,12 +696,12 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         print("Texto do Update: " + pdate2.text)
                                         print("Status: ",pdate2.status_code)
                                         
-                                        act = '{"Disponibilizar para informação"}'
+                                        act = '{"AtividadeDestino":"Disponível para informação"}'
                                         acao = f'https://greendocs.a1.ind.br/api/v2/workflows?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&NomeAcao={act}'
                                         req_acao = put(acao, auth=authen)
                                         
                                         print("Pdate Status: ",req_pdate.status_code)
-                                        print("\n"+"Ação_Status: "+str(req_acao.status_code)+"\n\nTexto: "+str(req_acao.text))
+                                        print("\n"+"Ação_Status: "+str(req_acao.status_code)+"\n\nTexto Ação: "+str(req_acao.text) +"\n")
                                         
                                         if ((r.status_code!=200) or not("Arquivo atualizado com sucesso." in r.text) or (req_pdate.status_code!=200)):
                                             arq_blank.append("O arquivo de código: " +str(cod)+ " Aprsentou no Upload o status: " +str(r.status_code)+" Talvez não foi carregado no GD!")
@@ -726,7 +761,7 @@ def salva_txt(dir_F, arqs, nome_arq): #Essa função salva em um TXT um vetor co
 def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     """
     Além de carregar diversas informações globais como:
-        - email: É o e-mail do usuário para uso posterior;
+        - email: É o e-mail do usuário para uso puterior;
         - cadastro: É uma planilha do Excel com os cadastros importantes de OS, Usuários, Áreas, Traduções, finalidades e disciplinas 
         - tipo_item: É o tipo de item que será inserido no greendocs por meio da API, tais tipos estão mapeados no header deste programa
         - authen: É um protocolo de autenticação básica com login e senha do greendocs anotados em um TXT proveniente da função auth_gd()
