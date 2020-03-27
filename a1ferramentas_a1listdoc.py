@@ -161,7 +161,7 @@ def unzip(dir_doc):
     label.update()
     return True
 
-def ver_pend(ldq):
+def ver_pend(ldq,name_lis):
     """
     Verifica os documentos que estão em pendência e assinala os correspondentes da LD em questão (ldq) 
     ao final retorna um relatório do que foi revisado.
@@ -184,7 +184,7 @@ def ver_pend(ldq):
             
     print(pend.text)
     if len(lista_pend)>0: #Caso a lista tenha tamanho superior a 0, um txt é criado na mesma pasta
-        txt = open(dir_doc+"/.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+        txt = open(dir_doc+"/"+str(name_lis)+".txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
         txt.write("Documentos que estão Pendentes no greendocs:\n\n") #Escreve essa frase no arquivo selecionado
         for i in range(0,len(lista_pend),1): #Varre o vetor de arquivos que não estão em nenhuma das linhas
             txt.write(lista_pend[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
@@ -421,7 +421,7 @@ def upload_lds(nome_lista,**kwargs):
                     else:
                         arq_blank_new.append(arq_tx_new) #Incrementa lista dos arquivos que não estão com nomes nas LDS
                         
-            ver_pend(ld_new_xlrd) #Assim que termina de varrer a planilha verifica se está em pendência
+            ver_pend(ld_new_xlrd,nome_lista) #Assim que termina de varrer a planilha verifica se está em pendência
         else:
             messagebox.showinfo("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
             return
@@ -734,6 +734,12 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                 label.configure(text="FAIL")
                 label.update()
             if ld_gerada: 
+                #Verifica pendência:
+                ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                ver_pend(ld_todas_xlrd,"Lista_Doc_Todos_") 
+                
+                #Informa o usuário
                 label.place(width=400)
                 label.configure(text="100%")
                 label.update()
