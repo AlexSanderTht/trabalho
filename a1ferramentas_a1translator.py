@@ -47,14 +47,17 @@ def reformat_dim(str_num):
 
 def translate(template):
     try:
+        template = "U:/SPD101.xlsx"
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=1, skiprows=1, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)
         #Carrega o arquivo de faltantes.
-        file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
-        arq_rows = open(file).readlines()
-        rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-        header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
-        pd_sheet = DataFrame(rows[:], columns=header)
+        #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
+        #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
+        #arq_rows = open(file).readlines()
+        #rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        #header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
+        
+        #pd_sheet = DataFrame(rows[:], columns=header)
     except:
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
@@ -65,15 +68,21 @@ def translate(template):
     for index, row in pd_sheet.iterrows():
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
         key = cursor.fetchone()
+        peso = row[5]
+        
+        if peso == "-":
+            peso = 0
+        
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                             tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
-                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {float(row[5])}, '{row[6]}')""") 
+                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {
+                               (float(peso))}, '{row[6]}')""")
             
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 
                            tb_psup_eng_desc = '{row[2]}',
-                           tb_psup_weight = {float(row[5])}
+                           tb_psup_weight = {float(peso)}
                            where tb_psup_code = '{row[0]}'""") 
         con.commit()
     #Lista de materiais em inglês.
@@ -118,7 +127,7 @@ def translate(template):
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                                 tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension) 
                                values ('{code}','{row[4]}','-',
-                               {row[2]}, {row[3]}, {row[8]}, '{row[1]}')""") 
+                               {row[2]}, {row[3]}, {row[8]}, '{row[1]}')""")
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[4]}', 
                            tb_psup_eng_desc = '-',

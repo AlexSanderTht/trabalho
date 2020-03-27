@@ -656,13 +656,15 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
+
         if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
                 #pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng)
                 if pyxl_wb != None:
-                    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
+                    #Verifica as mudanças no workbook.
+                    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) 
                     if '.xlsx' in local:
                         local = local.replace('/'+local.split('/')[-1], '')
                     pyxl_wb.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
@@ -718,7 +720,6 @@ def a1mat_listas_open():
     bg6.pack()
     frame6.mainloop()
 
-
 def a1_load_open():
 
     if Autoriza() == True:
@@ -728,7 +729,9 @@ def a1_load_open():
             try:
                 startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
             except:
-                messagebox.showinfo("Aviso", "Você não tem acesso ao arquivo padrão pela rede, ou o documento não se encontra mais em: P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx contate o setor de suportação")
+                str_warning = "Você não tem acesso ao arquivo padrão pela rede, ou o documento não se encontra mais em: "
+                str_warning += "P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx contate o setor de suportação"
+                messagebox.showinfo("Aviso", str_warning)
                 return
         frame7 = Toplevel()
         frame7.resizable(False,False)
