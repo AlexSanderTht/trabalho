@@ -8,6 +8,10 @@ from pandas import ExcelFile
 from pyodbc import connect
 
 def code_redu(code):
+    """
+    Reduz os códigos com tamanho maior que 15.
+    """
+    #mapa de tamanhos, complementar conforme necessidade.
     code_map = {'0006':'00', '0008':'00', '0010':'00', '0015':'0D', '0020':'0E', '0025':'01', '0030':'1B', '0032':'1B', '0040':'1D', '0050':'02', '0060':'2D', 
                 '0065':'2D', '0080':'03', '0090':'3D', '0100':'04', '0125':'05', '0150':'06', '0175':'07', '0200':'08', '0250':'10', '0300':'12', '0350':'14', 
                 '0400':'16', '0450':'18', '0500':'20', '0550':'22', '0600':'24', '0650':'26', '0700':'28', '0750':'30', '0800':'32', '0850':'34', '0900':'36',
@@ -15,7 +19,7 @@ def code_redu(code):
                 '1500':'60', '1550':'62', '1600':'64', '1650':'66', '1700':'68', '1750':'70', '1800':'72', '1850':'74', '1900':'76', '1950':'78', '2000':'80',
                 '2050':'82', '2100':'84', '2150':'86', '2200':'88', '2250':'90', '2300':'92', '2350':'94', '2400':'96', '2450':'98', '2500':'100', '2550':'102',
                 '0003':'00'}
-    if len(code) >= 15 and (code[:2] == 'RE' or code[:2] == 'RC' or code[0] == 'T'):
+    if len(code) > 15:# and (code[:2] == 'RE' or code[:2] == 'RC' or code[0] == 'T'):
         for p in range(6, 14):
             if code[p].isnumeric():
                 break
@@ -30,9 +34,15 @@ def code_redu(code):
 file ="P:/TRANSF/lgs/Pasta1.xlsx"
 pd_wb = ExcelFile(file)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
+<<<<<<< HEAD
 pd_sheet[9] = ['-' for x in range(len(pd_sheet))]
 #Corrigir as posições caso necessário.
 dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,9], 
+=======
+pd_sheet.fillna('', inplace=True)
+#Corrigir as posições caso necessário.
+dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
+>>>>>>> d7ee3def08703d7c482728fd041691a269d4d8f4
             'material_weight':6}
 #Seleciona todas as familias.
 #Selecionar banco e servidor.
@@ -67,19 +77,26 @@ for index, row in pd_sheet.iterrows():
     if row[dict_map['material_dimension'][1]] != '-':
         material_dimension += ' X '+row[dict_map['material_dimension'][1]]
     material_weight = row[dict_map['material_weight']]
+    try:
+        material_weight = float(material_weight)
+    except:
+        material_weight = 0.0
     if type(material_weight) == str:
         material_weight = material_weight.replace(',','.')
         if material_weight == '-':
             material_weight = 0
     family_id = family_map[row[dict_map['family_name']]]
-    cursor.execute(f"select * from tb_material where material_code = '{material_code}'")
-    if not cursor.fetchone():
+    cursor.execute(f"select material_long_desc from tb_material where material_code = '{material_code}'")
+    desc = cursor.fetchone()
+    if not desc:
         text = f"""insert into tb_material (material_code, material_long_desc, material_short_desc, material_unit, 
         material_unit_buy, material_dimension, material_weight, family_id, material_extra_1) 
         values ('{material_code}','{material_long_desc}','{material_short_desc}','{material_unit}','{material_unit_buy}','{material_dimension}',
         {material_weight},{family_id}, '{material_extra_1}')"""
         cursor.execute(text)
     else:
+        if desc[0] != material_long_desc:
+            print('new desc')
         text = f"""update tb_material set
         material_long_desc = '{material_long_desc}', 
         material_short_desc = '{material_short_desc}',
@@ -90,5 +107,6 @@ for index, row in pd_sheet.iterrows():
         family_id = {family_id},
         material_extra_1 = '{material_extra_1}'
         where material_code = '{material_code}'"""
-        cursor.execute(text) 
+        cursor.execute(text)
     con.commit()
+    print((index+1)/len(pd_sheet))
