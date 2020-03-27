@@ -15,7 +15,7 @@ from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
 
-def soma_mat_sec(loc_arq, **kwargs):
+def soma_mat_sec(list_dir, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
@@ -26,87 +26,90 @@ def soma_mat_sec(loc_arq, **kwargs):
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()
     label = kwargs.get("label")
-        try:
-            arq_rows = open(loc_arq).readlines()
-            rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
-            arq_rows = DataFrame(rows)
-        except:
-            return DataFrame({}), DataFrame({})
-        #Coleta dos dados
-        bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3')
-        next(bar)
-        for index, values in arq_rows.iterrows():
-            #Seleciona as três primeiras colunas e remove os espaços da string.
-            values = values[:3]
-            values[0] = values[0].replace(" ", "").replace('"', "")
-            values[1] = values[1].replace(" ", "")
-            values[2] = values[2].replace(" ", "")
-            #Verifica se é um código.
-            cursor.execute("select material_id from tb_material where material_code=?", values[1])
-            if not cursor.fetchone():
-                cursor.execute("select group_id from tb_group where group_code=?", values[1])
-                key = cursor.fetchone()
-                #Verifica se é um conjunto.
-                if not key:
-                    #pass
-                    return DataFrame({})
-                else:
-                    #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
-                    id_list = [(key[0], float(values[2]))]
-                    i=0
-                    while i < len(id_list):
-                        cursor.execute("""select tb_group_sub.group_id, sub_qty 
-                                       from tb_group inner join tb_group_sub on tb_group.group_id = tb_group_sub.sub_owner 
-                                       where tb_group.group_id=?""", id_list[i][0])
-                        for ids, qty in cursor.fetchall():
-                            id_list.append((ids, qty*id_list[i][1]))
-                        i+=1
-                #pega os materiais dos conjuntos multiplicados pela quantidade.
-                new_values = []
-                for ids, qty in id_list:
-                    cursor.execute("""select material_code, item_qty
-                                   from tb_group_item inner join tb_material
-                                   on tb_group_item.material_id = tb_material.material_id
-                                   where group_id=?""", ids)
-                    for key in cursor.fetchall():
-                        new_values.append((values[0], key[0], key[1]*qty))
-            else:
-                new_values = [(values[0], values[1], values[2])]
-            #Pega os descritivos dos ids encontrados.
-            for values in new_values:
-                key = False
-                #Descritivos em inglês.
-                cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
-                from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
-                where material_code=?""", values[1])
-                key1 = cursor.fetchone()
-                #Descritivos em português.
-                cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
-                from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
-                where material_code=?""", values[1])
-                key2 = cursor.fetchone()
-                if key1 and eng:
-                    #Lista em inglês e tem o descritivo.
-                    key = key1
-                elif key2:
-                    #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
-                    key = key2
-                else:
-                    key = key1
-                #Caso o CODA1 esteja no banco de dados.
-                new_row = True
-                if mat["TAG"].isin([values[0]]).any():
-                    area = mat[mat["TAG"]==values[0]]
-                    if area["CODA1"].isin([values[1]]).any():
-                        new_row = False
-                        pos = area[area["CODA1"]==values[1]].index[0]
-                if new_row:
-                    df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[0]], "DESC":[key[1]], 
-                                    "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
-                    mat = mat.append(df, ignore_index=True)
-                else:
-                    mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
+    for file in list_dir:
+        if '~$' not in file.name and ('.csv' in file.name or '.txt' in file.name):
+            #Caso o arquivo tenha a extensão .txt o programa faz uma varredura pelo arquivo para coletar os dados.      
+            try:
+                arq_rows = open(file).readlines()
+                rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+                arq_rows = DataFrame(rows)
+            except:
+                return DataFrame({}), DataFrame({})
+            #Coleta dos dados
+            bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3')
             next(bar)
+            for index, values in arq_rows.iterrows():
+                #Seleciona as três primeiras colunas e remove os espaços da string.
+                values = values[:3]
+                values[0] = values[0].replace(" ", "").replace('"', "")
+                values[1] = values[1].replace(" ", "")
+                values[2] = values[2].replace(" ", "")
+                #Verifica se é um código.
+                cursor.execute("select material_id from tb_material where material_code=?", values[1])
+                if not cursor.fetchone():
+                    cursor.execute("select group_id from tb_group where group_code=?", values[1])
+                    key = cursor.fetchone()
+                    #Verifica se é um conjunto.
+                    if not key:
+                        #pass
+                        return DataFrame({})
+                    else:
+                        #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
+                        id_list = [(key[0], float(values[2]))]
+                        i=0
+                        while i < len(id_list):
+                            cursor.execute("""select tb_group_sub.group_id, sub_qty 
+                                           from tb_group inner join tb_group_sub on tb_group.group_id = tb_group_sub.sub_owner 
+                                           where tb_group.group_id=?""", id_list[i][0])
+                            for ids, qty in cursor.fetchall():
+                                id_list.append((ids, qty*id_list[i][1]))
+                            i+=1
+                    #pega os materiais dos conjuntos multiplicados pela quantidade.
+                    new_values = []
+                    for ids, qty in id_list:
+                        cursor.execute("""select material_code, item_qty
+                                       from tb_group_item inner join tb_material
+                                       on tb_group_item.material_id = tb_material.material_id
+                                       where group_id=?""", ids)
+                        for key in cursor.fetchall():
+                            new_values.append((values[0], key[0], key[1]*qty))
+                else:
+                    new_values = [(values[0], values[1], values[2])]
+                #Pega os descritivos dos ids encontrados.
+                for values in new_values:
+                    key = False
+                    #Descritivos em inglês.
+                    cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
+                    from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
+                    where material_code=?""", values[1])
+                    key1 = cursor.fetchone()
+                    #Descritivos em português.
+                    cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
+                    from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
+                    where material_code=?""", values[1])
+                    key2 = cursor.fetchone()
+                    if key1 and eng:
+                        #Lista em inglês e tem o descritivo.
+                        key = key1
+                    elif key2:
+                        #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
+                        key = key2
+                    else:
+                        key = key1
+                    #Caso o CODA1 esteja no banco de dados.
+                    new_row = True
+                    if mat["TAG"].isin([values[0]]).any():
+                        area = mat[mat["TAG"]==values[0]]
+                        if area["CODA1"].isin([values[1]]).any():
+                            new_row = False
+                            pos = area[area["CODA1"]==values[1]].index[0]
+                    if new_row:
+                        df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[0]], "DESC":[key[1]], 
+                                        "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
+                        mat = mat.append(df, ignore_index=True)
+                    else:
+                        mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
+                next(bar)
     #Organiza por código e remove os nulos.                              
     mat.dropna(subset=["TAG", "CODA1"], inplace=True)
     mat.sort_values(by=["CODA1"], inplace=True)

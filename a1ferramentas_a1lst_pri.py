@@ -17,7 +17,7 @@ from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1translator import format_dim, reformat_dim
 
 
-def soma_lst_pri(loc_arq, **kwargs):
+def soma_lst_pri(list_dir, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
@@ -27,18 +27,12 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat2 = DataFrame({})
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
-    try:
-        list_dir = listdir(loc_arq)
-    except:
-        messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
-        return DataFrame({})
     label = kwargs.get("label")
     eng = kwargs.get("eng")
     new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
-    for arq in list_dir:
-        if "~$" not in arq:
-            file = loc_arq+"/"+arq
-            if "LISTA-PRIM-LINHAS" in file:
+    for file in list_dir:
+        if "~$" not in file.name:
+            if 'LISTA-PRIM-LINHAS' in file.name:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
@@ -53,7 +47,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
                 mat2 = arq_rows
-            elif file == loc_arq+"/LISTA-PRIM":
+            elif 'LISTA-PRIM' in file.name:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
@@ -97,8 +91,8 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
-    with open(loc_arq+'/new_codes.txt', 'w') as new_file:
-        new_file.writelines(new_code)
+    if len(new_code > 1):
+        raise Exception(new_code)
     return mat, mat2
 
 def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
