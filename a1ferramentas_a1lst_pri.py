@@ -13,9 +13,8 @@ from tkinter import messagebox
 from pyodbc import connect
 
 from a1ferramentas_a1mat_listas import list_template
-from a1ferramentas_a1rev import verifica_valor, verificar_valores
-from a1ferramentas_a1translator import format_dim, reformat_dim
 from a1ferramentas_a1rev import verifica_valor, progress_bar
+from a1ferramentas_a1translator import format_dim, reformat_dim
 
 
 def soma_lst_pri(loc_arq, **kwargs):
@@ -44,11 +43,11 @@ def soma_lst_pri(loc_arq, **kwargs):
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y.replace(" ", "") for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-                    
+
                     for row in rows:
                         if len(row) > 10:
                             print(row)
-                        
+
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
@@ -78,6 +77,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
                     values["H(mm)"] = str(int(values["H(mm)"]))
                     values["L(mm)"] = str(int(round(float(values["L(mm)"]),0)))
+
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
                     cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
                     key = cursor.fetchone()

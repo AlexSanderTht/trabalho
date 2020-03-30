@@ -43,19 +43,19 @@ def soma_lst_sec(loc_arq, **kwargs):
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
                     arq_rows = DataFrame(rows[1:], columns=rows[0])
                 except:
-                    print('error')
-                    #messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
-                    #return DataFrame({})
+                    #print('error')
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                    return DataFrame({})
                 if file == loc_arq+"/LISTA-SECUNDÁRIOS_ESPECIAIS":
                     bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/2 Arquivo: {arq}')
                     next(bar)
                     for index, values in arq_rows.iterrows():
-                        print(values)
+                        #print(values)
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                         values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
-                        
+
                         mat = mat.append(df, ignore_index=True)
                         next(bar)
                 elif file == loc_arq+"/LISTA-SECUNDÁRIOS":
