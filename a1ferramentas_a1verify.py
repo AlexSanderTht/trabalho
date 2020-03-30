@@ -25,7 +25,21 @@ def verify(**kwargs):
     Essa função utiliza processmento de imagem para verificar se há algo do tipo "fail" nas páginas dos arquivos
     """
     dir_FILE = askdirectory() #Pede ao usuário o arquivo desejado
-    files = listdir(dir_FILE) #Lista todos os documentos da pasta
+    
+    #dir_FILE = 'C:/Users/marcelo.filho/Desktop/MARCELO F. FILHO/DOCS/Documentos_Stefany_Tortato'
+    subs_path1 = [dir_FILE+"/"+x for x in listdir(dir_FILE)]
+    i=0
+    while i < len(subs_path1):
+        try:
+            listdir(subs_path1[i])
+            for file in listdir(subs_path1[i]):
+                subs_path1.append(subs_path1[i]+"/"+file)
+        except:
+            pass
+        i+=1
+    files = [x for x in subs_path1 if ".pdf" in x]
+    #files = listdir(dir_FILE) #Lista todos os documentos da pasta
+    
     arqs = []
     arqse = []
         
@@ -35,57 +49,69 @@ def verify(**kwargs):
             return
     i = 0
     k = 0
+    fail = 0
+    cert = 0
     for file in files:
-        if ".pdf" in file:
-                k += 1 #Conta o0 número de PDF´s na pasta
+        k += 1 #Conta o0 número de PDF´s na pasta
     for file in files:
+        print((files.index(file)+1)/len(files))
+        #files2 = listdir(dir_FILE+"/"+file)
+        #for file2 in files2:
         if ".pdf" in file:
-                file1_pgs = []
-                try:
-                    pages = convert_from_path(dir_FILE+"/"+file, poppler_path=poppler_path)
-                    arq = file.replace(".pdf", "")
-                    c = 0
-                    for page in pages:
-                        msg = ""
-                        c+=1
-                        fileimg = f"{arq}-p{c}.jpg"
-                        file1_pgs.append(fileimg)
-                        page.save(dir_FILE+"/"+fileimg, "JPEG")
-                        img = Image.open(dir_FILE+"/"+fileimg).convert('L') #Para converter imagem em PB
-                        img = array(img)
-                        img = img[116:1160,163:2169]#Slice
-                        msg = ocr.image_to_string(dir_FILE+"/"+fileimg, lang='eng', config='--psm 6')
-                        
-                        if ("FAIL" in msg) or ("FAULT" in msg):
-                                arqs.append(file)
-                                break
-                except:
-                    arqse.append(file)
-                    next
+            file1_pgs = []
+            try:
+                pages = convert_from_path(file, poppler_path=poppler_path)
+                arq = file.replace(".pdf", "")
+                c = 0
+                for page in pages:
+                    msg = ""
+                    c+=1
+                    fileimg = f"{arq}-p{c}.jpg"
+                    file1_pgs.append(fileimg)
+                    page.save(fileimg, "JPEG")
+                    img = Image.open(fileimg).convert('L') #Para converter imagem em PB
+                    img = array(img)
+                    img = img[116:1160,163:2169]#Slice
+                    msg = ocr.image_to_string(img, lang='eng', config='--psm 6')
+                    img2 = Image.open(fileimg).convert('L') #Para converter imagem em PB
+                    img2 = array(img2)
+                    img2 = img2[2530:2691,3229:4575]
+                    msg2 = ocr.image_to_string(img2, lang='eng', config='--psm 6')
+                    if ("FAIL" in msg) or ("FAULT" in msg):
+                            arqs.append("FAIL -> " + str(arq))
+                            fail+=1
+                            break
+                    elif ("certificado" in msg2) or ("CERTIFICADO" in msg2):
+                            arqs.append("CERTIFICADO -> " + str(arq))
+                            cert+=1
+                            break
 
+            except:
+                arqse.append(file)
+                next
+        i+=1
         label = kwargs.get("label")
         label.place(width=int(190*i/k))
         if 100*i/k > 25:
             label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
         label.update()
-        i+=1
-    
+        
     label.place(width=190)
     label.configure(text="100%")
     label.update()
     
-    txt = open(dir_FILE+"/lista_FAIL.txt", "w")
-    txt.write("Documentos que apresentam 'FAIL' no escopo:\n\n")
+    txt = open(dir_FILE+"/lista_FAIL.txt", "w") #dir_FILE
+    txt.write("Documentos que apresentam 'FAIL' no escopo = "+ fail +"\n Documentos que apresentam ou CERTIFICADO: "+cert+"\n\n")
     for i in range(0,len(arqs),1):
         txt.write(arqs[i]+"\n\n")
         next
     txt.close()
     
-    if arqse:
+    if len(arqse)>0:
         txte = open(dir_FILE+"/lista_ERRO.txt", "w")
         txte.write("Documentos que não puderam ser lidos:\n\n")
         for j in range(0,len(arqs),1):
-            txte.write(arqse[i])
+            txte.write(arqse[j])
         next
         txte.close()
     
@@ -121,7 +147,7 @@ def a1_verify(exe_path):
     l2.place(width=190, height=15, x=10, y=110)  
     
     l1 = Label(frame1,bg="#f58c32",anchor="nw")
-    l1.place(width=1, height=15, x=10, y=110)  
+    l1.place(width=190, height=15, x=10, y=110)  
     l1.update()
 
     b0 = Button(frame1)

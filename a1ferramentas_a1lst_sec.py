@@ -49,7 +49,7 @@ def soma_lst_sec(list_dir, **kwargs):
                         values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
                         df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
-                        #print(df)
+
                         mat = mat.append(df, ignore_index=True)
                         next(bar)
                 elif 'LISTA-SECUNDÁRIOS' in file.name:

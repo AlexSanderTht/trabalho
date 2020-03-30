@@ -151,7 +151,7 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
                     #Caso o código já exista na lista.
                     ind = pd_sheet[pd_sheet[0]==df["CODA1"].iloc[i]].index[0]
                     max_value = max(pd_sheet[5].iloc[ind], pd_sheet[6].iloc[ind])
-                #Atualização dos campos.    
+                #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["CODA1"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["DESC"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df["UNID"].iloc[i]
