@@ -8,7 +8,7 @@ Pytesseract:
 https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
 
 """
-#1.1.1
+#1.2.1
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
@@ -49,7 +49,7 @@ def get_list_docs(extensions=[], label=None):
             response3 = request3.json()
             ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1].lower()
             if ext in extensions:
-                list_docs[ext].append(nome_doc)
+                list_docs[ext].append(('',nome_doc))
             next(bar)
     return list_docs
 
@@ -562,7 +562,7 @@ def templates(file):
     return text_data
 
 
-def get_text_error(text_data, greendocs_data, ext):
+def get_text_error(text_data, greendocs_data, ext, path):
     """
     Cria uma lista com os erros encontrados.
     """
@@ -615,6 +615,8 @@ def get_text_error(text_data, greendocs_data, ext):
             'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
             'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
             'Erro ao verificar tabela de revisão.')
+    if path:
+        ignore_ind = [39]
     error_list = []
     if text_data.get('Numero_Revisao'):
         rev = num_rev(text_data["Numero_Revisao"])
@@ -748,7 +750,8 @@ def get_text_error(text_data, greendocs_data, ext):
     error_list = set(error_list)
     text_error = []
     for ind in error_list:
-        text_error.append((ind, erros[ind]))
+        if ind not in ignore_ind:
+            text_error.append((ind, erros[ind]))
     return text_error
 
 
@@ -775,34 +778,55 @@ def put_text(text_error, nome_doc, rev):
     return request1.reason
 
 
-def check_files(extensions, label=None):
+def check_path(path, label=None):
+    """
+    Verifica as pendências dentro da pasta e verifica se as informações estão iguais do greendocs,
+    sobe a revisão caso o documento esteja correto.
+    """
+    #Verifica as pendências.
+    extensions = ('xlsx', 'docx', 'dwg')
+    list_docs = {x:[] for x in extensions}
+    files = listdir(path)
+    bar = progress_bar(label, len(files), 'ETAPA 1/2 - Verificando Pendências')
+    next(bar)  
+    for file in files:
+        doc = file.split('/')[-1]
+        nome_doc = doc.split('_')[0]
+        ext = doc.split('.')[-1]
+        if ext in extensions:
+            list_docs[ext].append((file, nome_doc))
+        next(bar)
+    return list_docs
+
+
+def check_files(extensions, label=None, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     #time1 = time()
     if not extensions:
-        messagebox.showinfo("Aviso", "Selecione pelo menos uma extensão!")
+        raise Exception('Selecione pelo menos uma extensão!')
     extensions.append('pdf')
-    #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
-    list_docs = get_list_docs(extensions, label)
-    if not list_docs:
-        return
-    #Faz o download do documento e em seguida faz a verificação.
-    path = 'U:'
-    #path = 'P:/APL/SEA'
-    if 'greendocs_robodoc' not in listdir(path):
-        mkdir(path+'/greendocs_robodoc')
+    #Verifica se o documento está em pendência.
+    if path:
+        list_docs = check_path(path, label)
+    else:
+        list_docs = get_list_docs(extensions, label)
+    #Cria a pasta dos reports
+    if 'greendocs_robodoc' not in listdir('U:'):
+        mkdir('U:/greendocs_robodoc')
     total_len = 0
     for ext in list_docs:
         total_len += len(list_docs[ext])
     bar = progress_bar(label, total_len*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     for ext in list_docs:
-        with open(f'{path}/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
-            for nome_doc in list_docs[ext]:
+        with open(f'U:/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
+            for file, nome_doc in list_docs[ext]:
                 code_error = ''
-                file = download_doc(nome_doc, path)
+                if not file:
+                    file = download_doc(nome_doc, path)
                 next(bar)
                 greendocs_data = get_response(nome_doc)
                 next(bar)
@@ -815,7 +839,7 @@ def check_files(extensions, label=None):
                 next(bar)
                 #Caso o template tenha a tag.
                 if text_data:
-                    text_error = get_text_error(text_data, greendocs_data, ext)
+                    text_error = get_text_error(text_data, greendocs_data, ext, path)
                 else:
                     text_error = [(0, 'Verificar log de erro')]
                 next(bar)
@@ -835,5 +859,6 @@ def check_files(extensions, label=None):
             remove(path+'/greendocs_robodoc/'+file)
     return path+'/greendocs_robodoc'
 
+    
 
 #check_files(['xlsx', 'docx', 'dwg'], None)
