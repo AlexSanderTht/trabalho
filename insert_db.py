@@ -34,21 +34,15 @@ def code_redu(code):
 file ="P:/TRANSF/lgs/Pasta1.xlsx"
 pd_wb = ExcelFile(file)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
-<<<<<<< HEAD
-pd_sheet[9] = ['-' for x in range(len(pd_sheet))]
-#Corrigir as posições caso necessário.
-dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,9], 
-=======
 pd_sheet.fillna('', inplace=True)
 #Corrigir as posições caso necessário.
 dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
->>>>>>> d7ee3def08703d7c482728fd041691a269d4d8f4
             'material_weight':6}
 #Seleciona todas as familias.
 #Selecionar banco e servidor.
 con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")#Login do SEA
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_abdritz;USER=root;PASSWORD=lembrei")#login master
 cursor = con.cursor()
 #Seleciona as familias
 cursor.execute("select family_name, family_id from tb_family")
@@ -64,6 +58,26 @@ old_mat = []
 for material_code in {code for code in pd_sheet[dict_map['material_code']]}:
     if material_code in material_map:
         old_mat.append(material_code)
+#Verifica os duplicados.
+count=0
+cursor.execute('''
+                SELECT 
+                material_id,
+                material_code, 
+                material_extra_1, 
+                COUNT(*) occurrences
+                FROM tb_material
+                where material_extra_1 != '-' and material_extra_1 != ''
+                GROUP BY
+                material_extra_1
+                HAVING 
+                COUNT(*) > 1;
+               ''')
+for row in cursor.fetchall():
+    code = code_redu(row[2])
+    if code != row[1]:
+        count+=1
+        #cursor.execute('delete from tb_material where material_id={row[0]}')
 #Formata o campo dimensão.
 for index, row in pd_sheet.iterrows():
     material_code, material_extra_1 = code_redu(row[dict_map['material_code']])

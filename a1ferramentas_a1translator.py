@@ -50,7 +50,7 @@ def translate(template):
         template = "U:/SPD101.xlsx"
         pd_wb = ExcelFile(template)
 
-        pd_sheet = pd_wb.parse(sheet_name=1, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=0, header=None)
         #Carrega o arquivo de faltantes.
         #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"

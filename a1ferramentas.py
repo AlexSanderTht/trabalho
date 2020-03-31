@@ -880,7 +880,7 @@ def a1_robodoc_open():
     f_l1.place(width=275, height=20, x=20, y=0)
     f_b2 = Button(f_lf1, text="...", command=sel_arq2)
     f_b2.place(width=20, height=20, x=0, y=20)
-    f_l1 = Label(f_lf1, text="Inserir novas posições.", bg="#f58c32", anchor="nw")
+    f_l1 = Label(f_lf1, text="Selecione a pasta com arquivos.", bg="#f58c32", anchor="nw")
     f_l1.place(width=275, height=20, x=20, y=20)
     f_l1 = Label(f_lf1, text="Hora", bg="#f58c32", anchor="nw")
     f_l1.place(width=275, height=20, x=20, y=40)
