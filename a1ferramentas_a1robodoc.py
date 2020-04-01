@@ -32,10 +32,12 @@ def get_list_docs(extensions=[], label=None):
     """
     list_docs = {x:[] for x in extensions}
     if extensions:
-        url1 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Execução"}'
+        url1 = '''https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa=
+        {16:"0|_|Documentos - Verificação DH - Execução"}'''.replace('\n','')
         request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
         response1 = request1.json()
-        url2 = 'https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa={16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'
+        url2 = '''https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa=
+        {16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'''.replace('\n', '')
         request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
         response2 = request2.json()
         response = response1 + response2
@@ -54,13 +56,13 @@ def get_list_docs(extensions=[], label=None):
     return list_docs
 
 
-def download_doc(nome_doc, path):
+def download_doc(nome_doc):
     """
     Faz o download do documento com base no nome.
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-    arq = path+'/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = 'U:/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
@@ -72,9 +74,11 @@ def get_response(nome_doc):
     """
     Pega as informações do greendocs para o documento.
     """
-    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", 
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_doc = request1.json()
-    request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+    request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
     for key in response_doc:
@@ -320,9 +324,10 @@ def dwg_template(file):
     tag_list = (rot90(img[4210:4460, 6565:6620], k=3), rot90(img[4010:4370, 6550:6620], k=3), rot90(img[3740:4245, 6520:6620], k=3),
                 rot90(img[3350:4070, 6570:6620], k=3), img[4620:4670, 2000:2550], img[2070:2100, 150:420])
     #Verifica se a tag pode ser utilizada.
-    dwg_template = {'WSR-1965-100-G-TEM-0006':'A0', 'WSR-1965-100-G-TEM-0007':'A1', 'WSR-1965-100-G-TEM-0008':'A2', 'WSR-1965-100-G-TEM-0009':'A3',
-                    'WSR-1965-100-G-TEM-0010':'A4', 'WSR-1965-100-G-TEM-0013':'A1', 'WSR-1965-100-G-TEM-0025':'A3', 'WSR-1965-100-G-TEM-0026':'A3',
-                    'WSR-1965-100-G-TEM-0028':'A1', 'WSR-1965-100-G-TEM-0029':'A3', 'WSR-1965-100-G-TEM-0035':'A3', 'WSR-1965-100-G-TEM-0043':'A2'}
+    dwg_template = {'WSR-1965-100-G-TEM-0006':'A0', 'WSR-1965-100-G-TEM-0007':'A1', 'WSR-1965-100-G-TEM-0008':'A2', 
+                    'WSR-1965-100-G-TEM-0009':'A3', 'WSR-1965-100-G-TEM-0010':'A4', 'WSR-1965-100-G-TEM-0013':'A1', 
+                    'WSR-1965-100-G-TEM-0025':'A3', 'WSR-1965-100-G-TEM-0026':'A3', 'WSR-1965-100-G-TEM-0028':'A1', 
+                    'WSR-1965-100-G-TEM-0029':'A3', 'WSR-1965-100-G-TEM-0035':'A3', 'WSR-1965-100-G-TEM-0043':'A2'}
     paper_size = ''
     for tag_documento in tag_list:
         tag_documento = image_to_string(tag_documento, lang='por', config='--psm 6')
@@ -562,7 +567,7 @@ def templates(file):
     return text_data
 
 
-def get_text_error(text_data, greendocs_data, ext, path):
+def get_text_error(text_data, greendocs_data, ext, new):
     """
     Cria uma lista com os erros encontrados.
     """
@@ -573,7 +578,9 @@ def get_text_error(text_data, greendocs_data, ext, path):
             'Campo área não preenchido.',
             'O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
             'Arquivo eletrônico em branco.',
-            '1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada automaticamente na hora da impressão do documento, está configurada no rodapé.',
+            '''1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. 
+            Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada 
+            automaticamente na hora da impressão do documento, está configurada no rodapé.'''.replace('\n', ''),
             'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
             'Marca com um "X" a finalidade do documento.',
             'O documento está com seu conteúdo incompleto.',
@@ -594,7 +601,8 @@ def get_text_error(text_data, greendocs_data, ext, path):
             'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.',
             'Verificar quantidade total de páginas e preencher corretamente na capa do documento.',
             'A data deve seguir o padrão DD/MM/AA.',
-            'Corrigir o subtítulo para que o que esta descrito no título não se repita, lembrando que na migração eles vão se unir. (Exemplo: Título-Lista Subtítulo- Lista de Materiais).',
+            '''Corrigir o subtítulo para que o que esta descrito no título não se repita, lembrando que na migração eles vão se unir. 
+            (Exemplo: Título-Lista Subtítulo- Lista de Materiais).'''.replace('\n', ''),
             'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
             'A cada reprovação do documento é necessário subir a revisão e preencher corretamente no documento e na GRDT.',
             'Revisão do Fornecedor: Preencher a revisão do fornecedor no cadastro/documento/GRDT.',
@@ -615,8 +623,10 @@ def get_text_error(text_data, greendocs_data, ext, path):
             'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
             'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
             'Erro ao verificar tabela de revisão.')
-    if path:
-        ignore_ind = [39]
+    if new:
+        ignore_ind = (39, )
+    else:
+        ignore_ind = ()
     error_list = []
     if text_data.get('Numero_Revisao'):
         rev = num_rev(text_data["Numero_Revisao"])
@@ -748,33 +758,39 @@ def get_text_error(text_data, greendocs_data, ext, path):
             error_list.append(41)
             error_list.append(42)
     error_list = set(error_list)
-    text_error = []
-    for ind in error_list:
-        if ind not in ignore_ind:
-            text_error.append((ind, erros[ind]))
+    text_error = {x:erros[x] for x in error_list if x not in ignore_ind}
     return text_error
 
 
-def put_text(text_error, nome_doc, rev):
+def put_text(text_error, nome_doc, rev, file, new):
     """
     Atualiza o campo de revisão da crítica.
     """
     text = ""
-    dict_error = {x[0]:x[1] for x in text_error}
-    if 0 not in dict_error:
-        text_error = [x[1] for x in text_error]
-        for sub_text in text_error:
+    correct = False
+    if 0 not in text_error:
+        for sub_text in text_error.values():
             text += sub_text+"\n"
         if text:
             status = "IA Verificou e encontrou erros"
         else:
             status = "IA Verificou e não encontrou erros"
+            correct = True
     else:
         status = "IA Falhou"
-        text = dict_error[0]
-    text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
-    request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+        text = text_error[0]
+    text = text.strip().replace('"', "'")
+    #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
+    #Faz o upload de novos arquivos que estejam corretos.
+    if correct and new:
+        url = (f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}'
+               '&GerarRevisao=SIM&Campos={"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}')
+        file = {'file': open(file, 'rb')}
+        request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'), files=file)
+    else:
+        url = (f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}'
+               '&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}')
+        request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     return request1.reason
 
 
@@ -811,10 +827,12 @@ def check_files(extensions, label=None, path=None):
     #Verifica se o documento está em pendência.
     if path:
         list_docs = check_path(path, label)
+        new = False
     else:
         list_docs = get_list_docs(extensions, label)
+        new = False
     #Cria a pasta dos reports
-    if 'greendocs_robodoc' not in listdir('U:'):
+    if 'greendocs_robodoc' not in listdir('U:/'):
         mkdir('U:/greendocs_robodoc')
     total_len = 0
     for ext in list_docs:
@@ -826,7 +844,7 @@ def check_files(extensions, label=None, path=None):
             for file, nome_doc in list_docs[ext]:
                 code_error = ''
                 if not file:
-                    file = download_doc(nome_doc, path)
+                    file = download_doc(nome_doc)
                 next(bar)
                 greendocs_data = get_response(nome_doc)
                 next(bar)
@@ -839,26 +857,23 @@ def check_files(extensions, label=None, path=None):
                 next(bar)
                 #Caso o template tenha a tag.
                 if text_data:
-                    text_error = get_text_error(text_data, greendocs_data, ext, path)
+                    text_error = get_text_error(text_data, greendocs_data, ext, new)
                 else:
-                    text_error = [(0, 'Verificar log de erro')]
+                    text_error = {0: 'Verificar log de erro'}
                 next(bar)
                 rev = int(greendocs_data['Numero_Revisao'])
-                reason = put_text(text_error, nome_doc, rev)
+                reason = put_text(text_error, nome_doc, rev, file, new)
                 next(bar)
                 if code_error:
-                    text_error = [(0, code_error)]
+                    text_error = {0: code_error}
                 new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
                 new_file.write(f'Nome Documento: {nome_doc}\n')
-                new_file.writelines([f'{text[0]}: {text[1]}\n' for text in text_error])
+                new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
                 new_file.write(f'Reason: {reason}\n\n')
     #dtime = time() - time1
     #print(dtime)
-    for file in listdir(path+'/greendocs_robodoc'):
+    for file in listdir('U:/greendocs_robodoc'):
         if 'report' not in file:
-            remove(path+'/greendocs_robodoc/'+file)
-    return path+'/greendocs_robodoc'
-
-    
-
+            remove('U:/greendocs_robodoc/'+file)
+    return 'U:/greendocs_robodoc'
 #check_files(['xlsx', 'docx', 'dwg'], None)
