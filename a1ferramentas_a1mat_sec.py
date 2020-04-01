@@ -10,6 +10,7 @@ from openpyxl.utils import get_column_letter as gcl
 from pandas import DataFrame, isnull
 from numpy import nan
 from pyodbc import connect
+from io import StringIO
 
 from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1mat_listas import list_template
@@ -30,11 +31,11 @@ def soma_mat_sec(list_dir, **kwargs):
         if '.txt' in file.name:
             #Caso o arquivo tenha a extensão .txt o programa faz uma varredura pelo arquivo para coletar os dados.      
             #try:
-            arq_rows = file.readlines()
-            print(arq_rows)
+            arq_rows = file.open().readlines()
+
             raise Exception('Pare')
             rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
-            arq_rows = DataFrame(rows)
+            arq_rows = DataFrame(file)
             #except:
             #    return DataFrame({}), DataFrame({})
             #Coleta dos dados
