@@ -363,7 +363,6 @@ def upload_lds(nome_lista,**kwargs):
                             #elif autor == "AOY":
                             #    autor = "Andritz AOY"
                             
-                            
                             if "+" in rev_doc or "+" in revs or "+" in rev_doc2:
                                 campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
                                 campos += '","Revisao_do_cliente_2":"'+str(rev_doc2)+'","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
@@ -735,10 +734,14 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                 label.update()
             if ld_gerada: 
                 #Verifica pendência:
-                ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
-                ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                ver_pend(ld_todas_xlrd,"Lista_Doc_Todos_") 
-                
+                try:
+                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                    ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                    ver_pend(ld_todas_xlrd,"Lista_Doc_Todos_") 
+                except:
+                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                    ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                    ver_pend(ld_todas_xlrd,"Lista_Doc_Cadastrados_") 
                 #Informa o usuário
                 label.place(width=400)
                 label.configure(text="100%")
@@ -767,7 +770,7 @@ def salva_txt(dir_F, arqs, nome_arq): #Essa função salva em um TXT um vetor co
 def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     """
     Além de carregar diversas informações globais como:
-        - email: É o e-mail do usuário para uso puterior;
+        - email: É o e-mail do usuário para uso posterior;
         - cadastro: É uma planilha do Excel com os cadastros importantes de OS, Usuários, Áreas, Traduções, finalidades e disciplinas 
         - tipo_item: É o tipo de item que será inserido no greendocs por meio da API, tais tipos estão mapeados no header deste programa
         - authen: É um protocolo de autenticação básica com login e senha do greendocs anotados em um TXT proveniente da função auth_gd()
