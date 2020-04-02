@@ -835,7 +835,7 @@ def a1_robodoc_open():
             extensions.append('xlsx')
         if check3.get():
             extensions.append('dwg')
-        report = check_files(extensions, f_l2)
+        report = check_files(extensions, f_l2, path)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
@@ -854,14 +854,23 @@ def a1_robodoc_open():
     
     def sel_arq1():
         file = askopenfilename()
-        f_l2.config(text=f'Convertendo arquivo: {file.split("/")[-1]}')
-        f_l2.update()
-        jpg_file = file_converter(file, ext='jpg')
-        sleep(5)
-        startfile(jpg_file)
+        if file:
+            f_l2.config(text=f'Convertendo arquivo: {file.split("/")[-1]}')
+            f_l2.update()
+            jpg_file = file_converter(file, ext='jpg')
+            sleep(5)
+            startfile(jpg_file)
+    
     def sel_arq2():
-        pass
+        nonlocal path
+        path = askdirectory()
+        if path != "":
+            f_l4.config(text="Diretório: "+arq2.split("/")[-1])
+        else:
+            f_l4.config(text='Selecione a pasta com os documentos.')
+    
     #GUI A1Listas.
+    path = ''
     check1 = IntVar()
     check2 = IntVar()
     check3 = IntVar()
@@ -876,12 +885,12 @@ def a1_robodoc_open():
     f_lf1.place(width=400,height=80,x=0,y=0)
     f_b1 = Button(f_lf1, text="...", command=sel_arq1)
     f_b1.place(width=20, height=20, x=0, y=0)
-    f_l1 = Label(f_lf1, text="Converter arquivo para jpg.", bg="#f58c32", anchor="nw")
-    f_l1.place(width=275, height=20, x=20, y=0)
+    f_l3 = Label(f_lf1, text="Converter arquivo para jpg.", bg="#f58c32", anchor="nw")
+    f_l3.place(width=275, height=20, x=20, y=0)
     f_b2 = Button(f_lf1, text="...", command=sel_arq2)
     f_b2.place(width=20, height=20, x=0, y=20)
-    f_l1 = Label(f_lf1, text="Selecione a pasta com os documentos.", bg="#f58c32", anchor="nw")
-    f_l1.place(width=275, height=20, x=20, y=20)
+    f_l4 = Label(f_lf1, text="Selecione a pasta com os documentos.", bg="#f58c32", anchor="nw")
+    f_l4.place(width=275, height=20, x=20, y=20)
     f_l1 = Label(f_lf1, text="Hora", bg="#f58c32", anchor="nw")
     f_l1.place(width=275, height=20, x=20, y=40)
     f_b2 = Button(f_lf1, text="Gerar lista", command=gerar_doc)

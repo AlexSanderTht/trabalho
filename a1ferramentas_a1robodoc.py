@@ -441,13 +441,6 @@ def xlsx_template(file):
     #Extrai as outras informações do excel.
     pd_wb = ExcelFile(file)
     pd_sheet = pd_wb.parse(header=None)
-    tag_documento = ''
-    for j in range(pd_sheet.shape[1]):
-        if not isnull(pd_sheet[j].iloc[-1]):
-            tag_documento = pd_sheet[j].iloc[-1][:23]
-            break
-    if not tag_documento:
-        return {'Tag_Documento':''}
     keys = ['Revisao_do_Fornecedor', 'Numero_Fornecedor', 'Subtitulo',
             'Titulo', 'Ilha_AreaSubarea', 'Revisao_Projeto',
             'Nome_Documento', 'Tipo_de_Documento',
@@ -457,6 +450,25 @@ def xlsx_template(file):
                         'WSR-1965-100-G-TEM-0018', 'WSR-1965-100-G-TEM-0019', 'WSR-1965-100-G-TEM-0020', 'WSR-1965-100-G-TEM-0022',
                         'WSR-1965-100-G-TEM-0023', 'WSR-1965-100-G-TEM-0024', 'WSR-1965-100-G-TEM-0037', 'WSR-1965-100-G-TEM-0046')
     xlsx_template_31 = ('WSR-1965-100-G-TEM-0031', 'WSR-1965-100-G-TEM-0021', 'WSR-1965-100-G-TEM-0042', 'WSR-1965-100-G-TEM-0045')
+    xlsx_template_andritz = ('Andritz Brasil Ltda', )
+    #Verifica qual é o template.
+    tag_documento = ''
+    for template in (xlsx_template_30, xlsx_template_31, xlsx_template_andritz):
+        if template == xlsx_template_30:
+            tag = pd_sheet[1].iloc[-1]
+            if type(tag) == str:
+                tag = tag[:23]
+        elif template == xlsx_template_31:
+            tag = pd_sheet[0].iloc[-1]
+            if type(tag) == str:
+                tag = tag[:23]
+        elif template == xlsx_template_andritz:
+            tag = pd_sheet[0].iloc[-2]
+        if tag in template:
+            tag_documento = tag
+            break
+    if not tag_documento:
+        return {'Tag_Documento':''}
     if tag_documento in xlsx_template_30:
         Logo_Fornecedor = fill_verify(img[2040:2245, 1845:2155])
         Numero_Revisao = ''
@@ -497,6 +509,18 @@ def xlsx_template(file):
                       pd_sheet[10].iloc[0], pd_sheet[0].iloc[0],
                       Numero_Revisao, pd_sheet[5].iloc[2], Finalidade_de_Emissao,
                       Logo_Fornecedor]
+    elif  tag_documento in xlsx_template_andritz:
+        Numero_Revisao = ''
+        for i in range(33, 42):
+            if not isnull(pd_sheet[0].iloc[i]):
+                sub_str = (f'{pd_sheet[0].iloc[i]} {pd_sheet[1].iloc[i].strftime("%d/%m/%Y")} {pd_sheet[2].iloc[i]} '
+                           f'{pd_sheet[3].iloc[i]} {pd_sheet[7].iloc[i]}')
+                Numero_Revisao += sub_str+'\n'
+        values = ['Revisao_do_Fornecedor', pd_sheet[6].iloc[5], 'Subtitulo', 
+                  'Titulo', pd_sheet[2].iloc[16], 'Revisao_Projeto', 
+                  'Nome_Documento', pd_sheet[2].iloc[22], 
+                  Numero_Revisao, 'Unidade', 'x_'+pd_sheet[6].iloc[8], 
+                  'Logo_Fornecedor']
     else:
         return {'Tag_Documento':''}
     #Dicionário que ira receber os textos.
@@ -815,15 +839,13 @@ def check_path(path, label=None):
     return list_docs
 
 
-def check_files(extensions, label=None, path=None):
+def check_files(label=None, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     #time1 = time()
-    if not extensions:
-        raise Exception('Selecione pelo menos uma extensão!')
-    extensions.append('pdf')
+    extensions = ['dwg', 'xlsx', 'docx', 'pdf']
     #Verifica se o documento está em pendência.
     if path:
         list_docs = check_path(path, label)
