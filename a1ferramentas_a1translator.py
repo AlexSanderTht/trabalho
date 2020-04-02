@@ -244,6 +244,8 @@ def translate(template):
                 con.commit()
         #Aki.
         con.close()
+        
+        
     for index, row in pd_sheet.iterrows():
          #Caso dimensão L  estiver como não se aplica.
         if type(row[3]) == str:
@@ -278,7 +280,7 @@ def translate(template):
             else:
                 sz = row[column+1]
             if type(row[column+2]) == str:
-                qnt = 0
+                qnt = 0 #Quando a quantidade é nula
             else:
                 qnt = row[column+2]
             #Encontra a chave primária da tabela primary_suports.

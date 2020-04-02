@@ -739,9 +739,19 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                     ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                     ver_pend(ld_todas_xlrd,"Lista_Doc_Todos_") 
                 except:
-                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
-                    ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                    ver_pend(ld_todas_xlrd,"Lista_Doc_Cadastrados_") 
+                    try:
+                        ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                        ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                        ver_pend(ld_todas_xlrd,"Lista_Doc_Cadastrados_") 
+                    except:
+                        try:
+                            ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                            ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                            ver_pend(ld_todas_xlrd,"Lista_Doc_Novos_") 
+                        except:
+                            ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_COMENTADOS_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                            ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                            ver_pend(ld_todas_xlrd,"Lista_Doc_Comentados_") 
                 #Informa o usuário
                 label.place(width=400)
                 label.configure(text="100%")
