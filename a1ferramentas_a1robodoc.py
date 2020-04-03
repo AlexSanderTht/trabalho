@@ -26,33 +26,25 @@ from tkinter import messagebox
 from a1ferramentas_a1rev import progress_bar
 
 
-def get_list_docs(extensions=[], label=None):
+def get_list_docs(label=None):
     """
     Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
     """
-    list_docs = {x:[] for x in extensions}
-    if extensions:
-        url1 = '''https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa=
-        {16:"0|_|Documentos - Verificação DH - Execução"}'''.replace('\n','')
-        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-        response1 = request1.json()
-        url2 = '''https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa=
-        {16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'''.replace('\n', '')
-        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-        response2 = request2.json()
-        response = response1 + response2
-        bar = progress_bar(label, len(response), 'ETAPA 1/2 - Extraindo Pendências')
-        next(bar)
-        for doc in response:
-            nome_doc = doc['Nome_Documento']
-            #print(nome_doc)
-            url3 = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
-            request3 = get(url3, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-            response3 = request3.json()
-            ext = response3['Arquivos'][0]['Nome_Arquivo'].split('.')[-1].lower()
-            if ext in extensions:
-                list_docs[ext].append(('',nome_doc))
-            next(bar)
+    bar = progress_bar(label, 2, 'ETAPA 1/2 - Extraindo Pendências')
+    next(bar)
+    #Verifica se o documento está em pendência.
+    url1 = '''https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa=
+    {16:"0|_|Documentos - Verificação DH - Execução"}'''.replace('\n','')
+    request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+    response1 = request1.json()
+    next(bar)
+    url2 = '''https://greendocs.a1.ind.br/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa=
+    {16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}'''.replace('\n', '')
+    request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+    response2 = request2.json()
+    next(bar)
+    response = response1 + response2
+    list_docs = [('', x['Nome_Documento']) for x in response]
     return list_docs
 
 
@@ -95,10 +87,11 @@ def psm_test(img):
     """
     for j in range(14):
         try:
-            text = image_to_string(img, lang='por', config=f'--psm {j}')
+            text = image_to_string(img, lang='por', config=f'--psm 4 --oem {j}').replace(' \n\n', '')
         except:
             text = ''
-        print(f"{text}\n{j}\n")
+        print(f"{text}\n\npsm={j}\n")
+        yield
 
 
 def file_converter(file, ext='pdf'):
@@ -317,6 +310,8 @@ def dwg_template(file):
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
+    text = image_to_string(img, lang='por', config='--psm 4 --oem 1')
+    text = text.replace(' \n\n', '')
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
@@ -516,10 +511,10 @@ def xlsx_template(file):
                 sub_str = (f'{pd_sheet[0].iloc[i]} {pd_sheet[1].iloc[i].strftime("%d/%m/%Y")} {pd_sheet[2].iloc[i]} '
                            f'{pd_sheet[3].iloc[i]} {pd_sheet[7].iloc[i]}')
                 Numero_Revisao += sub_str+'\n'
-        values = ['Revisao_do_Fornecedor', pd_sheet[6].iloc[5], 'Subtitulo', 
-                  'Titulo', pd_sheet[2].iloc[16], 'Revisao_Projeto', 
-                  'Nome_Documento', pd_sheet[2].iloc[22], 
-                  Numero_Revisao, 'Unidade', 'x_'+pd_sheet[6].iloc[8], 
+        values = ['Revisao_do_Fornecedor', pd_sheet[6].iloc[5], pd_sheet[2].iloc[22], 
+                  pd_sheet[2].iloc[20], pd_sheet[2].iloc[16], pd_sheet[6].iloc[6], 
+                  pd_sheet[6].iloc[7], pd_sheet[2].iloc[22], 
+                  Numero_Revisao, pd_sheet[2].iloc[18], 'x_'+pd_sheet[6].iloc[8], 
                   'Logo_Fornecedor']
     else:
         return {'Tag_Documento':''}
@@ -839,19 +834,17 @@ def check_path(path, label=None):
     return list_docs
 
 
-def check_files(label=None, path=None):
+def check_files(os, label=None, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     #time1 = time()
-    extensions = ['dwg', 'xlsx', 'docx', 'pdf']
-    #Verifica se o documento está em pendência.
     if path:
         list_docs = check_path(path, label)
         new = False
     else:
-        list_docs = get_list_docs(extensions, label)
+        list_docs = get_list_docs(label)
         new = False
     #Cria a pasta dos reports
     if 'greendocs_robodoc' not in listdir('U:/'):

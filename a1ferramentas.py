@@ -828,49 +828,31 @@ def a1_robodoc_open():
     Abre a janela do A1RoboDoc.
     """
     def gerar_doc():
-        extensions = []
-        if check1.get():
-            extensions.append('docx')
-        if check2.get():
-            extensions.append('xlsx')
-        if check3.get():
-            extensions.append('dwg')
-        report = check_files(extensions, f_l2, path)
+        os = f_cb1.get()
+        report = check_files(os, f_l3, path)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
     
-    def auto_check():
-        new_time = strftime('%H:%M')
-        time_hour = int(new_time.split(':')[0])
-        if time_hour < 12 or time_hour > 17:
-            next_time = '12:00'
-        else:
-            next_time = '17:00'
-        f_l1.config(text=f'Hora atual {new_time} próxima verificação {next_time}')
-        if new_time == '12:00' or new_time == '17:00':
-            startfile(check_files(['xlsx', 'docx', 'dwg'], f_l2))
-        f_l1.after(100, auto_check)
-    
-    def sel_arq1():
-        file = askopenfilename()
-        if file:
-            f_l2.config(text=f'Convertendo arquivo: {file.split("/")[-1]}')
-            f_l2.update()
-            jpg_file = file_converter(file, ext='jpg')
-            sleep(5)
-            startfile(jpg_file)
-    
-    def sel_arq2():
+    def sel_path():
         nonlocal path
         path = askdirectory()
         if path != "":
-            f_l4.config(text="Diretório: "+arq2.split("/")[-1])
+            f_l1.config(text="Diretório: "+path.split("/")[-1])
         else:
-            f_l4.config(text='Selecione a pasta com os documentos.')
+            f_l1.config(text='Selecione a pasta com os documentos.')
+    
+    def keyrelease(event):
+        os = event.widget.get()
+        cursor.execute(f"""select tb_os_num_os from tb_os where tb_os_exibir = 'sim' and tb_os_tipo = 'os'
+                       and tb_os_num_os like '{os}%'""")
+        values = [x[0] for x in cursor.fetchall()]
+        f_cb1.config(value=values)
     
     #GUI A1Listas.
     path = ''
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_intranet;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
     check1 = IntVar()
     check2 = IntVar()
     check3 = IntVar()
@@ -882,30 +864,22 @@ def a1_robodoc_open():
     frame.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg = Canvas(frame, bg="white", width=400, height=165)
     f_lf1 = LabelFrame(frame, text="Arquivos")
-    f_lf1.place(width=400,height=80,x=0,y=0)
-    f_b1 = Button(f_lf1, text="...", command=sel_arq1)
-    f_b1.place(width=20, height=20, x=0, y=0)
-    f_l3 = Label(f_lf1, text="Converter arquivo para jpg.", bg="#f58c32", anchor="nw")
-    f_l3.place(width=275, height=20, x=20, y=0)
-    f_b2 = Button(f_lf1, text="...", command=sel_arq2)
-    f_b2.place(width=20, height=20, x=0, y=20)
-    f_l4 = Label(f_lf1, text="Selecione a pasta com os documentos.", bg="#f58c32", anchor="nw")
-    f_l4.place(width=275, height=20, x=20, y=20)
-    f_l1 = Label(f_lf1, text="Hora", bg="#f58c32", anchor="nw")
-    f_l1.place(width=275, height=20, x=20, y=40)
+    f_lf1.place(width=400,height=70,x=0,y=5)
+    f_b1 = Button(f_lf1, text="...", command=sel_path)
+    f_b1.place(width=20, height=20, x=0, y=5)
+    f_l1 = Label(f_lf1, text="Selecione a pasta com os documentos.", bg="#f58c32", anchor="nw")
+    f_l1.place(width=275, height=20, x=20, y=5)
     f_b2 = Button(f_lf1, text="Gerar lista", command=gerar_doc)
-    f_b2.place(width=100, height=40, x=295, y=0)
+    f_b2.place(width=100, height=40, x=295, y=5)
     f_lf2 = LabelFrame(frame, text="Opções")
-    f_lf2.place(width=400,height=40,x=0,y=80)
-    f_c1 = Checkbutton(f_lf2, text=".docx", variable=check1, onvalue=True, offvalue=False, anchor="w")
-    f_c1.place(width=55, height=20, x=5, y=0)
-    f_c2 = Checkbutton(f_lf2, text=".xlsx", variable=check2, onvalue=True, offvalue=False, anchor="w")
-    f_c2.place(width=55, height=20, x=60, y=0)
-    f_c3 = Checkbutton(f_lf2, text=".dwg", variable=check3, onvalue=True, offvalue=False, anchor="w")
-    f_c3.place(width=55, height=20, x=110, y=0)
-    f_l2 = Label(frame, bg="#f58c32", anchor="center", text='')
-    f_l2.place(width=390, height=40, x=5, y=125)
-    auto_check()
+    f_lf2.place(width=400,height=50,x=0,y=70)
+    f_l2 = Label(f_lf2, text="OS", bg="#f58c32", anchor="center")
+    f_l2.place(width=30, height=20, x=5, y=5)
+    f_cb1 = ttk.Combobox(f_lf2, width=10)
+    f_cb1.place(x=35, y=5)
+    f_cb1.bind('<KeyRelease>', keyrelease)
+    f_l3 = Label(frame, bg="#f58c32", anchor="center", text='')
+    f_l3.place(width=390, height=40, x=5, y=125)
     bg.pack()
     frame.mainloop()
     
