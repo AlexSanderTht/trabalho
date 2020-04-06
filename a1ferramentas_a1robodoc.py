@@ -861,23 +861,23 @@ def get_text_error2(text_data, greendocs_data, ext, new):
             text_data.pop('Revisao_Projeto')
     for key in greendocs_data:
         if key == "Revisao_do_Fornecedor":
-            if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
-                error_list.append(32)
-            if not text_data["Revisao_do_Fornecedor"]:
-                error_list.append(31)
-            if verify_string(text_data["Revisao_do_Fornecedor"], greendocs_data["Revisao_do_Fornecedor"]):
+            #if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
+            #    error_list.append(32)
+            #if not text_data["Revisao_do_Fornecedor"]:
+            #    error_list.append(31)
+            if greendocs_data["Revisao_do_Fornecedor"] not in text_data:
                 error_list.append(29)
         elif key == "Numero_Fornecedor":
-            if '_' not in greendocs_data["Numero_Fornecedor"]:
-                text_data["Numero_Fornecedor"] = text_data["Numero_Fornecedor"].replace('_', ' ')
-            if not text_data["Numero_Fornecedor"]:
-                error_list.append(24)
-            if verify_string(text_data["Numero_Fornecedor"], greendocs_data["Numero_Fornecedor"]):
+            #if '_' not in greendocs_data["Numero_Fornecedor"]:
+            #    text_data["Numero_Fornecedor"] = text_data["Numero_Fornecedor"].replace('_', ' ')
+            #if not text_data["Numero_Fornecedor"]:
+            #    error_list.append(24)
+            if greendocs_data["Numero_Fornecedor"] not in text_data:
                 error_list.append(23)
         elif key == "Subtitulo":
-            if text_data["Titulo"] in text_data["Subtitulo"]:
-                error_list.append(28)
-            if verify_string(text_data["Subtitulo"], greendocs_data["Subtitulo"]):
+            #if text_data["Titulo"] in text_data["Subtitulo"]:
+            #    error_list.append(28)
+            if greendocs_data["Subtitulo"] not in text_data:
                 error_list.append(34)
         elif key == "Titulo":
             if verify_string(text_data["Titulo"], greendocs_data["Titulo"]):
