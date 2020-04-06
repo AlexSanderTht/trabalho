@@ -119,7 +119,8 @@ def file_converter(file, ext='pdf'):
         settings.Printer = 'PDF'
         settings.paperSize = 'ISO_expand_A1_(594.00_x_841.00_MM)'
         settings.Orientation = 0#Portrait
-        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)#All_Geometry, Named_View, Window, x1, y1, x2, y2.
+        settings.SetPrintRange(5, '', True, 656.17, 10.31, 831.14, 212.20)
+        #dsPrintRange_SpecifyWindow, Named_View, Window, lower x, lower y, upper x, upper y.
         settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
         settings.scaleToFit = True
@@ -310,8 +311,6 @@ def dwg_template(file):
     jpg_file = file_converter(file, 'jpg')
     img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
     img = array(img)
-    text = image_to_string(img, lang='por', config='--psm 4 --oem 1')
-    text = text.replace(' \n\n', '')
     #Numero_Revisao = Revisao_Projeto
     #Tag_Documento não tem no greendocs
     #Chaves iguais do greendocs.
@@ -586,6 +585,17 @@ def templates(file):
     return text_data
 
 
+def text_from_file(file):
+    """
+    Extrai todos os textos de uma imagem.
+    """
+    jpg_file = file_converter(file, 'jpg')
+    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
+    img = array(img)
+    text = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
+    return text
+    
+
 def get_text_error(text_data, greendocs_data, ext, new):
     """
     Cria uma lista com os erros encontrados.
@@ -655,6 +665,201 @@ def get_text_error(text_data, greendocs_data, ext, new):
         if 'Revisao_Projeto' in text_data:
             text_data.pop('Revisao_Projeto')
     for key in text_data:
+        if key == "Revisao_do_Fornecedor":
+            if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
+                error_list.append(32)
+            if not text_data["Revisao_do_Fornecedor"]:
+                error_list.append(31)
+            if verify_string(text_data["Revisao_do_Fornecedor"], greendocs_data["Revisao_do_Fornecedor"]):
+                error_list.append(29)
+        elif key == "Numero_Fornecedor":
+            if '_' not in greendocs_data["Numero_Fornecedor"]:
+                text_data["Numero_Fornecedor"] = text_data["Numero_Fornecedor"].replace('_', ' ')
+            if not text_data["Numero_Fornecedor"]:
+                error_list.append(24)
+            if verify_string(text_data["Numero_Fornecedor"], greendocs_data["Numero_Fornecedor"]):
+                error_list.append(23)
+        elif key == "Subtitulo":
+            if text_data["Titulo"] in text_data["Subtitulo"]:
+                error_list.append(28)
+            if verify_string(text_data["Subtitulo"], greendocs_data["Subtitulo"]):
+                error_list.append(34)
+        elif key == "Titulo":
+            if verify_string(text_data["Titulo"], greendocs_data["Titulo"]):
+                error_list.append(44)
+        elif key == "Ilha_AreaSubarea":
+            if len(text_data["Ilha_AreaSubarea"]) >= 3 and len(text_data["Nome_Documento"]) >= 7:
+                if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
+                    error_list.append(1)
+                if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
+                    error_list.append(3)
+            else:    
+                error_list.append(4)
+        elif key == "Revisao_Projeto":
+            if text_data["Revisao_Projeto"] != rev:
+                error_list.append(39)
+        elif key == "Nome_Documento":
+            if verify_string(text_data["Nome_Documento"], greendocs_data["Nome_Documento"]):
+                error_list.append(2)
+        elif key == "Tipo_de_Documento":
+            if len(text_data["Nome_Documento"].split("-")) >= 5:
+                if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
+                    error_list.append(43)
+        elif key == "Tag_Documento":
+            if not text_data["Tag_Documento"]:
+                return [(25, erros[25])]
+        elif key == "Numero_Revisao":#
+            if verify_string(rev, greendocs_data["Numero_Revisao"]):
+                error_list.append(29)
+            lines = text_data["Numero_Revisao"].split("\n")
+            rev_value = lines[0][0].replace('o', '0').replace('l', '1')
+            if rev_value.isnumeric():
+                rev_value = int(rev_value)
+            else:
+                rev_value = 0
+            for line in lines:
+                if line.strip():
+                    line = line[0].replace('o', '0').replace('l', '1')+line[1:]
+                    if line[0] == "0" and line[2] != "@":
+                        rev_value += 1
+                        if "emissão inicial" not in line:
+                            error_list.append(13)
+                    elif line[0].isnumeric():
+                        if int(line[0]) == rev_value:
+                            if ext == 'dwg':
+                                rev_value -= 1
+                            else:
+                                rev_value += 1
+                        else:
+                            error_list.append(11)
+                        line_words = line.replace('  ', ' ').split(" ")
+                        if not line_words[1]:
+                            error_list.append(38)
+                        if not line_words[-1] or not line_words[-2] or not line_words[-3]:
+                            error_list.append(37)
+                        if not line_words[-4]:
+                            error_list.append(36)
+                        if not line_words[-5]:
+                            error_list.append(27)
+                    elif line[0] != 'n':
+                        #Erro ao obter o histórico de revisões, verificar a tratativa.
+                        error_list.append(48)
+        elif key == "Unidade":
+            if verify_string(text_data["Unidade"], "três barras expansion project"):
+                error_list.append(21)
+        elif key == "Finalidade_de_Emissao":
+            if text_data["Finalidade_de_Emissao"]:
+                value, finalidade = text_data["Finalidade_de_Emissao"].split("_")
+                if value != "x":
+                    error_list.append(9)
+                if finalidade != greendocs_data["Finalidade_de_Emissao"]:
+                    error_list.append(18)
+            else:
+                error_list.append(16)
+                error_list.append(35)
+        elif key == "File":
+            if text_data["File"]:
+                len_str = (3, 3, 3, 3, 2, 6)
+                c=0
+                for sub_str in text_data["File"].split("-"):
+                    if len(sub_str) != len_str[c]:
+                        error_list.append(5)
+                        break
+                    if c==5:
+                        if sub_str[-2] != "_":
+                            error_list.append(5)
+                            break
+                    c+=1
+                if verify_string(text_data["File"][:-2], text_data["Nome_Documento"]):
+                    error_list.append(14)
+            else:
+                error_list.append(6)
+        elif key == 'Logo':
+            if not text_data["Logo"]:
+                error_list.append(22)
+        elif key == 'Conteudo':
+            if not text_data['Conteudo']:
+                error_list.append(10)
+        elif key == 'error':
+            if text_data['error']:
+                error_list.append(0)
+        if not text_data[key] and key != 'Finalidade_de_Emissao':
+            error_list.append(41)
+            error_list.append(42)
+    error_list = set(error_list)
+    text_error = {x:erros[x] for x in error_list if x not in ignore_ind}
+    return text_error
+
+
+def get_text_error2(text_data, greendocs_data, ext, new):
+    """
+    Cria uma lista com os erros encontrados.
+    """
+    erros = ('O formato do arquivo não pode ser revisado.',
+            'A codificação da área deve seguir conforme descrito na LD.',
+            'A nomenclatura da área deve seguir conforme descrito na LD.',
+            'O campo área está divergente da área indicada na numeração.',
+            'Campo área não preenchido.',
+            'O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
+            'Arquivo eletrônico em branco.',
+            '''1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. 
+            Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada 
+            automaticamente na hora da impressão do documento, está configurada no rodapé.'''.replace('\n', ''),
+            'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
+            'Marca com um "X" a finalidade do documento.',
+            'O documento está com seu conteúdo incompleto.',
+            'O histórico de descrição das revisões deve ser mantido.',
+            'Favor preencher a descrição da revisão com as alterações feitas no documento.',
+            'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.',
+            'Documento carregado não corresponde à numeração do cadastro.',
+            'Finalidade não aceita para esta fase de fluxo.',
+            'Tabela de Finalidade não encontrada.',
+            'Líder da Ilha, favor verificar se a finalidade indicada atende esta etapa do processo.',
+            'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.',
+            'A finalidade do documento deve ser a mesma do cadastro, ou deve ser atualizada na GRDT.',
+            'O documento deve seguir a fonte padrão indicado no template.',
+            'Em projeto na legenda preencher Três Barras Expansion Project.',
+            'Não preenchida logo do fornecedor.',
+            'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
+            'Quando não houver numeração do fornecedor preencher com "N/A".',
+            'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.',
+            'Verificar quantidade total de páginas e preencher corretamente na capa do documento.',
+            'A data deve seguir o padrão DD/MM/AA.',
+            '''Corrigir o subtítulo para que o que esta descrito no título não se repita, lembrando que na migração eles vão se unir. 
+            (Exemplo: Título-Lista Subtítulo- Lista de Materiais).'''.replace('\n', ''),
+            'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
+            'A cada reprovação do documento é necessário subir a revisão e preencher corretamente no documento e na GRDT.',
+            'Revisão do Fornecedor: Preencher a revisão do fornecedor no cadastro/documento/GRDT.',
+            'Preencher a revisão do fornecedor somente se houver a numeração do fornecedor, caso contrário preencher com "-".',
+            'Verificar subtítulo do cabeçalho, deve ser igual da capa.',
+            'O subtítulo no documento deve ser o mesmo da GRDT.',
+            'A posição da tabela de finalidade não deve ser alterada.',
+            'Em Projeto preencher: TBEP na tabela de revisões.',
+            'Em Execução, Verificador, Aprovador preencher com sigla.',
+            'Indicar o motivo da revisão N.',
+            'Subir revisão do documento e indicar o motivo da revisão N.',
+            'A informação da TAG deve ser preenchida no campo específico na GRDT.',
+            'O template não deve ser modificado.',
+            'Utilizar template/formato padrão do projeto.',
+            'Preencher o tipo documental no documento conforme indicação na LD.',
+            'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.',
+            'Versão do documento deve ser a padrão estipulada no WSR-1965-100-G-GZZ-0006 (Versão AutoCAD 2000).',
+            'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
+            'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
+            'Erro ao verificar tabela de revisão.')
+    if new:
+        ignore_ind = (39, )
+    else:
+        ignore_ind = ()
+    error_list = []
+    if text_data.get('Numero_Revisao'):
+        rev = num_rev(text_data["Numero_Revisao"])
+    else:
+        if 'Numero_Revisao' in text_data:
+            text_data.pop('Numero_Revisao')
+        if 'Revisao_Projeto' in text_data:
+            text_data.pop('Revisao_Projeto')
+    for key in greendocs_data:
         if key == "Revisao_do_Fornecedor":
             if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
                 error_list.append(32)
@@ -865,14 +1070,14 @@ def check_files(os, label=None, path=None):
                 next(bar)
                 #Verifica o tipo de arquivo para obter os textos.
                 try:
-                    text_data = templates(file)
+                    text_data = text_from_file(file)
                 except Exception as error:
                     code_error = error
                     text_data = None
                 next(bar)
                 #Caso o template tenha a tag.
                 if text_data:
-                    text_error = get_text_error(text_data, greendocs_data, ext, new)
+                    text_error = get_text_error2(text_data, greendocs_data, ext, new)
                 else:
                     text_error = {0: 'Verificar log de erro'}
                 next(bar)
