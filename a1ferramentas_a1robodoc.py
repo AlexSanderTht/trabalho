@@ -880,7 +880,7 @@ def get_text_error2(text_data, greendocs_data, ext, new):
             if greendocs_data["Subtitulo"] not in text_data:
                 error_list.append(34)
         elif key == "Titulo":
-            if verify_string(text_data["Titulo"], greendocs_data["Titulo"]):
+            if greendocs_data["Titulo"] not in text_data:
                 error_list.append(44)
         elif key == "Ilha_AreaSubarea":
             if len(text_data["Ilha_AreaSubarea"]) >= 3 and len(text_data["Nome_Documento"]) >= 7:
@@ -894,7 +894,7 @@ def get_text_error2(text_data, greendocs_data, ext, new):
             if text_data["Revisao_Projeto"] != rev:
                 error_list.append(39)
         elif key == "Nome_Documento":
-            if verify_string(text_data["Nome_Documento"], greendocs_data["Nome_Documento"]):
+            if greendocs_data["Nome_Documento"] not in text_data:
                 error_list.append(2)
         elif key == "Tipo_de_Documento":
             if len(text_data["Nome_Documento"].split("-")) >= 5:
@@ -940,7 +940,7 @@ def get_text_error2(text_data, greendocs_data, ext, new):
                         #Erro ao obter o histórico de revisões, verificar a tratativa.
                         error_list.append(48)
         elif key == "Unidade":
-            if verify_string(text_data["Unidade"], "três barras expansion project"):
+            if greendocs_data["Unidade"] not in text_data:
                 error_list.append(21)
         elif key == "Finalidade_de_Emissao":
             if text_data["Finalidade_de_Emissao"]:
