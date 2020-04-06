@@ -402,6 +402,7 @@ def upload_lds(nome_lista,**kwargs):
                             acao = f'https://greendocs.a1.ind.br/api/v2/workflows?NomeDocumento={cod}&TipoItem={tipo_item}&AtividadeDestino={dispo}&Usuario={user_final}&NomeAcao={act}'
                             req_acao = put(acao, auth=authen)
                             req_acao.status_code
+                            
                             print("\n"+"Ação_Status: "+str(req_acao.status_code)+"\n\nTexto UPDATE: "+str(req_pdate.text))
                           
                             if r.status_code == 401: #
@@ -670,7 +671,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
                                         campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                         campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                        campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não"}'
+                                        campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","AtividadeDestino":"Disponível para informação"}'
                                         update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                         update_url +='&GerarRevisao=SIM&Campos='+str(campos_text)
                                         
