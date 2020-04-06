@@ -34,15 +34,15 @@ def code_redu(code):
 file ="P:/TRANSF/lgs/Pasta1.xlsx"
 pd_wb = ExcelFile(file)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
-<<<<<<< HEAD
+#<<<<<<< HEAD
 pd_sheet[9] = ['-' for x in range(len(pd_sheet))]
 #Corrigir as posições caso necessário.
 dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,9], 
-=======
-pd_sheet.fillna('', inplace=True)
+#=======
+#pd_sheet.fillna('', inplace=True)
 #Corrigir as posições caso necessário.
-dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
->>>>>>> d7ee3def08703d7c482728fd041691a269d4d8f4
+#dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
+#>>>>>>> d7ee3def08703d7c482728fd041691a269d4d8f4
             'material_weight':6}
 #Seleciona todas as familias.
 #Selecionar banco e servidor.

@@ -169,8 +169,11 @@ def ver_pend(ldq,name_lis):
     global dir_doc, tipo_item, authen
 
     url_cons = f'https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem={tipo_item}&camposPesquisa='
-    url_cons += '{0:"0|_|Documentos - Documento Externo - External Document"}'
+    url_cons += "{16:'0|_|Docs. Externos - Criado/Em alteração'}"
     pend = get(url_cons,auth=auth_gd())
+    
+    print("Status = " + str(pend.status_code))
+    print("Texto = " + str(pend.text))
 
     lista_pend = [] #Cria a variável com a lista de pendências
     
@@ -363,7 +366,6 @@ def upload_lds(nome_lista,**kwargs):
                             #elif autor == "AOY":
                             #    autor = "Andritz AOY"
                             
-                            
                             if "+" in rev_doc or "+" in revs or "+" in rev_doc2:
                                 campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
                                 campos += '","Revisao_do_cliente_2":"'+str(rev_doc2)+'","Data_Revisao":"'+str(hj)+'","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
@@ -400,6 +402,7 @@ def upload_lds(nome_lista,**kwargs):
                             acao = f'https://greendocs.a1.ind.br/api/v2/workflows?NomeDocumento={cod}&TipoItem={tipo_item}&AtividadeDestino={dispo}&Usuario={user_final}&NomeAcao={act}'
                             req_acao = put(acao, auth=authen)
                             req_acao.status_code
+                            
                             print("\n"+"Ação_Status: "+str(req_acao.status_code)+"\n\nTexto UPDATE: "+str(req_pdate.text))
                           
                             if r.status_code == 401: #
@@ -565,7 +568,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
                                 autor = lis_doc.cell(rowx=i,colx=9).value
                                 rev_doc2 = ""
-                                if autor == "A1":
+                                if autor == "A1": #Corrige o autor no caso deste ser nomeado como A1
                                     autor = "A1 Engenharia"
                                 if not(n_cliente_1) and not(n_cliente_2): #Se ambos não forem preenchidos o n_cliente_1 recebe o código do negocio
                                     n_cliente_1 = cod
@@ -668,7 +671,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                         campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
                                         campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                         campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                        campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não"}'
+                                        campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","AtividadeDestino":"Disponível para informação"}'
                                         update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                         update_url +='&GerarRevisao=SIM&Campos='+str(campos_text)
                                         
@@ -735,10 +738,24 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                 label.update()
             if ld_gerada: 
                 #Verifica pendência:
-                ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
-                ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                ver_pend(ld_todas_xlrd,"Lista_Doc_Todos_") 
-                
+                try:
+                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                    ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                    ver_pend(ld_todas_xlrd,"Lista_Doc_Todos_") 
+                except:
+                    try:
+                        ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                        ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                        ver_pend(ld_todas_xlrd,"Lista_Doc_Cadastrados_") 
+                    except:
+                        try:
+                            ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                            ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                            ver_pend(ld_todas_xlrd,"Lista_Doc_Novos_") 
+                        except:
+                            ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_COMENTADOS_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                            ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
+                            ver_pend(ld_todas_xlrd,"Lista_Doc_Comentados_") 
                 #Informa o usuário
                 label.place(width=400)
                 label.configure(text="100%")
@@ -767,7 +784,7 @@ def salva_txt(dir_F, arqs, nome_arq): #Essa função salva em um TXT um vetor co
 def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     """
     Além de carregar diversas informações globais como:
-        - email: É o e-mail do usuário para uso puterior;
+        - email: É o e-mail do usuário para uso posterior;
         - cadastro: É uma planilha do Excel com os cadastros importantes de OS, Usuários, Áreas, Traduções, finalidades e disciplinas 
         - tipo_item: É o tipo de item que será inserido no greendocs por meio da API, tais tipos estão mapeados no header deste programa
         - authen: É um protocolo de autenticação básica com login e senha do greendocs anotados em um TXT proveniente da função auth_gd()
