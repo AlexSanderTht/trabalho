@@ -425,7 +425,7 @@ def a1pro_open():
             messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo de materiais_planta!")
             return
 
-    def sel_coef():
+    def sel_coef(): #Seleciona o coeficiente par calculo dos itens somados
         tipo = str(var3.get())
         if tipo in opcoes_tip["Opção"]:
             pos = list(opcoes_tip["Opção"]).index(tipo)

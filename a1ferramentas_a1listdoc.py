@@ -169,8 +169,11 @@ def ver_pend(ldq,name_lis):
     global dir_doc, tipo_item, authen
 
     url_cons = f'https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem={tipo_item}&camposPesquisa='
-    url_cons += '{0:"0|_|Documentos - Documento Externo - External Document"}'
+    url_cons += "{16:'0|_|Docs. Externos - Criado/Em alteração'}"
     pend = get(url_cons,auth=auth_gd())
+    
+    print("Status = " + str(pend.status_code))
+    print("Texto = " + str(pend.text))
 
     lista_pend = [] #Cria a variável com a lista de pendências
     
@@ -564,7 +567,7 @@ def gera_ld(pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os d
                                 n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
                                 autor = lis_doc.cell(rowx=i,colx=9).value
                                 rev_doc2 = ""
-                                if autor == "A1":
+                                if autor == "A1": #Corrige o autor no caso deste ser nomeado como A1
                                     autor = "A1 Engenharia"
                                 if not(n_cliente_1) and not(n_cliente_2): #Se ambos não forem preenchidos o n_cliente_1 recebe o código do negocio
                                     n_cliente_1 = cod
