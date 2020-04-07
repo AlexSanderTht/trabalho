@@ -73,11 +73,10 @@ def get_response(nome_doc):
                    auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
-    for key in response_doc:
-        if type(response_doc[key]) == str:
-            response_doc[key] = response_doc[key].lower()
-        else:
-            response_doc[key] = ''
+    key_filter = lambda data, keys: {x:data[x].lower() for x in data if x in keys}
+    response_doc = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento', 
+                              'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor', 
+                              'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))    
     return response_doc
 
 
@@ -791,7 +790,23 @@ def get_text_error(text_data, greendocs_data, ext, new):
     return text_error
 
 
-def get_text_error2(text_data, greendocs_data, ext, new):
+def filter_str(text, first, last):
+    """
+    Retorna o texto entre duas strings.
+    """
+    if first in text:
+        st = text.index(first)+len(first)
+    else:
+        st = 0
+    if last in text:
+        nd = text.index(last)
+    else:
+        nd = None
+    return text[st:nd]
+        
+
+
+def get_text_error2(text_data, greendocs_data, file):
     """
     Cria uma lista com os erros encontrados.
     """
@@ -847,142 +862,51 @@ def get_text_error2(text_data, greendocs_data, ext, new):
             'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
             'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
             'Erro ao verificar tabela de revisão.')
-    if new:
-        ignore_ind = (39, )
-    else:
-        ignore_ind = ()
     error_list = []
-    if text_data.get('Numero_Revisao'):
-        rev = num_rev(text_data["Numero_Revisao"])
-    else:
-        if 'Numero_Revisao' in text_data:
-            text_data.pop('Numero_Revisao')
-        if 'Revisao_Projeto' in text_data:
-            text_data.pop('Revisao_Projeto')
     for key in greendocs_data:
-        if key == "Revisao_do_Fornecedor":
-            #if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
-            #    error_list.append(32)
-            #if not text_data["Revisao_do_Fornecedor"]:
-            #    error_list.append(31)
-            if greendocs_data["Revisao_do_Fornecedor"] not in text_data:
-                error_list.append(29)
-        elif key == "Numero_Fornecedor":
-            #if '_' not in greendocs_data["Numero_Fornecedor"]:
-            #    text_data["Numero_Fornecedor"] = text_data["Numero_Fornecedor"].replace('_', ' ')
-            #if not text_data["Numero_Fornecedor"]:
-            #    error_list.append(24)
+        if key == "Numero_Fornecedor":
             if greendocs_data["Numero_Fornecedor"] not in text_data:
                 error_list.append(23)
+            else:
+                if greendocs_data["Revisao_do_Fornecedor"] not in text_data.split(greendocs_data["Numero_Fornecedor"])[-1]:
+                    error_list.append(29)
         elif key == "Subtitulo":
-            #if text_data["Titulo"] in text_data["Subtitulo"]:
-            #    error_list.append(28)
             if greendocs_data["Subtitulo"] not in text_data:
                 error_list.append(34)
         elif key == "Titulo":
             if greendocs_data["Titulo"] not in text_data:
                 error_list.append(44)
         elif key == "Ilha_AreaSubarea":
-            if len(text_data["Ilha_AreaSubarea"]) >= 3 and len(text_data["Nome_Documento"]) >= 7:
-                if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
-                    error_list.append(1)
-                if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
-                    error_list.append(3)
-            else:    
-                error_list.append(4)
-        elif key == "Revisao_Projeto":
-            if text_data["Revisao_Projeto"] != rev:
-                error_list.append(39)
-        elif key == "Nome_Documento":
+            if greendocs_data["Ilha_AreaSubarea"] in text_data:
+                error_list.append(1)
+       elif key == "Nome_Documento":
             if greendocs_data["Nome_Documento"] not in text_data:
                 error_list.append(2)
-        elif key == "Tipo_de_Documento":
-            if len(text_data["Nome_Documento"].split("-")) >= 5:
-                if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
-                    error_list.append(43)
-        elif key == "Tag_Documento":
-            if not text_data["Tag_Documento"]:
-                return [(25, erros[25])]
-        elif key == "Numero_Revisao":#
-            if verify_string(rev, greendocs_data["Numero_Revisao"]):
+        #elif key == "Tipo_de_Documento":
+        #    if len(text_data["Nome_Documento"].split("-")) >= 5:
+        #        if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
+        #            error_list.append(43)
+        elif key == "Numero_Revisao":
+            rev = int(greendocs_data["Numero_Revisao"])
+            if f'revisão: {rev}' not in text_data:
                 error_list.append(29)
-            lines = text_data["Numero_Revisao"].split("\n")
-            rev_value = lines[0][0].replace('o', '0').replace('l', '1')
-            if rev_value.isnumeric():
-                rev_value = int(rev_value)
-            else:
-                rev_value = 0
-            for line in lines:
-                if line.strip():
-                    line = line[0].replace('o', '0').replace('l', '1')+line[1:]
-                    if line[0] == "0" and line[2] != "@":
-                        rev_value += 1
-                        if "emissão inicial" not in line:
-                            error_list.append(13)
-                    elif line[0].isnumeric():
-                        if int(line[0]) == rev_value:
-                            if ext == 'dwg':
-                                rev_value -= 1
-                            else:
-                                rev_value += 1
-                        else:
-                            error_list.append(11)
-                        line_words = line.replace('  ', ' ').split(" ")
-                        if not line_words[1]:
-                            error_list.append(38)
-                        if not line_words[-1] or not line_words[-2] or not line_words[-3]:
-                            error_list.append(37)
-                        if not line_words[-4]:
-                            error_list.append(36)
-                        if not line_words[-5]:
-                            error_list.append(27)
-                    elif line[0] != 'n':
-                        #Erro ao obter o histórico de revisões, verificar a tratativa.
-                        error_list.append(48)
+            sub_text = filter_str(text_data, 'cancelled', 'emissão inicial')
+            #error_list.append(13)
+            for i in range(rev, -1, -1):
+                if f'\n{i}' not in sub_text:
+                    error_list.append(11)
+                    break        
         elif key == "Unidade":
-            if greendocs_data["Unidade"] not in text_data:
+            if greendocs_data["Unidade"].split('-')[-1] not in text_data:
                 error_list.append(21)
         elif key == "Finalidade_de_Emissao":
-            if text_data["Finalidade_de_Emissao"]:
-                value, finalidade = text_data["Finalidade_de_Emissao"].split("_")
-                if value != "x":
-                    error_list.append(9)
-                if finalidade != greendocs_data["Finalidade_de_Emissao"]:
-                    error_list.append(18)
-            else:
-                error_list.append(16)
-                error_list.append(35)
-        elif key == "File":
-            if text_data["File"]:
-                len_str = (3, 3, 3, 3, 2, 6)
-                c=0
-                for sub_str in text_data["File"].split("-"):
-                    if len(sub_str) != len_str[c]:
-                        error_list.append(5)
-                        break
-                    if c==5:
-                        if sub_str[-2] != "_":
-                            error_list.append(5)
-                            break
-                    c+=1
-                if verify_string(text_data["File"][:-2], text_data["Nome_Documento"]):
-                    error_list.append(14)
-            else:
-                error_list.append(6)
-        elif key == 'Logo':
-            if not text_data["Logo"]:
-                error_list.append(22)
-        elif key == 'Conteudo':
-            if not text_data['Conteudo']:
-                error_list.append(10)
-        elif key == 'error':
-            if text_data['error']:
-                error_list.append(0)
-        if not text_data[key] and key != 'Finalidade_de_Emissao':
-            error_list.append(41)
-            error_list.append(42)
+            if 'x '+greendocs_data["Finalidade_de_Emissao"] not in text_data:
+                error_list.append(18)
+        elif key == "NomeDownload":
+            if greendocs_data['NomeDownload'] not in file:
+                error_list.append(14)
     error_list = set(error_list)
-    text_error = {x:erros[x] for x in error_list if x not in ignore_ind}
+    text_error = {x:erros[x] for x in error_list}
     return text_error
 
 
@@ -1024,17 +948,15 @@ def check_path(path, label=None):
     sobe a revisão caso o documento esteja correto.
     """
     #Verifica as pendências.
-    extensions = ('xlsx', 'docx', 'dwg')
-    list_docs = {x:[] for x in extensions}
+    list_docs = []
     files = listdir(path)
     bar = progress_bar(label, len(files), 'ETAPA 1/2 - Verificando Pendências')
     next(bar)  
     for file in files:
-        doc = file.split('/')[-1]
-        nome_doc = doc.split('_')[0]
-        ext = doc.split('.')[-1]
-        if ext in extensions:
-            list_docs[ext].append((file, nome_doc))
+        nome_doc = file.split('.')[0]
+        ext = file.split('.')[-1].lower()
+        if ext in ('xlsx', 'dwg', 'docx', 'pdf'):
+            list_docs.append((path+'/'+file, nome_doc))
         next(bar)
     return list_docs
 
@@ -1054,42 +976,39 @@ def check_files(os, label=None, path=None):
     #Cria a pasta dos reports
     if 'greendocs_robodoc' not in listdir('U:/'):
         mkdir('U:/greendocs_robodoc')
-    total_len = 0
-    for ext in list_docs:
-        total_len += len(list_docs[ext])
-    bar = progress_bar(label, total_len*5, 'ETAPA 2/2 - Verificando Arquivos')
+    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
-    for ext in list_docs:
-        with open(f'U:/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
-            for file, nome_doc in list_docs[ext]:
-                code_error = ''
-                if not file:
-                    file = download_doc(nome_doc)
-                next(bar)
-                greendocs_data = get_response(nome_doc)
-                next(bar)
-                #Verifica o tipo de arquivo para obter os textos.
-                try:
-                    text_data = text_from_file(file)
-                except Exception as error:
-                    code_error = error
-                    text_data = None
-                next(bar)
-                #Caso o template tenha a tag.
-                if text_data:
-                    text_error = get_text_error2(text_data, greendocs_data, ext, new)
-                else:
-                    text_error = {0: 'Verificar log de erro'}
-                next(bar)
-                rev = int(greendocs_data['Numero_Revisao'])
-                reason = put_text(text_error, nome_doc, rev, file, new)
-                next(bar)
-                if code_error:
-                    text_error = {0: code_error}
-                new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
-                new_file.write(f'Nome Documento: {nome_doc}\n')
-                new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
-                new_file.write(f'Reason: {reason}\n\n')
+    for file, nome_doc in list_docs:
+        code_error = ''
+        if not file:
+            file = download_doc(nome_doc)
+        ext = file.split('.')[-1]
+        next(bar)
+        greendocs_data = get_response(nome_doc)
+        next(bar)
+        #Verifica o tipo de arquivo para obter os textos.
+        try:
+            text_data = text_from_file(file)
+        except Exception as error:
+            code_error = error
+            text_data = None
+        next(bar)
+        #Caso o template tenha a tag.
+        if code_error:
+            text_error = {0: code_error}
+        elif text_data:
+            text_error = get_text_error2(text_data, greendocs_data, ext, new)
+        else:
+            text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
+        next(bar)
+        rev = int(greendocs_data['Numero_Revisao'])
+        reason = put_text(text_error, nome_doc, rev, file, new)
+        next(bar)
+        with open(f'U:/greendocs_robodoc/report_{ext}.txt', 'a+') as new_file:
+            new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
+            new_file.write(f'Nome Documento: {nome_doc}\n')
+            new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
+            new_file.write(f'Reason: {reason}\n\n')
     #dtime = time() - time1
     #print(dtime)
     for file in listdir('U:/greendocs_robodoc'):
