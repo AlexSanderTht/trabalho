@@ -374,7 +374,8 @@ def upload_lds(nome_lista,**kwargs):
                             else:
                                 campos = '{"Cliente_Doc_Externo":"ANDRITZ","Aprovacao_do_Cliente_":"Não","Prazo_de_Retorno":"'+str(pz)+'","Disciplina":"'+str(disciplina)
                                 campos += '","Data_Revisao":"'+str(hj)+'","AtividadeDestino":"Disponível para informação","Entrega_realizada":"'+str(hj)+'","Proprietario_do_documento":"'
-                                campos += str(autor)+'","Pastas":"'+str(pasta)+'","NomeAtividade":"Disponível para informação","Numero_da_OS":"'+str(os)+'"}'
+                                campos += str(autor)+'","Pastas":"'+str(pasta)+'","NomeAtividade":"Disponível para informação","Numero_da_OS":"'+str(os)
+                                campos += '","AtividadeDestino":"Disponível para informação"}'
                             
                             # ,"Pastas":"Externos"
                             update_url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}'#&RevisaoDocumento={rev_doc}'

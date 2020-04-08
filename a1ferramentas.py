@@ -28,6 +28,7 @@ from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
+from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -822,6 +823,12 @@ def a1_robodoc_open():
     """
     Abre a janela do A1RoboDoc.
     """
+    try: #tENTA CARREGAR A PLANILHA COM O BD
+        cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
+    except: #Se não conseguir pede ao usuário fechar
+        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
+    tipos_item = cadastro.parse(sheet_name=2)
+
     def gerar_doc():
         extensions = []
         if check1.get():
@@ -872,6 +879,12 @@ def a1_robodoc_open():
     f_c3.place(width=55, height=20, x=110, y=0)
     f_l2 = Label(frame, bg="#f58c32", anchor="center", text='')
     f_l2.place(width=390, height=40, x=5, y=125)
+    # Cria a combobox com o tipo e descrição do item 
+    ltipo = Label(f_lf2, text="Tipo:",anchor="center")
+    ltipo.place(width=30, height=20, x=175, y=0)
+    cmb_tipo = ttk.Combobox(f_lf2, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "readonly") #readonly
+    cmb_tipo.current(0)
+    cmb_tipo.place(width=170, height=20, x=210, y=0)
     auto_check()
     bg.pack()
     frame.mainloop()
