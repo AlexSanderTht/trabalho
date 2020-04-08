@@ -879,13 +879,12 @@ def get_text_error2(text_data, greendocs_data, file):
         elif key == "Ilha_AreaSubarea":
             if greendocs_data["Ilha_AreaSubarea"] in text_data:
                 error_list.append(1)
-       elif key == "Nome_Documento":
+        elif key == "Nome_Documento":
             if greendocs_data["Nome_Documento"] not in text_data:
                 error_list.append(2)
-        #elif key == "Tipo_de_Documento":
-        #    if len(text_data["Nome_Documento"].split("-")) >= 5:
-        #        if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
-        #            error_list.append(43)
+        elif key == "Tipo_de_Documento":
+            if greendocs_data["Tipo_de_Documento"].split('-')[-1] not in text_data:
+                error_list.append(43)
         elif key == "Numero_Revisao":
             rev = int(greendocs_data["Numero_Revisao"])
             if f'revisão: {rev}' not in text_data:
