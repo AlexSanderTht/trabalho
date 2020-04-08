@@ -34,7 +34,7 @@ def soma_lst_iso(arq1, **kwargs):
         mat1[7].at[index] = float(row[7].replace('mm', ''))
         next(bar)
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
-    mat1.sort_values(by=[1], inplace=True)
+    mat1.sort_values(by=[8], inplace=True)
     mat1.reset_index(inplace=True, drop=True)
     return mat1, mat2
 
