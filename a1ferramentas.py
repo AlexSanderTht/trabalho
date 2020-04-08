@@ -828,8 +828,10 @@ def a1_robodoc_open():
     Abre a janela do A1RoboDoc.
     """
     def gerar_doc():
-        os = f_cb1.get()
-        report = check_files(os, f_l3, path)
+        ambiente = f_cb1.get()
+        map_item = {'Documento de Projeto':30024, 'WESTROCK':30083}
+        tipo_item = map_item[ambiente]
+        report = check_files(tipo_item, f_l3, path)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
@@ -842,20 +844,8 @@ def a1_robodoc_open():
         else:
             f_l1.config(text='Selecione a pasta com os documentos.')
     
-    def keyrelease(event):
-        os = event.widget.get()
-        cursor.execute(f"""select tb_os_num_os from tb_os where tb_os_exibir = 'sim' and tb_os_tipo = 'os'
-                       and tb_os_num_os like '{os}%'""")
-        values = [x[0] for x in cursor.fetchall()]
-        f_cb1.config(value=values)
-    
     #GUI A1Listas.
     path = ''
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_intranet;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
-    cursor = con.cursor()
-    check1 = IntVar()
-    check2 = IntVar()
-    check3 = IntVar()
     frame = Toplevel()
     frame.resizable(False,False)
     frame.title("A1RoboDoc")
@@ -873,11 +863,10 @@ def a1_robodoc_open():
     f_b2.place(width=100, height=40, x=295, y=5)
     f_lf2 = LabelFrame(frame, text="Opções")
     f_lf2.place(width=400,height=50,x=0,y=70)
-    f_l2 = Label(f_lf2, text="OS", bg="#f58c32", anchor="center")
-    f_l2.place(width=30, height=20, x=5, y=5)
-    f_cb1 = ttk.Combobox(f_lf2, width=10)
-    f_cb1.place(x=35, y=5)
-    f_cb1.bind('<KeyRelease>', keyrelease)
+    f_l2 = Label(f_lf2, text="Ambiente", bg="#f58c32", anchor="center")
+    f_l2.place(height=20, x=5, y=5)
+    f_cb1 = ttk.Combobox(f_lf2, width=50, value=['Documento de Projeto', 'WESTROCK'])
+    f_cb1.place(x=65, y=5)
     f_l3 = Label(frame, bg="#f58c32", anchor="center", text='')
     f_l3.place(width=390, height=40, x=5, y=125)
     bg.pack()

@@ -26,7 +26,7 @@ from tkinter import messagebox
 from a1ferramentas_a1rev import progress_bar
 
 
-def get_list_docs(label=None):
+def get_list_docs(tipo_item, label=None):
     """
     Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
     """
@@ -62,11 +62,11 @@ def download_doc(nome_doc):
     return arq
 
 
-def get_response(nome_doc):
+def get_response(nome_doc, tipo_item):
     """
     Pega as informações do greendocs para o documento.
     """
-    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083", 
+    request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_doc = request1.json()
     request2 = get(f"https://greendocs.a1.ind.br/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
@@ -595,201 +595,6 @@ def text_from_file(file):
     return text
     
 
-def get_text_error(text_data, greendocs_data, ext, new):
-    """
-    Cria uma lista com os erros encontrados.
-    """
-    erros = ('O formato do arquivo não pode ser revisado.',
-            'A codificação da área deve seguir conforme descrito na LD.',
-            'A nomenclatura da área deve seguir conforme descrito na LD.',
-            'O campo área está divergente da área indicada na numeração.',
-            'Campo área não preenchido.',
-            'O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
-            'Arquivo eletrônico em branco.',
-            '''1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. 
-            Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada 
-            automaticamente na hora da impressão do documento, está configurada no rodapé.'''.replace('\n', ''),
-            'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
-            'Marca com um "X" a finalidade do documento.',
-            'O documento está com seu conteúdo incompleto.',
-            'O histórico de descrição das revisões deve ser mantido.',
-            'Favor preencher a descrição da revisão com as alterações feitas no documento.',
-            'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.',
-            'Documento carregado não corresponde à numeração do cadastro.',
-            'Finalidade não aceita para esta fase de fluxo.',
-            'Tabela de Finalidade não encontrada.',
-            'Líder da Ilha, favor verificar se a finalidade indicada atende esta etapa do processo.',
-            'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.',
-            'A finalidade do documento deve ser a mesma do cadastro, ou deve ser atualizada na GRDT.',
-            'O documento deve seguir a fonte padrão indicado no template.',
-            'Em projeto na legenda preencher Três Barras Expansion Project.',
-            'Não preenchida logo do fornecedor.',
-            'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
-            'Quando não houver numeração do fornecedor preencher com "N/A".',
-            'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.',
-            'Verificar quantidade total de páginas e preencher corretamente na capa do documento.',
-            'A data deve seguir o padrão DD/MM/AA.',
-            '''Corrigir o subtítulo para que o que esta descrito no título não se repita, lembrando que na migração eles vão se unir. 
-            (Exemplo: Título-Lista Subtítulo- Lista de Materiais).'''.replace('\n', ''),
-            'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
-            'A cada reprovação do documento é necessário subir a revisão e preencher corretamente no documento e na GRDT.',
-            'Revisão do Fornecedor: Preencher a revisão do fornecedor no cadastro/documento/GRDT.',
-            'Preencher a revisão do fornecedor somente se houver a numeração do fornecedor, caso contrário preencher com "-".',
-            'Verificar subtítulo do cabeçalho, deve ser igual da capa.',
-            'O subtítulo no documento deve ser o mesmo da GRDT.',
-            'A posição da tabela de finalidade não deve ser alterada.',
-            'Em Projeto preencher: TBEP na tabela de revisões.',
-            'Em Execução, Verificador, Aprovador preencher com sigla.',
-            'Indicar o motivo da revisão N.',
-            'Subir revisão do documento e indicar o motivo da revisão N.',
-            'A informação da TAG deve ser preenchida no campo específico na GRDT.',
-            'O template não deve ser modificado.',
-            'Utilizar template/formato padrão do projeto.',
-            'Preencher o tipo documental no documento conforme indicação na LD.',
-            'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.',
-            'Versão do documento deve ser a padrão estipulada no WSR-1965-100-G-GZZ-0006 (Versão AutoCAD 2000).',
-            'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
-            'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
-            'Erro ao verificar tabela de revisão.')
-    if new:
-        ignore_ind = (39, )
-    else:
-        ignore_ind = ()
-    error_list = []
-    if text_data.get('Numero_Revisao'):
-        rev = num_rev(text_data["Numero_Revisao"])
-    else:
-        if 'Numero_Revisao' in text_data:
-            text_data.pop('Numero_Revisao')
-        if 'Revisao_Projeto' in text_data:
-            text_data.pop('Revisao_Projeto')
-    for key in text_data:
-        if key == "Revisao_do_Fornecedor":
-            if not text_data["Numero_Fornecedor"] and text_data["Revisao_do_Fornecedor"]:
-                error_list.append(32)
-            if not text_data["Revisao_do_Fornecedor"]:
-                error_list.append(31)
-            if verify_string(text_data["Revisao_do_Fornecedor"], greendocs_data["Revisao_do_Fornecedor"]):
-                error_list.append(29)
-        elif key == "Numero_Fornecedor":
-            if '_' not in greendocs_data["Numero_Fornecedor"]:
-                text_data["Numero_Fornecedor"] = text_data["Numero_Fornecedor"].replace('_', ' ')
-            if not text_data["Numero_Fornecedor"]:
-                error_list.append(24)
-            if verify_string(text_data["Numero_Fornecedor"], greendocs_data["Numero_Fornecedor"]):
-                error_list.append(23)
-        elif key == "Subtitulo":
-            if text_data["Titulo"] in text_data["Subtitulo"]:
-                error_list.append(28)
-            if verify_string(text_data["Subtitulo"], greendocs_data["Subtitulo"]):
-                error_list.append(34)
-        elif key == "Titulo":
-            if verify_string(text_data["Titulo"], greendocs_data["Titulo"]):
-                error_list.append(44)
-        elif key == "Ilha_AreaSubarea":
-            if len(text_data["Ilha_AreaSubarea"]) >= 3 and len(text_data["Nome_Documento"]) >= 7:
-                if verify_string(text_data["Ilha_AreaSubarea"][:3], greendocs_data["Ilha_AreaSubarea"][:3]):
-                    error_list.append(1)
-                if verify_string(text_data["Ilha_AreaSubarea"][:3], text_data["Nome_Documento"][4:7]):
-                    error_list.append(3)
-            else:    
-                error_list.append(4)
-        elif key == "Revisao_Projeto":
-            if text_data["Revisao_Projeto"] != rev:
-                error_list.append(39)
-        elif key == "Nome_Documento":
-            if verify_string(text_data["Nome_Documento"], greendocs_data["Nome_Documento"]):
-                error_list.append(2)
-        elif key == "Tipo_de_Documento":
-            if len(text_data["Nome_Documento"].split("-")) >= 5:
-                if verify_string(tipo_format(text_data["Tipo_de_Documento"]), text_data["Nome_Documento"].split("-")[4]):#Usar a abreviação
-                    error_list.append(43)
-        elif key == "Tag_Documento":
-            if not text_data["Tag_Documento"]:
-                return [(25, erros[25])]
-        elif key == "Numero_Revisao":#
-            if verify_string(rev, greendocs_data["Numero_Revisao"]):
-                error_list.append(29)
-            lines = text_data["Numero_Revisao"].split("\n")
-            rev_value = lines[0][0].replace('o', '0').replace('l', '1')
-            if rev_value.isnumeric():
-                rev_value = int(rev_value)
-            else:
-                rev_value = 0
-            for line in lines:
-                if line.strip():
-                    line = line[0].replace('o', '0').replace('l', '1')+line[1:]
-                    if line[0] == "0" and line[2] != "@":
-                        rev_value += 1
-                        if "emissão inicial" not in line:
-                            error_list.append(13)
-                    elif line[0].isnumeric():
-                        if int(line[0]) == rev_value:
-                            if ext == 'dwg':
-                                rev_value -= 1
-                            else:
-                                rev_value += 1
-                        else:
-                            error_list.append(11)
-                        line_words = line.replace('  ', ' ').split(" ")
-                        if not line_words[1]:
-                            error_list.append(38)
-                        if not line_words[-1] or not line_words[-2] or not line_words[-3]:
-                            error_list.append(37)
-                        if not line_words[-4]:
-                            error_list.append(36)
-                        if not line_words[-5]:
-                            error_list.append(27)
-                    elif line[0] != 'n':
-                        #Erro ao obter o histórico de revisões, verificar a tratativa.
-                        error_list.append(48)
-        elif key == "Unidade":
-            if verify_string(text_data["Unidade"], "três barras expansion project"):
-                error_list.append(21)
-        elif key == "Finalidade_de_Emissao":
-            if text_data["Finalidade_de_Emissao"]:
-                value, finalidade = text_data["Finalidade_de_Emissao"].split("_")
-                if value != "x":
-                    error_list.append(9)
-                if finalidade != greendocs_data["Finalidade_de_Emissao"]:
-                    error_list.append(18)
-            else:
-                error_list.append(16)
-                error_list.append(35)
-        elif key == "File":
-            if text_data["File"]:
-                len_str = (3, 3, 3, 3, 2, 6)
-                c=0
-                for sub_str in text_data["File"].split("-"):
-                    if len(sub_str) != len_str[c]:
-                        error_list.append(5)
-                        break
-                    if c==5:
-                        if sub_str[-2] != "_":
-                            error_list.append(5)
-                            break
-                    c+=1
-                if verify_string(text_data["File"][:-2], text_data["Nome_Documento"]):
-                    error_list.append(14)
-            else:
-                error_list.append(6)
-        elif key == 'Logo':
-            if not text_data["Logo"]:
-                error_list.append(22)
-        elif key == 'Conteudo':
-            if not text_data['Conteudo']:
-                error_list.append(10)
-        elif key == 'error':
-            if text_data['error']:
-                error_list.append(0)
-        if not text_data[key] and key != 'Finalidade_de_Emissao':
-            error_list.append(41)
-            error_list.append(42)
-    error_list = set(error_list)
-    text_error = {x:erros[x] for x in error_list if x not in ignore_ind}
-    return text_error
-
-
 def filter_str(text, first, last):
     """
     Retorna o texto entre duas strings.
@@ -806,7 +611,7 @@ def filter_str(text, first, last):
         
 
 
-def get_text_error2(text_data, greendocs_data, file):
+def get_text_error(text_data, greendocs_data, file, tipo_item):
     """
     Cria uma lista com os erros encontrados.
     """
@@ -889,12 +694,14 @@ def get_text_error2(text_data, greendocs_data, file):
             rev = int(greendocs_data["Numero_Revisao"])
             if f'revisão: {rev}' not in text_data:
                 error_list.append(29)
-            sub_text = filter_str(text_data, 'cancelled', 'emissão inicial')
-            #error_list.append(13)
-            for i in range(rev, -1, -1):
-                if f'\n{i}' not in sub_text:
-                    error_list.append(11)
-                    break        
+            if 'emissão inicial' in text_data:
+                sub_text = filter_str(text_data, 'cancelled', 'emissão inicial')
+                for i in range(rev, -1, -1):
+                    if f'\n{i}' not in sub_text:
+                        error_list.append(11)
+                        break
+            else:
+                error_list.append(13)
         elif key == "Unidade":
             if greendocs_data["Unidade"].split('-')[-1] not in text_data:
                 error_list.append(21)
@@ -960,18 +767,16 @@ def check_path(path, label=None):
     return list_docs
 
 
-def check_files(os, label=None, path=None):
+def check_files(tipo_item, label=None, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
     #time1 = time()
-    if path:
+    if path and tipo_item == 30024:
         list_docs = check_path(path, label)
-        new = False
     else:
-        list_docs = get_list_docs(label)
-        new = False
+        list_docs = get_list_docs(tipo_item, label)
     #Cria a pasta dos reports
     if 'greendocs_robodoc' not in listdir('U:/'):
         mkdir('U:/greendocs_robodoc')
@@ -980,10 +785,10 @@ def check_files(os, label=None, path=None):
     for file, nome_doc in list_docs:
         code_error = ''
         if not file:
-            file = download_doc(nome_doc)
+            file = download_doc(nome_doc, tipo_item)
         ext = file.split('.')[-1]
         next(bar)
-        greendocs_data = get_response(nome_doc)
+        greendocs_data = get_response(nome_doc, tipo_item)
         next(bar)
         #Verifica o tipo de arquivo para obter os textos.
         try:
@@ -996,12 +801,12 @@ def check_files(os, label=None, path=None):
         if code_error:
             text_error = {0: code_error}
         elif text_data:
-            text_error = get_text_error2(text_data, greendocs_data, ext, new)
+            text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
         next(bar)
         rev = int(greendocs_data['Numero_Revisao'])
-        reason = put_text(text_error, nome_doc, rev, file, new)
+        reason = put_text(text_error, nome_doc, rev, file, tipo_item)
         next(bar)
         with open(f'U:/greendocs_robodoc/report_{ext}.txt', 'a+') as new_file:
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
