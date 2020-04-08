@@ -119,9 +119,9 @@ def soma_mat_sec(loc_arq, **kwargs):
                                 metro = float(values[2])
                             except:
                                 metros = values[2].split(".")
-                                print(metros)
+                                #print(metros)
                                 metro = int(metros[0])*1000+int(metros[1])+float(metros[2])/1000
-                            print(metro)
+                            #print(metro)
                             df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[metro], "UNID":[key[0]], "DESC":[key[1]], 
                                             "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
                             mat = mat.append(df, ignore_index=True)
