@@ -63,7 +63,7 @@ def translate(template):
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     #Lista de materiais faltantes.
     for index, row in pd_sheet.iterrows():

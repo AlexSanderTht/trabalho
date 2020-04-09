@@ -114,19 +114,13 @@ def soma_mat_sec(loc_arq, **kwargs):
                             if area["CODA1"].isin([values[1]]).any():
                                 new_row = False
                                 pos = area[area["CODA1"]==values[1]].index[0]
+                        quantidade = verifica_valor(values[2], float)
                         if new_row:
-                            try:
-                                metro = float(values[2])
-                            except:
-                                metros = values[2].split(".")
-                                #print(metros)
-                                metro = int(metros[0])*1000+int(metros[1])+float(metros[2])/1000
-                            #print(metro)
-                            df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[metro], "UNID":[key[0]], "DESC":[key[1]], 
+                            df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[quantidade], "UNID":[key[0]], "DESC":[key[1]], 
                                             "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
                             mat = mat.append(df, ignore_index=True)
                         else:
-                            mat.at[pos, "QUANT"] = float(metro) + mat["QUANT"].iloc[pos]
+                            mat.at[pos, "QUANT"] = quantidade + mat["QUANT"].iloc[pos]
                     next(bar)
     #Organiza por código e remove os nulos.                              
     mat.dropna(subset=["TAG", "CODA1"], inplace=True)
