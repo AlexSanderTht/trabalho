@@ -50,7 +50,7 @@ def translate(template):
         template = "U:/SPD101.xlsx"
         pd_wb = ExcelFile(template)
 
-        pd_sheet = pd_wb.parse(sheet_name=0, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=2, skiprows=11, header=None)
         #Carrega o arquivo de faltantes.
         #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
@@ -167,7 +167,6 @@ def translate(template):
         con.commit()
     #Lista de suportes por DC. template = LISTA COMPLETA DC SUP PRIM.xls pd_wb.sheet_names[1]
     pd_sheet.dropna(subset=[2,3], inplace=True)
-    #Daqui
     components = [15,18,21,24,27,30,33]
     for x in components:
         for index, row in pd_sheet.iterrows():
@@ -242,15 +241,17 @@ def translate(template):
                                    tb_rel_psup_supdc_quantity = {qnt}
                                    where tb_rel_psup_supdc_pk =? """, key[0]) 
                 con.commit()
-        #Aki.
         con.close()
+    #Aba relatório geral, insere novos suportes e dcs com relacionamento.
+    pd_sheet.dropna(subset=[2,3], inplace=True)
+    pd_sheet.fillna('', inplace=True)
     for index, row in pd_sheet.iterrows():
-         #Caso dimensão L  estiver como não se aplica.
+         #Caso dimensão H estiver como não se aplica.
         if type(row[3]) == str:
             row.at[3] = '0'
         else:
             row.at[3] = str(int(row[3]))
-        #Caso dimensão H  estiver como não se aplica.
+        #Caso dimensão L estiver como não se aplica.
         if type(row[2]) == str:
             row.at[2] = '0'
         else:
@@ -285,7 +286,7 @@ def translate(template):
             cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", code)
             key1 = cursor.fetchone()
             if not key1:
-                cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc,
+                cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_eng_desc,
                                                                     tb_psup_h, tb_psup_l, tb_psup_dimension) 
                                    values ('{code}','{row[5]}',
                                    {row[3]}, {row[2]}, '{row[7]}')""")
@@ -293,7 +294,7 @@ def translate(template):
                 cursor.execute(f"select last_insert_id() from tb_primary_suports")
                 key1 = cursor.fetchone()
             else:
-                cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[5]}' 
+                cursor.execute(f"""update tb_primary_suports set tb_psup_eng_desc = '{row[5]}' 
                                where tb_psup_code = '{code}'""") 
             #Encontra a chave primária da tabela suports_dc.
             if '-' not in dc:
@@ -322,8 +323,8 @@ def translate(template):
                                    tb_rel_psup_supdc_size = {sz}, 
                                    tb_rel_psup_supdc_quantity = {qnt}
                                    where tb_rel_psup_supdc_pk =? """, key[0]) 
-    con.commit()
-    #Aki.
+                con.commit()
+    #Encerra a conexão com o banco de dados.
     con.close()
 
 def a1trans_open():

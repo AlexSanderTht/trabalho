@@ -32,9 +32,9 @@ def code_redu(code):
     return redu_code, code
 
 #Modificar file para o arquivo que será utilizado para o insert.
-file = r''
+file = r'U:\Programas\insert_db\LIST-FOR-SAPNO_SPECS_KLABIN codificada.xls'
 pd_wb = ExcelFile(file)
-pd_sheet = pd_wb.parse(sheet_name=1, skiprows=1, header=None)#remove a header
+pd_sheet = pd_wb.parse(sheet_name=2, skiprows=1, header=None)#remove a header
 pd_sheet.fillna('-', inplace=True)
 #Corrigir as posições caso necessário, mapa long_desc = en e short_desc = pt.
 dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
