@@ -10,7 +10,7 @@ from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radio
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from time import strftime, sleep
+from time import strftime
 from pyodbc import connect
 #Blibiotecas da A1
 from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
@@ -23,12 +23,12 @@ from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
-from a1ferramentas_a1mat_list_sec import soma_mat_lst, imprimir_mat_lst
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
-from a1ferramentas_a1robodoc import check_files, file_converter
+from a1ferramentas_a1robodoc import check_files
+from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -426,7 +426,7 @@ def a1pro_open():
             messagebox.showinfo("Aviso", "Não foi possível gerar o arquivo de materiais_planta!")
             return
 
-    def sel_coef():
+    def sel_coef(): #Seleciona o coeficiente par calculo dos itens somados
         tipo = str(var3.get())
         if tipo in opcoes_tip["Opção"]:
             pos = list(opcoes_tip["Opção"]).index(tipo)
@@ -655,8 +655,6 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
         elif tipo_lista == "lst_iso":
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
-        elif tipo_lista == "mat_lst":
-            func1, func2, key1, key2, dict_keys = soma_mat_lst, imprimir_mat_lst, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
 
@@ -718,8 +716,6 @@ def a1mat_listas_open():
     f6_r3.place(x=5, y=40)
     f6_r4 = Radiobutton(f6_lf2, text="Lista de Isolamento", variable=sel_lista, value="lst_iso" )
     f6_r4.place(x=5, y=60)
-    f6_r4 = Radiobutton(f6_lf2, text="Lista secreta", variable=sel_lista, value="mat_lst" )
-    f6_r4.place(x=5, y=80)
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
     f6_l3.place(width=390, height=40, x=5, y=165)
     bg6.pack()
@@ -827,6 +823,12 @@ def a1_robodoc_open():
     """
     Abre a janela do A1RoboDoc.
     """
+    try: #tENTA CARREGAR A PLANILHA COM O BD
+        cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
+    except: #Se não conseguir pede ao usuário fechar
+        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
+    tipos_item = cadastro.parse(sheet_name=2)
+
     def gerar_doc():
         ambiente = f_cb1.get()
         map_item = {'Documento de Projeto':30024, 'WESTROCK':30083}
