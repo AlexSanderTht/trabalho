@@ -95,13 +95,16 @@ def get_response(nome_doc, tipo_item):
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
     key_filter = lambda data, keys: {x:data[x].lower() for x in data if x in keys}
     if tipo_item == 30083:
-        response_doc = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento', 
+        greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento', 
                                   'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor', 
-                                  'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))    
+                                  'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))
+        greendocs_data['Unidade'] = 'Três Barras Expansion Project'
+        grenndocs_data['Emissao_Inicial'] = 'emissão inicial'
+        grenndocs_data['Finalidade_de_Emissao'] = 'x '+grenndocs_data['Finalidade_de_Emissao']
     elif tipo_item == 30024:
-        response_doc = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Finalidade_do_documento', 
+        greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Finalidade_do_documento', 
                                                  'Disciplina', 'Tipo_de_documento', 'Numero_Revisao'))    
-    return response_doc
+    return greendocs_data
 
 
 def file_converter(file, ext='pdf'):
@@ -112,7 +115,7 @@ def file_converter(file, ext='pdf'):
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if '.dwg' in file:
-        #Abre o AutoCAD.
+        #Abre o DraftSight.
         for i in range(2):
             try:
                 dsapp = Dispatch("DraftSight.Application")
@@ -129,11 +132,11 @@ def file_converter(file, ext='pdf'):
         settings.Printer = 'PDF'
         settings.paperSize = 'ISO_expand_A1_(594.00_x_841.00_MM)'
         settings.Orientation = 0#Portrait
-        settings.SetPrintRange(5, '', True, 656.17, 10.31, 831.14, 212.20)
-        #dsPrintRange_SpecifyWindow, Named_View, Window, lower x, lower y, upper x, upper y.
         settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
         settings.scaleToFit = True
+        settings.SetPrintRange(5, '', True, 656.17, 10.31, 831.14, 212.20)
+        #dsPrintRange_SpecifyWindow, Named_View, Window, lower x, lower y, upper x, upper y.
         file = file.replace(".dwg", ".pdf")
         settings.PrintOut(1, file)
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
@@ -157,7 +160,12 @@ def file_converter(file, ext='pdf'):
         #excel.Quit()
     elif '.docx' in file:
         #Abre o Word.
-        docx = Dispatch('Word.Application')
+        for i in range(2):
+            try:
+                docx = Dispatch('Word.Application')
+                break
+            except:
+                sleep(10)
         win32_docx = docx.Documents.Open(file)
         file = file.replace('.docx', '.pdf')
         win32_docx.ExportAsFixedFormat(file, 17)
@@ -235,53 +243,17 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
              'Emissao_Inicial':(13, 'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.')}
              }
     error_list = []
-    
-    for key in greendocs_data:
-        if key == "Numero_Fornecedor":
-            if greendocs_data["Numero_Fornecedor"] not in text_data:
-                error_list.append(23)
-            else:
-                if greendocs_data["Revisao_do_Fornecedor"] not in text_data.split(greendocs_data["Numero_Fornecedor"])[-1]:
-                    error_list.append(29)
-        elif key == "Subtitulo":
-            if greendocs_data["Subtitulo"] not in text_data:
-                error_list.append(34)
-        elif key == "Titulo":
-            if greendocs_data["Titulo"] not in text_data:
-                error_list.append(44)
-        elif key == "Ilha_AreaSubarea":
-            if greendocs_data["Ilha_AreaSubarea"] in text_data:
-                error_list.append(1)
-        elif key == "Nome_Documento":
-            if greendocs_data["Nome_Documento"] not in text_data:
-                error_list.append(2)
-        elif key == "Tipo_de_Documento":
-            if greendocs_data["Tipo_de_Documento"].split('-')[-1] not in text_data:
-                error_list.append(43)
-        elif key == "Numero_Revisao":
-            rev = int(greendocs_data["Numero_Revisao"])
-            if f'revisão: {rev}' not in text_data:
-                error_list.append(29)
-            if 'emissão inicial' in text_data:
-                sub_text = filter_str(text_data, 'cancelled', 'emissão inicial')
-                for i in range(rev, -1, -1):
-                    if f'\n{i}' not in sub_text:
-                        error_list.append(11)
-                        break
-            else:
-                error_list.append(13)
-        elif key == "Unidade":
-            if greendocs_data["Unidade"].split('-')[-1] not in text_data:
-                error_list.append(21)
-        elif key == "Finalidade_de_Emissao":
-            if 'x '+greendocs_data["Finalidade_de_Emissao"] not in text_data:
-                error_list.append(18)
-        elif key == "NomeDownload":
-            if greendocs_data['NomeDownload'] not in file:
-                error_list.append(14)
-    
-    error_list = set(error_list)
-    text_error = {x:erros[x] for x in error_list}
+    tipo_erros = erros.get(tipo_item)
+    if tipo_erros:
+        for key in greendocs_data:
+            if tipo_item == 30083:
+                if key == 'NomeDownload':
+                    if greendocs_data['NomeDownload'] not in file:
+                        error_list.append(14)
+                else:
+                    if greendocs_data[key] not in text_data:
+                        error_list.append(tipo_erros.get(key))
+    text_error = {x[0]:x[1] for x in error_list}
     return text_error
 
 
