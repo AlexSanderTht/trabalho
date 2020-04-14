@@ -34,16 +34,18 @@ def code_redu(code):
 #Modificar file para o arquivo que será utilizado para o insert.
 file = r'U:\Programas\insert_db\LIST-FOR-SAPNO_SPECS_KLABIN codificada.xls'
 pd_wb = ExcelFile(file)
-pd_sheet = pd_wb.parse(sheet_name=2, skiprows=1, header=None)#remove a header
+pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
 pd_sheet.fillna('-', inplace=True)
+pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+pd_sheet.reset_index(drop=True, inplace=True)
 #Corrigir as posições caso necessário, mapa long_desc = en e short_desc = pt.
-dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
+dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,8], 
             'material_weight':6}
 #Seleciona todas as familias.
 #Selecionar servidor e banco de acordo com projeto e finalidade.
 #devel = teste; mysql = Produção; db_materials = A1; db_materials_andritz = Andritz, db_materials_mapa = Mapa.
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
 cursor = con.cursor()
 #Seleciona as familias
 famis = ''
