@@ -222,61 +222,20 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     erros = {
         30083:
             {'Numero_Fornecedor':(23, 'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'),
+             'Revisao_do_Fornecedor':(29, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'),
+             'Subtitulo':(34, 'O subtítulo no documento deve ser o mesmo da GRDT.'),
+             'Titulo':(44, 'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.'),
+             'Ilha_AreaSubarea':(1, 'A codificação da área deve seguir conforme descrito na LD.'),
+             'Nome_Documento':(2, 'A nomenclatura da área deve seguir conforme descrito na LD.'),
+             'Tipo_de_Documento':(43, 'Preencher o tipo documental no documento conforme indicação na LD.'),
+             'Numero_Revisao':(29, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'),
+             'Unidade':(21, 'Em projeto na legenda preencher Três Barras Expansion Project.'),
+             'Finalidade_de_Emissao':(18, 'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.'),
+             'NomeDownload':(14, 'Documento carregado não corresponde à numeração do cadastro.'),
+             'Emissao_Inicial':(13, 'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.')}
              }
-             }
-    erros = ('O formato do arquivo não pode ser revisado.',
-            'A codificação da área deve seguir conforme descrito na LD.',
-            'A nomenclatura da área deve seguir conforme descrito na LD.',
-            'O campo área está divergente da área indicada na numeração.',
-            'Campo área não preenchido.',
-            'O padrão do arquivo eletrônico não foi reconhecido, seguir GRDT a FTB-NNN-LLL-LLL-LL-NNNM_N.',
-            'Arquivo eletrônico em branco.',
-            '''1 - Favor corrigir a linha X da capa do arquivo e nas demais folhas linha X e inserir a informação conforme template. 
-            Este campo é destinado para a revisão do fornecedor, que condiz com o número ao lado. A página do documento é gerada 
-            automaticamente na hora da impressão do documento, está configurada no rodapé.'''.replace('\n', ''),
-            'Indicar a mesma finalidade do cadastro na GRDT e no documento.',
-            'Marca com um "X" a finalidade do documento.',
-            'O documento está com seu conteúdo incompleto.',
-            'O histórico de descrição das revisões deve ser mantido.',
-            'Favor preencher a descrição da revisão com as alterações feitas no documento.',
-            'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.',
-            'Documento carregado não corresponde à numeração do cadastro.',
-            'Finalidade não aceita para esta fase de fluxo.',
-            'Tabela de Finalidade não encontrada.',
-            'Líder da Ilha, favor verificar se a finalidade indicada atende esta etapa do processo.',
-            'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.',
-            'A finalidade do documento deve ser a mesma do cadastro, ou deve ser atualizada na GRDT.',
-            'O documento deve seguir a fonte padrão indicado no template.',
-            'Em projeto na legenda preencher Três Barras Expansion Project.',
-            'Não preenchida logo do fornecedor.',
-            'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
-            'Quando não houver numeração do fornecedor preencher com "N/A".',
-            'A numeração da lateral direita corresponde ao template, portanto não deve ser alterada.',
-            'Verificar quantidade total de páginas e preencher corretamente na capa do documento.',
-            'A data deve seguir o padrão DD/MM/AA.',
-            '''Corrigir o subtítulo para que o que esta descrito no título não se repita, lembrando que na migração eles vão se unir. 
-            (Exemplo: Título-Lista Subtítulo- Lista de Materiais).'''.replace('\n', ''),
-            'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.',
-            'A cada reprovação do documento é necessário subir a revisão e preencher corretamente no documento e na GRDT.',
-            'Revisão do Fornecedor: Preencher a revisão do fornecedor no cadastro/documento/GRDT.',
-            'Preencher a revisão do fornecedor somente se houver a numeração do fornecedor, caso contrário preencher com "-".',
-            'Verificar subtítulo do cabeçalho, deve ser igual da capa.',
-            'O subtítulo no documento deve ser o mesmo da GRDT.',
-            'A posição da tabela de finalidade não deve ser alterada.',
-            'Em Projeto preencher: TBEP na tabela de revisões.',
-            'Em Execução, Verificador, Aprovador preencher com sigla.',
-            'Indicar o motivo da revisão N.',
-            'Subir revisão do documento e indicar o motivo da revisão N.',
-            'A informação da TAG deve ser preenchida no campo específico na GRDT.',
-            'O template não deve ser modificado.',
-            'Utilizar template/formato padrão do projeto.',
-            'Preencher o tipo documental no documento conforme indicação na LD.',
-            'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.',
-            'Versão do documento deve ser a padrão estipulada no WSR-1965-100-G-GZZ-0006 (Versão AutoCAD 2000).',
-            'ÁREA - Diminuir o tamanho da fonte da descrição da área. De acordo com as orientações do Manual. Não Abreviar.',
-            'NÚMERO DO PROJETO - Preencher o número do projeto no cadastro/documento/GRDT.',
-            'Erro ao verificar tabela de revisão.')
     error_list = []
+    
     for key in greendocs_data:
         if key == "Numero_Fornecedor":
             if greendocs_data["Numero_Fornecedor"] not in text_data:
@@ -320,6 +279,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
         elif key == "NomeDownload":
             if greendocs_data['NomeDownload'] not in file:
                 error_list.append(14)
+    
     error_list = set(error_list)
     text_error = {x:erros[x] for x in error_list}
     return text_error
