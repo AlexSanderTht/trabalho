@@ -7,6 +7,8 @@ Created on Thu Feb 13 14:22:47 2020
 from pandas import ExcelFile
 from pyodbc import connect
 
+from a1ferramentas_a1rev import verifica_valor
+
 def code_redu(code):
     """
     Reduz os códigos com tamanho maior que 15.
@@ -30,40 +32,58 @@ def code_redu(code):
     return redu_code, code
 
 #Modificar file para o arquivo que será utilizado para o insert.
-#file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
-file ="P:/TRANSF/lgs/Pasta1.xlsx"
+file = r'U:\Programas\insert_db\LIST-FOR-SAPNO_SPECS_KLABIN codificada.xls'
 pd_wb = ExcelFile(file)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
-#<<<<<<< HEAD
-pd_sheet[9] = ['-' for x in range(len(pd_sheet))]
-#Corrigir as posições caso necessário.
-dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,9], 
-#=======
-#pd_sheet.fillna('', inplace=True)
-#Corrigir as posições caso necessário.
-#dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
-#>>>>>>> d7ee3def08703d7c482728fd041691a269d4d8f4
+pd_sheet.fillna('-', inplace=True)
+pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+pd_sheet.reset_index(drop=True, inplace=True)
+#Corrigir as posições caso necessário, mapa long_desc = en e short_desc = pt.
+dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,8], 
             'material_weight':6}
-#Seleciona todas as familias.
-#Selecionar banco e servidor.
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")#Login do SEA
+#Selecionar servidor e banco de acordo com projeto e finalidade.
+#devel = teste; mysql = Produção; db_materials = A1; db_materials_andritz = Andritz, db_materials_mapa = Mapa.
 con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
 con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
 cursor = con.cursor()
 #Seleciona as familias
-cursor.execute("select family_name, family_id from tb_family")
+famis = ''
+for fami in set(pd_sheet[dict_map['family_name']]):
+    famis += ", '"+fami+"'"
+famis = famis[2:]
+cursor.execute(f"select family_name, family_id from tb_family where family_name in ({famis})")
 family_map = {x[0]:x[1] for x in cursor.fetchall()}
 new_family = []
-for family_name in {name for name in pd_sheet[dict_map['family_name']]}:
-    if family_name not in family_map:
-        new_family.append(family_name)
+for fami in set(pd_sheet[dict_map['family_name']]):
+    if fami not in family_map:
+        new_family.append(fami)
 #Seleciona os materiais.
-cursor.execute("select material_code from tb_material")
-material_map = {x[0] for x in cursor.fetchall()}
-old_mat = []
-for material_code in {code for code in pd_sheet[dict_map['material_code']]}:
-    if material_code in material_map:
-        old_mat.append(material_code)
+codes = ''
+for code in pd_sheet[dict_map['material_code']]:
+    codes += ", '"+code+"'"
+codes = codes[2:]
+cursor.execute(f"select material_code, material_extra_1 from tb_material where material_code in ({codes}) or material_extra_1 in ({codes})")
+old_codes = [x[0] if x[1] == '-' else x[1] for x in cursor.fetchall()]
+#Verifica os duplicados.
+count=0
+cursor.execute('''
+                SELECT 
+                material_id,
+                material_code, 
+                material_extra_1, 
+                COUNT(*) occurrences
+                FROM tb_material
+                where material_extra_1 != '-' and material_extra_1 != ''
+                GROUP BY
+                material_extra_1
+                HAVING 
+                COUNT(*) > 1;
+               ''')
+for row in cursor.fetchall():
+    code = code_redu(row[2])
+    if code != row[1]:
+        count+=1
+        #cursor.execute('delete from tb_material where material_id={row[0]}')
 #Formata o campo dimensão.
 for index, row in pd_sheet.iterrows():
     material_code, material_extra_1 = code_redu(row[dict_map['material_code']])
@@ -77,27 +97,24 @@ for index, row in pd_sheet.iterrows():
     if row[dict_map['material_dimension'][1]] != '-':
         material_dimension += ' X '+row[dict_map['material_dimension'][1]]
     material_weight = row[dict_map['material_weight']]
-    try:
-        material_weight = float(material_weight)
-    except:
+    material_weight = verifica_valor(material_weight, float)
+    if type(material_weight) != float:
         material_weight = 0.0
-    if type(material_weight) == str:
-        material_weight = material_weight.replace(',','.')
-        if material_weight == '-':
-            material_weight = 0
     family_id = family_map[row[dict_map['family_name']]]
-    cursor.execute(f"select material_long_desc from tb_material where material_code = '{material_code}'")
-    desc = cursor.fetchone()
-    if not desc:
+    if material_extra_1 != '-':
+        cursor.execute(f"select material_id from tb_material where material_extra_1 = '{material_extra_1}' and material_code = '{material_code}'")
+    else:
+        cursor.execute(f"select material_id from tb_material where material_code = '{material_code}'")
+    material_id = cursor.fetchone()
+    if not material_id:
         text = f"""insert into tb_material (material_code, material_long_desc, material_short_desc, material_unit, 
         material_unit_buy, material_dimension, material_weight, family_id, material_extra_1) 
         values ('{material_code}','{material_long_desc}','{material_short_desc}','{material_unit}','{material_unit_buy}','{material_dimension}',
         {material_weight},{family_id}, '{material_extra_1}')"""
         cursor.execute(text)
     else:
-        if desc[0] != material_long_desc:
-            print('new desc')
         text = f"""update tb_material set
+        material_code = '{material_code}',
         material_long_desc = '{material_long_desc}', 
         material_short_desc = '{material_short_desc}',
         material_unit = '{material_unit}', 
@@ -106,7 +123,7 @@ for index, row in pd_sheet.iterrows():
         material_weight = {material_weight}, 
         family_id = {family_id},
         material_extra_1 = '{material_extra_1}'
-        where material_code = '{material_code}'"""
+        where material_id = {material_id[0]}"""
         cursor.execute(text)
     con.commit()
     print((index+1)/len(pd_sheet))

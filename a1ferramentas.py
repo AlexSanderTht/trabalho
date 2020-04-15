@@ -687,7 +687,7 @@ def a1mat_listas_open():
     frame6.focus_set()
     frame6.grab_set()
     frame6.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
-    bg6 = Canvas(frame6, bg="white", width=400, height=210)
+    bg6 = Canvas(frame6, bg="white", width=400, height=250)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
     f6_lf1.place(width=400,height=60,x=0,y=0)
     f6_b1 = Button(f6_lf1, text="...", command=sel_dir)
@@ -701,7 +701,7 @@ def a1mat_listas_open():
     f6_b3 = Button(f6_lf1, text="Gerar lista", command=gerar_tip)
     f6_b3.place(width=100, height=40, x=295, y=0)
     f6_lf2 = LabelFrame(frame6, text="Opções")
-    f6_lf2.place(width=400,height=150,x=0,y=60)
+    f6_lf2.place(width=400,height=125,x=0,y=60)
     f6_l3 = Label(f6_lf2, text="Selecione a revisão", bg="#f58c32")
     f6_l3.place(x=190, y=0)
     f6_cb = ttk.Combobox(f6_lf2,values = [0,1,2,3,4,5,6,7,8,9,10],width=10)
@@ -716,8 +716,10 @@ def a1mat_listas_open():
     f6_r3.place(x=5, y=40)
     f6_r4 = Radiobutton(f6_lf2, text="Lista de Isolamento", variable=sel_lista, value="lst_iso" )
     f6_r4.place(x=5, y=60)
+    f6_r4 = Radiobutton(f6_lf2, text="Materiais+Lista de secundários", variable=sel_lista, value="mat_lst" )
+    f6_r4.place(x=5, y=80)
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
-    f6_l3.place(width=390, height=40, x=5, y=165)
+    f6_l3.place(width=390, height=65, x=5, y=185)
     bg6.pack()
     frame6.mainloop()
 
@@ -823,12 +825,6 @@ def a1_robodoc_open():
     """
     Abre a janela do A1RoboDoc.
     """
-    try: #tENTA CARREGAR A PLANILHA COM O BD
-        cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
-    except: #Se não conseguir pede ao usuário fechar
-        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
-    tipos_item = cadastro.parse(sheet_name=2)
-
     def gerar_doc():
         extensions = []
         if check1.get():
@@ -879,12 +875,6 @@ def a1_robodoc_open():
     f_c3.place(width=55, height=20, x=110, y=0)
     f_l2 = Label(frame, bg="#f58c32", anchor="center", text='')
     f_l2.place(width=390, height=40, x=5, y=125)
-    # Cria a combobox com o tipo e descrição do item 
-    ltipo = Label(f_lf2, text="Tipo:",anchor="center")
-    ltipo.place(width=30, height=20, x=175, y=0)
-    cmb_tipo = ttk.Combobox(f_lf2, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "readonly") #readonly
-    cmb_tipo.current(0)
-    cmb_tipo.place(width=170, height=20, x=210, y=0)
     auto_check()
     bg.pack()
     frame.mainloop()

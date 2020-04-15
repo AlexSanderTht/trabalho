@@ -159,7 +159,7 @@ def soma_tip(loc_arq, **kwargs):
     return mat
 
 
-def imprimir_tip(template, array, ext1, ext2, rev):
+def imprimir_tip(template, array, ext1, ext2, rev, **kwargs):
     """
     Recebe os valores em:
         - template = local do arquivo que será usado como referência;
