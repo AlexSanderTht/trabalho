@@ -753,7 +753,7 @@ def get_text_error(text_data, greendocs_data, ext):
     return text_error
 
 
-def put_text(text_error, nome_doc, rev, tipo_item, arq):
+def put_text(text_error, nome_doc, rev):
     """
     Atualiza o campo de revisão da crítica.
     """
@@ -787,6 +787,7 @@ def check_files(extensions, label=None):
         messagebox.showinfo("Aviso", "Selecione pelo menos uma extensão!")
     extensions.append('pdf')
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
+    print(extensions)
     list_docs = get_list_docs(extensions, label)
     if not list_docs:
         return

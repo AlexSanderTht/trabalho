@@ -23,6 +23,7 @@ from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
+from a1ferramentas_a1mat_list_sec import soma_mat_lst, imprimir_mat_lst
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
@@ -655,14 +656,13 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
         elif tipo_lista == "lst_iso":
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
+        elif tipo_lista == 'mat_lst':
+            func1, func2, key1, key2, dict_keys = soma_mat_lst, imprimir_mat_lst, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
-        #tip, tip2 = func1(local, label=label, eng=eng)
-
         if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
-                #pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng)
                 if pyxl_wb != None:
                     #Verifica as mudanças no workbook.
                     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) 
@@ -728,7 +728,7 @@ def a1_load_open():
     if Autoriza() == True:
         def read():
                 ler()
-        def abrir_padrão():
+        def abrir_padrao():
             try:
                 startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
             except:
@@ -751,7 +751,7 @@ def a1_load_open():
         #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
         f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Escolha um navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
                    "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
-        f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
+        f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrao, bg="green")
         f7_b2.place(width=55, height=15, x=120, y=99)
         f7_l1.place(x=5,y=5)
         f7_bg.pack()
@@ -837,6 +837,7 @@ def a1_robodoc_open():
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
+    
     def auto_check():
         new_time = strftime('%H:%M')
         time_hour = int(new_time.split(':')[0])
