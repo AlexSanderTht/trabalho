@@ -859,8 +859,6 @@ def a1_robodoc_open():
         jpg_file = file_converter(file, ext='jpg')
         sleep(5)
         startfile(jpg_file)
-    def sel_arq2():
-        pass
     #GUI A1Listas.
     check1 = IntVar()
     check2 = IntVar()
@@ -878,10 +876,6 @@ def a1_robodoc_open():
     f_b1.place(width=20, height=20, x=0, y=0)
     f_l1 = Label(f_lf1, text="Converter arquivo para jpg.", bg="#f58c32", anchor="nw")
     f_l1.place(width=275, height=20, x=20, y=0)
-    f_b2 = Button(f_lf1, text="...", command=sel_arq2)
-    f_b2.place(width=20, height=20, x=0, y=20)
-    f_l1 = Label(f_lf1, text="Selecione a pasta com arquivos.", bg="#f58c32", anchor="nw")
-    f_l1.place(width=275, height=20, x=20, y=20)
     f_l1 = Label(f_lf1, text="Hora", bg="#f58c32", anchor="nw")
     f_l1.place(width=275, height=20, x=20, y=40)
     f_b2 = Button(f_lf1, text="Gerar lista", command=gerar_doc)
