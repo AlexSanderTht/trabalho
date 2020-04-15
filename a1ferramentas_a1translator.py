@@ -49,7 +49,7 @@ def translate(template):
     try:
         template = "P:/TRANSF/RMO/list_sup.xlsx"
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=2, skiprows=11, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)
         #Carrega o arquivo de faltantes.
         #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
@@ -149,7 +149,7 @@ def translate(template):
             cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", code)
             key1 = cursor.fetchone()
             if not key1:
-                cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc,
+                cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_eng_desc,
                                                                     tb_psup_h, tb_psup_l, tb_psup_dimension) 
                                    values ('{code}','{row[5]}',
                                    {row[3]}, {row[2]}, '{row[7]}')""")
@@ -157,7 +157,7 @@ def translate(template):
                 cursor.execute(f"select last_insert_id() from tb_primary_suports")
                 key1 = cursor.fetchone()
             else:
-                cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[5]}' 
+                cursor.execute(f"""update tb_primary_suports set tb_psup_eng_desc = '{row[5]}' 
                                where tb_psup_code = '{code}'""") 
             #Encontra a chave primária da tabela suports_dc.
             if '-' not in dc:
