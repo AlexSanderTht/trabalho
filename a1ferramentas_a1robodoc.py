@@ -86,6 +86,7 @@ def get_response(nome_doc, tipo_item):
     """
     Pega as informações do greendocs para o documento.
     """
+    #nome_documento = 'BLP-2121-120-C-EST-0182'
     request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_doc = request1.json()
@@ -93,17 +94,43 @@ def get_response(nome_doc, tipo_item):
                    auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_id  = request2.json()
     response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
-    key_filter = lambda data, keys: {x:data[x].lower() for x in data if x in keys}
+    key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
     if tipo_item == 30083:
         greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento', 
                                   'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor', 
                                   'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))
         greendocs_data['Unidade'] = 'Três Barras Expansion Project'
-        grenndocs_data['Emissao_Inicial'] = 'emissão inicial'
-        grenndocs_data['Finalidade_de_Emissao'] = 'x '+grenndocs_data['Finalidade_de_Emissao']
+        greendocs_data['Emissao_Inicial'] = 'emissão inicial'
+        greendocs_data['Finalidade_de_Emissao'] = 'x '+greendocs_data['Finalidade_de_Emissao']
     elif tipo_item == 30024:
-        greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Finalidade_do_documento', 
-                                                 'Disciplina', 'Tipo_de_documento', 'Numero_Revisao'))    
+        ilhas = {'3120': 'cozimento 2',
+                 '3121': 'extrator de cavaco 2a',
+                 '3122': 'extrator de cavabo 2b',
+                 '3123': 'cozimento 2a',
+                 '3124': 'cozimento 2b',
+                 '3130': 'depuração e deslig. 2',
+                 '3131': 'depuração e deslig. 2a',
+                 '3132': 'depuração e deslig. 2b',
+                 '3140': 'branqueamento 2',
+                 '3141': 'branqueamento 2a',
+                 '3142': 'branqueamento 2b'}
+        greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
+                                                   'Arquivos', 'Titulo_Doc_Projeto'))
+        greendocs_data['Numero_Revisao'] = f"review 0{int(greendocs_data['Numero_Revisao'])+1}"
+        greendocs_data['Arquivos'] = greendocs_data['Arquivos'][0]['Nome_Arquivo']
+        greendocs_data['Emissao_Inicial'] = 'emissão inicial'
+        greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].lower()
+        titulo_1 = greendocs_data['Titulo_Doc_Projeto'].split('-')[0].strip()
+        if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
+            titulo_3 = 'comum'
+        else:
+            titulo_3 = ilhas[greendocs_data['Numero_do_cliente'][:4]]
+        greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].replace(
+            titulo_1+' -', '').replace(
+                'do '+titulo_3, '').strip()
+        greendocs_data['Titulo'] = 'projeto star - '+titulo_3
+        greendocs_data['Tipo_de_Documento'] = titulo_1
+    greendocs_data = {x:greendocs_data[x].lower() for x in greendocs_data}
     return greendocs_data
 
 
@@ -345,3 +372,4 @@ def check_files(tipo_item, label=None, path=None):
         if 'report' not in file:
             remove('U:/greendocs_robodoc/'+file)
     return 'U:/greendocs_robodoc'
+#aki
