@@ -12,17 +12,13 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
-from numpy import array, rot90, NaN
+from numpy import array
 #from matplotlib.pyplot import imshow, show, figure
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
-from time import sleep, time, strftime
-from tkinter.filedialog import askopenfilename
+from time import sleep, strftime
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
-from pandas import ExcelFile, isnull, DataFrame
-from docx import Document
-from tkinter import messagebox
 
 from a1ferramentas_a1rev import progress_bar
 
@@ -38,9 +34,9 @@ def check_path(path, label=None):
     bar = progress_bar(label, len(files), 'ETAPA 1/2 - Verificando Pendências')
     next(bar)  
     for file in files:
-        nome_doc = file.split('_')[0]
-        ext = file.split('.')[-1].lower()
-        if ext in ('xlsx', 'dwg', 'docx', 'pdf'):
+        ext = file.split('.')[-1]
+        nome_doc = file.replace('.'+ext, '')
+        if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf'):
             list_docs.append((path+'/'+file, nome_doc))
         next(bar)
     return list_docs
@@ -86,7 +82,8 @@ def get_response(nome_doc, tipo_item):
     """
     Pega as informações do greendocs para o documento.
     """
-    #nome_documento = 'BLP-2121-120-C-EST-0182'
+    #nome_doc = 'BLP-2121-120-C-EST-0182'#30024
+    #nome_doc = 'FTB-025-CIV-CES-DE-0108'#30083
     request1 = get(f"https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response_doc = request1.json()
@@ -162,10 +159,10 @@ def file_converter(file, ext='pdf'):
         settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
         settings.scaleToFit = True
-        settings.SetPrintRange(5, '', True, 656.17, 10.31, 831.14, 212.20)
+        settings.SetPrintRange(5, '', True, 0, 0, 10, 10)
         #dsPrintRange_SpecifyWindow, Named_View, Window, lower x, lower y, upper x, upper y.
-        file = file.replace(".dwg", ".pdf")
-        settings.PrintOut(1, file)
+        file2 = file.replace(".dwg", ".pdf")
+        settings.PrintOut(1, file2)
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
         path = file.replace("/"+file.split("/")[-1], "")
         while True:
@@ -280,6 +277,13 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                 else:
                     if greendocs_data[key] not in text_data:
                         error_list.append(tipo_erros.get(key))
+            if tipo_item == 30024:
+                if key == 'Arquivos':
+                    if greendocs_data['Arquivos'] not in file:
+                        error_list.append(14)
+                else:
+                    if greendocs_data[key] not in text_data:
+                        error_list.append(tipo_erros.get(key))
     text_error = {x[0]:x[1] for x in error_list}
     return text_error
 
@@ -325,7 +329,6 @@ def check_files(tipo_item, label=None, path=None):
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
-    #time1 = time()
     if path and tipo_item == 30024:
         list_docs = check_path(path, label)
     else:
@@ -366,8 +369,6 @@ def check_files(tipo_item, label=None, path=None):
             new_file.write(f'Nome Documento: {nome_doc}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
             new_file.write(f'Reason: {reason}\n\n')
-    #dtime = time() - time1
-    #print(dtime)
     for file in listdir('U:/greendocs_robodoc'):
         if 'report' not in file:
             remove('U:/greendocs_robodoc/'+file)
