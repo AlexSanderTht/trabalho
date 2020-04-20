@@ -113,7 +113,7 @@ def get_response(nome_doc, tipo_item):
                  '3142': 'branqueamento 2b'}
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                    'Arquivos', 'Titulo_Doc_Projeto'))
-        greendocs_data['Numero_Revisao'] = f"review 0{int(greendocs_data['Numero_Revisao'])+1}"
+        greendocs_data['Numero_Revisao'] = f"0{int(greendocs_data['Numero_Revisao'])+1}"
         greendocs_data['Arquivos'] = greendocs_data['Arquivos'][0]['Nome_Arquivo']
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
         greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].lower()
@@ -124,7 +124,7 @@ def get_response(nome_doc, tipo_item):
             titulo_3 = ilhas[greendocs_data['Numero_do_cliente'][:4]]
         greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].replace(
             titulo_1+' -', '').replace(
-                'do '+titulo_3, '').strip()
+                'do '+titulo_3, '').strip().split(' ')[0]
         greendocs_data['Titulo'] = 'projeto star - '+titulo_3
         greendocs_data['Tipo_de_Documento'] = titulo_1
     greendocs_data = {x:greendocs_data[x].lower() for x in greendocs_data}
@@ -138,7 +138,7 @@ def file_converter(file):
     """
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
-    area = (0, None, 0, None)
+    area = [0, None, 0, None]#[Yi, Yf, Xi, Xf]
     if '.dwg' in file.lower():
         #Abre o DraftSight.
         for i in range(2):
@@ -165,6 +165,7 @@ def file_converter(file):
         file = file.replace(".dwg", ".pdf")
         settings.PrintOut(1, file)#N copies.
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        area = [0, None, 5100, None]
     elif '.xls' in file:
         #Abre o Excel.
         for i in range(2):
@@ -262,26 +263,42 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
              'Unidade':(21, 'Em projeto na legenda preencher Três Barras Expansion Project.'),
              'Finalidade_de_Emissao':(18, 'A finalidade do cadastro e no documento estão divergentes, verificar a correta e fazer alteração.'),
              'NomeDownload':(14, 'Documento carregado não corresponde à numeração do cadastro.'),
-             'Emissao_Inicial':(13, 'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.')}
-             }
+             'Emissao_Inicial':(13, 'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.')
+             },
+        30024:
+            {'Nome_Documento':(11, 'Documento carregado não corresponde à numeração do cadastro.'), 
+             'Titulo_Doc_Projeto':(17, 'O subtítulo no documento deve ser o mesmo no greendocs.'), 
+             'Numero_do_cliente':(13, 'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento '), 
+             'Arquivos':(4, 'O padrão do arquivo eletrônico não foi reconhecido. '), 
+             'Numero_Revisao':(14, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'), 
+             'Emissao_Inicial':(10, 'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.'), 
+             'Titulo':(2, 'O campo área está divergente da área indicada na numeração.'), 
+             'Tipo_de_Documento':(21, 'A informação da TAG deve ser  o mesmo no greendocs ')
+            }
+            }
     error_list = []
     tipo_erros = erros.get(tipo_item)
     if tipo_erros:
         for key in greendocs_data:
+            erro = False
             if tipo_item == 30083:
                 if key == 'NomeDownload':
-                    if greendocs_data['NomeDownload'] not in file:
-                        error_list.append(14)
+                    if greendocs_data['NomeDownload'] not in file.lower():
+                        erro = True
                 else:
                     if greendocs_data[key] not in text_data:
-                        error_list.append(tipo_erros.get(key))
-            if tipo_item == 30024:
+                        erro = True
+            elif tipo_item == 30024:
                 if key == 'Arquivos':
-                    if greendocs_data['Arquivos'] not in file:
-                        error_list.append(14)
+                    if greendocs_data['Arquivos'] not in file.lower():
+                        erro = True
                 else:
                     if greendocs_data[key] not in text_data:
-                        error_list.append(tipo_erros.get(key))
+                        erro = True
+            if erro:
+                error_list.append(tipo_erros.get(key))
+    else:
+        raise Exception('O ambiente não foi mapeado.')
     text_error = {x[0]:x[1] for x in error_list}
     return text_error
 
@@ -301,9 +318,9 @@ def put_text(text_error, nome_doc, rev, tipo_item, arq):
             if tipo_item == 30024:
                 #Função fluxo
                 if rev == 0: #A única excessão é a revisão 0
-                    flx = '"AtividadeDestino":"Aguardando emissão"'
+                    flx = ',"AtividadeDestino":"Aguardando emissão"'
                 else:
-                    flx = '"AtividadeDestino":"Em Alteração"'
+                    flx = ',"AtividadeDestino":"Em Alteração"'
             status = "IA Verificou e não encontrou erros"
     else:
         status = "IA Falhou"
