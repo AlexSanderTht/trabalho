@@ -102,15 +102,16 @@ for index, row in pd_sheet.iterrows():
         material_weight = 0.0
     family_id = family_map[row[dict_map['family_name']]]
     if material_extra_1 != '-':
-        cursor.execute(f"select material_id from tb_material where material_extra_1 = '{material_extra_1}' and material_code = '{material_code}'")
+        cursor.execute(f"select material_id from tb_material where material_extra_1 = '{material_extra_1}'")
     else:
         cursor.execute(f"select material_id from tb_material where material_code = '{material_code}'")
     material_id = cursor.fetchone()
     if not material_id:
         text = f"""insert into tb_material (material_code, material_long_desc, material_short_desc, material_unit, 
-        material_unit_buy, material_dimension, material_weight, family_id, material_extra_1) 
+        material_unit_buy, material_dimension, material_weight, family_id, material_extra_1,
+        material_manufacturer, material_supplier, material_extra_2, material_extra_3) 
         values ('{material_code}','{material_long_desc}','{material_short_desc}','{material_unit}','{material_unit_buy}','{material_dimension}',
-        {material_weight},{family_id}, '{material_extra_1}')"""
+        {material_weight},{family_id}, '{material_extra_1}', ' ', ' ', ' ', ' ')"""
         cursor.execute(text)
     else:
         text = f"""update tb_material set
@@ -122,7 +123,11 @@ for index, row in pd_sheet.iterrows():
         material_dimension = '{material_dimension}', 
         material_weight = {material_weight}, 
         family_id = {family_id},
-        material_extra_1 = '{material_extra_1}'
+        material_extra_1 = '{material_extra_1}',
+        material_manufacturer = ' ',
+        material_supplier = ' ',
+        material_extra_2 = ' ',
+        material_extra_3 = ' '
         where material_id = {material_id[0]}"""
         cursor.execute(text)
     con.commit()
