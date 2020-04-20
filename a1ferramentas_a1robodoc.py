@@ -131,14 +131,15 @@ def get_response(nome_doc, tipo_item):
     return greendocs_data
 
 
-def file_converter(file, ext='pdf'):
+def file_converter(file):
     """
     Converte o formato do arquivo para o arquivo indicado,
     o formato padrão final é em pdf.
     """
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
-    if '.dwg' in file:
+    area = (0, None, 0, None)
+    if '.dwg' in file.lower():
         #Abre o DraftSight.
         for i in range(2):
             try:
@@ -148,28 +149,23 @@ def file_converter(file, ext='pdf'):
                 sleep(10)
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
-        dsdoc = dsapp.OpenDocument2(file, 2, 0)#Default, Default.
+        dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         name = dsdoc.GetSheets()[1].Name#Layout
         dsdoc.GetSheet(name).Activate()
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
-        settings.paperSize = 'ISO_expand_A1_(594.00_x_841.00_MM)'
+        settings.paperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
         settings.Orientation = 0#Portrait
         settings.SetPrintMargins(0, 0, 0, 0)
         settings.PrintOnCenter = True
         settings.scaleToFit = True
-        settings.SetPrintRange(5, '', True, 0, 0, 10, 10)
-        #dsPrintRange_SpecifyWindow, Named_View, Window, lower x, lower y, upper x, upper y.
-        file2 = file.replace(".dwg", ".pdf")
-        settings.PrintOut(1, file2)
+        settings.SetPrintRange(1, '', False, 0, 0, 0, 0)
+        #AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+        file = file.replace(".dwg", ".pdf")
+        settings.PrintOut(1, file)#N copies.
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
-        path = file.replace("/"+file.split("/")[-1], "")
-        while True:
-            if file.split("/")[-1] in listdir(path):
-                break
-        sleep(5)
-    elif '.xlsx' in file:
+    elif '.xls' in file:
         #Abre o Excel.
         for i in range(2):
             try:
@@ -182,7 +178,7 @@ def file_converter(file, ext='pdf'):
         win32_wb.Sheets(1).ExportAsFixedFormat(0, file)
         win32_wb.Close()
         #excel.Quit()
-    elif '.docx' in file:
+    elif '.doc' in file:
         #Abre o Word.
         for i in range(2):
             try:
@@ -195,15 +191,19 @@ def file_converter(file, ext='pdf'):
         win32_docx.ExportAsFixedFormat(file, 17)
         win32_docx.Close()
         #docx.Quit()
+    elif '.pdf' not in file:
+        raise Exception('Formato não suportado')
     #Segunda conversão de tipo.
-    if ext == 'pdf':
-        return file
-    elif ext == 'jpg':
-        pages = convert_from_path(file, poppler_path=poppler_path)
-        for page in pages:
-            file = file.replace('.pdf', '.jpg')
-            page.save(file, "JPEG")
-            return file
+    sleep(5)
+    pages = convert_from_path(file, poppler_path=poppler_path)
+    for page in pages:
+        file = file.replace('.pdf', '.jpg')
+        page.save(file, "JPEG")
+        break
+    sleep(5)
+    img = Image.open(file).convert('L') #Para converter imagem em PB
+    img = array(img)
+    return img[area[0]:area[1], area[2]:area[3]]
 
 
 def psm_test(img):
@@ -224,9 +224,7 @@ def text_from_file(file):
     Extrai todos os textos de uma imagem.
     """
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    jpg_file = file_converter(file, 'jpg')
-    img = Image.open(jpg_file).convert('L') #Para converter imagem em PB
-    img = array(img)
+    img = file_converter(file)
     text = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
     return text
     
