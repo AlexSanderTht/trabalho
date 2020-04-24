@@ -132,6 +132,7 @@ def get_response(nome_doc, tipo_item):
             titulo_3 = ilhas[greendocs_data['Numero_do_cliente'][:4]]
         greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].split('-')[0]
         greendocs_data['Titulo'] = 'projeto star - '+titulo_3
+        greendocs_data['Numero_Revisao'] = greendocs_data.pop('NumeroRevisao')
         nome_doc = greendocs_data['Nome_Documento']
     greendocs_data = {x:greendocs_data[x].lower() for x in greendocs_data}
     return greendocs_data, nome_doc
@@ -276,7 +277,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
              'Titulo_Doc_Projeto':(17, 'O subtítulo no documento deve ser o mesmo no greendocs.'), 
              'Numero_do_cliente':(13, 'A numeração do projeto e do fornecedor deve ser a mesma no cadastro e no documento '), 
              'Arquivos':(4, 'O padrão do arquivo eletrônico não foi reconhecido. '), 
-             'NumeroRevisao':(14, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'), 
+             'Numero_Revisao':(14, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'), 
              'Emissao_Inicial':(10, 'O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, outras informações devem ser inseridas nas notas.'), 
              'Titulo':(2, 'O campo área está divergente da área indicada na numeração.'), 
              'TAG':(21, 'A informação da TAG deve ser  o mesmo no greendocs ')
@@ -316,24 +317,27 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     text = ''
     flx = '}'
     if 0 not in text_error:
+        #Agrupa todos os textos.
         for sub_text in text_error.values():
             text += sub_text+"\n"
+        #Se tem texto então tem erro. status = (Documento correto?, mensagem)
         if text:
-            status = "IA Verificou e encontrou erros"
+            status = (False, 'IA Verificou e encontrou erros')
         else:
-            if tipo_item == 30024:
-                #Função fluxo
-                if rev == 0: #A única excessão é a revisão 0
+            status = (True, 'IA Verificou e não encontrou erros')
+        #Casos especiais.
+        if tipo_item == 30024:
+            if status[0]:
+                if rev == 0:
                     flx = ',"NomeAtividade":"Aguardando emissão"}&GerarRevisao="sim"'
                 else:
                     flx = ',"NomeAtividade":"Em Alteração"}&GerarRevisao="sim"'
-            status = "IA Verificou e não encontrou erros"
     else:
-        status = "IA Falhou"
+        status = (None, 'IA Falhou')
         text = text_error[0]
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    campos = f'"Resumo_da_Critica":"{text}","Status":"{status}","IA_VERIFICOU":"True"{flx}'#Insere a var. FLX
+    campos = f'"Resumo_da_Critica":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{flx}'#Insere a var. FLX
     url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}&RevisaoDocumento={rev}'
             '&Campos={'+campos)
     #a1.hom.greendocs.net
@@ -346,7 +350,9 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
         r = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
         print(r.reason)
     return request1.reason
-    url = f'https://a1.hom.greendocs.net/api/v2/workflows?NomeDocumento={nome_doc}&TipoItem={tipo_item}&NomeAcao=Em Alteração'
+    request1.json()
+    url = (f'https://a1.hom.greendocs.net/api/v2/workflows?NomeDocumento={nome_doc}&TipoItem={tipo_item}&'
+           'NomeAcao="Em Alteração')
     request1 = post(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
 
 
@@ -355,6 +361,8 @@ def check_files(tipo_item, label=None, path=None):
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
     """
+    if tipo_item not in (30083, 30024):
+        raise Exception('tipo_item {tipo_item} fornecido não foi mapeado.')
     if path and tipo_item == 30024:
         list_docs = check_path(path, label)
     else:
