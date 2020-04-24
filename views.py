@@ -10,7 +10,7 @@ from django.shortcuts import render
 from tempfile import NamedTemporaryFile
 import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))+'\\weba1\\templates'
-
+from django.core.files.storage import FileSystemStorage
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1rev import carregar_excel, revisar_excel
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
@@ -18,13 +18,24 @@ from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 
+def upload(path):
+    """
+    Realiza o upload dos arquivos para a pasta de media, ao final retorna uma lista com os caminhos dos arquivos.
+    """
+    base = BASE_DIR.replace('templates', 'media\\')
+    fs = FileSystemStorage()
+    if type(path) != list:
+        path = [path]
+    list_files = []
+    for file in path:
+        fs.save(file.name, file)
+        list_files.append(base+file.name)
+    return list_files
+
+
 #Só acessa elementos com o atributo name.
 def home(requests):
     return render(requests, 'index.html')
-
-
-def hello(requests):
-    return HttpResponse("Oieeeeeeeeeeeeeeeeee")
 
 
 def robodoc(requests):
@@ -59,28 +70,12 @@ def a1rev(requests):
     return render(requests, 'A1Rev.html')
 
 
-def a1tip(requests):
-    return render(requests, 'A1Tip.html')
-
-
-def a1listas(requests):
-    return render(requests, 'A1Listas.html')
-
-
-def a1book(requests):
-    return render(requests, 'A1Book.html')
-
-
-def flxdoc(requests):
-    return render(requests, 'A1FlxDoc.html')
-
-
 def a1mat_list(requests):
     #upload de multiplos arquivos e download de arquivos.
     if requests.method == 'POST':
         tipo_lista = requests.POST.get('options')
         eng = requests.POST.get('english')
-        path = requests.FILES.getlist('path')
+        path = upload(requests.FILES.getlist('path'))
         file = requests.FILES.get('file1')
         rev = requests.POST.get('revision')
         if tipo_lista == "mat_sec":
