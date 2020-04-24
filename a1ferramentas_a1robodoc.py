@@ -47,15 +47,19 @@ def get_list_docs(tipo_item, label=None):
     """
     Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
     """
+    if tipo_item == 30083:
+        projeto = 30030
+    else:
+        raise Exception(f'As pendências não foram mapeadas para {tipo_item}')
     bar = progress_bar(label, 2, 'ETAPA 1/2 - Extraindo Pendências')
     next(bar)
     #Verifica se o documento está em pendência.
-    url1 = ('https://a1.hom.greendocs.net/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa='
+    url1 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
     '{16:"0|_|Documentos - Verificação DH - Execução"}')
     request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response1 = request1.json()
     next(bar)
-    url2 = ('https://a1.hom.greendocs.net/api/v2/items?projeto=30030&idTipoItem=30083&camposPesquisa='
+    url2 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
     '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     response2 = request2.json()
