@@ -85,7 +85,7 @@ def download_doc(nome_doc, tipo_item):
     return arq
 
 
-def get_response(nome_doc, tipo_item):
+def get_response(nome_doc, tipo_item, ext):
     """
     Pega as informações do greendocs para o documento informado.
     """
@@ -118,15 +118,26 @@ def get_response(nome_doc, tipo_item):
                  '3140': 'branqueamento 2',
                  '3141': 'branqueamento 2a',
                  '3142': 'branqueamento 2b'}
+        revision = {'Preliminar':('PR', 'preliminary'), 'Para Aprovação':('FA', 'for approval'), 'Para Informação':('FI', 'for information'),
+                    'Para Comentários':('CO', 'for comments'), 'Liberado para Execução':('RE','released for execution'), 
+                    'Liberado para Detalhamento':('RD', 'released for detailing'), 'Conforme Construído':('AB', 'as built'), 
+                    'Cancelado':('CA','canceled')}
+        if ext == 'dwg':
+            pos = 0
+        else:
+            pos = 1
         campos = f'"Numero_do_cliente":"{nome_doc}"'
-        request1 = get((f"https://a1.hom.greendocs.net/api/v2/items?projeto=30020&idTipoItem={tipo_item}&"
-                       "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
-               auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+        request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
         if request1.reason != 'OK':
-            raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+            request1 = get((f"https://a1.hom.greendocs.net/api/v2/items?projeto=30020&idTipoItem={tipo_item}&"
+                           "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+            if request1.reason != 'OK':
+                raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
         response_doc = request1.json()[0]
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'NumeroRevisao',
-                                                   'Titulo_Doc_Projeto', 'TAG'))
+                                                   'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
         greendocs_data['NumeroRevisao'] = f"0{int(greendocs_data['NumeroRevisao'])+1}"
         greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
@@ -137,6 +148,7 @@ def get_response(nome_doc, tipo_item):
         greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].split('-')[0]
         greendocs_data['Titulo'] = 'projeto star - '+titulo_3
         greendocs_data['Numero_Revisao'] = greendocs_data.pop('NumeroRevisao')
+        greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[pos]
         nome_doc = greendocs_data['Nome_Documento']
     greendocs_data = {x:greendocs_data[x].lower() for x in greendocs_data}
     return greendocs_data, nome_doc
@@ -241,20 +253,21 @@ def text_from_file(file):
     return text
     
 
-def filter_str(text, first, last):
+def filter_str(text, sub):
     """
     Retorna o texto entre duas strings.
     """
-    if first in text:
-        st = text.index(first)+len(first)
-    else:
+    for first, last in sub:
         st = 0
-    if last in text:
-        nd = text.index(last)
-    else:
+        if first:
+            if first in text:
+                st = text.index(first)+len(first)
         nd = None
-    return text[st:nd]
-        
+        if last:
+            if last in text:
+                nd = text.index(last)
+        text = text[st:nd]
+    return text
 
 
 def get_text_error(text_data, greendocs_data, file, tipo_item):
@@ -289,6 +302,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
             }
     error_list = []
     tipo_erros = erros.get(tipo_item)
+    rev = int(greendocs_data['Numero_Revisao'])
     if tipo_erros:
         for key in greendocs_data:
             erro = False
@@ -302,6 +316,12 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
             elif tipo_item == 30024:
                 if key == 'Arquivos':
                     if greendocs_data['Arquivos'] not in file.lower():
+                        erro = True
+                elif key == 'Finalidade_do_documento':
+                    if greendocs_data[key] not in filter_str(text_data, [('rev.', 'reference documents'), (f'{rev} ', None)]):
+                        erro = True
+                elif key == 'Numero_Revisao':
+                    if greendocs_data[key] not in filter_str(text_data, [('review', None)]):
                         erro = True
                 else:
                     if greendocs_data[key] not in text_data:
@@ -329,16 +349,20 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
             status = (False, 'IA Verificou e encontrou erros')
         else:
             status = (True, 'IA Verificou e não encontrou erros')
-        #Casos especiais.
-        if tipo_item == 30024:
-            if status[0]:
-                if rev == 0:
-                    flx = ',"NomeAtividade":"Aguardando emissão"}&GerarRevisao="sim"'
-                else:
-                    flx = ',"NomeAtividade":"Em Alteração"}&GerarRevisao="sim"'
     else:
-        status = (None, 'IA Falhou')
-        text = text_error[0]
+       status = (None, 'IA Falhou')
+       text = text_error[0]
+    #Casos especiais.
+    if tipo_item == 30024:
+        if status[0]:
+            #AtividadeDestino=Nome_interno
+            if rev == 0:
+                flx = '}&AtividadeDestino=Aguardando_emissao'
+            else:
+                flx = '}&GerarRevisao="sim"&AtividadeDestino=Em_revisao'
+        else:
+            #Se o documento estiver errado então não coloca no greendocs.
+            return 'Error'
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
     campos = f'"Resumo_da_Critica":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{flx}'#Insere a var. FLX
@@ -348,16 +372,12 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     if flx != '}':
-        #Realiza Upload do arquivo
-        urlf = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}&RevisaoDocumento={rev}'
+        #Realiza Upload do arquivo na revisão atual.
+        urlf = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
         up = {'file': open(file, 'rb')} #Informa arquivo para Upload
-        r = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+        r = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
         print(r.reason)
     return request1.reason
-    request1.json()
-    url = (f'https://a1.hom.greendocs.net/api/v2/workflows?NomeDocumento={nome_doc}&TipoItem={tipo_item}&'
-           'NomeAcao="Em Alteração')
-    request1 = post(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
 
 
 def check_files(tipo_item, label=None, path=None):
@@ -380,9 +400,9 @@ def check_files(tipo_item, label=None, path=None):
         code_error = ''
         if not file:
             file = download_doc(nome_doc, tipo_item)
-        ext = file.split('.')[-1]
+        ext = file.split('.')[-1].lower()
         next(bar)
-        greendocs_data, nome_doc = get_response(nome_doc, tipo_item)#Corrigir para outros ambientes.
+        greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
         next(bar)
         #Verifica o tipo de arquivo para obter os textos.
         try:
