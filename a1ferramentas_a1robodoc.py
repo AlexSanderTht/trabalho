@@ -107,25 +107,19 @@ def get_response(nome_doc, tipo_item, ext):
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
         greendocs_data['Finalidade_de_Emissao'] = 'x '+greendocs_data['Finalidade_de_Emissao']
     elif tipo_item == 30024:
-        ilhas = {'3120': 'cozimento 2',
-                 '3121': 'extrator de cavaco 2a',
-                 '3122': 'extrator de cavabo 2b',
-                 '3123': 'cozimento 2a',
-                 '3124': 'cozimento 2b',
-                 '3130': 'depuração e deslig. 2',
-                 '3131': 'depuração e deslig. 2a',
-                 '3132': 'depuração e deslig. 2b',
-                 '3140': 'branqueamento 2',
-                 '3141': 'branqueamento 2a',
-                 '3142': 'branqueamento 2b'}
+        ilhas = {'3120': ('cozimento 2', 'cooking 2'), '3121': ('extrator de cavaco 2a', 'chip extractor 2a'), 
+                 '3122': ('extrator de cavabo 2b', 'chip extractor 2b'), '3123': ('cozimento 2a', 'cooking 2a'), 
+                 '3124': ('cozimento 2b', 'cooking 2b'), '3130': ('depuração e deslig. 2', 'brown stock screening and delignification 2'),
+                 '3131': ('depuração e deslig. 2a', 'brown stock screening and delignification 2a'), 
+                 '3132': ('depuração e deslig. 2b', 'brown stock screening and delignification 2b'), 
+                 '3140': ('branqueamento 2', 'bleaching 2'), '3141': ('branqueamento 2a', 'bleaching 2a'), 
+                 '3142': ('branqueamento 2b', 'bleaching 2b')}
+        areas = {'312':'Cooking II', '313':'Brown Stock Screening and Delignification II',
+                 '314':'Bleaching II'}
         revision = {'Preliminar':('PR', 'preliminary'), 'Para Aprovação':('FA', 'for approval'), 'Para Informação':('FI', 'for information'),
                     'Para Comentários':('CO', 'for comments'), 'Liberado para Execução':('RE','released for execution'), 
                     'Liberado para Detalhamento':('RD', 'released for detailing'), 'Conforme Construído':('AB', 'as built'), 
                     'Cancelado':('CA','canceled')}
-        if ext == 'dwg':
-            pos = 0
-        else:
-            pos = 1
         campos = f'"Numero_do_cliente":"{nome_doc}"'
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
@@ -141,14 +135,24 @@ def get_response(nome_doc, tipo_item, ext):
         greendocs_data['NumeroRevisao'] = f"0{int(greendocs_data['NumeroRevisao'])+1}"
         greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
-        if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
-            titulo_3 = 'comum'
-        else:
-            titulo_3 = ilhas[greendocs_data['Numero_do_cliente'][:4]]
-        greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].split('-')[0]
-        greendocs_data['Titulo'] = 'projeto star - '+titulo_3
         greendocs_data['Numero_Revisao'] = greendocs_data.pop('NumeroRevisao')
-        greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[pos]
+        number = greendocs_data['Numero_do_cliente']
+        if ext == 'dwg':
+            greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[0]
+            if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
+                titulo_3 = 'comum'
+            else:
+                titulo_3 = ilhas[number[:4]][0]
+            greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].split('-')[0]
+            greendocs_data['Titulo'] = 'projeto star - '+titulo_3
+        else:
+            greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[1]
+            if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
+                titulo_3 = 'common'
+            else:
+                titulo_3 = ilhas[number[:4]][1]
+            greendocs_data['Titulo_Doc_Projeto'] = f'{number[:3]} - {number[:3]} - {areas[number[:3]]}'
+            greendocs_data['Titulo'] = f'{number[:4]} - {titulo_3}'
         nome_doc = greendocs_data['Nome_Documento']
     greendocs_data = {x:greendocs_data[x].lower() for x in greendocs_data}
     return greendocs_data, nome_doc
