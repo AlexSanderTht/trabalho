@@ -50,7 +50,7 @@ def translate(template):
     try:
         template = "P:/TRANSF/RMO/list_sup.xlsx"
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=2, skiprows=11, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)
         #Carrega o arquivo de faltantes.
         #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
@@ -63,7 +63,7 @@ def translate(template):
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     #Lista de materiais em inglês.
     not_list = []
@@ -78,25 +78,25 @@ def translate(template):
             con.commit()
         else:
             not_list.append(row[0])
-    #Lista de suportes faltantes.
+    #Lista de suportes primários faltantes.
     for index, row in pd_sheet.iterrows():
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
         key = cursor.fetchone()
-        peso = row[5]
+        peso = verifica_valor(row[5], float)
         
-        if peso == "-":
-            peso = 0
+        if type(peso) != float:
+            peso = 0.0
         
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                             tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
                                values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {
-                               (float(peso))}, '{row[6]}')""")
+                               (peso)}, '{row[6]}')""")
             
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 
                            tb_psup_eng_desc = '{row[2]}',
-                           tb_psup_weight = {float(peso)}
+                           tb_psup_weight = {peso}
                            where tb_psup_code = '{row[0]}'""") 
         con.commit()
     #Aba DC, insere o DC com peso e descrição.
