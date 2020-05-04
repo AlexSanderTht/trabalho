@@ -232,7 +232,10 @@ def get_response(nome_doc, tipo_item, ext=None):
         response_doc = request1.json()[0]
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'NumeroRevisao',
                                                    'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
-        greendocs_data['NumeroRevisao'] = f"0{int(greendocs_data['NumeroRevisao'])+1}"
+        if response_doc['NomeAtividade'] == 'Aprovado.':
+            greendocs_data['NumeroRevisao'] = f"0{int(greendocs_data['NumeroRevisao'])+1}"
+        else:
+            greendocs_data['NumeroRevisao'] = f"0{int(greendocs_data['NumeroRevisao'])}"
         greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
         greendocs_data['Numero_Revisao'] = f" {greendocs_data.pop('NumeroRevisao')} "
@@ -549,7 +552,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
 
     """
     text = ''
-    flx = '}'
+    new = (False, '}')
     if 0 not in text_error:
         #Agrupa todos os textos.
         for sub_text in text_error.values():
@@ -564,29 +567,44 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
        text = text_error[0]
     #Casos especiais.
     if tipo_item == 30024:
+        #Faz a mudançã de fluxo se necessário.
+        g_rev = get_num_rev(nome_doc, tipo_item)
         if status[0]:
             #AtividadeDestino=Nome_interno
             if rev == 0:
-                flx = '}&AtividadeDestino=Aguardando_emissao'#Aguardando emissão
+                flx = 'AtividadeDestino=Aguardando_emissao'#Aguardando emissão
+            elif rev == g_rev:
+                flx = 'AtividadeDestino=Em_revisao'#Em Alteração
+                new = (True, '}')
             else:
-                flx = '}&GerarRevisao="sim"&AtividadeDestino=Em_revisao'#Em Alteração
+                flx = 'AtividadeDestino=Em_Revisao'#Em Revisão
+                new = (True, '}&GerarRevisao=sim')
+            url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}&RevisaoDocumento={rev}'
+            f'&{flx}')
+            request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         else:
-            #Se o documento estiver errado então não coloca no greendocs.
-            return 'Error'
+            #Caso seja um arquivo de nova revisão e não esteja em conformidade.
+            if rev != g_rev:
+                return 'Error'
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    campos = f'"Resumo_da_Critica":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{flx}'#Insere a var. FLX
+    campos = f'"Resumo_da_Critica":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{new[1]}'#Insere a var. FLX
     url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}&RevisaoDocumento={rev}'
             '&Campos={'+campos)
     #a1.hom.greendocs.net
     #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    if flx != '}':
+    if new[0]:
         #Realiza Upload do arquivo na revisão atual.
         urlf = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
         up = {'file': open(file, 'rb')} #Informa arquivo para Upload
-        r = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        if new[1] == '}':
+            #Atualiza o arquivo.
+            r = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        else:
+            #Insere novo arquivo.
+            r = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         print(r.reason)
     reason = request1.reason
     return reason
