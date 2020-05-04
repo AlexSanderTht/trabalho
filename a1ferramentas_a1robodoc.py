@@ -285,7 +285,7 @@ def file_converter(file):
     """
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
-    area = [0, None, 0, None]#[Yi, Yf, Xi, Xf]
+    area = False
     if '.dwg' in file.lower():
         #Abre o DraftSight.
         for i in range(2):
@@ -312,7 +312,7 @@ def file_converter(file):
         file = file.replace(".dwg", ".pdf")
         settings.PrintOut(1, file)#N copies.
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
-        area = [0, None, 5100, None]
+        area = True
     elif '.xls' in file:
         #Abre o Excel.
         for i in range(2):
@@ -351,7 +351,23 @@ def file_converter(file):
     sleep(5)
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
-    img = img[area[0]:area[1], area[2]:area[3]]
+    if area:
+        #Procura a coluna com a menor soma do centro para a direita.
+        xi=3312#Centro em x.
+        xf=6623#Máximo de colunas.
+        soma_f = 4678*255*3#Quantidade de linhas * Valor do pixel branco * quantidade de colunas
+        soma_i = 4678*255*3
+        for i in range(3312, 6623, 3):
+            soma = img[:, i:i+3].sum()
+            if soma < soma_f:
+                soma_f = soma
+                xf = i
+        for i in range(3312, xf, 3):
+            soma = img[:, i:i+3].sum()
+            if soma < soma_i:
+                soma_i = soma
+                xi = i 
+        img = img[:, xi:xf]#[Yi:Yf, Xi:Xf]
     return img
 
 
