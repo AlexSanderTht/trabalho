@@ -87,7 +87,8 @@ for row in cursor.fetchall():
     code = code_redu(row[2])
     if code != row[1]:
         count+=1
-        #cursor.execute('delete from tb_material where material_id={row[0]}')
+        cursor.execute(f'delete from tb_material where material_id={row[0]}')
+        con.commit()
 #Formata o campo dimensão.
 for index, row in pd_sheet.iterrows():
     material_code, material_extra_1 = code_redu(row[dict_map['material_code']])

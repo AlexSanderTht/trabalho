@@ -23,11 +23,3 @@ select tb_supdc_supplied, tb_supdc_code, tb_rel_psup_supdc_size, tb_rel_psup_sup
                 on tb_rel_primary_suports_dc.tb_rel_psup_supdc_supdc_fk = tb_suports_dc.tb_supdc_pk) 
                 on tb_primary_suports.tb_psup_pk = tb_rel_primary_suports_dc.tb_rel_psup_supdc_psup_fk
                 where tb_primary_suports.tb_psup_code like 'SAC102-8in%';
-
-select * from tb_material where material_code = 'FS102M0400Z';
-
-select * from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id;
-select material_code, material_long_desc, material_short_desc, material_weight, material_extra_1, family_name from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id;
-
-use db_materials;
-select * from tb_material;
