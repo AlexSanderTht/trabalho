@@ -158,7 +158,7 @@ def get_num_rev(nome_doc, tipo_item):
     request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response_id  = request2.json()
-    num_rev = response_id['Numero_Revisao']
+    num_rev = int(response_id['Numero_Revisao'])
     return num_rev
 
 
@@ -355,18 +355,23 @@ def file_converter(file):
         #Procura a coluna com a menor soma do centro para a direita.
         xi=3312#Centro em x.
         xf=6623#Máximo de colunas.
-        soma_f = 4678*255*3#Quantidade de linhas * Valor do pixel branco * quantidade de colunas
-        soma_i = 4678*255*3
-        for i in range(3312, 6623, 3):
-            soma = img[:, i:i+3].sum()
+        soma_f = 4678*255*6#Quantidade de linhas * Valor do pixel branco * quantidade de colunas
+        soma_i = 4678*255*6
+        #Encontra a posição da borda a direita.
+        for i in range(3312, 6623, 6):
+            soma = img[:, i:i+6].sum()
             if soma < soma_f:
                 soma_f = soma
                 xf = i
-        for i in range(3312, xf, 3):
-            soma = img[:, i:i+3].sum()
-            if soma < soma_i:
+        #Encontra o início da legenda, quando não existem mais mudanças.
+        for i in range(xf, 3312, -6):
+            soma = img[:, i-6:i].sum()
+            if soma != soma_i:
                 soma_i = soma
-                xi = i 
+                xi = i
+            else:
+                break
+        print(xi, xf)
         img = img[:, xi:xf]#[Yi:Yf, Xi:Xf]
     return img
 
@@ -560,6 +565,11 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
         id do tipo_item, ambiente do greendocs.
     file : str
         Caminho do arquivo.
+        
+    Raises
+    ------
+    Exception
+        Caso exista alguma falha no upload.
 
     Returns
     -------
@@ -588,20 +598,20 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
         if status[0]:
             #AtividadeDestino=Nome_interno
             if rev == 0:
-                flx = 'AtividadeDestino=Aguardando_emissao'#Aguardando emissão
+                flx = f'RevisaoDocumento={rev}&AtividadeDestino=Aguardando_emissao'#Aguardando emissão
             elif rev == g_rev:
-                flx = 'AtividadeDestino=Em_revisao'#Em Alteração
+                flx = f'RevisaoDocumento={rev}&AtividadeDestino=Em_revisao'#Em Alteração
                 new = (True, '}')
             else:
-                flx = 'AtividadeDestino=Em_Revisao'#Em Revisão
+                flx = f'RevisaoDocumento={rev-1}&AtividadeDestino=Em_Revisao'#Em Revisão
                 new = (True, '}&GerarRevisao=sim')
-            url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}&RevisaoDocumento={rev}'
+            url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
             f'&{flx}')
             request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         else:
             #Caso seja um arquivo de nova revisão e não esteja em conformidade.
             if rev != g_rev:
-                return 'Error'
+                return 'Falha ao gerar nova revisão.'
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
@@ -611,18 +621,26 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     #a1.hom.greendocs.net
     #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    #Verifica se a revisão está correta antes de fazer o upload.
+    if rev != get_num_rev(nome_doc, tipo_item):
+        raise Exception('Falha ao subir revisão, o arquivo não foi alterado.')
+    reason = 'dados inseridos'
     if new[0]:
         #Realiza Upload do arquivo na revisão atual.
         urlf = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
         up = {'file': open(file, 'rb')} #Informa arquivo para Upload
         if new[1] == '}':
             #Atualiza o arquivo.
-            r = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            reason = 'Arquivo atualizado'
         else:
             #Insere novo arquivo.
-            r = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        print(r.reason)
-    reason = request1.reason
+            request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            reason = 'Arquivo inserido'
+    if request1.reason == 'OK':
+        reason = f'{reason} com sucesso.'
+    else:
+        reason = f'{reason} sem sucesso.'    
     return reason
 
 
