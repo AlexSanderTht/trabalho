@@ -645,7 +645,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     return reason
 
 
-def check_files(tipo_item, label=None, path=None):
+def check_files(tipo_item, path=None, label=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -679,7 +679,6 @@ def check_files(tipo_item, label=None, path=None):
     #Cria a pasta dos reports
     if 'greendocs_robodoc' not in listdir('U:/'):
         mkdir('U:/greendocs_robodoc')
-    saveas = 
     bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     for file, nome_doc in list_docs:
@@ -713,8 +712,8 @@ def check_files(tipo_item, label=None, path=None):
             new_file.write(f'Nome Documento: {nome_doc}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
             new_file.write(f'Reason: {reason}\n\n')
-    for file in listdir('U:/greendocs_robodoc'):
-        if 'report' not in file:
-            remove('U:/greendocs_robodoc/'+file)
-    report = 'U:/greendocs_robodoc'
+    #for file in listdir('U:/greendocs_robodoc'):
+    #    if 'report' not in file:
+    #        remove('U:/greendocs_robodoc/'+file)
+    report = 'U:/greendocs_robodoc/report_dwg.txt'
     return report

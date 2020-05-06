@@ -27,6 +27,7 @@ def upload(path):
     elif type(path) != list:
         raise Exception('Erro ao realizar upload.')
     elif not path:
+        #Se lista vazia.
         return None
     tmp = NamedTemporaryFile().name
     fs = FileSystemStorage(location=tmp)
@@ -47,35 +48,9 @@ def robodoc(requests):
     if requests.method == 'POST':
         path = upload(requests.FILES.getlist('path'))
         tipo_item = int(requests.POST.get('tipo_item'))
-        #check_files(extensions)
-    return render(requests, 'robodoc.html', {'tipo_item':[30083, 30024]})
-
-
-
-def a1mat_list(requests):
-    #upload de multiplos arquivos e download de arquivos.
-    if requests.method == 'POST':
-        tipo_lista = requests.POST.get('options')
-        eng = requests.POST.get('english')
-        path = upload(requests.FILES.getlist('path'))
-        file = requests.FILES.get('file1')
-        rev = requests.POST.get('revision')
-        if tipo_lista == "mat_sec":
-            func1, func2, key1, key2, dict_keys = soma_mat_sec, imprimir_mat_sec, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2]}
-        elif tipo_lista == "lst_sec":
-            func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
-        elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
-        elif tipo_lista == "lst_iso":
-            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
-        tip, tip2 = func1(path, label=None, eng=eng)
-        pyxl_wb, pd_wb, title_list = func2(file, tip, rev, tipo_lista, label=None, df2=tip2, eng=eng) #Gera um workbook e um dataframe.
-        pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) #Verifica as mudanças no workbook.
-        #Salva como arquivo temporário.
-        tmp = NamedTemporaryFile().name+'.xlsx'
-        pyxl_wb.save(tmp)
-        return FileResponse(open(tmp, 'rb'), content_type='application/xlsx')
-    return render(requests, 'a1mat_list.html', {'range': range(10)})
+        report = check_files(tipo_item, path)
+        return FileResponse(open(report, 'rb'), content_type='text/plain')
+    return render(requests, 'robodoc.html', {'tipo_item': [30083, 30024]})
 
 
 def manual(requests):
