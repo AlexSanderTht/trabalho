@@ -82,7 +82,7 @@ def verifica_valor(valor, tipo):
     """
     Verifica se o valor é float ou string sem numeros, 
     retorna o valor verificado se estiver tudo certo,
-    se não retorna None.
+    se não retorna o próprio valor.
     """
     try:
         valor = tipo(valor)

@@ -25,7 +25,7 @@ def soma_lst_pri(list_dir, **kwargs):
     mat = DataFrame({"CODE":[nan], "TIPO":[nan], "SFRP":[nan], "L":[nan], "H":[nan], "DESP":[nan], "DESC":[nan], "UNID":[nan], 
                      "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
     mat2 = DataFrame({})
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     label = kwargs.get("label")
     eng = kwargs.get("eng")
@@ -116,7 +116,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
     eng = kwargs.get("eng")
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
     label = kwargs.get("label")
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     mat3 = DataFrame({"CODE":[nan], "DESC":[nan], "UNID":[nan], "TAM":[nan], "QNT":[nan], "SUP":[nan], "L":[nan], "H":[nan]})
     bar = progress_bar(label, df.shape[0], 'ETAPA 2/4')

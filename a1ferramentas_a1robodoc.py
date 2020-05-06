@@ -17,6 +17,7 @@ from numpy import array, rot90, NaN
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from time import sleep, time, strftime
+from tkinter.filedialog import askopenfilename
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from requests import get, put
 from pandas import ExcelFile, isnull, DataFrame
@@ -61,7 +62,7 @@ def download_doc(nome_doc, path):
     """
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
-    arq = path+'/greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = path+'greendocs_robodoc/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem=30083'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
     with open(arq, 'wb') as file:
@@ -776,11 +777,12 @@ def put_text(text_error, nome_doc, rev):
     else:
         status = "IA Falhou"
         text = dict_error[0]
+    # Atualiza os dados do documento
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos='+'{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
-    request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))
+    campos = '{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos={campos}'
+    request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))    
     return request1.reason
-
 
 def check_files(extensions, label=None):
     """
@@ -792,21 +794,22 @@ def check_files(extensions, label=None):
         raise Exception('Selecione pelo menos uma extensão!')
     extensions.append('pdf')
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
+    print(extensions)
     list_docs = get_list_docs(extensions, label)
     if not list_docs:
         return
     #Faz o download do documento e em seguida faz a verificação.
-    path = 'U:'
+    path = 'U:/'
     #path = 'P:/APL/SEA'
     if 'greendocs_robodoc' not in listdir(path):
-        mkdir(path+'/greendocs_robodoc')
+        mkdir(path+'greendocs_robodoc')
     total_len = 0
     for ext in list_docs:
         total_len += len(list_docs[ext])
     bar = progress_bar(label, total_len*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     for ext in list_docs:
-        with open(f'{path}/greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
+        with open(f'{path}greendocs_robodoc/report_{ext}.txt', 'w') as new_file:
             for nome_doc in list_docs[ext]:
                 code_error = ''
                 file = download_doc(nome_doc, path)
@@ -837,10 +840,10 @@ def check_files(extensions, label=None):
                 new_file.write(f'Reason: {reason}\n\n')
     #dtime = time() - time1
     #print(dtime)
-    for file in listdir(path+'/greendocs_robodoc'):
+    for file in listdir(path+'greendocs_robodoc'):
         if 'report' not in file:
-            remove(path+'/greendocs_robodoc/'+file)
-    return path+'/greendocs_robodoc'
+            remove(path+'greendocs_robodoc/'+file)
+    return path+'greendocs_robodoc'
 
 
 #check_files(['xlsx', 'docx', 'dwg'], None)

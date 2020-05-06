@@ -8,4 +8,5 @@ select * from tb_privilege;
 alter table tb_material modify column material_code varchar(15);
 alter table tb_material drop index material_short_desc;
 
-select * from tb_material where material_code = 'TEF46U504231';
+select * from tb_material where material_extra_1 = 'RCA12U0300025031' and material_code = 'RCA12U121031';
+select * from tb_material where material_id = 241860;
