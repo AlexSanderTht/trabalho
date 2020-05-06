@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<title>Robodoc</title>
+	<title>RoboDoc</title>
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
@@ -28,7 +28,7 @@
 		.redo-fieldset {
 			border: 1px solid black;
 			padding : 10px;
-		} 
+		}
 
 		.redo-legend {
 			color: black;
@@ -66,25 +66,26 @@
 </head>
 <body style="background-color: black">
 	<form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data">
+		{% csrf_token %}
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
 		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
-		    <input type="file" id="rev" hidden="hidden"  onchange="selectedFile(event)"/>
-			<button type="button" id="bot-rev" class="custom-button" onclick="clicked('rev')">Escolher</button>
-			<span id="text-rev" style="font-size: 20px">Template/revisão.</span>
-			<br>
-			<br>
-		    <input type="file" id="qry" hidden="hidden"  onchange="selectedFile(event)"/>
-			<button type="button" id="bot-qry" class="custom-button" onclick="clicked('qry')">Escolher</button>
-			<span id="text-qry" style="font-size: 20px">Query do Comos.</span>
+		    <input type="file" id="docs" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
+			<button type="button" id="bot-docs" class="custom-button" onclick="clicked('docs')">Escolher</button>
+			<span id="text-docs" style="font-size: 20px">Pasta com os arquivos.</span>
 		</fieldset>
+		<button style=" height: 208px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button">Verificar documentos</button>
+		<br>
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
-		    <legend class="reset-this redo-legend" style="color: white">Opções</legend>
-		    <input type="text" name="rev" placeholder="Revisão da lista"><br>
-		    <input type="radio" name="type1" value="dwg"><span class = "select-text">DWG File</span><br>
-			<input type="radio" name="type2" value="xlsx"><span class = "select-text">XLSX File</span><br>
-			<input type="radio" name="type3" value="docx"><span class = "select-text">DOCX File</span><br>
+			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
+			<label for="item">Selecione o ambiente.</label>
+			<select id="item" name="tipo_item">
+				{% for x in tipo_item %}
+					<option value={{x}}>{{x}}</option>
+				{% endfor %}
+			</select>
 		</fieldset>
-		<button style=" height: 114px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button">Gerar Lista</button>
+
+
 	</form>
 
 
@@ -94,15 +95,19 @@
 			$(`#${name}`).click();
 			console.log("oi");
 		}
-		function selectedFile(e) {
-		    var theFile = e.target.files;
-		    if (theFile[0]) {
-				$(`#text-${e.explicitOriginalTarget.id}`).text(theFile[0].name);
+
+		function selectedFolder(e) {
+		    var theFiles = e.target.files;
+		    var relativePath = theFiles[0].webkitRelativePath;
+		    var folder = relativePath.split("/");
+		    console.log(theFiles);
+		    console.log("oi");
+		    if (1) {
+				$(`#text-docs`).text(folder[0]);
 		  	} else {
-		    	$(`#text-${e.explicitOriginalTarget.id}`).innerHTML = "Template/revisão.";
+		    	$(`#text-docs`).innerHTML = "Pasta com os arquivos.";
 			}
 		}
-		
 
 	</script>
 </body>

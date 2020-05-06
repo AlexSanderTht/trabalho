@@ -44,14 +44,13 @@ def check_path(path, label=None):
 
     """
     list_docs = []
-    files = listdir(path)
-    bar = progress_bar(label, len(files), 'ETAPA 1/2 - Verificando Pendências')
+    bar = progress_bar(label, len(path), 'ETAPA 1/2 - Verificando Pendências')
     next(bar)  
-    for file in files:
+    for file in path:
         ext = file.split('.')[-1]
-        nome_doc = file.replace('.'+ext, '')
+        nome_doc = file.split('/')[-1].replace('.'+ext, '')
         if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf'):
-            list_docs.append((path+'/'+file, nome_doc))
+            list_docs.append((file, nome_doc))
         next(bar)
     return list_docs
 
@@ -680,6 +679,7 @@ def check_files(tipo_item, label=None, path=None):
     #Cria a pasta dos reports
     if 'greendocs_robodoc' not in listdir('U:/'):
         mkdir('U:/greendocs_robodoc')
+    saveas = 
     bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2 - Verificando Arquivos')
     next(bar)
     for file, nome_doc in list_docs:

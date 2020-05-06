@@ -22,14 +22,18 @@ def upload(path):
     """
     Realiza o upload dos arquivos para a pasta de media, ao final retorna uma lista com os caminhos dos arquivos.
     """
-    base = BASE_DIR.replace('templates', 'media\\')
-    fs = FileSystemStorage()
-    if type(path) != list:
+    if type(path) == str:
         path = [path]
+    elif type(path) != list:
+        raise Exception('Erro ao realizar upload.')
+    elif not path:
+        return None
+    tmp = NamedTemporaryFile().name
+    fs = FileSystemStorage(location=tmp)
     list_files = []
     for file in path:
         fs.save(file.name, file)
-        list_files.append(base+file.name)
+        list_files.append(tmp+'/'+file.name)
     return list_files
 
 
@@ -41,33 +45,11 @@ def home(requests):
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
     if requests.method == 'POST':
-        extensions = []
-        if 'type1' in requests.POST:
-            extensions.append(requests.POST['type1'])
-        if 'type2' in requests.POST:
-            extensions.append(requests.POST['type2'])
-        if 'type3' in requests.POST:
-            extensions.append(requests.POST['type3'])
-        print(extensions)
+        path = upload(requests.FILES.getlist('path'))
+        tipo_item = int(requests.POST.get('tipo_item'))
         #check_files(extensions)
-    return render(requests, 'robodoc.html')
+    return render(requests, 'robodoc.html', {'tipo_item':[30083, 30024]})
 
-
-def a1rev(requests):
-    if requests.method == 'POST':
-        key1, key2 = requests.POST.get('key1'), requests.POST.get('key2')
-        tipo_lista = requests.POST.get('options')
-        seq = requests.POST.get('sequence')
-        #print(key1, key2, tipo_lista)    
-        file1, file2 = requests.FILES.get('file1'), requests.FILES.get('file2')
-        pyxl_wb, pd_wb = carregar_excel(file1, file2)
-        #print(type(pyxl_wb), type(pd_wb))
-        pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, 2, seq=seq, tipo_lista=tipo_lista)
-        #Salva como arquivo temporário.
-        tmp = NamedTemporaryFile().name+'.xlsx'
-        pyxl_wb.save(tmp)
-        return FileResponse(open(tmp, 'rb'), content_type='application/xlsx')
-    return render(requests, 'A1Rev.html')
 
 
 def a1mat_list(requests):
@@ -92,7 +74,7 @@ def a1mat_list(requests):
         #Salva como arquivo temporário.
         tmp = NamedTemporaryFile().name+'.xlsx'
         pyxl_wb.save(tmp)
-        return FileResponse(open(tmp, 'rb'), content_type='application/xlsx')                    
+        return FileResponse(open(tmp, 'rb'), content_type='application/xlsx')
     return render(requests, 'a1mat_list.html', {'range': range(10)})
 
 
