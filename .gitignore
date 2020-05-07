@@ -1,2 +1,3 @@
-__pycache__/
-weba1/weba1/__pycache__/
+__pycache__
+weba1/weba1/__pycache__
+.idea

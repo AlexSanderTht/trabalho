@@ -61,6 +61,19 @@
 			margin: 4px;
 		}
 
+        .space { margin-top: 150px; }
+
+        #myProgress {
+          width: 100%;
+          background-color: grey;
+        }
+
+        .myBar {
+          width: 1%;
+          height: 30px;
+          background-color: green;
+        }
+
 	</style>
 
 </head>
@@ -73,18 +86,21 @@
 			<button type="button" id="bot-docs" class="custom-button" onclick="clicked('docs')">Escolher</button>
 			<span id="text-docs" style="font-size: 20px">Pasta com os arquivos.</span>
 		</fieldset>
-		<button style=" height: 208px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button">Verificar documentos</button>
+		<button style=" height: 208px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button" onclick="move(0)">Verificar documentos</button>
 		<br>
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
 			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
-			<label for="item">Selecione o ambiente.</label>
+			<label for="item">Selecione a OS.</label>
 			<select id="item" name="tipo_item">
-				{% for x in tipo_item %}
-					<option value={{x}}>{{x}}</option>
+				{% for tipo, os in tipo_item %}
+					<option value={{tipo}}>{{os}}</option>
 				{% endfor %}
 			</select>
 		</fieldset>
-
+        <br>
+        <div class="space" id="myProgress">
+            <div class="myBar" style="width:{{percent}}%"></div>
+        </div>
 
 	</form>
 

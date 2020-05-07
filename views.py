@@ -12,11 +12,7 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))+'\\weba1\\templates'
 from django.core.files.storage import FileSystemStorage
 from a1ferramentas_a1robodoc import check_files
-from a1ferramentas_a1rev import carregar_excel, revisar_excel
-from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
-from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
-from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
-from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
+
 
 def upload(path):
     """
@@ -29,7 +25,10 @@ def upload(path):
     elif not path:
         #Se lista vazia.
         return None
-    tmp = NamedTemporaryFile().name
+    while True:
+        tmp = NamedTemporaryFile().name
+        if tmp.split('\\')[-1] not in os.listdir(os.path.dirname(tmp)):
+            break
     fs = FileSystemStorage(location=tmp)
     list_files = []
     for file in path:
@@ -49,8 +48,8 @@ def robodoc(requests):
         path = upload(requests.FILES.getlist('path'))
         tipo_item = int(requests.POST.get('tipo_item'))
         report = check_files(tipo_item, path)
-        return FileResponse(open(report, 'rb'), content_type='text/plain')
-    return render(requests, 'robodoc.html', {'tipo_item': [30083, 30024]})
+        return FileResponse(open(report, 'rb'), content_type='application/zip')
+    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')]}, {'percent':50})
 
 
 def manual(requests):
