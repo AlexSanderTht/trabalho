@@ -23,6 +23,7 @@ from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
+from a1ferramentas_a1mat_list_sec import soma_mat_lst, imprimir_mat_lst
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
@@ -661,14 +662,14 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
         elif tipo_lista == "lst_iso":
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
+        elif tipo_lista == 'mat_lst':
+            func1, func2, key1, key2, dict_keys = soma_mat_lst, imprimir_mat_lst, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
-        #tip, tip2 = func1(local, label=label, eng=eng)
-        
+
         if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
                 pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=f6_l3, df2=tip2, eng=trans_str.get()) #Gera um workbook e um dataframe.
-                #pyxl_wb, pd_wb, title_list = func2(local_template, tip, rev, tipo_lista, label=label, df2=tip2, eng=eng)
                 if pyxl_wb != None:
                     #Verifica as mudanças no workbook.
                     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) 
@@ -693,7 +694,7 @@ def a1mat_listas_open():
     frame6.focus_set()
     frame6.grab_set()
     frame6.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
-    bg6 = Canvas(frame6, bg="white", width=400, height=210)
+    bg6 = Canvas(frame6, bg="white", width=400, height=250)
     f6_lf1 = LabelFrame(frame6, text="Arquivos")
     f6_lf1.place(width=400,height=60,x=0,y=0)
     f6_b1 = Button(f6_lf1, text="...", command=sel_dir)
@@ -707,7 +708,7 @@ def a1mat_listas_open():
     f6_b3 = Button(f6_lf1, text="Gerar lista", command=gerar_tip)
     f6_b3.place(width=100, height=40, x=295, y=0)
     f6_lf2 = LabelFrame(frame6, text="Opções")
-    f6_lf2.place(width=400,height=150,x=0,y=60)
+    f6_lf2.place(width=400,height=125,x=0,y=60)
     f6_l3 = Label(f6_lf2, text="Selecione a revisão", bg="#f58c32")
     f6_l3.place(x=190, y=0)
     f6_cb = ttk.Combobox(f6_lf2,values = [0,1,2,3,4,5,6,7,8,9,10],width=10)
@@ -722,8 +723,10 @@ def a1mat_listas_open():
     f6_r3.place(x=5, y=40)
     f6_r4 = Radiobutton(f6_lf2, text="Lista de Isolamento", variable=sel_lista, value="lst_iso" )
     f6_r4.place(x=5, y=60)
+    f6_r4 = Radiobutton(f6_lf2, text="Materiais+Lista de secundários", variable=sel_lista, value="mat_lst" )
+    f6_r4.place(x=5, y=80)
     f6_l3 = Label(frame6, bg="#f58c32", anchor="center")
-    f6_l3.place(width=390, height=40, x=5, y=165)
+    f6_l3.place(width=390, height=65, x=5, y=185)
     bg6.pack()
     frame6.mainloop()
 
@@ -732,7 +735,7 @@ def a1_load_open():
     if Autoriza() == True:
         def read():
                 ler()
-        def abrir_padrão():
+        def abrir_padrao():
             try:
                 startfile("P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx")
             except:
@@ -755,7 +758,7 @@ def a1_load_open():
         #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
         f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Escolha um navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
                    "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
-        f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrão, bg="green")
+        f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrao, bg="green")
         f7_b2.place(width=55, height=15, x=120, y=99)
         f7_l1.place(x=5,y=5)
         f7_bg.pack()
@@ -829,12 +832,6 @@ def a1_robodoc_open():
     """
     Abre a janela do A1RoboDoc.
     """
-    try: #tENTA CARREGAR A PLANILHA COM O BD
-        cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
-    except: #Se não conseguir pede ao usuário fechar
-        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
-    tipos_item = cadastro.parse(sheet_name=2)
-
     def gerar_doc():
         extensions = []
         if check1.get():
@@ -847,6 +844,7 @@ def a1_robodoc_open():
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
+    
     def auto_check():
         new_time = strftime('%H:%M')
         time_hour = int(new_time.split(':')[0])
@@ -885,12 +883,6 @@ def a1_robodoc_open():
     f_c3.place(width=55, height=20, x=110, y=0)
     f_l2 = Label(frame, bg="#f58c32", anchor="center", text='')
     f_l2.place(width=390, height=40, x=5, y=125)
-    # Cria a combobox com o tipo e descrição do item 
-    ltipo = Label(f_lf2, text="Tipo:",anchor="center")
-    ltipo.place(width=30, height=20, x=175, y=0)
-    cmb_tipo = ttk.Combobox(f_lf2, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "readonly") #readonly
-    cmb_tipo.current(0)
-    cmb_tipo.place(width=170, height=20, x=210, y=0)
     auto_check()
     bg.pack()
     frame.mainloop()

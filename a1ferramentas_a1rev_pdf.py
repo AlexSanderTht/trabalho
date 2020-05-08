@@ -83,6 +83,7 @@ def compare_files3(arq1, arq2):
     ao final retorna um array (img.shape, 4) para todas páginas.
     """
     #Salva todas as páginas do pdf como imagens.
+    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
     file1_pgs = []
     img_seq = []
     pages = convert_from_path(arq1, poppler_path=poppler_path)
@@ -125,41 +126,39 @@ def compare_files3(arq1, arq2):
     return img_seq
 
 
-def compare_files2(arq1, arq2, poppler_path, **kwargs):
+def compare_files2(arq1, arq2, poppler_path, saveas):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
     """
     #Salva todas as páginas do pdf como imagens.
     #Tamanho 485,84*59,41 (cm) Altura do A1
-    file1_pgs = []
+    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
+    path = saveas.replace(saveas.split('/')[-1], '')
+    if saveas.split('/')[-1] not in listdir(path):
+        mkdir(saveas)
     for value in [200, 175, 150, 125, 100]:
-        pages = None
+        pages1 = None
+        pages2 = None
         try:
-            pages = convert_from_path(arq1, dpi=value, poppler_path=poppler_path)
-            if pages != None:
+            pages1 = convert_from_path(arq1, dpi=value, poppler_path=poppler_path)
+            pages2 = convert_from_path(arq2, dpi=value, poppler_path=poppler_path)
+            if pages1 != None and pages2 != None:
                 break
         except:
             pass
+    file1_pgs = []
     arq1 = arq1.replace(".pdf", "")
     c = 0
-    for page in pages:
+    for page in pages1:
         c+=1
         file = f"{arq1}-p{c}.jpg"
         page.save(file, "JPEG")
         file1_pgs.append(file)
     file2_pgs = []
-    for value in [200, 175, 150, 125, 100]:
-        pages = None
-        try:
-            pages = convert_from_path(arq2, dpi=value, poppler_path=poppler_path)
-            if pages != None:
-                break
-        except:
-            pass
     arq2 = arq2.replace(".pdf", "")
     c = 0
-    for page in pages:
+    for page in pages2:
         c+=1
         file = f"{arq2}-p{c}.jpg"
         page.save(file, "JPEG")
@@ -172,59 +171,52 @@ def compare_files2(arq1, arq2, poppler_path, **kwargs):
         img2 = array(Image.open(file2).convert("L"))#Revisão atual.
         img1 = 255*(img1 > 220)#Considerando o ruído.
         img2 = 255*(img2 > 220)
-        if img1.shape != img2.shape:
-            return
-        """
-        #Faz uma varredura para tratar as colisões.
-        img3 = zeros(img2.shape)
-        sz = 5
-        max_i = img3.shape[0]-sz
-        max_j = img3.shape[1]-sz
-        pcs = sz
-        for i in range(0, max_i, pcs):
-            for j in range(0, max_j, pcs):
-                a = img1[i:i+sz, j:j+sz]
-                b = img2[i:i+sz, j:j+sz]
-                c = b - a
-                if 255 in c and -255 in c:
-                    #Caso tenha alguma colisão apenas as novidades devem ser mostradas.
-                    c *= 0 #melhor resultado.
-                    #c = -255*(b == 0)
-                    #c = -255*(c < 0)
-                img3[i:i+sz, j:j+sz] = c
-        """
-        img3 = img2 - img1
-        #Divide em vermelho e verde.
-        img3_rev1 = 255*(img3 > 0)#Linhas removidas
-        img3_rev2 = 255*(img3 < 0)#Linhhs novas
-        img4 = zeros((img2.shape[0], img2.shape[1], 3))
-        #img4 recebe img2 nos três canais.
-        img4[:,:,0] = img2
-        img4[:,:,1] = img2
-        img4[:,:,2] = img2
-        #Pinta de vermelho o que saiu.
-        img4[:,:,0] += img3_rev1
-        img4[:,:,1] -= img3_rev1
-        img4[:,:,2] -= img3_rev1
-        #Pinta de verde o que entrou.
-        img4[:,:,0] -= img3_rev2
-        img4[:,:,1] += img3_rev2
-        img4[:,:,2] -= img3_rev2
-        img4 = maximum(img4, 0)
-        img4 = minimum(img4, 255)
-        #Salva como imagem.
-        img4 = img4.astype("uint8")
-        im4 = Image.fromarray(img4).convert("RGB")
-        saveas = kwargs.get("saveas")
-        if saveas:
-            try:
-                mkdir(saveas)
-            except:
-                pass
-            im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
-        else:
-            im4.save(file2.replace(".jpg", "_rev.jpg"))
-        
+        if img1.shape == img2.shape:
+            """
+            #Faz uma varredura para tratar as colisões.
+            img3 = zeros(img2.shape)
+            sz = 5
+            max_i = img3.shape[0]-sz
+            max_j = img3.shape[1]-sz
+            pcs = sz
+            for i in range(0, max_i, pcs):
+                for j in range(0, max_j, pcs):
+                    a = img1[i:i+sz, j:j+sz]
+                    b = img2[i:i+sz, j:j+sz]
+                    c = b - a
+                    if 255 in c and -255 in c:
+                        #Caso tenha alguma colisão apenas as novidades devem ser mostradas.
+                        c *= 0 #melhor resultado.
+                        #c = -255*(b == 0)
+                        #c = -255*(c < 0)
+                    img3[i:i+sz, j:j+sz] = c
+            """
+            img3 = img2 - img1
+            #Divide em vermelho e verde.
+            img3_rev1 = 255*(img3 > 0)#Linhas removidas
+            img3_rev2 = 255*(img3 < 0)#Linhhs novas
+            img4 = zeros((img2.shape[0], img2.shape[1], 3))
+            #img4 recebe img2 nos três canais.
+            img4[:,:,0] = img2
+            img4[:,:,1] = img2
+            img4[:,:,2] = img2
+            #Pinta de vermelho o que saiu.
+            img4[:,:,0] += img3_rev1
+            img4[:,:,1] -= img3_rev1
+            img4[:,:,2] -= img3_rev1
+            #Pinta de verde o que entrou.
+            img4[:,:,0] -= img3_rev2
+            img4[:,:,1] += img3_rev2
+            img4[:,:,2] -= img3_rev2
+            img4 = maximum(img4, 0)
+            img4 = minimum(img4, 255)
+            #Salva como imagem.
+            img4 = img4.astype("uint8")
+            im4 = Image.fromarray(img4).convert("RGB")
+            sub_path = saveas+'/'+arq2.split('/')[-1]
+            if sub_path.split('/')[-1] not in listdir(saveas):
+                mkdir(sub_path)
+            im4.save(sub_path+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))  
 
 
 def compare_files(arq1, arq2, **kwargs):
@@ -232,6 +224,7 @@ def compare_files(arq1, arq2, **kwargs):
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
     """
+    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
     pages = convert_from_path(arq1, poppler_path=poppler_path)
     file1 = arq1.replace(".pdf", "")
     c = 0
@@ -342,7 +335,7 @@ def compare_path(path1, path2, poppler_path, **kwargs):
             """
             try:
                 #img_seq.append(compare_files3(arq1, arq2))
-                compare_files2(arq1, arq2, poppler_path, saveas=saveas)
+                compare_files2(arq1, arq2, poppler_path, saveas)
                 file_count += 1
             except:
                 pass

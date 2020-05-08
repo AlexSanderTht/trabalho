@@ -752,23 +752,8 @@ def get_text_error(text_data, greendocs_data, ext):
         text_error.append((ind, erros[ind]))
     return text_error
 
-def auth_gd(): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
-    #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e sehha
-    try:
-        with open('P:/APL/SEA/A1Ferramentas/greendocs.txt') as file:
-            gr_auth = file.read()
-    except:
-        greendocs_log = askopenfilename("Selecione o TXT com apenas login: e senha: (deve ter ':') do Greendocs separados por linha!")
-        if "greendocs.txt" in greendocs_log:
-            with open(greendocs_log) as file:
-                    gr_auth = file.read() 
-        else:
-            messagebox.showerror("Erro de Arquivo","Selecione um arquivo válido (NOME = greendocs.txt) com novo login/senha master do GD!")
-            exit
-    authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
-    return authen
 
-def put_text(text_error, nome_doc, rev, tipo_item, arq):
+def put_text(text_error, nome_doc, rev):
     """
     Atualiza o campo de revisão da crítica.
     """
@@ -781,29 +766,15 @@ def put_text(text_error, nome_doc, rev, tipo_item, arq):
         if text:
             status = "IA Verificou e encontrou erros"
         else:
-            #Função fluxo
-            if rev == 0: #A única excessão éa revisão 0
-                flx = '"AtividadeDestino":"Aguardando emissão"'
-            else:
-                flx = '"AtividadeDestino":"Em Alteração"'
-
             status = "IA Verificou e não encontrou erros"
     else:
         status = "IA Falhou"
         text = dict_error[0]
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")#Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    campos = '{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"'+flx+'}'#Insere a var. FLX
+    campos = '{"Resumo_da_Critica":"'+text+'","Status":"'+status+'","IA_VERIFICOU":"True"}'
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome_doc}&TipoItem=30083&RevisaoDocumento={rev}&Campos={campos}'
-    request1 = put(url, auth=auth_gd())
-    
-    #Realiza Upload do arquivo
-    urlf = f'https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
-    up = {'file': open(arq, 'rb')} #Informa arquivo para Upload
-    r = put(urlf,files=up,auth=auth_gd())
-    
-    print(r.status_code)
-    
+    request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'fwQ5vS2UZp'))    
     return request1.reason
 
 def check_files(extensions, label=None):
@@ -816,6 +787,7 @@ def check_files(extensions, label=None):
         messagebox.showinfo("Aviso", "Selecione pelo menos uma extensão!")
     extensions.append('pdf')
     #Verifica se o relatório de pendências foi fornecido, se não gera o relatório.
+    print(extensions)
     list_docs = get_list_docs(extensions, label)
     if not list_docs:
         return
