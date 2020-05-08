@@ -32,8 +32,14 @@ from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
+
+"""
+https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=C-07-835462-024-C-DRW-0051&TipoItem=30029&Campos={"Cliente_Doc_Externo":"ANDRITZ",
+"Aprovacao_do_Cliente_":"Não"}&RevisaoDocumento=15&AtividadeInicial=Disponivel_para_informacao&ID_Processo=30036
+"""
+
 def a1fer_open():
-    startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")    
+    startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")
 
 #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
 def GetUser():
@@ -657,7 +663,7 @@ def a1mat_listas_open():
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
         #tip, tip2 = func1(local, label=label, eng=eng)
-
+        
         if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:

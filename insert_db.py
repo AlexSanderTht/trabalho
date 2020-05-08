@@ -31,7 +31,7 @@ def code_redu(code):
 
 #Modificar file para o arquivo que será utilizado para o insert.
 #file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
-file ="P:/TRANSF/lgs/Pasta1.xlsx"
+file ="P:/TRANSF/RMO/TRADUCAO.xlsx"
 pd_wb = ExcelFile(file)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
 #<<<<<<< HEAD
@@ -46,8 +46,8 @@ dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'materia
             'material_weight':6}
 #Seleciona todas as familias.
 #Selecionar banco e servidor.
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")#Login do SEA
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
+#con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")#Login do SEA
+#con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
 con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
 cursor = con.cursor()
 #Seleciona as familias
