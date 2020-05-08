@@ -22,14 +22,18 @@ def code_redu(code):
                 '2050':'82', '2100':'84', '2150':'86', '2200':'88', '2250':'90', '2300':'92', '2350':'94', '2400':'96', '2450':'98', '2500':'100', '2550':'102',
                 '0003':'00'}
     if len(code) > 15:# and (code[:2] == 'RE' or code[:2] == 'RC' or code[0] == 'T'):
-        for p in range(6, 14):
-            if code[p].isnumeric():
-                break
-        redu_code = code[:p]+code_map[code[p:p+4]]+code_map[code[p+4:p+8]]+code[p+8:]
+        if 'IEBST' in code:
+            redu_code = code.replace('IEBST', 'EBST')
+        else:
+            for p in range(6, 14):
+                if code[p].isnumeric():
+                    break
+            redu_code = code[:p]+code_map[code[p:p+4]]+code_map[code[p+4:p+8]]+code[p+8:]
     else:
         redu_code = code
         code = '-'
     return redu_code, code
+
 
 #Modificar file para o arquivo que será utilizado para o insert.
 file = r'U:\Programas\insert_db\LIST-FOR-SAPNO_SPECS_KLABIN codificada.xls'
@@ -39,12 +43,12 @@ pd_sheet.fillna('-', inplace=True)
 pd_sheet.drop_duplicates([0], keep="last", inplace=True)
 pd_sheet.reset_index(drop=True, inplace=True)
 #Corrigir as posições caso necessário, mapa long_desc = en e short_desc = pt.
-dict_map = {'material_code':0, 'family_name':7, 'material_long_desc':1, 'material_short_desc':2, 'material_dimension':[5,8], 
+dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
             'material_weight':6}
 #Selecionar servidor e banco de acordo com projeto e finalidade.
 #devel = teste; mysql = Produção; db_materials = A1; db_materials_andritz = Andritz, db_materials_mapa = Mapa.
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#login master
 cursor = con.cursor()
 #Seleciona as familias
 famis = ''
@@ -83,7 +87,8 @@ for row in cursor.fetchall():
     code = code_redu(row[2])
     if code != row[1]:
         count+=1
-        #cursor.execute('delete from tb_material where material_id={row[0]}')
+        cursor.execute(f'delete from tb_material where material_id={row[0]}')
+        con.commit()
 #Formata o campo dimensão.
 for index, row in pd_sheet.iterrows():
     material_code, material_extra_1 = code_redu(row[dict_map['material_code']])
@@ -102,19 +107,19 @@ for index, row in pd_sheet.iterrows():
         material_weight = 0.0
     family_id = family_map[row[dict_map['family_name']]]
     if material_extra_1 != '-':
-        cursor.execute(f"select material_id from tb_material where material_extra_1 = '{material_extra_1}' and material_code = '{material_code}'")
+        cursor.execute(f"select material_id from tb_material where material_extra_1 = '{material_extra_1}'")
     else:
         cursor.execute(f"select material_id from tb_material where material_code = '{material_code}'")
     material_id = cursor.fetchone()
     if not material_id:
         text = f"""insert into tb_material (material_code, material_long_desc, material_short_desc, material_unit, 
-        material_unit_buy, material_dimension, material_weight, family_id, material_extra_1) 
+        material_unit_buy, material_dimension, material_weight, family_id, material_extra_1,
+        material_manufacturer, material_supplier, material_extra_2, material_extra_3) 
         values ('{material_code}','{material_long_desc}','{material_short_desc}','{material_unit}','{material_unit_buy}','{material_dimension}',
-        {material_weight},{family_id}, '{material_extra_1}')"""
+        {material_weight},{family_id}, '{material_extra_1}', ' ', ' ', ' ', ' ')"""
         cursor.execute(text)
     else:
         text = f"""update tb_material set
-        material_code = '{material_code}',
         material_long_desc = '{material_long_desc}', 
         material_short_desc = '{material_short_desc}',
         material_unit = '{material_unit}', 
@@ -122,7 +127,11 @@ for index, row in pd_sheet.iterrows():
         material_dimension = '{material_dimension}', 
         material_weight = {material_weight}, 
         family_id = {family_id},
-        material_extra_1 = '{material_extra_1}'
+        material_extra_1 = '{material_extra_1}',
+        material_manufacturer = ' ',
+        material_supplier = ' ',
+        material_extra_2 = ' ',
+        material_extra_3 = ' '
         where material_id = {material_id[0]}"""
         cursor.execute(text)
     con.commit()

@@ -9,6 +9,7 @@ from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
 
+from a1ferramentas_a1rev import verifica_valor
 
 def format_dim(str_num):
     #Retorna o diâmetro formatado. 1.1/5" -> 1.5in
@@ -49,7 +50,7 @@ def translate(template):
     try:
         template = "P:/TRANSF/RMO/list_sup.xlsx"
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=2, skiprows=11, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)
         #Carrega o arquivo de faltantes.
         #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
@@ -62,7 +63,7 @@ def translate(template):
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     #Lista de materiais em inglês.
     not_list = []
@@ -77,25 +78,25 @@ def translate(template):
             con.commit()
         else:
             not_list.append(row[0])
-    #Lista de suportes faltantes.
+    #Lista de suportes primários faltantes.
     for index, row in pd_sheet.iterrows():
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
         key = cursor.fetchone()
-        peso = row[5]
+        peso = verifica_valor(row[5], float)
         
-        if peso == "-":
-            peso = 0
+        if type(peso) != float:
+            peso = 0.0
         
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                             tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
                                values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {
-                               (float(peso))}, '{row[6]}')""")
+                               (peso)}, '{row[6]}')""")
             
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 
                            tb_psup_eng_desc = '{row[2]}',
-                           tb_psup_weight = {float(peso)}
+                           tb_psup_weight = {peso}
                            where tb_psup_code = '{row[0]}'""") 
         con.commit()
     #Aba DC, insere o DC com peso e descrição.
@@ -127,7 +128,27 @@ def translate(template):
             row.at[2] = str(int(row[2]))
         #Converte o valor para float com 2 casas.
         row.at[7] = format_dim(row[7])
+        row.at[13] = verifica_valor(row[13], float)
+        if type(row[13]) != float:
+            row.at[13] = 0.0
         code = f"""{row[0]}-{row[7]}-{row[3]}-{row[2]}"""
+        #Encontra a chave primária da tabela primary_suports.
+        cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", code)
+        key1 = cursor.fetchone()
+        if not key1:
+            cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_eng_desc,
+                                                                tb_psup_h, tb_psup_l, tb_psup_dimension,
+                                                                tb_psup_weight) 
+                               values ('{code}','{row[5]}',
+                               {row[3]}, {row[2]}, '{row[7]}',
+                               {row[13]})""")
+            cursor.execute(f"select last_insert_id() from tb_primary_suports")
+            key1 = cursor.fetchone()
+        else:
+            cursor.execute(f"""update tb_primary_suports set tb_psup_eng_desc = '{row[5]}',
+                           tb_psup_weight = {row[13]}
+                           where tb_psup_code = '{code}'""")
+        con.commit()
         for column in [15, 18, 21, 24, 27, 30, 33]:
             if column > 21:
                 supplied = "In Pieces"
@@ -145,20 +166,6 @@ def translate(template):
                 qnt = 0 #Quando a quantidade é nula
             else:
                 qnt = row[column+2]
-            #Encontra a chave primária da tabela primary_suports.
-            cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", code)
-            key1 = cursor.fetchone()
-            if not key1:
-                cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc,
-                                                                    tb_psup_h, tb_psup_l, tb_psup_dimension) 
-                                   values ('{code}','{row[5]}',
-                                   {row[3]}, {row[2]}, '{row[7]}')""")
-                con.commit()
-                cursor.execute(f"select last_insert_id() from tb_primary_suports")
-                key1 = cursor.fetchone()
-            else:
-                cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[5]}' 
-                               where tb_psup_code = '{code}'""") 
             #Encontra a chave primária da tabela suports_dc.
             if '-' not in dc:
                 cursor.execute("select tb_supdc_pk from tb_suports_dc where tb_supdc_code =?", dc)
