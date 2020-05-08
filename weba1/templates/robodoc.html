@@ -1,4 +1,5 @@
 {% load static %}
+{% load poll_extras %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -99,9 +100,8 @@
 		</fieldset>
         <br>
         <div class="space" id="myProgress">
-            <div class="myBar" style="width:{{percent}}%"></div>
+            <div class="myBar" style="width:{{percent|update_bar}}%"></div>
         </div>
-
 	</form>
 
 

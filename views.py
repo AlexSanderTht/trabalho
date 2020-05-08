@@ -45,11 +45,12 @@ def home(requests):
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
     if requests.method == 'POST':
-        path = upload(requests.FILES.getlist('path'))
-        tipo_item = int(requests.POST.get('tipo_item'))
-        report = check_files(tipo_item, path)
-        return FileResponse(open(report, 'rb'), content_type='application/zip')
-    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')]}, {'percent':50})
+        pass
+        #path = upload(requests.FILES.getlist('path'))
+        #tipo_item = int(requests.POST.get('tipo_item'))
+        #report = check_files(tipo_item, path)
+        #return FileResponse(open(report, 'rb'), content_type='application/zip')
+    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')], 'percent':1})
 
 
 def manual(requests):
