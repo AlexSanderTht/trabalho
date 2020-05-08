@@ -5,12 +5,14 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
-from django.http import HttpResponse, FileResponse
+from django.http import HttpResponse, FileResponse, StreamingHttpResponse
 from django.shortcuts import render
 from tempfile import NamedTemporaryFile
+from time import sleep
 import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))+'\\weba1\\templates'
 from django.core.files.storage import FileSystemStorage
+
 from a1ferramentas_a1robodoc import check_files
 
 
@@ -45,11 +47,16 @@ def home(requests):
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
     if requests.method == 'POST':
-        pass
         #path = upload(requests.FILES.getlist('path'))
         #tipo_item = int(requests.POST.get('tipo_item'))
         #report = check_files(tipo_item, path)
         #return FileResponse(open(report, 'rb'), content_type='application/zip')
+
+        def bar(requests):
+            for x in range(1, 100):
+                sleep(5)
+                yield "render(requests, 'robodoc.html', {'percent':x})"
+        return StreamingHttpResponse(bar(requests))
     return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')], 'percent':1})
 
 
