@@ -6,6 +6,7 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 from django.http import HttpResponse, FileResponse, StreamingHttpResponse
+from django.template import loader
 from django.shortcuts import render
 from tempfile import NamedTemporaryFile
 from time import sleep
@@ -46,18 +47,37 @@ def home(requests):
 
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
+    temp = loader.get_template('bar.html')
     if requests.method == 'POST':
-        #path = upload(requests.FILES.getlist('path'))
-        #tipo_item = int(requests.POST.get('tipo_item'))
+        path = upload(requests.FILES.getlist('path'))
+        tipo_item = int(requests.POST.get('tipo_item'))
         #report = check_files(tipo_item, path)
         #return FileResponse(open(report, 'rb'), content_type='application/zip')
+        iterator = check_files(tipo_item, path)
+        def update_bar():
+            for x in iterator:
+                if type(x) != str:
+                    yield temp.render({'percent': x})
+                else:
+                    key = {'content_type':'application/zip'}
+                    yield open(x, 'rb'), **key
+        return StreamingHttpResponse(update_bar())
 
-        def bar(requests):
-            for x in range(1, 100):
-                sleep(5)
-                yield "render(requests, 'robodoc.html', {'percent':x})"
-        return StreamingHttpResponse(bar(requests))
-    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')], 'percent':1})
+    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')]})
+
+
+def bar(requests, iterator=None):
+    temp = loader.get_template('bar.html')
+    if not iterator:
+        def test_bar():
+            for x in range(1, 101):
+                yield x
+        iterator = test_bar()
+    def update_bar():
+        for x in iterator:
+            sleep(1)
+            yield temp.render({'percent':x+0.5})
+    return StreamingHttpResponse(update_bar())
 
 
 def manual(requests):

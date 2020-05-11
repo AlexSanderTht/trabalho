@@ -62,17 +62,17 @@
 			margin: 4px;
 		}
 
-        .space { margin-top: 150px; }
-
-        #myProgress {
-          width: 100%;
-          background-color: grey;
+        #space {
+            margin-top: 150px;
+            width: 100%;
+            background-color: grey;
+            position: fixed;
         }
 
-        .myBar {
-          width: 1%;
-          height: 30px;
-          background-color: green;
+        #myBar {
+            width: 1%;
+            height: 30px;
+            background-color: green;
         }
 
 	</style>
@@ -89,7 +89,7 @@
 		</fieldset>
 		<button style=" height: 208px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button" onclick="move(0)">Verificar documentos</button>
 		<br>
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
+        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
 			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
 			<label for="item">Selecione a OS.</label>
 			<select id="item" name="tipo_item">
@@ -98,12 +98,7 @@
 				{% endfor %}
 			</select>
 		</fieldset>
-        <br>
-        <div class="space" id="myProgress">
-            <div class="myBar" style="width:{{percent|update_bar}}%"></div>
-        </div>
 	</form>
-
 
 	<script type="text/javascript">
 

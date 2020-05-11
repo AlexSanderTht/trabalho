@@ -3,4 +3,4 @@ register = template.Library()
 
 @register.filter(name='update_bar')
 def update_bar(value):
-    return str(int(value))
+    return str(round(value, 2))

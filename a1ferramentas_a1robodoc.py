@@ -53,7 +53,7 @@ def check_path(path, label=None):
         raise Exception('Erro 1: Tipo de dado não suportado.')
     list_docs = []
     bar = progress_bar(label, len(path), 'ETAPA 1/2 - Verificando Pendências')
-    next(bar)  
+    next(bar)
     for file in path:
         ext = file.split('.')[-1]
         nome_doc = file.split('/')[-1].replace('.'+ext, '')
@@ -667,7 +667,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     if request1.reason == 'OK':
         reason = f'{reason} com sucesso.'
     else:
-        reason = f'{reason} sem sucesso.'    
+        reason = f'{reason} sem sucesso.'
     return reason
 
 
@@ -696,35 +696,65 @@ def check_files(tipo_item, path=None, label=None):
         Caminho onde os arquivos de report foram salvos.
 
     """
+    list_docs = []
     if tipo_item not in (30083, 30024):
         raise Exception('tipo_item {tipo_item} fornecido não foi mapeado.')
     elif path:
-        list_docs = check_path(path, label)
+        if type(path) != list:
+            raise Exception('Erro 1: Tipo de dado não suportado.')
+        c=0
+        for file in path:
+            ext = file.split('.')[-1]
+            nome_doc = file.split('/')[-1].replace('.' + ext, '')
+            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf'):
+                list_docs.append((file, nome_doc))
+            c+=1
+            yield 50*c/(len(path))
     else:
-        list_docs = get_list_docs(tipo_item, label)
+        if tipo_item == 30083:
+            projeto = 30030
+        else:
+            raise Exception(f'As pendências não foram mapeadas para {tipo_item}')
+        # Verifica se o documento está em pendência.
+        url1 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Execução"}')
+        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response1 = request1.json()
+        yield 25.0
+        url2 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
+        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response2 = request2.json()
+        response = response1 + response2
+        list_docs = [('', x['Nome_Documento']) for x in response]
+        yield 50.0
+    yield 50.0
     #Cria a pasta dos reports.
     while True:
         tmp = NamedTemporaryFile().name
         if tmp.split('\\')[-1] not in listdir(dirname(tmp)):
             break
     mkdir(tmp)
-    bar = progress_bar(label, len(list_docs)*5, 'ETAPA 2/2 - Verificando Arquivos')
-    next(bar)
+    tam = len(list_docs)*5
+    c=0
     for file, nome_doc in list_docs:
         code_error = ''
         if not file:
             file = download_doc(nome_doc, tipo_item, tmp)
         ext = file.split('.')[-1].lower()
-        next(bar)
+        c += 1
+        yield 50*c/tam+50
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
-        next(bar)
+        c += 1
+        yield 50*c/tam+50
         #Verifica o tipo de arquivo para obter os textos.
         try:
             text_data = text_from_file(file)
         except Exception as error:
             code_error = error
             text_data = None
-        next(bar)
+        c += 1
+        yield 50*c/tam+50
         #Caso o template tenha a tag.
         if code_error:
             text_error = {0: code_error}
@@ -732,10 +762,12 @@ def check_files(tipo_item, path=None, label=None):
             text_error = get_text_error(text_data, greendocs_data, file, tipo_item)#Corrigir para outros ambientes.
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
-        next(bar)
+        c += 1
+        yield 50*c/tam+50
         rev = int(greendocs_data['Numero_Revisao'])
         reason = put_text(text_error, nome_doc, rev, tipo_item, file)
-        next(bar)
+        c += 1
+        yield 50*c/tam+50
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
             new_file.write(f'Nome Documento: {nome_doc}\n')
@@ -745,4 +777,4 @@ def check_files(tipo_item, path=None, label=None):
         for file in listdir(tmp):
             if '.txt' in file:
                 zip.write(tmp+'/'+file, arcname=file)
-    return tmp+'.zip'
+    yield tmp+'.zip'

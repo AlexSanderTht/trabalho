@@ -1,0 +1,29 @@
+{% load static %}
+{% load poll_extras %}
+<!DOCTYPE html>
+<html>
+<head>
+	<title>ProgressBar</title>
+	<meta charset="utf-8">
+	<style type="text/css">
+        #space {
+            margin-top: 150px;
+            width: 100%;
+            background-color: grey;
+            position: fixed;
+        }
+
+        #myBar {
+            width: 1%;
+            height: 30px;
+            background-color: green;
+        }
+	</style>
+
+</head>
+<body style="background-color: black">
+        <div id="space">
+            <div id="myBar" style="width:{{percent|update_bar}}%"></div>
+        </div>
+</body>
+</html>
