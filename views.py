@@ -53,31 +53,34 @@ def robodoc(requests):
         tipo_item = int(requests.POST.get('tipo_item'))
         #report = check_files(tipo_item, path)
         #return FileResponse(open(report, 'rb'), content_type='application/zip')
-        iterator = check_files(tipo_item, path)
-        def update_bar():
+        data = check_files(tipo_item, path)
+        def update_bar(iterator):
             for x in iterator:
                 if type(x) != str:
                     yield temp.render({'percent': x})
                 else:
-                    key = {'content_type':'application/zip'}
-                    yield open(x, 'rb'), **key
-        return StreamingHttpResponse(update_bar())
+                    yield temp.render({'file':x})
+        return StreamingHttpResponse(update_bar(data))
 
     return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')]})
 
 
 def bar(requests, iterator=None):
     temp = loader.get_template('bar.html')
+    file = r'C:\Users\luiz.rocha\AppData\Local\Temp\tmpwcas22up.zip'
     if not iterator:
         def test_bar():
-            for x in range(1, 101):
-                yield x
+            for x in range(1, 101, 10):
+                yield x, file
         iterator = test_bar()
-    def update_bar():
-        for x in iterator:
+    def update_bar(data):
+        for x in data:
             sleep(1)
-            yield temp.render({'percent':x+0.5})
-    return StreamingHttpResponse(update_bar())
+            if x[0] < 90:
+                yield temp.render({'percent':x[0]})
+            else:
+                yield temp.render({'file': x[1]})
+    return StreamingHttpResponse(update_bar(iterator))
 
 
 def manual(requests):
