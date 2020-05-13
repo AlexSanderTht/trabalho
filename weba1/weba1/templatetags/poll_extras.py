@@ -6,8 +6,3 @@ register = template.Library()
 def update_bar(value):
     if type(value) != str:
         return str(round(value, 2))
-
-@register.filter(name='download')
-def download(report):
-    if report:
-        return FileResponse(open(report, 'rb'), content_type='application/zip')

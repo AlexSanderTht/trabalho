@@ -62,8 +62,14 @@
 			margin: 4px;
 		}
 
+        #download {
+            width: 100%;
+            height: 30px;
+            background-color: grey;
+        }
+
         #space {
-            margin-top: 150px;
+            margin-top: 300px;
             width: 100%;
             background-color: grey;
             position: fixed;
@@ -79,7 +85,7 @@
 
 </head>
 <body style="background-color: black">
-	<form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data">
+	<form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" style="position: fixed">
 		{% csrf_token %}
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
 		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
@@ -99,6 +105,14 @@
 			</select>
 		</fieldset>
 	</form>
+    <div id="space">
+        <div id="myBar" style="width:{{percent|update_bar}}%"></div>
+    </div>
+    <form action="{% url 'robodoc' %}"  method="GET"  style="position: fixed; margin-top: 350px">
+        {% csrf_token %}
+        <input type="text" name="file" id="download" value="{{files}}" readonly>
+        <input type="submit"value="Download"/>
+    </form>
 
 	<script type="text/javascript">
 

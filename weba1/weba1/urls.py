@@ -23,6 +23,6 @@ urlpatterns = [
     path('', home),
     path('admin/', admin.site.urls),
     path('robodoc/', robodoc, name='robodoc'),
-    path('bar/', bar),
+    path('bar/', bar, name='bar'),
     path('manual/', manual),
 ]

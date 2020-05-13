@@ -40,6 +40,14 @@ def upload(path):
     return list_files
 
 
+def update_bar(temp, iterator):
+    for x in iterator:
+        if type(x) != str:
+            yield temp.render({'percent': x})
+        else:
+            yield temp.render({'files': x})
+
+
 #Só acessa elementos com o atributo name.
 def home(requests):
     return render(requests, 'index.html')
@@ -47,40 +55,23 @@ def home(requests):
 
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
-    temp = loader.get_template('bar.html')
+    temp = loader.get_template('robodoc.html')
     if requests.method == 'POST':
         path = upload(requests.FILES.getlist('path'))
         tipo_item = int(requests.POST.get('tipo_item'))
-        #report = check_files(tipo_item, path)
-        #return FileResponse(open(report, 'rb'), content_type='application/zip')
         data = check_files(tipo_item, path)
-        def update_bar(iterator):
-            for x in iterator:
-                if type(x) != str:
-                    yield temp.render({'percent': x})
-                else:
-                    yield temp.render({'file':x})
-        return StreamingHttpResponse(update_bar(data))
-
-    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')]})
+        return StreamingHttpResponse(update_bar(temp, data))
+    elif requests.method == 'GET':
+        report = requests.GET.get('file')
+        if report:
+            return FileResponse(open(report, 'rb'), content_type='application/zip')
+    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')],
+                                             'percent':1, 'files':''})
 
 
-def bar(requests, iterator=None):
+def bar(requests):
     temp = loader.get_template('bar.html')
-    file = r'C:\Users\luiz.rocha\AppData\Local\Temp\tmpwcas22up.zip'
-    if not iterator:
-        def test_bar():
-            for x in range(1, 101, 10):
-                yield x, file
-        iterator = test_bar()
-    def update_bar(data):
-        for x in data:
-            sleep(1)
-            if x[0] < 90:
-                yield temp.render({'percent':x[0]})
-            else:
-                yield temp.render({'file': x[1]})
-    return StreamingHttpResponse(update_bar(iterator))
+    return StreamingHttpResponse(update_bar(temp, [x for x in range(1, 101)]))
 
 
 def manual(requests):

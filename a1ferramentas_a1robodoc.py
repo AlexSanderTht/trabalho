@@ -230,7 +230,8 @@ def get_response(nome_doc, tipo_item, ext=None):
                     'Para Informação':(' FI ', 'for information'), 'Para Comentários':(' CO ', 'for comments'), 
                     'Liberado para Execução':(' RE ','released for execution'), 
                     'Liberado para Detalhamento':(' RD ', 'released for detailing'),
-                    'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled')}
+                    'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
+                    'Certificado':(' ', 'certified')}
         campos = f'"Numero_do_cliente":"{nome_doc}"'
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -253,7 +254,7 @@ def get_response(nome_doc, tipo_item, ext=None):
         number = greendocs_data['Numero_do_cliente']
         if ext == 'dwg':
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[0]
-            if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
+            if 'comum' in greendocs_data['Titulo_Doc_Projeto'].lower():
                 titulo_3 = 'comum'
             else:
                 titulo_3 = ilhas[number[:4]][0]
@@ -389,7 +390,7 @@ def file_converter(file):
                 xi = i
             else:
                 break
-        print(xi, xf)
+        #print(xi, xf)
         img = img[:, xi:xf]#[Yi:Yf, Xi:Xf]
     return img
 
@@ -403,7 +404,7 @@ def psm_test(img):
     img : array
         Imagem contendo um texto.
 
-    Yields
+    yields
     ------
     text : str
         texto encontrado e opção de psm utilizada.
@@ -539,6 +540,8 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     error_list = []
     tipo_erros = erros.get(tipo_item)
     rev = int(greendocs_data['Numero_Revisao'])
+    g_rev = get_num_rev(greendocs_data['Nome_Documento']
+                , tipo_item)
     if tipo_erros:
         for key in greendocs_data:
             erro = False
@@ -554,25 +557,21 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                     if greendocs_data['Arquivos'] not in file.lower():
                         erro = True
                 elif key == 'Finalidade_do_documento':
-                    if greendocs_data[key] not in filter_str(text_data, [('rev.', 'reference'), (f'{rev} ', None)]):
-                        erro = True
+                    # Só verifica a finalidade do documento em alteração.!
+                    if rev == g_rev:
+                        if greendocs_data[key] not in filter_str(text_data, [('rev.', 'reference'), (f'{rev} ', None)]):
+                            erro = True
                 elif key == 'Numero_Revisao':
                     if greendocs_data[key] not in filter_str(text_data, [('review', None)]):
                         erro = True
-                elif key == 'Finalidade_do_documento':
-                    #Só verifica a finalidade do documento em alteração.
-                    if int(greendocs_data['Numero_Revisao']) == get_num_rev(greendocs_data['Nome_Documento']
-                            , tipo_item):
-                        if greendocs_data[key] not in text_data:
-                            erro = True
                 else:
                     if greendocs_data[key] not in text_data:
                         erro = True
             if erro:
-                error_list.append(tipo_erros.get(key))
+                error_list.append((tipo_erros.get(key), f' greendocs: {greendocs_data[key]}.'))
     else:
         raise Exception('O ambiente não foi mapeado.')
-    text_error = {x[0]:x[1] for x in error_list}
+    text_error = {x[0]:x[1]+y for x, y in error_list}
     return text_error
 
 
