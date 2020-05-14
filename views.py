@@ -66,7 +66,7 @@ def robodoc(requests):
         if report:
             return FileResponse(open(report, 'rb'), content_type='application/zip')
     return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')],
-                                             'percent':1, 'files':''})
+                                             'percent':0, 'files':''})
 
 
 def bar(requests):

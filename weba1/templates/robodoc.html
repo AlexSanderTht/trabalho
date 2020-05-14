@@ -28,7 +28,7 @@
 
 		.redo-fieldset {
 			border: 1px solid black;
-			padding : 10px;
+			padding : 20px;
 		}
 
 		.redo-legend {
@@ -69,7 +69,7 @@
         }
 
         #space {
-            margin-top: 300px;
+            margin-top: 325px;
             width: 100%;
             background-color: grey;
             position: fixed;
@@ -88,7 +88,7 @@
 	<form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" style="position: fixed">
 		{% csrf_token %}
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
-		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
+		    <legend class="reset-this redo-legend" style="color: white; font-size: 20px">Arquivos</legend>
 		    <input type="file" id="docs" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
 			<button type="button" id="bot-docs" class="custom-button" onclick="clicked('docs')">Escolher</button>
 			<span id="text-docs" style="font-size: 20px">Pasta com os arquivos.</span>
@@ -96,7 +96,7 @@
 		<button style=" height: 208px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button" onclick="move(0)">Verificar documentos</button>
 		<br>
         <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
-			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
+			<legend class="reset-this redo-legend" style="color: white; font-size: 20px">Opções</legend>
 			<label for="item">Selecione a OS.</label>
 			<select id="item" name="tipo_item">
 				{% for tipo, os in tipo_item %}
@@ -106,12 +106,12 @@
 		</fieldset>
 	</form>
     <div id="space">
-        <div id="myBar" style="width:{{percent|update_bar}}%"></div>
+        <div id="myBar" style="width:{{percent|update_bar}}%">{{percent|update_bar}}%</div>
     </div>
-    <form action="{% url 'robodoc' %}"  method="GET"  style="position: fixed; margin-top: 350px">
+    <form action="{% url 'robodoc' %}"  method="GET"  style="position: fixed; margin-top: 375px">
         {% csrf_token %}
         <input type="text" name="file" id="download" value="{{files}}" readonly>
-        <input type="submit"value="Download"/>
+        <input type="submit" class="custom-button" value="Download"/>
     </form>
 
 	<script type="text/javascript">

@@ -21,6 +21,7 @@ from pythoncom import CoInitialize
 from requests import get, put, post
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
+from difflib import SequenceMatcher
 
 from a1ferramentas_a1rev import progress_bar
 #a1.hom.greendocs.net
@@ -241,6 +242,7 @@ def get_response(nome_doc, tipo_item, ext=None):
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
                 raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+        print(nome_doc)
         response_doc = request1.json()[0]
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'NumeroRevisao',
                                                    'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
@@ -261,6 +263,7 @@ def get_response(nome_doc, tipo_item, ext=None):
             greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].split('-')[0]
             greendocs_data['Titulo'] = 'projeto star - '+titulo_3
         else:
+            greendocs_data['Numero_Revisao'] = f'{int(greendocs_data["Numero_Revisao"])}'
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[1]
             if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
                 titulo_3 = 'common'
@@ -478,6 +481,22 @@ def filter_str(text, sub):
     return text
 
 
+def find_string(find_this, in_text):
+    best_result = ''
+    best_value = 0
+    i=0
+    for i in range(len(in_text)):
+        for j in range(1, len(find_this)+1):
+            find_that = find_this[:j]
+            sub_text = in_text[i:i+len(find_that)]
+            len(sub_text)
+            rate = SequenceMatcher(None, find_that, sub_text).ratio()*j/len(find_this)
+            if rate > best_value:
+                best_value = rate
+                best_result = sub_text
+    return best_result, round(best_value, 3)
+
+
 def get_text_error(text_data, greendocs_data, file, tipo_item):
     """
     Cria uma lista com os erros encontrados.
@@ -568,7 +587,9 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                     if greendocs_data[key] not in text_data:
                         erro = True
             if erro:
-                error_list.append((tipo_erros.get(key), f' greendocs: {greendocs_data[key]}.'))
+                result = find_string(greendocs_data[key], text_data)
+                error_list.append((tipo_erros.get(key),
+                                   f' greendocs: {greendocs_data[key]}; documento: {result[0]}; ratio: {result[1]}'))
     else:
         raise Exception('O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
