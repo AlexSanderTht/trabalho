@@ -233,6 +233,8 @@ def get_response(nome_doc, tipo_item, ext=None):
                     'Liberado para Detalhamento':(' RD ', 'released for detailing'),
                     'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
                     'Certificado':(' ', 'certified')}
+        tipo_doc = {'CIV': 'desenho de fundamento civil', 'DIA': 'diagrama de alimentação geral',
+                    'LOE':'layout de abertura de pisos e paredes', 'FLX':'fluxograma'}
         campos = f'"Numero_do_cliente":"{nome_doc}"'
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -242,7 +244,6 @@ def get_response(nome_doc, tipo_item, ext=None):
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
                 raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
-        print(nome_doc)
         response_doc = request1.json()[0]
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'NumeroRevisao',
                                                    'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
@@ -260,7 +261,7 @@ def get_response(nome_doc, tipo_item, ext=None):
                 titulo_3 = 'comum'
             else:
                 titulo_3 = ilhas[number[:4]][0]
-            greendocs_data['Titulo_Doc_Projeto'] = greendocs_data['Titulo_Doc_Projeto'].split('-')[0]
+            greendocs_data['Titulo_Doc_Projeto'] = response_doc['Tipo_de_documento']
             greendocs_data['Titulo'] = 'projeto star - '+titulo_3
         else:
             greendocs_data['Numero_Revisao'] = f'{int(greendocs_data["Numero_Revisao"])}'
@@ -394,6 +395,8 @@ def file_converter(file):
             else:
                 break
         #print(xi, xf)
+        if xf - xi < 600:
+            xi = xf - 1000
         img = img[:, xi:xf]#[Yi:Yf, Xi:Xf]
     return img
 
@@ -485,7 +488,7 @@ def find_string(find_this, in_text):
     best_result = ''
     best_value = 0
     i=0
-    for i in range(len(in_text)):
+    for i in range(len(in_text)-1, 0, -1):
         for j in range(1, len(find_this)+1):
             find_that = find_this[:j]
             sub_text = in_text[i:i+len(find_that)]
@@ -494,6 +497,18 @@ def find_string(find_this, in_text):
             if rate > best_value:
                 best_value = rate
                 best_result = sub_text
+                if len(find_this) > len(best_result):
+                    first_index = 0
+                    last_index = None
+                    for m in range(i, 0, -1):
+                        if in_text[m] == ' ':
+                            first_index = m
+                            break
+                    for n in range(i, len(in_text)):
+                        if in_text[n] == ' ':
+                            last_index = n
+                            break
+                    best_result = in_text[first_index:last_index]
     return best_result, round(best_value, 3)
 
 
@@ -583,6 +598,8 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                 elif key == 'Numero_Revisao':
                     if greendocs_data[key] not in filter_str(text_data, [('review', None)]):
                         erro = True
+                elif key == 'Titulo_Doc_Projeto':
+                    pass
                 else:
                     if greendocs_data[key] not in text_data:
                         erro = True
@@ -593,6 +610,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     else:
         raise Exception('O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
+    text_error.update({55: text_data})
     return text_error
 
 
@@ -792,7 +810,8 @@ def check_files(tipo_item, path=None, label=None):
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
             new_file.write(f'Nome Documento: {nome_doc}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
-            new_file.write(f'Reason: {reason}\n\n')
+            new_file.write(f'Reason: {reason}\n')
+            new_file.write(f'---------------------------------------------\n\n')
     with ZipFile(f'{tmp}.zip', 'w') as zip:
         for file in listdir(tmp):
             if '.txt' in file:
