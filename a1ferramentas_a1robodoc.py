@@ -233,8 +233,6 @@ def get_response(nome_doc, tipo_item, ext=None):
                     'Liberado para Detalhamento':(' RD ', 'released for detailing'),
                     'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
                     'Certificado':(' ', 'certified')}
-        tipo_doc = {'CIV': 'desenho de fundamento civil', 'DIA': 'diagrama de alimentação geral',
-                    'LOE':'layout de abertura de pisos e paredes', 'FLX':'fluxograma'}
         campos = f'"Numero_do_cliente":"{nome_doc}"'
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -244,7 +242,9 @@ def get_response(nome_doc, tipo_item, ext=None):
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
                 raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
-        response_doc = request1.json()[0]
+        response_doc = request1.json()
+        if type(response_doc) == list:
+            response_doc = response_doc[0]
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'NumeroRevisao',
                                                    'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
         if response_doc['NomeAtividade'] == 'Aprovado.':
@@ -320,6 +320,11 @@ def file_converter(file):
         except:
             name = dsdoc.GetSheets()[0].Name#Model
         dsdoc.GetSheet(name).Activate()
+        text_manager = dsdoc.GetTextStyleManager()
+        for text_type in text_manager.GetTextStyles():
+            text_type.Activate()
+            text_type.Font = 'Cambria'
+            text_type.Height = 2.5
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
@@ -376,27 +381,17 @@ def file_converter(file):
     img = array(img)
     if area:
         #Procura a coluna com a menor soma do centro para a direita.
-        xi=3312#Centro em x.
         xf=6623#Máximo de colunas.
         soma_f = 4678*255*6#Quantidade de linhas * Valor do pixel branco * quantidade de colunas
-        soma_i = 4678*255*6
         #Encontra a posição da borda a direita.
-        for i in range(3312, 6623, 6):
-            soma = img[:, i:i+6].sum()
+        for i in range(3312, 6623, 3):
+            soma = img[:, i:i+3].sum()
             if soma < soma_f:
                 soma_f = soma
                 xf = i
         #Encontra o início da legenda, quando não existem mais mudanças.
-        for i in range(xf, 3312, -6):
-            soma = img[:, i-6:i].sum()
-            if soma != soma_i:
-                soma_i = soma
-                xi = i
-            else:
-                break
-        #print(xi, xf)
-        if xf - xi < 600:
-            xi = xf - 1000
+        xi = xf - 2000
+        print(xi, xf)
         img = img[:, xi:xf]#[Yi:Yf, Xi:Xf]
     return img
 
@@ -442,7 +437,10 @@ def text_from_file(file):
     """
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
     img = file_converter(file)
-    text = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
+    try:
+        text = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
+    except:
+        raise Exception('Tesseract parou de funcionar.')
     return text
     
 
@@ -602,7 +600,10 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                     pass
                 else:
                     if greendocs_data[key] not in text_data:
-                        erro = True
+                        if key == 'TAG' and '3141.C.ESM.0009' in file:
+                            pass
+                        else:
+                            erro = True
             if erro:
                 result = find_string(greendocs_data[key], text_data)
                 error_list.append((tipo_erros.get(key),
@@ -610,7 +611,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     else:
         raise Exception('O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
-    text_error.update({55: text_data})
+    #text_error.update({55: text_data})
     return text_error
 
 
@@ -662,9 +663,9 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
         g_rev = get_num_rev(nome_doc, tipo_item)
         if status[0]:
             #AtividadeDestino=Nome_interno
-            if rev == 0:
-                flx = f'RevisaoDocumento={rev}&AtividadeDestino=Aguardando_emissao'#Aguardando emissão
-            elif rev == g_rev:
+            #if rev == 0:
+            #    flx = f'RevisaoDocumento={rev}&AtividadeDestino=Aguardando_emissao'#Aguardando emissão
+            if rev == g_rev:
                 flx = f'RevisaoDocumento={rev}&AtividadeDestino=Em_revisao'#Em Alteração
                 new = (True, '}')
             else:
@@ -682,7 +683,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
     campos = f'"Resumo_da_Critica":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{new[1]}'#Insere a var. FLX
     url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}'
-           '&TipoItem={tipo_item}&RevisaoDocumento={rev}&Campos={'+campos)
+           f'&TipoItem={tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos)
     #a1.hom.greendocs.net
     #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
