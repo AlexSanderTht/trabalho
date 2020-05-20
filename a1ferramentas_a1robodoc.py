@@ -28,86 +28,6 @@ from a1ferramentas_a1rev import progress_bar
 #greendocs.a1.ind.br
 
 
-def check_path(path, label=None):
-    """
-    Verifica as pendências dentro da pasta.
-
-    Parameters
-    ----------
-    path : list
-        Lista com o caminho de cada arquivos.
-    label : tkinter.Label, optional
-        Objeto do tipo label do Tkinter, ou None para printar no console.
-
-    Raises
-    ------
-    Exception
-        Caso o tipo de dado de path não ser lista.
-
-    Returns
-    -------
-    list_docs : list
-        Lista com os documentos em pendência. (caminho, nome documento)
-
-    """
-    if type(path) != list:
-        raise Exception('Erro 1: Tipo de dado não suportado.')
-    list_docs = []
-    bar = progress_bar(label, len(path), 'ETAPA 1/2 - Verificando Pendências')
-    next(bar)
-    for file in path:
-        ext = file.split('.')[-1]
-        nome_doc = file.split('/')[-1].replace('.'+ext, '')
-        if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf'):
-            list_docs.append((file, nome_doc))
-        next(bar)
-    return list_docs
-
-
-def get_list_docs(tipo_item, label=None):
-    """
-    Verifica se o documento está em pendência e adiciona o nome do documento na lista de documentos para verificação.
-
-    Parameters
-    ----------
-    tipo_item : int
-        id do tipo_item, ambiente do greendocs..
-    label : tkinter.Label, optional
-        Objeto do tipo label do Tkinter, ou None para printar no console.
-
-    Raises
-    ------
-    Exception
-        Caso o tipo_item seja inválido.
-
-    Returns
-    -------
-    list_docs : list
-        Lista com os documentos em pendência. (caminho, nome documento)
-
-    """
-    if tipo_item == 30083:
-        projeto = 30030
-    else:
-        raise Exception(f'As pendências não foram mapeadas para {tipo_item}')
-    bar = progress_bar(label, 2, 'ETAPA 1/2 - Extraindo Pendências')
-    next(bar)
-    #Verifica se o documento está em pendência.
-    url1 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-    '{16:"0|_|Documentos - Verificação DH - Execução"}')
-    request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response1 = request1.json()
-    next(bar)
-    url2 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-    '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
-    request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response2 = request2.json()
-    next(bar)
-    response = response1 + response2
-    list_docs = [('', x['Nome_Documento']) for x in response]
-    return list_docs
-
-
 def download_doc(nome_doc, tipo_item, path):
     """
     Faz o download do documento com base no nome e tipo.
@@ -135,42 +55,13 @@ def download_doc(nome_doc, tipo_item, path):
     url = f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+        raise Exception(f'Erro 4: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     arq = f'{path}/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     with open(arq, 'wb') as file:
         file.write(request2.content)
     return arq
-
-
-def get_num_rev(nome_doc, tipo_item):
-    """
-    Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão.
-    
-    Parameters
-    ----------
-    nome_doc : str
-        nome do documento pelo código A1.
-    tipo_item : int
-        id do tipo_item, ambiente do greendocs.
-
-    Returns
-    -------
-    num_rev : int
-        Número da última revisão.
-
-    """
-    request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
-                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    if request1.reason != 'OK':
-        raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
-    response_doc = request1.json()
-    request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
-                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response_id  = request2.json()
-    num_rev = int(response_id['Numero_Revisao'])
-    return num_rev
 
 
 def get_response(nome_doc, tipo_item, ext=None):
@@ -204,7 +95,7 @@ def get_response(nome_doc, tipo_item, ext=None):
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+            raise Exception(f'Erro 5: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
         response_doc = request1.json()
         request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -368,7 +259,7 @@ def file_converter(file):
         win32_docx.Close()
         #docx.Quit()
     elif '.pdf' not in file:
-        raise Exception('Formato não suportado')
+        raise Exception('Erro 6: Formato não suportado')
     #Segunda conversão de tipo.
     sleep(5)
     pages = convert_from_path(file, poppler_path=poppler_path)
@@ -380,44 +271,34 @@ def file_converter(file):
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     if area:
-        #Procura a coluna com a menor soma do centro para a direita.
-        xf=6623#Máximo de colunas.
-        soma_f = 4678*255*6#Quantidade de linhas * Valor do pixel branco * quantidade de colunas
-        #Encontra a posição da borda a direita.
-        for i in range(3312, 6623, 3):
-            soma = img[:, i:i+3].sum()
-            if soma < soma_f:
-                soma_f = soma
-                xf = i
+        #Procura a fronteira da legenda em 0.75*Y e 0.75*X. 4678x6623px Y*Xpx
+        search = [(6622, 3312, 3509, 'x', 1),
+                  (4677, 2339, -100, 'y', 1),
+                  (6622, 3312, -150, 'x', 2),
+                  (4677, 2339, -150, 'y', 2)]
+        values = [0, 0, 0, 0]#xf, yf, xi, yi
+        pos=0
+        for first, last, const, align, count in search:
+            c = 0
+            for i in range(first, last, -1):
+                #Verifica se o valor atual é zero e se o próximo valor é 1.
+                if align == 'x':
+                    #xi depende de yf
+                    if img[const+values[1], i] < 10 and img[const+values[1], i-1] > 220:
+                        c+=1
+                else:
+                    #yi depende de xf
+                    if img[i, const+values[0]] < 10 and img[i-1, const+values[0]] > 220:
+                        c+=1
+                if c == count:
+                    values[pos] = i
+                    break
+            pos+=1
         #Encontra o início da legenda, quando não existem mais mudanças.
-        xi = xf - 2000
-        print(xi, xf)
-        img = img[:, xi:xf]#[Yi:Yf, Xi:Xf]
+        xf = values[0]
+        yf = values[1]
+        img = img[:yf, :xf]#[yi:yf, xi:xf]
     return img
-
-
-def psm_test(img):
-    """
-    Retorna o texto para cada opção de psm.
-    
-    Parameters
-    ----------
-    img : array
-        Imagem contendo um texto.
-
-    yields
-    ------
-    text : str
-        texto encontrado e opção de psm utilizada.
-
-    """
-    for j in range(14):
-        try:
-            text = image_to_string(img, lang='por', config=f'--psm {j} --oem 1').replace(' \n\n', '')
-        except:
-            text = ''
-        text = f"{text}\n\npsm={j}\n"
-        yield text
 
 
 def text_from_file(file):
@@ -436,13 +317,45 @@ def text_from_file(file):
 
     """
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    img = file_converter(file)
+    try:
+        img = file_converter(file)
+    except Exception as error:
+        return None, str(error)
     try:
         text = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
     except:
-        raise Exception('Tesseract parou de funcionar.')
-    return text
-    
+        raise Exception('Erro 7: Tesseract parou de funcionar.')
+    return text, ''
+
+
+def get_num_rev(nome_doc, tipo_item):
+    """
+    Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão.
+
+    Parameters
+    ----------
+    nome_doc : str
+        nome do documento pelo código A1.
+    tipo_item : int
+        id do tipo_item, ambiente do greendocs.
+
+    Returns
+    -------
+    num_rev : int
+        Número da última revisão.
+
+    """
+    request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    if request1.reason != 'OK':
+        raise Exception(f'Erro 8: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+    response_doc = request1.json()
+    request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    response_id = request2.json()
+    num_rev = int(response_id['Numero_Revisao'])
+    return num_rev
+
 
 def filter_str(text, sub):
     """
@@ -609,7 +522,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                 error_list.append((tipo_erros.get(key),
                                    f' greendocs: {greendocs_data[key]}; documento: {result[0]}; ratio: {result[1]}'))
     else:
-        raise Exception('O ambiente não foi mapeado.')
+        raise Exception('Erro 9: O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
     #text_error.update({55: text_data})
     return text_error
@@ -689,7 +602,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     #Verifica se a revisão está correta antes de fazer o upload.
     if rev != get_num_rev(nome_doc, tipo_item):
-        raise Exception('Falha ao subir revisão, o arquivo não foi alterado.')
+        raise Exception('Erro 10: Falha ao subir revisão, o arquivo não foi alterado.')
     reason = 'dados inseridos'
     if new[0]:
         #Realiza Upload do arquivo na revisão atual.
@@ -737,10 +650,10 @@ def check_files(tipo_item, path=None, label=None):
     """
     list_docs = []
     if tipo_item not in (30083, 30024):
-        raise Exception('tipo_item {tipo_item} fornecido não foi mapeado.')
+        raise Exception('Erro 0: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif path:
         if type(path) != list:
-            raise Exception('Erro 1: Tipo de dado não suportado.')
+            raise Exception('Erro 1: path deve ser uma lista.')
         c=0
         for file in path:
             ext = file.split('.')[-1]
@@ -753,7 +666,7 @@ def check_files(tipo_item, path=None, label=None):
         if tipo_item == 30083:
             projeto = 30030
         else:
-            raise Exception(f'As pendências não foram mapeadas para {tipo_item}')
+            raise Exception(f'Erro 3: As pendências não foram mapeadas para {tipo_item}')
         # Verifica se o documento está em pendência.
         url1 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
                 '{16:"0|_|Documentos - Verificação DH - Execução"}')
@@ -777,7 +690,6 @@ def check_files(tipo_item, path=None, label=None):
     tam = len(list_docs)*5
     c=0
     for file, nome_doc in list_docs:
-        code_error = ''
         if not file:
             file = download_doc(nome_doc, tipo_item, tmp)
         ext = file.split('.')[-1].lower()
@@ -787,11 +699,7 @@ def check_files(tipo_item, path=None, label=None):
         c += 1
         yield 50*c/tam+50
         #Verifica o tipo de arquivo para obter os textos.
-        try:
-            text_data = text_from_file(file)
-        except Exception as error:
-            code_error = error
-            text_data = None
+        text_data, code_error = text_from_file(file)
         c += 1
         yield 50*c/tam+50
         #Caso o template tenha a tag.
