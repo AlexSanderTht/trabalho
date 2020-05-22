@@ -211,11 +211,16 @@ def file_converter(file):
         except:
             name = dsdoc.GetSheets()[0].Name#Model
         dsdoc.GetSheet(name).Activate()
+        viewport = dsdoc.GetSheet(name).GetViewports()
+        if len(viewport) > 2:
+            tipo = 0
+        else:
+            tipo = 1
         text_manager = dsdoc.GetTextStyleManager()
         for text_type in text_manager.GetTextStyles():
             text_type.Activate()
-            text_type.Font = 'Cambria'
-            text_type.Height = 2.5
+            text_type.Font = 'Tw Cen MT Condensed'
+            text_type.Height = 3
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
@@ -272,10 +277,10 @@ def file_converter(file):
     img = array(img)
     if area:
         #Procura a fronteira da legenda em 0.75*Y e 0.75*X. 4678x6623px Y*Xpx
-        search = [(6622, 3312, 3509, 'x', 1),
-                  (4677, 2339, -100, 'y', 1),
-                  (6622, 3312, -150, 'x', 2),
-                  (4677, 2339, -150, 'y', 2)]
+        search = [(6622, 3312, 3509, 'x', 1+tipo),
+                  (4677, 2339, -100, 'y', 1+tipo),
+                  (6622, 3312, -150, 'x', 2+tipo),
+                  (4677, 2339, -150, 'y', 2+tipo)]
         values = [0, 0, 0, 0]#xf, yf, xi, yi
         pos=0
         for first, last, const, align, count in search:
@@ -295,9 +300,14 @@ def file_converter(file):
                     break
             pos+=1
         #Encontra o início da legenda, quando não existem mais mudanças.
+        a = (values[0] - values[2])/56
+        b = (values[1] - values[3])/55
         xf = values[0]
         yf = values[1]
-        img = img[:yf, :xf]#[yi:yf, xi:xf]
+        xi = max(int(xf - 1460*a), 0)
+        yi = 0
+        print(xf, xi, yf, yi)
+        img = img[yi:yf, xi:xf]#[yi:yf, xi:xf]
     return img
 
 
@@ -324,7 +334,8 @@ def text_from_file(file):
     try:
         text = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
     except:
-        raise Exception('Erro 7: Tesseract parou de funcionar.')
+        text = ''
+        #raise Exception('Erro 7: Tesseract parou de funcionar.')
     return text, ''
 
 
@@ -524,7 +535,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     else:
         raise Exception('Erro 9: O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
-    #text_error.update({55: text_data})
+    text_error.update({55: text_data})
     return text_error
 
 
