@@ -276,6 +276,45 @@ def file_converter(file):
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     if area:
+        #Faz a verredura em x para procurar as passagens por zero.
+        #Considera a escala a.
+        xf, xi = 0, 0
+        c=0
+        for i in range(6622, 3312, -1):
+            if img[3509, i] < 220 and img[3509, i-1] > 220:
+                c+=1
+            if c==1 and not xf:
+                xf = i
+            elif c==2 and not xi:
+                xi = i
+            if xf and xi:
+                a = (xf-xi)/56
+                if a <= 1:
+                    break
+                else:
+                    xf = xi
+                    xi = 0
+                    c-=1
+        #Faz a verredura em y para procurar as passagens por zero.
+        #Considera a escala b.
+        yf, yi = 0, 0
+        c=0
+        for j in range(4677, 4187, -1):
+            print(j)
+            if img[j, 4967] < 220 and img[j-1, 4967] > 220:
+                c+=1
+            if c==1 and not yf:
+                yf = j
+            elif c==2 and not yi:
+                yi = j
+            if yf and xi:
+                b = (yf-yi)/55
+                if b <= 1:
+                    break
+                else:
+                    yf = yi
+                    yi = 0
+                    c-=1
         #Procura a fronteira da legenda em 0.75*Y e 0.75*X. 4678x6623px Y*Xpx
         search = [(6622, 3312, 3509, 'x', 1+tipo),
                   (4677, 2339, -100, 'y', 1+tipo),
@@ -539,7 +578,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     return text_error
 
 
-def put_text(text_error, nome_doc, rev, tipo_item, file):
+def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     """
     Atualiza o campo de revisão da crítica.
 
@@ -555,6 +594,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
         id do tipo_item, ambiente do greendocs.
     file : str
         Caminho do arquivo.
+    text_data : str
+        Texto extraido do arquivo.
         
     Raises
     ------
@@ -581,10 +622,12 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     else:
        status = (None, 'IA Falhou')
        text = text_error[0]
+    g_rev = get_num_rev(nome_doc, tipo_item)
+    campo_error = 'Resumo_da_Critica'
     #Casos especiais.
     if tipo_item == 30024:
+        campo_error = 'Observacao'
         #Faz a mudançã de fluxo se necessário.
-        g_rev = get_num_rev(nome_doc, tipo_item)
         if status[0]:
             #AtividadeDestino=Nome_interno
             #if rev == 0:
@@ -593,8 +636,17 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
                 flx = f'RevisaoDocumento={rev}&AtividadeDestino=Em_revisao'#Em Alteração
                 new = (True, '}')
             else:
+                revision = {' pr ':'Preliminar', ' fa ':'Para Aprovação', 
+                    ' fi ':'Para Informação', ' co ':'Para Comentários', 
+                    ' re ':'Liberado para Execução', 
+                    ' rd ':'Liberado para Detalhamento',
+                    ' ab ':'Conforme Construído', ' ca ':'Cancelado'}
+                finalidade = ''
+                for key in revision:
+                    if key in filter_str(text_data, [('rev.', 'reference'), (f'{rev} ', None)]):
+                        finalidade = revision[key]                                         
                 flx = f'RevisaoDocumento={rev-1}&AtividadeDestino=Em_Revisao'#Em Revisão
-                new = (True, '}&GerarRevisao=sim')
+                new = (True, f',"Finalidade_do_documento":"{finalidade}","Revisao_do_cliente":{rev}'+'}&GerarRevisao=sim')
             url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
             f'&{flx}')
             request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -605,14 +657,14 @@ def put_text(text_error, nome_doc, rev, tipo_item, file):
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    campos = f'"Resumo_da_Critica":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{new[1]}'#Insere a var. FLX
+    campos = f'"{campo_error}":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{new[1]}'#Insere a var. FLX
     url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}'
            f'&TipoItem={tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos)
     #a1.hom.greendocs.net
     #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     #Verifica se a revisão está correta antes de fazer o upload.
-    if rev != get_num_rev(nome_doc, tipo_item):
+    if rev != g_rev:
         raise Exception('Erro 10: Falha ao subir revisão, o arquivo não foi alterado.')
     reason = 'dados inseridos'
     if new[0]:
@@ -723,7 +775,7 @@ def check_files(tipo_item, path=None, label=None):
         c += 1
         yield 50*c/tam+50
         rev = int(greendocs_data['Numero_Revisao'])
-        reason = put_text(text_error, nome_doc, rev, tipo_item, file)
+        reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data)
         c += 1
         yield 50*c/tam+50
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
