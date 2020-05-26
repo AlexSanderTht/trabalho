@@ -13,7 +13,7 @@ from PIL import Image
 from win32com.client import Dispatch
 from numpy import array
 from pdf2image import convert_from_path
-from os import listdir, mkdir, remove
+from os import listdir, mkdir
 from os.path import dirname
 from time import sleep, strftime
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
@@ -23,7 +23,6 @@ from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 from difflib import SequenceMatcher
 
-from a1ferramentas_a1rev import progress_bar
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
 
@@ -132,7 +131,7 @@ def get_response(nome_doc, tipo_item, ext=None):
                            "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
-                raise Exception(f'O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+                raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
         response_doc = request1.json()
         if type(response_doc) == list:
             response_doc = response_doc[0]
@@ -165,7 +164,7 @@ def get_response(nome_doc, tipo_item, ext=None):
             greendocs_data['Titulo'] = f'{number[:4]} - {titulo_3}'
         nome_doc = greendocs_data['Nome_Documento']
     else:
-        raise Exception(f'A busca não foi mapeada para {tipo_item}')
+        raise Exception(f'Erro 7: A busca não foi mapeada para {tipo_item}')
     greendocs_data = {x:greendocs_data[x].lower() for x in greendocs_data}
     return greendocs_data, nome_doc
 
@@ -211,15 +210,10 @@ def file_converter(file):
         except:
             name = dsdoc.GetSheets()[0].Name#Model
         dsdoc.GetSheet(name).Activate()
-        viewport = dsdoc.GetSheet(name).GetViewports()
-        if len(viewport) > 2:
-            tipo = 0
-        else:
-            tipo = 1
         text_manager = dsdoc.GetTextStyleManager()
         for text_type in text_manager.GetTextStyles():
             text_type.Activate()
-            text_type.Font = 'Tw Cen MT Condensed'
+            text_type.Font = 'GARABD.TTF'
             text_type.Height = 3
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
@@ -264,7 +258,7 @@ def file_converter(file):
         win32_docx.Close()
         #docx.Quit()
     elif '.pdf' not in file:
-        raise Exception('Erro 6: Formato não suportado')
+        raise Exception('Erro 8: Formato não suportado')
     #Segunda conversão de tipo.
     sleep(5)
     pages = convert_from_path(file, poppler_path=poppler_path)
@@ -300,14 +294,13 @@ def file_converter(file):
         yf, yi = 0, 0
         c=0
         for j in range(4677, 4187, -1):
-            print(j)
             if img[j, 4967] < 220 and img[j-1, 4967] > 220:
                 c+=1
             if c==1 and not yf:
                 yf = j
             elif c==2 and not yi:
                 yi = j
-            if yf and xi:
+            if yf and yi:
                 b = (yf-yi)/55
                 if b <= 1:
                     break
@@ -315,36 +308,8 @@ def file_converter(file):
                     yf = yi
                     yi = 0
                     c-=1
-        #Procura a fronteira da legenda em 0.75*Y e 0.75*X. 4678x6623px Y*Xpx
-        search = [(6622, 3312, 3509, 'x', 1+tipo),
-                  (4677, 2339, -100, 'y', 1+tipo),
-                  (6622, 3312, -150, 'x', 2+tipo),
-                  (4677, 2339, -150, 'y', 2+tipo)]
-        values = [0, 0, 0, 0]#xf, yf, xi, yi
-        pos=0
-        for first, last, const, align, count in search:
-            c = 0
-            for i in range(first, last, -1):
-                #Verifica se o valor atual é zero e se o próximo valor é 1.
-                if align == 'x':
-                    #xi depende de yf
-                    if img[const+values[1], i] < 10 and img[const+values[1], i-1] > 220:
-                        c+=1
-                else:
-                    #yi depende de xf
-                    if img[i, const+values[0]] < 10 and img[i-1, const+values[0]] > 220:
-                        c+=1
-                if c == count:
-                    values[pos] = i
-                    break
-            pos+=1
-        #Encontra o início da legenda, quando não existem mais mudanças.
-        a = (values[0] - values[2])/56
-        b = (values[1] - values[3])/55
-        xf = values[0]
-        yf = values[1]
-        xi = max(int(xf - 1460*a), 0)
-        yi = 0
+        xi = int(xf - 1500*a)
+        yi = int(yf - 4600*b)
         print(xf, xi, yf, yi)
         img = img[yi:yf, xi:xf]#[yi:yf, xi:xf]
     return img
@@ -398,7 +363,7 @@ def get_num_rev(nome_doc, tipo_item):
     request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception(f'Erro 8: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+        raise Exception(f'Erro 9: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     response_doc = request1.json()
     request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -572,7 +537,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                 error_list.append((tipo_erros.get(key),
                                    f' greendocs: {greendocs_data[key]}; documento: {result[0]}; ratio: {result[1]}'))
     else:
-        raise Exception('Erro 9: O ambiente não foi mapeado.')
+        raise Exception('Erro 10: O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
     text_error.update({55: text_data})
     return text_error
@@ -665,7 +630,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     #Verifica se a revisão está correta antes de fazer o upload.
     if rev != g_rev:
-        raise Exception('Erro 10: Falha ao subir revisão, o arquivo não foi alterado.')
+        raise Exception('Erro 11: Falha ao subir revisão, o arquivo não foi alterado.')
     reason = 'dados inseridos'
     if new[0]:
         #Realiza Upload do arquivo na revisão atual.
