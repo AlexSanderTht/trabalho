@@ -214,7 +214,7 @@ def file_converter(file):
         for text_type in text_manager.GetTextStyles():
             text_type.Activate()
             text_type.Font = 'GARABD.TTF'
-            text_type.Height = 3
+            text_type.Height = 2.5
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
@@ -272,46 +272,15 @@ def file_converter(file):
     if area:
         #Faz a verredura em x para procurar as passagens por zero.
         #Considera a escala a.
-        xf, xi = 0, 0
+        xf = 6622
         c=0
         for i in range(6622, 3312, -1):
             if img[3509, i] < 220 and img[3509, i-1] > 220:
                 c+=1
-            if c==1 and not xf:
+            if c==1:
                 xf = i
-            elif c==2 and not xi:
-                xi = i
-            if xf and xi:
-                a = (xf-xi)/56
-                if a <= 1:
-                    break
-                else:
-                    xf = xi
-                    xi = 0
-                    c-=1
-        #Faz a verredura em y para procurar as passagens por zero.
-        #Considera a escala b.
-        yf, yi = 0, 0
-        c=0
-        for j in range(4677, 4187, -1):
-            if img[j, 4967] < 220 and img[j-1, 4967] > 220:
-                c+=1
-            if c==1 and not yf:
-                yf = j
-            elif c==2 and not yi:
-                yi = j
-            if yf and yi:
-                b = (yf-yi)/55
-                if b <= 1:
-                    break
-                else:
-                    yf = yi
-                    yi = 0
-                    c-=1
-        xi = int(xf - 1500*a)
-        yi = int(yf - 4600*b)
-        print(xf, xi, yf, yi)
-        img = img[yi:yf, xi:xf]#[yi:yf, xi:xf]
+        xi = xf - 2050
+        img = img[:, xi:None]#[yi:yf, xi:xf]
     return img
 
 
@@ -369,7 +338,7 @@ def get_num_rev(nome_doc, tipo_item):
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response_id = request2.json()
     num_rev = int(response_id['Numero_Revisao'])
-    return num_rev
+    return num_rev, response_doc['NomeAtividade']
 
 
 def filter_str(text, sub):
@@ -500,7 +469,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     error_list = []
     tipo_erros = erros.get(tipo_item)
     rev = int(greendocs_data['Numero_Revisao'])
-    g_rev = get_num_rev(greendocs_data['Nome_Documento']
+    g_rev, atividade = get_num_rev(greendocs_data['Nome_Documento']
                 , tipo_item)
     if tipo_erros:
         for key in greendocs_data:
@@ -535,11 +504,10 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
             if erro:
                 result = find_string(greendocs_data[key], text_data)
                 error_list.append((tipo_erros.get(key),
-                                   f' greendocs: {greendocs_data[key]}; documento: {result[0]}; ratio: {result[1]}'))
+                                   f' greendocs: {greendocs_data[key]}'))#; documento: {result[0]}; ratio: {result[1]}'))
     else:
         raise Exception('Erro 10: O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
-    text_error.update({55: text_data})
     return text_error
 
 
@@ -587,7 +555,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     else:
        status = (None, 'IA Falhou')
        text = text_error[0]
-    g_rev = get_num_rev(nome_doc, tipo_item)
+    g_rev, atividade = get_num_rev(nome_doc, tipo_item)
     campo_error = 'Resumo_da_Critica'
     #Casos especiais.
     if tipo_item == 30024:
@@ -629,8 +597,10 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     #Verifica se a revisão está correta antes de fazer o upload.
+    g_rev, atividade = get_num_rev(nome_doc, tipo_item)
     if rev != g_rev:
         raise Exception('Erro 11: Falha ao subir revisão, o arquivo não foi alterado.')
+    #elif atividade != 'Aprovado.' or atividade != ''
     reason = 'dados inseridos'
     if new[0]:
         #Realiza Upload do arquivo na revisão atual.
@@ -745,10 +715,11 @@ def check_files(tipo_item, path=None, label=None):
         yield 50*c/tam+50
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
-            new_file.write(f'Nome Documento: {nome_doc}\n')
+            new_file.write(f'Nome Documento: {nome_doc} File: {file.split("/")[-1]}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
+            new_file.write(f'\n{text_data}\n')
             new_file.write(f'Reason: {reason}\n')
-            new_file.write(f'---------------------------------------------\n\n')
+            new_file.write(f'\n{"-"*200}\n\n')
     with ZipFile(f'{tmp}.zip', 'w') as zip:
         for file in listdir(tmp):
             if '.txt' in file:
