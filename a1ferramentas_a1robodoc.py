@@ -220,7 +220,7 @@ def file_converter(file):
         settings.Printer = 'PDF'
         settings.paperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
         settings.Orientation = 0#Portrait
-        settings.SetPrintMargins(0, 0, 0, 0)
+        settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
         settings.PrintOnCenter = True
         settings.scaleToFit = True
         settings.SetPrintRange(1, '', False, 0, 0, 0, 0)
@@ -270,15 +270,30 @@ def file_converter(file):
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     if area:
-        #Faz a verredura em x para procurar as passagens por zero.
-        #Considera a escala a.
         xf = 6622
         c=0
         for i in range(6622, 3312, -1):
-            if img[3509, i] < 220 and img[3509, i-1] > 220:
+            if img[3505:3510, i].sum() < 220*5 and img[3505:3510, i-1].sum() > 220*5:
                 c+=1
-            if c==1:
+            if c==2:
                 xf = i
+                break
+        yf = 4677
+        c=0
+        for j in range(4677, 2338, -1):
+            if img[j, 4960:4965].sum() < 220*5 and img[j-1, 4960:4965].sum() > 220*5:
+                c+=1
+            if c==2:
+                yf = j
+                break
+        xi = 0
+        c=0
+        for i in range(xf, 3312, -1):
+            if img[yf-5:yf, i].sum() < 220*5 and img[yf-5:yf, i-1].sum() > 220*5:
+                c+=1
+            if c==2:
+                xi = i
+                break
         xi = xf - 2050
         img = img[:, xi:None]#[yi:yf, xi:xf]
     return img
@@ -502,7 +517,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                         else:
                             erro = True
             if erro:
-                result = find_string(greendocs_data[key], text_data)
+                #result = find_string(greendocs_data[key], text_data)
                 error_list.append((tipo_erros.get(key),
                                    f' greendocs: {greendocs_data[key]}'))#; documento: {result[0]}; ratio: {result[1]}'))
     else:
