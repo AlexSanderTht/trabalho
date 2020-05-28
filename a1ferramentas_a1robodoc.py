@@ -203,7 +203,7 @@ def file_converter(file):
             except:
                 sleep(10)
         dsapp.AbortRunningCommand()
-        dsapp.Visible = False
+        #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
             name = dsdoc.GetSheets()[1].Name#Layout
@@ -214,7 +214,7 @@ def file_converter(file):
         for text_type in text_manager.GetTextStyles():
             text_type.Activate()
             text_type.Font = 'GARABD.TTF'
-            text_type.Height = 2.5
+            text_type.Height = 1.5
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
@@ -227,7 +227,7 @@ def file_converter(file):
         #AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
         file = file.replace(".dwg", ".pdf")
         settings.PrintOut(1, file)#N copies.
-        dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        #dsapp.CloseDocument(dsdoc.GetPathName(), True)
         area = True
     elif '.xls' in file:
         #Abre o Excel.
@@ -288,14 +288,18 @@ def file_converter(file):
                 break
         xi = 0
         c=0
-        for i in range(xf, 3312, -1):
-            if img[yf-5:yf, i].sum() < 220*5 and img[yf-5:yf, i-1].sum() > 220*5:
-                c+=1
-            if c==2:
-                xi = i
+        for value1, value2 in [(10, 15), (-15, -10)]:
+            if xi:
                 break
-        xi = xf - 2050
-        img = img[:, xi:None]#[yi:yf, xi:xf]
+            for i in range(xf-5, 3312, -1):
+                if img[yf+value1:yf+value2, i].sum() < 220*5 and img[yf+value1:yf+value2, i-1].sum() > 220*5:
+                    c+=1
+                if c==1:
+                    xi = i
+                    break
+        yi=0
+        print(xf, xi, yf, yi)
+        img = img[yi:yf, xi:xf]#[yi:yf, xi:xf]
     return img
 
 
@@ -601,7 +605,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
         else:
             #Caso seja um arquivo de nova revisão e não esteja em conformidade.
             if rev != g_rev:
-                return 'Falha ao gerar nova revisão.'
+                print('Falha ao gerar nova revisão.')
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
