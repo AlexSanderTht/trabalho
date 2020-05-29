@@ -123,27 +123,36 @@ def get_response(nome_doc, tipo_item, ext=None):
                     'Liberado para Detalhamento':(' RD ', 'released for detailing'),
                     'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
                     'Certificado':(' ', 'certified')}
-        campos = f'"Numero_do_cliente":"{nome_doc}"'
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
+            campos = f'"Numero_do_cliente":"{nome_doc}"'
             request1 = get((f"https://a1.hom.greendocs.net/api/v2/items?projeto=30020&idTipoItem={tipo_item}&"
                            "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
                 raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
-        response_doc = request1.json()
-        if type(response_doc) == list:
-            response_doc = response_doc[0]
-        greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'NumeroRevisao',
+            else:
+                response_doc = request1.json()
+                if type(response_doc) == list:
+                    response_doc = response_doc[0]
+                response_doc['Numero_Revisao'] = response_doc.pop('NumeroRevisao')
+        else:
+            response_doc = request1.json()
+            if type(response_doc) == list:
+                response_doc = response_doc[0]
+            request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
+                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            response_id  = request2.json()
+            response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+        greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                    'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
         if response_doc['NomeAtividade'] == 'Aprovado.':
-            greendocs_data['NumeroRevisao'] = f"0{int(greendocs_data['NumeroRevisao'])+1}"
+            greendocs_data['Numero_Revisao'] = f" 0{int(greendocs_data['Numero_Revisao'])+1} "
         else:
-            greendocs_data['NumeroRevisao'] = f"0{int(greendocs_data['NumeroRevisao'])}"
+            greendocs_data['Numero_Revisao'] = f" 0{int(greendocs_data['Numero_Revisao'])} "
         greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
-        greendocs_data['Numero_Revisao'] = f" {greendocs_data.pop('NumeroRevisao')} "
         number = greendocs_data['Numero_do_cliente']
         if ext == 'dwg':
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[0]
@@ -203,7 +212,7 @@ def file_converter(file):
             except:
                 sleep(10)
         dsapp.AbortRunningCommand()
-        #dsapp.Visible = False
+        dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
             name = dsdoc.GetSheets()[1].Name#Layout
@@ -211,10 +220,14 @@ def file_converter(file):
             name = dsdoc.GetSheets()[0].Name#Model
         dsdoc.GetSheet(name).Activate()
         text_manager = dsdoc.GetTextStyleManager()
+        #Aplica o estilo em todos os textos
         for text_type in text_manager.GetTextStyles():
             text_type.Activate()
+            text_type.Height = 3.0
+            text_type.Spacing = 1
             text_type.Font = 'GARABD.TTF'
-            text_type.Height = 1.5
+        #alterar todos os textos para o text_type
+        dsdoc.Rebuild(1)
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
@@ -227,7 +240,7 @@ def file_converter(file):
         #AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
         file = file.replace(".dwg", ".pdf")
         settings.PrintOut(1, file)#N copies.
-        #dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        dsapp.CloseDocument(dsdoc.GetPathName(), True)
         area = True
     elif '.xls' in file:
         #Abre o Excel.
@@ -295,7 +308,7 @@ def file_converter(file):
                 if img[yf+value1:yf+value2, i].sum() < 220*5 and img[yf+value1:yf+value2, i-1].sum() > 220*5:
                     c+=1
                 if c==1:
-                    xi = i
+                    xi = i-5
                     break
         yi=0
         print(xf, xi, yf, yi)
@@ -729,15 +742,15 @@ def check_files(tipo_item, path=None, label=None):
         c += 1
         yield 50*c/tam+50
         rev = int(greendocs_data['Numero_Revisao'])
-        reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data)
+        reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data)#Corrigir para outros ambientes.
         c += 1
         yield 50*c/tam+50
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
             new_file.write(f'Nome Documento: {nome_doc} File: {file.split("/")[-1]}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
-            new_file.write(f'\n{text_data}\n')
             new_file.write(f'Reason: {reason}\n')
+            new_file.write(f'\n{text_data}\n')
             new_file.write(f'\n{"-"*200}\n\n')
     with ZipFile(f'{tmp}.zip', 'w') as zip:
         for file in listdir(tmp):
