@@ -223,21 +223,34 @@ def file_converter(file):
         #Aplica o estilo em todos os textos
         for text_type in text_manager.GetTextStyles():
             text_type.Activate()
-            text_type.Height = 3.0
-            text_type.Spacing = 1
-            text_type.Font = 'GARABD.TTF'
+            text_type.Height = 3.5
+            text_type.Spacing = 0.95
+            text_type.Font = 'gara_bd.ttf'
+        
+        
+        """
+        for block in dsdoc.GetBlockDefinitions():
+            block_entities = block.GetEntities()
+            tam = len(block_entities[0])
+            entities = [(block_entities[0][i], Dispatch(block_entities[1][i])) for i in range(tam)
+                        if block_entities[0][i] == 30]
+            for etype, entity in entities:
+                entity.TextHeight = 5
+                print(entity.Text)
+        """
+        
         #alterar todos os textos para o text_type
-        dsdoc.Rebuild(1)
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
         settings.paperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
-        settings.Orientation = 0#Portrait
         settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-        settings.PrintOnCenter = True
-        settings.scaleToFit = True
-        settings.SetPrintRange(1, '', False, 0, 0, 0, 0)
+        settings.Orientation = 0#Portrait
+        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
         #AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+        settings.scaleToFit = True
+        settings.PrintOnCenter = True
+        settings.PrintSheetLast = True
         file = file.replace(".dwg", ".pdf")
         settings.PrintOut(1, file)#N copies.
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
@@ -308,7 +321,7 @@ def file_converter(file):
                 if img[yf+value1:yf+value2, i].sum() < 220*5 and img[yf+value1:yf+value2, i-1].sum() > 220*5:
                     c+=1
                 if c==1:
-                    xi = i-5
+                    xi = i
                     break
         yi=0
         print(xf, xi, yf, yi)
@@ -618,7 +631,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
         else:
             #Caso seja um arquivo de nova revisão e não esteja em conformidade.
             if rev != g_rev:
-                print('Falha ao gerar nova revisão.')
+                return 'Falha ao gerar nova revisão.'
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
@@ -725,6 +738,7 @@ def check_files(tipo_item, path=None, label=None):
         ext = file.split('.')[-1].lower()
         c += 1
         yield 50*c/tam+50
+        print(nome_doc)
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
         c += 1
         yield 50*c/tam+50
