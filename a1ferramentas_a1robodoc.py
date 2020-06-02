@@ -148,9 +148,9 @@ def get_response(nome_doc, tipo_item, ext=None):
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                    'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
         if response_doc['NomeAtividade'] == 'Aprovado.':
-            greendocs_data['Numero_Revisao'] = f" 0{int(greendocs_data['Numero_Revisao'])+1} "
+            greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])+1}"
         else:
-            greendocs_data['Numero_Revisao'] = f" 0{int(greendocs_data['Numero_Revisao'])} "
+            greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
         greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
         number = greendocs_data['Numero_do_cliente']
@@ -163,7 +163,6 @@ def get_response(nome_doc, tipo_item, ext=None):
             greendocs_data['Titulo_Doc_Projeto'] = response_doc['Tipo_de_documento']
             greendocs_data['Titulo'] = 'projeto star - '+titulo_3
         else:
-            greendocs_data['Numero_Revisao'] = f'{int(greendocs_data["Numero_Revisao"])}'
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[1]
             if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
                 titulo_3 = 'common'
@@ -174,7 +173,7 @@ def get_response(nome_doc, tipo_item, ext=None):
         nome_doc = greendocs_data['Nome_Documento']
     else:
         raise Exception(f'Erro 7: A busca não foi mapeada para {tipo_item}')
-    greendocs_data = {x:greendocs_data[x].lower() for x in greendocs_data}
+    greendocs_data = {x:greendocs_data[x].lower() if greendocs_data[x] else '-' for x in greendocs_data}
     return greendocs_data, nome_doc
 
 
@@ -264,9 +263,15 @@ def file_converter(file):
                 break
             except:
                 sleep(10)
+        excel.DisplayAlerts = False
         win32_wb = excel.Workbooks.open(file)
         file = file.replace('.xlsx', '.pdf')
-        win32_wb.Sheets(1).ExportAsFixedFormat(0, file)
+        sheet = win32_wb.Sheets(1)
+        sheet.Cells.Font.Name = 'Garamond'
+        sheet.Cells.Font.Size = 10
+        sheet.Cells.Font.FontStyle = 'Bold'
+        sheet.Cells.Borders.LineStyle = None
+        sheet.ExportAsFixedFormat(0, file)
         win32_wb.Close()
         #excel.Quit()
     elif '.doc' in file:
@@ -280,6 +285,10 @@ def file_converter(file):
                 sleep(10)
         win32_docx = docx.Documents.Open(file)
         file = file.replace('.docx', '.pdf')
+        sheet = win32_docx.Tables(1)
+        sheet.Range.Font.Name = 'Garamond'
+        sheet.Range.Font.Size = 15
+        sheet.Range.Font.Bold = False
         win32_docx.ExportAsFixedFormat(file, 17)
         win32_docx.Close()
         #docx.Quit()
@@ -350,11 +359,11 @@ def text_from_file(file):
     except Exception as error:
         return None, str(error)
     try:
-        text = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
+        text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
     except:
-        text = ''
+        text_data = ''
         #raise Exception('Erro 7: Tesseract parou de funcionar.')
-    return text, ''
+    return text_data, ''
 
 
 def get_num_rev(nome_doc, tipo_item):
@@ -405,21 +414,15 @@ def filter_str(text, sub):
     """
     for first, last in sub:
         #Verifica a primeira sub.
+        st= 0
         if first:
             if first in text:
                 st = text.index(first)+len(first)
-            else:
-                return ''
-        else:
-            st = 0
         #Verifica a última sub.
+        nd = None
         if last:
             if last in text:
                 nd = text.index(last)
-            else:
-                return ''
-        else:
-            nd = None
         text = text[st:nd]
     return text
 
@@ -533,10 +536,16 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                 elif key == 'Finalidade_do_documento':
                     # Só verifica a finalidade do documento em alteração.!
                     if rev == g_rev:
-                        if greendocs_data[key] not in filter_str(text_data, [('rev.', 'reference'), (f'{rev} ', None)]):
+                        if greendocs_data[key] not in filter_str(text_data.replace('\n', ' '), 
+                                                                 [('rev.', 'reference'), (f' {rev} ', None)]):
                             erro = True
                 elif key == 'Numero_Revisao':
-                    if greendocs_data[key] not in filter_str(text_data, [('review', None)]):
+                    if '.dwg' in file:
+                        rev_str = filter_str(text_data, [('review', None)])
+                    else:
+                        rev_str = filter_str(text_data, [('rev.', 'andritz')])
+                    rev_str = rev_str.replace('\n', ' ').split(' ')
+                    if greendocs_data[key] not in rev_str:
                         erro = True
                 elif key == 'Titulo_Doc_Projeto':
                     pass
@@ -614,15 +623,18 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
                 flx = f'RevisaoDocumento={rev}&AtividadeDestino=Em_revisao'#Em Alteração
                 new = (True, '}')
             else:
-                revision = {' pr ':'Preliminar', ' fa ':'Para Aprovação', 
-                    ' fi ':'Para Informação', ' co ':'Para Comentários', 
-                    ' re ':'Liberado para Execução', 
-                    ' rd ':'Liberado para Detalhamento',
-                    ' ab ':'Conforme Construído', ' ca ':'Cancelado'}
+                revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'), 
+                    'Para Informação':(' FI ', 'for information'), 'Para Comentários':(' CO ', 'for comments'), 
+                    'Liberado para Execução':(' RE ','released for execution'), 
+                    'Liberado para Detalhamento':(' RD ', 'released for detailing'),
+                    'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
+                    'Certificado':(' ', 'certified')}
+                f_str = filter_str(text_data.replace('\n', ' '), [('rev.', 'reference'), (f' {rev} ', None)])
                 finalidade = ''
                 for key in revision:
-                    if key in filter_str(text_data, [('rev.', 'reference'), (f'{rev} ', None)]):
-                        finalidade = revision[key]                                         
+                    if revision[key][0] in f_str or revision[key][1] in f_str:
+                        finalidade = key     
+                        break                                    
                 flx = f'RevisaoDocumento={rev-1}&AtividadeDestino=Em_Revisao'#Em Revisão
                 new = (True, f',"Finalidade_do_documento":"{finalidade}","Revisao_do_cliente":{rev}'+'}&GerarRevisao=sim')
             url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
