@@ -11,17 +11,21 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
-from numpy import array
+from matplotlib import font_manager
+from numpy import array, NaN
+from pandas import DataFrame
 from pdf2image import convert_from_path
 from os import listdir, mkdir
 from os.path import dirname
-from time import sleep, strftime
+from time import sleep, strftime, time
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from pythoncom import CoInitialize
 from requests import get, put, post
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 from difflib import SequenceMatcher
+from threading import Thread
+from queue import Queue
 
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
@@ -151,33 +155,35 @@ def get_response(nome_doc, tipo_item, ext=None):
             greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])+1}"
         else:
             greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
-        greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
+        if greendocs_data['Numero_do_cliente']:
+            greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
+            number = greendocs_data['Numero_do_cliente']
+        else:
+            greendocs_data['Arquivos'] = greendocs_data['Nome_Documento']
+            number = '3120'
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
-        number = greendocs_data['Numero_do_cliente']
         if ext == 'dwg':
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[0]
-            if 'comum' in greendocs_data['Titulo_Doc_Projeto'].lower():
-                titulo_3 = 'comum'
-            else:
-                titulo_3 = ilhas[number[:4]][0]
-            greendocs_data['Titulo_Doc_Projeto'] = response_doc['Tipo_de_documento']
-            greendocs_data['Titulo'] = 'projeto star - '+titulo_3
+            greendocs_data['Titulo_Doc_Projeto'] = ' '#response_doc['Tipo_de_documento']
+            greendocs_data['Titulo'] = (f'projeto star - {ilhas[number[:4]][0]}', 'projeto star - comum')
         else:
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[1]
-            if 'comum' in greendocs_data['Titulo_Doc_Projeto']:
-                titulo_3 = 'common'
-            else:
-                titulo_3 = ilhas[number[:4]][1]
             greendocs_data['Titulo_Doc_Projeto'] = f'{number[:3]} - {number[:3]} - {areas[number[:3]]}'
-            greendocs_data['Titulo'] = f'{number[:4]} - {titulo_3}'
+            greendocs_data['Titulo'] = (f'{number[:4]} - {ilhas[number[:4]][1]}', f'{number[:4]} - common')
         nome_doc = greendocs_data['Nome_Documento']
     else:
         raise Exception(f'Erro 7: A busca não foi mapeada para {tipo_item}')
-    greendocs_data = {x:greendocs_data[x].lower() if greendocs_data[x] else '-' for x in greendocs_data}
+    for key in greendocs_data:
+        if not greendocs_data[key]:
+            greendocs_data[key] = '-'
+        elif type(greendocs_data[key]) == str:
+            greendocs_data[key] = greendocs_data[key].lower()
+        else:
+            greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
     return greendocs_data, nome_doc
 
 
-def file_converter(file):
+def file_converter(file, font):
     """
     Converte o formato do arquivo para pdf e depois jpg, retorna uma imagem.
 
@@ -185,6 +191,8 @@ def file_converter(file):
     ----------
     file : str
         Caminho do arquivo.
+    font : tuple
+        Opção de fonte para (dwg, xls, doc)
 
     Raises
     ------
@@ -199,6 +207,8 @@ def file_converter(file):
     """
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
+    if not font:
+        font = ('gara_bd.ttf', 'Candara Light', 'Arial Narrow')
     CoInitialize()
     area = False
     if '.dwg' in file.lower():
@@ -224,7 +234,7 @@ def file_converter(file):
             text_type.Activate()
             text_type.Height = 3.5
             text_type.Spacing = 0.95
-            text_type.Font = 'gara_bd.ttf'
+            text_type.Font = font[0]
         
         
         """
@@ -265,14 +275,13 @@ def file_converter(file):
                 sleep(10)
         excel.DisplayAlerts = False
         win32_wb = excel.Workbooks.open(file)
-        file = file.replace('.xlsx', '.pdf')
+        file = file.replace('.xlsx', f'_{font[1]}.pdf')
         sheet = win32_wb.Sheets(1)
-        sheet.Cells.Font.Name = 'Garamond'
+        sheet.Cells.Font.Name = font[1]
         sheet.Cells.Font.Size = 10
-        sheet.Cells.Font.FontStyle = 'Bold'
         sheet.Cells.Borders.LineStyle = None
         sheet.ExportAsFixedFormat(0, file)
-        win32_wb.Close()
+        #win32_wb.Close()
         #excel.Quit()
     elif '.doc' in file:
         #Abre o Word.
@@ -283,11 +292,17 @@ def file_converter(file):
                 break
             except:
                 sleep(10)
+        """
+        fonts = []
+        for font in docx.FontNames:
+            fonts.append(font)
+        #"""
+        docx.DisplayAlerts = False
         win32_docx = docx.Documents.Open(file)
-        file = file.replace('.docx', '.pdf')
+        file = file.replace('.docx', f'_{font[2]}.pdf')
         sheet = win32_docx.Tables(1)
-        sheet.Range.Font.Name = 'Garamond'
-        sheet.Range.Font.Size = 15
+        sheet.Range.Font.Name = font[2]
+        sheet.Range.Font.Size = 10
         sheet.Range.Font.Bold = False
         win32_docx.ExportAsFixedFormat(file, 17)
         win32_docx.Close()
@@ -338,7 +353,7 @@ def file_converter(file):
     return img
 
 
-def text_from_file(file):
+def text_from_file(file, font=None):
     """
     Extrai todos os textos de uma imagem.
 
@@ -346,6 +361,8 @@ def text_from_file(file):
     ----------
     file : str
         Caminho do arquivo.
+    font : tuple
+        Opção de fonte para (dwg, xls, doc)
 
     Returns
     -------
@@ -355,7 +372,7 @@ def text_from_file(file):
     """
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
     try:
-        img = file_converter(file)
+        img = file_converter(file, font)
     except Exception as error:
         return None, str(error)
     try:
@@ -365,6 +382,55 @@ def text_from_file(file):
         #raise Exception('Erro 7: Tesseract parou de funcionar.')
     return text_data, ''
 
+
+def test_ocr(file, text_file, fonts):
+    dados = DataFrame({'font':[], 'ratio':[], 'text':[]})
+    c=0
+    for fname in fonts:
+        text = text_from_file(file, (fname, fname.split('.')[0], fname))[0]
+        if text:
+            rate = SequenceMatcher(None, text_file, text).ratio()
+        else:
+            rate = NaN
+        df = DataFrame({'font':[fname], 'ratio':[rate], 'text':[text]})
+        dados = dados.append(df, ignore_index=True)
+        c+=1
+        print(f'{fname} {c} of {len(fonts)}')
+    return dados
+
+
+def quebra_vetor(grupos, vetor):
+    l = len(vetor)#Tamanho do vetor
+    ls = int(round(l/grupos, 0))#Tamanho de cada grupo 
+    sub_x = []
+    for i in range(grupos):
+        start = ls*i
+        if i == grupos-1:
+            stop = None
+        else:
+            stop = ls*(i+1)
+        sub_x.append(vetor[start:stop])
+    return sub_x
+
+
+def mult_test(file, text, mult, fonts):
+    fonts2 = quebra_vetor(mult, fonts)
+    time1 = time()
+    que = Queue()
+    threads_list = []
+    for fontg in fonts2:
+        tr = Thread(target=lambda q, fl, tt, ft : q.put(test_ocr(fl, tt, ft)), 
+                    args=(que, file, text, fontg))
+        threads_list.append(tr)
+    for tr in threads_list:
+        tr.start()
+    for tr in threads_list:
+        tr.join()
+    data_list = DataFrame({})
+    while not que.empty():
+        data_list = data_list.append(que.get())
+    time1 = time() - time1
+    return data_list
 
 def get_num_rev(nome_doc, tipo_item):
     """
@@ -547,8 +613,12 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                     rev_str = rev_str.replace('\n', ' ').split(' ')
                     if greendocs_data[key] not in rev_str:
                         erro = True
-                elif key == 'Titulo_Doc_Projeto':
-                    pass
+                elif key == 'Titulo' and greendocs_data['Numero_do_cliente']:
+                    if greendocs_data[key][0] not in text_data and greendocs_data[key][1] not in text_data:
+                        erro = True
+                elif key == 'Titulo_Doc_Projeto' and greendocs_data['Numero_do_cliente']:
+                    if greendocs_data[key] not in text_data:
+                        erro = True
                 else:
                     if greendocs_data[key] not in text_data:
                         if key == 'TAG' and '3141.C.ESM.0009' in file:
@@ -558,7 +628,8 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
             if erro:
                 #result = find_string(greendocs_data[key], text_data)
                 error_list.append((tipo_erros.get(key),
-                                   f' greendocs: {greendocs_data[key]}'))#; documento: {result[0]}; ratio: {result[1]}'))
+                                   f' greendocs: {greendocs_data[key]}'))
+                #; documento: {result[0]}; ratio: {result[1]}'))
     else:
         raise Exception('Erro 10: O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
@@ -704,6 +775,7 @@ def check_files(tipo_item, path=None, label=None):
 
     """
     list_docs = []
+    yield_dict = {'tipo_item': [(30083, '2094'), (30024, '2121')], 'percent': 0, 'files': ''}
     if tipo_item not in (30083, 30024):
         raise Exception('Erro 0: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif path:
@@ -716,7 +788,8 @@ def check_files(tipo_item, path=None, label=None):
             if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf'):
                 list_docs.append((file, nome_doc))
             c+=1
-            yield 50*c/(len(path))
+            yield_dict['percent'] = 50*c/(len(path))
+            yield yield_dict
     else:
         if tipo_item == 30083:
             projeto = 30030
@@ -727,15 +800,18 @@ def check_files(tipo_item, path=None, label=None):
                 '{16:"0|_|Documentos - Verificação DH - Execução"}')
         request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response1 = request1.json()
-        yield 25.0
+        yield_dict['percent'] = 25.0
+        yield yield_dict
         url2 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
                 '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
         request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response2 = request2.json()
         response = response1 + response2
         list_docs = [('', x['Nome_Documento']) for x in response]
-        yield 50.0
-    yield 50.0
+        yield_dict['percent'] = 50.0
+        yield yield_dict
+    yield_dict['percent'] = 50.0
+    yield yield_dict
     #Cria a pasta dos reports.
     while True:
         tmp = NamedTemporaryFile().name
@@ -749,15 +825,18 @@ def check_files(tipo_item, path=None, label=None):
             file = download_doc(nome_doc, tipo_item, tmp)
         ext = file.split('.')[-1].lower()
         c += 1
-        yield 50*c/tam+50
+        yield_dict['percent'] = 50*c/tam+50
+        yield yield_dict
         print(nome_doc)
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
         c += 1
-        yield 50*c/tam+50
+        yield_dict['percent'] = 50 * c / tam + 50
+        yield yield_dict
         #Verifica o tipo de arquivo para obter os textos.
         text_data, code_error = text_from_file(file)
         c += 1
-        yield 50*c/tam+50
+        yield_dict['percent'] = 50 * c / tam + 50
+        yield yield_dict
         #Caso o template tenha a tag.
         if code_error:
             text_error = {0: code_error}
@@ -766,11 +845,13 @@ def check_files(tipo_item, path=None, label=None):
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
         c += 1
-        yield 50*c/tam+50
+        yield_dict['percent'] = 50 * c / tam + 50
+        yield yield_dict
         rev = int(greendocs_data['Numero_Revisao'])
         reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data)#Corrigir para outros ambientes.
         c += 1
-        yield 50*c/tam+50
+        yield_dict['percent'] = 50 * c / tam + 50
+        yield yield_dict
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
             new_file.write(f'Nome Documento: {nome_doc} File: {file.split("/")[-1]}\n')
@@ -782,4 +863,5 @@ def check_files(tipo_item, path=None, label=None):
         for file in listdir(tmp):
             if '.txt' in file:
                 zip.write(tmp+'/'+file, arcname=file)
-    yield tmp+'.zip'
+    yield_dict['files'] = tmp+'.zip'
+    yield yield_dict

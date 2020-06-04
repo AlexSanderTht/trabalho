@@ -42,10 +42,7 @@ def upload(path):
 
 def update_bar(temp, iterator):
     for x in iterator:
-        if type(x) != str:
-            yield temp.render({'percent': x})
-        else:
-            yield temp.render({'files': x})
+        yield temp.render(x)
 
 
 #Só acessa elementos com o atributo name.
