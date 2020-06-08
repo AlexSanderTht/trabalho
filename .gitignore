@@ -1,4 +1,4 @@
 __pycache__
 weba1/weba1/__pycache__
 .idea
-.pylint
+.pylint.d/
