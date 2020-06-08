@@ -11,8 +11,7 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
 from win32com.client import Dispatch
-from matplotlib import font_manager
-from numpy import array, NaN
+from numpy import array
 from pandas import DataFrame
 from pdf2image import convert_from_path
 from os import listdir, mkdir
@@ -23,9 +22,7 @@ from pythoncom import CoInitialize
 from requests import get, put, post
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
-from difflib import SequenceMatcher
-from threading import Thread
-from queue import Queue
+from numba import jit
 
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
@@ -310,13 +307,13 @@ def file_converter(file, font):
     elif '.pdf' not in file:
         raise Exception('Erro 8: Formato não suportado')
     #Segunda conversão de tipo.
-    sleep(5)
+    #sleep(5)
     pages = convert_from_path(file, poppler_path=poppler_path)
     for page in pages:
         file = file.replace('.pdf', '.jpg')
         page.save(file, "JPEG")
         break
-    sleep(5)
+    #sleep(5)
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
     if area:
@@ -383,54 +380,29 @@ def text_from_file(file, font=None):
     return text_data, ''
 
 
-def test_ocr(file, text_file, fonts):
-    dados = DataFrame({'font':[], 'ratio':[], 'text':[]})
-    c=0
+@jit
+def test_ocr(fonts, greendocs_data, file, tipo_item):
+    dados = []
+    #c=0
     for fname in fonts:
-        text = text_from_file(file, (fname, fname.split('.')[0], fname))[0]
-        if text:
-            rate = SequenceMatcher(None, text_file, text).ratio()
-        else:
-            rate = NaN
-        df = DataFrame({'font':[fname], 'ratio':[rate], 'text':[text]})
-        dados = dados.append(df, ignore_index=True)
-        c+=1
-        print(f'{fname} {c} of {len(fonts)}')
+        time1 = time()
+        text_data = text_from_file(file, (fname, fname, fname))[0]
+        if not text_data:
+            text_data = ''
+        text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
+        rate = len(text_error)
+        df = (rate, fname, text_error)
+        dados.append(df)
+        #c+=1
+        #time1 = time()-time1
+        #print(f'{round(100*c/len(fonts),3)}% delay {round(time1,3)}s')
     return dados
 
-
-def quebra_vetor(grupos, vetor):
-    l = len(vetor)#Tamanho do vetor
-    ls = int(round(l/grupos, 0))#Tamanho de cada grupo 
-    sub_x = []
-    for i in range(grupos):
-        start = ls*i
-        if i == grupos-1:
-            stop = None
-        else:
-            stop = ls*(i+1)
-        sub_x.append(vetor[start:stop])
-    return sub_x
-
-
-def mult_test(file, text, mult, fonts):
-    fonts2 = quebra_vetor(mult, fonts)
-    time1 = time()
-    que = Queue()
-    threads_list = []
-    for fontg in fonts2:
-        tr = Thread(target=lambda q, fl, tt, ft : q.put(test_ocr(fl, tt, ft)), 
-                    args=(que, file, text, fontg))
-        threads_list.append(tr)
-    for tr in threads_list:
-        tr.start()
-    for tr in threads_list:
-        tr.join()
-    data_list = DataFrame({})
-    while not que.empty():
-        data_list = data_list.append(que.get())
-    time1 = time() - time1
-    return data_list
+"""
+time2 = time()
+dados = test_ocr(fonts, greendocs_data, file, tipo_item)
+time2 = time()-time2
+"""
 
 def get_num_rev(nome_doc, tipo_item):
     """
@@ -491,34 +463,6 @@ def filter_str(text, sub):
                 nd = text.index(last)
         text = text[st:nd]
     return text
-
-
-def find_string(find_this, in_text):
-    best_result = ''
-    best_value = 0
-    i=0
-    for i in range(len(in_text)-1, 0, -1):
-        for j in range(1, len(find_this)+1):
-            find_that = find_this[:j]
-            sub_text = in_text[i:i+len(find_that)]
-            len(sub_text)
-            rate = SequenceMatcher(None, find_that, sub_text).ratio()*j/len(find_this)
-            if rate > best_value:
-                best_value = rate
-                best_result = sub_text
-                if len(find_this) > len(best_result):
-                    first_index = 0
-                    last_index = None
-                    for m in range(i, 0, -1):
-                        if in_text[m] == ' ':
-                            first_index = m
-                            break
-                    for n in range(i, len(in_text)):
-                        if in_text[n] == ' ':
-                            last_index = n
-                            break
-                    best_result = in_text[first_index:last_index]
-    return best_result, round(best_value, 3)
 
 
 def get_text_error(text_data, greendocs_data, file, tipo_item):
@@ -610,8 +554,8 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                         rev_str = filter_str(text_data, [('review', None)])
                     else:
                         rev_str = filter_str(text_data, [('rev.', 'andritz')])
-                    rev_str = rev_str.replace('\n', ' ').split(' ')
-                    if greendocs_data[key] not in rev_str:
+                    rev_str = [int(x) if x.isdigit() else x for x in rev_str.replace('\n', ' ').split(' ')]
+                    if int(greendocs_data[key]) not in rev_str:
                         erro = True
                 elif key == 'Titulo' and greendocs_data['Numero_do_cliente']:
                     if greendocs_data[key][0] not in text_data and greendocs_data[key][1] not in text_data:
@@ -626,10 +570,8 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                         else:
                             erro = True
             if erro:
-                #result = find_string(greendocs_data[key], text_data)
                 error_list.append((tipo_erros.get(key),
                                    f' greendocs: {greendocs_data[key]}'))
-                #; documento: {result[0]}; ratio: {result[1]}'))
     else:
         raise Exception('Erro 10: O ambiente não foi mapeado.')
     text_error = {x[0]:x[1]+y for x, y in error_list}
