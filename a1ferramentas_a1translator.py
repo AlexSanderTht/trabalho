@@ -4,7 +4,7 @@ Created on Mon Oct 14 16:25:53 2019
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile, isnull
+from pandas import ExcelFile, isnull, DataFrame
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
@@ -48,7 +48,7 @@ def reformat_dim(str_num):
 
 def translate(template):
     try:
-        template = "P:\TRANSF\RMO\para BD_A1.xlsx"
+        template = "P:\TRANSF\RMO\pesos.xlsx"
         pd_wb = ExcelFile(template)
 
         pd_sheet = pd_wb.parse(sheet_name=0,skiprows=0, header=None)

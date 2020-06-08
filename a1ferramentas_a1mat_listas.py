@@ -37,7 +37,7 @@ def list_template(template, rev, tipo_lista):
         pd_wb = ExcelFile(template)
     except:
         messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
-        return None, None
+        return None, None, None, None
     #Cria a aba DC para lista de primários caso não exista
     if tipo_lista == 'lst_pri' and 'DC' not in pyxl_wb.sheetnames:
         pyxl_wb.create_sheet(title='DC')
@@ -45,6 +45,8 @@ def list_template(template, rev, tipo_lista):
     title_list = pyxl_wb.sheetnames[1:]
     if "COVER A1" in title_list:
         title_list.remove("COVER A1")
+    elif "COVER ARAUCO" in title_list:
+        title_list.remove("COVER ARAUCO")
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb[title_list[1]]
     rev_column=0
@@ -68,31 +70,35 @@ def list_template(template, rev, tipo_lista):
         rev_column-=1
     #Cria a coluna dos IDS em todas as planilhas.
     for title in title_list:
-        pyxl_sheet = pyxl_wb[title]
-        if rev != 0:
-            for i in range(12, pyxl_sheet.max_row+1):
-                if pyxl_sheet.cell(row=i,column=1).value == None:
-                    break
-                if tipo_lista == 'lst_pri':
-                    #Insere o ID para lista de primários.
-                    if title == title_list[0]:
-                        pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""
-                    elif title == title_list[1]:
-                        pyxl_sheet.cell(row=i,column=18).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""                   
-                    elif title == title_list[2]:
-                        pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{pyxl_sheet.cell(row=i,column=6).value}-{pyxl_sheet.cell(row=i,column=7).value}-{int(pyxl_sheet.cell(row=i,column=9).value)}-{int(pyxl_sheet.cell(row=i,column=8).value)}"""                   
-                    elif title == title_list[3]:
-                        pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""                                     
-                elif tipo_lista == 'lst_iso':
-                    #Insere o ID para lista de isolamento.
-                    if title == title_list[0]:
-                        pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
-        else:
-            for j in range(1, 38):#Maior coluna entre todas as listas.
-                try:
-                    pyxl_sheet.cell(row=12,column=j).value = '-'
-                except:
-                    pass
+        #try:
+            pyxl_sheet = pyxl_wb[title]
+            if rev != 0:
+                for i in range(12, pyxl_sheet.max_row+1):
+                    if pyxl_sheet.cell(row=i,column=1).value == None:
+                        break
+                    if tipo_lista == 'lst_pri':
+                        #Insere o ID para lista de primários.
+                        if title == title_list[0]:
+                            pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""
+                        elif title == title_list[1]:
+                            pyxl_sheet.cell(row=i,column=18).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}"""                   
+                        elif title == title_list[2]:
+                            pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{pyxl_sheet.cell(row=i,column=6).value}-{pyxl_sheet.cell(row=i,column=7).value}-{int(pyxl_sheet.cell(row=i,column=9).value)}-{int(pyxl_sheet.cell(row=i,column=8).value)}"""                   
+                        elif title == title_list[3]:
+                            pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""                                     
+                    elif tipo_lista == 'lst_iso':
+                        #Insere o ID para lista de isolamento.
+                        if title == title_list[0]:
+                            pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
+            else:
+                for j in range(1, 38):#Maior coluna entre todas as listas.
+                    try:
+                        pyxl_sheet.cell(row=12,column=j).value = '-'
+                    except:
+                        pass
+        #except Exception as ex:
+        #    messagebox.showerror("Erro!","Deu erro de leitura na linha: "+str(i)+"\nO Erro foi: "+str(ex))
+        #    next
     bk_template = template.replace('.xlsx', '_bk.xlsx')
     pyxl_wb.save(bk_template)
     pd_wb = ExcelFile(bk_template)
