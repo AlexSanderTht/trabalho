@@ -205,7 +205,7 @@ def file_converter(file, font):
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if not font:
-        font = ('gara_bd.ttf', 'Candara Light', 'Arial Narrow')
+        font = ('Arial', 'Mangal', 'Arial Narrow')
     CoInitialize()
     area = False
     if '.dwg' in file.lower():
@@ -218,7 +218,7 @@ def file_converter(file, font):
             except:
                 sleep(10)
         dsapp.AbortRunningCommand()
-        dsapp.Visible = False
+        #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
             name = dsdoc.GetSheets()[1].Name#Layout
@@ -257,7 +257,7 @@ def file_converter(file, font):
         settings.scaleToFit = True
         settings.PrintOnCenter = True
         settings.PrintSheetLast = True
-        file = file.replace(".dwg", ".pdf")
+        file = file.replace(".dwg", f"_{font[0]}.pdf")
         settings.PrintOut(1, file)#N copies.
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
         area = True
@@ -278,7 +278,7 @@ def file_converter(file, font):
         sheet.Cells.Font.Size = 10
         sheet.Cells.Borders.LineStyle = None
         sheet.ExportAsFixedFormat(0, file)
-        #win32_wb.Close()
+        win32_wb.Close()
         #excel.Quit()
     elif '.doc' in file:
         #Abre o Word.
@@ -297,10 +297,16 @@ def file_converter(file, font):
         docx.DisplayAlerts = False
         win32_docx = docx.Documents.Open(file)
         file = file.replace('.docx', f'_{font[2]}.pdf')
-        sheet = win32_docx.Tables(1)
-        sheet.Range.Font.Name = font[2]
-        sheet.Range.Font.Size = 10
-        sheet.Range.Font.Bold = False
+        table = win32_docx.InlineShapes(1)
+        table.OLEFormat.Edit()
+        obj = table.OLEFormat.Object#Workbooks
+        sheet = obj.Sheets(1)
+        sheet.Cells.Font.Name = font[2]
+        sheet.Cells.Font.Size = 10
+        sheet.Cells.Borders.LineStyle = None
+        obj.Application.Quit()
+        table.Height = 700
+        table.Width = 500
         win32_docx.ExportAsFixedFormat(file, 17)
         win32_docx.Close()
         #docx.Quit()
@@ -400,7 +406,7 @@ def test_ocr(fonts, greendocs_data, file, tipo_item):
 
 """
 time2 = time()
-dados = test_ocr(fonts, greendocs_data, file, tipo_item)
+dados = test_ocr(fonts[:2], greendocs_data, file, tipo_item)
 time2 = time()-time2
 """
 
@@ -727,7 +733,7 @@ def check_files(tipo_item, path=None, label=None):
         for file in path:
             ext = file.split('.')[-1]
             nome_doc = file.split('/')[-1].replace('.' + ext, '')
-            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf'):
+            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
                 list_docs.append((file, nome_doc))
             c+=1
             yield_dict['percent'] = 50*c/(len(path))

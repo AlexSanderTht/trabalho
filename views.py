@@ -6,7 +6,8 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 from django.http import HttpResponse, FileResponse, StreamingHttpResponse
-from django.template import loader
+from django.template import loader, RequestContext
+from django.views.decorators.csrf import csrf_protect
 from django.shortcuts import render
 from tempfile import NamedTemporaryFile
 from time import sleep
@@ -49,7 +50,7 @@ def update_bar(temp, iterator):
 def home(requests):
     return render(requests, 'index.html')
 
-
+@csrf_protect
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
     temp = loader.get_template('robodoc.html')
@@ -62,8 +63,9 @@ def robodoc(requests):
         report = requests.GET.get('file')
         if report:
             return FileResponse(open(report, 'rb'), content_type='application/zip')
-    return render(requests, 'robodoc.html', {'tipo_item': [(30083, '2094'), (30024, '2121')],
-                                             'percent':0, 'files':''})
+    return render(requests,
+                  'robodoc.html',
+                  {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'files':''})
 
 
 def bar(requests):
