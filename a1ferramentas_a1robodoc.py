@@ -296,18 +296,16 @@ def file_converter(file, font):
         #"""
         docx.DisplayAlerts = False
         win32_docx = docx.Documents.Open(file)
-        file = file.replace('.docx', f'_{font[2]}.pdf')
+        file2 = file.replace('.docx', f'_{font[2]}.pdf')
         table = win32_docx.InlineShapes(1)
         table.OLEFormat.Edit()
-        obj = table.OLEFormat.Object#Workbooks
-        sheet = obj.Sheets(1)
+        obj = table.OLEFormat.Object#Workbook
+        sheet = obj.Sheets(1)#Worksheet
         sheet.Cells.Font.Name = font[2]
         sheet.Cells.Font.Size = 10
         sheet.Cells.Borders.LineStyle = None
-        obj.Application.Quit()
-        table.Height = 700
-        table.Width = 500
-        win32_docx.ExportAsFixedFormat(file, 17)
+        sheet.ExportAsFixedFormat(0, file2)
+        obj.Close()
         win32_docx.Close()
         #docx.Quit()
     elif '.pdf' not in file:
