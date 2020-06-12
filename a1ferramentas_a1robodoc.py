@@ -296,7 +296,7 @@ def file_converter(file, font):
         #"""
         docx.DisplayAlerts = False
         win32_docx = docx.Documents.Open(file)
-        file2 = file.replace('.docx', f'_{font[2]}.pdf')
+        file = file.replace('.docx', f'_{font[2]}.pdf')
         table = win32_docx.InlineShapes(1)
         table.OLEFormat.Edit()
         obj = table.OLEFormat.Object#Workbook
@@ -304,8 +304,8 @@ def file_converter(file, font):
         sheet.Cells.Font.Name = font[2]
         sheet.Cells.Font.Size = 10
         sheet.Cells.Borders.LineStyle = None
-        sheet.ExportAsFixedFormat(0, file2)
-        obj.Close()
+        sheet.ExportAsFixedFormat(0, file)
+        #obj.Close()
         win32_docx.Close()
         #docx.Quit()
     elif '.pdf' not in file:
@@ -395,7 +395,7 @@ def test_ocr(fonts, greendocs_data, file, tipo_item):
             text_data = ''
         text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
         rate = len(text_error)
-        df = (rate, fname, text_error)
+        df = (rate, fname, text_error, text_data)
         dados.append(df)
         #c+=1
         #time1 = time()-time1
@@ -404,7 +404,7 @@ def test_ocr(fonts, greendocs_data, file, tipo_item):
 
 """
 time2 = time()
-dados = test_ocr(fonts[:2], greendocs_data, file, tipo_item)
+dados = test_ocr(fonts, greendocs_data, file, tipo_item)
 time2 = time()-time2
 """
 
@@ -626,7 +626,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     else:
        status = (None, 'IA Falhou')
        text = text_error[0]
-    g_rev, atividade = get_num_rev(nome_doc, tipo_item)
+    g_rev, atividade_destino = get_num_rev(nome_doc, tipo_item)
     campo_error = 'Resumo_da_Critica'
     #Casos especiais.
     if tipo_item == 30024:
@@ -637,7 +637,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
             #if rev == 0:
             #    flx = f'RevisaoDocumento={rev}&AtividadeDestino=Aguardando_emissao'#Aguardando emissão
             if rev == g_rev:
-                flx = f'RevisaoDocumento={rev}&AtividadeDestino=Em_revisao'#Em Alteração
+                atividade_destino = 'Em_revisao' 
+                flx = f'RevisaoDocumento={rev}&AtividadeDestino={atividade_destino}'#Em Alteração, mesmo arquivo
                 new = (True, '}')
             else:
                 revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'), 
@@ -652,7 +653,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
                     if revision[key][0] in f_str or revision[key][1] in f_str:
                         finalidade = key     
                         break                                    
-                flx = f'RevisaoDocumento={rev-1}&AtividadeDestino=Em_Revisao'#Em Revisão
+                atividade_destino = 'Em_Revisao'
+                flx = f'RevisaoDocumento={rev-1}&AtividadeDestino={atividade_destino}'#Em Revisão, novo arquivo
                 new = (True, f',"Finalidade_do_documento":"{finalidade}","Revisao_do_cliente":{rev}'+'}&GerarRevisao=sim')
             url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
             f'&{flx}')
@@ -672,10 +674,10 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     #Verifica se a revisão está correta antes de fazer o upload.
     g_rev, atividade = get_num_rev(nome_doc, tipo_item)
-    if rev != g_rev:
-        raise Exception('Erro 11: Falha ao subir revisão, o arquivo não foi alterado.')
+    if rev != g_rev or atividade != atividade_destino:
+        raise Exception('Erro 11: Falha ao alterar documento, o arquivo não foi alterado.')
     #elif atividade != 'Aprovado.' or atividade != ''
-    reason = 'dados inseridos'
+    reason = 'campos do greendocs atualizados'
     if new[0]:
         #Realiza Upload do arquivo na revisão atual.
         urlf = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
