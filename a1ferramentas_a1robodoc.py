@@ -275,7 +275,7 @@ def file_converter(file, font):
         file = file.replace('.xlsx', f'_{font[1]}.pdf')
         sheet = win32_wb.Sheets(1)
         sheet.Cells.Font.Name = font[1]
-        sheet.Cells.Font.Size = 10
+        sheet.Cells.Font.Size = 1
         sheet.Cells.Borders.LineStyle = None
         sheet.ExportAsFixedFormat(0, file)
         win32_wb.Close()
