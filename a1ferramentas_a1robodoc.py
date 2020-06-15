@@ -205,7 +205,7 @@ def file_converter(file, font):
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if not font:
-        font = ('Arial', 'Mangal', 'Arial Narrow')
+        font = ('Arial', 'Mangal', 'Sitka Heading')#(dwg, xls, doc)
     CoInitialize()
     area = False
     if '.dwg' in file.lower():
@@ -275,7 +275,7 @@ def file_converter(file, font):
         file = file.replace('.xlsx', f'_{font[1]}.pdf')
         sheet = win32_wb.Sheets(1)
         sheet.Cells.Font.Name = font[1]
-        sheet.Cells.Font.Size = 1
+        sheet.Cells.Font.Size = 10
         sheet.Cells.Borders.LineStyle = None
         sheet.ExportAsFixedFormat(0, file)
         win32_wb.Close()
@@ -674,7 +674,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     #Verifica se a revisão está correta antes de fazer o upload.
     g_rev, atividade = get_num_rev(nome_doc, tipo_item)
-    if rev != g_rev or atividade != atividade_destino:
+    if rev != g_rev:
         raise Exception('Erro 11: Falha ao alterar documento, o arquivo não foi alterado.')
     #elif atividade != 'Aprovado.' or atividade != ''
     reason = 'campos do greendocs atualizados'

@@ -31,8 +31,8 @@ def soma_lst_pri(list_dir, **kwargs):
     eng = kwargs.get("eng")
     new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
     for file in list_dir:
-        if "~$" not in file.name:
-            if 'LISTA-PRIM-LINHAS' in file.name:
+        if "~$" not in file:
+            if 'LISTA-PRIM-LINHAS' in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
@@ -52,7 +52,7 @@ def soma_lst_pri(list_dir, **kwargs):
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
                 mat2 = arq_rows
-            elif 'LISTA-PRIM' in file.name:
+            elif 'LISTA-PRIM' in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
@@ -97,7 +97,7 @@ def soma_lst_pri(list_dir, **kwargs):
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
-    if len(new_code > 1):
+    if len(new_code) > 1:
         raise Exception(new_code)
     return mat, mat2
 
