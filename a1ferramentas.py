@@ -5,7 +5,7 @@ pdfam
 @author: luiz.rocha
 @author: marcelo.filho
 """
-from os import startfile
+from os import startfile, listdir
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
@@ -653,7 +653,7 @@ def a1mat_listas_open():
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
+            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[30,30], 2:[11,11], 3:[9,9]}
         elif tipo_lista == "lst_iso":
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
         elif tipo_lista == 'mat_lst':
@@ -668,10 +668,15 @@ def a1mat_listas_open():
                     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) 
                     if '.xlsx' in local:
                         local = local.replace('/'+local.split('/')[-1], '')
-                    pyxl_wb.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    name_file = f"rev{rev}_{local_template.split('/')[-1].split('.')[0]}"
+                    new_file = local+"/"+name_file+'.xlsx'
+                    count_file = [x for x in listdir(local) if name_file in x]
+                    if count_file:
+                        new_file = new_file.replace('.xlsx', f' ({len(count_file)}).xlsx')
+                    pyxl_wb.save(new_file)
                     pyxl_wb.close()
                     messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
-                    startfile(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    startfile(new_file)
             else:
                 messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
         else:
