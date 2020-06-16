@@ -205,7 +205,7 @@ def file_converter(file, font):
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if not font:
-        font = ('Arial', 'Mangal', 'Sitka Heading')#(dwg, xls, doc)
+        font = ('Arial', 'Latha', 'Sitka Heading')#(dwg, xls, doc)
     CoInitialize()
     area = False
     if '.dwg' in file.lower():
