@@ -314,7 +314,7 @@ def a1pro_open():
     arq2 = ""
     def sel_arq2():
         nonlocal arq2
-        nonlocal cabos_somados
+        nonlocal cabos_somados                                                                                 
         arq2 = askopenfilename()
         cabos_somados = None
         if arq2 != "":
@@ -1020,8 +1020,12 @@ lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 try:
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
-except:
-    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas!")
+except Exception as ex:
+    #try:
+    #    con = connect("DRIVER={MySQL ODBC 5.314 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    #    cursor = con.cursor()
+    #except Exception as ex:
+    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas! \nO erro foi: "+str(ex))
 
 bg.pack()
 root.mainloop()
