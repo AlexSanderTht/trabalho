@@ -287,6 +287,31 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
         #print("n cad")
         return False #Se não estiver cadastrado
 
+def p_chave(tit): # Essa função define a palavra chave do documento em função do título e da diciplina
+    conj = "desenho do conjunto/desenhos do conjunto/desenho dos conjuntos/desenhos dos conjuntos/"
+    conj += "desenho de conjunto/desenhos de conjunto/desenho de arranjo geral/desenho geral/desenho dimensional"
+    lista_conj = conj.split("/")
+    des = "desenho de conjunto"
+    bomba = "desenho da bomba/desenho das bombas/desenhos de bombas/desenho de bombas/desenho bomba/"
+    bomba += "desenhos bombas/desenho de montagem da bomba"
+    lista_bomba = bomba.split("/")
+    des = ""
+    
+    # Tenta encontrar a lista de conjuntos no título fornecido
+    for con in lista_conj:
+        if con in tit:
+            des = "desenho de conjunto" # Define o desenho da bomba
+        
+    if not(des): #Se não encontrou o tipo de desenho, procura na lista de bombas
+        for bom in lista_bomba: #Para cada probabilidade de bomba na lista das bombas
+            if bom in tit: # Se a sequencia de caracteres da bomba estiver no título
+                des = "desenho da bomba" # Define o desenho da bomba
+    
+    if not(des): #Se não encontrou em nenhuma das duas listas
+        des = "desenho de detalhe" # Define o desenho da bomba
+    
+    return des
+    
 def rev_anterior(codigo,revis):    
     #Essa função determina a revisão anterior de um documento e pode retornar a revisão recebida caso não encontre anterior
     try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa C-07-835462-024-K-DRW-0375
@@ -448,10 +473,25 @@ def cadastra_LD(df):
     df.to_excel(writer, sheet_name, startrow=startrow, index=False, header=False)# Formata os dados
     writer.save() # Salva nas planilhas
     
-def pload_new(**kwargs): #Essa função realiza upload dos arquivos novos
+def pload_new(val_pasta,num_os,tipoitem,**kwargs): #Essa função realiza upload dos arquivos novos
+    global tipo_item, pasta, os
+    
+    tipos_item = cadastro.parse(sheet_name=2)
+    tipo_itens = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
+    tipo_item = tipo_itens[tipo_itens.index[0]]
+    os = num_os
+    pasta = val_pasta
     upload_lds("Lista_Doc_Novos_",label = kwargs.get("label"))
 
-def pload_com(**kwargs): #
+def pload_com(val_pasta,num_os,tipoitem,**kwargs): # Globaliza os dados e chama a função de upload respectiva
+    
+    global tipo_item, os, pasta
+    
+    tipos_item = cadastro.parse(sheet_name=2)
+    tipo_itens = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
+    tipo_item = tipo_itens[tipo_itens.index[0]]
+    os = num_os
+    pasta = val_pasta
     upload_lds("Lista_Doc_COMENTADOS_",label = kwargs.get("label"))
     
 def upload_lds(nome_lista,**kwargs):
@@ -563,6 +603,12 @@ def upload_lds(nome_lista,**kwargs):
                                             disp = gr_or.cell(rowx=j,colx=4).value #Pega displicina
                                             print("\nA Disciplina:\n"+str(disp)+"\n")
                                             
+                                            # Nova funcionalidade de palavra chave
+                                            if disp == "K - Equipment" or disp == "T - Tank, Tower, Vessel":
+                                                keyword = p_chave(str(ld_new_xlrd.cell(rowx=i,colx=6).value))
+                                            else:
+                                                keyword = ""
+                                            
                                             discip = disciplinas[disciplinas["Discipline"] == disp]["Disciplina"] #Encontra correspondência entre as colunas
                                             print('DISICPLINA N CONV = ' + str(discip))
                                             try: #Escolhe disciplina
@@ -616,7 +662,7 @@ def upload_lds(nome_lista,**kwargs):
                                 campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
                                 campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                 campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                campos_text += str(os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação"}'
+                                campos_text += str(os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
                             #Campos para update de datas
                             else:
                                 campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
@@ -625,7 +671,7 @@ def upload_lds(nome_lista,**kwargs):
                                 campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
                                 campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                 campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                campos_text += str(os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação"}'
+                                campos_text += str(os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
                             
                             rev_ant = rev_anterior(cod,rev_doc) #Determina a revisão anterior do documento
                             
@@ -682,7 +728,6 @@ def upload_lds(nome_lista,**kwargs):
                                 label.configure(text="",anchor="center")
                             label.update()
                             n_doc += 1
-                            
                     else:
                         arq_blank_new.append(arq_tx_new) #Incrementa lista dos arquivos que não estão com nomes nas LDS
             #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
@@ -813,7 +858,14 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     
                             if arq_lin: #Se o arquivo da linha não for vazio
                                 #A disciplina é utilizado no método put dos metadados
-                                displicina = str(lis_doc.cell(rowx=i,colx=4).value)
+                                displicina = str(lis_doc.cell(rowx=i,colx=4).value) # Pega direto da GR a disciplina em ingles
+                                
+                                # Nova funcionalidade de palavra chave
+                                if displicina == "K - Equipment" or displicina == "T - Tank, Tower, Vessel":
+                                    keyword = p_chave(str(lis_doc.cell(rowx=i,colx=6).value))
+                                else:
+                                    keyword = ""
+                                    
                                 disciplina = disciplinas[disciplinas["Discipline"] == displicina]["Disciplina"] #Encontra correspondência entre as colunas
                                 #print("\nOlha a displicina ai talkei = "+str(disciplina)+"\n")
                                 try:
@@ -850,9 +902,9 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     
                                 #Tratando as revisões com formatação errônea
                                 rev_doc = lis_doc.cell(rowx=i,colx=10).value
-                                if ("_" in rev_doc) and not(("Commented" in rev_doc) or ("Comment" in rev_doc)):
+                                if ("_" in rev_doc) and not(("Commented" in rev_doc) or ("comment" in rev_doc) or ("commented" in rev_doc) or ("Comment" in rev_doc) or ("*" in rev_doc)):
                                     rev_doc = rev_doc.split("_")[0] #Pega o número
-                                elif ("Commented" in rev_doc) or ("Comment" in rev_doc) or ("*" in rev_doc):
+                                elif ("Commented" in rev_doc) or ("comment" in rev_doc) or ("commented" in rev_doc) or ("Comment" in rev_doc) or ("*" in rev_doc):
                                     rev_doc = f'{rev_doc[0]}'+"*"
                                     finalidade_final = "Com Comentários"
                                 elif "**" in rev_doc:
@@ -952,7 +1004,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
                                             campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                             campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                            campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação"}'
+                                            campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
                                             update_url = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                             update_url +='&Campos='+str(campos_text)#+'&GerarRevisao=SIM'#&AtividadeDestino=Em_Revisao
                                             #Em_Revisao
@@ -1024,7 +1076,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                         campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
                                         campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                         campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                        campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação"}'
+                                        campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
                                         update_url = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                         update_url +='&Campos='+str(campos_text)+'&GerarRevisao=SIM'
                                         
@@ -1318,10 +1370,10 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     b0.config(image=gerar_ld, command=lambda: gera_ld(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),label = l0, lbl=l1), width="150", height="60", bd=0)
     b0.place(x=240,y=10)
     b1 = Button(lf0)
-    b1.config(image=pload, command=lambda: pload_new(label = l0),width="150", height="60", bd=0)
+    b1.config(image=pload, command=lambda: pload_new(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),label = l0),width="150", height="60", bd=0)
     b1.place(x=240,y=80)
     b2 = Button(lf0)
-    b2.config(image=ploadcom, command=lambda: pload_com(label = l0),width="150", height="60", bd=0)
+    b2.config(image=ploadcom, command=lambda: pload_com(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),label = l0),width="150", height="60", bd=0)
     b2.place(x=240,y=150)
     
     #Fecha a malha de exibição da interface do A1FLUXODOC
