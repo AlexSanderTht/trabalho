@@ -53,7 +53,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
-                arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
+                arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"for index, row in arq_rows.iterrows()]
                 arq_rows.dropna(subset=["NAME", "TIPO"], inplace=True)
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
@@ -87,7 +87,7 @@ def soma_lst_pri(loc_arq, **kwargs):
                         new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
                     else:
                         values["Diam."] = reformat_dim(values["Diam."])
-                        values["CODE"] += "-"+values["SpecFRP"]
+                        values["CODE"] += "-"+values["SpecFRP"]+"-"+values["DESP3"]
                         description, weight = key[0], verifica_valor(key[2], float)
                         if key[0] and eng:
                             #Lista em inglês e tem o descritivo.
@@ -225,7 +225,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=7).value = df["UNID"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=8).value = df['DIM'].iloc[i]
                 pyxl_sheet.cell(row=loc,column=9).value = df["FAM"].iloc[i]
-                pyxl_sheet.cell(row=loc,column=18).value = df["CODE"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=30).value = df["CODE"].iloc[i]
                 #Faz o balanço.
                 for k in range(10, rev_column):
                     qtd = 0
