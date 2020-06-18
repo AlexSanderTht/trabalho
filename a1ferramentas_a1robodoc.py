@@ -205,7 +205,7 @@ def file_converter(file, font):
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if not font:
-        font = ('Arial', 'Latha', 'Sitka Heading')#(dwg, xls, doc)
+        font = ('Constantia', 'Constantia', 'Constantia')#(dwg, xls, doc)
     CoInitialize()
     area = False
     if '.dwg' in file.lower():
@@ -217,7 +217,7 @@ def file_converter(file, font):
                 break
             except:
                 sleep(10)
-        dsapp.AbortRunningCommand()
+        #dsapp.AbortRunningCommand()
         #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
@@ -232,24 +232,12 @@ def file_converter(file, font):
             text_type.Height = 3.5
             text_type.Spacing = 0.95
             text_type.Font = font[0]
-        
-        
-        """
-        for block in dsdoc.GetBlockDefinitions():
-            block_entities = block.GetEntities()
-            tam = len(block_entities[0])
-            entities = [(block_entities[0][i], Dispatch(block_entities[1][i])) for i in range(tam)
-                        if block_entities[0][i] == 30]
-            for etype, entity in entities:
-                entity.TextHeight = 5
-                print(entity.Text)
-        """
-        
         #alterar todos os textos para o text_type
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
-        settings.paperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
+        settings.Quality = 2#Normal 300dpi
+        settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
         settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
         settings.Orientation = 0#Portrait
         settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
@@ -404,7 +392,7 @@ def test_ocr(fonts, greendocs_data, file, tipo_item):
 
 """
 time2 = time()
-dados = test_ocr(fonts, greendocs_data, file, tipo_item)
+dados2 = test_ocr(fonts2, greendocs_data, file, tipo_item)
 time2 = time()-time2
 """
 
