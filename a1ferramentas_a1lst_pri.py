@@ -105,6 +105,8 @@ def soma_lst_pri(loc_arq, **kwargs):
     mat.reset_index(inplace=True, drop=True)
     with open(loc_arq+'/new_codes.txt', 'w') as new_file:
         new_file.writelines(new_code)
+    if len(new_code) > 1:
+        messagebox.showinfo("Aviso", "Códigos precisam ser cadastrados no banco")
     return mat, mat2
 
 def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
@@ -212,8 +214,8 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 old_value = 0
                 loc = pyxl_sheet.max_row+1
                 #Caso o código já exista na lista.
-                if pd_sheet[17].isin([df["CODE"].iloc[i]]).any():
-                    ind = pd_sheet[pd_sheet[17]==df["CODE"].iloc[i]].index[0]
+                if pd_sheet[29].isin([df["CODE"].iloc[i]]).any():
+                    ind = pd_sheet[pd_sheet[29]==df["CODE"].iloc[i]].index[0]
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]

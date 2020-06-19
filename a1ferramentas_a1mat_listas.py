@@ -96,7 +96,7 @@ def list_template(template, rev, tipo_lista):
     bk_template = template.replace('.xlsx', '_bk.xlsx')
     pyxl_wb.save(bk_template)
     pd_wb = ExcelFile(bk_template)
-    #remove(bk_template)
+    remove(bk_template)
     #Remove as linhas.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
