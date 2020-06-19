@@ -4,7 +4,7 @@ Created on Mon Oct 14 16:25:53 2019
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile, isnull
+from pandas import ExcelFile, isnull, DataFrame
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
@@ -58,12 +58,12 @@ def translate(template):
         #rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         #header = [y.strip() for y in arq_rows[0].split(";") if y != "\n"]
         
-        #pd_sheet = DataFrame(rows[:], columns=header)
+        #pd_sheet = DataFrame(rows[:], columns=None)
     except:
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     #Lista de materiais em inglês.
     not_list = []
