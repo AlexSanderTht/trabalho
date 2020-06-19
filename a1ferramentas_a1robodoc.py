@@ -398,22 +398,25 @@ def mult_test(tipo_item, path):
     for fname in fonts:
         dados_font = DataFrame({}) 
         for file, nome_doc, ext, greendocs_data in list_docs:   
-            text_data = text_from_file(file, (fname, fname, fname))[0]
+            text_data, status = text_from_file(file, (fname, fname, fname))
             if not text_data:
                 text_data = ''
+            if not status:
+                status = 'ok'
             text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
             total_error = get_text_error('', greendocs_data, file, tipo_item)
             rate = len(text_error)/len(total_error)
             df = DataFrame({'file':[file], 'font':[fname], f'{ext}_ratio':[rate]})
             dados_font = dados_font.append(df, ignore_index=True)
             c+=1
-            print(f'Progress {round((100*c)/(len(fonts)*len(list_docs)),3)}%')
+            print(f'Progress {round((100*c)/(len(fonts)*len(list_docs)),3)}% File {file.split("/")[-1]} Status {status}\n')
         dados_font = dados_font.groupby(['font']).sum()/20
         dados_font.to_excel(f'U:/greendocs_robodoc/bk/{fname}.xlsx')
         dados = dados.append(dados_font, ignore_index=True)
         #Encerra se todos os documentos estã com 80% de precisão
         if (dados < 0.2).any().all():
-            return dados
+            break
+            #return dados
     return dados
         
 """
