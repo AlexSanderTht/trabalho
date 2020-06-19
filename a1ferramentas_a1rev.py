@@ -339,7 +339,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                         values[10] = 0
                                         values[11] = -1*values[9]
                                     elif title == title_list[1]:
-                                        pass
+                                        old_value = 0
+                                        for k in range(9, 29):
+                                            qtd = 0
+                                            if not isnull(values[k]):
+                                                 qtd = values[k]
+                                            else:
+                                                break
+                                            old_value += qtd
+                                        values[k] = -1*old_value
                                 elif tipo_lista == 'lst_sec':
                                     if title == title_list[0]:
                                         cancel_column = 13
