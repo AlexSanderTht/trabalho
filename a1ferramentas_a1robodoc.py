@@ -217,7 +217,7 @@ def file_converter(file, font):
                 break
             except:
                 sleep(10)
-        #dsapp.AbortRunningCommand()
+        dsapp.AbortRunningCommand()
         #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
@@ -337,7 +337,7 @@ def file_converter(file, font):
                     xi = i
                     break
         yi=0
-        print(xf, xi, yf, yi)
+        #print(xf, xi, yf, yi)
         img = img[yi:yf, xi:xf]#[yi:yf, xi:xf]
     return img
 
@@ -372,30 +372,57 @@ def text_from_file(file, font=None):
     return text_data, ''
 
 
-@jit
-def test_ocr(fonts, greendocs_data, file, tipo_item):
-    dados = []
-    #c=0
+def mult_test(tipo_item, path):
+    #Lista as fontes
+    docx = Dispatch('Word.Application')
+    fonts = []
+    for font in docx.FontNames:
+        fonts.append(font)
+    docx.Quit()
+    #Lista os documentos
+    list_docs = []
+    path = [path+'/'+x for x in listdir(path)]
+    for file in path:
+        ext = file.split('.')[-1]
+        nome_doc = file.split('/')[-1].replace('.' + ext, '')
+        ext = ext.lower()[:3]
+        if ext in ('xls', 'dwg', 'doc', 'pdf') and '~$' not in file:
+            greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
+            list_docs.append((file, nome_doc, ext, greendocs_data))
+    #Teste
+    fonts = fonts[:100]
+    #list_docs = list_docs[:2]
+    #Contabiliza os erros
+    dados = DataFrame({})
+    c=0
     for fname in fonts:
-        time1 = time()
-        text_data = text_from_file(file, (fname, fname, fname))[0]
-        if not text_data:
-            text_data = ''
-        text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
-        rate = len(text_error)
-        df = (rate, fname, text_error, text_data)
-        dados.append(df)
-        #c+=1
-        #time1 = time()-time1
-        #print(f'{round(100*c/len(fonts),3)}% delay {round(time1,3)}s')
+        dados_font = DataFrame({}) 
+        for file, nome_doc, ext, greendocs_data in list_docs:   
+            text_data = text_from_file(file, (fname, fname, fname))[0]
+            if not text_data:
+                text_data = ''
+            text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
+            total_error = get_text_error('', greendocs_data, file, tipo_item)
+            rate = len(text_error)/len(total_error)
+            df = DataFrame({'file':[file], 'font':[fname], f'{ext}_ratio':[rate]})
+            dados_font = dados_font.append(df, ignore_index=True)
+            c+=1
+            print(f'Progress {round((100*c)/(len(fonts)*len(list_docs)),3)}%')
+        dados_font = dados_font.groupby(['font']).sum()/20
+        dados_font.to_excel(f'U:/greendocs_robodoc/bk/{fname}.xlsx')
+        dados = dados.append(dados_font, ignore_index=True)
+        #Encerra se todos os documentos estã com 80% de precisão
+        if (dados < 0.2).any().all():
+            return dados
     return dados
-
+        
 """
-time2 = time()
-dados2 = test_ocr(fonts2, greendocs_data, file, tipo_item)
-time2 = time()-time2
+path = 'U:/greendocs_robodoc/teste 180620'
+tipo_item = 30024
+time1 = time()
+dados =  mult_test(tipo_item, path)
+time1 = time() - time1
 """
-
 def get_num_rev(nome_doc, tipo_item):
     """
     Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão.
