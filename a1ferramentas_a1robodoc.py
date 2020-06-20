@@ -258,7 +258,7 @@ def file_converter(file, font):
                 break
             except:
                 sleep(10)
-        excel.DisplayAlerts = False
+        #excel.DisplayAlerts = False
         win32_wb = excel.Workbooks.open(file)
         file = file.replace('.xlsx', f'_{font[1]}.pdf')
         sheet = win32_wb.Sheets(1)
@@ -282,7 +282,7 @@ def file_converter(file, font):
         for font in docx.FontNames:
             fonts.append(font)
         #"""
-        docx.DisplayAlerts = False
+        #docx.DisplayAlerts = False
         win32_docx = docx.Documents.Open(file)
         file = file.replace('.docx', f'_{font[2]}.pdf')
         table = win32_docx.InlineShapes(1)
@@ -392,6 +392,7 @@ def mult_test(tipo_item, path):
     #Teste
     fonts = fonts[:100]
     #list_docs = list_docs[:2]
+    list_docs = [x for x in list_docs if '.dwg' not in x[0]]
     #Contabiliza os erros
     dados = DataFrame({})
     c=0
@@ -412,7 +413,7 @@ def mult_test(tipo_item, path):
             print(f'Progress {round((100*c)/(len(fonts)*len(list_docs)),3)}% File {file.split("/")[-1]} Status {status}\n')
         dados_font = dados_font.groupby(['font']).sum()/20
         dados_font.to_excel(f'U:/greendocs_robodoc/bk/{fname}.xlsx')
-        dados = dados.append(dados_font, ignore_index=True)
+        dados = dados.append(dados_font)
         #Encerra se todos os documentos estã com 80% de precisão
         if (dados < 0.2).any().all():
             break
@@ -549,8 +550,9 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     error_list = []
     tipo_erros = erros.get(tipo_item)
     rev = int(greendocs_data['Numero_Revisao'])
-    g_rev, atividade = get_num_rev(greendocs_data['Nome_Documento']
-                , tipo_item)
+    g_rev = rev - 1
+    #g_rev, atividade = get_num_rev(greendocs_data['Nome_Documento']
+    #            , tipo_item)
     if tipo_erros:
         for key in greendocs_data:
             erro = False
