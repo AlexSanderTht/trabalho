@@ -267,7 +267,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 if new_row == True:
                                     #Pinta a linha inteira de amarelo (linha nova).
                                     pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                                else:#elif new_row == False:
+                                elif new_row == False:
                                     #Pinta o que mudou de amarelo (valor novo).
                                     #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
                                     if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
