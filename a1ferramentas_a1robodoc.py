@@ -790,7 +790,7 @@ def check_files(tipo_item, path=None, label=None):
             if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
                 list_docs.append((file, nome_doc))
             c+=1
-            yield_dict['percent'] = 50*c/(len(path))
+            yield_dict['percent'] = round(50*c/(len(path)), 2)
             yield yield_dict
     else:
         if tipo_item == 30083:
@@ -827,17 +827,17 @@ def check_files(tipo_item, path=None, label=None):
             file = download_doc(nome_doc, tipo_item, tmp)
         ext = file.split('.')[-1].lower()
         c += 1
-        yield_dict['percent'] = 50*c/tam+50
+        yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         print(nome_doc)
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
         c += 1
-        yield_dict['percent'] = 50 * c / tam + 50
+        yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         #Verifica o tipo de arquivo para obter os textos.
         text_data, code_error = text_from_file(file)
         c += 1
-        yield_dict['percent'] = 50 * c / tam + 50
+        yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         #Caso o template tenha a tag.
         if code_error:
@@ -847,12 +847,12 @@ def check_files(tipo_item, path=None, label=None):
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
         c += 1
-        yield_dict['percent'] = 50 * c / tam + 50
+        yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         rev = int(greendocs_data['Numero_Revisao'])
         reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data)#Corrigir para outros ambientes.
         c += 1
-        yield_dict['percent'] = 50 * c / tam + 50
+        yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')

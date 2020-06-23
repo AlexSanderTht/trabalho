@@ -69,7 +69,9 @@ def robodoc(requests):
 
 def bar(requests):
     temp = loader.get_template('bar.html')
-    return StreamingHttpResponse(update_bar(temp, [x for x in range(1, 101)]))
+    return StreamingHttpResponse(update_bar(temp,
+                                            [{'percent':x} for x in range(0, 101)],
+                                            requests))
 
 
 def manual(requests):
