@@ -6,7 +6,7 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 from django.http import HttpResponse, FileResponse, StreamingHttpResponse
-from django.template import loader, RequestContext
+from django.template import loader, RequestContext, Template
 from django.views.decorators.csrf import csrf_protect
 from django.shortcuts import render
 from tempfile import NamedTemporaryFile
@@ -41,16 +41,16 @@ def upload(path):
     return list_files
 
 
-def update_bar(temp, iterator):
+def update_bar(temp, iterator, requests):
     for x in iterator:
-        yield temp.render(x)
+        yield temp.render(x, requests)
 
 
 #Só acessa elementos com o atributo name.
 def home(requests):
     return render(requests, 'index.html')
 
-@csrf_protect
+
 def robodoc(requests):
     #Recebe o formulário em forma de um dicionário.
     temp = loader.get_template('robodoc.html')
@@ -58,14 +58,13 @@ def robodoc(requests):
         path = upload(requests.FILES.getlist('path'))
         tipo_item = int(requests.POST.get('tipo_item'))
         data = check_files(tipo_item, path)
-        return StreamingHttpResponse(update_bar(temp, data))
+        return StreamingHttpResponse(update_bar(temp, data, requests))
     elif requests.method == 'GET':
         report = requests.GET.get('file')
         if report:
             return FileResponse(open(report, 'rb'), content_type='application/zip')
-    return render(requests,
-                  'robodoc.html',
-                  {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'files':''})
+    return HttpResponse(temp.render({'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'files':''},
+                                    requests))
 
 
 def bar(requests):

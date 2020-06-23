@@ -14,7 +14,7 @@ from win32com.client import Dispatch
 from numpy import array
 from pandas import DataFrame
 from pdf2image import convert_from_path
-from os import listdir, mkdir
+from os import listdir, mkdir, remove
 from os.path import dirname
 from time import sleep, strftime, time
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
@@ -22,6 +22,7 @@ from pythoncom import CoInitialize
 from requests import get, put, post
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
+from shutil import copyfile
 from numba import jit
 
 #a1.hom.greendocs.net
@@ -180,6 +181,14 @@ def get_response(nome_doc, tipo_item, ext=None):
     return greendocs_data, nome_doc
 
 
+def wait_for_file(file, delay):
+    time1 = time()
+    path = dirname(file)
+    while time() - time1 < delay:
+        if file.split('\\')[-1] in listdir(path):
+            break
+        
+
 def file_converter(file, font):
     """
     Converte o formato do arquivo para pdf e depois jpg, retorna uma imagem.
@@ -205,7 +214,7 @@ def file_converter(file, font):
     #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
     if not font:
-        font = ('Constantia', 'Constantia', 'Constantia')#(dwg, xls, doc)
+        font = ('Cambria Math', 'Times New Roman', 'Constantia')#(dwg, xls, doc)
     CoInitialize()
     area = False
     if '.dwg' in file.lower():
@@ -218,36 +227,40 @@ def file_converter(file, font):
             except:
                 sleep(10)
         dsapp.AbortRunningCommand()
-        #dsapp.Visible = False
+        dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
-            name = dsdoc.GetSheets()[1].Name#Layout
-        except:
-            name = dsdoc.GetSheets()[0].Name#Model
-        dsdoc.GetSheet(name).Activate()
-        text_manager = dsdoc.GetTextStyleManager()
-        #Aplica o estilo em todos os textos
-        for text_type in text_manager.GetTextStyles():
-            text_type.Activate()
-            text_type.Height = 3.5
-            text_type.Spacing = 0.95
-            text_type.Font = font[0]
-        #alterar todos os textos para o text_type
-        settings = dsapp.GetPrintManager()
-        settings.SetSheets([name])
-        settings.Printer = 'PDF'
-        settings.Quality = 2#Normal 300dpi
-        settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
-        settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-        settings.Orientation = 0#Portrait
-        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-        #AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-        settings.scaleToFit = True
-        settings.PrintOnCenter = True
-        settings.PrintSheetLast = True
-        file = file.replace(".dwg", f"_{font[0]}.pdf")
-        settings.PrintOut(1, file)#N copies.
-        dsapp.CloseDocument(dsdoc.GetPathName(), True)
+            try:
+                name = dsdoc.GetSheets()[1].Name#Layout
+            except:
+                name = dsdoc.GetSheets()[0].Name#Model
+            dsdoc.GetSheet(name).Activate()
+            text_manager = dsdoc.GetTextStyleManager()
+            #Aplica o estilo em todos os textos
+            for text_type in text_manager.GetTextStyles():
+                text_type.Activate()
+                text_type.Height = 3.5
+                text_type.Spacing = 0.95
+                text_type.Font = font[0]
+            #alterar todos os textos para o text_type
+            settings = dsapp.GetPrintManager()
+            settings.SetSheets([name])
+            settings.Printer = 'PDF'
+            settings.Quality = 2#Normal 300dpi
+            settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
+            settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+            settings.Orientation = 0#Portrait
+            settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+            #AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+            settings.scaleToFit = True
+            settings.PrintOnCenter = True
+            settings.PrintSheetLast = True
+            file = file.replace(".dwg", f"_{font[0]}.pdf")
+            settings.PrintOut(1, file)#N copies.
+            dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        except Exception as err:
+            dsapp.CloseDocument(dsdoc.GetPathName(), True)
+            return None, str(err)
         area = True
     elif '.xls' in file:
         #Abre o Excel.
@@ -260,13 +273,17 @@ def file_converter(file, font):
                 sleep(10)
         excel.DisplayAlerts = False
         win32_wb = excel.Workbooks.open(file)
-        file = file.replace('.xlsx', f'_{font[1]}.pdf')
-        sheet = win32_wb.Sheets(1)
-        sheet.Cells.Font.Name = font[1]
-        sheet.Cells.Font.Size = 10
-        sheet.Cells.Borders.LineStyle = None
-        sheet.ExportAsFixedFormat(0, file)
-        win32_wb.Close()
+        try:
+            file = file.replace('.xlsx', f'_{font[1]}.pdf')
+            sheet = win32_wb.Sheets(1)
+            sheet.Cells.Font.Name = font[1]
+            sheet.Cells.Font.Size = 10
+            sheet.Cells.Borders.LineStyle = None
+            sheet.ExportAsFixedFormat(0, file)
+            win32_wb.Close()
+        except Exception as err:
+            win32_wb.Close()
+            return None, str(err)
         #excel.Quit()
     elif '.doc' in file:
         #Abre o Word.
@@ -277,37 +294,38 @@ def file_converter(file, font):
                 break
             except:
                 sleep(10)
-        """
-        fonts = []
-        for font in docx.FontNames:
-            fonts.append(font)
-        #"""
         docx.DisplayAlerts = False
         win32_docx = docx.Documents.Open(file)
-        file = file.replace('.docx', f'_{font[2]}.pdf')
-        table = win32_docx.InlineShapes(1)
-        table.OLEFormat.Edit()
-        obj = table.OLEFormat.Object#Workbook
-        sheet = obj.Sheets(1)#Worksheet
-        sheet.Cells.Font.Name = font[2]
-        sheet.Cells.Font.Size = 10
-        sheet.Cells.Borders.LineStyle = None
-        sheet.ExportAsFixedFormat(0, file)
-        #obj.Close()
-        win32_docx.Close()
+        try:
+            file = file.replace('.docx', f'_{font[2]}.pdf')
+            table = win32_docx.InlineShapes(1)
+            table.OLEFormat.Edit()
+            obj = table.OLEFormat.Object#Workbook
+            sheet = obj.Sheets(1)#Worksheet
+            sheet.Cells.Font.Name = font[2]
+            sheet.Cells.Font.Size = 10
+            sheet.Cells.Borders.LineStyle = None
+            sheet.ExportAsFixedFormat(0, file)
+            #obj.Close()
+            win32_docx.Close()
+        except Exception as err:
+            win32_docx.Close()
+            return None, str(err)
         #docx.Quit()
     elif '.pdf' not in file:
         raise Exception('Erro 8: Formato não suportado')
     #Segunda conversão de tipo.
-    #sleep(5)
+    wait_for_file(file, 5)
     pages = convert_from_path(file, poppler_path=poppler_path)
+    remove(file)
     for page in pages:
         file = file.replace('.pdf', '.jpg')
         page.save(file, "JPEG")
         break
-    #sleep(5)
+    wait_for_file(file, 5)
     img = Image.open(file).convert('L') #Para converter imagem em PB
     img = array(img)
+    remove(file)
     if area:
         xf = 6622
         c=0
@@ -339,7 +357,7 @@ def file_converter(file, font):
         yi=0
         #print(xf, xi, yf, yi)
         img = img[yi:yf, xi:xf]#[yi:yf, xi:xf]
-    return img
+    return img, ''
 
 
 def text_from_file(file, font=None):
@@ -360,10 +378,11 @@ def text_from_file(file, font=None):
 
     """
     pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    try:
-        img = file_converter(file, font)
-    except Exception as error:
-        return None, str(error)
+    bk_file = copyfile(file, file.replace(file[-5:], 'bk'+file[-5:]))
+    img, status = file_converter(bk_file, font)
+    remove(bk_file)
+    if status:
+        return None, status
     try:
         text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
     except:
@@ -379,6 +398,21 @@ def mult_test(tipo_item, path):
     for font in docx.FontNames:
         fonts.append(font)
     docx.Quit()
+    df_fonts = []
+    for font in fonts:
+        split_font = font.split(' ')
+        split_font[0] = split_font[0].replace('@', '')
+        tam = len(split_font)
+        if tam <= 3:
+            split_font += ['' for i in range(3-tam)]
+            df_fonts.append(split_font)
+    df_fonts = DataFrame(df_fonts)
+    df_fonts.drop_duplicates([0], keep='first', inplace=True)
+    fonts = []
+    for index, row in df_fonts.iterrows():
+        font = f'{row[0]} {row[1]} {row[2]}'
+        font = font.strip()
+        fonts.append(font) 
     #Lista os documentos
     list_docs = []
     path = [path+'/'+x for x in listdir(path)]
@@ -389,25 +423,24 @@ def mult_test(tipo_item, path):
         if ext in ('xls', 'dwg', 'doc', 'pdf') and '~$' not in file:
             greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
             list_docs.append((file, nome_doc, ext, greendocs_data))
-    #Teste
-    fonts = fonts[1:100]
-    #list_docs = list_docs[:2]
+    #Filtro
     #(x[0].replace('/', '\\'), x[1], x[2], x[3])
-    list_docs = [x for x in list_docs if '.doc' in x[0]]
-    #Contabiliza os erros
+    list_docs = [x for x in list_docs if '.dwg' in x[0]]
+    fonts = fonts[10:]
+    #Teste
     dados = DataFrame({})
     c=0
     for fname in fonts:
         dados_font = DataFrame({}) 
-        for file, nome_doc, ext, greendocs_data in list_docs:   
+        for file, nome_doc, ext, greendocs_data in list_docs:
+            #sleep(1)
             text_data, status = text_from_file(file, (fname, fname, fname))
             if not text_data:
                 text_data = ''
             if not status:
                 status = 'ok'
             text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
-            total_error = get_text_error('', greendocs_data, file, tipo_item)
-            rate = len(text_error)/len(total_error)
+            rate = 1*(len(text_error) >= 1)
             df = DataFrame({'file':[file], 'font':[fname], f'{ext}_ratio':[rate]})
             dados_font = dados_font.append(df, ignore_index=True)
             c+=1

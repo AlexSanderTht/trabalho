@@ -106,7 +106,7 @@
 		</fieldset>
 	</form>
     <div id="space">
-        <div id="myBar" style="width:{{percent|update_bar}}%">{{percent|update_bar}}%</div>
+        <div id="myBar" style="width:{{percent}}%">{{percent}}%</div>
     </div>
     <form action="{% url 'robodoc' %}"  method="GET"  style="position: fixed; margin-top: 375px">
         {% csrf_token %}
