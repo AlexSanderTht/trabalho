@@ -58,15 +58,15 @@ def soma_lst_pri(loc_arq, **kwargs):
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
                 mat2 = arq_rows
-            elif file == loc_arq+"/LISTA-PRIM":
+            elif file == loc_arq+"/LISTA-PRIM" or file == loc_arq+"/LISTA-PRIM_erro":
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
                     arq_rows = DataFrame(rows[:], columns=header)
-                except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
+                except Exception as ex:
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI! ERRO = "+str(ex))
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
                 bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
@@ -77,12 +77,13 @@ def soma_lst_pri(loc_arq, **kwargs):
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
                     values["H(mm)"] = str(int(values["H(mm)"]))
                     values["L(mm)"] = str(int(round(float(values["L(mm)"]),0)))
-
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
                     cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
                     key = cursor.fetchone()
+                
                     if not key:
                         #Código não cadastrado deve ser incluido no log.
+                        
                         new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
                     else:
                         values["Diam."] = reformat_dim(values["Diam."])

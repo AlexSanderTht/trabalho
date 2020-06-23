@@ -37,7 +37,7 @@ def list_template(template, rev, tipo_lista):
         pd_wb = ExcelFile(template)
     except:
         messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
-        return None, None
+        return None, None, None, None
     #Cria a aba DC para lista de primários caso não exista
     if tipo_lista == 'lst_pri' and 'DC' not in pyxl_wb.sheetnames:
         pyxl_wb.create_sheet(title='DC')
@@ -45,6 +45,8 @@ def list_template(template, rev, tipo_lista):
     title_list = pyxl_wb.sheetnames[1:]
     if "COVER A1" in title_list:
         title_list.remove("COVER A1")
+    elif "COVER ARAUCO" in title_list:
+        title_list.remove("COVER ARAUCO")
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
     pyxl_sheet = pyxl_wb[title_list[1]]
     rev_column=0
@@ -93,6 +95,7 @@ def list_template(template, rev, tipo_lista):
                     pyxl_sheet.cell(row=12,column=j).value = '-'
                 except:
                     pass
+
     bk_template = template.replace('.xlsx', '_bk.xlsx')
     pyxl_wb.save(bk_template)
     pd_wb = ExcelFile(bk_template)

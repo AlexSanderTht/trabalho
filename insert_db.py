@@ -36,7 +36,12 @@ def code_redu(code):
 
 
 #Modificar file para o arquivo que será utilizado para o insert.
+<<<<<<< HEAD
+#file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
+file ="P:/TRANSF/RMO/TRADUCAO.xlsx"
+=======
 file = r'U:\Programas\insert_db\LIST-FOR-SAPNO_SPECS_KLABIN codificada.xls'
+>>>>>>> 209d8f1e880be698d5b77d61d31c27317978bf93
 pd_wb = ExcelFile(file)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
 pd_sheet.fillna('-', inplace=True)
@@ -45,10 +50,18 @@ pd_sheet.reset_index(drop=True, inplace=True)
 #Corrigir as posições caso necessário, mapa long_desc = en e short_desc = pt.
 dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
             'material_weight':6}
+<<<<<<< HEAD
+#Seleciona todas as familias.
+#Selecionar banco e servidor.
+#con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")#Login do SEA
+#con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#Login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
+=======
 #Selecionar servidor e banco de acordo com projeto e finalidade.
 #devel = teste; mysql = Produção; db_materials = A1; db_materials_andritz = Andritz, db_materials_mapa = Mapa.
 con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
 con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#login master
+>>>>>>> 209d8f1e880be698d5b77d61d31c27317978bf93
 cursor = con.cursor()
 #Seleciona as familias
 famis = ''

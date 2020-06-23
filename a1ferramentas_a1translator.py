@@ -48,9 +48,10 @@ def reformat_dim(str_num):
 
 def translate(template):
     try:
-        template = "P:/TRANSF/RMO/list_sup.xlsx"
+        template = "P:\TRANSF\RMO\pesos.xlsx"
         pd_wb = ExcelFile(template)
-        pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)
+
+        pd_sheet = pd_wb.parse(sheet_name=0,skiprows=0, header=None)
         #Carrega o arquivo de faltantes.
         #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
         #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
@@ -72,8 +73,8 @@ def translate(template):
         key = cursor.fetchone()
         if key:
             material_id, family_id = key[0], key[1]
-            cursor.execute(f"""insert into tb_material_eng (tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_pt_family,
-                                                            tb_material_pt_tb_material_fk, tb_material_pt_tb_family_fk)
+            cursor.execute(f"""insert into tb_material_eng (tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family,
+                                                            tb_material_eng_tb_material_fk, tb_material_eng_tb_family_fk)
                                values ('{row[1]}','{row[2]}','{row[3]}', {material_id}, {family_id})""") 
             con.commit()
         else:

@@ -33,8 +33,14 @@ from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
+
+"""
+https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=C-07-835462-024-C-DRW-0051&TipoItem=30029&Campos={"Cliente_Doc_Externo":"ANDRITZ",
+"Aprovacao_do_Cliente_":"Não"}&RevisaoDocumento=15&AtividadeInicial=Disponivel_para_informacao&ID_Processo=30036
+"""
+
 def a1fer_open():
-    startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")    
+    startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")
 
 #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
 def GetUser():
@@ -308,7 +314,7 @@ def a1pro_open():
     arq2 = ""
     def sel_arq2():
         nonlocal arq2
-        nonlocal cabos_somados
+        nonlocal cabos_somados                                                                                 
         arq2 = askopenfilename()
         cabos_somados = None
         if arq2 != "":
@@ -659,6 +665,7 @@ def a1mat_listas_open():
         elif tipo_lista == 'mat_lst':
             func1, func2, key1, key2, dict_keys = soma_mat_lst, imprimir_mat_lst, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
+
         if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
@@ -1013,8 +1020,12 @@ lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 try:
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
-except:
-    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas!")
+except Exception as ex:
+    #try:
+    #    con = connect("DRIVER={MySQL ODBC 5.314 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    #    cursor = con.cursor()
+    #except Exception as ex:
+    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas! \nO erro foi: "+str(ex))
 
 bg.pack()
 root.mainloop()

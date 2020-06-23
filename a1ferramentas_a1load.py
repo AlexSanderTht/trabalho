@@ -30,14 +30,15 @@ senha: A1engenharia*
 #Importando as bibliotecas e funções 
 import xlrd# Permite carregar excel
 import os
+import webbrowser
 from tkinter import messagebox
 from tkinter.filedialog import askopenfilename, askdirectory #Importa módulo para o usuário escolher o arquivo que deseja realizar donwload
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import get #Importa a biblioteca para API´s
 #from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
-import webbrowser
 from zipfile import ZipFile
 from a1ferramentas_a1listdoc import auth_gd
+from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
@@ -97,8 +98,12 @@ def ler():
             if(i>1 and i<=nomes.nrows):
                 nome = nomes.cell(rowx=i, colx=0).value #Pega apenas dados da primeira coluna
                 nomef = formatar(nome,i) #Formata o nome inserido pelo usuário no excel para o formato padrão do Greendocs
+                if nomef == "m":
+                    break
                 if Ok:
-                    Ok = download(nomef,Ok,path) #Realiza o download do item da vez
+                    dw = download(nome,Ok,path)
+                    if dw == nome:
+                        Ok = download(nomef,Ok,path) #Realiza o download do item da vez
                     #Ok = download(nome,Ok,path) #Realiza o download do item da vez
                 else:
                     NDown.append(Ok)
@@ -111,9 +116,9 @@ def ler():
                         Ok = download(nomeDc,Ok,path) #Realiza o download do item da vez
                     else:
                         NDown.append(Ok)
-        if Ok == True:
-            messagebox.showinfo("Aviso", "Download realizado com Sucesso! Na pasta: " + path)#"P:/TRANSF/A1_LOAD_"+GetUser().replace(".","_")+"/")
-            gerar_book(path)
+        #if Ok == True:
+        messagebox.showinfo("Aviso", "Download realizado com Sucesso! Na pasta: " + path)#"P:/TRANSF/A1_LOAD_"+GetUser().replace(".","_")+"/")
+        gerar_book(path)
     else:
         messagebox.showinfo("Aviso", "O seu usuário: "+ GetUser() +" não tem permissão para usar esse recurso no momento, entre em contato com o SEA")
     print(NDown)
@@ -139,20 +144,31 @@ def formatar(sup,n):
         return strFim
     elif(strIni.__len__()==0):
         return False
+    if(strIni.__len__()==5):
+        if "TE" in strIni:
+            strFim = "A1-002-S"+strIni[0:2]+"-"+strIni[2:] #Converte ao padrão do Greendocs autoMÁGICAmente
+        else:
+            strFim = "A1-002-"+strIni[0:3]+"-"+strIni[3:]
     else:
-        return messagebox.showinfo("Aviso", "Erro no formato do suporte localizado na linha "+str(n+1)+" do Excel")
+        messagebox.showinfo("Aviso", "Erro no formato do suporte localizado na linha "+str(n+1)+" do Excel")
+        return "m"
 
 def formatarDC(sup,n):
 
     strIni = str(sup)
     if(strIni.__len__()==5):
-        strFim = "A1-002-L"+strIni[0:2]+"-"+strIni[2:] #Converte ao padrão do Greendocs autoMÁGICAmente
+        if "TE" in strIni:
+            strFim = "A1-002-S"+strIni[0:2]+"-"+strIni[2:] #Converte ao padrão do Greendocs autoMÁGICAmente
+        else:
+            strFim = "A1-002-L"+strIni[0:2]+"-"+strIni[2:] #Converte ao padrão do Greendocs autoMÁGICAmente
         return strFim
     elif(strIni.__len__()==5):
         strFim = "A1-002-L"+strIni[0:3]+"-"+strIni[3:] #Converte ao padrão do Greendocs autoMÁGICAmente
         return strFim
     elif(strIni.__len__()==0):
         return False
+    elif(strIni.__len__()==6): #No caso dos TEs, eles são cadastrados com o próprio nome
+        return strIni
     else:
         return messagebox.showinfo("Aviso", "Erro no formato do suporte localizado na linha "+str(n+1)+" do Excel")
 
@@ -161,21 +177,31 @@ def download(Nome,V,path):
     nao_disp = []
     if V:
         url = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento="+str(Nome)+"&TipoItem=30047"
-        
-        req = get(url,auth=auth_gd())
-        if req.status_code == 200:
+        auth_mar = HTTPBasicAuth("marcelo.filho@a1.ind.br","MA24_lu08")
+        req = get(url,auth=auth_mar)
+        print(req.status_code)
+        try:
+            chrome_path="C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"
+            #webbrowser.register('chrome', None,webbrowser.BackgroundBrowser(chrome_path))
+            #webbrowser.get('chrome').open_new_tab(url)
+        except Exception as ex:
+            messagebox.showerror("Erro Faltal","Provavelmente você não tem o google chrome instalado, erro = " + str(ex))
+            exit
+        if req.status_code == 200 or req.status_code == 204:
             url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem=30047'
-            request1 = get(url, auth=auth_gd())
+            request1 = get(url, auth=auth_mar)#auth_gd())
             arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']
             if (".pdf" in arq) or (".xls" in arq) or (".doc" in arq):
-                with open(arq.replace(".pdf",".zip"), 'wb') as f:
-                    f.write(req.content)
-                    return True
-            else:
-                arq = path+"/"+request1.json()['Arquivos'][1]['Nome_Arquivo']
                 with open(arq, 'wb') as f:
                     f.write(req.content)
-                    return True
+                print("Nome do arquivo: " + str(arq))
+                return True
+            else:
+                arq = path+"/"+str(Nome)+".pdf"#request1.json()['Arquivos'][1]['Nome_Arquivo']
+                with open(arq, 'wb') as f:
+                    f.write(req.content)
+                print("Nome do arquivo: " + str(arq))
+                return True
         else:
             print("Errado Code: " + Nome)
             nao_disp.append(Nome)
@@ -185,7 +211,6 @@ def download(Nome,V,path):
         return Nome
 
 def gerar_book(down):
-    
     
     files = os.listdir(down)
     try:
