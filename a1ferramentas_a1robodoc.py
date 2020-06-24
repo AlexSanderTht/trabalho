@@ -426,7 +426,7 @@ def mult_test(tipo_item, path):
     #Filtro
     #(x[0].replace('/', '\\'), x[1], x[2], x[3])
     list_docs = [x for x in list_docs if '.dwg' in x[0]]
-    fonts = fonts[10:]
+    fonts = fonts[5:]
     #Teste
     dados = DataFrame({})
     c=0
