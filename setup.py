@@ -18,7 +18,7 @@ environ['TK_LIBRARY'] = "DLL/tk8.6"
 
 distutils_path = path.join(path.dirname(__file__), 'distutils') 
 setup(name='A1Ferramentas',
-    version='1.4.3',
+    version='1.5.0',
     description='Executável com as ferramentas da A1.',
     options={'build_exe': {'packages': ["os","numpy","openpyxl","pandas","win32com","pyodbc", "webbrowser", "pdf2image","requests",
                                         "pytesseract","zipfile", 'ezdxf', 'copy'],

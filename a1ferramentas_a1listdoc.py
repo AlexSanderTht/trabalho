@@ -288,24 +288,33 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
         return False #Se não estiver cadastrado
 
 def p_chave(tit): # Essa função define a palavra chave do documento em função do título e da diciplina
-    conj = "desenho do conjunto/desenhos do conjunto/desenho dos conjuntos/desenhos dos conjuntos/"
-    conj += "desenho de conjunto/desenhos de conjunto/desenho de arranjo geral/desenho geral/desenho dimensional"
-    lista_conj = conj.split("/")
-    des = "desenho de conjunto"
-    bomba = "desenho da bomba/desenho das bombas/desenhos de bombas/desenho de bombas/desenho bomba/"
-    bomba += "desenhos bombas/desenho de montagem da bomba"
-    lista_bomba = bomba.split("/")
+    global cadastro
+    
+    chaves = cadastro.parse(sheet_name=6)
+    lista_conj = chaves["CONJ"]
+    lista_bomba = chaves["BOMB"]
+    
+    #conj = "desenho do conjunto/desenhos do conjunto/desenho dos conjuntos/desenhos dos conjuntos/Desenho Do Arranjo geral"
+    #conj += "desenho de conjunto/desenhos de conjunto/desenho de arranjo geral/desenho geral/desenho dimensional/"
+    #conj += "Desenho de Arranjo Geral/Desenho de arranjo geral/Desenho De Arranjo/desenho do arranjo/desenho De Arranjo"
+    #lista_conj = conj.split("/")
+    #des = "desenho de conjunto"
+    #bomba = "desenho da bomba/desenho das bombas/desenhos de bombas/desenho de bombas/desenho bomba/Desenho Bomba/Desenho de Bomba"
+    #bomba += "desenhos bombas/desenho de montagem da bomba/Desenho da bomba/Desenho Da Bomba/Desenhos das Bombas/Bomba/Bombas"
+    #lista_bomba = bomba.split("/")
     des = ""
     
     # Tenta encontrar a lista de conjuntos no título fornecido
-    for con in lista_conj:
-        if con in tit:
+    for (k,con) in lista_conj.items():
+        if str(con) in tit:
             des = "desenho de conjunto" # Define o desenho da bomba
-        
+            break
+
     if not(des): #Se não encontrou o tipo de desenho, procura na lista de bombas
-        for bom in lista_bomba: #Para cada probabilidade de bomba na lista das bombas
-            if bom in tit: # Se a sequencia de caracteres da bomba estiver no título
+        for (j,bom) in lista_bomba.items(): #Para cada probabilidade de bomba na lista das bombas
+            if str(bom) in tit: # Se a sequencia de caracteres da bomba estiver no título
                 des = "desenho da bomba" # Define o desenho da bomba
+                break
     
     if not(des): #Se não encontrou em nenhuma das duas listas
         des = "desenho de detalhe" # Define o desenho da bomba
@@ -646,8 +655,13 @@ def upload_lds(nome_lista,**kwargs):
                             titulo = str(ld_new_xlrd.cell(rowx=i,colx=6).value)
                             finalidade_final = str(ld_new_xlrd.cell(rowx=i,colx=11).value)
                             cod_gr = str(ld_new_xlrd.cell(rowx=i,colx=10).value)
-                            tag = str(ld_new_xlrd.cell(rowx=i,colx=12).value)
-
+                            tg = str(ld_new_xlrd.cell(rowx=i,colx=12).value)
+                            if tg == " " or tg == "":
+                                tag = ""
+                            if not(";" in tg):
+                                tag = tg.replace(" ",";")
+                            if ";;" in tg:
+                                tag = tg.replace(";;",";")
                             # Será cadastrado manualmente no sistema do GD
                             if autor == "A1":
                                 autor = "A1 Engenharia"
@@ -659,7 +673,7 @@ def upload_lds(nome_lista,**kwargs):
                                 campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                 campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(revs.replace("+","*"))+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                 campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2.replace("+","*"))+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)
-                                campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
+                                campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
                                 campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                 campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
                                 campos_text += str(os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
@@ -668,7 +682,7 @@ def upload_lds(nome_lista,**kwargs):
                                 campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                 campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(revs)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                 campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)
-                                campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
+                                campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
                                 campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                 campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
                                 campos_text += str(os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
@@ -689,7 +703,7 @@ def upload_lds(nome_lista,**kwargs):
                                 r = put(url,files=up,auth=authen)
                                 if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text))): #Se der erro de upload ele vai para o TXT
                                     arq_blank_new.append("O arquivo ("+str(arq_lin)+") de código: " +str(cod)+ " Apresentou no Upload o status: \n" +str(r.text)+" Cod.req = "+str(r.status_code)+"\nGR: " + str(cod_gr))
-                                                
+
                             except Exception as ex:
                                 arq_blank_new.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex)+"\nGR = "+str(cod_gr))
                             
@@ -924,7 +938,12 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
                                 cod_gr = lis_doc.cell(rowx=5,colx=1).value #Recebe o código da GR
                                 data_gr = lis_doc.cell(rowx=6,colx=1).value #Recebe a data da GR 
-                                tag = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
+                                tg = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
+                                
+                                if not(";" in tg):
+                                    tag = tg.replace(" ",";")
+                                if ";;" in tg:
+                                    tag = tg.replace(";;",";")
                                 n_cliente_1 = lis_doc.cell(rowx=i,colx=1).value #Recebe o número do cliente 1 proveniente da lista da GR
                                 n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
                                 autor = lis_doc.cell(rowx=i,colx=9).value
@@ -1001,7 +1020,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                             campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc1)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                             campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)
-                                            campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
+                                            campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
                                             campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                             campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
                                             campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
@@ -1073,7 +1092,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                         campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                         campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc1)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                         campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(user_final)+'","Pastas":"'+str(pasta)+'","GR_Cliente":"'+str(cod_gr)
-                                        campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'",'
+                                        campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
                                         campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                         campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
                                         campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'

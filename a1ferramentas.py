@@ -18,7 +18,7 @@ from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
-from a1ferramentas_a1load import ler, Autoriza
+from a1ferramentas_a1load import ler, Autoriza, merge
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
@@ -29,7 +29,7 @@ from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
-from pandas import ExcelFile
+#from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
@@ -758,13 +758,16 @@ def a1_load_open():
         f7_lf1 = LabelFrame(frame7)
         f7_lf1.place(width=200,height=250,x=0,y=0)
         f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="#f58c32")
-        f7_b1.place(width=100, height=70, x=45, y=175)
+        f7_b1.place(width=100, height=40, x=5, y=200)
 
         #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
-        f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Escolha um navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
-                   "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
+        f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Escolha uma pasta;\n2.Crie uma lista de suportes;\n3.Pressione o botão verde abaixo;"+
+                   "\n4.Insira a lista de suportes desejados no arquivo da planilha .XLSX no padrão ->\n5.Salvar as alterações na aba 'FILTRO DE SELEÇÃO'"+
+                   "\n6.O download será realizado na pasta escolhida após pressionar o botão LOAD.",bg="#f58c32", justify="left",anchor="nw")
         f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrao, bg="green")
-        f7_b2.place(width=55, height=15, x=120, y=99)
+        f7_b2.place(width=55, height=15, x=113, y=99)
+        f7_b3 = Button(f7_lf1, text="Gerar Book", command=merge, bg="#f58c32")
+        f7_b3.place(width=80, height=40, x=110, y=200)
         f7_l1.place(x=5,y=5)
         f7_bg.pack()
         frame7.mainloop()
