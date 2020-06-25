@@ -23,7 +23,6 @@ from requests import get, put, post
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 from shutil import copyfile
-from numba import jit
 
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
@@ -391,46 +390,44 @@ def text_from_file(file, font=None):
     return text_data, ''
 
 
-def mult_test(tipo_item, path):
+def mult_test(tipo_item, path, fonts=None, list_docs=None):
     #Lista as fontes
-    docx = Dispatch('Word.Application')
-    fonts = []
-    for font in docx.FontNames:
-        fonts.append(font)
-    docx.Quit()
-    df_fonts = []
-    for font in fonts:
-        split_font = font.split(' ')
-        split_font[0] = split_font[0].replace('@', '')
-        tam = len(split_font)
-        if tam <= 3:
-            split_font += ['' for i in range(3-tam)]
-            df_fonts.append(split_font)
-    df_fonts = DataFrame(df_fonts)
-    df_fonts.drop_duplicates([0], keep='first', inplace=True)
-    fonts = []
-    for index, row in df_fonts.iterrows():
-        font = f'{row[0]} {row[1]} {row[2]}'
-        font = font.strip()
-        fonts.append(font) 
+    if not fonts:
+        docx = Dispatch('Word.Application')
+        fonts = []
+        for font in docx.FontNames:
+            fonts.append(font)
+        docx.Quit()
+        df_fonts = []
+        for font in fonts:
+            split_font = font.split(' ')
+            split_font[0] = split_font[0].replace('@', '')
+            tam = len(split_font)
+            if tam <= 3:
+                split_font += ['' for i in range(3-tam)]
+                df_fonts.append(split_font)
+        df_fonts = DataFrame(df_fonts)
+        df_fonts.drop_duplicates([0], keep='first', inplace=True)
+        fonts = []
+        for index, row in df_fonts.iterrows():
+            font = f'{row[0]} {row[1]} {row[2]}'
+            font = font.strip()
+            fonts.append(font) 
     #Lista os documentos
-    list_docs = []
-    path = [path+'/'+x for x in listdir(path)]
-    for file in path:
-        ext = file.split('.')[-1]
-        nome_doc = file.split('/')[-1].replace('.' + ext, '')
-        ext = ext.lower()[:3]
-        if ext in ('xls', 'dwg', 'doc', 'pdf') and '~$' not in file:
-            greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
-            list_docs.append((file, nome_doc, ext, greendocs_data))
-    #Filtro
-    #(x[0].replace('/', '\\'), x[1], x[2], x[3])
-    list_docs = [x for x in list_docs if '.dwg' in x[0]]
-    fonts = fonts[5:]
+    if not list_docs:
+        list_docs = []
+        path = [path+'/'+x for x in listdir(path)]
+        for file in path:
+            ext = file.split('.')[-1]
+            nome_doc = file.split('/')[-1].replace('.' + ext, '')
+            ext = ext.lower()[:3]
+            if ext in ('xls', 'dwg', 'doc', 'pdf') and '~$' not in file:
+                greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
+                list_docs.append((file, nome_doc, ext, greendocs_data))
     #Teste
     dados = DataFrame({})
     c=0
-    for fname in fonts:
+    for fname in fonts[85:]:
         dados_font = DataFrame({}) 
         for file, nome_doc, ext, greendocs_data in list_docs:
             #sleep(1)
@@ -451,14 +448,22 @@ def mult_test(tipo_item, path):
         #Encerra se todos os documentos estã com 80% de precisão
         if (dados <= 0.2).any().all():
             break
-            #return dados
     return dados
+    """
+    path2 = r'U:\greendocs_robodoc\bk'
+    dados_bk = DataFrame({})
+    for file2 in listdir(path2):
+        if '.xlsx' in file2:
+            pd_wb = ExcelFile(path2+'\\'+file2)
+            pd_sheet = pd_wb.parse(sheet_name=0)
+            dados_bk = dados_bk.append(pd_sheet)
+    """
         
 """
 path = 'U:/greendocs_robodoc/teste_180620'
 tipo_item = 30024
 time1 = time()
-dados =  mult_test(tipo_item, path)
+dados =  mult_test(tipo_item, path, fonts[85:], list_docs)
 time1 = time() - time1
 """
 def get_num_rev(nome_doc, tipo_item):
