@@ -260,7 +260,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 new_row = True
                             elif pyxl_sheet.cell(row=m, column=key2).value != None:
                                 new_row = False
-                                loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
+                                loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                   
                             for n in range(1, pyxl_sheet.max_column+1):
                                 if (n-1) == pd_sheet.shape[1]:
                                     break
