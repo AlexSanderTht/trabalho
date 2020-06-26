@@ -1,4 +1,4 @@
-use db_materials_andritz;
+use db_materials;
 create table tb_primary_suports(
 	tb_psup_pk bigint auto_increment not null,
 	tb_psup_code varchar(50) not null,
@@ -23,3 +23,6 @@ select tb_supdc_supplied, tb_supdc_code, tb_rel_psup_supdc_size, tb_rel_psup_sup
                 on tb_rel_primary_suports_dc.tb_rel_psup_supdc_supdc_fk = tb_suports_dc.tb_supdc_pk) 
                 on tb_primary_suports.tb_psup_pk = tb_rel_primary_suports_dc.tb_rel_psup_supdc_psup_fk
                 where tb_primary_suports.tb_psup_code like 'SAC102-8in%';
+
+select tb_psup_weight from tb_primary_suports;
+update tb_primary_suports set tb_psup_weight = round(tb_psup_weight, 2);

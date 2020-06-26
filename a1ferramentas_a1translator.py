@@ -37,12 +37,16 @@ def reformat_dim(str_num):
     int_num = str_num.split(".")
     float_num = ''
     if "." in str_num:
+        if int_num[0] == '0':
+            int_num[0] = ''
+        else:
+            int_num[0] += '.'
         if int_num[1] == '5':
-            float_num = '.1/2' 
+            float_num = '1/2' 
         elif int_num[1] == '75':
-            float_num = '.3/4'
+            float_num = '3/4'
         elif int_num[1] == '25':
-            float_num = '.1/4'
+            float_num = '1/4'
     int_num = int_num[0]
     return 'DN '+int_num+float_num+'"'
 
