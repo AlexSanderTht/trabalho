@@ -655,13 +655,16 @@ def upload_lds(nome_lista,**kwargs):
                             titulo = str(ld_new_xlrd.cell(rowx=i,colx=6).value)
                             finalidade_final = str(ld_new_xlrd.cell(rowx=i,colx=11).value)
                             cod_gr = str(ld_new_xlrd.cell(rowx=i,colx=10).value)
-                            tg = str(ld_new_xlrd.cell(rowx=i,colx=12).value)
+                            tg = str(ld_new_xlrd.cell(rowx=i,colx=12).value).strip(" ")
+
                             if tg == " " or tg == "":
-                                tag = ""
-                            if not(";" in tg):
-                                tag = tg.replace(" ",";")
+                                tg = ""
+                            if not(";" in tg) and not(tg == " " or tg == ""):
+                                tg = tg.replace(" ",";")
                             if ";;" in tg:
-                                tag = tg.replace(";;",";")
+                                tg = tg.replace(";;","")
+                            tag = tg
+                            
                             # Será cadastrado manualmente no sistema do GD
                             if autor == "A1":
                                 autor = "A1 Engenharia"
@@ -940,10 +943,13 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 data_gr = lis_doc.cell(rowx=6,colx=1).value #Recebe a data da GR 
                                 tg = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
                                 
-                                if not(";" in tg):
-                                    tag = tg.replace(" ",";")
+                                if tg == " " or tg == "":
+                                    tg = ""
+                                if not(";" in tg) and not(tg == " " or tg == ""):
+                                    tg = tg.replace(" ",";")
                                 if ";;" in tg:
-                                    tag = tg.replace(";;",";")
+                                    tg = tg.replace(";;","")
+                                tag = tg
                                 n_cliente_1 = lis_doc.cell(rowx=i,colx=1).value #Recebe o número do cliente 1 proveniente da lista da GR
                                 n_cliente_2 = lis_doc.cell(rowx=i,colx=2).value #Recebe o número do cliente 2 proveniente da lista da GR
                                 autor = lis_doc.cell(rowx=i,colx=9).value
@@ -975,8 +981,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                                  "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
                                                  "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                 ld = ld.append(df,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                                #print(lis_doc.cell(rowx=i,colx=3).value)
-
+                                
                                 try: #Se a revisão do arquivo não for numérica, um dataframe é gerado para ser salvo depois em .xls
                                     int(rev_doc)
                                 except:

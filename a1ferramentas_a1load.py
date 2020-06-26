@@ -31,7 +31,7 @@ senha: A1engenharia*
 import xlrd# Permite carregar excel
 import os
 from tkinter import messagebox
-from tkinter.filedialog import askopenfilename, askdirectory #Importa módulo para o usuário escolher o arquivo que deseja realizar donwload
+from tkinter.filedialog import askopenfilename, askdirectory
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import get #Importa a biblioteca para API´s
 from zipfile import ZipFile
@@ -39,35 +39,37 @@ from a1ferramentas_a1listdoc import auth_gd
 from PyPDF2 import PdfFileWriter, PdfFileReader
 
 def merge():
+    #Função que mescla os PDFs, gerando o book
     global book_path
     if not(book_path): #Se o cidadão n declarou o caminho antes porque não leu
-        messagebox.askquestion("Aviso","Você deseja apenas mesclar os PDFs já baixados? (não será feito download) Então selecione a pasta com todos")
-        book_path = askdirectory()
-    book = PdfFileWriter()
-    messagebox.showinfo("Aviso","Selecione o PDF da capa")
-    capa = askopenfilename()
-    if not ".pdf" in capa:
+        quest = "Você deseja apenas mesclar os PDFs já baixados? (não será feito download) Então selecione a pasta com todos"
+        messagebox.askquestion("Aviso",quest) 
+        book_path = askdirectory() #Pede ao usuário o caminho dos arquivos do book
+    book = PdfFileWriter() #Cria variável do book
+    messagebox.showinfo("Aviso","Selecione o PDF da capa") 
+    capa = askopenfilename() #Pede ao usuário o arquivo da capa do book
+    if not ".pdf" in capa: # Se não tiver a extensão .pdf na capa, dá erro e o programa retorna ao menu
         messagebox.showerror("Erro","Selecione um arquivo pdf!")
         return
-    pdfs = os.listdir(book_path)
-    capas = PdfFileReader(capa)
-    for page in range(capas.getNumPages()):
+    pdfs = os.listdir(book_path) # Caminho dos pdfs
+    capas = PdfFileReader(capa) # Folhas da capa 
+    for page in range(capas.getNumPages()): # Coloca a capa no book
         book.addPage(capas.getPage(page))
     
-    for pdf in pdfs:
+    for pdf in pdfs: # Varre pdf por pdf e insere no book
         pdf_reader = PdfFileReader(book_path+pdf)
-        for page in range(pdf_reader.getNumPages()):
+        for page in range(pdf_reader.getNumPages()): #Varre as páginas do pdf em questão
             book.addPage(pdf_reader.getPage(page))
-    with open(book_path+"book_sup.pdf", 'wb') as fh:
+    with open(book_path+"book_sup.pdf", 'wb') as fh: # Cria o book na pasta
         book.write(fh)
         
-    messagebox.showinfo("Aviso","Book Gerado!")
+    messagebox.showinfo("Aviso","Book Gerado!") 
 #from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
+    #Função que verifica se o nome do usuário na máquina 
     global path, book_path
-    path = ""
     path = "C:/Users/"+GetUser()+"/Downloads/A1_LOAD_"+GetUser().replace(".","_")+"/"
     users = open(r"P:\APL\SEA\A1Ferramentas\load.txt")
     usuarios = users.read()
@@ -91,7 +93,8 @@ def Autoriza():
 def ler(): 
     global NDown, path
     try:
-        FILE = "P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx" #askopenfilename() 
+        FILE = "P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx"
+        book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
     except:
         FILE = askopenfilename("Selecione a Planilha DC POR SUPORTE.xlsx") #Pede ao usuário o arquivo desejado
         if not("DC" in FILE) or not(".xlsx" in FILE):    
@@ -99,7 +102,6 @@ def ler():
             exit
 
     NDown = []
-    #path = "C:/Users/"+GetUser()+"/Downloads/A1_LOAD_"+GetUser().replace(".","_")
     book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
     nomes = book.sheet_by_index(-1) #Encontra a primeira planilha
     Ok = True
@@ -138,7 +140,7 @@ def ler():
         salva_txt(path, NDown)
         messagebox.showwarning("Aviso","Alguns arquivos apresentaram erro e estão no txt localizado em: "+str(path))
     else:
-        messagebox.showinfo("Aviso", "Downloads realizados com Sucesso! Na pasta: " + path)#"P:/TRANSF/A1_LOAD_"+GetUser().replace(".","_")+"/")
+        messagebox.showinfo("Aviso", "Downloads realizados com Sucesso! Na pasta: " + path)
     gerar_book(path)
 def salva_txt(dir_F, arqs): #Essa função salva em um TXT um vetor 
     txt = open(dir_F+"/Lista_Formato.txt", "w")
@@ -201,7 +203,7 @@ def download(Nome,V,path):
                 print("Nome do arquivo: " + str(arq))
                 return True
             else:
-                arq = path+"/"+str(Nome)+".zip"#request1.json()['Arquivos'][1]['Nome_Arquivo']
+                arq = path+"/"+str(Nome)+".zip"
                 with open(arq, 'wb') as f:
                     f.write(req.content)
                 print("Nome do arquivo: " + str(arq))
@@ -216,7 +218,11 @@ def download(Nome,V,path):
 
 def gerar_book(down):
     global book_path
-    files = os.listdir(down)
+    try:
+        files = os.listdir(down)
+    except:
+        down = askdirectory()
+        files = os.listdir(down)
     loads = "/A1_LOAD_"+GetUser().replace(".","_")+"/"
     book_path = down+loads
     try:
