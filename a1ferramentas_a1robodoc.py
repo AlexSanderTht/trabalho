@@ -425,9 +425,10 @@ def mult_test(tipo_item, path, fonts=None, list_docs=None):
                 greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
                 list_docs.append((file, nome_doc, ext, greendocs_data))
     #Teste
+    fonts = fonts[115:]
     dados = DataFrame({})
     c=0
-    for fname in fonts[85:]:
+    for fname in fonts:
         dados_font = DataFrame({}) 
         for file, nome_doc, ext, greendocs_data in list_docs:
             #sleep(1)
