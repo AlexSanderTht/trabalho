@@ -665,7 +665,6 @@ def a1mat_listas_open():
         elif tipo_lista == 'mat_lst':
             func1, func2, key1, key2, dict_keys = soma_mat_lst, imprimir_mat_lst, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)
-
         if not tip.empty:
             rev = verifica_valor(f6_cb.get(), int)
             if type(rev) == int:
