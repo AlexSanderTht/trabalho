@@ -10,9 +10,8 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 """
 from pytesseract import image_to_string, pytesseract
 from PIL import Image
-from win32com.client import Dispatch
+from comtypes.client import GetActiveObject, CreateObject
 from numpy import array
-from pandas import DataFrame
 from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from os.path import dirname
@@ -22,7 +21,10 @@ from pythoncom import CoInitialize
 from requests import get, put, post
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
-from shutil import copyfile
+from shutil import copyfile, rmtree
+from PyPDF2 import PdfFileReader
+from pandas import ExcelFile
+from pyautocad import Autocad
 
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
@@ -181,6 +183,17 @@ def get_response(nome_doc, tipo_item, ext=None):
 
 
 def wait_for_file(file, delay):
+    """
+    Espera o arquivo ser criado ou o tempo esgotar.
+
+    Parameters
+    ----------
+    file : str
+        Caminho do documento.
+    delay : int
+        Tempo de espera em segundos.
+
+    """
     time1 = time()
     path = dirname(file)
     while time() - time1 < delay:
@@ -188,9 +201,9 @@ def wait_for_file(file, delay):
             break
         
 
-def file_converter(file, font):
+def text_from_file(file, font=None):
     """
-    Converte o formato do arquivo para pdf e depois jpg, retorna uma imagem.
+    Converte o formato do arquivo para obter o texto.
 
     Parameters
     ----------
@@ -206,25 +219,26 @@ def file_converter(file, font):
 
     Returns
     -------
-    img : array
-        Imagem em forma de um array.
+    text_data : str
+        Texto obtido.
+    status : str
+        Texto de erro caso houver.
 
     """
-    #Primeira conversão de tipo.
     poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
+    pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
+    #Primeira conversão de tipo.
     if not font:
-        font = ('Cambria Math', 'Times New Roman', 'Constantia')#(dwg, xls, doc)
+        font = ('Consolas', 'Consolas', 'Consolas')#(dwg, xls, doc)
     CoInitialize()
     area = False
     if '.dwg' in file.lower():
-        #Abre o DraftSight.
-        dsapp = None
-        for i in range(2):
-            try:
-                dsapp = Dispatch("DraftSight.Application")
-                break
-            except:
-                sleep(10)
+        #Texto do dwg, DWG.
+        file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
+        try:
+            dsapp = GetActiveObject("DraftSight.Application")
+        except:
+            dsapp = CreateObject("DraftSight.Application")
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
@@ -261,212 +275,62 @@ def file_converter(file, font):
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
             return None, str(err)
         area = True
+        remove(file)
+        
     elif '.xls' in file:
-        #Abre o Excel.
-        excel = None
-        for i in range(2):
-            try:
-                excel = Dispatch("Excel.Application")
-                break
-            except:
-                sleep(10)
-        excel.DisplayAlerts = False
-        win32_wb = excel.Workbooks.open(file)
-        try:
-            file = file.replace('.xlsx', f'_{font[1]}.pdf')
-            sheet = win32_wb.Sheets(1)
-            sheet.Cells.Font.Name = font[1]
-            sheet.Cells.Font.Size = 10
-            sheet.Cells.Borders.LineStyle = None
-            sheet.ExportAsFixedFormat(0, file)
-            win32_wb.Close()
-        except Exception as err:
-            win32_wb.Close()
-            return None, str(err)
-        #excel.Quit()
+        #Texto do xlsx, xls.
+        file = copyfile(file, file.replace('.xls', 'bk.xls'))
+        pd_wb = ExcelFile(file)
+        pd_sheet = pd_wb.parse(sheet_name=0).fillna('').astype(str)
+        text_data = ''        
+        for index, row in pd_sheet.iterrows():
+            sub_text = ''
+            for ind, value in row.iteritems():
+                if value:
+                    sub_text += f'{value} '
+            if sub_text:
+                sub_text = sub_text.strip()+'\n'
+                text_data += sub_text
+        pd_wb.close()
+        remove(file)
     elif '.doc' in file:
-        #Abre o Word.
-        docx = None
-        for i in range(2):
-            try:
-                docx = Dispatch('Word.Application')
-                break
-            except:
-                sleep(10)
-        docx.DisplayAlerts = False
-        win32_docx = docx.Documents.Open(file)
-        try:
-            file = file.replace('.docx', f'_{font[2]}.pdf')
-            table = win32_docx.InlineShapes(1)
-            table.OLEFormat.Edit()
-            obj = table.OLEFormat.Object#Workbook
-            sheet = obj.Sheets(1)#Worksheet
-            sheet.Cells.Font.Name = font[2]
-            sheet.Cells.Font.Size = 10
-            sheet.Cells.Borders.LineStyle = None
-            sheet.ExportAsFixedFormat(0, file)
-            #obj.Close()
-            win32_docx.Close()
-        except Exception as err:
-            win32_docx.Close()
-            return None, str(err)
-        #docx.Quit()
-    elif '.pdf' not in file:
+        #Texto do doc, docx.
+        file = copyfile(file, file.replace(file[-5:], '.zip'))
+        path = file.replace('.zip', '')
+        mkdir(path)
+        with ZipFile(file) as myzip:
+            myzip.extractall(path)
+        remove(file)
+        file = f'{path}\\word\\embeddings\\Microsoft_Excel_Worksheet.xlsx'
+        pd_wb = ExcelFile(file)
+        pd_sheet = pd_wb.parse(sheet_name=0).fillna('').astype(str)
+        text_data = ''        
+        for index, row in pd_sheet.iterrows():
+            sub_text = ''
+            for ind, value in row.iteritems():
+                if value:
+                    sub_text += f'{value} '
+            if sub_text:
+                sub_text = sub_text.strip()+'\n'
+                text_data += sub_text
+        pd_wb.close()
+        rmtree(path)
+    elif '.pdf' in file:
+        #Texto do pdf.
+        file = copyfile(file, file.replace('.pdf', 'bk.pdf'))
+        pdf_file = open(file, 'rb')
+        read_pdf = PdfFileReader(pdf_file)
+        page = read_pdf.getPage(0)
+        text_data = page.extractText().strip().lower()
+        pdf_file.close()
+        remove(file)
+    else:
         raise Exception('Erro 8: Formato não suportado')
     #Segunda conversão de tipo.
-    wait_for_file(file, 5)
-    pages = convert_from_path(file, poppler_path=poppler_path)
-    remove(file)
-    for page in pages:
-        file = file.replace('.pdf', '.jpg')
-        page.save(file, "JPEG")
-        break
-    wait_for_file(file, 5)
-    img = Image.open(file).convert('L') #Para converter imagem em PB
-    img = array(img)
-    remove(file)
-    if area:
-        xf = 6622
-        c=0
-        for i in range(6622, 3312, -1):
-            if img[3505:3510, i].sum() < 220*5 and img[3505:3510, i-1].sum() > 220*5:
-                c+=1
-            if c==2:
-                xf = i
-                break
-        yf = 4677
-        c=0
-        for j in range(4677, 2338, -1):
-            if img[j, 4960:4965].sum() < 220*5 and img[j-1, 4960:4965].sum() > 220*5:
-                c+=1
-            if c==2:
-                yf = j
-                break
-        xi = 0
-        c=0
-        for value1, value2 in [(10, 15), (-15, -10)]:
-            if xi:
-                break
-            for i in range(xf-5, 3312, -1):
-                if img[yf+value1:yf+value2, i].sum() < 220*5 and img[yf+value1:yf+value2, i-1].sum() > 220*5:
-                    c+=1
-                if c==1:
-                    xi = i
-                    break
-        yi=0
-        #print(xf, xi, yf, yi)
-        img = img[yi:yf, xi:xf]#[yi:yf, xi:xf]
-    return img, ''
-
-
-def text_from_file(file, font=None):
-    """
-    Extrai todos os textos de uma imagem.
-
-    Parameters
-    ----------
-    file : str
-        Caminho do arquivo.
-    font : tuple
-        Opção de fonte para (dwg, xls, doc)
-
-    Returns
-    -------
-    text : str
-        Texto encontrado com psm 4
-
-    """
-    pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    bk_file = copyfile(file, file.replace(file[-5:], 'bk'+file[-5:]))
-    img, status = file_converter(bk_file, font)
-    remove(bk_file)
-    if status:
-        return None, status
-    try:
-        text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').strip().lower()
-    except:
-        text_data = ''
-        #raise Exception('Erro 7: Tesseract parou de funcionar.')
+    text_data = text_data.strip().lower()    
     return text_data, ''
 
 
-def mult_test(tipo_item, path, fonts=None, list_docs=None):
-    #Lista as fontes
-    if not fonts:
-        docx = Dispatch('Word.Application')
-        fonts = []
-        for font in docx.FontNames:
-            fonts.append(font)
-        docx.Quit()
-        df_fonts = []
-        for font in fonts:
-            split_font = font.split(' ')
-            split_font[0] = split_font[0].replace('@', '')
-            tam = len(split_font)
-            if tam <= 3:
-                split_font += ['' for i in range(3-tam)]
-                df_fonts.append(split_font)
-        df_fonts = DataFrame(df_fonts)
-        df_fonts.drop_duplicates([0], keep='first', inplace=True)
-        fonts = []
-        for index, row in df_fonts.iterrows():
-            font = f'{row[0]} {row[1]} {row[2]}'
-            font = font.strip()
-            fonts.append(font) 
-    #Lista os documentos
-    if not list_docs:
-        list_docs = []
-        path = [path+'/'+x for x in listdir(path)]
-        for file in path:
-            ext = file.split('.')[-1]
-            nome_doc = file.split('/')[-1].replace('.' + ext, '')
-            ext = ext.lower()[:3]
-            if ext in ('xls', 'dwg', 'doc', 'pdf') and '~$' not in file:
-                greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
-                list_docs.append((file, nome_doc, ext, greendocs_data))
-    #Teste
-    fonts = fonts[115:]
-    dados = DataFrame({})
-    c=0
-    for fname in fonts:
-        dados_font = DataFrame({}) 
-        for file, nome_doc, ext, greendocs_data in list_docs:
-            #sleep(1)
-            text_data, status = text_from_file(file, (fname, fname, fname))
-            if not text_data:
-                text_data = ''
-            if not status:
-                status = 'ok'
-            text_error = get_text_error(text_data, greendocs_data, file, tipo_item)
-            rate = 1*(len(text_error) >= 1)
-            df = DataFrame({'file':[file], 'font':[fname], f'{ext}_ratio':[rate]})
-            dados_font = dados_font.append(df, ignore_index=True)
-            c+=1
-            print(f'Progress {round((100*c)/(len(fonts)*len(list_docs)),3)}% File {file.split("/")[-1]} Status {status}\n')
-        dados_font = dados_font.groupby(['font']).sum()/20
-        dados_font.to_excel(f'U:/greendocs_robodoc/bk/{fname}.xlsx')
-        dados = dados.append(dados_font)
-        #Encerra se todos os documentos estã com 80% de precisão
-        if (dados <= 0.2).any().all():
-            break
-    return dados
-    """
-    path2 = r'U:\greendocs_robodoc\bk'
-    dados_bk = DataFrame({})
-    for file2 in listdir(path2):
-        if '.xlsx' in file2:
-            pd_wb = ExcelFile(path2+'\\'+file2)
-            pd_sheet = pd_wb.parse(sheet_name=0)
-            dados_bk = dados_bk.append(pd_sheet)
-    """
-        
-"""
-path = 'U:/greendocs_robodoc/teste_180620'
-tipo_item = 30024
-time1 = time()
-dados =  mult_test(tipo_item, path, fonts[85:], list_docs)
-time1 = time() - time1
-"""
 def get_num_rev(nome_doc, tipo_item):
     """
     Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão.
@@ -482,6 +346,8 @@ def get_num_rev(nome_doc, tipo_item):
     -------
     num_rev : int
         Número da última revisão.
+    nome_atividade : str
+        Nome externo da atividade.
 
     """
     request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
@@ -493,7 +359,8 @@ def get_num_rev(nome_doc, tipo_item):
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response_id = request2.json()
     num_rev = int(response_id['Numero_Revisao'])
-    return num_rev, response_doc['NomeAtividade']
+    nome_atividade = response_doc['NomeAtividade']
+    return num_rev, nome_atividade
 
 
 def filter_str(text, sub):
@@ -590,9 +457,8 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     error_list = []
     tipo_erros = erros.get(tipo_item)
     rev = int(greendocs_data['Numero_Revisao'])
-    g_rev = rev - 1
-    #g_rev, atividade = get_num_rev(greendocs_data['Nome_Documento']
-    #            , tipo_item)
+    g_rev, atividade = get_num_rev(greendocs_data['Nome_Documento']
+                , tipo_item)
     if tipo_erros:
         for key in greendocs_data:
             erro = False
@@ -605,13 +471,17 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                         erro = True
             elif tipo_item == 30024:
                 if key == 'Arquivos':
-                    if greendocs_data['Arquivos'] not in file.lower():
+                    if greendocs_data[key] not in file.lower():
                         erro = True
                 elif key == 'Finalidade_do_documento':
                     # Só verifica a finalidade do documento em alteração.!
                     if rev == g_rev:
-                        if greendocs_data[key] not in filter_str(text_data.replace('\n', ' '), 
-                                                                 [('rev.', 'reference'), (f' {rev} ', None)]):
+                        fin_str = filter_str(text_data.replace('\n', ' '),
+                                             [('rev.', None), (f' {rev} ', None)])
+                        ind_str = -1
+                        for i in range(6):
+                            ind_str = fin_str.index(' ', ind_str+1)
+                        if greendocs_data[key] not in fin_str[:ind_str]:
                             erro = True
                 elif key == 'Numero_Revisao':
                     if '.dwg' in file:
@@ -629,10 +499,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
                         erro = True
                 else:
                     if greendocs_data[key] not in text_data:
-                        if key == 'TAG' and '3141.C.ESM.0009' in file:
-                            pass
-                        else:
-                            erro = True
+                        erro = True
             if erro:
                 error_list.append((tipo_erros.get(key),
                                    f' greendocs: {greendocs_data[key]}'))
@@ -719,6 +586,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
             url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
             f'&{flx}')
             request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            if request1.reason != 'OK':
+                raise Exception('Erro 11: Falha ao alterar o fluxo.')
         else:
             #Caso seja um arquivo de nova revisão e não esteja em conformidade.
             if rev != g_rev:
@@ -732,10 +601,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     #a1.hom.greendocs.net
     #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    #Verifica se a revisão está correta antes de fazer o upload.
-    g_rev, atividade = get_num_rev(nome_doc, tipo_item)
-    if rev != g_rev:
-        raise Exception('Erro 11: Falha ao alterar documento, o arquivo não foi alterado.')
+    if request1.reason != 'OK':
+        raise Exception('Erro 12: Falha ao alterar documento, o arquivo não foi alterado.')
     #elif atividade != 'Aprovado.' or atividade != ''
     reason = 'campos do greendocs atualizados'
     if new[0]:
@@ -757,7 +624,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     return reason
 
 
-def check_files(tipo_item, path=None, label=None):
+def check_files(tipo_item, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -766,8 +633,6 @@ def check_files(tipo_item, path=None, label=None):
     ----------
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
-    label : tkinter.Label, optional
-        Objeto do tipo label do Tkinter, ou None para printar no console.
     path : list, optional
         Lista com o caminho de cada arquivo.
 
@@ -785,10 +650,10 @@ def check_files(tipo_item, path=None, label=None):
     list_docs = []
     yield_dict = {'tipo_item': [(30083, '2094'), (30024, '2121')], 'percent': 0, 'files': ''}
     if tipo_item not in (30083, 30024):
-        raise Exception('Erro 0: tipo_item {tipo_item} fornecido não foi mapeado.')
+        raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif path:
         if type(path) != list:
-            raise Exception('Erro 1: path deve ser uma lista.')
+            raise Exception('Erro 2: path deve ser uma lista.')
         c=0
         for file in path:
             ext = file.split('.')[-1]
