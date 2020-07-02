@@ -210,7 +210,7 @@ def text_from_file(file, font=None):
     Raises
     ------
     Exception
-        Em caso de falha da conversão para pdf.
+        Em caso do formato do arquivo não seja suportado.
 
     Returns
     -------
@@ -235,7 +235,7 @@ def text_from_file(file, font=None):
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
             try:
-                name = dsdoc.GetSheets2()[1].Name#Layout
+                name = dsdoc.GetSheets()[1].Name#Layout
             except:
                 name = dsdoc.GetSheets()[0].Name#Model
             sheet = dsdoc.GetSheet(name)
@@ -267,6 +267,9 @@ def text_from_file(file, font=None):
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
             return None, str(err)
         remove(file)
+        
+        
+        
     elif '.xls' in file:
         #Texto do xlsx, xls.
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
