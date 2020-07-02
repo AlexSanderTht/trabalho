@@ -8,11 +8,7 @@ Pytesseract:
 https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
 
 """
-from pytesseract import image_to_string, pytesseract
-from PIL import Image
 from comtypes.client import GetActiveObject, CreateObject
-from numpy import array
-from pdf2image import convert_from_path
 from os import listdir, mkdir, remove
 from os.path import dirname
 from time import sleep, strftime, time
@@ -24,7 +20,6 @@ from zipfile import ZipFile
 from shutil import copyfile, rmtree
 from PyPDF2 import PdfFileReader
 from pandas import ExcelFile
-from pyautocad import Autocad
 
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
@@ -225,13 +220,9 @@ def text_from_file(file, font=None):
         Texto de erro caso houver.
 
     """
-    poppler_path =  r'P:\APL\SEA\poppler-0.68.0\bin'
-    pytesseract.tesseract_cmd =  'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    #Primeira conversão de tipo.
     if not font:
         font = ('Consolas', 'Consolas', 'Consolas')#(dwg, xls, doc)
     CoInitialize()
-    area = False
     if '.dwg' in file.lower():
         #Texto do dwg, DWG.
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
@@ -244,10 +235,11 @@ def text_from_file(file, font=None):
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         try:
             try:
-                name = dsdoc.GetSheets()[1].Name#Layout
+                name = dsdoc.GetSheets2()[1].Name#Layout
             except:
                 name = dsdoc.GetSheets()[0].Name#Model
-            dsdoc.GetSheet(name).Activate()
+            sheet = dsdoc.GetSheet(name)
+            sheet.Activate()
             text_manager = dsdoc.GetTextStyleManager()
             #Aplica o estilo em todos os textos
             for text_type in text_manager.GetTextStyles():
@@ -274,9 +266,7 @@ def text_from_file(file, font=None):
         except Exception as err:
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
             return None, str(err)
-        area = True
         remove(file)
-        
     elif '.xls' in file:
         #Texto do xlsx, xls.
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
