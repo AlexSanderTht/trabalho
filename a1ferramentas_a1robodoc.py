@@ -8,7 +8,7 @@ Pytesseract:
 https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
 
 """
-from comtypes.client import GetActiveObject, CreateObject
+from win32com.client import Dispatch
 from os import listdir, mkdir, remove
 from os.path import dirname
 from time import sleep, strftime, time
@@ -87,6 +87,7 @@ def get_response(nome_doc, tipo_item, ext=None):
         Atualização do nome do documento.
 
     """
+    raise Exception('erro')
     key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
     if tipo_item == 30083:
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
@@ -224,12 +225,11 @@ def text_from_file(file, font=None):
         font = ('Consolas', 'Consolas', 'Consolas')#(dwg, xls, doc)
     CoInitialize()
     if '.dwg' in file.lower():
+        text_data = ''
+        """
         #Texto do dwg, DWG.
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
-        try:
-            dsapp = GetActiveObject("DraftSight.Application")
-        except:
-            dsapp = CreateObject("DraftSight.Application")
+        dsapp = Dispatch('DraftSight.Application')
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
@@ -268,8 +268,19 @@ def text_from_file(file, font=None):
             return None, str(err)
         remove(file)
         
-        
-        
+        exporter = dsdoc.GetDocumentExporter()  
+        exporter.ExportToPdf2(file.replace('.dwg', '.pdf'))
+        """
+        from ezdxf import readfile
+        file = r'U:\greendocs_robodoc\teste_290620\3131.I.PLI.0007.dxf'
+        doc = readfile(file)
+        text_data = ''
+        for block in doc.blocks:
+            text_data += f'{block.name}\n'
+            for search in block.query('TEXT'):
+                text_data += f'{search.dxf.text}\n'
+            for search in block.query('ATTDEF'):
+                text_data += f'{search.dxf.text} {search.dxf.tag}\n'        
     elif '.xls' in file:
         #Texto do xlsx, xls.
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
