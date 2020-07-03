@@ -20,6 +20,7 @@ from zipfile import ZipFile
 from shutil import copyfile, rmtree
 from PyPDF2 import PdfFileReader
 from pandas import ExcelFile
+from ezdxf import readfile
 
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
@@ -225,62 +226,24 @@ def text_from_file(file, font=None):
         font = ('Consolas', 'Consolas', 'Consolas')#(dwg, xls, doc)
     CoInitialize()
     if '.dwg' in file.lower():
-        text_data = ''
-        """
-        #Texto do dwg, DWG.
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
         dsapp = Dispatch('DraftSight.Application')
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        try:
-            try:
-                name = dsdoc.GetSheets()[1].Name#Layout
-            except:
-                name = dsdoc.GetSheets()[0].Name#Model
-            sheet = dsdoc.GetSheet(name)
-            sheet.Activate()
-            text_manager = dsdoc.GetTextStyleManager()
-            #Aplica o estilo em todos os textos
-            for text_type in text_manager.GetTextStyles():
-                text_type.Activate()
-                text_type.Height = 3.5
-                text_type.Spacing = 0.95
-                text_type.Font = font[0]
-            #alterar todos os textos para o text_type
-            settings = dsapp.GetPrintManager()
-            settings.SetSheets([name])
-            settings.Printer = 'PDF'
-            settings.Quality = 2#Normal 300dpi
-            settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
-            settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-            settings.Orientation = 0#Portrait
-            settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-            #AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-            settings.scaleToFit = True
-            settings.PrintOnCenter = True
-            settings.PrintSheetLast = True
-            file = file.replace(".dwg", f"_{font[0]}.pdf")
-            settings.PrintOut(1, file)#N copies.
-            dsapp.CloseDocument(dsdoc.GetPathName(), True)
-        except Exception as err:
-            dsapp.CloseDocument(dsdoc.GetPathName(), True)
-            return None, str(err)
+        dxf_file = file.replace(file[-4:], '.dxf')
+        dsdoc.SaveAs2(dxf_file, 25, True)#R2013_ASCII_DXF
+        dsapp.CloseDocument(dsdoc.GetPathName(), True)
         remove(file)
-        
-        exporter = dsdoc.GetDocumentExporter()  
-        exporter.ExportToPdf2(file.replace('.dwg', '.pdf'))
-        """
-        from ezdxf import readfile
-        file = r'U:\greendocs_robodoc\teste_290620\3131.I.PLI.0007.dxf'
-        doc = readfile(file)
+        doc = readfile(dxf_file)
         text_data = ''
         for block in doc.blocks:
             text_data += f'{block.name}\n'
             for search in block.query('TEXT'):
                 text_data += f'{search.dxf.text}\n'
             for search in block.query('ATTDEF'):
-                text_data += f'{search.dxf.text} {search.dxf.tag}\n'        
+                text_data += f'{search.dxf.text} {search.dxf.tag}\n'   
+        remove(dxf_file)
     elif '.xls' in file:
         #Texto do xlsx, xls.
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
