@@ -37,7 +37,7 @@ def upload(path):
     list_files = []
     for file in path:
         fs.save(file.name, file)
-        list_files.append(tmp+'/'+file.name)
+        list_files.append(tmp+'\\'+file.name)
     return list_files
 
 

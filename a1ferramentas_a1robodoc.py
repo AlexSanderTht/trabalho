@@ -54,7 +54,7 @@ def download_doc(nome_doc, tipo_item, path):
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
         raise Exception(f'Erro 4: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
-    arq = f'{path}/'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = f'{path}\\'+request1.json()['Arquivos'][0]['Nome_Arquivo']
     url2 = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     with open(arq, 'wb') as file:
@@ -88,7 +88,6 @@ def get_response(nome_doc, tipo_item, ext=None):
         Atualização do nome do documento.
 
     """
-    raise Exception('erro')
     key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
     if tipo_item == 30083:
         request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
@@ -225,6 +224,7 @@ def text_from_file(file, font=None):
     if not font:
         font = ('Consolas', 'Consolas', 'Consolas')#(dwg, xls, doc)
     CoInitialize()
+    text_data = ''
     if '.dwg' in file.lower():
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
         dsapp = Dispatch('DraftSight.Application')
@@ -624,7 +624,7 @@ def check_files(tipo_item, path=None):
         c=0
         for file in path:
             ext = file.split('.')[-1]
-            nome_doc = file.split('/')[-1].replace('.' + ext, '')
+            nome_doc = file.split('\\')[-1].replace('.' + ext, '')
             if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
                 list_docs.append((file, nome_doc))
             c+=1
@@ -658,6 +658,7 @@ def check_files(tipo_item, path=None):
         if tmp.split('\\')[-1] not in listdir(dirname(tmp)):
             break
     mkdir(tmp)
+    #Faz a verificação em cada documento.
     tam = len(list_docs)*5
     c=0
     for file, nome_doc in list_docs:
@@ -697,8 +698,8 @@ def check_files(tipo_item, path=None):
             new_file.write(f'Nome Documento: {nome_doc} File: {file.split("/")[-1]}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
             new_file.write(f'Reason: {reason}\n')
-            new_file.write(f'\n{text_data}\n')
             new_file.write(f'\n{"-"*200}\n\n')
+    #Faz um zip da pasta com os reports
     with ZipFile(f'{tmp}.zip', 'w') as zip:
         for file in listdir(tmp):
             if '.txt' in file:
