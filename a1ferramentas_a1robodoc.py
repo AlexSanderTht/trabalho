@@ -242,8 +242,8 @@ def text_from_file(file, font=None):
             for search in block.query('TEXT'):
                 text_data += f'{search.dxf.text}\n'
             for search in block.query('ATTDEF'):
-                text_data += f'{search.dxf.text} {search.dxf.tag}\n'   
-        remove(dxf_file)
+                text_data += f'{search.dxf.text} {search.dxf.tag}\n'
+        remove(dxf_file)       
     elif '.xls' in file:
         #Texto do xlsx, xls.
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
@@ -288,7 +288,7 @@ def text_from_file(file, font=None):
         pdf_file = open(file, 'rb')
         read_pdf = PdfFileReader(pdf_file)
         page = read_pdf.getPage(0)
-        text_data = page.extractText().strip().lower()
+        text_data = page.extractText()
         pdf_file.close()
         remove(file)
     else:
@@ -539,12 +539,17 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
                     'Para Informação':(' FI ', 'for information'), 'Para Comentários':(' CO ', 'for comments'), 
                     'Liberado para Execução':(' RE ','released for execution'), 
                     'Liberado para Detalhamento':(' RD ', 'released for detailing'),
-                    'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
+                    'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','cancelled'),
                     'Certificado':(' ', 'certified')}
-                f_str = filter_str(text_data.replace('\n', ' '), [('rev.', 'reference'), (f' {rev} ', None)])
+                fin_str = filter_str(text_data.replace('\n', ' '),
+                                             [('rev.', None), (f' {rev} ', None)])
+                ind_str = -1
+                for i in range(6):
+                    ind_str = fin_str.index(' ', ind_str+1)
+                fin_str = fin_str[:ind_str]   
                 finalidade = ''
                 for key in revision:
-                    if revision[key][0] in f_str or revision[key][1] in f_str:
+                    if revision[key][0] in fin_str or revision[key][1] in fin_str:
                         finalidade = key     
                         break                                    
                 atividade_destino = 'Em_Revisao'
@@ -694,8 +699,9 @@ def check_files(tipo_item, path=None):
         yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
+            file_name = file.split("\\")[-1]
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
-            new_file.write(f'Nome Documento: {nome_doc} File: {file.split("/")[-1]}\n')
+            new_file.write(f'Nome Documento: {nome_doc} File: {file_name}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
             new_file.write(f'Reason: {reason}\n')
             new_file.write(f'\n{"-"*200}\n\n')
