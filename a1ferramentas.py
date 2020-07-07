@@ -753,9 +753,19 @@ def a1_load_open():
         frame7.focus_set()
         frame7.grab_set()
         frame7.iconbitmap(exe_path+"icons\A1ferramentas.ico")
-        f7_bg = Canvas(frame7, bg="white", width=200, height=250)
+        w = 200 # Largura da tela da interface
+        h = 250 # Altura da tela da interface
+        f7_bg = Canvas(frame7, bg="white", width=w, height=h)
+        # Altura e largura da tela em que o programa está rodando
+        ws = root.winfo_screenwidth() # largura da tela
+        hs = root.winfo_screenheight() # altura da tela
+        # Calcula o centro da tela
+        x = (ws/2) - (w/2)
+        y = (hs/2) - (h/2)
+        # Posiciona o centro da interface no centro da tela
+        frame7.geometry('%dx%d+%d+%d' % (w, h, x, y))
         f7_lf1 = LabelFrame(frame7)
-        f7_lf1.place(width=200,height=250,x=0,y=0)
+        f7_lf1.place(width=w,height=h,x=0,y=0)
         f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="#f58c32")
         f7_b1.place(width=100, height=40, x=5, y=200)
 
