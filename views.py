@@ -57,7 +57,8 @@ def robodoc(requests):
     if requests.method == 'POST':
         path = upload(requests.FILES.getlist('path'))
         tipo_item = int(requests.POST.get('tipo_item'))
-        data = check_files(tipo_item, path)
+        ambiente = requests.POST.get('ambiente')
+        data = check_files(tipo_item, ambiente, path)
         return StreamingHttpResponse(update_bar(temp, data, requests))
     elif requests.method == 'GET':
         report = requests.GET.get('file')

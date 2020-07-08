@@ -21,12 +21,16 @@ from shutil import copyfile, rmtree
 from PyPDF2 import PdfFileReader
 from pandas import ExcelFile
 from ezdxf import readfile
+from pytesseract import image_to_string, pytesseract
+from pdf2image import convert_from_path
+from PIL import Image
+from numpy import array
 
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
 
 
-def download_doc(nome_doc, tipo_item, path):
+def download_doc(nome_doc, tipo_item, path, ambiente):
     """
     Faz o download do documento com base no nome e tipo.
 
@@ -50,19 +54,19 @@ def download_doc(nome_doc, tipo_item, path):
         caminho onde o arquivo foi baixado.
 
     """
-    url = f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
+    url = f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
         raise Exception(f'Erro 4: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     arq = f'{path}\\'+request1.json()['Arquivos'][0]['Nome_Arquivo']
-    url2 = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
+    url2 = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     with open(arq, 'wb') as file:
         file.write(request2.content)
     return arq
 
 
-def get_response(nome_doc, tipo_item, ext=None):
+def get_response(nome_doc, tipo_item, ambiente, ext=None):
     """
     Pega as informações do greendocs para o documento informado.
 
@@ -90,12 +94,12 @@ def get_response(nome_doc, tipo_item, ext=None):
     """
     key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
     if tipo_item == 30083:
-        request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
+        request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
             raise Exception(f'Erro 5: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
         response_doc = request1.json()
-        request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
+        request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response_id  = request2.json()
         response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
@@ -122,11 +126,11 @@ def get_response(nome_doc, tipo_item, ext=None):
                     'Liberado para Detalhamento':(' RD ', 'released for detailing'),
                     'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
                     'Certificado':(' ', 'certified')}
-        request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}", 
+        request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
             campos = f'"Numero_do_cliente":"{nome_doc}"'
-            request1 = get((f"https://a1.hom.greendocs.net/api/v2/items?projeto=30020&idTipoItem={tipo_item}&"
+            request1 = get((f"https://{ambiente}/api/v2/items?projeto=30020&idTipoItem={tipo_item}&"
                            "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
@@ -140,7 +144,7 @@ def get_response(nome_doc, tipo_item, ext=None):
             response_doc = request1.json()
             if type(response_doc) == list:
                 response_doc = response_doc[0]
-            request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}", 
+            request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             response_id  = request2.json()
             response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
@@ -178,25 +182,6 @@ def get_response(nome_doc, tipo_item, ext=None):
     return greendocs_data, nome_doc
 
 
-def wait_for_file(file, delay):
-    """
-    Espera o arquivo ser criado ou o tempo esgotar.
-
-    Parameters
-    ----------
-    file : str
-        Caminho do documento.
-    delay : int
-        Tempo de espera em segundos.
-
-    """
-    time1 = time()
-    path = dirname(file)
-    while time() - time1 < delay:
-        if file.split('\\')[-1] in listdir(path):
-            break
-        
-
 def text_from_file(file, font=None):
     """
     Converte o formato do arquivo para obter o texto.
@@ -222,8 +207,10 @@ def text_from_file(file, font=None):
 
     """
     if not font:
-        font = ('Consolas', 'Consolas', 'Consolas')#(dwg, xls, doc)
+        font = ('Arial', 'Consolas', 'Consolas')#(dwg, xls, doc)
     CoInitialize()
+    pytesseract.tesseract_cmd = 'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
+    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
     text_data = ''
     if '.dwg' in file.lower():
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
@@ -231,19 +218,79 @@ def text_from_file(file, font=None):
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        dxf_file = file.replace(file[-4:], '.dxf')
-        dsdoc.SaveAs2(dxf_file, 25, True)#R2013_ASCII_DXF
+        try:
+            name = dsdoc.GetSheets()[1].Name  # Layout
+        except:
+            name = dsdoc.GetSheets()[0].Name  # Model
+        dsdoc.GetSheet(name).Activate()
+        text_manager = dsdoc.GetTextStyleManager()
+        # Aplica o estilo em todos os textos
+        for text_type in text_manager.GetTextStyles():
+            text_type.Activate()
+            text_type.Height = 3.5
+            text_type.Spacing = 0.95
+            text_type.Font = font[0]
+        # alterar todos os textos para o text_type
+        settings = dsapp.GetPrintManager()
+        settings.SetSheets([name])
+        settings.Printer = 'PDF'
+        settings.Quality = 2  # Normal 300dpi
+        settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
+        settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+        settings.Orientation = 0  # Portrait
+        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+        # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+        settings.scaleToFit = True
+        settings.PrintOnCenter = True
+        settings.PrintSheetLast = True
+        pdf_file = file.replace(".dwg", f"_{font[0]}.pdf")
+        settings.PrintOut(1, pdf_file)  # N copies.
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
         remove(file)
-        doc = readfile(dxf_file)
-        text_data = ''
-        for block in doc.blocks:
-            text_data += f'{block.name}\n'
-            for search in block.query('TEXT'):
-                text_data += f'{search.dxf.text}\n'
-            for search in block.query('ATTDEF'):
-                text_data += f'{search.dxf.text} {search.dxf.tag}\n'
-        remove(dxf_file)       
+        file = pdf_file
+        pages = convert_from_path(file, poppler_path=poppler_path)
+        remove(file)
+        for page in pages:
+            file = file.replace('.pdf', '.jpg')
+            page.save(file, "JPEG")
+            break
+        img = Image.open(file).convert('L')  # Para converter imagem em PB
+        img = array(img)
+        remove(file)
+        xf = 6622
+        c = 0
+        for i in range(6622, 3312, -1):
+            if img[3505:3510, i].sum() < 220 * 5 and img[3505:3510, i - 1].sum() > 220 * 5:
+                c += 1
+            if c == 2:
+                xf = i
+                break
+        yf = 4677
+        c = 0
+        for j in range(4677, 2338, -1):
+            if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() > 220 * 5:
+                c += 1
+            if c == 2:
+                yf = j
+                break
+        xi = 0
+        c = 0
+        for value1, value2 in [(10, 15), (-15, -10)]:
+            if xi:
+                break
+            for i in range(xf - 5, 3312, -1):
+                if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() > 220 * 5:
+                    c += 1
+                if c == 1:
+                    xi = i
+                    break
+        yi = 0
+        # print(xf, xi, yf, yi)
+        img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
+        try:
+            text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
+        except:
+            text_data = ''
     elif '.xls' in file:
         #Texto do xlsx, xls.
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
@@ -298,7 +345,7 @@ def text_from_file(file, font=None):
     return text_data, ''
 
 
-def get_num_rev(nome_doc, tipo_item):
+def get_num_rev(nome_doc, tipo_item, ambiente):
     """
     Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão.
 
@@ -317,12 +364,12 @@ def get_num_rev(nome_doc, tipo_item):
         Nome externo da atividade.
 
     """
-    request1 = get(f"https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
+    request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
         raise Exception(f'Erro 9: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     response_doc = request1.json()
-    request2 = get(f"https://a1.hom.greendocs.net/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
+    request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response_id = request2.json()
     num_rev = int(response_id['Numero_Revisao'])
@@ -362,7 +409,7 @@ def filter_str(text, sub):
     return text
 
 
-def get_text_error(text_data, greendocs_data, file, tipo_item):
+def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
     """
     Cria uma lista com os erros encontrados.
 
@@ -425,7 +472,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     tipo_erros = erros.get(tipo_item)
     rev = int(greendocs_data['Numero_Revisao'])
     g_rev, atividade = get_num_rev(greendocs_data['Nome_Documento']
-                , tipo_item)
+                , tipo_item, ambiente)
     if tipo_erros:
         for key in greendocs_data:
             erro = False
@@ -476,7 +523,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item):
     return text_error
 
 
-def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
+def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
     """
     Atualiza o campo de revisão da crítica.
 
@@ -520,7 +567,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     else:
        status = (None, 'IA Falhou')
        text = text_error[0]
-    g_rev, atividade_destino = get_num_rev(nome_doc, tipo_item)
+    g_rev, atividade_destino = get_num_rev(nome_doc, tipo_item, ambiente)
     campo_error = 'Resumo_da_Critica'
     #Casos especiais.
     if tipo_item == 30024:
@@ -555,7 +602,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
                 atividade_destino = 'Em_Revisao'
                 flx = f'RevisaoDocumento={rev-1}&AtividadeDestino={atividade_destino}'#Em Revisão, novo arquivo
                 new = (True, f',"Finalidade_do_documento":"{finalidade}","Revisao_do_cliente":{rev}'+'}&GerarRevisao=sim')
-            url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
+            url = (f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
             f'&{flx}')
             request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
@@ -568,10 +615,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     text = text.strip().replace('"', "'")
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
     campos = f'"{campo_error}":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{new[1]}'#Insere a var. FLX
-    url = (f'https://a1.hom.greendocs.net/api/v2/items?NomeDocumento={nome_doc}'
+    url = (f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}'
            f'&TipoItem={tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos)
-    #a1.hom.greendocs.net
-    #greendocs.a1.ind.br
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
         raise Exception('Erro 12: Falha ao alterar documento, o arquivo não foi alterado.')
@@ -579,7 +624,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     reason = 'campos do greendocs atualizados'
     if new[0]:
         #Realiza Upload do arquivo na revisão atual.
-        urlf = f'https://a1.hom.greendocs.net/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
+        urlf = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
         up = {'file': open(file, 'rb')} #Informa arquivo para Upload
         if new[1] == '}':
             #Atualiza o arquivo.
@@ -596,7 +641,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data):
     return reason
 
 
-def check_files(tipo_item, path=None):
+def check_files(tipo_item, ambiente=None, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -605,6 +650,8 @@ def check_files(tipo_item, path=None):
     ----------
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
+    ambiente: bool
+        Caso verdadeiro utiliza o ambiente de homologação.
     path : list, optional
         Lista com o caminho de cada arquivo.
 
@@ -621,6 +668,10 @@ def check_files(tipo_item, path=None):
     """
     list_docs = []
     yield_dict = {'tipo_item': [(30083, '2094'), (30024, '2121')], 'percent': 0, 'files': ''}
+    if ambiente:
+        ambiente = 'a1.hom.greendocs.net'
+    else:
+        ambiente = 'greendocs.a1.ind.br'
     if tipo_item not in (30083, 30024):
         raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif path:
@@ -641,13 +692,13 @@ def check_files(tipo_item, path=None):
         else:
             raise Exception(f'Erro 3: As pendências não foram mapeadas para {tipo_item}')
         # Verifica se o documento está em pendência.
-        url1 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+        url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
                 '{16:"0|_|Documentos - Verificação DH - Execução"}')
         request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response1 = request1.json()
         yield_dict['percent'] = 25.0
         yield yield_dict
-        url2 = (f'https://a1.hom.greendocs.net/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+        url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
                 '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
         request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response2 = request2.json()
@@ -668,13 +719,13 @@ def check_files(tipo_item, path=None):
     c=0
     for file, nome_doc in list_docs:
         if not file:
-            file = download_doc(nome_doc, tipo_item, tmp)
+            file = download_doc(nome_doc, tipo_item, tmp, ambiente)
         ext = file.split('.')[-1].lower()
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         print(nome_doc)
-        greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ext)#Corrigir para outros ambientes.
+        greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
@@ -687,14 +738,14 @@ def check_files(tipo_item, path=None):
         if code_error:
             text_error = {0: code_error}
         elif text_data:
-            text_error = get_text_error(text_data, greendocs_data, file, tipo_item)#Corrigir para outros ambientes.
+            text_error = get_text_error(text_data, greendocs_data, file, tipo_item, ambiente)#Corrigir para outros ambientes.
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
         rev = int(greendocs_data['Numero_Revisao'])
-        reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data)#Corrigir para outros ambientes.
+        reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente)#Corrigir para outros ambientes.
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
