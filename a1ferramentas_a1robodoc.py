@@ -20,7 +20,6 @@ from zipfile import ZipFile
 from shutil import copyfile, rmtree
 from PyPDF2 import PdfFileReader
 from pandas import ExcelFile
-from ezdxf import readfile
 from pytesseract import image_to_string, pytesseract
 from pdf2image import convert_from_path
 from PIL import Image
@@ -667,8 +666,15 @@ def check_files(tipo_item, ambiente=None, path=None):
         Caminho onde os arquivos de report foram salvos.
 
     """
+    # Cria a pasta dos reports.
+    while True:
+        tmp = NamedTemporaryFile().name
+        if tmp.split('\\')[-1] not in listdir(dirname(tmp)):
+            break
+    mkdir(tmp)
+    yield tmp+'.zip'
     list_docs = []
-    yield_dict = {'tipo_item': [(30083, '2094'), (30024, '2121')], 'percent': 0, 'files': ''}
+    yield_dict = {'percent': 0}
     if ambiente:
         ambiente = 'a1.hom.greendocs.net'
     else:
@@ -709,12 +715,6 @@ def check_files(tipo_item, ambiente=None, path=None):
         yield yield_dict
     yield_dict['percent'] = 50.0
     yield yield_dict
-    #Cria a pasta dos reports.
-    while True:
-        tmp = NamedTemporaryFile().name
-        if tmp.split('\\')[-1] not in listdir(dirname(tmp)):
-            break
-    mkdir(tmp)
     #Faz a verificação em cada documento.
     tam = len(list_docs)*5
     c=0
@@ -761,5 +761,5 @@ def check_files(tipo_item, ambiente=None, path=None):
         for file in listdir(tmp):
             if '.txt' in file:
                 zip.write(tmp+'/'+file, arcname=file)
-    yield_dict['files'] = tmp+'.zip'
+    yield_dict['percent'] = 100.0
     yield yield_dict

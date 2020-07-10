@@ -91,7 +91,7 @@
 
         #myBar {
             width: 50%;
-            height: 30px;
+            height: 25px;
             background-color: #f58c32;
         }
 
@@ -139,10 +139,9 @@
         {% csrf_token %}
         <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
             <div id="space">
-                <div id="myBar" style="width:{{percent}}%">{{percent}}</div>
+                <div id="myBar" style="width:{{percent}}%">{{percent}}%</div>
             </div>
-            <input type="text" name="file" id="download" value="{{files}}" readonly/>
-            <input type="submit" class="custom-button" value="Download"/>
+            <input type="submit" class="custom-button" style="margin-top: 30px" value="Download"/>
         </fieldset>
     </form>
 

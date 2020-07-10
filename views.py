@@ -46,6 +46,7 @@ def update_bar(requests, temp, iterator):
     for x in iterator:
         yield temp.render(x, requests)
 
+
 def verify_user(requests):
     username = requests.session.get('username')
     password = requests.session.get('password')
@@ -67,6 +68,7 @@ def verify_user(requests):
 
 #Só acessa elementos com o atributo name.
 def home(requests):
+    #grupo sea 22015
     if requests.method == 'POST':
         requests.session['username'] = requests.POST.get('username')
         requests.session['password'] = requests.POST.get('password')
@@ -78,21 +80,26 @@ def home(requests):
 def robodoc(requests):
     #Verifica o usuário
     groups = verify_user(requests)
-    #groups == 27769
     if groups in [22015, 27769]:
         #Recebe o formulário em forma de um dicionário.
-        values = {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'files':''}
+        values = {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0}
         temp = loader.get_template('robodoc.html')
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
             data = check_files(tipo_item, ambiente, path)
+            requests.session['files'] = next(data)
             return StreamingHttpResponse(update_bar(requests, temp, data))
         elif requests.method == 'GET':
-            report = requests.GET.get('file')
+            report = requests.session.get('files')
+            try:
+                report = open(report, 'rb')
+            except:
+                report = None
             if report:
-                return FileResponse(open(report, 'rb'), content_type='application/zip')
+                del requests.session['files']
+                return FileResponse(report, content_type='application/zip')
         return HttpResponse(temp.render(values, requests))
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
