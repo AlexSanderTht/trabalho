@@ -26,6 +26,7 @@ from pdf2image import convert_from_path
 from PIL import Image
 from numpy import array
 
+
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
 
@@ -724,7 +725,6 @@ def check_files(tipo_item, ambiente=None, path=None):
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
         yield yield_dict
-        print(nome_doc)
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)

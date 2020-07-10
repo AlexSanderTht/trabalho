@@ -7,13 +7,14 @@ Created on Mon Mar  9 16:59:22 2020
 """
 from django.http import HttpResponse, FileResponse, StreamingHttpResponse
 from django.template import loader, RequestContext, Template
-from django.views.decorators.csrf import csrf_protect
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from tempfile import NamedTemporaryFile
 from time import sleep
 import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))+'\\weba1\\templates'
 from django.core.files.storage import FileSystemStorage
+from ldap3 import Server, Connection
 
 from a1ferramentas_a1robodoc import check_files
 
@@ -41,38 +42,67 @@ def upload(path):
     return list_files
 
 
-def update_bar(temp, iterator, requests):
+def update_bar(requests, temp, iterator):
     for x in iterator:
         yield temp.render(x, requests)
+
+def verify_user(requests):
+    username = requests.session.get('username')
+    password = requests.session.get('password')
+    server = Server('araucaria.ad.a1.ind.br', 389)
+    conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
+    if not conn.bind():
+        conn.unbind()
+        return False
+    else:
+        #user:a1ferramentas
+        conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Jo2e5jhnzbgMzKSzN4rw')
+        conn.bind()
+        conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)', attributes='primaryGroupID')
+        entries = conn.entries[0].entry_attributes_as_dict
+        groups = entries['primaryGroupID'][0]
+        conn.unbind()
+        return groups
 
 
 #Só acessa elementos com o atributo name.
 def home(requests):
-    return render(requests, 'index.html')
+    if requests.method == 'POST':
+        requests.session['username'] = requests.POST.get('username')
+        requests.session['password'] = requests.POST.get('password')
+        if verify_user(requests) != None:
+            return render(requests, 'index.html')
+    return render(requests, 'login.html')
 
 
 def robodoc(requests):
-    #Recebe o formulário em forma de um dicionário.
-    temp = loader.get_template('robodoc.html')
-    if requests.method == 'POST':
-        path = upload(requests.FILES.getlist('path'))
-        tipo_item = int(requests.POST.get('tipo_item'))
-        ambiente = requests.POST.get('ambiente')
-        data = check_files(tipo_item, ambiente, path)
-        return StreamingHttpResponse(update_bar(temp, data, requests))
-    elif requests.method == 'GET':
-        report = requests.GET.get('file')
-        if report:
-            return FileResponse(open(report, 'rb'), content_type='application/zip')
-    return HttpResponse(temp.render({'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'files':''},
-                                    requests))
+    #Verifica o usuário
+    groups = verify_user(requests)
+    #groups == 27769
+    if groups in [22015, 27769]:
+        #Recebe o formulário em forma de um dicionário.
+        values = {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'files':''}
+        temp = loader.get_template('robodoc.html')
+        if requests.method == 'POST':
+            path = upload(requests.FILES.getlist('path'))
+            tipo_item = int(requests.POST.get('tipo_item'))
+            ambiente = requests.POST.get('ambiente')
+            data = check_files(tipo_item, ambiente, path)
+            return StreamingHttpResponse(update_bar(requests, temp, data))
+        elif requests.method == 'GET':
+            report = requests.GET.get('file')
+            if report:
+                return FileResponse(open(report, 'rb'), content_type='application/zip')
+        return HttpResponse(temp.render(values, requests))
+    else:
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def bar(requests):
     temp = loader.get_template('bar.html')
-    return StreamingHttpResponse(update_bar(temp,
-                                            [{'percent':x} for x in range(0, 101)],
-                                            requests))
+    values = {'percent':0}
+    return StreamingHttpResponse(update_bar(requests, temp,
+                                            [{'percent':x} for x in range(0, 101)]))
 
 
 def manual(requests):
