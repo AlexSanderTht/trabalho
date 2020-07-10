@@ -47,20 +47,20 @@ def soma_lst_pri(list_dir, **kwargs):
                     messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
-                arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}"for index, row in arq_rows.iterrows()]
+                arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"for index, row in arq_rows.iterrows()]
                 arq_rows.dropna(subset=["NAME", "TIPO"], inplace=True)
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
                 mat2 = arq_rows
-            elif 'LISTA-PRIM' in file:
+            elif file == loc_arq+"/LISTA-PRIM" or file == loc_arq+"/LISTA-PRIM_erro":
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
                     arq_rows = DataFrame(rows[:], columns=header)
-                except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
+                except Exception as ex:
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI! ERRO = "+str(ex))
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
                 bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/4')
@@ -71,16 +71,17 @@ def soma_lst_pri(list_dir, **kwargs):
                     values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
                     values["H(mm)"] = str(int(values["H(mm)"]))
                     values["L(mm)"] = str(int(round(float(values["L(mm)"]),0)))
-
                     values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
                     cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
                     key = cursor.fetchone()
+                
                     if not key:
                         #Código não cadastrado deve ser incluido no log.
+                        
                         new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
                     else:
                         values["Diam."] = reformat_dim(values["Diam."])
-                        values["CODE"] += "-"+values["SpecFRP"]
+                        values["CODE"] += "-"+values["SpecFRP"]+"-"+values["DESP3"]
                         description, weight = key[0], verifica_valor(key[2], float)
                         if key[0] and eng:
                             #Lista em inglês e tem o descritivo.
@@ -97,8 +98,15 @@ def soma_lst_pri(list_dir, **kwargs):
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
+<<<<<<< HEAD
     if len(new_code) > 1:
         raise Exception(new_code)
+=======
+    with open(loc_arq+'/new_codes.txt', 'w') as new_file:
+        new_file.writelines(new_code)
+    if len(new_code) > 1:
+        messagebox.showinfo("Aviso", "Códigos precisam ser cadastrados no banco")
+>>>>>>> d908eba01c274f5a79a2f242179c424ba7e8281c
     return mat, mat2
 
 def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
@@ -206,8 +214,8 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 old_value = 0
                 loc = pyxl_sheet.max_row+1
                 #Caso o código já exista na lista.
-                if pd_sheet[17].isin([df["CODE"].iloc[i]]).any():
-                    ind = pd_sheet[pd_sheet[17]==df["CODE"].iloc[i]].index[0]
+                if pd_sheet[29].isin([df["CODE"].iloc[i]]).any():
+                    ind = pd_sheet[pd_sheet[29]==df["CODE"].iloc[i]].index[0]
                 #Atualização dos campos.
                 pyxl_sheet.cell(row=loc,column=1).value = df["TIPO"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=2).value = df["SFRP"].iloc[i]
@@ -218,7 +226,7 @@ def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=7).value = df["UNID"].iloc[i]
                 pyxl_sheet.cell(row=loc,column=8).value = df['DIM'].iloc[i]
                 pyxl_sheet.cell(row=loc,column=9).value = df["FAM"].iloc[i]
-                pyxl_sheet.cell(row=loc,column=18).value = df["CODE"].iloc[i]
+                pyxl_sheet.cell(row=loc,column=30).value = df["CODE"].iloc[i]
                 #Faz o balanço.
                 for k in range(10, rev_column):
                     qtd = 0

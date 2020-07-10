@@ -5,7 +5,7 @@ pdfam
 @author: luiz.rocha
 @author: marcelo.filho
 """
-from os import startfile
+from os import startfile, listdir
 from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
                      Listbox, PhotoImage)
 from tkinter.filedialog import askdirectory, askopenfilename
@@ -18,7 +18,7 @@ from a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
-from a1ferramentas_a1load import ler, Autoriza
+from a1ferramentas_a1load import ler, Autoriza, merge
 from a1ferramentas_a1mat_sec import soma_mat_sec, imprimir_mat_sec
 from a1ferramentas_a1lst_sec import soma_lst_sec, imprimir_lst_sec
 from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
@@ -29,12 +29,18 @@ from a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 from a1ferramentas_a1robodoc import check_files
-from pandas import ExcelFile
+#from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
 #askdirectory() -> 'U:/Programas/Python/a1ferramentas'
+
+"""
+https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=C-07-835462-024-C-DRW-0051&TipoItem=30029&Campos={"Cliente_Doc_Externo":"ANDRITZ",
+"Aprovacao_do_Cliente_":"Não"}&RevisaoDocumento=15&AtividadeInicial=Disponivel_para_informacao&ID_Processo=30036
+"""
+
 def a1fer_open():
-    startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")    
+    startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")
 
 #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
 def GetUser():
@@ -308,7 +314,7 @@ def a1pro_open():
     arq2 = ""
     def sel_arq2():
         nonlocal arq2
-        nonlocal cabos_somados
+        nonlocal cabos_somados                                                                                 
         arq2 = askopenfilename()
         cabos_somados = None
         if arq2 != "":
@@ -653,7 +659,7 @@ def a1mat_listas_open():
         elif tipo_lista == "lst_sec":
             func1, func2, key1, key2, dict_keys = soma_lst_sec, imprimir_lst_sec, "A", None, None
         elif tipo_lista == "lst_pri":
-            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[18,18], 2:[11,11], 3:[9,9]}
+            func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[30,30], 2:[11,11], 3:[9,9]}
         elif tipo_lista == "lst_iso":
             func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
         elif tipo_lista == 'mat_lst':
@@ -668,10 +674,15 @@ def a1mat_listas_open():
                     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista=tipo_lista) 
                     if '.xlsx' in local:
                         local = local.replace('/'+local.split('/')[-1], '')
-                    pyxl_wb.save(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    name_file = f"rev{rev}_{local_template.split('/')[-1].split('.')[0]}"
+                    new_file = local+"/"+name_file+'.xlsx'
+                    count_file = [x for x in listdir(local) if name_file in x]
+                    if count_file:
+                        new_file = new_file.replace('.xlsx', f' ({len(count_file)}).xlsx')
+                    pyxl_wb.save(new_file)
                     pyxl_wb.close()
                     messagebox.showinfo("Aviso", "Lista foi criada com sucesso!")
-                    startfile(local+f"/rev{rev}_{local_template.split('/')[-1]}")
+                    startfile(new_file)
             else:
                 messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
         else:
@@ -742,17 +753,30 @@ def a1_load_open():
         frame7.focus_set()
         frame7.grab_set()
         frame7.iconbitmap(exe_path+"icons\A1ferramentas.ico")
-        f7_bg = Canvas(frame7, bg="white", width=200, height=250)
+        w = 200 # Largura da tela da interface
+        h = 250 # Altura da tela da interface
+        f7_bg = Canvas(frame7, bg="white", width=w, height=h)
+        # Altura e largura da tela em que o programa está rodando
+        ws = root.winfo_screenwidth() # largura da tela
+        hs = root.winfo_screenheight() # altura da tela
+        # Calcula o centro da tela
+        x = (ws/2) - (w/2)
+        y = (hs/2) - (h/2)
+        # Posiciona o centro da interface no centro da tela
+        frame7.geometry('%dx%d+%d+%d' % (w, h, x, y))
         f7_lf1 = LabelFrame(frame7)
-        f7_lf1.place(width=200,height=250,x=0,y=0)
+        f7_lf1.place(width=w,height=h,x=0,y=0)
         f7_b1 = Button(f7_lf1, text="LOAD", command=read, bg="#f58c32")
-        f7_b1.place(width=100, height=70, x=45, y=175)
+        f7_b1.place(width=100, height=40, x=5, y=200)
 
         #Selecione um arquivo Excel na extenção .XLSX após pressionar o botão abaixo e então basta realizar o login do greendocs que o seu download será iniciado!
-        f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Escolha um navegador;\n2.Realize o login no Greendocs no navegador escolhido;\n3.Pressione o botão abaixo;"+
-                   "\n4.Selecione o arquivo do Excel .XLSX no padrão ->\n5.O download será realizado na pasta padrão do Browser (navegador)",bg="#f58c32", justify="left",anchor="nw")
+        f7_l1 = Label(f7_lf1, wraplength=187, text="INSTRUÇÕES: \n1. Escolha uma pasta;\n2.Crie uma lista de suportes;\n3.Pressione o botão verde abaixo;"+
+                   "\n4.Insira a lista de suportes desejados no arquivo da planilha .XLSX no padrão ->\n5.Salvar as alterações na aba 'FILTRO DE SELEÇÃO'"+
+                   "\n6.O download será realizado na pasta escolhida após pressionar o botão LOAD.",bg="#f58c32", justify="left",anchor="nw")
         f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrao, bg="green")
-        f7_b2.place(width=55, height=15, x=120, y=99)
+        f7_b2.place(width=55, height=15, x=113, y=99)
+        f7_b3 = Button(f7_lf1, text="Gerar Book", command=merge, bg="#f58c32")
+        f7_b3.place(width=80, height=40, x=110, y=200)
         f7_l1.place(x=5,y=5)
         f7_bg.pack()
         frame7.mainloop()
@@ -826,24 +850,33 @@ def a1_robodoc_open():
     Abre a janela do A1RoboDoc.
     """
     def gerar_doc():
-        ambiente = f_cb1.get()
-        map_item = {'Documento de Projeto':30024, 'WESTROCK':30083}
-        tipo_item = map_item[ambiente]
-        report = check_files(tipo_item, f_l3, path)
+        extensions = []
+        if check1.get():
+            extensions.append('docx')
+        if check2.get():
+            extensions.append('xlsx')
+        if check3.get():
+            extensions.append('dwg')
+        report = check_files(extensions, f_l2)
         if report != None:
             messagebox.showinfo("Aviso", f"Arquivo de report foi criado com sucesso!")
             startfile(report)    
     
-    def sel_path():
-        nonlocal path
-        path = askdirectory()
-        if path != "":
-            f_l1.config(text="Diretório: "+path.split("/")[-1])
+    def auto_check():
+        new_time = strftime('%H:%M')
+        time_hour = int(new_time.split(':')[0])
+        if time_hour < 12 or time_hour > 17:
+            next_time = '12:00'
         else:
-            f_l1.config(text='Selecione a pasta com os documentos.')
-    
+            next_time = '17:00'
+        f_l1.config(text=f'Hora atual {new_time} próxima verificação {next_time}')
+        if new_time == '12:00' or new_time == '17:00':
+            startfile(check_files(['xlsx', 'docx', 'dwg'], f_l2))
+        f_l1.after(100, auto_check)
     #GUI A1Listas.
-    path = ''
+    check1 = IntVar()
+    check2 = IntVar()
+    check3 = IntVar()
     frame = Toplevel()
     frame.resizable(False,False)
     frame.title("A1RoboDoc")
@@ -852,21 +885,22 @@ def a1_robodoc_open():
     frame.iconbitmap(exe_path+"icons\A1Ferramentas.ico")
     bg = Canvas(frame, bg="white", width=400, height=165)
     f_lf1 = LabelFrame(frame, text="Arquivos")
-    f_lf1.place(width=400,height=70,x=0,y=5)
-    f_b1 = Button(f_lf1, text="...", command=sel_path)
-    f_b1.place(width=20, height=20, x=0, y=5)
-    f_l1 = Label(f_lf1, text="Selecione a pasta com os documentos.", bg="#f58c32", anchor="nw")
-    f_l1.place(width=275, height=20, x=20, y=5)
-    f_b2 = Button(f_lf1, text="Gerar lista", command=gerar_doc)
-    f_b2.place(width=100, height=40, x=295, y=5)
+    f_lf1.place(width=400,height=80,x=0,y=0)
+    f_l1 = Label(f_lf1, text="Hora", bg="#f58c32", anchor="nw")
+    f_l1.place(width=300, height=20, x=20, y=0)
+    f_b1 = Button(f_lf1, text="Gerar lista", command=gerar_doc)
+    f_b1.place(width=100, height=40, x=295, y=0)
     f_lf2 = LabelFrame(frame, text="Opções")
-    f_lf2.place(width=400,height=50,x=0,y=70)
-    f_l2 = Label(f_lf2, text="Ambiente", bg="#f58c32", anchor="center")
-    f_l2.place(height=20, x=5, y=5)
-    f_cb1 = ttk.Combobox(f_lf2, width=50, value=['Documento de Projeto', 'WESTROCK'])
-    f_cb1.place(x=65, y=5)
-    f_l3 = Label(frame, bg="#f58c32", anchor="center", text='')
-    f_l3.place(width=390, height=40, x=5, y=125)
+    f_lf2.place(width=400,height=40,x=0,y=80)
+    f_c1 = Checkbutton(f_lf2, text=".docx", variable=check1, onvalue=True, offvalue=False, anchor="w")
+    f_c1.place(width=55, height=20, x=5, y=0)
+    f_c2 = Checkbutton(f_lf2, text=".xlsx", variable=check2, onvalue=True, offvalue=False, anchor="w")
+    f_c2.place(width=55, height=20, x=60, y=0)
+    f_c3 = Checkbutton(f_lf2, text=".dwg", variable=check3, onvalue=True, offvalue=False, anchor="w")
+    f_c3.place(width=55, height=20, x=110, y=0)
+    f_l2 = Label(frame, bg="#f58c32", anchor="center", text='')
+    f_l2.place(width=390, height=40, x=5, y=125)
+    auto_check()
     bg.pack()
     frame.mainloop()
     
@@ -998,8 +1032,12 @@ lb0.place(width=350, height=40, x = 2.5, y = 2.5)
 try:
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
-except:
-    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas!")
+except Exception as ex:
+    #try:
+    #    con = connect("DRIVER={MySQL ODBC 5.314 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    #    cursor = con.cursor()
+    #except Exception as ex:
+    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas! \nO erro foi: "+str(ex))
 
 bg.pack()
 root.mainloop()

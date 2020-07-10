@@ -227,49 +227,50 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     pd_title = title
                 else:
                     pd_title = pyxl_wb.sheetnames[0]
-        pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)#Revisão anterior.
-        if not pd_sheet.empty:
-            if dict_keys:
-                ind = title_list.index(title)
-                key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
-            #pd_sheet.dropna(axis=1, how="all", inplace=True)
-            pyxl_sheet = pyxl_wb[title]
-            pyxl_sheet.sheet_view.view ="pageBreakPreview"
-            if rev and new_template:
-                del_list = []
-                pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
-                pd_sheet[key2-1] = pd_sheet[key2-1].astype(str)
-                for m in range(lini, pyxl_sheet.max_row+1):
-                    #Separa por área e depois verifica se a sequência está na área.
-                    #Converte as colunas chaves e os valores de comparação para string.
-                    #verificar se tem repetição na coluna no caso de key1=key2
-                    area = pd_sheet[pd_sheet[key1-1]==str(pyxl_sheet.cell(row=m, column=key1).value)]
-                    new_row = None
-                    #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
-                    if area[key2-1].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
-                        new_row = True
-                    elif pyxl_sheet.cell(row=m, column=key2).value != None:
-                        new_row = False
-                        loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                    
-                    for n in range(1, pyxl_sheet.max_column+1):
-                        if (n-1) == pd_sheet.shape[1]:
-                            break
-                        if new_row == True:
-                            #Pinta a linha inteira de amarelo (linha nova).
-                            pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                        elif new_row == False:
-                            #Pinta o que mudou de amarelo (valor novo).
-                            #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
-                            if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
-                            if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[n-1].iloc[loc]):
-                                pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
-                    if new_row == False:
-                        del_list.append(loc)                
-                #Linhas apagadas devem ser tachadas e inseridas em sequênia.
-                row_height = pyxl_sheet.row_dimensions[lini].height
-                if del_list:
-                    pd_sheet = pd_sheet.drop(index=del_list)
+            pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)#Revisão anterior.
+            if not pd_sheet.empty:
+                if dict_keys:
+                    ind = title_list.index(title)
+                    key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
+                #pd_sheet.dropna(axis=1, how="all", inplace=True)
+                pyxl_sheet = pyxl_wb[title]
+                pyxl_sheet.sheet_view.view ="pageBreakPreview"
+                if rev !=0 and new_template != True:
+                    del_list = []
+                    if key1-1 in pd_sheet.columns:
+                        pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
+                        pd_sheet[key2-1] = pd_sheet[key2-1].astype(str)
+                        for m in range(lini, pyxl_sheet.max_row+1):
+                            #Separa por área e depois verifica se a sequência está na área.
+                            #Converte as colunas chaves e os valores de comparação para string.
+                            #verificar se tem repetição na coluna no caso de key1=key2
+                            area = pd_sheet[pd_sheet[key1-1]==str(pyxl_sheet.cell(row=m, column=key1).value)]
+                            new_row = None
+                            #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
+                            if area[key2-1].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
+                                new_row = True
+                            elif pyxl_sheet.cell(row=m, column=key2).value != None:
+                                new_row = False
+                                loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]                   
+                            for n in range(1, pyxl_sheet.max_column+1):
+                                if (n-1) == pd_sheet.shape[1]:
+                                    break
+                                if new_row == True:
+                                    #Pinta a linha inteira de amarelo (linha nova).
+                                    pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                                elif new_row == False:
+                                    #Pinta o que mudou de amarelo (valor novo).
+                                    #print(f"Rev(n+1) {len(pyxl_sheet.cell(row=m, column=4).value)} : Rev(n) {len(pd_sheet[pd_sheet.columns[3]].iloc[loc])}")
+                                    if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
+                                        pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
+                                    if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[n-1].iloc[loc]):
+                                        pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
+                            if new_row == False:
+                                del_list.append(loc)                
+                    #Linhas apagadas devem ser tachadas e inseridas em sequênia.
+                    row_height = pyxl_sheet.row_dimensions[lini].height
+                    if del_list:
+                        pd_sheet = pd_sheet.drop(index=del_list)
                     pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
                     pd_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
                     pd_sheet.reset_index(inplace=True, drop=True)
@@ -329,7 +330,19 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[10] = 0
                                     values[11] = -1*values[9]
                                 elif title == title_list[1]:
+<<<<<<< HEAD
                                     pass
+=======
+                                    old_value = 0
+                                    for k in range(9, 29):
+                                        qtd = 0
+                                        if not isnull(values[k]):
+                                             qtd = values[k]
+                                        else:
+                                            break
+                                        old_value += qtd
+                                    values[k] = -1*old_value
+>>>>>>> d908eba01c274f5a79a2f242179c424ba7e8281c
                             elif tipo_lista == 'lst_sec':
                                 if title == title_list[0]:
                                     cancel_column = 13
@@ -363,7 +376,11 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                             if cancel_column:
                                 pyxl_sheet.cell(row=m, column=cancel_column).value = cancel_text
                                 pyxl_sheet.cell(row=m, column=cancel_column).font = Font(strikethrough=False)                   
+<<<<<<< HEAD
         #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
+=======
+            #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
+>>>>>>> d908eba01c274f5a79a2f242179c424ba7e8281c
                                         
     return pyxl_wb
 

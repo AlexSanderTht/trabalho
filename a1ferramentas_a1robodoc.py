@@ -204,7 +204,7 @@ def text_from_file(file, font=None):
         Texto obtido.
     status : str
         Texto de erro caso houver.
-
+        
     """
     if not font:
         font = ('Arial', 'Consolas', 'Consolas')#(dwg, xls, doc)
@@ -362,7 +362,7 @@ def get_num_rev(nome_doc, tipo_item, ambiente):
         Número da última revisão.
     nome_atividade : str
         Nome externo da atividade.
-
+        
     """
     request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -390,29 +390,28 @@ def filter_str(text, sub):
 
     Returns
     -------
-    TYPE
-        Texto encontrado ou vazio caso não encontre alguma substring.
+    ftext : str
+        Texto filtrado ou parte do texto original caso não encontre alguma substring.
 
     """
+    ftext = text
     for first, last in sub:
         #Verifica a primeira sub.
         st= 0
         if first:
-            if first in text:
-                st = text.index(first)+len(first)
+            if first in ftext:
+                st = ftext.index(first)+len(first)
         #Verifica a última sub.
         nd = None
         if last:
-            if last in text:
-                nd = text.index(last)
-        text = text[st:nd]
-    return text
+            if last in ftext:
+                nd = ftext.index(last)
+        ftext = ftext[st:nd]
+    return ftext
 
 
 def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
     """
-    Cria uma lista com os erros encontrados.
-
     Parameters
     ----------
     text_data : str
@@ -561,9 +560,9 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
             text += sub_text+"\n"
         #Se tem texto então tem erro. status = (Documento correto?, mensagem)
         if text:
-            status = (False, 'IA Verificou e encontrou erros')
+            status = "IA Verificou e encontrou erros"
         else:
-            status = (True, 'IA Verificou e não encontrou erros')
+            status = "IA Verificou e não encontrou erros"
     else:
        status = (None, 'IA Falhou')
        text = text_error[0]
