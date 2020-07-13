@@ -91,7 +91,7 @@ def translate(template):
         
         if type(peso) != float:
             peso = 0.0
-        
+        peso = round(peso, 2)
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                             tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
