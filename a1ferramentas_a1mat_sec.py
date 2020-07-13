@@ -11,12 +11,13 @@ from pandas import DataFrame, isnull
 from numpy import nan
 from pyodbc import connect
 from io import StringIO
+from tkinter import messagebox
 
 from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
 
-def soma_mat_sec(list_dir, **kwargs):
+def soma_mat_sec(loc_arq, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
@@ -27,17 +28,17 @@ def soma_mat_sec(list_dir, **kwargs):
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()
     label = kwargs.get("label")
-    for file in list_dir:
-        if '.txt' in file.name:
+    for file in listdir(loc_arq):
+        file = f'{loc_arq}\\{file}'
+        if '.txt' in file:
             #Caso o arquivo tenha a extensão .txt o programa faz uma varredura pelo arquivo para coletar os dados.      
-            #try:
-            arq_rows = file.open().readlines()
-
-            raise Exception('Pare')
-            rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
-            arq_rows = DataFrame(file)
-            #except:
-            #    return DataFrame({}), DataFrame({})
+            try:
+                arq_rows = open(file).readlines()
+                rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+                arq_rows = DataFrame(rows)
+            except:
+                messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                return DataFrame({}), DataFrame({})
             #Coleta dos dados
             bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3')
             next(bar)

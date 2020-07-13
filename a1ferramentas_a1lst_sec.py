@@ -15,13 +15,11 @@ from a1ferramentas_a1rev import verifica_valor, verificar_valores, progress_bar
 from a1ferramentas_a1mat_listas import list_template
 
 
-def soma_lst_sec(list_dir, **kwargs):
+def soma_lst_sec(loc_arq, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    if type(list_dir) != list:
-        raise Exception('Falha na lista de arquivos')
     mat = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan],
                      "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     mat2 = DataFrame({})
@@ -31,16 +29,18 @@ def soma_lst_sec(list_dir, **kwargs):
     else:
         desc = "VER DESENHO"
     label = kwargs.get("label")
-    for file in list_dir:
-        if "~$" not in file.name:
+    for file in listdir(loc_arq):
+        file = f'{loc_arq}\\{file}'
+        if "~$" not in file:
             if "LISTA-SECUNDÁRIOS" in file:
                 try:
                     arq_rows = open(file).readlines()
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
                     arq_rows = DataFrame(rows[1:], columns=rows[0])
                 except:
-                    raise Exception(f"Arquivo {file.name} não pode ser lido!")
-                if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file.name:
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
+                    return DataFrame({}), DataFrame({})
+                if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
                     bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/3')
                     next(bar)
                     for index, values in arq_rows.iterrows():
@@ -52,7 +52,7 @@ def soma_lst_sec(list_dir, **kwargs):
 
                         mat = mat.append(df, ignore_index=True)
                         next(bar)
-                elif 'LISTA-SECUNDÁRIOS' in file.name:
+                elif 'LISTA-SECUNDÁRIOS' in file:
                     bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 2/3')
                     next(bar)
                     for index, values in arq_rows.iterrows():

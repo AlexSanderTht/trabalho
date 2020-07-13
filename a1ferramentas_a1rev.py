@@ -175,58 +175,65 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     ao final retorna um workbook do openpyxl.
     """
     if not key1:
-        raise Exception('Chave1 necessária')
-    elif not key1.isalpha():
-        raise Exception('Chave1 deve ser uma letra')
+        messagebox.showinfo("Aviso", "Chave 1 está faltando!")
+        return
     if not key2:
         key2 = key1
-    elif not key2.isalpha():
-        raise Exception('Chave2 deve ser uma letra')
-    if type(rev) != int:
-        raise Exception('Revisão deve ser um valor inteiro')
-    new_template = kwargs.get('new_template')
-    lini = kwargs.get('linha_inicial')
-    title_list = kwargs.get('title_list')
-    dict_keys = kwargs.get('dict_keys')
-    sequential = kwargs.get('seq')
-    tipo_lista = kwargs.get('tipo_lista')
-    eng = kwargs.get('eng')    
-    if not lini:
-        lini=1
-    elif type(lini) != int or lini < 1:
-        raise Exception('Linha inicial deve ser um valor inteiro maior que zero')
-    #ignore_title = ['CAPA', 'LEGEND1', 'MODELO DE PREENCHIMENTO', 'COVER', 'FC','COVER A1', 'COVER ARAUCO']
-    if type(title_list) != list:
-        title_list = pyxl_wb.sheetnames
-    else:
-        for title in title_list:
-            if title not in pyxl_wb.sheetnames:
-                raise Exception(f'A aba {title} não foi encontrada no arquivo de revisão atual')
-    if dict_keys:
-        if type(dict_keys) != dict:
-            raise Exception('dict_keys deve ser um dicionário')
-        elif len(dict_keys) != len(title_list):
-            raise Exception('dict_keys deve ter o mesmo tamanho que title_list')
-    if not sequential:
-        for title in pd_wb.sheet_names:
-            if title not in pyxl_wb.sheetnames:
-               raise Exception(f'A aba {title} foi removida')
+    
+    key1 = verifica_valor(key1, str)
+    if key1 == None:
+        messagebox.showinfo("Aviso", "Chave 1 deve ser uma letra!")
+        return
+    key2 = verifica_valor(key2, str)
+    if key2 == None:
+        messagebox.showinfo("Aviso", "Chave 2 deve ser uma letra!")
+        return
+    
+    try:
+        rev = int(rev)
+    except:
+        messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+        return
     key1 = cifs(key1)
     key2 = cifs(key2)
+    new_template = kwargs.get("new_template")
+    lini = kwargs.get("linha_inicial")
+    dict_keys = kwargs.get("dict_keys")
+    sequential = kwargs.get("seq")
+    tipo_lista = kwargs.get("tipo_lista")
+    title_list = kwargs.get("title_list")
+    eng = kwargs.get("eng")    
+    if title_list:
+        ignore_title = [x for x in pyxl_wb.sheetnames if x not in title_list]
+    else:
+        if tipo_lista != 'controladoria':
+            ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
+        else:
+            ignore_title = pyxl_wb.sheetnames
+            ignore_title.remove("FC")  
+    if not lini:
+        lini=1
+    if not sequential:
+        #Verifica se o arquivo atual tem todas as planilhas da revisão anterior.
+        for title in pd_wb.sheet_names:
+            if title not in pyxl_wb.sheetnames:
+                messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
+                return
+    #print(title_list)
     ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
-    if tipo_lista == 'controladoria':
-        title_list = ['FC']
-        pd_title = "Extrato"
     for title in title_list:
-        if tipo_lista != "controladoria":
-            if sequential:
-                ind = pyxl_wb.sheetnames.index(title)
-                pd_title = pd_wb.sheet_names[ind]
+            #print(title)
+            if tipo_lista == "controladoria":
+                pd_title = 'Extrato'
             else:
-                if title in pd_wb.sheet_names:
-                    pd_title = title
+                if sequential:
+                    ind = pyxl_wb.sheetnames.index(title)
+                    pd_title = pd_wb.sheet_names[ind]
                 else:
-                    pd_title = pyxl_wb.sheetnames[0]
+                    if title in pd_wb.sheet_names:
+                        pd_title = title
+                    else:
+                        pd_title = pyxl_wb.sheetnames[0]
             pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)#Revisão anterior.
             if not pd_sheet.empty:
                 if dict_keys:
@@ -330,9 +337,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[10] = 0
                                     values[11] = -1*values[9]
                                 elif title == title_list[1]:
-<<<<<<< HEAD
-                                    pass
-=======
                                     old_value = 0
                                     for k in range(9, 29):
                                         qtd = 0
@@ -342,7 +346,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                             break
                                         old_value += qtd
                                     values[k] = -1*old_value
->>>>>>> d908eba01c274f5a79a2f242179c424ba7e8281c
                             elif tipo_lista == 'lst_sec':
                                 if title == title_list[0]:
                                     cancel_column = 13
@@ -376,11 +379,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                             if cancel_column:
                                 pyxl_sheet.cell(row=m, column=cancel_column).value = cancel_text
                                 pyxl_sheet.cell(row=m, column=cancel_column).font = Font(strikethrough=False)                   
-<<<<<<< HEAD
-        #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
-=======
             #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
->>>>>>> d908eba01c274f5a79a2f242179c424ba7e8281c
                                         
     return pyxl_wb
 

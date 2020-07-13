@@ -17,7 +17,7 @@ from a1ferramentas_a1rev import verifica_valor, progress_bar
 from a1ferramentas_a1translator import format_dim, reformat_dim
 
 
-def soma_lst_pri(list_dir, **kwargs):
+def soma_lst_pri(loc_arq, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
@@ -30,7 +30,8 @@ def soma_lst_pri(list_dir, **kwargs):
     label = kwargs.get("label")
     eng = kwargs.get("eng")
     new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
-    for file in list_dir:
+    for file in listdir(loc_arq):
+        file = f'{loc_arq}\\{file}'
         if "~$" not in file:
             if 'LISTA-PRIM-LINHAS' in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
@@ -44,7 +45,7 @@ def soma_lst_pri(list_dir, **kwargs):
 
                     arq_rows = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
                 except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido, a codificação precisa ser ANSI!")
+                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
                     return DataFrame({}), DataFrame({})
                 #Coleta dos dados
                 arq_rows["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"for index, row in arq_rows.iterrows()]
@@ -52,7 +53,7 @@ def soma_lst_pri(list_dir, **kwargs):
                 arq_rows.sort_values(by=["TIPO"], inplace=True)
                 arq_rows.reset_index(inplace=True, drop=True)
                 mat2 = arq_rows
-            elif file == loc_arq+"/LISTA-PRIM" or file == loc_arq+"/LISTA-PRIM_erro":
+            elif 'LISTA-PRIM' in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
                     arq_rows = open(file).readlines()
@@ -98,15 +99,10 @@ def soma_lst_pri(list_dir, **kwargs):
     mat.dropna(subset=["CODE"], inplace=True)
     mat.sort_values(by=["CODE"], inplace=True)
     mat.reset_index(inplace=True, drop=True)
-<<<<<<< HEAD
-    if len(new_code) > 1:
-        raise Exception(new_code)
-=======
     with open(loc_arq+'/new_codes.txt', 'w') as new_file:
         new_file.writelines(new_code)
     if len(new_code) > 1:
         messagebox.showinfo("Aviso", "Códigos precisam ser cadastrados no banco")
->>>>>>> d908eba01c274f5a79a2f242179c424ba7e8281c
     return mat, mat2
 
 def imprimir_lst_pri(template, df, rev, tipo_lista, **kwargs):
