@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/a1ferramentas.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/a1ferramentas.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -77,7 +74,7 @@
       <workItem from="1594054245991" duration="4739000" />
       <workItem from="1594139451682" duration="39148000" />
       <workItem from="1594399933729" duration="9571000" />
-      <workItem from="1594417339364" duration="85000" />
+      <workItem from="1594417339364" duration="215000" />
     </task>
     <servers />
   </component>
@@ -97,22 +94,22 @@
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state x="1030" y="889" key="FileChooserDialogImpl/0.0.3072.1688@0.0.3072.1688" timestamp="1594417403659" />
-    <state width="1491" height="606" key="GridCell.Tab.0.bottom" timestamp="1594415137779">
+    <state width="1492" height="491" key="GridCell.Tab.0.bottom" timestamp="1594417555820">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137779" />
-    <state width="1491" height="606" key="GridCell.Tab.0.center" timestamp="1594415137779">
+    <state width="1492" height="491" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1594417555820" />
+    <state width="1492" height="491" key="GridCell.Tab.0.center" timestamp="1594417555820">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137779" />
-    <state width="1491" height="606" key="GridCell.Tab.0.left" timestamp="1594415137779">
+    <state width="1492" height="491" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1594417555820" />
+    <state width="1492" height="491" key="GridCell.Tab.0.left" timestamp="1594417555820">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137779" />
-    <state width="1491" height="606" key="GridCell.Tab.0.right" timestamp="1594415137779">
+    <state width="1492" height="491" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1594417555820" />
+    <state width="1492" height="491" key="GridCell.Tab.0.right" timestamp="1594417555820">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137779" />
+    <state width="1492" height="491" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1594417555820" />
     <state width="1491" height="606" key="GridCell.Tab.1.bottom" timestamp="1594415137780">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
