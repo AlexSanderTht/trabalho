@@ -673,11 +673,14 @@ def check_files(tipo_item, ambiente=None, path=None):
     mkdir(tmp)
     yield tmp+'.zip'
     list_docs = []
-    yield_dict = {'percent': 0}
+    text_os = {30082:'2094', 30024:'2121'}
     if ambiente:
         ambiente = 'a1.hom.greendocs.net'
+        text_amb = 'Homologação'
     else:
         ambiente = 'greendocs.a1.ind.br'
+        text_amb = 'Produção'
+    yield_dict = {'percent': 0, 'status_text': f'{text_os.get(tipo_item)}, {text_amb}, '}
     if tipo_item not in (30083, 30024):
         raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif path:

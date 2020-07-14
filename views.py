@@ -44,8 +44,10 @@ def upload(path):
 
 def update_bar(requests, temp, iterator):
     for x in iterator:
+        x['bar_default_color'] = '#f58c32'
         yield temp.render(x, requests)
-
+    x['bar_default_color'] = 'green'
+    yield temp.render(x, requests)
 
 def verify_user(requests):
     username = requests.session.get('username')
@@ -82,7 +84,7 @@ def robodoc(requests):
     groups = verify_user(requests)
     if groups in [22015, 27769]:
         #Recebe o formulário em forma de um dicionário.
-        values = {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0}
+        values = {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'status_text':''}
         temp = loader.get_template('robodoc.html')
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))

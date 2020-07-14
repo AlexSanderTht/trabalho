@@ -38,7 +38,6 @@
             color: black;
             font-size: 20px;
             font-family: Tahoma;
-            font: bold;
             text-transform: uppercase;
         }
 
@@ -92,7 +91,6 @@
         #myBar {
             width: 50%;
             height: 25px;
-            background-color: #f58c32;
         }
 
 	</style>
@@ -121,7 +119,7 @@
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="ambiente" name="ambiente" value="homologacao">
+                        <input type="checkbox" id="ambiente" name="ambiente" value="True">
                     </td>
                     <td>
                         <label for="ambiente" class="label-style">Homologação</label>
@@ -139,9 +137,10 @@
         {% csrf_token %}
         <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
             <div id="space">
-                <div id="myBar" style="width:{{percent}}%">{{percent}}%</div>
+                <div id="myBar" style="width:{{percent}}%; background-color: {{bar_default_color}}">{{status_text}}{{percent}}%</div>
             </div>
             <input type="submit" class="custom-button" style="margin-top: 30px" value="Download"/>
+            <img src="{% static "favicon.png"%}" style="width: 40px; height: auto; margin-left: 180px">
         </fieldset>
     </form>
 
