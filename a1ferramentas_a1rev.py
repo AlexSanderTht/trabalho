@@ -14,42 +14,10 @@ from win32com.client import Dispatch
 #from PIL import Image, ImageTk
 #from numpy import zeros
 from tkinter import Label
-
-
-def progress_bar(label=None, size=1, text=''):
-    """
-    Cria a barra de progresso com o preenchimento por imagem.
-    """
-    if size < 1:
-        size=1
-    #Verifica se é um label para ser usado como barra de progresso.
-    if type(label) == type(Label()):
-        progress = True
-        #width = label.winfo_width()
-        #height = label.winfo_height()
-        #img = zeros((height, width, 3)).astype("uint8")
-    else:
-        progress = False
-    for count in range(size+1):
-        stats = count/size
-        #ind = int(stats*width)+1
-        label_text = f'{text}\nStatus: {int(100*stats)}%'
-        if progress:
-            """
-            img[:,:ind,0] = 245#R
-            img[:,:ind,1] = 140#G
-            img[:,:ind,2] = 50#B
-            img[:,ind:,0] = 255#R
-            img[:,ind:,1] = 255#G
-            img[:,ind:,2] = 255#B
-            img2 = Image.fromarray(img)
-            photo = ImageTk.PhotoImage(img2)
-            """
-            label.configure(text=label_text)#, image=photo)
-            yield label.update()
-        else:
-            print(label_text)
-            yield None
+from os import listdir, mkdir, remove
+from os.path import dirname
+from tempfile import NamedTemporaryFile
+from zipfile import ZipFile
 
 
 def fc_extrato(template):
@@ -57,9 +25,8 @@ def fc_extrato(template):
     Recebe um template com fc e extrato, 
     retorna extrato pelo pandas e fc pelo openpyxl.
     """
-    if template == "":
-        messagebox.showinfo("Aviso", "Arquivo está faltando!")
-        return None, None
+    if not template:
+        raise Exception("Arquivo está faltando!")
     pyxl_wb, pd_wb = load_workbook(template), ExcelFile(template)
     for title in pyxl_wb.sheetnames:
         if "FC" in title:
@@ -175,25 +142,20 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     ao final retorna um workbook do openpyxl.
     """
     if not key1:
-        messagebox.showinfo("Aviso", "Chave 1 está faltando!")
-        return
+        raise Exception("Chave 1 está faltando!")
     if not key2:
         key2 = key1
     
     key1 = verifica_valor(key1, str)
     if key1 == None:
-        messagebox.showinfo("Aviso", "Chave 1 deve ser uma letra!")
-        return
+        raise Exception("Chave 1 deve ser uma letra!")
     key2 = verifica_valor(key2, str)
     if key2 == None:
-        messagebox.showinfo("Aviso", "Chave 2 deve ser uma letra!")
-        return
-    
+        raise Exception("Chave 2 deve ser uma letra!")   
     try:
         rev = int(rev)
     except:
-        messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
-        return
+        raise Exception("Revisão deve ser um valor inteiro!")
     key1 = cifs(key1)
     key2 = cifs(key2)
     new_template = kwargs.get("new_template")
@@ -383,6 +345,22 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                         
     return pyxl_wb
 
+
+def create_path():
+    while True:
+        tmp = NamedTemporaryFile().name
+        if tmp.split('\\')[-1] not in listdir(dirname(tmp)):
+            break
+    mkdir(tmp)
+    return tmp
+
+
+def zip_path(tmp):
+    with ZipFile(f'{tmp}.zip', 'w') as zip:
+        for file in listdir(tmp):
+            zip.write(tmp + '/' + file, arcname=file)
+
+
 def rec_sheet(old_file, new_file):
     titles = ("CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER")
     excel1 = Dispatch("Excel.Application")
@@ -404,3 +382,43 @@ def rec_sheet(old_file, new_file):
     wb_excel1.Close()
     wb_excel2.Save()
     wb_excel2.Close()
+
+
+def format_dim(str_num):
+    #Retorna o diâmetro formatado. 1.1/5" -> 1.5in
+    str_num = str_num.replace("DN ", "").replace('"', "")
+    int_num = str_num.split(".")
+    if "/" in str_num:
+        if len(int_num) == 2:
+            float_num = int_num[1].split("/")
+            float_num = float(float_num[0])/float(float_num[1])
+            int_num = float(int_num[0])
+        else:
+            float_num = int_num[0].split("/")
+            float_num = float(float_num[0])/float(float_num[1]) 
+            int_num = 0.0
+        return str(round(int_num+float_num, 2))+"in"
+    else:
+        int_num = float(int_num[0])
+        float_num = 0
+        return str(int(int_num+float_num))+"in"
+
+
+def reformat_dim(str_num):
+    #Retorna o diâmetro formatado. 1.5in -> DN 1.1/2"
+    str_num = str_num.replace('in', '')
+    int_num = str_num.split(".")
+    float_num = ''
+    if "." in str_num:
+        if int_num[0] == '0':
+            int_num[0] = ''
+        else:
+            int_num[0] += '.'
+        if int_num[1] == '5':
+            float_num = '1/2' 
+        elif int_num[1] == '75':
+            float_num = '3/4'
+        elif int_num[1] == '25':
+            float_num = '1/4'
+    int_num = int_num[0]
+    return 'DN '+int_num+float_num+'"'

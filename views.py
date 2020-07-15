@@ -17,6 +17,9 @@ from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 
 from a1ferramentas_a1robodoc import check_files
+from a1ferramentas_a1lst_pri import lst_pri
+from a1ferramentas_a1lst_sec import lst_sec
+from a1ferramentas_a1mat_sec import mat_sec
 
 
 def upload(path):
@@ -91,6 +94,39 @@ def robodoc(requests):
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
             data = check_files(tipo_item, ambiente, path)
+            requests.session['files'] = next(data)
+            return StreamingHttpResponse(update_bar(requests, temp, data))
+        elif requests.method == 'GET':
+            report = requests.session.get('files')
+            try:
+                report = open(report, 'rb')
+            except:
+                report = None
+            if report:
+                del requests.session['files']
+                return FileResponse(report, content_type='application/zip')
+        return HttpResponse(temp.render(values, requests))
+    else:
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def a1mat_list(requests):
+    groups = verify_user(requests)
+    if groups in [22015]:
+        values = {'range_rev': [x for x in range(10)], 'percent':0}
+        temp = loader.get_template('a1mat_list.html')
+        if requests.method == 'POST':
+            path = upload(requests.FILES.getlist('path'))
+            template = upload([requests.FILES.get('file1')])[0]
+            options = requests.POST.get('options')
+            rev = int(requests.POST.get('revision'))
+            eng = requests.POST.get('english')
+            if options == 'lst_pri':
+                data = lst_pri(path, template, rev, eng=eng)
+            elif options == 'mat_sec':
+                data = mat_sec(path, template, rev, eng=eng)
+            elif options == 'lst_sec':
+                data = lst_sec(path, template, rev, eng=eng)
             requests.session['files'] = next(data)
             return StreamingHttpResponse(update_bar(requests, temp, data))
         elif requests.method == 'GET':

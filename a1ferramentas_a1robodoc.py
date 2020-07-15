@@ -25,7 +25,7 @@ from pdf2image import convert_from_path
 from PIL import Image
 from numpy import array
 
-
+from a1ferramentas_a1rev import create_path, zip_path
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
 
@@ -666,11 +666,7 @@ def check_files(tipo_item, ambiente=None, path=None):
 
     """
     # Cria a pasta dos reports.
-    while True:
-        tmp = NamedTemporaryFile().name
-        if tmp.split('\\')[-1] not in listdir(dirname(tmp)):
-            break
-    mkdir(tmp)
+    tmp = create_path()
     yield tmp+'.zip'
     list_docs = []
     text_os = {30082:'2094', 30024:'2121'}
@@ -759,9 +755,6 @@ def check_files(tipo_item, ambiente=None, path=None):
             new_file.write(f'Reason: {reason}\n')
             new_file.write(f'\n{"-"*200}\n\n')
     #Faz um zip da pasta com os reports
-    with ZipFile(f'{tmp}.zip', 'w') as zip:
-        for file in listdir(tmp):
-            if '.txt' in file:
-                zip.write(tmp+'/'+file, arcname=file)
+    zip_path(tmp)
     yield_dict['percent'] = 100.0
     yield yield_dict

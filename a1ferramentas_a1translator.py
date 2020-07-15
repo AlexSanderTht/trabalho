@@ -11,44 +11,6 @@ from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, tt
 
 from a1ferramentas_a1rev import verifica_valor
 
-def format_dim(str_num):
-    #Retorna o diâmetro formatado. 1.1/5" -> 1.5in
-    str_num = str_num.replace("DN ", "").replace('"', "")
-    int_num = str_num.split(".")
-    if "/" in str_num:
-        if len(int_num) == 2:
-            float_num = int_num[1].split("/")
-            float_num = float(float_num[0])/float(float_num[1])
-            int_num = float(int_num[0])
-        else:
-            float_num = int_num[0].split("/")
-            float_num = float(float_num[0])/float(float_num[1]) 
-            int_num = 0.0
-        return str(round(int_num+float_num, 2))+"in"
-    else:
-        int_num = float(int_num[0])
-        float_num = 0
-        return str(int(int_num+float_num))+"in"
-
-
-def reformat_dim(str_num):
-    #Retorna o diâmetro formatado. 1.5in -> DN 1.1/2"
-    str_num = str_num.replace('in', '')
-    int_num = str_num.split(".")
-    float_num = ''
-    if "." in str_num:
-        if int_num[0] == '0':
-            int_num[0] = ''
-        else:
-            int_num[0] += '.'
-        if int_num[1] == '5':
-            float_num = '1/2' 
-        elif int_num[1] == '75':
-            float_num = '3/4'
-        elif int_num[1] == '25':
-            float_num = '1/4'
-    int_num = int_num[0]
-    return 'DN '+int_num+float_num+'"'
 
 def translate(template):
     try:

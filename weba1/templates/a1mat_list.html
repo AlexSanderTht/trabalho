@@ -61,11 +61,21 @@
 			margin: 4px;
 		}
 
+		#space {
+            width: 300px;
+            background-color: white;
+            position: fixed;
+        }
+
+        #myBar {
+            width: 50%;
+            height: 25px;
+        }
 	</style>
 
 </head>
 <body style="background-color: black">
-	<form action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data">
+	<form action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data" style="position: fixed">
 		{% csrf_token %}
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
 		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
@@ -83,7 +93,6 @@
 		    <input type="radio" name="options" value="mat_sec"><span class = "select-text">Materiais Secundários</span><br>
 			<input type="radio" name="options" value="lst_sec"><span class = "select-text">Lista de Secundários</span><br>
 			<input type="radio" name="options" value="lst_pri"><span class = "select-text">Lista de Primários</span><br>
-			<input type="radio" name="options" value="lst_iso"><span class = "select-text">Lista de Isolamento</span><br>
 		</fieldset>
 		<button style=" height: 208px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button">Gerar típico</button>
 		<br>
@@ -93,7 +102,7 @@
 			
 			<label for="Rev">Selecione o número da revisão:</label>
 			<select id="Rev" name="revision">
-				{% for x in range %}
+				{% for x in range_rev %}
 					<option value={{x}}>{{x}}</option>
 				{% endfor %}
 			</select> 	
@@ -102,7 +111,16 @@
 
 
 	</form>
-
+	<form action="{% url 'a1mat_list' %}"  method="GET"  style="position: fixed; margin-top: 350px" enctype="multipart/form-data">
+        {% csrf_token %}
+        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
+            <div id="space">
+                <div id="myBar" style="width:{{percent}}%; background-color: {{bar_default_color}}">{{status_text}}{{percent}}%</div>
+            </div>
+            <input type="submit" class="custom-button" style="margin-top: 30px" value="Download"/>
+            <img src="{% static "favicon.png"%}" style="width: 40px; height: auto; margin-left: 180px">
+        </fieldset>
+    </form>
 
 	<script type="text/javascript">
 

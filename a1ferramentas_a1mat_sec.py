@@ -13,23 +13,24 @@ from pyodbc import connect
 from io import StringIO
 from tkinter import messagebox
 
-from a1ferramentas_a1rev import verifica_valor, progress_bar
+from a1ferramentas_a1rev import verifica_valor, revisar_excel, create_path, zip_path
 from a1ferramentas_a1mat_listas import list_template
 
 
-def soma_mat_sec(loc_arq, **kwargs):
+def mat_sec(list_dir, template, rev, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    mat = DataFrame({"TAG":[nan], "CODA1":[nan], "QUANT":[nan], "UNID":[nan], "DESC":[nan], "DIM":[nan], "FAM":[nan], "PESO":[nan]})
-    mat2 = DataFrame({})
+    tmp = create_path()
+    yield tmp + '.zip'
+    df = DataFrame({"TAG":[nan], "CODA1":[nan], "QUANT":[nan], "UNID":[nan], "DESC":[nan], "DIM":[nan], "FAM":[nan], "PESO":[nan]})
+    df2 = DataFrame({})
     eng = kwargs.get("eng")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()
-    label = kwargs.get("label")
-    for file in listdir(loc_arq):
-        file = f'{loc_arq}\\{file}'
+    yield_dict = {'percent': 0}
+    for file in list_dir:
         if '.txt' in file:
             #Caso o arquivo tenha a extensão .txt o programa faz uma varredura pelo arquivo para coletar os dados.      
             try:
@@ -37,11 +38,8 @@ def soma_mat_sec(loc_arq, **kwargs):
                 rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
                 arq_rows = DataFrame(rows)
             except:
-                messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
-                return DataFrame({}), DataFrame({})
+                raise Exception(f"Arquivo {file} não pode ser lido!")
             #Coleta dos dados
-            bar = progress_bar(label, arq_rows.shape[0], f'ETAPA 1/3')
-            next(bar)
             for index, values in arq_rows.iterrows():
                 #Seleciona as três primeiras colunas e remove os espaços da string.
                 values = values[:3]
@@ -55,8 +53,7 @@ def soma_mat_sec(loc_arq, **kwargs):
                     key = cursor.fetchone()
                     #Verifica se é um conjunto.
                     if not key:
-                        #pass
-                        return DataFrame({})
+                        raise Exception(f"Código {values} não está cadastrado no banco!")
                     else:
                         #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
                         id_list = [(key[0], float(values[2]))]
@@ -102,26 +99,25 @@ def soma_mat_sec(loc_arq, **kwargs):
                         key = key1
                     #Caso o CODA1 esteja no banco de dados.
                     new_row = True
-                    if mat["TAG"].isin([values[0]]).any():
-                        area = mat[mat["TAG"]==values[0]]
+                    if df["TAG"].isin([values[0]]).any():
+                        area = df[df["TAG"]==values[0]]
                         if area["CODA1"].isin([values[1]]).any():
                             new_row = False
                             pos = area[area["CODA1"]==values[1]].index[0]
                     if new_row:
-                        df = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[0]], "DESC":[key[1]], 
+                        mat = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[0]], "DESC":[key[1]],
                                         "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
-                        mat = mat.append(df, ignore_index=True)
+                        df = df.append(mat, ignore_index=True)
                     else:
-                        mat.at[pos, "QUANT"] = float(values[2]) + mat["QUANT"].iloc[pos]
-                next(bar)
+                        df.at[pos, "QUANT"] = float(values[2]) + df["QUANT"].iloc[pos]
+        yield_dict['percent'] = 25 * (list_dir.index(file) + 1) / len(list_dir)
+        yield yield_dict
     #Organiza por código e remove os nulos.                              
-    mat.dropna(subset=["TAG", "CODA1"], inplace=True)
-    mat.sort_values(by=["CODA1"], inplace=True)
-    mat.reset_index(inplace=True, drop=True)
-    return mat, mat2
+    df.dropna(subset=["TAG", "CODA1"], inplace=True)
+    df.sort_values(by=["CODA1"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
 
-
-def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
+#def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
     """
     Recebe um DataFrame com os materiais somados,
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
@@ -132,12 +128,10 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
     rev : int
         Número da revisão.
     """
-    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, 'mat_sec')
     #Varredura nos valores somados, skiprows=10.
-    label = kwargs.get("label")
-    eng = kwargs.get("eng")
-    bar = progress_bar(label, df.shape[0], 'ETAPA 2/3')
-    next(bar)
+    yield_dict['percent'] = 25
+    yield yield_dict
     for i in range(df.shape[0]):
         for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
@@ -215,13 +209,14 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
                 if j==2:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-        next(bar)
+        yield_dict['percent'] = 75 * (i + 1) / df.shape[0] + 25
+        yield yield_dict
     #Organiza por tag para refazer Anexo II.
     df.sort_values(by=["TAG"], inplace=True)
     max_column = 10
     pyxl_sheet = pyxl_wb[title_list[2]]
-    bar = progress_bar(label, df.shape[0], 'ETAPA 3/3')
-    next(bar)
+    yield_dict['percent'] = 75
+    yield yield_dict
     for i in range(df.shape[0]):
         #Atualização caso a planilha seja Anexo II.
         loc = pyxl_sheet.max_row+1
@@ -243,7 +238,8 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
             pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
             if j==5:
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-        next(bar)
+        yield_dict['percent'] = 25 * (i + 1) / df.shape[0] + 75
+        yield yield_dict
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
     #Faz o balanço no anexo I.            
     if eng:
@@ -270,5 +266,13 @@ def imprimir_mat_sec(template, df, rev, tipo_lista, **kwargs):
                     pyxl_sheet.cell(row=i,column=9).value = status[2]
             elif title == title_list[1]:
                 pyxl_sheet.cell(row=i,column=rev_column).value = round(pyxl_sheet.cell(row=i,column=rev_column).value, 2)
-                pyxl_sheet.cell(row=i,column=rev_column+2).value = round(pyxl_sheet.cell(row=i,column=rev_column+2).value, 2)        
-    return pyxl_wb, pd_wb, title_list
+                pyxl_sheet.cell(row=i,column=rev_column+2).value = round(pyxl_sheet.cell(row=i,column=rev_column+2).value, 2)
+    
+    dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
+                            title_list=title_list, tipo_lista='mat_sec')
+    new_template = tmp + '\\' + template.split('\\')[-1]
+    pyxl_wb.save(new_template)
+    zip_path(tmp)
+    yield_dict['percent'] = 100.0
+    yield yield_dict

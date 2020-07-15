@@ -11,26 +11,27 @@ from pandas import DataFrame, isnull
 from numpy import nan
 from tkinter import messagebox
 
-from a1ferramentas_a1rev import verifica_valor, verificar_valores, progress_bar
+from a1ferramentas_a1rev import verifica_valor, verificar_valores, create_path, zip_path, revisar_excel
 from a1ferramentas_a1mat_listas import list_template
 
 
-def soma_lst_sec(loc_arq, **kwargs):
+def lst_sec(list_dir, template, rev, **kwargs):
     """
     Recebe um diretório contendo arquivos em txt, 
     após retorna um array com os materiais somados.
     """
-    mat = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan],
+    tmp = create_path()
+    yield tmp+'.zip'
+    df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan],
                      "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
-    mat2 = DataFrame({})
+    df2 = DataFrame({})
     eng = kwargs.get("eng")
     if eng:
         desc = "SEE DRAWING"
     else:
         desc = "VER DESENHO"
-    label = kwargs.get("label")
-    for file in listdir(loc_arq):
-        file = f'{loc_arq}\\{file}'
+    yield_dict = {'percent': 0}
+    for file in list_dir:
         if "~$" not in file:
             if "LISTA-SECUNDÁRIOS" in file:
                 try:
@@ -38,38 +39,31 @@ def soma_lst_sec(loc_arq, **kwargs):
                     rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
                     arq_rows = DataFrame(rows[1:], columns=rows[0])
                 except:
-                    messagebox.showinfo("Aviso", f"Arquivo {file} não pode ser lido!")
-                    return DataFrame({}), DataFrame({})
+                    raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
                 if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
-                    bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 1/3')
-                    next(bar)
                     for index, values in arq_rows.iterrows():
                         #print(values)
                         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
                         values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
-                        df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
+                        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
 
-                        mat = mat.append(df, ignore_index=True)
-                        next(bar)
+                        df = df.append(mat, ignore_index=True)
                 elif 'LISTA-SECUNDÁRIOS' in file:
-                    bar = progress_bar(label, arq_rows.shape[0], 'ETAPA 2/3')
-                    next(bar)
                     for index, values in arq_rows.iterrows():
                         if values["NOTAS"] == " ":
                             values["NOTAS"] = "-"
-                        df = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]], "TIPO":[values["Tipo"]],
+                        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]], "TIPO":[values["Tipo"]],
                                         "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
                                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
-                        mat = mat.append(df, ignore_index=True)    
-                        next(bar)
-    mat.dropna(subset=["TAG"], inplace=True)
-    mat.sort_values(by=["TIPO", "TAG"], inplace=True)
-    mat.reset_index(inplace=True, drop=True)
-    return mat, mat2
+                        df = df.append(mat, ignore_index=True)
+        yield_dict['percent'] = 50 * (list_dir.index(file) + 1) / len(list_dir)
+        yield yield_dict
+    df.dropna(subset=["TAG"], inplace=True)
+    df.sort_values(by=["TIPO", "TAG"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
 
-
-def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
+#def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
     """
     Recebe os valores em:
         - template = local do arquivo que será usado como referência;
@@ -78,15 +72,13 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
     """  
     
-    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
-    label = kwargs.get("label")
-    eng = kwargs.get("eng")
+    pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, 'lst_sec')
     if eng:
         status = ('MANUFACTURE', 'REVIEW', 'SEE DRAWING')
     else:
         status = ('FABRICA', 'REVISA', 'VER DESENHO')
-    bar = progress_bar(label, df.shape[0], f'ETAPA 3/3 Arquivo')
-    next(bar)
+    yield_dict['percent'] = 25
+    yield yield_dict
     for i in range(df.shape[0]):
         for title in title_list:
             pyxl_sheet = pyxl_wb[title]
@@ -201,7 +193,8 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-        next(bar)
+        yield_dict['percent'] = 50 * (i + 1) / df.shape[0] + 50
+        yield yield_dict
     #Formatação da coluna revisão.  
     if len(title_list) > 1:          
         pyxl_sheet = pyxl_wb[title_list[1]]
@@ -211,5 +204,10 @@ def imprimir_lst_sec(template, df, rev, tipo_lista, **kwargs):
             pyxl_sheet.cell(row=i, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
             pyxl_sheet.cell(row=i, column=rev_column).font = Font(name="Arial", sz=11)
             pyxl_sheet.cell(row=i, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            
-    return pyxl_wb, pd_wb, title_list
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, linha_inicial=12,
+                            title_list=title_list, tipo_lista='lst_sec')
+    new_template = tmp + '\\' + template.split('\\')[-1].replace('.xlsx', f'-rev{rev}.xlsx')
+    pyxl_wb.save(new_template)
+    zip_path(tmp)
+    yield_dict['percent'] = 100.0
+    yield yield_dict

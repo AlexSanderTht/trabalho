@@ -3,11 +3,16 @@
   <component name="ChangeListManager">
     <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/a1ferramentas_a1lst_pri.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1lst_pri.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/a1ferramentas_a1lst_sec.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1lst_sec.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/a1ferramentas_a1mat_sec.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1mat_sec.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/a1ferramentas_a1rev.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1rev.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/a1ferramentas_a1robodoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1robodoc.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/views.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/db.sqlite3" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/estaticos/favicon.png" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/estaticos/favicon.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/robodoc.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/robodoc.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/templates/a1mat_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/a1mat_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/urls.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -38,7 +43,29 @@
     <property name="last_opened_file_path" value="$PROJECT_DIR$/weba1/manage.py" />
     <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable" />
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Python.runserver local">
+    <configuration name="runserver local" type="PythonConfigurationType" factoryName="Python">
+      <module name="a1ferramentas" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="C:\Users\luiz.rocha\.conda\envs\weba1_venv\python.exe" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/weba1" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/weba1/manage.py" />
+      <option name="PARAMETERS" value="runserver" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="runserver reload" type="PythonConfigurationType" factoryName="Python">
       <module name="a1ferramentas" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -61,6 +88,10 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <list>
+      <item itemvalue="Python.runserver reload" />
+      <item itemvalue="Python.runserver local" />
+    </list>
   </component>
   <component name="SvnConfiguration">
     <configuration />
@@ -83,7 +114,7 @@
       <workItem from="1594399933729" duration="9571000" />
       <workItem from="1594417339364" duration="215000" />
       <workItem from="1594660557656" duration="577000" />
-      <workItem from="1594667804971" duration="6965000" />
+      <workItem from="1594667804971" duration="25997000" />
     </task>
     <servers />
   </component>
@@ -91,50 +122,65 @@
     <option name="version" value="1" />
   </component>
   <component name="WindowStateProjectService">
-    <state x="705" y="493" key="#com.intellij.execution.impl.EditConfigurationsDialog" timestamp="1594417424768">
+    <state x="552" y="178" key="#SQL_Dialects" timestamp="1594746064380">
+      <screen x="0" y="0" width="1920" height="1040" />
+    </state>
+    <state x="552" y="178" key="#SQL_Dialects/0.0.1920.1040@0.0.1920.1040" timestamp="1594746064380" />
+    <state x="705" y="493" key="#com.intellij.execution.impl.EditConfigurationsDialog" timestamp="1594759810082">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state x="705" y="493" key="#com.intellij.execution.impl.EditConfigurationsDialog/0.0.3072.1688@0.0.3072.1688" timestamp="1594417424768" />
-    <state x="531" y="550" width="666" height="593" key="#xdebugger.evaluate" timestamp="1594407515621">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state x="470" y="437" key="#com.intellij.execution.impl.EditConfigurationsDialog/0.0.2048.1496@0.0.2048.1496" timestamp="1594755261156" />
+    <state x="705" y="493" key="#com.intellij.execution.impl.EditConfigurationsDialog/0.0.3072.1688@0.0.3072.1688" timestamp="1594759810082" />
+    <state x="566" y="676" width="1190" height="526" key="#xdebugger.evaluate" timestamp="1594753269984">
+      <screen x="0" y="0" width="2048" height="1496" />
     </state>
+    <state x="566" y="676" width="1190" height="526" key="#xdebugger.evaluate/0.0.2048.1496@0.0.2048.1496" timestamp="1594753269984" />
     <state x="531" y="550" width="666" height="593" key="#xdebugger.evaluate/0.0.3072.1688@0.0.3072.1688" timestamp="1594407515621" />
-    <state x="1030" y="889" key="FileChooserDialogImpl" timestamp="1594417403659">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state x="687" y="788" key="FileChooserDialogImpl" timestamp="1594750596479">
+      <screen x="0" y="0" width="2048" height="1496" />
     </state>
+    <state x="687" y="788" key="FileChooserDialogImpl/0.0.2048.1496@0.0.2048.1496" timestamp="1594750596479" />
     <state x="1030" y="889" key="FileChooserDialogImpl/0.0.3072.1688@0.0.3072.1688" timestamp="1594417403659" />
-    <state width="1491" height="492" key="GridCell.Tab.0.bottom" timestamp="1594661136959">
+    <state width="1491" height="605" key="GridCell.Tab.0.bottom" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="492" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1594661136959" />
-    <state width="1491" height="492" key="GridCell.Tab.0.center" timestamp="1594661136959">
+    <state width="2005" height="289" key="GridCell.Tab.0.bottom/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
+    <state width="1491" height="605" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
+    <state width="1491" height="605" key="GridCell.Tab.0.center" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="492" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1594661136959" />
-    <state width="1491" height="492" key="GridCell.Tab.0.left" timestamp="1594661136959">
+    <state width="2005" height="289" key="GridCell.Tab.0.center/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
+    <state width="1491" height="605" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
+    <state width="1491" height="605" key="GridCell.Tab.0.left" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="492" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1594661136959" />
-    <state width="1491" height="492" key="GridCell.Tab.0.right" timestamp="1594661136959">
+    <state width="2005" height="289" key="GridCell.Tab.0.left/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
+    <state width="1491" height="605" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
+    <state width="1491" height="605" key="GridCell.Tab.0.right" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="492" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1594661136959" />
-    <state width="1491" height="606" key="GridCell.Tab.1.bottom" timestamp="1594415137780">
+    <state width="2005" height="289" key="GridCell.Tab.0.right/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
+    <state width="1491" height="605" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
+    <state width="1491" height="605" key="GridCell.Tab.1.bottom" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.1.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137780" />
-    <state width="1491" height="606" key="GridCell.Tab.1.center" timestamp="1594415137779">
+    <state width="2005" height="529" key="GridCell.Tab.1.bottom/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
+    <state width="1491" height="605" key="GridCell.Tab.1.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
+    <state width="1491" height="605" key="GridCell.Tab.1.center" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.1.center/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137779" />
-    <state width="1491" height="606" key="GridCell.Tab.1.left" timestamp="1594415137779">
+    <state width="2005" height="529" key="GridCell.Tab.1.center/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
+    <state width="1491" height="605" key="GridCell.Tab.1.center/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
+    <state width="1491" height="605" key="GridCell.Tab.1.left" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.1.left/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137779" />
-    <state width="1491" height="606" key="GridCell.Tab.1.right" timestamp="1594415137779">
+    <state width="2005" height="529" key="GridCell.Tab.1.left/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
+    <state width="1491" height="605" key="GridCell.Tab.1.left/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
+    <state width="1491" height="605" key="GridCell.Tab.1.right" timestamp="1594831575256">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
-    <state width="1491" height="606" key="GridCell.Tab.1.right/0.0.3072.1688@0.0.3072.1688" timestamp="1594415137779" />
+    <state width="2005" height="529" key="GridCell.Tab.1.right/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
+    <state width="1491" height="605" key="GridCell.Tab.1.right/0.0.3072.1688@0.0.3072.1688" timestamp="1594831575256" />
     <state x="796" y="474" width="1213" height="714" key="SettingsEditor" timestamp="1594417384284">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
@@ -146,5 +192,6 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/a1ferramentas$runserver_reload.coverage" NAME="runserver reload Coverage Results" MODIFIED="1594667906162" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
+    <SUITE FILE_PATH="coverage/a1ferramentas$runserver_local.coverage" NAME="runserver local Coverage Results" MODIFIED="1594830789418" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
   </component>
 </project>
