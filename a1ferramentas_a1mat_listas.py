@@ -15,7 +15,9 @@ from tkinter import messagebox
 from pyodbc import connect
 from tempfile import NamedTemporaryFile
 
-from a1ferramentas_a1rev import format_dim, reformat_dim, verifica_valor, create_path, zip_path, revisar_excel
+from a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor, 
+                                 verificar_valores, create_path, zip_path, 
+                                 revisar_excel)
 
 
 def list_db_mat(code):
@@ -112,6 +114,59 @@ def new_revision(template, rev, tipo_lista):
     return pyxl_wb, pd_wb, title_list, rev_column
 
 
+def get_ind(pd_sheet, ref_column, ref_id):
+    if pd_sheet[ref_column].isin([ref_id]).any():
+        ind = pd_sheet[pd_sheet[ref_column]==ref_id].index[0]
+    else:
+        ind = None
+    return ind
+    
+
+def get_max_value(pd_sheet, ref_column, ref_id, column1, column2):
+    ind = get_ind(pd_sheet, ref_column, ref_id)
+    if ind != None:
+        max_value = max(pd_sheet[column1].iloc[ind], pd_sheet[column2].iloc[ind])
+    else:
+        max_value = 0
+    return max_value
+
+
+def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
+    rev_value = 0
+    old_values = {}
+    if pd_sheet[ref_column].isin([ref_id]).any():
+        ind = pd_sheet[pd_sheet[ref_column]==ref_id].index[0]
+        old_values = {j:pd_sheet[j-1].iloc[ind] if not isnull(pd_sheet[j-1].iloc[ind]) else 0 
+                      for j in range(column1, column2)}
+        rev_value = sum(old_values.values())
+    return rev_value, old_values
+
+
+def get_status(value, list_status):
+    if value == 0:
+        status = list_status[0]
+    elif value > 0:
+        status = list_status[1]
+    else:
+        status = list_status[2]
+    return status
+
+
+def update_cells(pyxl_sheet, loc, dict_values):
+    for j, value in dict_values.items():
+        pyxl_sheet.cell(row=loc, column=j).value = value
+
+
+def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
+    pyxl_sheet.row_dimensions[loc].height = cell_height
+    for j in range(1, max_column+1):
+        pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+        pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
+        pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+        if j in left_list:
+            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+
 def input_mat_sec(file, df=DataFrame({}), eng=False):
     try:
         arq_rows = open(file).readlines()
@@ -207,109 +262,48 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
 def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     max_column = 11
     if eng:
-        status = ["-", "PURCHASE", "REMAINING/LEFTOVERS"]
+        status_list = ("-", "PURCHASE", "REMAINING/LEFTOVERS")
     else:
-        status = ["-", "COMPRA", "SOBRA"]
+        status_list = ("-", "COMPRA", "SOBRA")
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row + 1
-        if pd_sheet[0].isin([row["CODA1"]]).any():
-            #Caso o código já exista na lista.
-            ind = pd_sheet[pd_sheet[0]==row["CODA1"]].index[0]
-            max_value = max(pd_sheet[5].iloc[ind], pd_sheet[6].iloc[ind])
-        else:
-            max_value = 0
-        #Atualização dos campos.
+        max_value = get_max_value(pd_sheet, 0, row["CODA1"], 5, 6)
         df_value = round(row["QUANT"] - max_value,2)
-        pyxl_sheet.cell(row=loc,column=1).value = row["CODA1"]
-        pyxl_sheet.cell(row=loc,column=2).value = row["DESC"]
-        pyxl_sheet.cell(row=loc,column=3).value = row["UNID"]
-        pyxl_sheet.cell(row=loc,column=4).value = row["DIM"]
-        pyxl_sheet.cell(row=loc,column=5).value = row["FAM"]
-        pyxl_sheet.cell(row=loc,column=6).value = max_value
-        pyxl_sheet.cell(row=loc,column=7).value = round(row["QUANT"],2)
-        pyxl_sheet.cell(row=loc,column=8).value = df_value
-        if df_value == 0.0:
-            pyxl_sheet.cell(row=loc,column=9).value = status[0]
-        elif df_value > 0.0:
-            pyxl_sheet.cell(row=loc,column=9).value = status[1]
-        else:
-            pyxl_sheet.cell(row=loc,column=9).value = status[2]
-        pyxl_sheet.cell(row=loc,column=10).value = round(row["PESO"],2)
-        pyxl_sheet.cell(row=loc,column=11).value = round(row["QUANT"]*row["PESO"],2)
+        status = get_status(df_value, status_list)
+        dict_values = {1:row["CODA1"], 2:row["DESC"], 3:row["UNID"], 4:row["DIM"],
+                       5:row["FAM"], 6:max_value, 7:round(row["QUANT"],2),
+                       8:df_value, 9:status,10:round(row["PESO"],2), 
+                       11:round(row["QUANT"]*row["PESO"],2)}
+        update_cells(pyxl_sheet, loc, dict_values)        
         #Formatação
-        pyxl_sheet.row_dimensions[loc].height = 30
-        for j in range(1,max_column+1):
-            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            if j==2:
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
 def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
     max_column = rev_column+2
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row + 1
-        qtd_rev = 0
-        #Encontra o índice caso existir e faz o balanço da quantidade anterior.
-        if pd_sheet[0].isin([row["CODA1"]]).any():
-            ind = pd_sheet[pd_sheet[0]==row["CODA1"]].index[0]
-        else:
-            ind = None
-        #Atualização dos campos.
-        pyxl_sheet.cell(row=loc,column=1).value = row["CODA1"]
-        pyxl_sheet.cell(row=loc,column=2).value = row["DESC"]
-        pyxl_sheet.cell(row=loc,column=3).value = row["UNID"]
-        pyxl_sheet.cell(row=loc,column=4).value = row["DIM"]
-        pyxl_sheet.cell(row=loc,column=5).value = row["FAM"]
-        #Balanço
-        for j in range(6, rev_column):
-            qtd = 0
-            if ind != None:                            
-                if not isnull(pd_sheet[j-1].iloc[ind]):
-                    qtd = pd_sheet[j-1].iloc[ind]
-            qtd_rev += qtd
-            pyxl_sheet.cell(row=loc,column=j).value = qtd
-        pyxl_sheet.cell(row=loc,column=rev_column).value = round(row["QUANT"] - qtd_rev, 2)
-        pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(row["PESO"],2)
-        pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(row["QUANT"]*row["PESO"], 2)
+        rev_value, old_values = get_rev_value(pd_sheet, 0, row["CODA1"], 6, rev_column)
+        dict_values = {1:row["CODA1"], 2:row["DESC"], 3:row["UNID"], 4:row["DIM"],
+                       5:row["FAM"], rev_column:round(row["QUANT"] - rev_value, 2),
+                       rev_column+1:round(row["PESO"],2), rev_column+2:round(row["QUANT"]*row["PESO"], 2)}
+        dict_values.update(old_values)
+        update_cells(pyxl_sheet, loc, dict_values) 
         #Formatação das células.        
-        pyxl_sheet.row_dimensions[loc].height = 30
-        for j in range(1,max_column+1):
-            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            if j==2:
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
 def output_mat_sec_sheet2(df, pyxl_sheet, pd_sheet):
     df.sort_values(by=["TAG"], inplace=True)
     max_column = 10
     for index, row in df.iterrows():
-        #Atualização caso a planilha seja Anexo II.
         loc = pyxl_sheet.max_row+1
-        pyxl_sheet.cell(row=loc,column=1).value = row["TAG"]
-        pyxl_sheet.cell(row=loc,column=2).value = row["CODA1"]
-        pyxl_sheet.cell(row=loc,column=3).value = "-"
-        pyxl_sheet.cell(row=loc,column=4).value = "-"
-        pyxl_sheet.cell(row=loc,column=5).value = row["DESC"]
-        pyxl_sheet.cell(row=loc,column=6).value = row["UNID"]
-        pyxl_sheet.cell(row=loc,column=7).value = row["DIM"]
-        pyxl_sheet.cell(row=loc,column=8).value = round(row["QUANT"],2)
-        pyxl_sheet.cell(row=loc,column=9).value = round(row["QUANT"]*row["PESO"],2)
-        pyxl_sheet.cell(row=loc,column=10).value = "-"
-        #Formatação das células.        
-        pyxl_sheet.row_dimensions[loc].height = 30
-        for j in range(1,max_column+1):
-            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            if j==5:
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+        dict_values = {1:row["TAG"], 2:row["CODA1"], 3:'-', 4:'-', 5:row["DESC"],
+                       6:row["UNID"], 7:row["DIM"], 8:round(row["QUANT"],2), 
+                       9:round(row["QUANT"]*row["PESO"],2), 10:'-'}
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.      
+        format_cells(pyxl_sheet, loc, max_column, 30, [5])
 
 
 def mat_sec(list_dir, template, rev, eng=False):
@@ -406,43 +400,22 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
     max_column = 15
     df3 = DataFrame({"CODE":[nan], "DESC":[nan], "UNID":[nan], "TAM":[nan], "QNT":[nan], "SUP":[nan], "L":[nan], "H":[nan]})
     if eng:
-            desc = ["PURCHASE", "REMAINING/LEFTOVERS"]
+        desc = ('-', "PURCHASE", "REMAINING/LEFTOVERS")
     else:
-        desc = ["COMPRA", "SOBRA"]
+        desc = ('-', "COMPRA", "SOBRA")
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
     cursor = con.cursor()
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
-        if pd_sheet[36].isin([row["CODE"]]).any():
-            #Caso o código já exista na lista.
-            ind = pd_sheet[pd_sheet[36]==row["CODE"]].index[0]
-            max_value = max(pd_sheet[10].iloc[ind], pd_sheet[9].iloc[ind])
-        else:
-            max_value = 0
-        #Adiciona a linha nova.
-        pyxl_sheet.cell(row=loc,column=1).value = row["TIPO"]
-        pyxl_sheet.cell(row=loc,column=2).value = row["SFRP"]
-        pyxl_sheet.cell(row=loc,column=3).value = row["L"]
-        pyxl_sheet.cell(row=loc,column=4).value = row["H"]
-        pyxl_sheet.cell(row=loc,column=5).value = row["DESP"]
-        pyxl_sheet.cell(row=loc,column=6).value = row["DESC"]
-        pyxl_sheet.cell(row=loc,column=7).value = row["UNID"]
-        pyxl_sheet.cell(row=loc,column=8).value = row['DIM']
-        pyxl_sheet.cell(row=loc,column=9).value = row["FAM"]
-        #Faz o balanço das revisões.
+        max_value = get_max_value(pd_sheet, 36, row["CODE"], 9, 10)
         df_value = round(row["QUANT"] - max_value, 2)
-        pyxl_sheet.cell(row=loc,column=10).value = round(max_value,2)
-        pyxl_sheet.cell(row=loc,column=11).value = round(row["QUANT"],2)
-        pyxl_sheet.cell(row=loc,column=12).value = df_value
-        if df_value == 0.0:
-            pyxl_sheet.cell(row=loc,column=13).value = "-"
-        elif df_value > 0.0:
-            pyxl_sheet.cell(row=loc,column=13).value = desc[0]
-        else:
-            pyxl_sheet.cell(row=loc,column=13).value = desc[1]
-        pyxl_sheet.cell(row=loc,column=14).value = round(row["PESOU"],2)
-        pyxl_sheet.cell(row=loc,column=15).value = round(row["PESOT"],2)
-        pyxl_sheet.cell(row=loc,column=37).value = row["CODE"]
+        status = get_status(df_value, desc)
+        dict_values = {1:row["TIPO"], 2:row["SFRP"], 3:row["L"], 4:row["H"],
+                       5:row["DESP"], 6:row["DESC"], 7:row["UNID"], 8:row['DIM'],
+                       9:row["FAM"], 10:round(max_value,2), 11:round(row["QUANT"],2),
+                       12:df_value, 13:status, 14:round(row["PESOU"],2), 
+                       15:round(row["PESOT"],2), 37:row["CODE"]}
+        update_cells(pyxl_sheet, loc, dict_values)        
         #Faz os DCs no relatório geral.
         cursor.execute(f"""
         select tb_supdc_supplied, tb_supdc_code, tb_rel_psup_supdc_size, tb_rel_psup_supdc_quantity, tb_supdc_pt_desc, tb_supdc_eng_desc 
@@ -455,9 +428,7 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         for values in key:
             if values[0] == "In Pieces" and j < 25:
                 j = 25
-            pyxl_sheet.cell(row=loc,column=j).value = values[1]
-            pyxl_sheet.cell(row=loc,column=j+1).value = values[2]
-            pyxl_sheet.cell(row=loc,column=j+2).value = values[3]
+            update_cells(pyxl_sheet, loc, {j:values[1],j+1:values[2],j+2:values[3]})        
             j+=3
             #Contabiliza os DCs.
             dc_code = values[1]+"-"+row["H"]+"-"+row["L"]+'-'+str(values[2])
@@ -478,14 +449,7 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                                  "SUP":[values[0]], "L":[row["L"]], "H":[row["H"]]})
                 df3 = df3.append(df3, ignore_index=True)
         #Formatação.
-        pyxl_sheet.row_dimensions[loc].height = 30
-        for j in range(1, max_column+1):
-            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            if j==6:
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+        format_cells(pyxl_sheet, loc, max_column, 30, [6])
     con.close()
     df3.dropna(subset=["CODE"], inplace=True)
     df3.sort_values(by=["SUP", "CODE"], inplace=True)
@@ -496,89 +460,71 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
 def output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
     max_column = rev_column+2
     for index, row in df.iterrows():
-        qtd_rev = 0
         loc = pyxl_sheet.max_row+1
-        #Caso o código já exista na lista.
-        if pd_sheet[29].isin([row["CODE"]]).any():
-            ind = pd_sheet[pd_sheet[29]==row["CODE"]].index[0]
-        else:
-            ind = None
-        #Atualização dos campos.
-        pyxl_sheet.cell(row=loc,column=1).value = row["TIPO"]
-        pyxl_sheet.cell(row=loc,column=2).value = row["SFRP"]
-        pyxl_sheet.cell(row=loc,column=3).value = row["L"]
-        pyxl_sheet.cell(row=loc,column=4).value = row["H"]
-        pyxl_sheet.cell(row=loc,column=5).value = row["DESP"]
-        pyxl_sheet.cell(row=loc,column=6).value = row["DESC"]
-        pyxl_sheet.cell(row=loc,column=7).value = row["UNID"]
-        pyxl_sheet.cell(row=loc,column=8).value = row['DIM']
-        pyxl_sheet.cell(row=loc,column=9).value = row["FAM"]
-        #Faz o balanço.
-        for j in range(10, rev_column):
-            qtd = 0
-            if ind != None:
-               if not isnull(pd_sheet[j-1].iloc[ind]):
-                    qtd = pd_sheet[j-1].iloc[ind]
-            qtd_rev += qtd
-            pyxl_sheet.cell(row=loc,column=j).value = qtd
-        pyxl_sheet.cell(row=loc,column=rev_column).value = round(row["QUANT"] - qtd_rev,2)
-        pyxl_sheet.cell(row=loc,column=rev_column+1).value = round(row["PESOU"],2)
-        pyxl_sheet.cell(row=loc,column=rev_column+2).value = round(row["PESOT"],2)
-        pyxl_sheet.cell(row=loc,column=30).value = row["CODE"]
+        rev_value, old_values = get_rev_value(pd_sheet, 29, row["CODE"], 10, rev_column)
+        dict_values = {1:row["TIPO"], 2:row["SFRP"], 3:row["L"], 4:row["H"],
+                       5:row["DESP"], 6:row["DESC"], 7:row["UNID"], 8:row['DIM'], 
+                       9:row["FAM"], rev_column:round(row["QUANT"] - rev_value,2),
+                       rev_column+1:round(row["PESOU"],2), rev_column+2:round(row["PESOT"],2),
+                       30:row["CODE"]}
+        update_cells(pyxl_sheet, loc, dict_values)   
         #Formatação.
-        pyxl_sheet.row_dimensions[loc].height = 30
-        for j in range(1, max_column+1):
-            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            if j==6:
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+        format_cells(pyxl_sheet, loc, max_column, 30, [6])
+
 
 def output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet):
     max_column = 10
     for index, row in df2.iterrows():
         #Atualização dos campos.
         loc = pyxl_sheet.max_row+1
-        pyxl_sheet.cell(row=loc,column=1).value = row["NAME"]
-        pyxl_sheet.cell(row=loc,column=2).value = row["ID"]
-        pyxl_sheet.cell(row=loc,column=3).value = row["DESC"]
-        pyxl_sheet.cell(row=loc,column=6).value = row["TIPO"]
-        pyxl_sheet.cell(row=loc,column=7).value = row["DIM"]
-        pyxl_sheet.cell(row=loc,column=8).value = row["L"]
-        pyxl_sheet.cell(row=loc,column=9).value = row["H"]
-        pyxl_sheet.cell(row=loc,column=10).value = row["DESP"]
-        pyxl_sheet.cell(row=loc,column=11).value = row["CODE"]
+        dict_values = {1:row["NAME"], 2:row["ID"], 3:row["DESC"],
+                       6:row["TIPO"], 7:row["DIM"], 8:row["L"],
+                       9:row["H"], 10:row["DESP"], 11:row["CODE"]}
+        update_cells(pyxl_sheet, loc, dict_values)   
         #Formatação das células.
         pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
-        pyxl_sheet.row_dimensions[loc].height = 30
-        for j in range(1,max_column+1):
-            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            if j==2:
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"   
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
-def output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet, rev_column):
+def output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet):
     max_column = 8
     for index, row in df3.iterrows():
         loc = pyxl_sheet.max_row+1
-        for j in range(1, 9):
-            if j == 1:
-                pyxl_sheet.cell(row=loc,column=j).value = row[j-1].split("-")[0]
-            else:
-                pyxl_sheet.cell(row=loc,column=j).value = row[j-1]
-            #Formatação
-            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-            if j == 2:
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-        pyxl_sheet.cell(row=loc,column=9).value = row[0]
-    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+        dict_values = {j:row[j-1].split("-")[0] if j==1 else row[j-1] for j in range(1, 8)}
+        dict_values.update({9:row[0]})
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
+
+def lst_pri(list_dir, template, rev, eng=False):
+    tmp = create_path()
+    for file in list_dir:
+        if 'LISTA-PRIM-LINHAS' in file:
+            df2 = input_lst_pri_linhas(file)
+        elif 'LISTA-PRIM' in file:
+            df = input_lst_prim(file, eng=eng)
+    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
+    df3 = DataFrame({})
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+        if pd_sheet.empty:
+            pd_sheet = DataFrame(columns=[x for x in range(37)])
+        if title == title_list[0]:
+            df3 = output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
+        elif title == title_list[1]:
+            output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
+        elif title == title_list[2]:
+            output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet)
+        elif title == title_list[3]:
+            output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet)
+    dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista='lst_pri')
+    new_template = tmp+'\\'+template.split('\\')[-1].replace('.xlsx', f'-rev{rev}.xlsx')
+    pyxl_wb.save(new_template)
+    zip_path(tmp)
+        
 
 def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
     try:
@@ -628,6 +574,115 @@ def input_lst_sec(file, df=DataFrame({})):
                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
         df = df.append(mat, ignore_index=True)
     return df
+
+
+def verify_rev_sup(rev_sup, pd_series, dict_check):
+    check = 1
+    for j, value in dict_check.items():
+        if verificar_valores(pd_series[j], value):
+            rev_sup += 1
+            check = -1
+            break
+    return rev_sup, check
+    
+
+def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
+    max_column = 14
+    if eng:
+        status_list = ('-', 'MANUFACTURE', 'REVIEW', 'SEE DRAWING')
+    else:
+        status_list = ('-', 'FABRICA', 'REVISA', 'VER DESENHO')
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row+1
+        ind = get_ind(pd_sheet, 0, row["TAG"])
+        max_value = get_max_value(pd_sheet, 0, row["TAG"], 9, 10)
+        df_value = int(row['QUANT'] - max_value)
+        check = 1
+        if 'SPECIAL' in row['TIPO']:
+            rev_sup = status_list[3]
+        else:
+            if ind != None:
+                rev_sup = pd_sheet[pd_sheet[0]==row["TAG"]][4]
+                dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
+                              7:row['C'], 8:row['D']}
+                rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
+            else:
+                rev_sup = 0
+        status = get_status(check*df_value, status_list)
+        dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:row['ELEV'],
+                       5:rev_sup, 6:row['A'], 7:row['B'], 8:row['C'], 9:row['D'],
+                       10:max_value, 11:row['QUANT'], 12:df_value, 13:status,
+                       14:row['NOTA']}    
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [])       
+
+
+def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
+    max_column = rev_column+1
+    if eng:
+        status = 'SEE DRAWING'
+    else:
+        status = 'VER DESENHO'
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row+1
+        ind = get_ind(pd_sheet, 0, row["TAG"])       
+        rev_value, old_values = get_rev_value(pd_sheet, 0, row['TAG'], 9, rev_column)
+        df_value = int(row['QUANT'] - rev_value)
+        if 'SPECIAL' in row['TIPO']:
+            rev_sup = status
+        else:
+            if ind != None:
+                rev_sup = pd_sheet[pd_sheet[0]==row["TAG"]][4]
+                dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
+                              7:row['C'], 8:row['D']}
+                rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
+            else:
+                rev_sup = 0
+        
+        
+        ind = None                
+        if pd_sheet[0].isin([df["TAG"].iloc[i]]).any():
+            ind = pd_sheet[pd_sheet[0]==df["TAG"].iloc[i]].index[0]
+            pyxl_sheet.cell(row=loc,column=4).value = pd_sheet[3].iloc[ind]
+        else:
+            #Caso o código não exista na lista.
+            pyxl_sheet.cell(row=loc,column=4).value = 0
+        qtd_rev = 0
+        for j in range(9, rev_column):
+            if ind != None:
+                qtd = pd_sheet[j-1].iloc[ind]
+                if isnull(qtd):
+                    qtd = 0
+            else:
+                qtd = 0
+            qtd_rev += qtd
+            pyxl_sheet.cell(row=loc,column=j).value = qtd
+        pyxl_sheet.cell(row=loc,column=rev_column).value = -qtd_rev
+        #Atualização dos campos.
+        pyxl_sheet.cell(row=loc,column=1).value = df["TAG"].iloc[i]                
+        pyxl_sheet.cell(row=loc,column=2).value = df["TIPI"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=3).value = df["TIPO"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=5).value = df["A"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=6).value = df["B"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=7).value = df["C"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=8).value = df["D"].iloc[i]
+        pyxl_sheet.cell(row=loc,column=rev_column+1).value = df["NOTA"].iloc[i]
+        #Quantidade da revisão anterior será utilizada para calcular o valor atual.
+        column_d_value = verifica_valor(pyxl_sheet.cell(row=loc,column=4).value,float)
+        column_rev_value = verifica_valor(pyxl_sheet.cell(row=loc,column=rev_column).value,float)
+        if type(column_d_value) != float:
+            column_d_value = 0.0
+        if type(column_rev_value) != float:
+            column_rev_value = 0.0
+        if new_value and not new_row:
+            pyxl_sheet.cell(row=loc,column=4).value = column_d_value+1
+        pyxl_sheet.cell(row=loc,column=rev_column).value = round(column_rev_value + df["QUANT"].iloc[i],2)
+        if "SPECIAL" in df["TIPO"].iloc[i]:
+            pyxl_sheet.cell(row=loc,column=4).value = status[2]    
+        
+
+     
 
 
 def input_lst_iso(file):
