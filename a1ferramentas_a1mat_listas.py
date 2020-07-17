@@ -4,8 +4,7 @@ Created on Wed Oct  9 18:05:58 2019
 
 @author: luiz.rocha
 """
-from os import remove
-from os import path
+from os import remove, listdir, path
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
@@ -138,6 +137,8 @@ def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
         old_values = {j:pd_sheet[j-1].iloc[ind] if not isnull(pd_sheet[j-1].iloc[ind]) else 0 
                       for j in range(column1, column2)}
         rev_value = sum(old_values.values())
+    else:
+        old_values = {j:0 for j in range(column1, column2)}
     return rev_value, old_values
 
 
@@ -312,6 +313,12 @@ def mat_sec(list_dir, template, rev, eng=False):
     for file in list_dir:
         if '.txt' in file:
             df = input_mat_sec(file, df=df, eng=eng)
+        print('input_done')
+    df2 = df.copy()
+    sum_df = df.groupby(['CODA1'], as_index=False).sum()
+    df.drop_duplicates(['CODA1'], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    df['QUANT'] = sum_df['QUANT']
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_sec')
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -323,12 +330,15 @@ def mat_sec(list_dir, template, rev, eng=False):
         elif title == title_list[1]:
             output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
-            output_mat_sec_sheet2(df, pyxl_sheet, pd_sheet)
+            output_mat_sec_sheet2(df2, pyxl_sheet, pd_sheet)
+        print('output_done')
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_sec')
+    print('review_done')
     new_template = path.join(tmp, f'rev{rev}-'+path.split(template)[-1])
     pyxl_wb.save(new_template)
+    print(tmp)
     zip_path(tmp)
 
 
@@ -503,6 +513,7 @@ def lst_pri(list_dir, template, rev, eng=False):
             df2 = input_lst_pri_linhas(file)
         elif 'LISTA-PRIM' in file:
             df = input_lst_prim(file, eng=eng)
+        print('input_done')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
     df3 = DataFrame({})
     for title in title_list:
@@ -518,10 +529,13 @@ def lst_pri(list_dir, template, rev, eng=False):
             output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet)
         elif title == title_list[3]:
             output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet)
+        print('output_done')
     dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista='lst_pri')
+    print('review_done')
     new_template = path.join(tmp, f'rev{rev}-'+path.split(template)[-1])
     pyxl_wb.save(new_template)
+    print(tmp)
     zip_path(tmp)
         
 
@@ -533,10 +547,10 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
     except:
         raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
     if not df.empty:
-        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'ELEV', 'NOTA', 'QUANT']:
-            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'ELEV', 'NOTA', 'QUANT']")
+        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
+            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']")
     else:  
-        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan],
+        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan], 'D':[nan],
                      "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     if eng:
         desc = "SEE DRAWING"
@@ -549,6 +563,9 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
         mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
                          "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
         df = df.append(mat, ignore_index=True)
+    df.dropna(subset=["TAG"], inplace=True)
+    df.sort_values(by=["TIPO", "TAG"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
     return df
 
 
@@ -560,10 +577,10 @@ def input_lst_sec(file, df=DataFrame({})):
     except:
         raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
     if not df.empty:
-        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'ELEV', 'NOTA', 'QUANT']:
-            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'ELEV', 'NOTA', 'QUANT']")
+        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
+            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', ELEV', 'NOTA', 'QUANT']")
     else:  
-        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan],
+        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan], 'D':[nan],
                      "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     for index, values in arq_rows.iterrows():
         if values["NOTAS"] == " ":
@@ -572,16 +589,20 @@ def input_lst_sec(file, df=DataFrame({})):
                         "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
         df = df.append(mat, ignore_index=True)
+    df.dropna(subset=["TAG"], inplace=True)
+    df.sort_values(by=["TIPO", "TAG"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
     return df
 
 
 def verify_rev_sup(rev_sup, pd_series, dict_check):
-    check = 1
-    for j, value in dict_check.items():
-        if verificar_valores(pd_series[j], value):
-            rev_sup += 1
-            check = -1
-            break
+    check = 0
+    if type(rev_sup) == int:
+        for j, value in dict_check.items():
+            if verificar_valores(pd_series[j], value):
+                rev_sup += 1
+                check = -1
+                break
     return rev_sup, check
     
 
@@ -601,13 +622,13 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
             rev_sup = status_list[3]
         else:
             if ind != None:
-                rev_sup = pd_sheet[pd_sheet[0]==row["TAG"]][4].iloc[0]
+                rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][4].iloc[0])
                 dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
                               7:row['C'], 8:row['D']}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
             else:
                 rev_sup = 0
-        status = get_status(check*dif_value, status_list)
+        status = get_status(check, status_list)
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:row['ELEV'],
                        5:rev_sup, 6:row['A'], 7:row['B'], 8:row['C'], 9:row['D'],
                        10:max_value, 11:row['QUANT'], 12:dif_value, 13:status,
@@ -632,9 +653,9 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
             rev_sup = status
         else:
             if ind != None:
-                rev_sup = pd_sheet[pd_sheet[0]==row["TAG"]][4].iloc[0]
-                dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
-                              7:row['C'], 8:row['D']}
+                rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][3].iloc[0])
+                dict_check = {1:row['TIPI'], 2:row['TIPO'], 4:row['A'], 5:row['B'],
+                              6:row['C'], 7:row['D']}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
             else:
                 rev_sup = 0
@@ -652,21 +673,27 @@ def lst_sec(list_dir, template, rev, eng=False):
     df = DataFrame({})
     for file in list_dir:
         if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
-            input_lst_sec_esp(file, df=df, eng=eng)
+            df = input_lst_sec_esp(file, df=df, eng=eng)
         elif 'LISTA-SECUNDÁRIOS' in file:
-            input_lst_sec(file, df=df)
+            df = input_lst_sec(file, df=df)
+        print('input_done')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_sec')
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+        if pd_sheet.empty:
+            pd_sheet = DataFrame(columns=[x for x in range(37)])
         if title == title_list[0]:
             output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
         elif title == title_list[1]:
             output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=eng)
+        print('output_done')
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_sec')
+    print('review done')
     new_template = path.join(tmp, f'rev{rev}-'+path.split(template)[-1])
     pyxl_wb.save(new_template)
+    print(tmp)
     zip_path(tmp)
 
 
@@ -681,6 +708,7 @@ def mat_lst(list_dir, template, rev, eng=False):
             df2 = input_lst_sec(file, df=df2)
         elif '.txt' in file:
             df = input_mat_sec(file, df=df, eng=eng)
+        print('input_done')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_lst')
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -695,11 +723,14 @@ def mat_lst(list_dir, template, rev, eng=False):
             output_mat_sec_sheet2(df, pyxl_sheet, pd_sheet)
         elif title == title_list[3]:
             output_lst_sec_sheet0(df2, pyxl_sheet, pd_sheet, eng=eng)
+        print('output_done')
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_lst')
+    print('review_done')
     new_template = path.join(tmp, f'rev{rev}-'+path.split(template)[-1])
     pyxl_wb.save(new_template)
+    print(tmp)
     zip_path(tmp)
     
 def input_lst_iso(file):
@@ -745,7 +776,7 @@ def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
 
 def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
     max_column = 8
-    for index, row in df.iterrows()
+    for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
         if "Tub" in row[5]:
             unid = 'm'
@@ -760,7 +791,7 @@ def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
 
 def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
     max_column = 4
-    for index, row in df.iterrows()
+    for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
         dict_values = {1:index+1, 2:row[1], 3:row[3]}
         update_cells(pyxl_sheet, loc, dict_values) 
@@ -769,24 +800,34 @@ def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
         
         
 def lst_iso(in_file, template, rev, eng=False):
-     tmp = create_path()
-     df = input_lst_iso(in_file)
-     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, 'lst_iso')
-     for title in title_list:
-        pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
-        if pd_sheet.empty:
-            pd_sheet = DataFrame(columns=[x for x in range(37)])
-        if title == title_list[0]:
-            output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
-        elif title == title_list[1]:
-            output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet)
-        elif title == title_list[2]:
-            output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet)
+    tmp = create_path()
+    df = input_lst_iso(in_file)
+    print('input_done')
+    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
+    for title in title_list:
+       pyxl_sheet = pyxl_wb[title]
+       pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+       if pd_sheet.empty:
+           pd_sheet = DataFrame(columns=[x for x in range(37)])
+       if title == title_list[0]:
+           output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
+       elif title == title_list[1]:
+           output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet)
+       elif title == title_list[2]:
+           output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet)
+       print('output_done')
     dict_keys = {0:[13,13], 1:[1,1], 2:[2,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_iso')
+    print('review_done')
     new_template = path.join(tmp, f'rev{rev}-'+path.split(template)[-1])
     pyxl_wb.save(new_template)
+    print(tmp)
     zip_path(tmp)
+
     
+pasta = pasta = r'U:\Programas\A1MatListas\Mat_Sec\teste17'
+list_dir = [path.join(pasta,x) for x in listdir(pasta)]
+template = path.join(pasta, 'A45005741023003.xlsx')
+rev=7
+mat_sec(list_dir, template, rev) 

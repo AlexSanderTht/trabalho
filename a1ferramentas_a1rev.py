@@ -80,16 +80,8 @@ def verificar_valores(valor1, valor2):
     """
     if isnull(valor1):
         valor1 = None
-    
     if isnull(valor2):
         valor2 = None
-    if valor1 == None and valor2 == None:
-        return False
-    if valor1 != None and valor2 == None:
-        return True
-    elif valor2 != None and valor1 == None:
-        return True
-
     if valor1 == None and valor2 == None:
         return False
     if valor1 != None and valor2 == None:
