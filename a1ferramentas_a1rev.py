@@ -290,8 +290,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[5] = max(values[5], values[6])
                                     values[6] = 0
                                     values[7] = -1*values[5]
-                                elif title == title_list[1]:
-                                    pass
                             elif tipo_lista == 'lst_pri':
                                 if title == title_list[0]:
                                     cancel_column = 13
@@ -321,6 +319,17 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     else:
                                         values[-2] = 0
                                 cancel_text = 'CANCELADO'
+                            elif tipo_lista == 'mat_lst':
+                                if title == title_list[0]:
+                                    cancel_column = 9
+                                    values[5] = max(values[5], values[6])
+                                    values[6] = 0
+                                    values[7] = -1*values[5]
+                                elif title == title_list[3]:
+                                    cancel_column = 13
+                                    values[9] = 1
+                                    values[10] = 0
+                                    values[11] = -1                                   
                             elif title == 'Lista Instrumentos':
                                 cancel_column, cancel_text = 29, 'CANCELADA'
                             elif title == 'Lista de Linhas':
