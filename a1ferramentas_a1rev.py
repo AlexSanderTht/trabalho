@@ -14,8 +14,7 @@ from win32com.client import Dispatch
 #from PIL import Image, ImageTk
 #from numpy import zeros
 from tkinter import Label
-from os import listdir, mkdir, remove
-from os.path import dirname
+from os import listdir, mkdir, remove, path as ospath
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 
@@ -350,7 +349,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
 def create_path():
     while True:
         tmp = NamedTemporaryFile().name
-        if tmp.split('\\')[-1] not in listdir(dirname(tmp)):
+        if ospath.split(tmp)[-1] not in listdir(ospath.dirname(tmp)):
             break
     mkdir(tmp)
     return tmp
@@ -359,7 +358,7 @@ def create_path():
 def zip_path(tmp):
     with ZipFile(f'{tmp}.zip', 'w') as zip:
         for file in listdir(tmp):
-            zip.write(tmp + '/' + file, arcname=file)
+            zip.write(ospath.join(tmp,file), arcname=file)
 
 
 def rec_sheet(old_file, new_file):
