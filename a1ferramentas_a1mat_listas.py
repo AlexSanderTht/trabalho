@@ -1246,7 +1246,7 @@ def input_lst_iso(file):
         mat1[0].at[index] = row[0].replace('/', '')
         mat1[1].at[index] = row[1]
         mat1[4].at[index] = row[4].replace('degC', '')
-        mat1[7].at[index] = float(row[7].replace('mm', ''))
+        mat1[7].at[index] = float(row[7])
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
     mat1.sort_values(by=[8], inplace=True)
     mat1.reset_index(inplace=True, drop=True)
@@ -1328,16 +1328,12 @@ def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
 
     Parameters
     ----------
-    df : TYPE
-        DESCRIPTION.
-    pyxl_sheet : TYPE
-        DESCRIPTION.
-    pd_sheet : TYPE
-        DESCRIPTION.
-
-    Returns
-    -------
-    None.
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
 
     """
     max_column = 4
@@ -1350,8 +1346,26 @@ def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
         
         
 def lst_iso(in_file, template, rev, eng=False):
+    """
+    Gera a nova revisão da lista de isolamento.
+
+    Parameters
+    ----------
+    in_file : str
+        Caminho do arquivo .xlsx que será utilizado como entrada.
+    template : str
+        DESCRIPTION.
+    rev : TYPE
+        DESCRIPTION.
+    eng : TYPE, optional
+        DESCRIPTION. The default is False.
+
+    """
     tmp = create_path()
     df = input_lst_iso(in_file)
+    df2 = df.copy()
+    df2.drop_duplicates([1, 3], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
     print('input_done')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
     for title in title_list:
@@ -1364,7 +1378,7 @@ def lst_iso(in_file, template, rev, eng=False):
        elif title == title_list[1]:
            output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet)
        elif title == title_list[2]:
-           output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet)
+           output_lst_iso_sheet2(df2, pyxl_sheet, pd_sheet)
        print('output_done')
     dict_keys = {0:[13,13], 1:[1,1], 2:[2,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
@@ -1375,11 +1389,3 @@ def lst_iso(in_file, template, rev, eng=False):
     print(tmp)
     zip_path(tmp)
     return
-
-    
-pasta = r'U:\Programas\A1MatListas\Lst_Iso\teste5'
-#list_dir = [ospath.join(pasta,x) for x in listdir(pasta)]
-list_dir = ospath.join(pasta, 'FTB-073-TUB-A1E-LI-0003 - Rev 1.xlsx')
-template = ospath.join(pasta, 'FTB-073-TUB-A1E-LI-0003 - Rev 0.xlsx')
-rev=1
-lst_iso(list_dir, template, rev) 

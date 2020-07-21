@@ -21,6 +21,27 @@ from zipfile import ZipFile
 
 def fc_extrato(template):
     """
+    Opção para formatar o template
+
+    Parameters
+    ----------
+    template : TYPE
+        DESCRIPTION.
+
+    Raises
+    ------
+    Exception
+        DESCRIPTION.
+
+    Returns
+    -------
+    pyxl_wb : TYPE
+        DESCRIPTION.
+    pd_wb : TYPE
+        DESCRIPTION.
+
+    """
+    """
     Recebe um template com fc e extrato, 
     retorna extrato pelo pandas e fc pelo openpyxl.
     """
