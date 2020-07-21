@@ -31,9 +31,11 @@ def soma_lst_iso(arq1, **kwargs):
         mat1[0].at[index] = row[0].replace('/', '')
         mat1[1].at[index] = row[1].split('_')[0]
         mat1[4].at[index] = row[4].replace('degC', '')
-        mat1[7].at[index] = float(row[7].replace('mm', ''))
+        mat1[7].at[index] = row[7]#.replace('mm', '')#float(row[7].replace('mm', ''))
+        print(index)
+        print(row)
         next(bar)
-    mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
+    mat1[8] = [str(row[5])+", "+str(row[4])+", "+str(row[6]) for index, row in mat1.iterrows()]
     mat1.sort_values(by=[8], inplace=True)
     mat1.reset_index(inplace=True, drop=True)
     return mat1, mat2
@@ -76,7 +78,7 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=1).value = '-'
                 pyxl_sheet.cell(row=loc,column=2).value = df[5].iloc[i]
                 pyxl_sheet.cell(row=loc,column=3).value = df[4].iloc[i]
-                if "Tub" in df[5].iloc[i]:
+                if "Tub" in str(df[5].iloc[i]):
                     pyxl_sheet.cell(row=loc,column=4).value = 'm'
                 else:
                     pyxl_sheet.cell(row=loc,column=4).value = 'pç'
@@ -90,7 +92,7 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                 column_h_value = verifica_valor(pyxl_sheet.cell(row=loc,column=8).value,float)
                 if type(column_h_value) != float:
                     column_h_value = 0.0
-                pyxl_sheet.cell(row=loc,column=8).value = column_h_value + df[7].iloc[i]
+                pyxl_sheet.cell(row=loc,column=8).value = column_h_value + float(df[7].iloc[i])
             #Atualização caso a planilha seja Anexo I Relat Revisões.
             elif title == title_list[1]:
                 max_column = 8
