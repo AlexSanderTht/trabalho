@@ -53,6 +53,9 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
         Número da revisão.
     """
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
+    df2 = df.copy()
+    df2.drop_duplicates([1, 3], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
     #Varredura nos valores somados.
     label = kwargs.get("label")
     bar = progress_bar(label, df.shape[0], 'ETAPA 2/2')
@@ -108,18 +111,7 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=6).value = df[7].iloc[i]
                 pyxl_sheet.cell(row=loc,column=7).value = '-'
                 pyxl_sheet.cell(row=loc,column=8).value = df[6].iloc[i]
-            #Atualização Anexo III.
-            elif title == title_list[2]:
-                max_column = 4
-                loc = pyxl_sheet.max_row
-                if pyxl_sheet.cell(row=loc,column=2).value != df[1].iloc[i]:
-                    loc += 1
-                pyxl_sheet.cell(row=loc,column=1).value = item_ind
-                pyxl_sheet.cell(row=loc,column=2).value = df[1].iloc[i]
-                pyxl_sheet.cell(row=loc,column=3).value = df[3].iloc[i]
-                #pyxl_sheet.cell(row=loc,column=4).value = rev
             #Formatação das células.
-            item_ind += 1
             pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
             pyxl_sheet.row_dimensions[loc].height = 30
             for j in range(1,max_column+1):
@@ -131,6 +123,29 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                 elif title == title_list[1] and j==3:
                     pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
         next(bar)
+        
+    item_ind = 1
+    for i in range(df2.shape[0]):
+        max_column = 4
+        loc = pyxl_sheet.max_row
+        if pyxl_sheet.cell(row=loc,column=2).value != df2[1].iloc[i]:
+            loc += 1
+        pyxl_sheet.cell(row=loc,column=1).value = item_ind
+        pyxl_sheet.cell(row=loc,column=2).value = df2[1].iloc[i]
+        pyxl_sheet.cell(row=loc,column=3).value = df2[3].iloc[i]
+        #pyxl_sheet.cell(row=loc,column=4).value = rev
+        #Formatação das células.
+        item_ind += 1
+        pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+        pyxl_sheet.row_dimensions[loc].height = 30
+        for j in range(1,max_column+1):
+            pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
+            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+            if title == title_list[0] and j==2:
+                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+            elif title == title_list[1] and j==3:
+                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
     #Faz o balanço no Relatório Geral.            
     eng = kwargs.get("eng")
     if eng:
