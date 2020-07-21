@@ -29,7 +29,7 @@ def soma_lst_iso(arq1, **kwargs):
     next(bar)
     for index, row in mat1.iterrows():
         mat1[0].at[index] = row[0].replace('/', '')
-        mat1[1].at[index] = row[1].split('_')[0]
+        mat1[1].at[index] = row[1]
         mat1[4].at[index] = row[4].replace('degC', '')
         mat1[7].at[index] = float(row[7].replace('mm', ''))
         next(bar)
