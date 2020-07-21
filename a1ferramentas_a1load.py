@@ -37,6 +37,7 @@ from requests import get #Importa a biblioteca para API´s
 from zipfile import ZipFile
 from a1ferramentas_a1listdoc import auth_gd
 from PyPDF2 import PdfFileWriter, PdfFileReader
+import shutil
 
 def merge():
     #Função brabíssima que mescla os PDFs, gerando o book
@@ -124,7 +125,7 @@ def ler():
                 if not Ok and nome != "":
                     NDown.append(nome)
                     Ok = True
-
+    
     for i in range(DCs.nrows): #Esse for varre por linha a planilha selecionada
         if(i>10 and i<=DCs.nrows):
             DC = DCs.cell(rowx=i, colx=1).value #Pega apenas dados da primeira coluna
@@ -134,6 +135,7 @@ def ler():
                 if not Ok and DC != "":
                     NDown.append(DC) #Coloca o nome que n foi baixado na variável global para gerar o txt
         #if Ok == True:
+    
     print(NDown)
     if len(NDown) > 0:
         salva_txt(path, NDown)
@@ -196,9 +198,12 @@ def download(Nome,path): # Realiza o download dos documentos compactados
         url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem=30047'
         request1 = get(url, auth=auth_gd()) #Requisição para consulta do nome do documento
         arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']+".zip"
-        
-        with open(arq, 'wb') as f: 
-            f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
+        try:
+            with open(arq, 'wb') as f: 
+                f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
+        except:
+            with open(arq.replace(".zip",""), 'wb') as f: 
+                f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
         print("Nome do arquivo: " + str(arq))
         return True #Encerra e retorna que deu certo
     
@@ -225,19 +230,31 @@ def gerar_book(down): #Função que cria o book em PDF
     if messagebox.askyesno("Aviso","Você tem certeza que todas as pastas zipadas na pasta escolhida são arquivos para o BOOK?"):
         for file in files: #Varre os arquivos nos arquivos
             if ".zip" in file: # Pega apenas os zip's
-                with ZipFile(down+"/"+file) as myzip: # Abre o arquivo como zip
-                    name_list = myzip.namelist() # Lista os zips dentro do zip
-                    for name in name_list:
-                        myzip.extract(name, path=book_path) #Extrai um por um (Não, não deu certo extrair sé PDF)
-        
+                try:
+                    with ZipFile(down+"/"+file) as myzip: # Abre o arquivo como zip
+                        name_list = myzip.namelist() # Lista os zips dentro do zip
+                        for name in name_list:
+                            myzip.extract(name, path=book_path) #Extrai um por um (Não, não deu certo extrair sé PDF)
+                except: 
+                    try:
+                        notzip = down+"/"+file
+                        #shutil.move(notzip,notzip.replace(".zip",""))
+                        os.rename(notzip,notzip.replace(".zip",""))
+                        shutil.move(notzip.replace(".zip",""),down+loads+file.replace(".zip",""))
+                        os.replace(notzip.replace(".zip",""),down+loads+file.replace(".zip",""))
+                    except Exception as exx:
+                        print(exx)
         arqs = os.listdir(book_path) # Lista dos arquivos
         
         for arqi in arqs: # Loop para apagar os não-pdfs
             if not(".pdf" in arqi or ".txt" in arqi):
                 try:
                     os.remove(down+loads+arqi) #Comando para remoção dos arquivos
-                except Exception as Ex:
-                    print(Ex)
+                except:
+                    try:
+                        os.removedirs(down+loads+arqi)
+                    except Exception as Ex:
+                        print(Ex)
 
     messagebox.showinfo("Aviso","Todas as pastas foram descompactadas em: " + down + " com sucesso!")
     return True
