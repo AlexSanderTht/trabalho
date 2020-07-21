@@ -1018,6 +1018,21 @@ def verify_rev_sup(rev_sup, pd_series, dict_check):
     
 
 def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
+    """
+    Primeira aba da lista de secundários. (General Report, Relatório Geral)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    """
     max_column = 14
     if eng:
         status_list = ('-', 'REVIEW', 'MANUFACTURE', 'SEE DRAWING')
@@ -1028,17 +1043,17 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         ind = get_ind(pd_sheet, 0, row["TAG"])
         max_value = get_max_value(pd_sheet, 0, row["TAG"], 9, 10)
         dif_value = int(row['QUANT'] - max_value)
-        check = -1
-        if 'SPECIAL' in row['TIPO']:
-            rev_sup = status_list[3]
-        else:
-            if ind != None:
+        rev_sup, check = 0, -1
+        if ind != None:
+            if 'SPECIAL' in row['TIPO']:
+                dict_check = {1:row['TIPI']}
+                rev_sup, check = verify_rev_sup(0, pd_sheet.iloc[ind], dict_check)
+                rev_sup = status_list[3]
+            else:
                 rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][4].iloc[0])
                 dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
                               7:row['C'], 8:row['D']}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
-            else:
-                rev_sup = 0
         status = get_status(check, status_list)
         dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:row['ELEV'],
                        5:rev_sup, 6:row['A'], 7:row['B'], 8:row['C'], 9:row['D'],
@@ -1050,6 +1065,26 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
 
 
 def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
+    """
+    Segunda aba da lista secundários.
+    (Appendix I Review Report, Anexo I Relat Revisões)
+
+    Parameters
+    ----------
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    rev_column : int
+        Coluna da revisão atual.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    """
     max_column = rev_column+1
     if eng:
         status = 'SEE DRAWING'
@@ -1080,6 +1115,21 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
 
 
 def lst_sec(list_dir, template, rev, eng=False):
+    """
+    Gera a nova revisão de materiais secundários.
+
+    Parameters
+    ----------
+    list_dir : list
+        Lista com o caminho dos arquivos que serão utilizados como entrada.
+    template : str
+        Caminho do arquivo de template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
+
+    """
     tmp = create_path()
     df = DataFrame({})
     for file in list_dir:
@@ -1110,6 +1160,21 @@ def lst_sec(list_dir, template, rev, eng=False):
 
 
 def mat_lst(list_dir, template, rev, eng=False):
+    """
+    Gera a nova revisão de materiais secundários + lista de secundários
+
+    Parameters
+    ----------
+    list_dir : list
+        Lista com o caminho dos arquivos que serão utilizados como entrada.
+    template : str
+        Caminho do arquivo de template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
+
+    """
     tmp = create_path()
     df = DataFrame({})
     df2 = DataFrame({})
@@ -1152,6 +1217,25 @@ def mat_lst(list_dir, template, rev, eng=False):
     return
     
 def input_lst_iso(file):
+    """
+    Arquivo de entrada para gerar a lista de isolamento.
+
+    Parameters
+    ----------
+    file : str
+        Caminho do arquivo .xlsx
+
+    Raises
+    ------
+    Exception
+        Caso o arquivo fornecido não seja xlsx.
+
+    Returns
+    -------
+    mat1 : DataFrame
+        Dados do arquivo.
+
+    """
     try:
         pd_wb = ExcelFile(file)
     except:
@@ -1160,7 +1244,7 @@ def input_lst_iso(file):
     mat1[4] = mat1[4].astype("str")
     for index, row in mat1.iterrows():
         mat1[0].at[index] = row[0].replace('/', '')
-        mat1[1].at[index] = row[1].split('_')[0]
+        mat1[1].at[index] = row[1]
         mat1[4].at[index] = row[4].replace('degC', '')
         mat1[7].at[index] = float(row[7].replace('mm', ''))
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
@@ -1170,6 +1254,22 @@ def input_lst_iso(file):
 
 
 def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
+    """
+    Primeira aba da lista de isolamento.
+    (General Report, Relatório Geral)
+
+    Parameters
+    ----------
+    ddf : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    """
     max_column = 12
     if eng:
         status_list = ("-", "PURCHASE", "REMAINING/LEFTOVERS")
@@ -1193,6 +1293,20 @@ def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
 
 
 def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
+    """
+    Segunda aba da lista de isolamento.
+    (Appendix II Line Report, Anexo II Relat Total Linha)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+
+    """
     max_column = 8
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
@@ -1208,6 +1322,24 @@ def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
 
 
 def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
+    """
+    Terceira aba da lista de isolamento.
+    (Appendix III Iso List, Anexo III Lista Iso)
+
+    Parameters
+    ----------
+    df : TYPE
+        DESCRIPTION.
+    pyxl_sheet : TYPE
+        DESCRIPTION.
+    pd_sheet : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    None.
+
+    """
     max_column = 4
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
