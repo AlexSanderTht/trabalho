@@ -9,8 +9,7 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 
 """
 from win32com.client import Dispatch
-from os import listdir, mkdir, remove
-from os.path import dirname
+from os import listdir, mkdir, remove, path as ospath
 from time import sleep, strftime, time
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from pythoncom import CoInitialize
@@ -58,7 +57,7 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
         raise Exception(f'Erro 4: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
-    arq = f'{path}\\'+request1.json()['Arquivos'][0]['Nome_Arquivo']
+    arq = ospath.join(path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
     url2 = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     with open(arq, 'wb') as file:
@@ -315,7 +314,7 @@ def text_from_file(file, font=None):
         with ZipFile(file) as myzip:
             myzip.extractall(path)
         remove(file)
-        file = f'{path}\\word\\embeddings\\Microsoft_Excel_Worksheet.xlsx'
+        file = ospath.join(path , 'word\\embeddings\\Microsoft_Excel_Worksheet.xlsx')
         pd_wb = ExcelFile(file)
         pd_sheet = pd_wb.parse(sheet_name=0).fillna('').astype(str)
         text_data = ''        

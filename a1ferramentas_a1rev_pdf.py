@@ -7,11 +7,11 @@ Created on Thu Nov 14 16:02:55 2019
 
 from PIL import Image, ImageTk, ImageDraw, ImageFont
 from numpy import array, maximum, minimum, zeros
-from os import listdir, mkdir
+from os import listdir, mkdir, path as ospath
 from pdf2image import convert_from_path
 from time import time
 
-from a1ferramentas_a1rev import progress_bar
+from a1ferramentas_a1rev import create_path
 
 def text_to_image(text, x, y, RGB, B):
     """
@@ -134,9 +134,6 @@ def compare_files2(arq1, arq2, poppler_path, saveas):
     #Salva todas as páginas do pdf como imagens.
     #Tamanho 485,84*59,41 (cm) Altura do A1
     poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
-    path = saveas.replace(saveas.split('/')[-1], '')
-    if saveas.split('/')[-1] not in listdir(path):
-        mkdir(saveas)
     for value in [200, 175, 150, 125, 100]:
         pages1 = None
         pages2 = None
@@ -283,21 +280,37 @@ def compare_files(arq1, arq2, **kwargs):
         im4.save(file2.replace(".jpg", "_color.jpg"))
     
 
-def compare_path(path1, path2, poppler_path, **kwargs):
+def compare_path(path1, path2):
     """
-    Revisão entre dois diretórios.
+    Realiza a comparação entre pares de documentos com o mesmo, que
+    estejam em pastas diferentes.
+
+    Parameters
+    ----------
+    path1 : str
+        Caminho da primeira pasta.
+    path2 : str
+        Caminho da segunda pasta.
+
+    Returns
+    -------
+    file_count : TYPE
+        DESCRIPTION.
+    saveas : TYPE
+        DESCRIPTION.
+
     """
     time1 = time()
     #img_seq = []
     #Busca dentro das subpastas todos os arquivos.
-    subs_path1 = [path1+"/"+x for x in listdir(path1)]
-    subs_path2 = [path2+"/"+x for x in listdir(path2)]
+    subs_path1 = [ospath.join(path1, x) for x in listdir(path1)]
+    subs_path2 = [ospath.join(path2, x) for x in listdir(path2)]
     i=0
     while i < len(subs_path1):
         try:
             listdir(subs_path1[i])
             for file in listdir(subs_path1[i]):
-                subs_path1.append(subs_path1[i]+"/"+file)
+                subs_path1.append(ospath.join(subs_path1[i], file))
         except:
             pass
         i+=1
@@ -306,42 +319,28 @@ def compare_path(path1, path2, poppler_path, **kwargs):
         try:
             listdir(subs_path2[i])
             for file in listdir(subs_path2[i]):
-                subs_path2.append(subs_path2[i]+"/"+file)
+                subs_path2.append(ospath.join(subs_path2[i], file))
         except:
             pass
         i+=1
     #Seleciona somente os arquivos no formato jpg
-    arq1_dict = {x.split("/")[-1]:x for x in subs_path1 if ".pdf" in x}
-    arq2_dict = {x.split("/")[-1]:x for x in subs_path2 if ".pdf" in x}
-    saveas = ""
-    for sub_str in path2.split("/")[:-1]:
-        saveas += sub_str+"/"
-    saveas += "rev"
+    arq1_dict = {ospath.split(x)[-1]:x for x in subs_path1 if ".pdf" in x}
+    arq2_dict = {ospath.split(x)[-1]:x for x in subs_path2 if ".pdf" in x}
+    saveas = create_path()
     file_count = 0
-    label = kwargs.get('label')
-    bar = progress_bar(label, len(arq1_dict))
-    next(bar)
     #arq_list = list(arq1_dict.keys())
     for key in arq1_dict: 
         arq1 = arq1_dict.get(key)
         arq2 = arq2_dict.get(key)
         if arq1 and arq2:
-            """
-            if label:
-                stats = arq_list.index(key)/len(arq_list)
-                label.place(width=335*stats+60)
-                label.configure(text=f"Processando: {key}\nStatus: {100*stats}%")
-                label.update()
-            """
             try:
                 #img_seq.append(compare_files3(arq1, arq2))
-                compare_files2(arq1, arq2, poppler_path, saveas)
+                compare_files2(arq1, arq2, saveas)
                 file_count += 1
             except:
                 pass
         else:
             print("Nomes diferentes")
-        next(bar)
     time2 = time() - time1
     print(time2)
     return file_count, saveas

@@ -1354,11 +1354,11 @@ def lst_iso(in_file, template, rev, eng=False):
     in_file : str
         Caminho do arquivo .xlsx que será utilizado como entrada.
     template : str
-        DESCRIPTION.
-    rev : TYPE
-        DESCRIPTION.
-    eng : TYPE, optional
-        DESCRIPTION. The default is False.
+        Caminho do arquivo será utilizado como template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
 
     """
     tmp = create_path()

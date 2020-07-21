@@ -6,7 +6,6 @@ Created on Thu Jul 11 16:07:08 2019
 """
 from openpyxl.utils import column_index_from_string as cifs, get_column_letter as gcl
 from openpyxl.styles import PatternFill, Font
-from tkinter import messagebox
 from pandas import ExcelFile, DataFrame, isnull
 from openpyxl import load_workbook
 from copy import copy
@@ -21,29 +20,26 @@ from zipfile import ZipFile
 
 def fc_extrato(template):
     """
-    Opção para formatar o template
+    Prepara o template para revisar fc e extrato.
 
     Parameters
     ----------
-    template : TYPE
-        DESCRIPTION.
+    template : str
+        Caminho do arquivo que será revisado.
 
     Raises
     ------
     Exception
-        DESCRIPTION.
+        Caso não tenha um template.
 
     Returns
     -------
-    pyxl_wb : TYPE
-        DESCRIPTION.
-    pd_wb : TYPE
-        DESCRIPTION.
+    pyxl_wb : openpyxl.workbook.workbook.Workbook
+        Arquivo de FC.
+    pd_wb : pandas.io.excel._base.ExcelFile
+        Arquivo de Extrato.
 
-    """
-    """
-    Recebe um template com fc e extrato, 
-    retorna extrato pelo pandas e fc pelo openpyxl.
+
     """
     if not template:
         raise Exception("Arquivo está faltando!")
@@ -58,6 +54,20 @@ def fc_extrato(template):
 def remove_dup_str(remove_list, text):
     """
     Função para remover substrings de uma string apartir de uma lista com as substrings que devem ser removidas.
+
+    Parameters
+    ----------
+    remove_list : list
+        Lista com as strings que serão removidas.
+    text : str
+        Texto base.
+
+    Returns
+    -------
+    text : str
+        Texto após as remoções.
+
+    
     """
     for remove_str in remove_list:
         if text.count(remove_str) > 1:
@@ -67,9 +77,20 @@ def remove_dup_str(remove_list, text):
 
 def verifica_valor(valor, tipo):
     """
-    Verifica se o valor é float ou string sem numeros, 
-    retorna o valor verificado se estiver tudo certo,
-    se não retorna o próprio valor.
+    Verifica se o valor pode ser de outro tipo.
+
+    Parameters
+    ----------
+    valor : float, str
+        Valor que será convertido.
+    tipo : TYPE
+        Tipo que será aplicado.
+
+    Returns
+    -------
+    valor : float, str
+        Valor convertido.
+
     """
     try:
         valor = tipo(valor)
@@ -96,7 +117,20 @@ def verificar_valores(valor1, valor2):
     """
     Verifica se dois valores são diferentes utilizando a
     função verifica_valor().
-    retorna True quando os valores são diferentes
+
+    Parameters
+    ----------
+    valor1 : float, str
+        Primeiro valor.
+    valor2 : float, str
+        Segundo valor.
+
+    Returns
+    -------
+    bool
+        retorna True quando os valores são diferentes.
+
+    
     """
     if isnull(valor1):
         valor1 = None
@@ -129,6 +163,26 @@ def verificar_valores(valor1, valor2):
 def carregar_excel(file1, file2):
     """
     Carrega os arquivos de revisão.
+
+    Parameters
+    ----------
+    file1 : str
+        Caminho do primeiro arquivo.
+    file2 : TYPE
+        Caminho do segundo arquivo.
+
+    Raises
+    ------
+    Exception
+        Caso algum arquivo não possa ser lido.
+
+    Returns
+    -------
+    pyxl_wb : openpyxl.workbook.workbook.Workbook
+        Arquivo da revisão atual.
+    pd_wb : pandas.io.excel._base.ExcelFile
+        Arquivo da revisão anterior.
+
     """
     try:
         pd_wb = ExcelFile(file1)
@@ -143,15 +197,47 @@ def carregar_excel(file1, file2):
 
 def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     """
-    Recebe os valores em:
-        - pyxl_wb = workbook do openpyxl (n+1);
-        - pd_wb = workbook do pandas (n);
-        - key1 = coluna principal;
-        - key2 = coluna seundária;
-        - rev = revisão atual;
-        **kwargs
-        - new_template = caso especial de revisão certificada.
-    ao final retorna um workbook do openpyxl.
+    Realiza a revisão entre dois arquivos xlsx.
+
+    Parameters
+    ----------
+    pyxl_wb : openpyxl.workbook.workbook.Workbook
+        Arquivo da revisão atual.
+    pd_wb : pandas.io.excel._base.ExcelFile
+        Arquivo da revisão anterior.
+    key1 : str
+        Primeira coluna com ou sem repetição de valores.
+    key2 : str
+        Segunda coluna sem repetição, caso a primeira tenha repetição.
+    rev : int
+        Valor da revisão atual.
+    **kwargs :
+        new_template : bool
+            Opção para não revisar independente da revisão.
+        linha_inicial : int
+            ìndice da linha para começar a revisão.
+        dict_keys : dict
+            Dicionário contendo os índice da aba e as colunas chave.
+        sequential : bool
+            Opção para comparar os documentos pela sequência das abas.
+        tipo_lista : str
+            Tipo da lista que está sendo revisada.
+        title_list : list
+            Lista com as abas que precisam ser revisadas.
+        eng : bool
+            Opção para revisar em inglês quando aplicável.
+        
+
+    Raises
+    ------
+    Exception
+        Caso alguma chave esteja faltando ou a revisão.
+
+    Returns
+    -------
+    pyxl_wb : openpyxl.workbook.workbook.Workbook
+        Arquivo da revisão atual com as devidas marcações.
+
     """
     if not key1:
         raise Exception("Chave 1 está faltando!")
@@ -177,22 +263,20 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     tipo_lista = kwargs.get("tipo_lista")
     title_list = kwargs.get("title_list")
     eng = kwargs.get("eng")    
-    if title_list:
-        ignore_title = [x for x in pyxl_wb.sheetnames if x not in title_list]
-    else:
+    if not title_list:
         if tipo_lista != 'controladoria':
             ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
         else:
             ignore_title = pyxl_wb.sheetnames
-            ignore_title.remove("FC")  
+            ignore_title.remove("FC")
+        title_list = [x for x in pyxl_wb.sheetnames if x not in ignore_title]
     if not lini:
         lini=1
     if not sequential:
         #Verifica se o arquivo atual tem todas as planilhas da revisão anterior.
         for title in pd_wb.sheet_names:
             if title not in pyxl_wb.sheetnames:
-                messagebox.showinfo("Aviso", f"A planilha {title} está faltando no documento da revisão atual!")
-                return
+                raise Exception(f"A planilha {title} está faltando no documento da revisão atual!")
     #print(title_list)
     ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
     for title in title_list:
@@ -216,7 +300,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                 #pd_sheet.dropna(axis=1, how="all", inplace=True)
                 pyxl_sheet = pyxl_wb[title]
                 pyxl_sheet.sheet_view.view ="pageBreakPreview"
-                if rev !=0 and new_template != True:
+                if rev !=0 and not new_template:
                     del_list = []
                     if key1-1 in pd_sheet.columns:
                         pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
@@ -245,6 +329,17 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
                                         pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
                                     if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[n-1].iloc[loc]):
+                                        paint_cell = True
+                                    else:
+                                        paint_cell = False
+                                    if tipo_lista == 'lst_iso':
+                                        if pyxl_sheet.cell(row=m,column=10).value == '-':
+                                            #Se não houve alteração então não precisa pintar.
+                                            paint_cell = False
+                                        elif n==10 and verificar_valores(pyxl_sheet.cell(row=m,column=9).value, pd_sheet[8].iloc[loc]):
+                                            #Se a coluna 9 mudou então a coluna 10 também é pintada.
+                                            paint_cell = True
+                                    if paint_cell:
                                         pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                             if new_row == False:
                                 del_list.append(loc)                
@@ -368,6 +463,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
 
 
 def create_path():
+    """
+    Cria uma pasta temporária.
+
+    Returns
+    -------
+    tmp : str
+        Caminho da pasta criada.
+
+    """
     while True:
         tmp = NamedTemporaryFile().name
         if ospath.split(tmp)[-1] not in listdir(ospath.dirname(tmp)):
@@ -377,12 +481,32 @@ def create_path():
 
 
 def zip_path(tmp):
+    """
+    Compacta uma pasta.
+
+    Parameters
+    ----------
+    tmp : str
+        Caminho da pasta que será compactada.
+
+    """
     with ZipFile(f'{tmp}.zip', 'w') as zip:
         for file in listdir(tmp):
             zip.write(ospath.join(tmp,file), arcname=file)
 
 
 def rec_sheet(old_file, new_file):
+    """
+    Recupera as abas do arquivo anterior
+
+    Parameters
+    ----------
+    old_file : str
+        Caminho do arquivo da revisão anterior.
+    new_file : TYPE
+        Caminho do arquivo da revisão atual.
+
+    """
     titles = ("CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER")
     excel1 = Dispatch("Excel.Application")
     excel2 = Dispatch("Excel.Application")
@@ -406,7 +530,20 @@ def rec_sheet(old_file, new_file):
 
 
 def format_dim(str_num):
-    #Retorna o diâmetro formatado. 1.1/5" -> 1.5in
+    """
+    Retorna o diâmetro formatado. 1.1/2" -> 1.5in
+
+    Parameters
+    ----------
+    str_num : str
+        String com a dimenção que sera formatada.
+
+    Returns
+    -------
+    str
+        String formatada.
+
+    """
     str_num = str_num.replace("DN ", "").replace('"', "")
     int_num = str_num.split(".")
     if "/" in str_num:
@@ -426,7 +563,21 @@ def format_dim(str_num):
 
 
 def reformat_dim(str_num):
-    #Retorna o diâmetro formatado. 1.5in -> DN 1.1/2"
+    """
+    Retorna o diâmetro formatado. 1.5in -> DN 1.1/2"
+    faz o inverso da função format_dim
+
+    Parameters
+    ----------
+    str_num : str
+        String com a dimenção que será formatada.
+
+    Returns
+    -------
+    TYPE
+        String formatada.
+
+    """
     str_num = str_num.replace('in', '')
     int_num = str_num.split(".")
     float_num = ''
