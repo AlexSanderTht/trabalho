@@ -339,6 +339,9 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                         elif n==10 and verificar_valores(pyxl_sheet.cell(row=m,column=9).value, pd_sheet[8].iloc[loc]):
                                             #Se a coluna 9 mudou então a coluna 10 também é pintada.
                                             paint_cell = True
+                                        elif n==10 and (pyxl_sheet.cell(row=m,column=10).value == 'COMPRA' or pyxl_sheet.cell(row=m,column=10).value == 'PURCHASE'):
+                                            #Compra sempre pinta    
+                                            paint_cell = True
                                     if paint_cell:
                                         pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                             if new_row == False:

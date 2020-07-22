@@ -13,28 +13,59 @@ from time import time
 
 from a1ferramentas_a1rev import create_path
 
-def text_to_image(text, x, y, RGB, B):
+
+def text_to_image(text, x, y, img):
     """
-    Recebe um texto e retorna uma imagem do texto.
+    Aplica um texto na imagem utilizando a posição fornecida.
+    Canto superior esquerdo.
+
+    Parameters
+    ----------
+    text : str
+        Texto de entrada.
+    x : int
+        Posição x que representa a coluna, x aumenta da esquerda para a direita.
+    y : int
+        Posição y que representa a linha, y aumenta de cima para baixo.
+    img : Image
+        Matriz de 4 canais.
+
+    Returns
+    -------
+    img : Image
+        Matriz de 4 canais com o texto inserido.
+
     """
     size = (60, 80)
     y -= size[0]
     font = ImageFont.truetype("arial.ttf", size[0])
-    img = Image.new('L', (len(text)*size[1], size[0]))
-    d = ImageDraw.Draw(img)
+    img2 = Image.new('L', (len(text)*size[1], size[0]))
+    d = ImageDraw.Draw(img2)
     d.text((0, 0), text, fill=255, font=font, align='center')
-    img = array(img)
-    ty = img.shape[0]
-    tx = img.shape[1]
-    RGB[y:y+ty,x:x+tx,2] += img
-    RGB[y:y+ty,x:x+tx,1] -= img
-    RGB[y:y+ty,x:x+tx,0] -= img
-    B[y:y+ty,x:x+tx,2] += img
-    B[y:y+ty,x:x+tx,1] -= img
-    B[y:y+ty,x:x+tx,0] -= img
-    return RGB, B
+    img2 = array(img2)
+    ty = img2.shape[0]
+    tx = img2.shape[1]
+    img[y:y+ty,x:x+tx,2] += img2
+    return img
+
 
 def segmentation_files(file1, file2):
+    """
+    Teste para remover o ruído e tornar a imagem binária.
+
+    Parameters
+    ----------
+    file1 : str
+        Caminho do arquivo da revisão anterior.
+    file2 : str
+        Caminho do arquivo da revisão atual.
+
+    Returns
+    -------
+    Tuple
+        Tupla contendo a menor soma e seu respectivo valor de segmentação.
+        
+    """
     img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
     img2 = array(Image.open(file2).convert("L"))#Revisão atual.
     if img1.shape != img2.shape:
@@ -54,6 +85,24 @@ def segmentation_files(file1, file2):
 
 
 def switch_color(img, color):
+    """
+    Com base na matriz com 4 canais é possivel criar uma imagem somente com
+    a cor selecionada, para selecionar uma cor é necessário substrair a cor
+    nos canais complementares e somar no canal selecionado.
+
+    Parameters
+    ----------
+    img : Image
+        Matriz de imagem com 4 canais.
+    color : str
+        Opção de cor.
+
+    Returns
+    -------
+    img2 : Image
+        Matriz de imagem com 3 canais.
+
+    """
     img2 = zeros((img.shape[0], img.shape[1], 3)).astype("float64")
     if color == "RGB":
         img2[:,:,0] = img[:,:,3]+img[:,:,0]-img[:,:,1]-img[:,:,2]
@@ -81,11 +130,23 @@ def compare_files3(arq1, arq2):
     """
     Compara dois arquivos em pdf utilizando técnicas de processamento de imagem,
     ao final retorna um array (img.shape, 4) para todas páginas.
+
+    Parameters
+    ----------
+    arq1 : str
+        Caminho do arquivo da revisão anterior.
+    arq2 : str
+        Caminho do arquvio da revisão atual.
+
+    Returns
+    -------
+    img_seq : list
+        Lista com a imagem de cada página que foi comparada.
+
     """
     #Salva todas as páginas do pdf como imagens.
     poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
     file1_pgs = []
-    img_seq = []
     pages = convert_from_path(arq1, poppler_path=poppler_path)
     arq1 = arq1.replace(".pdf", "")
     c = 0
@@ -104,6 +165,7 @@ def compare_files3(arq1, arq2):
         page.save(file, "JPEG")
         file2_pgs.append(file)
     #Faz uma varredura em todas as páginas criadas.
+    img_seq = []
     for i in range(len(file2_pgs)):
         file1 = file1_pgs[i]
         file2 = file2_pgs[i]
@@ -118,18 +180,32 @@ def compare_files3(arq1, arq2):
         img3_rev1 = 255*(img3 > 0)#Linhas removidas
         img3_rev2 = 255*(img3 < 0)#Linhhs novas
         img4 = zeros((img2.shape[0], img2.shape[1], 4)).astype("float64")
-        img4[:,:,0] = img3_rev1
-        img4[:,:,1] = img3_rev2
-        img4[:,:,2] = 0.0
-        img4[:,:,3] = img2
+        img4[:,:,0] = img3_rev1#Parte em vermelho
+        img4[:,:,1] = img3_rev2#Parte em verde
+        img4[:,:,2] = 0.0#Parte em azul
+        img4[:,:,3] = img2#Fundo da imagem
         img_seq.append(img4)
     return img_seq
 
 
-def compare_files2(arq1, arq2, poppler_path, saveas):
+def compare_files2(arq1, arq2, saveas):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
-    ao final salva em azul onde as diferenças foram encontradas.
+    ao final salva em vermelho o que saiu e em verde o que entrou.   
+
+    Parameters
+    ----------
+    arq1 : str
+        Caminho do arquivo .pdf da revisão anterior.
+    arq2 : str
+        Caminho do arquivo .pdf da revisão atual.
+    saveas : str
+        Caminho onde os documentos serão salvos.
+
+    Returns
+    -------
+    None.
+
     """
     #Salva todas as páginas do pdf como imagens.
     #Tamanho 485,84*59,41 (cm) Altura do A1
@@ -210,16 +286,30 @@ def compare_files2(arq1, arq2, poppler_path, saveas):
             #Salva como imagem.
             img4 = img4.astype("uint8")
             im4 = Image.fromarray(img4).convert("RGB")
-            sub_path = saveas+'/'+arq2.split('/')[-1]
-            if sub_path.split('/')[-1] not in listdir(saveas):
+            sub_path = ospath.join(saveas, ospath.basename(arq2))
+            if ospath.basename(sub_path) not in listdir(saveas):
                 mkdir(sub_path)
-            im4.save(sub_path+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))  
+            im4.save(ospath.join(sub_path, ospath.basename(file2).replace(".jpg", "_rev.jpg")))  
 
 
-def compare_files(arq1, arq2, **kwargs):
+def compare_files(arq1, arq2, saveas):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em azul onde as diferenças foram encontradas.
+
+    Parameters
+    ----------
+    arq1 : str
+        Caminho do arquivo .pdf da revisão anterior.
+    arq2 : str
+        Caminho do arquivo .pdf da revisão atual.
+    saveas : str
+        Caminho onde a revisão deverá ser salva.
+
+    Returns
+    -------
+    None.
+
     """
     poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
     pages = convert_from_path(arq1, poppler_path=poppler_path)
@@ -269,15 +359,8 @@ def compare_files(arq1, arq2, **kwargs):
                     img4[i:i+sz, j, idx] = value#Esquerda.
                     img4[i:i+sz, j+sz, idx] = value#Direita
     im4 = Image.fromarray(img4).convert("RGB")
-    saveas = kwargs.get("saveas")
-    if saveas:
-        try:
-            mkdir(saveas)
-        except:
-            pass
-        im4.save(saveas+"/"+file2.split("/")[-1].replace(".jpg", "_rev.jpg"))
-    else:
-        im4.save(file2.replace(".jpg", "_color.jpg"))
+    im4.save(ospath.join(saveas, ospath.basename(file2).replace(".jpg", "_rev.jpg")))
+
     
 
 def compare_path(path1, path2):
@@ -288,9 +371,9 @@ def compare_path(path1, path2):
     Parameters
     ----------
     path1 : str
-        Caminho da primeira pasta.
+        Caminho da pasta contendo os arquivos da revisão anterior.
     path2 : str
-        Caminho da segunda pasta.
+        Caminho da pasta contendo os arquivos da revisão atual.
 
     Returns
     -------
@@ -324,8 +407,8 @@ def compare_path(path1, path2):
             pass
         i+=1
     #Seleciona somente os arquivos no formato jpg
-    arq1_dict = {ospath.split(x)[-1]:x for x in subs_path1 if ".pdf" in x}
-    arq2_dict = {ospath.split(x)[-1]:x for x in subs_path2 if ".pdf" in x}
+    arq1_dict = {ospath.basename(x):x for x in subs_path1 if ".pdf" in x}
+    arq2_dict = {ospath.basename(x):x for x in subs_path2 if ".pdf" in x}
     saveas = create_path()
     file_count = 0
     #arq_list = list(arq1_dict.keys())

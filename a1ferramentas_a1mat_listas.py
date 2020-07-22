@@ -109,6 +109,10 @@ def new_revision(template, rev, tipo_lista):
                     #Insere o ID para lista de isolamento.
                     if title == title_list[0]:
                         pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
+                    elif title == title_list[1]:
+                        pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=4).value}"""   
+                    elif title == title_list[2]:
+                        pyxl_sheet.cell(row=i,column=5).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}"""   
         else:
             for j in range(1, 38):#Maior coluna entre todas as listas.
                 try:
@@ -1246,10 +1250,10 @@ def input_lst_iso(file):
         mat1[0].at[index] = row[0].replace('/', '')
         mat1[1].at[index] = row[1]
         mat1[4].at[index] = row[4].replace('degC', '')
-        mat1[7].at[index] = float(row[7])
+        mat1[7].at[index] = float(row[7].replace('mm', ''))
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
-    mat1.sort_values(by=[8], inplace=True)
-    mat1.reset_index(inplace=True, drop=True)
+    mat1[9] = [str(row[1])+", "+str(row[5])+", "+str(row[4]) for index, row in mat1.iterrows()]
+    mat1[10] = [str(row[1])+", "+str(row[3]) for index, row in mat1.iterrows()]
     return mat1
 
 
@@ -1260,7 +1264,7 @@ def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
 
     Parameters
     ----------
-    ddf : DataFrame
+    df : DataFrame
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
         Aba do arquivo da revisão atual.
@@ -1275,7 +1279,14 @@ def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         status_list = ("-", "PURCHASE", "REMAINING/LEFTOVERS")
     else:
         status_list = ("-", "COMPRA", "SOBRA")
-    for index, row in df.iterrows():
+    df2 = df.copy()
+    df2.sort_values(by=[8], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    sum_df = df2.groupby([8], as_index=False).sum()
+    df2.drop_duplicates([8], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    df2[7] = sum_df[7]
+    for index, row in df2.iterrows():
         loc = pyxl_sheet.max_row + 1
         max_value = get_max_value(pd_sheet, 12, row[8], 6, 7)
         dif_value = round(row[7] - max_value, 2)
@@ -1308,14 +1319,21 @@ def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
 
     """
     max_column = 8
-    for index, row in df.iterrows():
+    df2 = df.copy()
+    df2.sort_values(by=[9], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    sum_df = df2.groupby([9], as_index=False).sum()
+    df2.drop_duplicates([9], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    df2[7] = sum_df[7]
+    for index, row in df2.iterrows():
         loc = pyxl_sheet.max_row+1
         if "Tub" in row[5]:
             unid = 'm'
         else:
             unid = 'pç'
         dict_values = {1:row[1], 2:'-', 3:row[5], 4:row[4], 5:unid, 6:row[7],
-                       7:'-', 8:row[6]}
+                       7:'-', 8:row[6], 9:row[9]}
         update_cells(pyxl_sheet, loc, dict_values) 
         #Formatação das células.        
         format_cells(pyxl_sheet, loc, max_column, 30, [3])
@@ -1337,9 +1355,16 @@ def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
 
     """
     max_column = 4
-    for index, row in df.iterrows():
+    df2 = df.copy()
+    df2.sort_values(by=[10], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    sum_df = df2.groupby([10], as_index=False).sum()
+    df2.drop_duplicates([10], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    df2[7] = sum_df[7]
+    for index, row in df2.iterrows():
         loc = pyxl_sheet.max_row+1
-        dict_values = {1:index+1, 2:row[1], 3:row[3]}
+        dict_values = {1:index+1, 2:row[1], 3:row[3], 5:row[10]}
         update_cells(pyxl_sheet, loc, dict_values) 
         #Formatação das células.        
         format_cells(pyxl_sheet, loc, max_column, 30, [])
@@ -1363,9 +1388,6 @@ def lst_iso(in_file, template, rev, eng=False):
     """
     tmp = create_path()
     df = input_lst_iso(in_file)
-    df2 = df.copy()
-    df2.drop_duplicates([1, 3], inplace=True)
-    df2.reset_index(inplace=True, drop=True)
     print('input_done')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
     for title in title_list:
@@ -1378,9 +1400,9 @@ def lst_iso(in_file, template, rev, eng=False):
        elif title == title_list[1]:
            output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet)
        elif title == title_list[2]:
-           output_lst_iso_sheet2(df2, pyxl_sheet, pd_sheet)
+           output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet)
        print('output_done')
-    dict_keys = {0:[13,13], 1:[1,1], 2:[2,2]}
+    dict_keys = {0:[13,13], 1:[9,9], 2:[5,5]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_iso')
     print('review_done')
