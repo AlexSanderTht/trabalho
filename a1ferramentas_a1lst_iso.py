@@ -31,38 +31,57 @@ def soma_lst_iso(arq1, **kwargs):
         mat1[0].at[index] = row[0].replace('/', '')
         mat1[1].at[index] = row[1]
         mat1[4].at[index] = row[4].replace('degC', '')
-        mat1[7].at[index] = row[7]#.replace('mm', '')#float(row[7].replace('mm', ''))
-        print(index)
-        print(row)
+        mat1[7].at[index] = float(row[7].replace('mm', ''))#float(row[7])
         next(bar)
     mat1[8] = [str(row[5])+", "+str(row[4])+", "+str(row[6]) for index, row in mat1.iterrows()]
-    mat1.sort_values(by=[8], inplace=True)
-    mat1.reset_index(inplace=True, drop=True)
+    mat1[9] = [str(row[1])+", "+str(row[5])+", "+str(row[4]) for index, row in mat1.iterrows()]
+    mat1[10] = [str(row[1])+", "+str(row[3])) for index, row in mat1.iterrows()]
+    
+    #mat1.sort_values(by=[8], inplace=True)
+    #mat1.reset_index(inplace=True, drop=True)
+    #mat1.drop_duplicates([8], inplace=True)
+    #mat1.reset_index(inplace=True, drop=True)
     return mat1, mat2
 
 
-def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
+def format_line(pyxl_sheet, loc, max_column, left_list):
+    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+    pyxl_sheet.row_dimensions[loc].height = 30
+    for j in range(1,max_column+1):
+        pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+        pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
+        pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+        if j in left_list:
+            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+        
+        #if title == title_list[0] and j==2:
+        #    pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+        #elif title == title_list[1] and j==3:
+        #    pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+
+
+def imprimir_lst_iso(template, df_bk, rev, tipo_lista, **kwargs):
     """
     Recebe um DataFrame com os materiais somados,
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
     template : str
         local do arquivo que será usado como referência;
-    df : DataFrame 
+    df_bk : DataFrame 
         dataframe do pandas com a lista de materiais somados;
     rev : int
         Número da revisão.
     """
     pyxl_wb, pd_wb, title_list, rev_column = list_template(template, rev, tipo_lista)
-    df2 = df.copy()
-    df2.drop_duplicates([1, 3], inplace=True)
-    df2.reset_index(inplace=True, drop=True)
     #Varredura nos valores somados.
     label = kwargs.get("label")
     bar = progress_bar(label, df.shape[0], 'ETAPA 2/2')
     next(bar)
-    item_ind = 1
+    df = df_bk.copy()
+    df.sort_values(by=[8], inplace=True)
+    df.drop_duplicates([8], inplace=True)
+    df.reset_index(inplace=True, drop=True)
     for i in range(df.shape[0]):
-        for title in title_list:
+        for title in title_list[:2]:
             pyxl_sheet = pyxl_wb[title]
             pd_sheet = pd_wb.parse(sheet_name=title, header=None, skiprows=11)
             #Atualização caso a planilha seja Relatório Geral.
@@ -112,27 +131,19 @@ def imprimir_lst_iso(template, df, rev, tipo_lista, **kwargs):
                 pyxl_sheet.cell(row=loc,column=7).value = '-'
                 pyxl_sheet.cell(row=loc,column=8).value = df[6].iloc[i]
             #Formatação das células.
-            pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
-            pyxl_sheet.row_dimensions[loc].height = 30
-            for j in range(1,max_column+1):
-                pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
-                pyxl_sheet.cell(row=loc, column=j).font = Font(name="Arial", sz=11)
-                pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
-                if title == title_list[0] and j==2:
-                    pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
-                elif title == title_list[1] and j==3:
-                    pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+            format_line(pyxl_sheet, loc, max_column, [2])
         next(bar)
-        
+    pyxl_sheet = pyxl_wb[title_list[-1]]
+    pd_sheet = pd_wb.parse(sheet_name=title_list[-1], header=None, skiprows=11)    
     item_ind = 1
-    for i in range(df2.shape[0]):
+    for i in range(df.shape[0]):
         max_column = 4
         loc = pyxl_sheet.max_row
-        if pyxl_sheet.cell(row=loc,column=2).value != df2[1].iloc[i]:
+        if pyxl_sheet.cell(row=loc,column=2).value != df[1].iloc[i]:
             loc += 1
         pyxl_sheet.cell(row=loc,column=1).value = item_ind
-        pyxl_sheet.cell(row=loc,column=2).value = df2[1].iloc[i]
-        pyxl_sheet.cell(row=loc,column=3).value = df2[3].iloc[i]
+        pyxl_sheet.cell(row=loc,column=2).value = df[1].iloc[i]
+        pyxl_sheet.cell(row=loc,column=3).value = df[3].iloc[i]
         #pyxl_sheet.cell(row=loc,column=4).value = rev
         #Formatação das células.
         item_ind += 1
