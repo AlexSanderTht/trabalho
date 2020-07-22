@@ -92,6 +92,10 @@ def list_template(template, rev, tipo_lista):
                     #Insere o ID para lista de isolamento.
                     if title == title_list[0]:
                         pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
+                    elif title == title_list[1]:
+                        pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=4).value}"""   
+                    elif title == title_list[2]:
+                        pyxl_sheet.cell(row=i,column=5).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}"""   
         else:
             for j in range(1, 38):#Maior coluna entre todas as listas.
                 try:
