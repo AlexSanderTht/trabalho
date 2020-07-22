@@ -271,6 +271,17 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     if pyxl_sheet.cell(row=m,column=n).fill.fgColor.rgb == 'FFFFFF00':
                                         pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFFFF",end_color="FFFFFFFF",fill_type='solid')
                                     if verificar_valores(pyxl_sheet.cell(row=m,column=n).value, pd_sheet[n-1].iloc[loc]):
+                                        paint_cell = True
+                                    else:
+                                        paint_cell = False
+                                    if tipo_lista == 'lst_iso':
+                                        if pyxl_sheet.cell(row=m,column=10).value == '-':
+                                            #Se não houve alteração então não precisa pintar.
+                                            paint_cell = False
+                                        elif n==10 and verificar_valores(pyxl_sheet.cell(row=m,column=9).value, pd_sheet[8].iloc[loc]):
+                                            #Se a coluna 9 mudou então a coluna 10 também é pintada.
+                                            paint_cell = True
+                                    if paint_cell:
                                         pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                             if new_row == False:
                                 del_list.append(loc)                
