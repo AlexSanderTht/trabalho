@@ -17,13 +17,15 @@ from django.contrib import admin
 from django.urls import path
 import sys
 sys.path.append('U:/Programas/A1/a1ferramentas')
-from views import (home, robodoc, a1mat_list, manual, bar)
+from views import (home, manual, bar, robodoc, a1mat_list, a1rev, bar2)
 
 urlpatterns = [
     path('', home),
     path('admin/', admin.site.urls),
-    path('robodoc/', robodoc, name='robodoc'),
-    path('a1mat_list/', a1mat_list, name='a1mat_list'),
     path('bar/', bar, name='bar'),
     path('manual/', manual),
+    path('robodoc/', robodoc, name='robodoc'),
+    path('a1mat_list/', a1mat_list, name='a1mat_list'),
+    path('a1rev/', a1rev, name='a1rev'),
+    path('bar2/', bar2, name='bar2'),
 ]

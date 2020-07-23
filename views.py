@@ -17,9 +17,8 @@ from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 
 from a1ferramentas_a1robodoc import check_files
-from a1ferramentas_a1lst_pri import lst_pri
-from a1ferramentas_a1lst_sec import lst_sec
-from a1ferramentas_a1mat_sec import mat_sec
+from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso
+from a1ferramentas_a1rev import rev_xlsx
 
 
 def upload(path):
@@ -80,6 +79,21 @@ def home(requests):
         if verify_user(requests) != None:
             return render(requests, 'index.html')
     return render(requests, 'login.html')
+
+
+def bar(requests):
+    temp = loader.get_template('bar.html')
+    return StreamingHttpResponse(update_bar(requests, temp,
+                                            [{'percent':x} for x in range(0, 101)]))
+
+
+def bar2(requests):
+    temp = loader.get_template('bar2.html')
+    return HttpResponse(temp.render({'percent':range(0, 101)}, requests))
+
+
+def manual(requests):
+    return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'), content_type='application/pdf')
 
 
 def robodoc(requests):
@@ -143,12 +157,30 @@ def a1mat_list(requests):
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
-def bar(requests):
-    temp = loader.get_template('bar.html')
-    values = {'percent':0}
-    return StreamingHttpResponse(update_bar(requests, temp,
-                                            [{'percent':x} for x in range(0, 101)]))
-
-
-def manual(requests):
-    return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'), content_type='application/pdf')
+def a1rev(requests):
+    groups = verify_user(requests)
+    if groups in [22015]:
+        values = {'percent': 0}
+        temp = loader.get_template('A1Rev.html')
+        if requests.method == 'POST':
+            arq1 = upload([requests.FILES.get('file1')])[0]
+            arq2 = upload([requests.FILES.get('file2')])[0]
+            key1 = requests.POST.get('key1')
+            key2 = requests.POST.get('key2')
+            tipo_lista = requests.POST.get('options')
+            seq = requests.POST.get('sequence')
+            data = rev_xlsx(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
+            requests.session['files'] = next(data)
+            return StreamingHttpResponse(update_bar(requests, temp, data))
+        elif requests.method == 'GET':
+            report = requests.session.get('files')
+            try:
+                report = open(report, 'rb')
+            except:
+                report = None
+            if report:
+                del requests.session['files']
+                return FileResponse(report, content_type='application/zip')
+        return HttpResponse(temp.render(values, requests))
+    else:
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')

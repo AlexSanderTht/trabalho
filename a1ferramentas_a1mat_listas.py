@@ -523,11 +523,14 @@ def mat_sec(list_dir, template, rev, eng=False):
 
     """
     tmp = create_path()
+    yield_dict = {'percent': 0}
+    yield tmp+'.zip'
     df = DataFrame({})
     for file in list_dir:
         if '.txt' in file:
             df = input_mat_sec(file, df=df, eng=eng)
-        print('input_done')
+        yield_dict['percent'] = round(25*(list_dir.index(file)+1)/len(list_dir), 2)
+        yield yield_dict
     df2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
@@ -545,16 +548,16 @@ def mat_sec(list_dir, template, rev, eng=False):
             output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
             output_mat_sec_sheet2(df2, pyxl_sheet, pd_sheet)
-        print('output_done')
+        yield_dict['percent'] = round(25 + 50 * (title_list.index(title) + 1) / len(title_list), 2)
+        yield yield_dict
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_sec')
-    print('review_done')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
-    print(tmp)
     zip_path(tmp)
-    return
+    yield_dict['percent'] = 100.0
+    yield yield_dict
 
 
 def input_lst_pri_linhas(file):
@@ -850,18 +853,21 @@ def lst_pri(list_dir, template, rev, eng=False):
 
     """
     tmp = create_path()
+    yield_dict = {'percent': 0}
+    yield tmp + '.zip'
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
             df2 = input_lst_pri_linhas(file)
         elif 'LISTA-PRIM' in file:
             df, new_code = input_lst_prim(file, eng=eng)
-        print('input_done')
+        yield_dict['percent'] = round(25 * (list_dir.index(file) + 1) / len(list_dir), 2)
+        yield yield_dict
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
         zip_path(tmp)
-        print('new_codes')
-        return
+        yield_dict['percent'] = 100.0
+        yield yield_dict
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
     df3 = DataFrame({})
     for title in title_list:
@@ -877,15 +883,15 @@ def lst_pri(list_dir, template, rev, eng=False):
             output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet)
         elif title == title_list[3]:
             output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet)
-        print('output_done')
+        yield_dict['percent'] = round(25 + 50 * (title_list.index(title) + 1) / len(title_list), 2)
+        yield yield_dict
     dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista='lst_pri')
-    print('review_done')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
-    print(tmp)
     zip_path(tmp)
-    return
+    yield_dict['percent'] = 100.0
+    yield yield_dict
         
 
 def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
@@ -1135,13 +1141,16 @@ def lst_sec(list_dir, template, rev, eng=False):
 
     """
     tmp = create_path()
+    yield_dict = {'percent': 0}
+    yield tmp + '.zip'
     df = DataFrame({})
     for file in list_dir:
         if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
             df = input_lst_sec_esp(file, df=df, eng=eng)
         elif 'LISTA-SECUNDÁRIOS' in file:
             df = input_lst_sec(file, df=df)
-        print('input_done')
+        yield_dict['percent'] = round(25 * (list_dir.index(file) + 1) / len(list_dir), 2)
+        yield yield_dict
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_sec')
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -1152,15 +1161,15 @@ def lst_sec(list_dir, template, rev, eng=False):
             output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
         elif title == title_list[1]:
             output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=eng)
-        print('output_done')
+        yield_dict['percent'] = round(25 + 50 * (title_list.index(title) + 1) / len(title_list), 2)
+        yield yield_dict
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_sec')
-    print('review done')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
-    print(tmp)
     zip_path(tmp)
-    return
+    yield_dict['percent'] = 100.0
+    yield yield_dict
 
 
 def mat_lst(list_dir, template, rev, eng=False):
@@ -1180,6 +1189,8 @@ def mat_lst(list_dir, template, rev, eng=False):
 
     """
     tmp = create_path()
+    yield_dict = {'percent': 0}
+    yield tmp + '.zip'
     df = DataFrame({})
     df2 = DataFrame({})
     for file in list_dir:
@@ -1189,7 +1200,8 @@ def mat_lst(list_dir, template, rev, eng=False):
             df2 = input_lst_sec(file, df=df2)
         elif '.txt' in file:
             df = input_mat_sec(file, df=df, eng=eng)
-        print('input_done')
+        yield_dict['percent'] = round(25 * (list_dir.index(file) + 1) / len(list_dir), 2)
+        yield yield_dict
     df1_2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
@@ -1209,16 +1221,16 @@ def mat_lst(list_dir, template, rev, eng=False):
             output_mat_sec_sheet2(df1_2, pyxl_sheet, pd_sheet)
         elif title == title_list[3]:
             output_lst_sec_sheet0(df2, pyxl_sheet, pd_sheet, eng=eng)
-        print('output_done')
+        yield_dict['percent'] = round(25 + 50 * (title_list.index(title) + 1) / len(title_list), 2)
+        yield yield_dict
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_lst')
-    print('review_done')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
-    print(tmp)
     zip_path(tmp)
-    return
+    yield_dict['percent'] = 100.0
+    yield yield_dict
     
 def input_lst_iso(file):
     """
@@ -1387,8 +1399,11 @@ def lst_iso(in_file, template, rev, eng=False):
 
     """
     tmp = create_path()
+    yield_dict = {'percent': 0}
+    yield tmp + '.zip'
     df = input_lst_iso(in_file)
-    print('input_done')
+    yield_dict['percent'] = 25.0
+    yield yield_dict
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
     for title in title_list:
        pyxl_sheet = pyxl_wb[title]
@@ -1401,13 +1416,13 @@ def lst_iso(in_file, template, rev, eng=False):
            output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet)
        elif title == title_list[2]:
            output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet)
-       print('output_done')
+       yield_dict['percent'] = round(25 + 50 * (title_list.index(title) + 1) / len(title_list), 2)
+       yield yield_dict
     dict_keys = {0:[13,13], 1:[9,9], 2:[5,5]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_iso')
-    print('review_done')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
-    print(tmp)
     zip_path(tmp)
-    return
+    yield_dict['percent'] = 100.0
+    yield yield_dict

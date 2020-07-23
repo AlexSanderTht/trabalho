@@ -6,13 +6,12 @@ Created on Thu Jul 11 16:07:08 2019
 """
 from openpyxl.utils import column_index_from_string as cifs, get_column_letter as gcl
 from openpyxl.styles import PatternFill, Font
-from pandas import ExcelFile, DataFrame, isnull
 from openpyxl import load_workbook
+from pandas import ExcelFile, DataFrame, isnull
 from copy import copy
 from win32com.client import Dispatch
 #from PIL import Image, ImageTk
 #from numpy import zeros
-from tkinter import Label
 from os import listdir, mkdir, remove, path as ospath
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
@@ -167,9 +166,9 @@ def carregar_excel(file1, file2):
     Parameters
     ----------
     file1 : str
-        Caminho do primeiro arquivo.
-    file2 : TYPE
-        Caminho do segundo arquivo.
+        Caminho do arquivo da revisão anterior.
+    file2 : str
+        Caminho do arquivo da revisão atual.
 
     Raises
     ------
@@ -597,3 +596,20 @@ def reformat_dim(str_num):
             float_num = '1/4'
     int_num = int_num[0]
     return 'DN '+int_num+float_num+'"'
+
+
+def rev_xlsx(arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
+    tmp = create_path()
+    yield_dict = {'percent': 0}
+    yield tmp + '.zip'
+    if tipo_lista == 'controladoria':
+        pyxl_wb, pd_wb = fc_extrato(arq2)
+    else:
+        pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
+    yield_dict['percent'] = 50.0
+    yield yield_dict
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, 2, seq=seq, tipo_lista=tipo_lista)
+    new_template = ospath.join(tmp, f'revisado-' + ospath.basename(arq2))
+    pyxl_wb.save(new_template)
+    yield_dict['percent'] = 100.0
+    yield yield_dict

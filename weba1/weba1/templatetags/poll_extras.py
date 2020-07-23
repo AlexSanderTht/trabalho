@@ -1,5 +1,4 @@
 from django import template
-from django.http import FileResponse
 register = template.Library()
 
 @register.filter(name='update_bar')
