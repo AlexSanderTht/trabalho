@@ -639,7 +639,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
     return reason
 
 
-def check_files(tipo_item, ambiente=None, path=None):
+def check_files(tipo_item, teste=False, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -666,10 +666,10 @@ def check_files(tipo_item, ambiente=None, path=None):
     """
     # Cria a pasta dos reports.
     tmp = create_path()
-    yield tmp+'.zip'
+    #yield tmp+'.zip'
     list_docs = []
     text_os = {30082:'2094', 30024:'2121'}
-    if ambiente:
+    if teste:
         ambiente = 'a1.hom.greendocs.net'
         text_amb = 'Homologação'
     else:
@@ -689,7 +689,7 @@ def check_files(tipo_item, ambiente=None, path=None):
                 list_docs.append((file, nome_doc))
             c+=1
             yield_dict['percent'] = round(50*c/(len(path)), 2)
-            yield yield_dict
+            #yield yield_dict
     else:
         if tipo_item == 30083:
             projeto = 30030
@@ -701,7 +701,7 @@ def check_files(tipo_item, ambiente=None, path=None):
         request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response1 = request1.json()
         yield_dict['percent'] = 25.0
-        yield yield_dict
+        #yield yield_dict
         url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
                 '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
         request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -709,9 +709,9 @@ def check_files(tipo_item, ambiente=None, path=None):
         response = response1 + response2
         list_docs = [('', x['Nome_Documento']) for x in response]
         yield_dict['percent'] = 50.0
-        yield yield_dict
+        #yield yield_dict
     yield_dict['percent'] = 50.0
-    yield yield_dict
+    #yield yield_dict
     #Faz a verificação em cada documento.
     tam = len(list_docs)*5
     c=0
@@ -721,16 +721,16 @@ def check_files(tipo_item, ambiente=None, path=None):
         ext = file.split('.')[-1].lower()
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
-        yield yield_dict
+        #yield yield_dict
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
-        yield yield_dict
+        #yield yield_dict
         #Verifica o tipo de arquivo para obter os textos.
         text_data, code_error = text_from_file(file)
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
-        yield yield_dict
+        #yield yield_dict
         #Caso o template tenha a tag.
         if code_error:
             text_error = {0: code_error}
@@ -740,12 +740,12 @@ def check_files(tipo_item, ambiente=None, path=None):
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
-        yield yield_dict
+        #yield yield_dict
         rev = int(greendocs_data['Numero_Revisao'])
         reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente)#Corrigir para outros ambientes.
         c += 1
         yield_dict['percent'] = round(50*c/tam+50, 2)
-        yield yield_dict
+        #yield yield_dict
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
             file_name = file.split("\\")[-1]
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
@@ -756,4 +756,5 @@ def check_files(tipo_item, ambiente=None, path=None):
     #Faz um zip da pasta com os reports
     zip_path(tmp)
     yield_dict['percent'] = 100.0
-    yield yield_dict
+    #yield yield_dict
+    return tmp+'.zip'

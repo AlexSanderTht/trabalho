@@ -18,7 +18,7 @@ from ldap3 import Server, Connection
 
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso
-from a1ferramentas_a1rev import rev_xlsx
+from a1ferramentas_a1rev import rev_xlsx, format_dim
 
 
 def upload(path):
@@ -89,7 +89,12 @@ def bar(requests):
 
 def bar2(requests):
     temp = loader.get_template('bar2.html')
-    return HttpResponse(temp.render({'percent':range(0, 101)}, requests))
+    if requests.method == 'POST':
+        file = [r'U:\greendocs_robodoc\teste_080720\3120.A.LIO.0002.xlsx']
+        report = check_files(30024, True, file)
+        report = open(report, 'rb')
+        return FileResponse(report, content_type='application/zip')
+    return HttpResponse(temp.render({}, requests))
 
 
 def manual(requests):
@@ -109,6 +114,13 @@ def robodoc(requests):
             ambiente = requests.POST.get('ambiente')
             data = check_files(tipo_item, ambiente, path)
             requests.session['files'] = next(data)
+
+            #for progress in data:
+            #    pass
+            #report = requests.session.get('files')
+            #report = open(report, 'rb')
+            #return FileResponse(report, content_type='application/zip')
+
             return StreamingHttpResponse(update_bar(requests, temp, data))
         elif requests.method == 'GET':
             report = requests.session.get('files')
