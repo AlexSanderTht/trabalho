@@ -207,6 +207,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
         ignore_title = [x for x in pyxl_wb.sheetnames if x not in title_list]
     else:
         if tipo_lista != 'controladoria':
+            title_list = pyxl_wb.sheetnames
             ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
         else:
             ignore_title = pyxl_wb.sheetnames

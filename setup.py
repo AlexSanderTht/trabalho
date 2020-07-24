@@ -12,7 +12,7 @@ from opcode import __file__
 environ['TCL_LIBRARY'] = "DLL/tcl8.6"
 environ['TK_LIBRARY'] = "DLL/tk8.6"
 
-# pip install numpy openpyxl xlrd pandas==0.25.3 pywin32==224 pyodbc==4.0.27 Pillow pdf2image requests pytesseract 
+# pip install numpy openpyxl xlrd pandas==0.25.3 pywin32==224 pyodbc==4.0.27 Pillow pdf2image requests pytesseract email
 # python-docx ezdxf cx_Freeze-6.0-cp37-cp37m-win_amd64.whl
 
 #pip install Pywin32==224, xlrd, Pillow, pandas==0.25.3
