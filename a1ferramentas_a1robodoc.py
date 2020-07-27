@@ -14,7 +14,6 @@ from time import sleep, strftime, time
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from pythoncom import CoInitialize
 from requests import get, put, post
-from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
 from shutil import copyfile, rmtree
 from PyPDF2 import PdfFileReader
@@ -23,10 +22,66 @@ from pytesseract import image_to_string, pytesseract
 from pdf2image import convert_from_path
 from PIL import Image
 from numpy import array
+from ezdxf import readfile
 
 from a1ferramentas_a1rev import create_path, zip_path
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
+
+
+def get_list_docs(tipo_item, ambiente, path=None):
+    """
+    Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
+    ao final retorna um relatório do que foi revisado.
+
+    Parameters
+    ----------
+    tipo_item : int
+        id do tipo_item, ambiente do greendocs.
+    ambiente: str
+        Endereço do ambiente de homologação ou de produção.
+    path : list, optional
+        Lista com o caminho de cada arquivo.
+
+    Raises
+    ------
+    Exception
+        Caso o tipo item informado não tenha sido mapeado.
+
+    Returns
+    -------
+    tmp : str
+        Caminho onde os arquivos de report foram salvos.
+
+    """
+    list_docs = []
+    if tipo_item not in (30083, 30024):
+        raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
+    elif path:
+        if type(path) != list:
+            raise Exception('Erro 2: path deve ser uma lista.')
+        for file in path:
+            ext = file.split('.')[-1]
+            nome_doc = ospath.basename(file).replace('.' + ext, '')
+            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
+                list_docs.append((file, nome_doc))
+    else:
+        if tipo_item == 30083:
+            projeto = 30030
+        else:
+            raise Exception(f'Erro 3: As pendências não foram mapeadas para {tipo_item}')
+        # Verifica se o documento está em pendência.
+        url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Execução"}')
+        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response1 = request1.json()
+        url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
+        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response2 = request2.json()
+        response = response1 + response2
+        list_docs = [('', x['Nome_Documento']) for x in response]
+    return list_docs
 
 
 def download_doc(nome_doc, tipo_item, path, ambiente):
@@ -41,6 +96,8 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
         id do tipo_item, ambiente do greendocs.
     path : str
         Caminho onde os arquivos serão baixados.
+    ambiente: str
+        Endereço do ambiente de homologação ou de produção.
 
     Raises
     ------
@@ -77,6 +134,8 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
         id do tipo_item, ambiente do greendocs.
     ext : str, optional
         extenção do arquivo, obrigatório para tipo_item=30024.
+    ambiente: str
+        Endereço do ambiente de homologação ou de produção.
 
     Raises
     ------
@@ -242,10 +301,13 @@ def text_from_file(file, font=None):
         settings.scaleToFit = True
         settings.PrintOnCenter = True
         settings.PrintSheetLast = True
-        pdf_file = file.replace(".dwg", f"_{font[0]}.pdf")
+        pdf_file = file.replace(file[-4:], f"_{font[0]}.pdf")
+        dxf_file = file.replace(file[-4:], '.dxf')
         settings.PrintOut(1, pdf_file)  # N copies.
+        dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
         remove(file)
+        #Recupera os textos por OCR
         file = pdf_file
         pages = convert_from_path(file, poppler_path=poppler_path)
         remove(file)
@@ -290,6 +352,16 @@ def text_from_file(file, font=None):
             text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
         except:
             text_data = ''
+        text_data += '\n\n'
+        #Recupera os textos pelo dxf
+        doc = readfile(dxf_file)
+        for block in doc.blocks:
+            text_data += f'{block.name}\n'
+            for search in block.query('TEXT'):
+                text_data += f'{search.dxf.text}\n'
+            for search in block.query('ATTDEF'):
+                text_data += f'{search.dxf.text} {search.dxf.tag}\n'
+        remove(dxf_file)
     elif '.xls' in file:
         #Texto do xlsx, xls.
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
@@ -314,19 +386,25 @@ def text_from_file(file, font=None):
         with ZipFile(file) as myzip:
             myzip.extractall(path)
         remove(file)
-        file = ospath.join(path , 'word\\embeddings\\Microsoft_Excel_Worksheet.xlsx')
-        pd_wb = ExcelFile(file)
-        pd_sheet = pd_wb.parse(sheet_name=0).fillna('').astype(str)
-        text_data = ''        
-        for index, row in pd_sheet.iterrows():
-            sub_text = ''
-            for ind, value in row.iteritems():
-                if value:
-                    sub_text += f'{value} '
-            if sub_text:
-                sub_text = sub_text.strip()+'\n'
-                text_data += sub_text
-        pd_wb.close()
+        file = path
+        for sub in ('word', 'embeddings', 'Microsoft_Excel_Worksheet.xlsx'):
+            if sub in listdir(file):
+                file = ospath.join(file, sub)
+        if '.xls' in file:
+            pd_wb = ExcelFile(file)
+            pd_sheet = pd_wb.parse(sheet_name=0).fillna('').astype(str)
+            text_data = ''
+            for index, row in pd_sheet.iterrows():
+                sub_text = ''
+                for ind, value in row.iteritems():
+                    if value:
+                        sub_text += f'{value} '
+                if sub_text:
+                    sub_text = sub_text.strip()+'\n'
+                    text_data += sub_text
+            pd_wb.close()
+        else:
+            text_data = ''
         rmtree(path)
     elif '.pdf' in file:
         #Texto do pdf.
@@ -421,6 +499,8 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
         Caminho do arquivo.
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
+    ambiente: str
+        Endereço do ambiente de homologação ou de produção.
 
     Raises
     ------
@@ -539,6 +619,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
         Caminho do arquivo.
     text_data : str
         Texto extraido do arquivo.
+    ambiente: str
+        Endereço do ambiente de homologação ou de produção.
         
     Raises
     ------
@@ -648,7 +730,7 @@ def check_files(tipo_item, teste=False, path=None):
     ----------
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
-    ambiente: bool
+    teste: bool
         Caso verdadeiro utiliza o ambiente de homologação.
     path : list, optional
         Lista com o caminho de cada arquivo.
@@ -666,71 +748,23 @@ def check_files(tipo_item, teste=False, path=None):
     """
     # Cria a pasta dos reports.
     tmp = create_path()
-    #yield tmp+'.zip'
-    list_docs = []
-    text_os = {30082:'2094', 30024:'2121'}
     if teste:
         ambiente = 'a1.hom.greendocs.net'
-        text_amb = 'Homologação'
     else:
         ambiente = 'greendocs.a1.ind.br'
-        text_amb = 'Produção'
-    yield_dict = {'percent': 0, 'status_text': f'{text_os.get(tipo_item)}, {text_amb}, '}
-    if tipo_item not in (30083, 30024):
-        raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
-    elif path:
-        if type(path) != list:
-            raise Exception('Erro 2: path deve ser uma lista.')
-        c=0
-        for file in path:
-            ext = file.split('.')[-1]
-            nome_doc = file.split('\\')[-1].replace('.' + ext, '')
-            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
-                list_docs.append((file, nome_doc))
-            c+=1
-            yield_dict['percent'] = round(50*c/(len(path)), 2)
-            #yield yield_dict
-    else:
-        if tipo_item == 30083:
-            projeto = 30030
-        else:
-            raise Exception(f'Erro 3: As pendências não foram mapeadas para {tipo_item}')
-        # Verifica se o documento está em pendência.
-        url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-                '{16:"0|_|Documentos - Verificação DH - Execução"}')
-        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        response1 = request1.json()
-        yield_dict['percent'] = 25.0
-        #yield yield_dict
-        url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-                '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
-        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        response2 = request2.json()
-        response = response1 + response2
-        list_docs = [('', x['Nome_Documento']) for x in response]
-        yield_dict['percent'] = 50.0
-        #yield yield_dict
-    yield_dict['percent'] = 50.0
-    #yield yield_dict
+    list_docs = get_list_docs(tipo_item, ambiente, path)
     #Faz a verificação em cada documento.
-    tam = len(list_docs)*5
-    c=0
+    c=1
+    tam = len(list_docs)
     for file, nome_doc in list_docs:
+        print(round(c/tam, 2))
+        c+=1
         if not file:
             file = download_doc(nome_doc, tipo_item, tmp, ambiente)
         ext = file.split('.')[-1].lower()
-        c += 1
-        yield_dict['percent'] = round(50*c/tam+50, 2)
-        #yield yield_dict
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
-        c += 1
-        yield_dict['percent'] = round(50*c/tam+50, 2)
-        #yield yield_dict
         #Verifica o tipo de arquivo para obter os textos.
         text_data, code_error = text_from_file(file)
-        c += 1
-        yield_dict['percent'] = round(50*c/tam+50, 2)
-        #yield yield_dict
         #Caso o template tenha a tag.
         if code_error:
             text_error = {0: code_error}
@@ -738,23 +772,15 @@ def check_files(tipo_item, teste=False, path=None):
             text_error = get_text_error(text_data, greendocs_data, file, tipo_item, ambiente)#Corrigir para outros ambientes.
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
-        c += 1
-        yield_dict['percent'] = round(50*c/tam+50, 2)
-        #yield yield_dict
         rev = int(greendocs_data['Numero_Revisao'])
         reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente)#Corrigir para outros ambientes.
-        c += 1
-        yield_dict['percent'] = round(50*c/tam+50, 2)
-        #yield yield_dict
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
-            file_name = file.split("\\")[-1]
+            file_name = ospath.basename(file)
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
-            new_file.write(f'Nome Documento: {nome_doc} File: {file_name}\n')
+            new_file.write(f'Nome Documento: {nome_doc} File: {file_name} Ambiente: {ambiente}\n')
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
             new_file.write(f'Reason: {reason}\n')
             new_file.write(f'\n{"-"*200}\n\n')
     #Faz um zip da pasta com os reports
     zip_path(tmp)
-    yield_dict['percent'] = 100.0
-    #yield yield_dict
     return tmp+'.zip'

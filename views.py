@@ -18,7 +18,7 @@ from ldap3 import Server, Connection
 
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso
-from a1ferramentas_a1rev import rev_xlsx, format_dim
+from a1ferramentas_a1rev import rev_xlsx
 
 
 def upload(path):
@@ -34,7 +34,7 @@ def upload(path):
         return None
     while True:
         tmp = NamedTemporaryFile().name
-        if tmp.split('\\')[-1] not in os.listdir(os.path.dirname(tmp)):
+        if os.path.basename(tmp) not in os.listdir(os.path.dirname(tmp)):
             break
     fs = FileSystemStorage(location=tmp)
     list_files = []
@@ -89,11 +89,6 @@ def bar(requests):
 
 def bar2(requests):
     temp = loader.get_template('bar2.html')
-    if requests.method == 'POST':
-        file = [r'U:\greendocs_robodoc\teste_080720\3120.A.LIO.0002.xlsx']
-        report = check_files(30024, True, file)
-        report = open(report, 'rb')
-        return FileResponse(report, content_type='application/zip')
     return HttpResponse(temp.render({}, requests))
 
 
@@ -106,32 +101,14 @@ def robodoc(requests):
     groups = verify_user(requests)
     if groups in [22015, 27769]:
         #Recebe o formulário em forma de um dicionário.
-        values = {'tipo_item': [(30083, '2094'), (30024, '2121')],'percent':0, 'status_text':''}
         temp = loader.get_template('robodoc.html')
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
-            data = check_files(tipo_item, ambiente, path)
-            requests.session['files'] = next(data)
-
-            #for progress in data:
-            #    pass
-            #report = requests.session.get('files')
-            #report = open(report, 'rb')
-            #return FileResponse(report, content_type='application/zip')
-
-            return StreamingHttpResponse(update_bar(requests, temp, data))
-        elif requests.method == 'GET':
-            report = requests.session.get('files')
-            try:
-                report = open(report, 'rb')
-            except:
-                report = None
-            if report:
-                del requests.session['files']
-                return FileResponse(report, content_type='application/zip')
-        return HttpResponse(temp.render(values, requests))
+            report = check_files(tipo_item, ambiente, path)
+            return FileResponse(open(report, 'rb'), content_type='application/zip')
+        return HttpResponse(temp.render({}, requests))
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 

@@ -8,7 +8,8 @@
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
 	<script type="text/javascript" src="{% static 'js/bootstrap-filestyle.min.js' %}"> </script>
-	<meta charset="utf-8">
+	<script type="text/javascript" src="{% static 'js/radialIndicator.js' %}"> </script>
+    <meta charset="utf-8">
 	<style type="text/css">
 		.size{
 			height: 40px;
@@ -64,40 +65,22 @@
 			color: black
 		}
 
-		.custom-text {
-			margin-left: 10px;
-			font-family: Tahoma,Verdana,Segoe,sans-serif; ;
-			color: #aaa;
-			font-size: 10px;
+		#indicatorContainerWrap,#indicatorContainer{
+			display:inline-block;
+			position:relative;
 		}
-		.select-text{
-			font-family: tahoma,Verdana,Segoe,sans-serif; ;
-			font-size: 16px;
-			margin: 4px;
+		#prgLogo{
+			position:absolute;
+			height:60px;
+            width: 60px;
+			margin-top:25px;
+			margin-left:-85px;
 		}
-
-        #download {
-            width: 100%;
-            height: 30px;
-            background-color: grey;
-        }
-
-        #space {
-            width: 300px;
-            background-color: white;
-            position: fixed;
-        }
-
-        #myBar {
-            width: 50%;
-            height: 25px;
-        }
-
 	</style>
 
 </head>
 <body style="background-color: #f58c32">
-    <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" style="position: fixed">
+    <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data">
 		{% csrf_token %}
         <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
 		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
@@ -112,9 +95,8 @@
                     <legend class="reset-this redo-legend legend-style">Opções</legend>
                     <label for="item" class="label-style">Selecione a OS.</label>
                     <select id="item" name="tipo_item">
-                        {% for tipo, os in tipo_item %}
-                            <option value={{tipo}}>{{os}}</option>
-                        {% endfor %}
+                            <option value=30082>2094</option>
+                            <option value=30024>2121</option>
                     </select>
                 </tr>
                 <tr>
@@ -129,21 +111,14 @@
                     </td>
                 </tr>
             </table>
-
-
         </fieldset>
 	</form>
-    <form action="{% url 'robodoc' %}"  method="GET"  style="position: fixed; margin-top: 255px">
-        {% csrf_token %}
-        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
-            <div id="space">
-                <div id="myBar" style="width:{{percent}}%; background-color: {{bar_default_color}}">{{status_text}}{{percent}}%</div>
-            </div>
-            <input type="submit" class="custom-button" style="margin-top: 30px" value="Download"/>
-            <img src="{% static "favicon.png"%}" style="width: 40px; height: auto; margin-left: 180px">
-        </fieldset>
-    </form>
-
+    <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc; margin-top: 10px">
+        <div id="indicatorContainerWrap", style="margin-left: 100px">
+            <div id="indicatorContainer"></div>
+            <img src="{% static 'favicon.png'%}"  id="prgLogo"/>
+	    </div>
+    </fieldset>
 	<script type="text/javascript">
 
 		function clicked(name){
@@ -164,6 +139,25 @@
 			}
 		}
 
+		var radialObj = radialIndicator('#indicatorContainer', {
+			barColor: '#f58c32',
+			minValue: 0,
+			maxValue: 100,
+			displayNumber : false,
+		});
+
+		var i = 0;
+		function myLoop() {
+		  setTimeout(function() {
+			radialObj.value(i);
+			i++;
+			if (i > 100) {
+			  i=0;
+			}
+			myLoop();
+		  }, 10)
+		}
+		myLoop();
 	</script>
 </body>
 </html>
