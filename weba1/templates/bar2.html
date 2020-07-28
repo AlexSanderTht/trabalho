@@ -10,44 +10,21 @@
 	<script type="text/javascript" src="{% static 'js/radialIndicator.js' %}"> </script>
 	<meta charset="utf-8">
 	<style type="text/css">
-		#indicatorContainerWrap,#indicatorContainer{
-			display:inline-block;
-			position:relative;
-		}
-		#prgLogo{
-			position:absolute;
-			width:60px;
-			height:60px;
-			margin-top:25px;
-			margin-left:-85px;
-		}
+		#space {
+            width: 300px;
+            background-color: white;
+            position: fixed;
+        }
+
+        #myBar {
+            width: 50%;
+            height: 25px;
+        }
 	</style>
 </head>
 <body>
-	<div id="indicatorContainerWrap">
-		<div id="indicatorContainer"></div>
-		<img src="{% static 'favicon.png'%}"  id="prgLogo"/>
+	<div id="space">
+		<div id="myBar" style="width:{{percent}}%; background-color: {{bar_default_color}}">{{status_text}}{{percent}}%</div>
 	</div>
-	<script type="text/javascript">
-		var radialObj = radialIndicator('#indicatorContainer', {
-			barColor: '#f58c32',
-			minValue: 0,
-			maxValue: 100,
-			displayNumber : false,
-		});
-
-		var i = 0;
-		function myLoop() {
-		  setTimeout(function() {
-			radialObj.value(i);
-			i++;
-			if (i > 100) {
-			  i=0;
-			}
-			myLoop();
-		  }, 10)
-		}
-		myLoop();
-	</script>
 </body>
 </html>

@@ -83,13 +83,17 @@ def home(requests):
 
 def bar(requests):
     temp = loader.get_template('bar.html')
+    if requests.method == 'POST':
+        return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'),
+                            content_type='application/pdf')
     return StreamingHttpResponse(update_bar(requests, temp,
                                             [{'percent':x} for x in range(0, 101)]))
 
 
 def bar2(requests):
     temp = loader.get_template('bar2.html')
-    return HttpResponse(temp.render({}, requests))
+    return StreamingHttpResponse(update_bar(requests, temp,
+                                            [{'percent': x} for x in range(0, 101)]))
 
 
 def manual(requests):
@@ -99,6 +103,7 @@ def manual(requests):
 def robodoc(requests):
     #Verifica o usuário
     groups = verify_user(requests)
+    groups = 22015
     if groups in [22015, 27769]:
         #Recebe o formulário em forma de um dicionário.
         temp = loader.get_template('robodoc.html')

@@ -276,10 +276,12 @@ def text_from_file(file, font=None):
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+
         try:
             name = dsdoc.GetSheets()[1].Name  # Layout
         except:
             name = dsdoc.GetSheets()[0].Name  # Model
+
         dsdoc.GetSheet(name).Activate()
         text_manager = dsdoc.GetTextStyleManager()
         # Aplica o estilo em todos os textos
@@ -641,9 +643,9 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
             text += sub_text+"\n"
         #Se tem texto então tem erro. status = (Documento correto?, mensagem)
         if text:
-            status = "IA Verificou e encontrou erros"
+            status = (False, "IA Verificou e encontrou erros")
         else:
-            status = "IA Verificou e não encontrou erros"
+            status = (True, "IA Verificou e não encontrou erros")
     else:
        status = (None, 'IA Falhou')
        text = text_error[0]
@@ -754,11 +756,9 @@ def check_files(tipo_item, teste=False, path=None):
         ambiente = 'greendocs.a1.ind.br'
     list_docs = get_list_docs(tipo_item, ambiente, path)
     #Faz a verificação em cada documento.
-    c=1
     tam = len(list_docs)
     for file, nome_doc in list_docs:
-        print(round(c/tam, 2))
-        c+=1
+        print(file, nome_doc)
         if not file:
             file = download_doc(nome_doc, tipo_item, tmp, ambiente)
         ext = file.split('.')[-1].lower()

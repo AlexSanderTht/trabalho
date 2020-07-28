@@ -8,26 +8,43 @@
 	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+	<script type="text/javascript" src="{% static 'js/radialIndicator.js' %}"> </script>
 	<meta charset="utf-8">
 	<style type="text/css">
-        #space {
-            margin-top: 150px;
-            width: 100%;
-            background-color: grey;
-            position: fixed;
-        }
-
-        #myBar {
-            width: 1%;
-            height: 30px;
-            background-color: green;
-        }
+		#indicatorContainerWrap,#indicatorContainer{
+			position:absolute;
+		}
+		#prgLogo{
+			position:fixed;
+			height:60px;
+            width: 60px;
+		}
 	</style>
 
 </head>
-<body style="background-color: black">
-    <div id="space">
-		<div id="myBar" style="width:{{percent}}%"></div>
-    </div>
+<body style="background-color: white">
+	<div id="indicatorContainerWrap">
+		<div id="indicatorContainer"></div>
+		<img src="{% static 'favicon.png'%}"  id="prgLogo"/>
+	</div>
+	<form action="{% url 'bar' %}" id="teste" method="POST" enctype="multipart/form-data">
+		{% csrf_token %}
+	</form>
+	<script type="text/javascript">
+		var radialObj = radialIndicator('#indicatorContainer', {
+			barColor: '#f58c32',
+			minValue: 0,
+			maxValue: 100,
+			displayNumber : false,
+		});
+
+		if({{percent}} == 100){
+			document.getElementById('teste').submit();
+		}
+		else
+		{
+			radialObj.value({{percent}})
+		}
+	</script>
 </body>
 </html>
