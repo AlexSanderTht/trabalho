@@ -23,6 +23,9 @@ from pdf2image import convert_from_path
 from PIL import Image
 from numpy import array
 from ezdxf import readfile
+#from celery import shared_task
+#from celery_progress.backend import ProgressRecorder
+
 
 from a1ferramentas_a1rev import create_path, zip_path
 #a1.hom.greendocs.net
@@ -756,7 +759,6 @@ def check_files(tipo_item, teste=False, path=None):
         ambiente = 'greendocs.a1.ind.br'
     list_docs = get_list_docs(tipo_item, ambiente, path)
     #Faz a verificação em cada documento.
-    tam = len(list_docs)
     for file, nome_doc in list_docs:
         print(file, nome_doc)
         if not file:

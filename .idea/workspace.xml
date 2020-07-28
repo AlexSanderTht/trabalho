@@ -4,10 +4,6 @@
     <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/a1ferramentas_a1robodoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1robodoc.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/db.sqlite3" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/bar.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/bar.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/bar2.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/bar2.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -175,7 +171,7 @@
       <workItem from="1595508050629" duration="12009000" />
       <workItem from="1595598582964" duration="11171000" />
       <workItem from="1595847923813" duration="21253000" />
-      <workItem from="1595935339690" duration="15738000" />
+      <workItem from="1595935339690" duration="16519000" />
     </task>
     <servers />
   </component>
