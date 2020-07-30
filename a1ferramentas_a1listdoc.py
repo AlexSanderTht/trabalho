@@ -37,7 +37,7 @@ SENHA ELIANA
 eliane.maeda@
 aNes3011
 
-https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-3124-TESTE&TipoItem=30029
+https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-0009&TipoItem=30029
 
 Endereço thunderbird:
 https://live.thunderbird.net/thunderbird/start?locale=pt-BR&version=68.10.0&channel=release&os=WINNT&buildid=20200629235513
@@ -252,8 +252,10 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
     
     em_revi = ("Em Revisao" in req.text or "Criado/Em alteração" in req.text or "Alterar_sem_Subir_Revisao" in req.text or "Alterar sem Revisao" in req.text or
                "Em aprovação EXT" in req.text or "Aprovado EXT" in req.text or "Alterar sem Subir Revisão" in req.text)
-    print(em_revi)
-    if ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200)) and not("Com Comentários" in req.text) and not("Em Revisao" in req.text) and not(em_revi): 
+    #print(em_revi)
+    req_certa = ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200))
+    #print(req_certa)
+    if req_certa and not("Com Comentários" in req.text) and not(em_revi): 
         #Se o documento estiver cadastrado e a resputa for 200 (online)
         if ("Disponível para informação" in req.text or "Finalizado EXT" in req.text): 
             #Se for nulo, o documento deve ser liberado pelo setor de documentação
@@ -270,27 +272,30 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
                 except:
                     rev_gd = req.text.split('Revisao_do_cliente":')[1].split(",")[0].strip('"')
                 
-                #print("Rev GD = "+str(rev_gd))
+                print("Rev GD = "+str(rev_gd))
                 if m_rev(rev,rev_gd):
                     return True
                 else:                
-                    #print("Revisão errada "+str(rev))
+                    print("Revisão errada "+str(rev))
                     return "REV"
             else:
                 return "OS ERRADA"        
         else:
             return "nao" #Se não estiver disponível
-    elif "Incorrect Parameters" in req.text and not("Com Comentários" in req.text) and not("Com Comentários" in req.text) and not(em_revi):
+    elif "Incorrect Parameters" in req.text and not("Com Comentários" in req.text) and not(em_revi):
+        print(f"incorrect {req.text}")
         return False
-    elif "Com Comentários" in req.text and not(em_revi) and not("Com Comentários" in req.text):
+    elif "Com Comentários" in req.text and not(em_revi):
         return "Letra"
     elif "No document with Name" in req.text:
+        print(f"incorrect no document {req.text}")
         return False
     elif em_revi: 
         #Mais um caso, se o documento estiver em revisão então esse documento vai para lista de erros
         return "em_rev"
     else: # Qualquer situação não mapeada irá disparar falso + ncad no console
         #print("n cad")
+        print(f"ELSE GERAL {req.text}")
         return False #Se não estiver cadastrado
 
 def p_chave(tit): # Essa função define a palavra chave do documento em função do título e da diciplina
@@ -487,7 +492,7 @@ def envia_email(docs):
     port = 25 #Porta de envio dos emails automágicos
     smtp_server = "smtp.a1.ind.br" #Servidor A1
     env_email = "documentos@a1.ind.br"  # E-mail da documentação
-    #senha = "!Engenhariaa1ind.." # Senha da documentação KKKKKK
+    senha = "!Engenhariaa1ind.." # Senha da documentação KKKKKK
     nl = chr(10) #Permite pular linha em 'fstrings'
     bar = "------------------------------------------------------------------------------"
     
@@ -517,11 +522,12 @@ def envia_email(docs):
         print(emails)
         #texto += "Se não fosse um teste, Esse e-mail iria para os seguintes endereços: \n"+str(emails)
         #emails = ["marcelo.filho@a1.ind.br","orlando.junior@a1.ind.br","stefany.tortato@a1.ind.br"]
-        emails
+        emails.append(env_email)
+        emails.append(GetMail())
         # Cria uma mensagem com várias partes, assunto, etc...
         message = MIMEMultipart()
         message["From"] = env_email
-        message["To"] = ", ".join(emails.append(env_email))  # Cria lista de e-mails separada por vírgulasenv_email
+        message["To"] = ", ".join(emails) # Cria lista de e-mails separada por vírgulasenv_email
         message["Subject"] = subject
         #message["Bcc"] = ", ".join(emails)  # Cria lista de e-mails separada por vírgulas
         meng = MIMEText(texto, "plain")
@@ -532,7 +538,7 @@ def envia_email(docs):
         corpo = message.as_string()
         with smtplib.SMTP(smtp_server, port) as server:
             #server.auth("NONE",env_email)
-            #server.login(env_email,senha)
+            server.login(env_email,senha)
             server.sendmail(env_email, emails, corpo.encode("utf-8"))
     
     server.quit() #Fecha o servidor após finalizar
@@ -598,6 +604,9 @@ def upload_lds(nome_lista,**kwargs):
     windup = True  # Variável de controle do tipo de LD
     disciplinas = cadastro.parse(sheet_name=1) #Carrega o book das disciplinas
 
+    txt_dt = open(dir_doc+"/Relatorio_tempo.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+    txt_dt.write("TEMPO DE CADASTRO: ")
+
     dir_FILE = askopenfilename()
     try:
         FILE = dir_FILE.split("/")[-1]
@@ -638,6 +647,9 @@ def upload_lds(nome_lista,**kwargs):
                 label.configure(text="Iniciando Upload dos novos")
                 label.update()
             f = ld_new.shape[0]+1
+            
+            ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
+            
             for i in range(f): #Esse for varre por linha a planilha selecionada
                 if(i>0 and i<=ld_new.shape[0]): #Pula as linhas do cabeçalho
                     
@@ -873,11 +885,25 @@ def upload_lds(nome_lista,**kwargs):
     else:
         messagebox.showinfo("Aviso","Todos os Uploads foram realizados com Sucesso!")
     
+    try:
+        tf = datetime.now() #Reeinicia a variável tf do tempo final da GR
+        dt = tf - ti #Recalcula o tempo que levou para fazer a GR
+        mi = int(dt.total_seconds())
+        if int(mi/60)>0: #Se deu pelo menos 1 minuto
+            minu = f"{int(mi/60)} Minutos e "
+        else: #Senão, deixa só os segundos
+            minu = ""
+        txt_dt.write(f"A GR: {cod_gr} levou {minu}{int(mi%60)} segundos para ser cadastrada") #Escreve essa frase no arquivo selecionado
+        #txt_dt.close()
+    except Exception as ex:
+        print(f"Deu erro no cadastro desso arquivo de tempo: {ex}")
+    
     lista_novos = ""
     label.place(width=400)
-    label.configure(text="100%")
+    label.configure(text="100%") #Atualiza os labels para 100%
     label.update()
-
+    txt_dt.close() #Fecha o txt de relatório do tempo
+    
 def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
     global dir_doc, ld_gerada, ld, label, cadastro, tipo_item, user_final, main_url, header, os, hj
     
@@ -939,6 +965,8 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                 messagebox.showerror("Erro Fatal","Status do Erro = " + str(ex))
 
             ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
+            txt_dt = open(dir_doc+"/Relatorio_tempo.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+            txt_dt.write("TEMPO DE CADASTRO:\n")
             
             for FILE in FILES:
                 if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
@@ -958,6 +986,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                     
                     n_doc = 1
                     n_arqs = lis_doc.nrows - 8
+                    ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
                     
                     for i in range(lis_doc.nrows): #Esse for varre por linha a planilha selecionada
                         if(i>8 and i<=lis_doc.nrows): #Pula as linhas do cabeçalho
@@ -1128,8 +1157,6 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     gera_rev = True
                                     next # Vai direto ao próximo, não faz nada
                                 
-                                if cons_nome(cod,rev_doc) == "REV":
-                                    rev_menor = True
                                 #A condição abaixo verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
                                 if (cons_nome(lis_doc.cell(rowx=i,colx=3).value,rev_doc) == False):
                                     
@@ -1210,8 +1237,10 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 if cons_nome(cod,rev_doc) == "OS ERRADA":
                                     arq_blank.append("O arquivo: "+ str(arq_lin)+" está presente em outra OS. Com isso, o cod = "+str(cod)+" Foi recriado em paralelo.")
                                     next
+                                if cons_nome(cod,rev_doc) == "REV":
+                                    rev_menor = True
                                 #print("Cadastro: ", (cadastrado == True) and not(gera_novo))
-                                if (cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor): #Documentos já cadastrados com revisão maior
+                                if ((cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor)): #Documentos já cadastrados com revisão maior
                                         #Gerando o DataFrame com as informações da linha, uma linha por vez
                                         #cod = lis_doc.cell(rowx=i,colx=3).value
                                         df2 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
@@ -1328,10 +1357,24 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                         
                         next
                     
+                    try:
+                        tf = datetime.now() #Reeinicia a variável tf do tempo final da GR
+                        dt = tf - ti #Recalcula o tempo que levou para fazer a GR
+                        mi = int(dt.total_seconds()) #Calcula os minutos
+                        if int(mi/60)>0: #Se deu pelo menos 1 minuto
+                            minu = f"{int(mi/60)} Minutos e "
+                        else: #Senão, deixa só os segundos
+                            minu = ""
+                        txt_dt.write(f"\nA GR: {cod_gr} levou {minu}{int(mi%60)} segundos para ser cadastrada\n") #Escreve essa frase no arquivo selecionado
+                        #txt_dt.close()
+                    except Exception as ex:
+                        print(f"Deu erro no cadastro desso arquivo de tempo: {ex}")
+                    
                     gr_ok += 1
             
             lb_qtd.configure(text="Barra de Progresso: "+str(gr_ok)+"/"+str(qtd_gr),anchor="center") #Atualiza progresso total
             label.update()
+            txt_dt.close()
             try: #Tenta salvar
                 p = 0
                 if gera_novo == True: 
@@ -1404,7 +1447,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                         label.configure(text="Erro ao Enviar e-mails")
                         label.update()
                         sleep(2)
-                        print(f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
+                        messagebox.showwarning("Erro ao enviar E-mails",f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
                         
                 #Informa o usuário
                 label.place(width=400)

@@ -37,10 +37,10 @@ def code_redu(code):
 
 #Modificar file para o arquivo que será utilizado para o insert.
 #file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
-file = "INSERIR ARQUIVO"
+file = "U:/FAV.xlsx"#"INSERIR ARQUIVO"
 pd_wb = ExcelFile(file)
-pd_sheet = read_csv(file, sep=';', header=None, skipdrows=0)
-pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
+pd_sheet = read_csv(file, sep=';', header=None, skiprows=1)
+pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
 pd_sheet.fillna('-', inplace=True)
 pd_sheet.drop_duplicates([0], keep="last", inplace=True)
 pd_sheet.reset_index(drop=True, inplace=True)
