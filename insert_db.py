@@ -4,7 +4,7 @@ Created on Thu Feb 13 14:22:47 2020
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile
+from pandas import ExcelFile, read_csv
 from pyodbc import connect
 
 from a1ferramentas_a1rev import verifica_valor
@@ -37,14 +37,15 @@ def code_redu(code):
 
 #Modificar file para o arquivo que será utilizado para o insert.
 #file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
-file = "INSERIR ARQUIVO"
+file = "U:/FAV.xlsx"#"INSERIR ARQUIVO"
 pd_wb = ExcelFile(file)
-pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
+pd_sheet = read_csv(file, sep=';', header=None, skiprows=1)
+pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
 pd_sheet.fillna('-', inplace=True)
 pd_sheet.drop_duplicates([0], keep="last", inplace=True)
 pd_sheet.reset_index(drop=True, inplace=True)
 #Corrigir as posições caso necessário, mapa long_desc = en e short_desc = pt.
-dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,5], 
+dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'material_short_desc':3, 'material_dimension':[4,11], 
             'material_weight':6}
 
 #Seleciona todas as familias.
@@ -133,9 +134,9 @@ for index, row in pd_sheet.iterrows():
         material_dimension = '{material_dimension}', 
         material_weight = {material_weight}, 
         family_id = {family_id},
-        material_extra_1 = '{material_extra_1}',
-        material_manufacturer = ' ',
-        material_supplier = ' ',
+        material_extra_1 = '{row[8]}',
+        material_manufacturer = '{row[9]}',
+        material_supplier = '{row[10]}',
         material_extra_2 = ' ',
         material_extra_3 = ' '
         where material_id = {material_id[0]}"""

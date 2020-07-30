@@ -661,7 +661,7 @@ def a1mat_listas_open():
         elif tipo_lista == "lst_pri":
             func1, func2, key1, key2, dict_keys = soma_lst_pri, imprimir_lst_pri, "A", None, {0:[37,37], 1:[30,30], 2:[11,11], 3:[9,9]}
         elif tipo_lista == "lst_iso":
-            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[1,1], 2:[2,2]}
+            func1, func2, key1, key2, dict_keys = soma_lst_iso, imprimir_lst_iso, "A", None, {0:[13,13], 1:[9,9], 2:[5,5]}
         elif tipo_lista == 'mat_lst':
             func1, func2, key1, key2, dict_keys = soma_mat_lst, imprimir_mat_lst, "A", "B", {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
         tip, tip2 = func1(local, label=f6_l3, eng=eng)

@@ -9,3 +9,6 @@ conda install -c conda-forge pytesseract==0.3.4
 conda install -c conda-forge django==3.0.8
 conda install -c conda-forge ezdxf==0.13
 conda install -c conda-forge ldap3==2.7
+conda install -c conda-forge pywin32==227
+conda install -c conda-forge requests==2.24.0
+conda install -c conda-forge python-docx==0.8.10

@@ -1,9 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Thu Jan 23 10:12:37 2020
-
-@author: marcelo.filho
-"""
 
 # -*- coding: utf-8 -*-
 """
@@ -43,7 +37,10 @@ SENHA ELIANA
 eliane.maeda@
 aNes3011
 
-https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-2387&TipoItem=30029
+https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-0009&TipoItem=30029
+
+Endereço thunderbird:
+https://live.thunderbird.net/thunderbird/start?locale=pt-BR&version=68.10.0&channel=release&os=WINNT&buildid=20200629235513
 
 @author: marcelo.filho, Luiz.Rocha
 """
@@ -58,8 +55,13 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from zipfile import ZipFile
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
+from time import sleep
 from openpyxl import load_workbook
+import smtplib#ssl #Permite envio automágico de emails
+from email import encoders
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 
 def GetMail():
     #Constroi o email A1 do usuário da máquina
@@ -248,9 +250,14 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
         messagebox.showerror("Erro!",err)
         return "conex"
     
-    if ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200)) and not("Com Comentários" in req.text) and not("Em Revisao" in req.text): 
+    em_revi = ("Em Revisao" in req.text or "Criado/Em alteração" in req.text or "Alterar_sem_Subir_Revisao" in req.text or "Alterar sem Revisao" in req.text or
+               "Em aprovação EXT" in req.text or "Aprovado EXT" in req.text or "Alterar sem Subir Revisão" in req.text)
+    #print(em_revi)
+    req_certa = ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200))
+    #print(req_certa)
+    if req_certa and not("Com Comentários" in req.text) and not(em_revi): 
         #Se o documento estiver cadastrado e a resputa for 200 (online)
-        if ("Disponível para informação" in req.text or "Criado/Em alteração" in req.text): 
+        if ("Disponível para informação" in req.text or "Finalizado EXT" in req.text): 
             #Se for nulo, o documento deve ser liberado pelo setor de documentação
             print('A OS É = ' + str(os))
             if (str(os) in req.text): #Resolve o problema com as OS 
@@ -265,26 +272,30 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
                 except:
                     rev_gd = req.text.split('Revisao_do_cliente":')[1].split(",")[0].strip('"')
                 
-                #print("Rev GD = "+str(rev_gd))
+                print("Rev GD = "+str(rev_gd))
                 if m_rev(rev,rev_gd):
                     return True
                 else:                
-                    #print("Revisão errada "+str(rev))
+                    print("Revisão errada "+str(rev))
                     return "REV"
             else:
                 return "OS ERRADA"        
         else:
             return "nao" #Se não estiver disponível
-    elif "Incorrect Parameters" in req.text:
+    elif "Incorrect Parameters" in req.text and not("Com Comentários" in req.text) and not(em_revi):
+        print(f"incorrect {req.text}")
         return False
-    elif "Com Comentários" in req.text:
+    elif "Com Comentários" in req.text and not(em_revi):
         return "Letra"
     elif "No document with Name" in req.text:
+        print(f"incorrect no document {req.text}")
         return False
-    elif "Em Revisao" in req.text: #Mais um caso, se o documento estiver em revisão então esse documento vai para lista de erros
+    elif em_revi: 
+        #Mais um caso, se o documento estiver em revisão então esse documento vai para lista de erros
         return "em_rev"
     else: # Qualquer situação não mapeada irá disparar falso + ncad no console
         #print("n cad")
+        print(f"ELSE GERAL {req.text}")
         return False #Se não estiver cadastrado
 
 def p_chave(tit): # Essa função define a palavra chave do documento em função do título e da diciplina
@@ -454,6 +465,84 @@ def Verifica(direc,os,tipo): #Essa função verifica se estão corretos os parâ
         messagebox.showerror("ERRO!","Selecione corretamente o diretório do GreenDocs!")
         return False
 
+def tuple_lista(dicio_col):
+    """
+    Essa função recebe a coluna de um dicionário (Tuple) e retorna uma lista, auxiliando
+    o envio automágico de e-mails onde:
+    dicio_col: é a coluna em forma de dicionário e
+    return: Lista com os valores da coluna
+    """
+    #Coleta apenas a coluna com os codigos da GR
+    lista = [] #Cria a lista final com os códigos da GR
+    for cod in dicio_col.items():
+        lista.append(cod[1])
+    return lista
+    
+def envia_email(docs):
+    """
+    Envia e-mail automático para documentação a cada GR que é cadastrada 
+    docs: Dicionário com as informações dos documentos cadastrados
+    Não retorna valor, apenas executa a ação de enviar e-mails como resultado.
+    """
+    global cadastro, user_final, os, hj
+    us =  cadastro.parse(sheet_name=8) #Todos os e-mails x disciplina
+    emails = [] #Cria lista que irá receber os e-mails selecionados
+    
+    #Configura e-mail padrão de envio e 
+    port = 25 #Porta de envio dos emails automágicos
+    smtp_server = "smtp.a1.ind.br" #Servidor A1
+    env_email = "documentos@a1.ind.br"  # E-mail da documentação
+    senha = "!Engenhariaa1ind.." # Senha da documentação KKKKKK
+    nl = chr(10) #Permite pular linha em 'fstrings'
+    bar = "------------------------------------------------------------------------------"
+    
+    for disciplina in docs["disciplina"].drop_duplicates(): #Varre os dados da mesma disciplina dentro do OF
+        
+        dict_disc = docs[docs["disciplina"]==disciplina] #Cria o dicionário da disciplina em questão
+        emails = tuple_lista(us[us["Disciplina"] == disciplina]["Email"])
+        
+        #Quebra as colunas desse dicionário
+        cods_gr = tuple_lista(dict_disc["codigo_gr"]) #Coleta apenas a coluna com os codigos da GR
+        #datas_gr = tuple_lista(dict_disc["datas_gr"]) #Cria lista com as datas da GR
+        cods = tuple_lista(dict_disc["codigo"]) #Cria lista dos códigos de mesma disciplina
+        revs = tuple_lista(dict_disc["revisao"]) #Cria lista das revisões
+        titulos = tuple_lista(dict_disc["titulo"]) #Cria lista dos títulos
+        finalidades = tuple_lista(dict_disc["finalidade"]) #Cria lista das finalidades
+        tags = tuple_lista(dict_disc["tag"]) #Cria lista de todas as tags
+        texto = ""
+        
+        # Cria assunto e texto de corpo do e-mail
+        subject = f"DOCUMENTOS EXTERNOS DA OS {os} E DISCIPLINA {disciplina.split('- ')[1].upper()}, ENCONTRAM-SE CADASTRADOS!"
+        texto = f"Os documentos externos foram cadastrados por {user_final}, cujos códigos são:\n\n"
+        for i in range(0,len(cods),1):
+            texto += f"Código do Documento: {cods[i]}{nl}Revisão: {revs[i]}{nl}Título do Documento: {titulos[i]}{nl}"
+            texto += f"Finalidade: {finalidades[i]}{nl}Tag do Documento: {tags[i]}{nl}Código da GR: {cods_gr[i]}{nl}{bar}{nl}"
+        
+        texto += "\nE-mail automático enviado pela ferramenta A1_List_Doc."
+        print(emails)
+        #texto += "Se não fosse um teste, Esse e-mail iria para os seguintes endereços: \n"+str(emails)
+        #emails = ["marcelo.filho@a1.ind.br","orlando.junior@a1.ind.br","stefany.tortato@a1.ind.br"]
+        emails.append(env_email)
+        emails.append(GetMail())
+        # Cria uma mensagem com várias partes, assunto, etc...
+        message = MIMEMultipart()
+        message["From"] = env_email
+        message["To"] = ", ".join(emails) # Cria lista de e-mails separada por vírgulasenv_email
+        message["Subject"] = subject
+        #message["Bcc"] = ", ".join(emails)  # Cria lista de e-mails separada por vírgulas
+        meng = MIMEText(texto, "plain")
+        encoders.encode_base64(meng)
+        message.attach(MIMEText(texto, "plain")) #Anexa a mensagem ao e-mail
+        
+        #context = ssl.create_default_context()
+        corpo = message.as_string()
+        with smtplib.SMTP(smtp_server, port) as server:
+            #server.auth("NONE",env_email)
+            server.login(env_email,senha)
+            server.sendmail(env_email, emails, corpo.encode("utf-8"))
+    
+    server.quit() #Fecha o servidor após finalizar
+    
 def cadastra_LD(df):
     """
     Acrescenta o DataFrame [df] com os dados da LD processada e salva na planilha P:\APL\SEA\a1_list_doc.xlsx
@@ -507,12 +596,16 @@ def upload_lds(nome_lista,**kwargs):
     """
     Tal função realiza upload dos dois tipos de listas no greendocs, tanto as Novas quantos as com revisão letra em formato de LD.
     """
-    global dir_doc, tipo_item, authen, user_final, os, cadastro, pasta, main_url, header
+    global dir_doc, tipo_item, authen, user_final, os, cadastro, pasta, main_url, header, hj
     lista_novos = ""
     arq_blank_new = []
+    disc_doc = DataFrame({})
     label = kwargs.get("label") # Carrega label pa
     windup = True  # Variável de controle do tipo de LD
     disciplinas = cadastro.parse(sheet_name=1) #Carrega o book das disciplinas
+
+    txt_dt = open(dir_doc+"/Relatorio_tempo.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+    txt_dt.write("TEMPO DE CADASTRO: ")
 
     dir_FILE = askopenfilename()
     try:
@@ -554,6 +647,9 @@ def upload_lds(nome_lista,**kwargs):
                 label.configure(text="Iniciando Upload dos novos")
                 label.update()
             f = ld_new.shape[0]+1
+            
+            ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
+            
             for i in range(f): #Esse for varre por linha a planilha selecionada
                 if(i>0 and i<=ld_new.shape[0]): #Pula as linhas do cabeçalho
                     
@@ -564,9 +660,9 @@ def upload_lds(nome_lista,**kwargs):
                         ext_arq = arq.split(".")[-1]
                         ext = "." + ext_arq
                         arq_name = arq.replace(ext,"")
-                        if not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in ld_new_xlrd.cell(rowx=i,colx=1).value) or 
-                               (arq_name in ld_new_xlrd.cell(rowx=i,colx=2).value) or (arq_name in ld_new_xlrd.cell(rowx=i,colx=3).value)) and not(".zip" in arq and (arq[2]=="-") and 
-                               (len(arq) < 15)):
+                        if (not((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) and ((arq_name in ld_new_xlrd.cell(rowx=i,colx=0).value) or 
+                               (arq_name in ld_new_xlrd.cell(rowx=i,colx=2).value) or (arq_name in ld_new_xlrd.cell(rowx=i,colx=4).value)) and 
+                               not(".zip" in arq and (arq[2]=="-") and (len(arq) < 15))):
                             arq_lin = arq #Arquivo da linha em questão
                         elif ((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) or (".zip" in arq):
                             print(arq)
@@ -665,6 +761,9 @@ def upload_lds(nome_lista,**kwargs):
                                 tg = tg.replace(";;","")
                             tag = tg
                             
+                            if ".0" in rev_doc:
+                                rev_doc.replace(".0","")
+                            
                             # Será cadastrado manualmente no sistema do GD
                             if autor == "A1":
                                 autor = "A1 Engenharia"
@@ -701,12 +800,19 @@ def upload_lds(nome_lista,**kwargs):
                             url = f'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                             req_pdate = put(update_url, auth=authen, headers = header)
                             print(dir_doc + "/" + arq_lin)
+                            
+                            print("A REVISÃO É EXATAMENTE: "+str(rev_doc))
+                            
                             try:
                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                 r = put(url,files=up,auth=authen)
                                 if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text))): #Se der erro de upload ele vai para o TXT
                                     arq_blank_new.append("O arquivo ("+str(arq_lin)+") de código: " +str(cod)+ " Apresentou no Upload o status: \n" +str(r.text)+" Cod.req = "+str(r.status_code)+"\nGR: " + str(cod_gr))
-
+                                else: #Se n deu erro, coloca codigo e disciplina na lista
+                                    if main_url == "greendocs.a1.ind.br":
+                                        data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
+                                                                           "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
+                                        disc_doc = disc_doc.append(data_doc,ignore_index=True)
                             except Exception as ex:
                                 arq_blank_new.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex)+"\nGR = "+str(cod_gr))
                             
@@ -734,7 +840,9 @@ def upload_lds(nome_lista,**kwargs):
                                 messagebox.showerror("Erro de Autenticação","Verifique se o login e senha mestres continuam os mesmos no caminho secreto!") 
                                 #O CAMINHO SECRETO É = P:/APL/SEA/A1Ferramentas/greendocs.txt
                             elif r.status_code != 401 and r.status_code != 200:
-                                messagebox.showerror("ERRO GERAL","Erro número: " + str(r.status_code) + "\n Status: " + str(r.raise_for_status())) #P:/APL/SEA/A1Ferramentas/greendocs.txt
+                                messagebox.showerror("ERRO GERAL","Erro número: " + str(r.status_code) + "\n Status: " + str(r.raise_for_status())) 
+                                #P:/APL/SEA/A1Ferramentas/greendocs.txt
+                            
                         if label: #Cria barra de progresso
                             label.place(width=int(400*n_doc/n_arqs))
                             if 100*n_doc/n_arqs > 10 and 100*n_doc/n_arqs <= 100:
@@ -747,10 +855,22 @@ def upload_lds(nome_lista,**kwargs):
                             n_doc += 1
                     else:
                         arq_blank_new.append(arq_tx_new) #Incrementa lista dos arquivos que não estão com nomes nas LDS
+                    
             #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
             #ldcad = DataFrame({"COD":[dir_doc+"/"+nome_lista+".xlsx"],"DATA":[hj],"USER":[user_final]})
             #cadastra_LD(ldcad) # Realiza cadastro da LD em um banco de dados
             ver_pend(ld_new_xlrd,nome_lista) #Assim que termina de varrer a planilha verifica se está em pendência
+            if disc_doc.size > 0: #Seo dataframe não estiver vazio, dispara e-mail
+                try: #Tenta enviar e-mail
+                    label.place(width=400)
+                    label.configure(text="Enviando e-mails")
+                    label.update()
+                    envia_email(disc_doc)
+                except: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
+                    label.place(width=400)
+                    label.configure(text="Erro ao Enviar e-mails")
+                    label.update()
+                    sleep(2)
         else:
             messagebox.showinfo("Aviso","Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
             return
@@ -764,13 +884,28 @@ def upload_lds(nome_lista,**kwargs):
         return
     else:
         messagebox.showinfo("Aviso","Todos os Uploads foram realizados com Sucesso!")
+    
+    try:
+        tf = datetime.now() #Reeinicia a variável tf do tempo final da GR
+        dt = tf - ti #Recalcula o tempo que levou para fazer a GR
+        mi = int(dt.total_seconds())
+        if int(mi/60)>0: #Se deu pelo menos 1 minuto
+            minu = f"{int(mi/60)} Minutos e "
+        else: #Senão, deixa só os segundos
+            minu = ""
+        txt_dt.write(f"A GR: {cod_gr} levou {minu}{int(mi%60)} segundos para ser cadastrada") #Escreve essa frase no arquivo selecionado
+        #txt_dt.close()
+    except Exception as ex:
+        print(f"Deu erro no cadastro desso arquivo de tempo: {ex}")
+    
     lista_novos = ""
     label.place(width=400)
-    label.configure(text="100%")
+    label.configure(text="100%") #Atualiza os labels para 100%
     label.update()
-
+    txt_dt.close() #Fecha o txt de relatório do tempo
+    
 def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
-    global dir_doc, ld_gerada, ld, label, cadastro, tipo_item, user_final, main_url, header, os
+    global dir_doc, ld_gerada, ld, label, cadastro, tipo_item, user_final, main_url, header, os, hj
     
     tipos_item = cadastro.parse(sheet_name=2)
     tipo_itens = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
@@ -814,6 +949,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
         ld2 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos já cadastrados
         ld3 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos já cadastrados COM LETRA NA REVISÃO
         ld4 = DataFrame({}) #Cria um dataframe vazio para ser preenchido com a lista de documentos já cadastrados COM REVISÃO MENOR
+        disc_doc = DataFrame({}) #Cria um dataframe vazio para ser preenchido com os dados de documentos para envio de e-mail
         
         try: #Tenta listar os arquivos do diretório, caso não consiga o programa volta ao menu anterior
             FILES = listdir(dir_doc)
@@ -829,12 +965,14 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                 messagebox.showerror("Erro Fatal","Status do Erro = " + str(ex))
 
             ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
+            txt_dt = open(dir_doc+"/Relatorio_tempo.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+            txt_dt.write("TEMPO DE CADASTRO:\n")
             
             for FILE in FILES:
                 if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
                     qtd_gr +=1
                     
-            for FILE in FILES:
+            for FILE in FILES: #Encontra a GR dentro das GRs da pasta
                 if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
                     book = xlrd.open_workbook(dir_doc + "/" + FILE) #abre a workbook que contém o arquivo da vez
                     nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
@@ -848,6 +986,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                     
                     n_doc = 1
                     n_arqs = lis_doc.nrows - 8
+                    ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
                     
                     for i in range(lis_doc.nrows): #Esse for varre por linha a planilha selecionada
                         if(i>8 and i<=lis_doc.nrows): #Pula as linhas do cabeçalho
@@ -918,15 +1057,17 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     n_doc += 1
                                     
                                 #Tratando as revisões com formatação errônea
-                                rev_doc = lis_doc.cell(rowx=i,colx=10).value
+                                rev_doc = str(lis_doc.cell(rowx=i,colx=10).value)
                                 if ("_" in rev_doc) and not(("Commented" in rev_doc) or ("comment" in rev_doc) or ("commented" in rev_doc) or ("Comment" in rev_doc) or ("*" in rev_doc)):
                                     rev_doc = rev_doc.split("_")[0] #Pega o número
                                 elif ("Commented" in rev_doc) or ("comment" in rev_doc) or ("commented" in rev_doc) or ("Comment" in rev_doc) or ("*" in rev_doc):
                                     rev_doc = f'{rev_doc[0]}'+"*"
                                     finalidade_final = "Com Comentários"
-                                elif "**" in rev_doc:
+                                elif "**" in rev_doc: # Se houver dois asteriscos na revisão da GR, trocar por .0
                                     rev_doc = f'{rev_doc[0]}'+".0"
                                     finalidade_final = "Com Comentários"
+                                elif ".0" in rev_doc:
+                                    rev_doc = rev_doc.replace(".0","")
                                 
                                 #Tratativa da finalidade do documento
                                 if lis_doc.cell(rowx=i,colx=11).value == "Certified":
@@ -940,7 +1081,14 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 titulo = lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value
                                 cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
                                 cod_gr = lis_doc.cell(rowx=5,colx=1).value #Recebe o código da GR
-                                data_gr = lis_doc.cell(rowx=6,colx=1).value #Recebe a data da GR 
+                                dt_gr = lis_doc.cell_value(rowx=6,colx=1)#.value #Recebe a data da GR 
+                                
+                                try: #Tenta as conversões da data
+                                    dt_gr1 = datetime(*xlrd.xldate_as_tuple(dt_gr, book.datemode))
+                                    date_gr = str(dt_gr1).strip(" 00:00:00").replace("-","/")
+                                    data_gr = date_gr[8:10]+date_gr[4:8]+date_gr[0:4]
+                                except: #Se não conseguiu é porque já está formatado, então só assume o mesmo valor
+                                    data_gr = dt_gr
                                 tg = lis_doc.cell(rowx=i,colx=8).value #Recebe o TAG do documento em questão
                                 
                                 if tg == " " or tg == "":
@@ -973,7 +1121,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 else: # Se nenhum dos dois for nulo, ou nenhum for igual carrega-se a revisão do documento nas revisões dos clientes
                                     rev_doc1 = rev_doc
                                     rev_doc2 = rev_doc
-
+                                    
                                 #Gera o dataframe principal com todos os casos
                                 df = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
                                                  "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
@@ -998,12 +1146,17 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                         print(str(cod) + " Revisão com letra e ainda por cima comentado...")
                                         next
                                 
-                                if cons_nome(cod,rev_doc) == "em_rev":
+                                if cons_nome(cod,rev_doc) == "em_rev": #Tb vaoi pro revisão
                                     arq_blank.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido a este estar 'EM REVISÃO' no sistema, será alocado em LIST_DOC_TODOS \nGR: " + str(FILE.strip(".xlsx")))
+                                    df3 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
+                                                     "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
+                                                     "NOME DOC":[titulo], "CATEGORIA":[np.nan],
+                                                     "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
+                                                     "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                                    ld3 = ld3.append(df3,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+                                    gera_rev = True
                                     next # Vai direto ao próximo, não faz nada
                                 
-                                if cons_nome(cod,rev_doc) == "REV":
-                                    rev_menor = True
                                 #A condição abaixo verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
                                 if (cons_nome(lis_doc.cell(rowx=i,colx=3).value,rev_doc) == False):
                                     
@@ -1038,8 +1191,13 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             try:
                                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                                 r = put(urlf,files=up,auth=authen)
-                                                if "3" in r.text:
+                                                if "3" in r.text or "404" in r.text:
                                                     arq_blank.append("O arquivo ("+str(arq_lin)+") NOVO de código: " +str(cod)+ " Apresentou no Upload o status: \n" +str(r.text)+" Cod.req = "+str(r.status_code)+"\nGR: " + str(FILE.strip(".xlsx")))
+                                                else: #Se n deu erro, coloca codigo e disciplina na lista
+                                                    if main_url == "greendocs.a1.ind.br":
+                                                        data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
+                                                                           "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
+                                                        disc_doc = disc_doc.append(data_doc,ignore_index=True)
                                             except Exception as ex:
                                                 arq_blank.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex))
                                             
@@ -1079,8 +1237,10 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 if cons_nome(cod,rev_doc) == "OS ERRADA":
                                     arq_blank.append("O arquivo: "+ str(arq_lin)+" está presente em outra OS. Com isso, o cod = "+str(cod)+" Foi recriado em paralelo.")
                                     next
+                                if cons_nome(cod,rev_doc) == "REV":
+                                    rev_menor = True
                                 #print("Cadastro: ", (cadastrado == True) and not(gera_novo))
-                                if (cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor): #Documentos já cadastrados com revisão maior
+                                if ((cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor)): #Documentos já cadastrados com revisão maior
                                         #Gerando o DataFrame com as informações da linha, uma linha por vez
                                         #cod = lis_doc.cell(rowx=i,colx=3).value
                                         df2 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
@@ -1169,10 +1329,16 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             print("Pdate Status: ",req_pdate.status_code)
                                             print("Status liberação: "+str(req_lib.status_code))
                                             print("\n---------------------cad---------------------\n")
-                                    
-                                            if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text))): #Se der erro de upload ele vai para o TXT
+                                            
+                                            if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text)) or "<head>" in req_pdate.text): #Se der erro de upload ele vai para o TXT
                                                 arq_blank.append("O arquivo ("+str(arq_lin)+") de código: " +str(cod)+ " Apresentou no Upload o status: \n" +str(r.text)+" Cod.req = "+str(r.status_code)+"\nGR: " + str(FILE.strip(".xlsx")))
                                                 next #Pula ao próximo arquivo sem fazer upload
+                                            else: #Se n deu erro, coloca codigo e disciplina na lista
+                                                if main_url == "greendocs.a1.ind.br": # se estiver na produção
+                                                    data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
+                                                                           "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
+                                                    disc_doc = disc_doc.append(data_doc,ignore_index=True)
+                                                
                                         except Exception as ex:
                                             arq_blank.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex)+"\nGR: " + str(FILE.strip(".xlsx")))
                                             next #Pula ao próximo arquivo sem fazer upload
@@ -1188,13 +1354,27 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
                                 arq_blank.append("Não houve correspondência do arquivo ("+ str(arq_tx)+") de código "+str(lis_doc.cell(rowx=i,colx=3).value)+" na GR = " + str(FILE.strip(".xlsx")))
                                 next
-
+                        
                         next
+                    
+                    try:
+                        tf = datetime.now() #Reeinicia a variável tf do tempo final da GR
+                        dt = tf - ti #Recalcula o tempo que levou para fazer a GR
+                        mi = int(dt.total_seconds()) #Calcula os minutos
+                        if int(mi/60)>0: #Se deu pelo menos 1 minuto
+                            minu = f"{int(mi/60)} Minutos e "
+                        else: #Senão, deixa só os segundos
+                            minu = ""
+                        txt_dt.write(f"\nA GR: {cod_gr} levou {minu}{int(mi%60)} segundos para ser cadastrada\n") #Escreve essa frase no arquivo selecionado
+                        #txt_dt.close()
+                    except Exception as ex:
+                        print(f"Deu erro no cadastro desso arquivo de tempo: {ex}")
                     
                     gr_ok += 1
             
             lb_qtd.configure(text="Barra de Progresso: "+str(gr_ok)+"/"+str(qtd_gr),anchor="center") #Atualiza progresso total
             label.update()
+            txt_dt.close()
             try: #Tenta salvar
                 p = 0
                 if gera_novo == True: 
@@ -1255,14 +1435,27 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_REV_MENOR_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                                 ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                                 ver_pend(ld_todas_xlrd,"Lista_Pend_REV_MENOR_")
-                                
+                
+                if disc_doc.size > 0: #Se o dataframe não estiver vazio, dispara e-mail
+                    try: #Tenta enviar e-mail
+                        label.place(width=400)
+                        label.configure(text="Enviando e-mails")
+                        label.update()
+                        envia_email(disc_doc)
+                    except Exception as ex: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
+                        label.place(width=400)
+                        label.configure(text="Erro ao Enviar e-mails")
+                        label.update()
+                        sleep(2)
+                        messagebox.showwarning("Erro ao enviar E-mails",f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
+                        
                 #Informa o usuário
                 label.place(width=400)
                 label.configure(text="100%")
                 label.update()
                 messagebox.showinfo("Sucesso!","A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
             else:
-                messagebox.showinfo("Erro!","Nenhuma das LD´s puderam ser geradas")
+                messagebox.showinfo("Erro!","Nenhuma das LD´s foram geradas")
         #print("ARQUIVOS EM BRANCO: \n",arq_blank)
         
         if len(arq_blank) > 0: #Se a lista de documentos cagados for maior que zero, então:
@@ -1307,7 +1500,7 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     try: #tENTA CARREGAR A PLANILHA COM O BD
         cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
     except: #Se não conseguir pede ao usuário fechar
-        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:\APL\SEA\a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
+        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:/APL/SEA/a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
     area_os = cadastro.parse()
     tipos_item = cadastro.parse(sheet_name=2)
     unidades = cadastro.parse(sheet_name=5)

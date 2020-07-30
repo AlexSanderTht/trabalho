@@ -264,6 +264,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     eng = kwargs.get("eng")    
     if not title_list:
         if tipo_lista != 'controladoria':
+            title_list = pyxl_wb.sheetnames
             ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
         else:
             ignore_title = pyxl_wb.sheetnames
@@ -278,7 +279,8 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                 raise Exception(f"A planilha {title} está faltando no documento da revisão atual!")
     #print(title_list)
     ignore_index = ['mat_sec', 'lst_sec', 'lst_pri', 'lst_iso']
-    for title in title_list:
+    for title in pyxl_wb.sheetnames:
+        if title not in ignore_title:
             #print(title)
             if tipo_lista == "controladoria":
                 pd_title = 'Extrato'
