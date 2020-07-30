@@ -578,7 +578,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
                         ind_str = -1
                         for i in range(6):
                             ind_str = fin_str.index(' ', ind_str+1)
-                        if greendocs_data[key] not in fin_str[:ind_str]:
+                        if greendocs_data[key] not in fin_str[:ind_str+1]:
                             erro = True
                 elif key == 'Numero_Revisao':
                     if '.dwg' in file:
@@ -667,18 +667,18 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
                 flx = f'RevisaoDocumento={rev}&AtividadeDestino={atividade_destino}'#Em Alteração, mesmo arquivo
                 new = (True, '}')
             else:
-                revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'), 
-                    'Para Informação':(' FI ', 'for information'), 'Para Comentários':(' CO ', 'for comments'), 
-                    'Liberado para Execução':(' RE ','released for execution'), 
-                    'Liberado para Detalhamento':(' RD ', 'released for detailing'),
-                    'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','cancelled'),
+                revision = {'Preliminar':(' pr ', 'preliminary'), 'Para Aprovação':(' fa ', 'for approval'), 
+                    'Para Informação':(' fi ', 'for information'), 'Para Comentários':(' co ', 'for comments'), 
+                    'Liberado para Execução':(' re ','released for execution'), 
+                    'Liberado para Detalhamento':(' rd ', 'released for detailing'),
+                    'Conforme Construído':(' ab ', 'as built'), 'Cancelado':(' ca ','cancelled'),
                     'Certificado':(' ', 'certified')}
                 fin_str = filter_str(text_data.replace('\n', ' '),
                                              [('rev.', None), (f' {rev} ', None)])
                 ind_str = -1
                 for i in range(6):
                     ind_str = fin_str.index(' ', ind_str+1)
-                fin_str = fin_str[:ind_str]   
+                fin_str = fin_str[:ind_str+1]   
                 finalidade = ''
                 for key in revision:
                     if revision[key][0] in fin_str or revision[key][1] in fin_str:

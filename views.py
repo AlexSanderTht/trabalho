@@ -92,8 +92,8 @@ def bar(requests):
 
 
 def bar2(requests):
-    result = go_to_sleep.delay(10)
-    return render(requests, 'bar2.html', context={'task_id': result.task_id})
+    go_to_sleep.delay(5)
+    return render(requests, 'bar2.html')
 
 
 def manual(requests):
