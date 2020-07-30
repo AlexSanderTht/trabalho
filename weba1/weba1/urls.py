@@ -16,7 +16,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 import sys
-sys.path.append('U:/Programas/A1/a1ferramentas')
+sys.path.append(r'C:\A1Fer\htdocs\a1ferramentas')
 from views import (home, manual, bar, robodoc, a1mat_list, a1rev, bar2)
 
 
