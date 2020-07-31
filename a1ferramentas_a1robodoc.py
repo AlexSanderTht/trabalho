@@ -765,10 +765,8 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
         ambiente = 'a1.hom.greendocs.net'
     else:
         ambiente = 'greendocs.a1.ind.br'
-    try:
-        list_docs = get_list_docs(tipo_item, ambiente, path)
-    except Exception as exc:
-        raise self.retry(exc=exc, countdown=60)
+    list_docs = get_list_docs(tipo_item, ambiente, path)
+    int('1,5')
     progress_recorder.set_progress(1, 1, 'Documentos listados')
     #Faz a verificação em cada documento.
     tam = len(list_docs)
