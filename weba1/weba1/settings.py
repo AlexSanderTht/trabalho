@@ -23,7 +23,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['mic-314', 'localhost', '127.0.0.1']
 
