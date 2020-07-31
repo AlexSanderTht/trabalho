@@ -61,7 +61,7 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
     url = f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception(f'Erro 1: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+        raise Exception(f'Erro 3: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     arq = ospath.join(path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
     url2 = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -70,7 +70,7 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
     return arq
 
 
-def get_list_docs(tipo_item, ambiente, path=None):
+def get_docs(tipo_item, ambiente):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -81,8 +81,6 @@ def get_list_docs(tipo_item, ambiente, path=None):
         id do tipo_item, ambiente do greendocs.
     ambiente: str
         Endereço do ambiente de homologação ou de produção.
-    path : list, optional
-        Lista com o caminho de cada arquivo.
 
     Raises
     ------
@@ -91,44 +89,28 @@ def get_list_docs(tipo_item, ambiente, path=None):
 
     Returns
     -------
-    tmp : str
-        Caminho onde os arquivos de report foram salvos.
+    path : list
+        Lista com o caminho de cada arquivo.
 
     """
-    list_docs = []
-    raise Exception('Erro linha 99 robodoc')
-    if tipo_item not in (30083, 30024):
-        raise Exception('Erro 2: tipo_item {tipo_item} fornecido não foi mapeado.')
-    elif path:
-        if type(path) != list:
-            raise Exception('Erro 3: path deve ser uma lista.')
-        for file in path:
-            ext = file.split('.')[-1]
-            nome_doc = ospath.basename(file).replace('.' + ext, '')
-            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
-                list_docs.append((file, nome_doc))
+    if tipo_item == 30083:
+        projeto = 30030
     else:
-        if tipo_item == 30083:
-            projeto = 30030
-        else:
-            raise Exception(f'Erro 4: As pendências não foram mapeadas para {tipo_item}')
-        tmp_download = create_path()
-        # Verifica se o documento está em pendência.
-        url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-                '{16:"0|_|Documentos - Verificação DH - Execução"}')
-        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        response1 = request1.json()
-        url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-                '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
-        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        response2 = request2.json()
-        response = response1 + response2
-        list_docs = [(download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente),
-                      x['Nome_Documento']) for x in response]
-    return list_docs
-
-
-
+        raise Exception(f'Erro 2: As pendências não foram mapeadas para {tipo_item}')
+    tmp_download = create_path()
+    # Verifica se o documento está em pendência.
+    url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+            '{16:"0|_|Documentos - Verificação DH - Execução"}')
+    request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    response1 = request1.json()
+    url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+            '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
+    request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    response2 = request2.json()
+    response = response1 + response2
+    path = [download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
+            for x in response]
+    return path
 
 
 def get_response(nome_doc, tipo_item, ambiente, ext=None):
@@ -765,11 +747,22 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
         ambiente = 'a1.hom.greendocs.net'
     else:
         ambiente = 'greendocs.a1.ind.br'
-    try:
-        list_docs = get_list_docs(tipo_item, ambiente, path)
-    except Exception as exc:
-        raise self.retry(exc=exc)
-    progress_recorder.set_progress(1, 1, 'Documentos listados')
+    if tipo_item not in (30083, 30024):
+        raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
+    if not path:
+        path = get_docs(tipo_item, ambiente)
+    elif type(path) != list:
+        raise Exception('Erro 4: path deve ser uma lista.')
+    list_docs = []
+    tam = len(path)
+    c=1
+    for file in path:
+        ext = file.split('.')[-1]
+        nome_doc = ospath.basename(file).replace('.' + ext, '')
+        if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
+            list_docs.append((file, nome_doc))
+        progress_recorder.set_progress(c, tam, f'Listando arquivos')
+        c+=1
     #Faz a verificação em cada documento.
     tam = len(list_docs)
     c=1
