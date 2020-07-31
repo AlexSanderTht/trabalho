@@ -2,8 +2,8 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/a1ferramentas_a1robodoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1robodoc.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -204,7 +204,7 @@
       <workItem from="1596132175300" duration="626000" />
       <workItem from="1596194647184" duration="15021000" />
       <workItem from="1596213503710" duration="6000" />
-      <workItem from="1596214198198" duration="34000" />
+      <workItem from="1596214198198" duration="193000" />
     </task>
     <servers />
   </component>
