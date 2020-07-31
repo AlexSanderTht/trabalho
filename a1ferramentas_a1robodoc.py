@@ -731,7 +731,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
         reason = f'{reason} sem sucesso.'
     return reason
 
-@shared_task(bind=True, max_retries=2)
+@shared_task(bind=True, max_retries=2, default_retry_delay=30)
 def check_files(self, tipo_item, tmp, teste=False, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
