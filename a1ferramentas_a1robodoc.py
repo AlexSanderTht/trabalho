@@ -23,68 +23,13 @@ from pdf2image import convert_from_path
 from PIL import Image
 from numpy import array
 from ezdxf import readfile
-#from celery import shared_task
-#from celery_progress.backend import ProgressRecorder
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
 
 from a1ferramentas_a1rev import create_path, zip_path
 #a1.hom.greendocs.net
 #greendocs.a1.ind.br
-
-
-def get_list_docs(tipo_item, ambiente, path=None):
-    """
-    Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
-    ao final retorna um relatório do que foi revisado.
-
-    Parameters
-    ----------
-    tipo_item : int
-        id do tipo_item, ambiente do greendocs.
-    ambiente: str
-        Endereço do ambiente de homologação ou de produção.
-    path : list, optional
-        Lista com o caminho de cada arquivo.
-
-    Raises
-    ------
-    Exception
-        Caso o tipo item informado não tenha sido mapeado.
-
-    Returns
-    -------
-    tmp : str
-        Caminho onde os arquivos de report foram salvos.
-
-    """
-    list_docs = []
-    if tipo_item not in (30083, 30024):
-        raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
-    elif path:
-        if type(path) != list:
-            raise Exception('Erro 2: path deve ser uma lista.')
-        for file in path:
-            ext = file.split('.')[-1]
-            nome_doc = ospath.basename(file).replace('.' + ext, '')
-            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
-                list_docs.append((file, nome_doc))
-    else:
-        if tipo_item == 30083:
-            projeto = 30030
-        else:
-            raise Exception(f'Erro 3: As pendências não foram mapeadas para {tipo_item}')
-        # Verifica se o documento está em pendência.
-        url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-                '{16:"0|_|Documentos - Verificação DH - Execução"}')
-        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        response1 = request1.json()
-        url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-                '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
-        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        response2 = request2.json()
-        response = response1 + response2
-        list_docs = [('', x['Nome_Documento']) for x in response]
-    return list_docs
 
 
 def download_doc(nome_doc, tipo_item, path, ambiente):
@@ -116,13 +61,73 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
     url = f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception(f'Erro 4: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+        raise Exception(f'Erro 1: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     arq = ospath.join(path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
     url2 = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     with open(arq, 'wb') as file:
         file.write(request2.content)
     return arq
+
+
+def get_list_docs(tipo_item, ambiente, path=None):
+    """
+    Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
+    ao final retorna um relatório do que foi revisado.
+
+    Parameters
+    ----------
+    tipo_item : int
+        id do tipo_item, ambiente do greendocs.
+    ambiente: str
+        Endereço do ambiente de homologação ou de produção.
+    path : list, optional
+        Lista com o caminho de cada arquivo.
+
+    Raises
+    ------
+    Exception
+        Caso o tipo item informado não tenha sido mapeado.
+
+    Returns
+    -------
+    tmp : str
+        Caminho onde os arquivos de report foram salvos.
+
+    """
+    list_docs = []
+    if tipo_item not in (30083, 30024):
+        raise Exception('Erro 2: tipo_item {tipo_item} fornecido não foi mapeado.')
+    elif path:
+        if type(path) != list:
+            raise Exception('Erro 3: path deve ser uma lista.')
+        for file in path:
+            ext = file.split('.')[-1]
+            nome_doc = ospath.basename(file).replace('.' + ext, '')
+            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
+                list_docs.append((file, nome_doc))
+    else:
+        if tipo_item == 30083:
+            projeto = 30030
+        else:
+            raise Exception(f'Erro 4: As pendências não foram mapeadas para {tipo_item}')
+        tmp_download = create_path()
+        # Verifica se o documento está em pendência.
+        url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Execução"}')
+        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response1 = request1.json()
+        url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
+        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response2 = request2.json()
+        response = response1 + response2
+        list_docs = [(download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente),
+                      x['Nome_Documento']) for x in response]
+    return list_docs
+
+
+
 
 
 def get_response(nome_doc, tipo_item, ambiente, ext=None):
@@ -725,8 +730,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
         reason = f'{reason} sem sucesso.'
     return reason
 
-
-def check_files(tipo_item, teste=False, path=None):
+@shared_task(bind=True)
+def check_files(self, tipo_item, tmp, teste=False, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -735,6 +740,8 @@ def check_files(tipo_item, teste=False, path=None):
     ----------
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
+    tmp : str
+        Caminho onde os arquivos de report serão salvos.
     teste: bool
         Caso verdadeiro utiliza o ambiente de homologação.
     path : list, optional
@@ -751,22 +758,27 @@ def check_files(tipo_item, teste=False, path=None):
         Caminho onde os arquivos de report foram salvos.
 
     """
-    # Cria a pasta dos reports.
-    tmp = create_path()
+    # Verifica o ambiente.
+    progress_recorder = ProgressRecorder(self)
     if teste:
         ambiente = 'a1.hom.greendocs.net'
     else:
         ambiente = 'greendocs.a1.ind.br'
+    progress_recorder.set_progress(0, 1, 'Listando os documentos')
     list_docs = get_list_docs(tipo_item, ambiente, path)
+    progress_recorder.set_progress(1, 1, 'Documentos listados')
     #Faz a verificação em cada documento.
+    tam = len(list_docs)
+    c=1
     for file, nome_doc in list_docs:
         print(file, nome_doc)
-        if not file:
-            file = download_doc(nome_doc, tipo_item, tmp, ambiente)
+        progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
         ext = file.split('.')[-1].lower()
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
+        progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
         #Verifica o tipo de arquivo para obter os textos.
         text_data, code_error = text_from_file(file)
+        progress_recorder.set_progress(2, 5, f'Arquivo {c} de {tam}')
         #Caso o template tenha a tag.
         if code_error:
             text_error = {0: code_error}
@@ -774,8 +786,10 @@ def check_files(tipo_item, teste=False, path=None):
             text_error = get_text_error(text_data, greendocs_data, file, tipo_item, ambiente)#Corrigir para outros ambientes.
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
+        progress_recorder.set_progress(3, 5, f'Arquivo {c} de {tam}')
         rev = int(greendocs_data['Numero_Revisao'])
         reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente)#Corrigir para outros ambientes.
+        progress_recorder.set_progress(4, 5, f'Arquivo {c} de {tam}')
         with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
             file_name = ospath.basename(file)
             new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
@@ -783,6 +797,8 @@ def check_files(tipo_item, teste=False, path=None):
             new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
             new_file.write(f'Reason: {reason}\n')
             new_file.write(f'\n{"-"*200}\n\n')
+        progress_recorder.set_progress(5, 5, f'Arquivo {c} de {tam}')
+        c+=1
     #Faz um zip da pasta com os reports
     zip_path(tmp)
-    return tmp+'.zip'
+    return 'Done'

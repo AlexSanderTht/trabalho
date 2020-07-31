@@ -65,10 +65,6 @@
 			color: black
 		}
 
-		#indicatorContainerWrap,#indicatorContainer{
-			display:inline-block;
-			position:relative;
-		}
 		#prgLogo{
 			position:absolute;
 			height:60px;
@@ -113,12 +109,17 @@
             </table>
         </fieldset>
 	</form>
-    <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc; margin-top: 10px">
-        <div id="indicatorContainerWrap", style="margin-left: 100px">
-            <div id="indicatorContainer"></div>
+    <form action="{% url 'robodoc' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+        {% csrf_token %}
+        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc; margin-top: 10px">
+            <div class='progress-wrapper'>
+                <div id='progress-bar' class='progress-bar' style="background-color: #f58c32; width: 0%;">&nbsp;</div>
+            </div>
+            <div id="progress-bar-message">Waiting for progress to start...</div>
             <img src="{% static 'favicon.png'%}"  id="prgLogo"/>
-	    </div>
-    </fieldset>
+        </fieldset>
+    </form>
+    <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
 	<script type="text/javascript">
 
 		function clicked(name){
@@ -139,25 +140,19 @@
 			}
 		}
 
-		var radialObj = radialIndicator('#indicatorContainer', {
-			barColor: '#f58c32',
-			minValue: 0,
-			maxValue: 100,
-			displayNumber : false,
-		});
+		var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
 
-		var i = 0;
-		function myLoop() {
-		  setTimeout(function() {
-			radialObj.value(i);
-			i++;
-			if (i > 100) {
-			  i=0;
-			}
-			myLoop();
-		  }, 10)
-		}
-		myLoop();
+        function customResult(resultElement, result) {
+        document.getElementById('auto-download').submit();
+        $( resultElement ).append(
+           $('<p>').text('Sum of all seconds is ' + result)
+        );
+
+        }
+
+        CeleryProgressBar.initProgressBar(progressUrl, {
+            onResult: customResult,
+        })
 	</script>
 </body>
 </html>

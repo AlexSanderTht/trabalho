@@ -18,7 +18,7 @@ from ldap3 import Server, Connection
 
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso
-from a1ferramentas_a1rev import rev_xlsx
+from a1ferramentas_a1rev import rev_xlsx, create_path
 from task_test import go_to_sleep
 
 
@@ -41,7 +41,7 @@ def upload(path):
     list_files = []
     for file in path:
         fs.save(file.name, file)
-        list_files.append(tmp+'\\'+file.name)
+        list_files.append(os.path.join(tmp, file.name))
     return list_files
 
 
@@ -92,9 +92,8 @@ def bar(requests):
 
 
 def bar2(requests):
-    print(BASE_DIR, requests.method)
+
     if requests.method == 'POST':
-        print(BASE_DIR)
         return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'),
                             content_type='application/pdf')
     task = go_to_sleep.delay(5)
@@ -116,8 +115,19 @@ def robodoc(requests):
             path = upload(requests.FILES.getlist('path'))
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
-            report = check_files(tipo_item, ambiente, path)
-            return FileResponse(open(report, 'rb'), content_type='application/zip')
+            tmp = create_path()
+            requests.session['files'] = tmp+'.zip'
+            task = check_files.delay(tipo_item, tmp, ambiente, path)
+            return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
+        elif requests.method == 'GET':
+            report = requests.session.get('files')
+            try:
+                report = open(report, 'rb')
+            except:
+                report = None
+            if report:
+                del requests.session['files']
+                return FileResponse(report, content_type='application/zip')
         return HttpResponse(temp.render({}, requests))
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
