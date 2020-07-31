@@ -759,7 +759,8 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
 
     """
     # Verifica o ambiente.
-    raise Exception('Erro aqui')
+    self.retry(exc=Exception('Erro aqui'))
+    return 'Error'
     progress_recorder = ProgressRecorder(self)
     if teste:
         ambiente = 'a1.hom.greendocs.net'
