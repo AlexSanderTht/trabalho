@@ -769,6 +769,7 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
     #Faz a verificação em cada documento.
     tam = len(list_docs)
     c=1
+    raise Exception('Erro aqui')
     for file, nome_doc in list_docs:
         print(file, nome_doc)
         ext = file.split('.')[-1].lower()
