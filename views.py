@@ -92,10 +92,15 @@ def bar(requests):
 
 
 def bar2(requests):
-
     if requests.method == 'POST':
-        return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'),
-                            content_type='application/pdf')
+        report = requests.session.get('files')
+        try:
+            report = open(report, 'rb')
+        except:
+            report = None
+        if report:
+            del requests.session['files']
+            return FileResponse(report, content_type='application/zip')
     task = go_to_sleep.delay(5)
     return render(requests, 'bar2.html', {'task_id' : task.task_id})
 
@@ -110,31 +115,16 @@ def robodoc(requests):
     groups = 22015
     if groups in [22015, 27769]:
         #Recebe o formulário em forma de um dicionário.
-        temp = loader.get_template('robodoc.html')
         if requests.method == 'POST':
-            del requests.session['render']
             path = upload(requests.FILES.getlist('path'))
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
             tmp = create_path()
             requests.session['files'] = tmp+'.zip'
             task = check_files.delay(tipo_item, tmp, ambiente, path)
-            return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
-        elif requests.method == 'GET':
-            report = requests.session.get('files')
-            try:
-                report = open(report, 'rb')
-            except:
-                report = None
-            if report:
-                del requests.session['files']
-                return FileResponse(report, content_type='application/zip')
+            return render(requests, 'bar2.html', {'task_id' : task.task_id})
         #Fazer uma vez
-        rendered = requests.session.get('render')
-        if not rendered:
-            requests.session['render'] = True
-            task = go_to_sleep.delay(1)
-            return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
+        return render(requests, 'robodoc.html')
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
