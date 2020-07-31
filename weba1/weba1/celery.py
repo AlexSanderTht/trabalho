@@ -1,6 +1,7 @@
 from __future__ import absolute_import, unicode_literals
 
 import os
+os.environ.setdefault('FORKED_BY_MULTIPROCESSING', '1')
 
 from celery import Celery
 
