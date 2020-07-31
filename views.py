@@ -92,7 +92,7 @@ def bar(requests):
 
 
 def bar2(requests):
-    go_to_sleep.delay(2)
+    go_to_sleep.delay(5)
     return render(requests, 'bar2.html')
 
 
