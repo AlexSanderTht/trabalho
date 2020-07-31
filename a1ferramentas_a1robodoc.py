@@ -95,8 +95,8 @@ def get_list_docs(tipo_item, ambiente, path=None):
         Caminho onde os arquivos de report foram salvos.
 
     """
-    raise Exception('Error')
     list_docs = []
+    raise Exception('Erro linha 99 robodoc')
     if tipo_item not in (30083, 30024):
         raise Exception('Erro 2: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif path:
@@ -765,8 +765,10 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
         ambiente = 'a1.hom.greendocs.net'
     else:
         ambiente = 'greendocs.a1.ind.br'
-    list_docs = get_list_docs(tipo_item, ambiente, path)
-    int('1,5')
+    try:
+        list_docs = get_list_docs(tipo_item, ambiente, path)
+    except Exception as exc:
+        raise self.retry(exc=exc)
     progress_recorder.set_progress(1, 1, 'Documentos listados')
     #Faz a verificação em cada documento.
     tam = len(list_docs)
