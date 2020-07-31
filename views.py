@@ -19,7 +19,7 @@ from ldap3 import Server, Connection
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso
 from a1ferramentas_a1rev import rev_xlsx
-from .task_test import go_to_sleep
+from task_test import go_to_sleep
 
 
 def upload(path):
