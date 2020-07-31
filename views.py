@@ -112,6 +112,7 @@ def robodoc(requests):
         #Recebe o formulário em forma de um dicionário.
         temp = loader.get_template('robodoc.html')
         if requests.method == 'POST':
+            del requests.session['render']
             path = upload(requests.FILES.getlist('path'))
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
@@ -128,8 +129,12 @@ def robodoc(requests):
             if report:
                 del requests.session['files']
                 return FileResponse(report, content_type='application/zip')
-        task = go_to_sleep.delay(1)
-        return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
+        #Fazer uma vez
+        rendered = requests.session.get('render')
+        if not rendered:
+            requests.session['render'] = True
+            task = go_to_sleep.delay(1)
+            return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
