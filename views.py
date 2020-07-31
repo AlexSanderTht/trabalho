@@ -118,7 +118,7 @@ def robodoc(requests):
             tmp = create_path()
             requests.session['files'] = tmp+'.zip'
             task = check_files.delay(tipo_item, tmp, ambiente, path)
-            return render(requests, 'robodoc.html', {'task_id' : task.task_id})
+            return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
         elif requests.method == 'GET':
             report = requests.session.get('files')
             try:
@@ -128,7 +128,8 @@ def robodoc(requests):
             if report:
                 del requests.session['files']
                 return FileResponse(report, content_type='application/zip')
-        return HttpResponse(temp.render({}, requests))
+        task = go_to_sleep.delay(1)
+        return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
