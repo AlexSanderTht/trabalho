@@ -29,5 +29,4 @@ urlpatterns = [
     path('a1mat_list/', a1mat_list, name='a1mat_list'),
     path('a1rev/', a1rev, name='a1rev'),
     path('bar2/', bar2, name='bar2'),
-    path('celery-progress/', include('celery_progress.urls')),
 ]
