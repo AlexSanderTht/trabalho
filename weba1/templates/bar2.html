@@ -29,5 +29,9 @@
       })
 
     </script>
+
+    <form action="{% url 'bar2' %}" id="teste" method="POST" enctype="multipart/form-data">
+		{% csrf_token %}
+	</form>
 </body>
 </html>
