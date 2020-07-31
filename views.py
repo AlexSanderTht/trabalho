@@ -116,7 +116,6 @@ def robodoc(requests):
     if groups in [22015, 27769]:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
-            raise Exception('Erro aqui')
             path = upload(requests.FILES.getlist('path'))
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
