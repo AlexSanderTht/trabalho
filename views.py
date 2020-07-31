@@ -93,6 +93,7 @@ def bar(requests):
 
 def bar2(requests):
     if requests.method == 'POST':
+        print(BASE_DIR)
         return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'),
                             content_type='application/pdf')
     task = go_to_sleep.delay(5)
