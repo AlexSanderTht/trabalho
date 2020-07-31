@@ -11,9 +11,14 @@
     <h1>Done!</h1>
     <div class='progress-wrapper'>
         <div id='progress-bar' class='progress-bar' style="background-color: #68a9ef; width: 0%;">&nbsp;</div>
-      </div>
-      <div id="progress-bar-message">Waiting for progress to start...</div>
-      <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    </div>
+    <div id="progress-bar-message">Waiting for progress to start...</div>
+
+    <form action="{% url 'bar2' %}" id="auto-download" method="POST" enctype="multipart/form-data">
+		{% csrf_token %}
+	</form>
+
+    <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
       <script>
       var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
 
@@ -21,18 +26,13 @@
         $( resultElement ).append(
            $('<p>').text('Sum of all seconds is ' + result)
         );
-        document.getElementById('teste').submit();
+        document.getElementById('auto-download').submit();
       }
-
 
       CeleryProgressBar.initProgressBar(progressUrl, {
             onResult: customResult,
       })
 
     </script>
-
-    <form action="{% url 'bar2' %}" id="teste" method="POST" enctype="multipart/form-data">
-		{% csrf_token %}
-	</form>
 </body>
 </html>

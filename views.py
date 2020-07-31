@@ -92,6 +92,7 @@ def bar(requests):
 
 
 def bar2(requests):
+    print(BASE_DIR, requests.method)
     if requests.method == 'POST':
         print(BASE_DIR)
         return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'),
