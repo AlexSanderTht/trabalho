@@ -118,7 +118,7 @@ def robodoc(requests):
             tmp = create_path()
             requests.session['files'] = tmp+'.zip'
             task = check_files.delay(tipo_item, tmp, ambiente, path)
-            return HttpResponse(temp.render({'task_id' : task.task_id}, requests))
+            return render(requests, 'robodoc.html', {'task_id' : task.task_id})
         elif requests.method == 'GET':
             report = requests.session.get('files')
             try:
