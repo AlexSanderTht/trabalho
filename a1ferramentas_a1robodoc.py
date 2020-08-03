@@ -713,18 +713,18 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
         reason = f'{reason} sem sucesso.'
     return reason
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=30)
-def check_files(self, tipo_item, tmp, teste=False, path=None):
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def check_files(self, tipo_item, teste=False, path=None):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
 
     Parameters
     ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
-    tmp : str
-        Caminho onde os arquivos de report serão salvos.
     teste: bool
         Caso verdadeiro utiliza o ambiente de homologação.
     path : list, optional
@@ -737,12 +737,11 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
 
     Returns
     -------
-    tmp : str
-        Caminho onde os arquivos de report foram salvos.
+    zip_file : str
+        Caminho do arquivo zipado.
 
     """
     # Verifica o ambiente.
-    progress_recorder = ProgressRecorder(self)
     if teste:
         ambiente = 'a1.hom.greendocs.net'
     else:
@@ -751,23 +750,27 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
         raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
     if not path:
         path = get_docs(tipo_item, ambiente)
-    elif type(path) != list:
+    if type(path) != list:
         raise Exception('Erro 4: path deve ser uma lista.')
     list_docs = []
+    tmp = create_path()
+    progress_recorder = ProgressRecorder(self)
     tam = len(path)
-    c=1
+    progress_recorder.set_progress(0, tam, 'Listando arquivos')
+    c = 1
     for file in path:
         ext = file.split('.')[-1]
         nome_doc = ospath.basename(file).replace('.' + ext, '')
         if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
             list_docs.append((file, nome_doc))
-        progress_recorder.set_progress(c, tam, f'Listando arquivos')
+        progress_recorder.set_progress(c, tam, 'Listando arquivos')
         c+=1
     #Faz a verificação em cada documento.
     tam = len(list_docs)
     c=1
     for file, nome_doc in list_docs:
         print(file, nome_doc)
+        progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
         ext = file.split('.')[-1].lower()
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
         progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
@@ -795,5 +798,5 @@ def check_files(self, tipo_item, tmp, teste=False, path=None):
         progress_recorder.set_progress(5, 5, f'Arquivo {c} de {tam}')
         c+=1
     #Faz um zip da pasta com os reports
-    zip_path(tmp)
-    return 'Done'
+    zip_file = zip_path(tmp)
+    return zip_file

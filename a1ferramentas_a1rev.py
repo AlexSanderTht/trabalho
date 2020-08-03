@@ -10,11 +10,11 @@ from openpyxl import load_workbook
 from pandas import ExcelFile, DataFrame, isnull
 from copy import copy
 from win32com.client import Dispatch
-#from PIL import Image, ImageTk
-#from numpy import zeros
 from os import listdir, mkdir, remove, path as ospath
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
 
 def fc_extrato(template):
@@ -494,10 +494,11 @@ def zip_path(tmp):
         Caminho da pasta que será compactada.
 
     """
-    with ZipFile(f'{tmp}.zip', 'w') as zip:
+    zip_file = tmp+'.zip'
+    with ZipFile(zip_file, 'w') as zip:
         for file in listdir(tmp):
             zip.write(ospath.join(tmp,file), arcname=file)
-
+    return zip_file
 
 def rec_sheet(old_file, new_file):
     """
@@ -600,18 +601,45 @@ def reformat_dim(str_num):
     return 'DN '+int_num+float_num+'"'
 
 
-def rev_xlsx(arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
+    """
+    Revisa o arquivo xlsx. Em amarelo aparecem as mudanças, demais cores são da revisão atual que não são removidas.
+
+    Parameters
+    ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
+    arq1 : str
+        Caminho do arquivo da revisão atual.
+    arq2 : str
+        Caminho do arquivo da revisão anterior.
+    key1 : str
+        Primeira coluna com ou sem repetição de valores.
+    key2 : str, optional
+        Segunda coluna sem repetição, caso a primeira tenha repetição.
+    tipo_lista : str, optional
+        Tipo da lista que está sendo revisada, controladoria ou outra.
+    seq : bool, optional
+        Opção para comparar os documentos pela sequência das abas.
+
+    Returns
+    -------
+    zip_file : str
+        Caminho do arquivo zipado.
+
+    """
     tmp = create_path()
-    yield_dict = {'percent': 0}
-    yield tmp + '.zip'
+    progress_recorder = ProgressRecorder(self)
     if tipo_lista == 'controladoria':
         pyxl_wb, pd_wb = fc_extrato(arq2)
     else:
         pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
-    yield_dict['percent'] = 50.0
-    yield yield_dict
+    progress_recorder.set_progress(1, 2, 'Revisando documentos')
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, 2, seq=seq, tipo_lista=tipo_lista)
     new_template = ospath.join(tmp, f'revisado-' + ospath.basename(arq2))
     pyxl_wb.save(new_template)
-    yield_dict['percent'] = 100.0
-    yield yield_dict
+    progress_recorder.set_progress(2, 2, 'Revisando documentos')
+    # Faz um zip da pasta com os reports
+    zip_file = zip_path(tmp)
+    return zip_file

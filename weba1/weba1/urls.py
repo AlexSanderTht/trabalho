@@ -15,19 +15,20 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+import os
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import sys
-sys.path.append(r'C:\A1Fer\htdocs\a1ferramentas')
-from views import (home, manual, bar, robodoc, a1mat_list, a1rev, bar2)
+sys.path.append(BASE_DIR)
+from views import (home, manual, bar2, robodoc, a1mat_list, a1rev)
 
 
 urlpatterns = [
     path('', home),
     path('admin/', admin.site.urls),
-    path('bar/', bar, name='bar'),
+    path('celery-progress/', include('celery_progress.urls')),
+    path('bar2/', bar2, name='bar2'),
     path('manual/', manual),
     path('robodoc/', robodoc, name='robodoc'),
     path('a1mat_list/', a1mat_list, name='a1mat_list'),
     path('a1rev/', a1rev, name='a1rev'),
-    path('bar2/', bar2, name='bar2'),
-    path('celery-progress/', include('celery_progress.urls')),
 ]

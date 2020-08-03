@@ -12,7 +12,8 @@ from pandas import DataFrame, isnull, ExcelFile
 from numpy import nan
 from time import strftime
 from pyodbc import connect
-from tempfile import NamedTemporaryFile
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
 from a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor, 
                                  verificar_valores, create_path, zip_path, 
@@ -53,7 +54,6 @@ def new_revision(template, rev, tipo_lista):
     """
     try:
         pyxl_wb = load_workbook(template)
-        pd_wb = ExcelFile(template)
     except:
         raise Exception("Arquivo de template selecionado deve ser do tipo .xlsx")
     #Remove a CAPA e o COVER A1.
@@ -477,7 +477,7 @@ def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
-def output_mat_sec_sheet2(df, pyxl_sheet, pd_sheet):
+def output_mat_sec_sheet2(df, pyxl_sheet):
     """
     Terceira aba de materiais secundários.
     (Appendix II Total Support Report, Anexo II Relat Total Suporte)
@@ -488,9 +488,6 @@ def output_mat_sec_sheet2(df, pyxl_sheet, pd_sheet):
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
         Aba do arquivo da revisão atual.
-    pd_sheet : DataFrame
-        Aba do arquivo da revisão anterior.
-
 
     """
     df.sort_values(by=["TAG"], inplace=True)
@@ -505,12 +502,15 @@ def output_mat_sec_sheet2(df, pyxl_sheet, pd_sheet):
         format_cells(pyxl_sheet, loc, max_column, 30, [5])
 
 
-def mat_sec(list_dir, template, rev, eng=False):
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def mat_sec(self, list_dir, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
     Parameters
     ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
     list_dir : list
         Lista com o caminho dos arquivos que serão utilizados como entrada.
     template : str
@@ -523,20 +523,25 @@ def mat_sec(list_dir, template, rev, eng=False):
 
     """
     tmp = create_path()
-    yield_dict = {'percent': 0}
-    yield tmp+'.zip'
     df = DataFrame({})
+    tam = len(list_dir)
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    c=1
     for file in list_dir:
         if '.txt' in file:
             df = input_mat_sec(file, df=df, eng=eng)
-        yield_dict['percent'] = round(25*(list_dir.index(file)+1)/len(list_dir), 2)
-        yield yield_dict
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+        c+=1
     df2 = df.copy()
     sum_df = df.groupby(['CODA1'], as_index=False).sum()
     df.drop_duplicates(['CODA1'], inplace=True)
     df.reset_index(inplace=True, drop=True)
     df['QUANT'] = sum_df['QUANT']
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_sec')
+    tam = len(title_list)
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    c=1
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
@@ -547,17 +552,17 @@ def mat_sec(list_dir, template, rev, eng=False):
         elif title == title_list[1]:
             output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
-            output_mat_sec_sheet2(df2, pyxl_sheet, pd_sheet)
-        yield_dict['percent'] = round(25 + 50 * (title_list.index(title) + 1) / len(title_list), 2)
-        yield yield_dict
+            output_mat_sec_sheet2(df2, pyxl_sheet)
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+        c+=1
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_sec')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
-    zip_path(tmp)
-    yield_dict['percent'] = 100.0
-    yield yield_dict
+    # Faz um zip da pasta com os reports
+    zip_file = zip_path(tmp)
+    return zip_file
 
 
 def input_lst_pri_linhas(file):
@@ -781,7 +786,7 @@ def output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
         format_cells(pyxl_sheet, loc, max_column, 30, [6])
 
 
-def output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet):
+def output_lst_pri_sheet2(df2, pyxl_sheet):
     """
     Terceira aba da lista de primários.
     (Appendix II Primary per line, Anexo II Primários por linha)
@@ -793,8 +798,6 @@ def output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet):
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
         Aba do arquivo da revisão atual.
-    pd_sheet : DataFrame
-        Aba do arquivo da revisão anterior.
 
     """
     max_column = 10
@@ -810,7 +813,7 @@ def output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet):
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
-def output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet):
+def output_lst_pri_sheet3(df3, pyxl_sheet):
     """
     Quarta aba da lista de primários.
     (Support CD, DC)
@@ -821,8 +824,6 @@ def output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet):
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
         Aba do arquivo da revisão atual.
-    pd_sheet : DataFrame
-        Aba do arquivo da revisão anterior.
 
     """
     max_column = 8
@@ -835,12 +836,15 @@ def output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet):
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
-def lst_pri(list_dir, template, rev, eng=False):
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def lst_pri(self, list_dir, template, rev, eng=False):
     """
     Gera a nova revisão da lista de primários.
 
     Parameters
     ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
     list_dir : list
         Lista com o caminho dos arquivos que serão utilizados como entrada.
     template : str
@@ -852,24 +856,30 @@ def lst_pri(list_dir, template, rev, eng=False):
 
 
     """
+    new_code = []
     tmp = create_path()
-    yield_dict = {'percent': 0}
-    yield tmp + '.zip'
+    progress_recorder = ProgressRecorder(self)
+    tam = len(list_dir)
+    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    c = 1
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
             df2 = input_lst_pri_linhas(file)
         elif 'LISTA-PRIM' in file:
             df, new_code = input_lst_prim(file, eng=eng)
-        yield_dict['percent'] = round(25 * (list_dir.index(file) + 1) / len(list_dir), 2)
-        yield yield_dict
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+        c += 1
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
-        zip_path(tmp)
-        yield_dict['percent'] = 100.0
-        yield yield_dict
+            # Faz um zip da pasta com os códigos novos.
+            zip_file = zip_path(tmp)
+            return zip_file
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
     df3 = DataFrame({})
+    tam = len(title_list)
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    c = 1
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
@@ -880,18 +890,18 @@ def lst_pri(list_dir, template, rev, eng=False):
         elif title == title_list[1]:
             output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
-            output_lst_pri_sheet2(df2, pyxl_sheet, pd_sheet)
+            output_lst_pri_sheet2(df2, pyxl_sheet)
         elif title == title_list[3]:
-            output_lst_pri_sheet3(df3, pyxl_sheet, pd_sheet)
-        yield_dict['percent'] = round(25 + 50 * (title_list.index(title) + 1) / len(title_list), 2)
-        yield yield_dict
+            output_lst_pri_sheet3(df3, pyxl_sheet)
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+        c += 1
     dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista='lst_pri')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
-    zip_path(tmp)
-    yield_dict['percent'] = 100.0
-    yield yield_dict
+    # Faz um zip da pasta
+    zip_file = zip_path(tmp)
+    return zip_file
         
 
 def input_lst_sec_esp(file, df=DataFrame({}), eng=False):

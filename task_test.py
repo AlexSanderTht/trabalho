@@ -7,5 +7,5 @@ def go_to_sleep(self, duration):
     progress_recorder = ProgressRecorder(self)
     for i in range(5):
         sleep(duration)
-        progress_recorder.set_progress(i+1, 5, f'Step {i+1} of 5')
+        progress_recorder.set_progress(i+1, 5, f'Aguarde {duration*(5-i)} segundos')
     return 'Done'

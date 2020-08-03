@@ -87,16 +87,6 @@
 			<input type="checkbox" name="sequence" value="True"><span class = "select-text">Revisar abas por posição</span><br>
 		</fieldset>
 	</form>
-	<form action="{% url 'a1rev' %}"  method="GET"  style="position: fixed; margin-top: 275px" enctype="multipart/form-data">
-        {% csrf_token %}
-        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
-            <div id="space">
-                <div id="myBar" style="width:{{percent}}%; background-color: {{bar_default_color}}">{{percent}}%</div>
-            </div>
-            <input type="submit" class="custom-button" style="margin-top: 30px" value="Download"/>
-            <img src="{% static "favicon.png"%}" style="width: 40px; height: auto; margin-left: 180px">
-        </fieldset>
-    </form>
 
 	<script type="text/javascript">
 
