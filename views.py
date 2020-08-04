@@ -128,7 +128,6 @@ def robodoc(requests):
 def a1mat_list(requests):
     groups = verify_user(requests)
     if groups in [22015]:
-        values = {'range_rev': [x for x in range(10)], 'percent':0}
         temp = loader.get_template('a1mat_list.html')
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
@@ -137,27 +136,18 @@ def a1mat_list(requests):
             rev = int(requests.POST.get('revision'))
             eng = requests.POST.get('english')
             if options == 'lst_pri':
-                data = lst_pri(path, template, rev, eng=eng)
+                task = lst_pri.delay(path, template, rev, eng=eng)
             elif options == 'mat_sec':
-                data = mat_sec(path, template, rev, eng=eng)
+                task = mat_sec.delay(path, template, rev, eng=eng)
             elif options == 'lst_sec':
-                data = lst_sec(path, template, rev, eng=eng)
+                task = lst_sec.delay(path, template, rev, eng=eng)
             elif options == 'lst_iso':
-                data = lst_sec(path[0], template, rev, eng=eng)
+                task = lst_iso.delay(path[0], template, rev, eng=eng)
             elif options == 'mat_sec':
-                data = lst_sec(path, template, rev, eng=eng)
-            requests.session['files'] = next(data)
-            return StreamingHttpResponse(update_bar(requests, temp, data))
-        elif requests.method == 'GET':
-            report = requests.session.get('files')
-            try:
-                report = open(report, 'rb')
-            except:
-                report = None
-            if report:
-                del requests.session['files']
-                return FileResponse(report, content_type='application/zip')
-        return HttpResponse(temp.render(values, requests))
+                task = mat_sec.delay(path, template, rev, eng=eng)
+            requests.session['task_id'] = task.task_id
+            return render(requests, 'bar2.html', {'task_id': task.task_id})
+        return render(requests, 'a1mat_list.html')
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
