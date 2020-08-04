@@ -12,12 +12,14 @@ from tempfile import NamedTemporaryFile
 import os
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
+from django_celery_results.models import TaskResult
 
+from task_test import go_to_sleep
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
 from a1ferramentas_a1rev import rev_xlsx
-from task_test import go_to_sleep
-from django_celery_results.models import TaskResult
+from a1ferramentas_a1rev_pdf import compare_path
+
 
 def upload(path):
     """
@@ -39,14 +41,6 @@ def upload(path):
     return list_files
 
 
-def update_bar(requests, temp, iterator):
-    for x in iterator:
-        x['bar_default_color'] = '#f58c32'
-        yield temp.render(x, requests)
-    x['bar_default_color'] = 'green'
-    yield temp.render(x, requests)
-
-
 def verify_user(requests):
     username = requests.session.get('username')
     password = requests.session.get('password')
@@ -65,28 +59,12 @@ def verify_user(requests):
         conn.unbind()
         return groups
 
-
-#Só acessa elementos com o atributo name.
-def home(requests):
-    #grupo sea 22015
-    if requests.method == 'POST':
-        requests.session['username'] = requests.POST.get('username')
-        requests.session['password'] = requests.POST.get('password')
-        if verify_user(requests) != None:
-            return render(requests, 'index.html')
-    return render(requests, 'login.html')
-
-"""
 def bar(requests):
-    temp = loader.get_template('bar.html')
-    if requests.method == 'POST':
-        return FileResponse(open(os.path.join(BASE_DIR, 'manual a1ferramentas.pdf'), 'rb'),
-                            content_type='application/pdf')
-    return StreamingHttpResponse(update_bar(requests, temp,file
-                                            [{'percent':x} for x in range(0, 101)]))
-"""
+    task = go_to_sleep.delay(5)
+    return render(requests, 'task_test.html', {'task_id': task.task_id})
 
-def bar2(requests):
+
+def download(requests):
     if requests.method == 'GET':
         task_id = requests.session.get('task_id')
         if task_id:
@@ -98,8 +76,18 @@ def bar2(requests):
             if report:
                 del requests.session['task_id']
                 return FileResponse(report, content_type='application/zip')
-    task = go_to_sleep.delay(5)
-    return render(requests, 'bar2.html', {'task_id' : task.task_id})
+    return HttpResponse('A server error occurred. Please contact the administrator')
+
+
+#Só acessa elementos com o atributo name.
+def home(requests):
+    #grupo sea 22015
+    if requests.method == 'POST':
+        requests.session['username'] = requests.POST.get('username')
+        requests.session['password'] = requests.POST.get('password')
+        if verify_user(requests) != None:
+            return render(requests, 'index.html')
+    return render(requests, 'login.html')
 
 
 def manual(requests):
@@ -119,7 +107,7 @@ def robodoc(requests):
             ambiente = requests.POST.get('ambiente')
             task = check_files.delay(tipo_item, ambiente, path)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar2.html', {'task_id' : task.task_id})
+            return render(requests, 'bar.html', {'task_id' : task.task_id})
         return render(requests, 'robodoc.html')
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -146,7 +134,7 @@ def a1mat_list(requests):
             elif options == 'mat_sec':
                 task = mat_sec.delay(path, template, rev, eng=eng)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar2.html', {'task_id': task.task_id})
+            return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'a1mat_list.html')
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -164,7 +152,21 @@ def a1rev(requests):
             seq = requests.POST.get('sequence')
             task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar2.html', {'task_id': task.task_id})
+            return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'A1Rev.html')
+    else:
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def a1revpdf(requests):
+    groups = verify_user(requests)
+    if groups in [22015]:
+        if requests.method == 'POST':
+            path1 = upload(requests.FILES.get('path1'))
+            path2 = upload(requests.FILES.get('path2'))
+            task = compare_path.delay(path1, path2)
+            requests.session['task_id'] = task.task_id
+            return render(requests, 'bar.html', {'task_id': task.task_id})
+        return render(requests, 'A1RevPDF.html')
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')

@@ -15,17 +15,11 @@
         <div id='progress-bar' class='progress-bar' style="background-color: #f58c32; width: 0%;">&nbsp;</div>
     </div>
     <div id="progress-bar-message">Waiting for progress to start...</div>
-
-    <form action="{% url 'bar2' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-		{% csrf_token %}
-	</form>
-
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
     <script type="text/javascript">
       var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
 
       function customResult(resultElement, result) {
-        document.getElementById('auto-download').submit();
         $( resultElement ).append(
            $('<p>').text('Sum of all seconds is ' + result)
         );

@@ -38,7 +38,6 @@ def fc_extrato(template):
     pd_wb : pandas.io.excel._base.ExcelFile
         Arquivo de Extrato.
 
-
     """
     if not template:
         raise Exception("Arquivo está faltando!")
@@ -66,7 +65,6 @@ def remove_dup_str(remove_list, text):
     text : str
         Texto após as remoções.
 
-    
     """
     for remove_str in remove_list:
         if text.count(remove_str) > 1:
@@ -108,7 +106,6 @@ def verifica_valor(valor, tipo):
                 return valor
         elif valor == 'None' or valor == "nan":
             valor = None
-    
     return valor
 
 
@@ -129,7 +126,6 @@ def verificar_valores(valor1, valor2):
     bool
         retorna True quando os valores são diferentes.
 
-    
     """
     if isnull(valor1):
         valor1 = None
@@ -152,12 +148,12 @@ def verificar_valores(valor1, valor2):
         if valor1 != valor2:
             return True
     elif type(valor1) == str and type(valor2) == str:
-        if valor1.replace(" ", "") != valor2.replace(" ", ""):
+        if valor1.replace(" ", "").lower() != valor2.replace(" ", "").lower():
             return True
     elif type(valor1) != type(valor2):
         return False
-    
     return False
+
 
 def carregar_excel(file1, file2):
     """
@@ -462,7 +458,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 pyxl_sheet.cell(row=m, column=cancel_column).value = cancel_text
                                 pyxl_sheet.cell(row=m, column=cancel_column).font = Font(strikethrough=False)                   
             #pyxl_sheet.print_area = "A1:"+gcl(pyxl_sheet.max_column)+str(pyxl_sheet.max_row)
-                                        
     return pyxl_wb
 
 
@@ -491,7 +486,7 @@ def zip_path(tmp):
     Parameters
     ----------
     tmp : str
-        Caminho da pasta que será compactada.
+        Caminho da pasta que foi compactada.
 
     """
     zip_file = tmp+'.zip'
@@ -499,6 +494,7 @@ def zip_path(tmp):
         for file in listdir(tmp):
             zip.write(ospath.join(tmp,file), arcname=file)
     return zip_file
+
 
 def rec_sheet(old_file, new_file):
     """
@@ -545,7 +541,7 @@ def format_dim(str_num):
 
     Returns
     -------
-    str
+    dim : str
         String formatada.
 
     """
@@ -560,11 +556,12 @@ def format_dim(str_num):
             float_num = int_num[0].split("/")
             float_num = float(float_num[0])/float(float_num[1]) 
             int_num = 0.0
-        return str(round(int_num+float_num, 2))+"in"
+        dim = str(round(int_num+float_num, 2))+"in"
     else:
         int_num = float(int_num[0])
         float_num = 0
-        return str(int(int_num+float_num))+"in"
+        dim = str(int(int_num+float_num))+"in"
+    return dim
 
 
 def reformat_dim(str_num):
@@ -579,7 +576,7 @@ def reformat_dim(str_num):
 
     Returns
     -------
-    TYPE
+    dim : str
         String formatada.
 
     """
@@ -598,7 +595,8 @@ def reformat_dim(str_num):
         elif int_num[1] == '25':
             float_num = '1/4'
     int_num = int_num[0]
-    return 'DN '+int_num+float_num+'"'
+    dim = 'DN '+int_num+float_num+'"'
+    return dim
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
@@ -611,9 +609,9 @@ def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
     self: shared_task
         Acompanha o processo de modo assíncrono.
     arq1 : str
-        Caminho do arquivo da revisão atual.
-    arq2 : str
         Caminho do arquivo da revisão anterior.
+    arq2 : str
+        Caminho do arquivo da revisão atual.
     key1 : str
         Primeira coluna com ou sem repetição de valores.
     key2 : str, optional

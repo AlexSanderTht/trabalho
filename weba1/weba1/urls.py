@@ -19,16 +19,18 @@ import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import sys
 sys.path.append(BASE_DIR)
-from views import (home, manual, bar2, robodoc, a1mat_list, a1rev)
+from views import (home, manual, bar, download, robodoc, a1mat_list, a1rev, a1revpdf)
 
 
 urlpatterns = [
     path('', home),
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),
-    path('bar2/', bar2, name='bar2'),
+    path('bar/', bar, name='bar'),
+    path('download/', download, name='download'),
     path('manual/', manual),
     path('robodoc/', robodoc, name='robodoc'),
     path('a1mat_list/', a1mat_list, name='a1mat_list'),
     path('a1rev/', a1rev, name='a1rev'),
+    path('a1revpdf/', a1revpdf, name='a1revpdf'),
 ]

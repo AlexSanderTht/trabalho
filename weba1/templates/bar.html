@@ -1,50 +1,41 @@
 {% load static %}
-{% load poll_extras %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>ProgressBar</title>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+    <title>ProgressBar</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-	<script type="text/javascript" src="{% static 'js/radialIndicator.js' %}"> </script>
-	<meta charset="utf-8">
-	<style type="text/css">
-		#indicatorContainerWrap,#indicatorContainer{
-			position:absolute;
-		}
-		#prgLogo{
-			position:fixed;
-			height:60px;
-            width: 60px;
-		}
-	</style>
-
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 </head>
-<body style="background-color: white">
-	<div id="indicatorContainerWrap">
-		<div id="indicatorContainer"></div>
-		<img src="{% static 'favicon.png'%}"  id="prgLogo"/>
-	</div>
-	<form action="{% url 'bar' %}" id="teste" method="POST" enctype="multipart/form-data">
+<body>
+    <div class='progress-wrapper'>
+        <div id='progress-bar' class='progress-bar' style="background-color: #f58c32; width: 0%;">&nbsp;</div>
+    </div>
+    <div id="progress-bar-message">Waiting for progress to start...</div>
+
+    <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
 		{% csrf_token %}
 	</form>
-	<script type="text/javascript">
-		var radialObj = radialIndicator('#indicatorContainer', {
-			barColor: '#f58c32',
-			minValue: 0,
-			maxValue: 100,
-			displayNumber : false,
-		});
 
-		if({{percent}} == 100){
-			document.getElementById('teste').submit();
-		}
-		else
-		{
-			radialObj.value({{percent}})
-		}
-	</script>
+    <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    <script type="text/javascript">
+      var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
+
+      function customResult(resultElement, result) {
+        document.getElementById('auto-download').submit();
+        $( resultElement ).append(
+           $('<p>').text('Sum of all seconds is ' + result)
+        );
+
+      }
+
+      CeleryProgressBar.initProgressBar(progressUrl, {
+            onResult: customResult,
+      })
+
+    </script>
 </body>
 </html>

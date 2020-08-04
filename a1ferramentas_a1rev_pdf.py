@@ -10,8 +10,10 @@ from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, path as ospath
 from pdf2image import convert_from_path
 from time import time
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
-from a1ferramentas_a1rev import create_path
+from a1ferramentas_a1rev import create_path, zip_path
 
 
 def text_to_image(text, x, y, img):
@@ -362,14 +364,16 @@ def compare_files(arq1, arq2, saveas):
     im4.save(ospath.join(saveas, ospath.basename(file2).replace(".jpg", "_rev.jpg")))
 
     
-
-def compare_path(path1, path2):
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def compare_path(self, path1, path2):
     """
     Realiza a comparação entre pares de documentos com o mesmo, que
     estejam em pastas diferentes.
 
     Parameters
     ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
     path1 : str
         Caminho da pasta contendo os arquivos da revisão anterior.
     path2 : str
@@ -377,17 +381,16 @@ def compare_path(path1, path2):
 
     Returns
     -------
-    file_count : TYPE
-        DESCRIPTION.
-    saveas : TYPE
-        DESCRIPTION.
+    zip_file : str
+        Caminho do arquivo zipado.
 
     """
-    time1 = time()
-    #img_seq = []
     #Busca dentro das subpastas todos os arquivos.
     subs_path1 = [ospath.join(path1, x) for x in listdir(path1)]
     subs_path2 = [ospath.join(path2, x) for x in listdir(path2)]
+    tmp = create_path()
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão anterior')
     i=0
     while i < len(subs_path1):
         try:
@@ -396,7 +399,9 @@ def compare_path(path1, path2):
                 subs_path1.append(ospath.join(subs_path1[i], file))
         except:
             pass
+        progress_recorder.set_progress(i, len(subs_path1), 'Listando arquivos da revisão anterior')
         i+=1
+    progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão atual')
     i=0
     while i < len(subs_path2):
         try:
@@ -405,26 +410,25 @@ def compare_path(path1, path2):
                 subs_path2.append(ospath.join(subs_path2[i], file))
         except:
             pass
+        progress_recorder.set_progress(i, len(subs_path2), 'Listando arquivos da revisão atual')
         i+=1
     #Seleciona somente os arquivos no formato jpg
     arq1_dict = {ospath.basename(x):x for x in subs_path1 if ".pdf" in x}
     arq2_dict = {ospath.basename(x):x for x in subs_path2 if ".pdf" in x}
-    saveas = create_path()
-    file_count = 0
-    #arq_list = list(arq1_dict.keys())
-    for key in arq1_dict: 
+    tam = len(arq1_dict)
+    progress_recorder.set_progress(0, tam, 'Revisando arquivos')
+    c = 1
+    for key in arq1_dict:
         arq1 = arq1_dict.get(key)
         arq2 = arq2_dict.get(key)
         if arq1 and arq2:
             try:
-                #img_seq.append(compare_files3(arq1, arq2))
-                compare_files2(arq1, arq2, saveas)
-                file_count += 1
+                compare_files2(arq1, arq2, tmp)
             except:
                 pass
-        else:
-            print("Nomes diferentes")
-    time2 = time() - time1
-    print(time2)
-    return file_count, saveas
+        progress_recorder.set_progress(c, tam, 'Revisando arquivos')
+        c+=1
+    # Faz um zip da pasta com os reports
+    zip_file = zip_path(tmp)
+    return zip_file
     
