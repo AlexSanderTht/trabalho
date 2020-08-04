@@ -3,16 +3,7 @@
   <component name="ChangeListManager">
     <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/a1ferramentas_a1rev.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1rev.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/a1ferramentas_a1rev_pdf.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1rev_pdf.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/task_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/task_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/views.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/db.sqlite3" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/bar.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/bar.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/bar2.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/task_test.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/settings.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/urls.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -217,7 +208,7 @@
       <workItem from="1596214198198" duration="5179000" />
       <workItem from="1596452642457" duration="20773000" />
       <workItem from="1596539518639" duration="5322000" />
-      <workItem from="1596547111081" duration="8128000" />
+      <workItem from="1596547111081" duration="8934000" />
     </task>
     <servers />
   </component>
