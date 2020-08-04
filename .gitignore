@@ -1,2 +1,8 @@
+#Compilados
 *.pyc
-*.sqlite3
+#Pycharm
+/.idea
+#Banco do django
+/weba1/*.sqlite3
+#Verificador de bugs
+/.pylint.d
