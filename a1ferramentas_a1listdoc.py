@@ -538,7 +538,10 @@ def envia_email(docs):
         corpo = message.as_string()
         with smtplib.SMTP(smtp_server, port) as server:
             #server.auth("NONE",env_email)
-            server.login(env_email,senha)
+            try: # Tenta logar
+                server.login(env_email,senha)
+            except: #Se n logou, F³³**
+                pass
             server.sendmail(env_email, emails, corpo.encode("utf-8"))
     
     server.quit() #Fecha o servidor após finalizar
