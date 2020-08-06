@@ -4,17 +4,16 @@ Created on Tue Jul  9 16:06:49 2019
 
 @author: luiz.rocha
 """
-from os import listdir, getcwd, remove
+from os import listdir, getcwd, remove, path as ospath
 from win32com.client import Dispatch
-from numpy import dtype, vstack, array, delete, sort, size
+from numpy import nan
 from pyodbc import connect
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
 from time import strftime, sleep
-from tkinter import messagebox
-
-from a1ferramentas_a1rev import progress_bar
+from ezdxf import readfile
+from shutil import copyfile, rmtree
 
 
 def arredondar(qtd):
@@ -51,8 +50,7 @@ def db_mat(material_code, *args):
         return key
     else:
         if args:
-            #print(f"{material_code} não está cadastrado")
-            messagebox.showinfo("Aviso", f"{material_code} não está cadastrado no banco de dados do A1Mat, verifique o arquivo {args}")
+            raise Exception(f"{material_code} não está cadastrado no banco de dados do A1Mat, verifique o arquivo {args}")
         return
 
 
@@ -66,7 +64,7 @@ def soma_tip(loc_arq):
     list_dir = listdir(loc_arq)
     dsapp = Dispatch('DraftSight.Application')
     dsapp.AbortRunningCommand()
-    dsapp.Visible = False
+    #dsapp.Visible = False
     for arq in list_dir:
         if "~$" not in arq:
             file = ospath.join(loc_arq, arq)
@@ -81,9 +79,9 @@ def soma_tip(loc_arq):
                 doc = readfile(dxf_file)
                 msp = doc.modelspace()
                 sp = msp.query('INSERT[name=="Componente"]')
-                for entity in sp:
+                for entity in sp.entities:
                     mat = {}
-                    for attrib in entity.attribs():
+                    for attrib in entity.attribs:
                         if attrib.dxf.tag == 'CODA1':
                             coda1 = attrib.dxf.text.replace(" ", "")
                             key = db_mat(coda1, file)
@@ -113,10 +111,9 @@ def soma_tip(loc_arq):
                 try:
                     pd_wb = ExcelFile(file)
                 except:
-                    messagebox.showinfo("Aviso", f"Não foi possível abrir o arquivo {file}!")
-                    return
-                if "Lista Materiais" in pd_wbl.sheet_names:
-                    pd_sheet = pd_sheet.parse(sheetname="Lista Materiais", skiprows=9, header=None)
+                    raise Exception(f"Não foi possível abrir o arquivo {file}!")
+                if "Lista Materiais" in pd_wb.sheet_names:
+                    pd_sheet = pd_wb.parse(sheetname="Lista Materiais", skiprows=9, header=None)
                     for index, row in pd_sheet.iterrows():
                         key = db_mat(row[1], file)
                         if not key:
@@ -138,7 +135,7 @@ def soma_tip(loc_arq):
     return df
 
 
-def imprimir_tip(template, df, ext1, ext2, rev, **kwargs):
+def imprimir_tip(template, df, ext1, ext2, rev):
     """
     Recebe os valores em:
         - template = local do arquivo que será usado como referência;
@@ -181,7 +178,7 @@ def imprimir_tip(template, df, ext1, ext2, rev, **kwargs):
         pyxl_wb = load_workbook(template)
         pd_wb = ExcelFile(template)
     except:
-        messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
+        raise Exception("Arquivo selecionado deve ser do tipo .xlsx")
         #print("Arquivo selecionado deve ser do tipo .xlsx")
         return None, None, None
     
@@ -244,9 +241,9 @@ def imprimir_tip(template, df, ext1, ext2, rev, **kwargs):
             else:
                 pyxl_sheet.cell(row=loc,column=4).value = row["DESC"]
             
-            pyxl_sheet.cell(row=loc,column=5).value = row["UNID"].item(i)
-            pyxl_sheet.cell(row=loc,column=rev_column).value = array["QUANT"].item(i)
-            pyxl_sheet.cell(row=loc,column=13).value = array["QUANT"].item(i)
+            pyxl_sheet.cell(row=loc,column=5).value = row["UNID"]
+            pyxl_sheet.cell(row=loc,column=rev_column).value = row["QUANT"]
+            pyxl_sheet.cell(row=loc,column=13).value = row["QUANT"]
             
         #Formatação da tabela.
         pyxl_sheet.cell(row=9, column=rev_column).value = strftime("%d/%m/%y")
@@ -264,3 +261,7 @@ def imprimir_tip(template, df, ext1, ext2, rev, **kwargs):
     if "Lista Materiais" in pyxl_wb.sheetnames:
         pyxl_wb.remove(pyxl_wb["Lista Materiais"])
     return pyxl_wb, pd_wb, template
+
+loc_arq = r'U:\Programas\A1Tip\AutoCad\REF'
+
+df = soma_tip(loc_arq)
