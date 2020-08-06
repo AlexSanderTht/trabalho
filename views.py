@@ -60,7 +60,7 @@ def verify_user(requests):
 
 
 def bar(requests):
-    task = task_bar(5, 5).go_to_sleep.delay()
+    task = task_bar().go_to_sleep.delay()
     return render(requests, 'task_test.html', {'task_id': task.task_id})
 
 
