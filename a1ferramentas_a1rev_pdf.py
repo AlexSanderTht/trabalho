@@ -386,6 +386,10 @@ def compare_path(self, path1, path2):
 
     """
     #Busca dentro das subpastas todos os arquivos.
+    if ospath.isfile(path1):
+        path1 = ospath.dirname(path1)
+    if ospath.isfile(path2):
+        path2 = ospath.dirname(path2)
     subs_path1 = [ospath.join(path1, x) for x in listdir(path1)]
     subs_path2 = [ospath.join(path2, x) for x in listdir(path2)]
     tmp = create_path()
@@ -393,23 +397,17 @@ def compare_path(self, path1, path2):
     progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão anterior')
     i=0
     while i < len(subs_path1):
-        try:
-            listdir(subs_path1[i])
+        if ospath.isdir(subs_path1[i]):
             for file in listdir(subs_path1[i]):
                 subs_path1.append(ospath.join(subs_path1[i], file))
-        except:
-            pass
         progress_recorder.set_progress(i, len(subs_path1), 'Listando arquivos da revisão anterior')
         i+=1
     progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão atual')
     i=0
     while i < len(subs_path2):
-        try:
-            listdir(subs_path2[i])
+        if ospath.isdir(subs_path2[i]):
             for file in listdir(subs_path2[i]):
                 subs_path2.append(ospath.join(subs_path2[i], file))
-        except:
-            pass
         progress_recorder.set_progress(i, len(subs_path2), 'Listando arquivos da revisão atual')
         i+=1
     #Seleciona somente os arquivos no formato jpg

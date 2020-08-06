@@ -471,8 +471,12 @@ def create_path():
         Caminho da pasta criada.
 
     """
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    dir = ospath.join(base_dir, 'Temp')
+    if 'Temp' not in listdir(base_dir):
+        mkdir(dir)
     while True:
-        tmp = NamedTemporaryFile().name
+        tmp = NamedTemporaryFile(dir=dir).name
         if ospath.split(tmp)[-1] not in listdir(ospath.dirname(tmp)):
             break
     mkdir(tmp)
@@ -486,7 +490,7 @@ def zip_path(tmp):
     Parameters
     ----------
     tmp : str
-        Caminho da pasta que foi compactada.
+        Caminho da pasta que será compactada.
 
     """
     zip_file = tmp+'.zip'

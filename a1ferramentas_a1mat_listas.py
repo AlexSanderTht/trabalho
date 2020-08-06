@@ -79,12 +79,16 @@ def new_revision(template, rev, tipo_lista):
         if rev_column != 0:
             pyxl_sheet.insert_cols(rev_column, 1)
             pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"), bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"),
+                                                                      bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"),
+                                                                       bottom=Side(style="thin"))
             pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center", wrapText=True)
+            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center",
+                                                                             wrapText=True)
             pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
-            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))        
+            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"),
+                                                                       right=Side(style="thin"), bottom=Side(style="thin"))
     else:
         rev_column-=1
         pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
@@ -289,11 +293,14 @@ def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
     """
     pyxl_sheet.row_dimensions[loc].height = cell_height
     for j in range(1, max_column+1):
-        pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
+        pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"),
+                                                           right=Side(style="thin"), bottom=Side(style="thin"))
         pyxl_sheet.cell(row=loc, column=j).font = Font(name="Tahoma", sz=12)
-        pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center", wrapText=False)
+        pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center",
+                                                                 wrapText=False)
         if j in left_list:
-            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
+            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center",
+                                                                     wrapText=True)
     pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
 
 
@@ -328,13 +335,14 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     if not df.empty:
         if list(df.columns) != ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']:
             raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']")
     else:
-        df = DataFrame({"TAG":[nan], "CODA1":[nan], "QUANT":[nan], "UNID":[nan], "DESC":[nan], "DIM":[nan], "FAM":[nan], "PESO":[nan]})
+        df = DataFrame({"TAG":[nan], "CODA1":[nan], "QUANT":[nan], "UNID":[nan], "DESC":[nan], "DIM":[nan],
+                        "FAM":[nan], "PESO":[nan]})
     for index, values in arq_rows.iterrows():
         #Seleciona as três primeiras colunas e remove os espaços da string.
         values = values[:3]
@@ -400,7 +408,8 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
                     new_row = False
                     pos = area[area["CODA1"]==values[1]].index[0]
             if new_row:
-                mat = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])], "UNID":[key[0]], "DESC":[key[1]],
+                mat = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])],
+                                 "UNID":[key[0]], "DESC":[key[1]],
                                 "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
                 df = df.append(mat, ignore_index=True)
             else:
@@ -503,7 +512,7 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_sec(self, list_dir, template, rev, eng=False):
+def mat_sec(self, path, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -511,8 +520,8 @@ def mat_sec(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
-        Lista com o caminho dos arquivos que serão utilizados como entrada.
+    path : str
+        Pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
     rev : int
@@ -522,6 +531,7 @@ def mat_sec(self, list_dir, template, rev, eng=False):
 
 
     """
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     df = DataFrame({})
     tmp = create_path()
     tam = len(list_dir)
@@ -593,7 +603,8 @@ def input_lst_pri_linhas(file):
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
-    df2["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"for index, row in df2.iterrows()]
+    df2["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"
+                   for index, row in df2.iterrows()]
     df2.dropna(subset=["NAME", "TIPO"], inplace=True)
     df2.sort_values(by=["TIPO"], inplace=True)
     df2.reset_index(inplace=True, drop=True)
@@ -661,9 +672,10 @@ def input_lst_prim(file, eng=False):
             elif key[1]:
                 #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
                 description = key[1]
-            mat = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]], "L":[values["L(mm)"]],
-                            "H":[values["H(mm)"]], "DESP":[values["DESP3"]], "DESC":[description], "UNID":["PÇ"], "DIM":[values["Diam."]], 
-                            "FAM":["SUPORTE"], "QUANT":[values["QTD"]], "PESOU":[weight], "PESOT":[values["QTD"]*weight]})
+            mat = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]],
+                             "L":[values["L(mm)"]], "H":[values["H(mm)"]], "DESP":[values["DESP3"]],
+                             "DESC":[description], "UNID":["PÇ"], "DIM":[values["Diam."]], "FAM":["SUPORTE"],
+                             "QUANT":[values["QTD"]], "PESOU":[weight], "PESOT":[values["QTD"]*weight]})
             df = df.append(mat, ignore_index=True)
     con.close()
     df.dropna(subset=["CODE"], inplace=True)
@@ -695,12 +707,13 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
 
     """
     max_column = 15
-    df3 = DataFrame({"CODE":[nan], "DESC":[nan], "UNID":[nan], "TAM":[nan], "QNT":[nan], "SUP":[nan], "L":[nan], "H":[nan]})
+    df3 = DataFrame({"CODE":[nan], "DESC":[nan], "UNID":[nan], "TAM":[nan], "QNT":[nan], "SUP":[nan],
+                     "L":[nan], "H":[nan]})
     if eng:
         status_list = ('-', "PURCHASE", "REMAINING/LEFTOVERS")
     else:
         status_list = ('-', "COMPRA", "SOBRA")
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
@@ -845,8 +858,8 @@ def lst_pri(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
-        Lista com o caminho dos arquivos que serão utilizados como entrada.
+    path : str
+        Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
     rev : int
@@ -856,6 +869,7 @@ def lst_pri(self, list_dir, template, rev, eng=False):
 
 
     """
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     new_code = []
     tmp = create_path()
     progress_recorder = ProgressRecorder(self)
@@ -896,7 +910,8 @@ def lst_pri(self, list_dir, template, rev, eng=False):
         progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c += 1
     dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
-    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12, title_list=title_list, tipo_lista='lst_pri')
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
+                            title_list=title_list, tipo_lista='lst_pri')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta
@@ -939,8 +954,8 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
         if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
             raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']")
     else:  
-        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan], 'D':[nan],
-                     "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
+        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
+                        "C":[nan], 'D':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     if eng:
         desc = "SEE DRAWING"
     else:
@@ -949,8 +964,9 @@ def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
         #print(values)
         values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
         values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
-        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]], "TIPO":[values["TIPO"]],
-                         "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"], "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
+        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]],
+                         "TIPO":[values["TIPO"]], "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"],
+                         "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
         df = df.append(mat, ignore_index=True)
     df.dropna(subset=["TAG"], inplace=True)
     df.sort_values(by=["TIPO", "TAG"], inplace=True)
@@ -991,13 +1007,15 @@ def input_lst_sec(file, df=DataFrame({})):
         if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
             raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', ELEV', 'NOTA', 'QUANT']")
     else:  
-        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan], "C":[nan], 'D':[nan],
+        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
+                        "C":[nan], 'D':[nan],
                      "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
     for index, values in arq_rows.iterrows():
         if values["NOTAS"] == " ":
             values["NOTAS"] = "-"
-        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]], "TIPO":[values["Tipo"]],
-                        "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]], "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
+        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]],
+                         "TIPO":[values["Tipo"]], "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]],
+                         "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
                         "NOTA":[values["NOTAS"]], "QUANT":[1]})
         df = df.append(mat, ignore_index=True)
     df.dropna(subset=["TAG"], inplace=True)
@@ -1135,7 +1153,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def lst_sec(self, list_dir, template, rev, eng=False):
+def lst_sec(self, path, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -1143,8 +1161,8 @@ def lst_sec(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
-        Lista com o caminho dos arquivos que serão utilizados como entrada.
+    path : str
+        Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
     rev : int
@@ -1153,6 +1171,7 @@ def lst_sec(self, list_dir, template, rev, eng=False):
         Opção para gerar em inglês. The default is False.
 
     """
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     df = DataFrame({})
     tmp = create_path()
     tam = len(list_dir)
@@ -1191,7 +1210,7 @@ def lst_sec(self, list_dir, template, rev, eng=False):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_lst(self, list_dir, template, rev, eng=False):
+def mat_lst(self, path, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários + lista de secundários
 
@@ -1199,8 +1218,8 @@ def mat_lst(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
-        Lista com o caminho dos arquivos que serão utilizados como entrada.
+    path : list
+        Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
     rev : int
@@ -1209,6 +1228,7 @@ def mat_lst(self, list_dir, template, rev, eng=False):
         Opção para gerar em inglês. The default is False.
 
     """
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     df = DataFrame({})
     df2 = DataFrame({})
     tmp = create_path()

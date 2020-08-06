@@ -267,12 +267,10 @@ def text_from_file(file, font=None):
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-
         try:
             name = dsdoc.GetSheets()[1].Name  # Layout
         except:
             name = dsdoc.GetSheets()[0].Name  # Model
-
         dsdoc.GetSheet(name).Activate()
         text_manager = dsdoc.GetTextStyleManager()
         # Aplica o estilo em todos os textos
@@ -308,32 +306,38 @@ def text_from_file(file, font=None):
             file = file.replace('.pdf', '.jpg')
             page.save(file, "JPEG")
             break
+        #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
         img = Image.open(file).convert('L')  # Para converter imagem em PB
         img = array(img)
         remove(file)
+        #Considera valor menor de 220 como zero e maior igual que 220 como 1
+        #Faz a busca pela posição da segunda passagem por zero da direita para a esquerda.
         xf = 6622
         c = 0
         for i in range(6622, 3312, -1):
-            if img[3505:3510, i].sum() < 220 * 5 and img[3505:3510, i - 1].sum() > 220 * 5:
+            #Faz a verificação da passagem por zero em um vetor 5x1
+            if img[3505:3510, i].sum() < 220 * 5 and img[3505:3510, i - 1].sum() >= 220 * 5:
                 c += 1
             if c == 2:
                 xf = i
                 break
+        #Faz a busca pela posição da segunda passagem por zero de baixo para cima.
         yf = 4677
         c = 0
         for j in range(4677, 2338, -1):
-            if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() > 220 * 5:
+            #Faz a verificação da passagem por zero em um vetor 1x5
+            if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() >= 220 * 5:
                 c += 1
             if c == 2:
                 yf = j
                 break
+        #Faz a busca pela posição da terceira passagem por zero da direita para a esquerda.
         xi = 0
         c = 0
         for value1, value2 in [(10, 15), (-15, -10)]:
-            if xi:
-                break
             for i in range(xf - 5, 3312, -1):
-                if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() > 220 * 5:
+                #Faz a verificação da passagem por zero em um vetor 5x1
+                if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() >= 220 * 5:
                     c += 1
                 if c == 1:
                     xi = i
@@ -383,6 +387,7 @@ def text_from_file(file, font=None):
         for sub in ('word', 'embeddings', 'Microsoft_Excel_Worksheet.xlsx'):
             if sub in listdir(file):
                 file = ospath.join(file, sub)
+        text_data = ''
         if '.xls' in file:
             pd_wb = ExcelFile(file)
             pd_sheet = pd_wb.parse(sheet_name=0).fillna('').astype(str)
@@ -396,8 +401,6 @@ def text_from_file(file, font=None):
                     sub_text = sub_text.strip()+'\n'
                     text_data += sub_text
             pd_wb.close()
-        else:
-            text_data = ''
         rmtree(path)
     elif '.pdf' in file:
         #Texto do pdf.
@@ -412,7 +415,7 @@ def text_from_file(file, font=None):
         raise Exception('Erro 8: Formato não suportado')
     #Segunda conversão de tipo.
     text_data = text_data.strip().lower()    
-    return text_data, ''
+    return text_data
 
 
 def get_num_rev(nome_doc, tipo_item, ambiente):
@@ -482,6 +485,9 @@ def filter_str(text, sub):
 
 def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
     """
+    Faz uma varredura no dicionário fornecido verificando se cada valor está no texto,
+    inclui o erro a lista caso o valor não seja encontrado.
+
     Parameters
     ----------
     text_data : str
@@ -506,6 +512,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
         Dicionário contendo código do erro e texto.
 
     """
+    #Erros fornecidos pela documentação
     erros = {
         30083:
             {'Numero_Fornecedor':(23, ('A numeração do projeto e do fornecedor deve ser a mesma '
@@ -549,18 +556,22 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
             erro = False
             if tipo_item == 30083:
                 if key == 'NomeDownload':
+                    #Verifica se o nome do arquivo está certo
                     if greendocs_data['NomeDownload'] not in file.lower():
                         erro = True
                 else:
+                    #Verifica se o valor está no documento.
                     if greendocs_data[key] not in text_data:
                         erro = True
             elif tipo_item == 30024:
                 if key == 'Arquivos':
+                    # Verifica se o nome do arquivo está certo
                     if greendocs_data[key] not in file.lower():
                         erro = True
                 elif key == 'Finalidade_do_documento':
-                    # Só verifica a finalidade do documento em alteração.!
+                    # Só verifica a finalidade do documento em alteração.
                     if rev == g_rev:
+                        #Seleciona o texto que contém a finalidade.
                         fin_str = filter_str(text_data.replace('\n', ' '),
                                              [('rev.', None), (f' {rev} ', None)])
                         ind_str = -1
@@ -569,6 +580,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
                         if greendocs_data[key] not in fin_str[:ind_str+1]:
                             erro = True
                 elif key == 'Numero_Revisao':
+                    # Seleciona o texto que contém o número da revisão.
                     if '.dwg' in file:
                         rev_str = filter_str(text_data, [('review', None)])
                     else:
@@ -577,12 +589,16 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
                     if int(greendocs_data[key]) not in rev_str:
                         erro = True
                 elif key == 'Titulo' and greendocs_data['Numero_do_cliente']:
+                    # Só verifica o titulo se tiver numero do cliente.
+                    #Verifica se o titulo é comum ou outro.
                     if greendocs_data[key][0] not in text_data and greendocs_data[key][1] not in text_data:
                         erro = True
                 elif key == 'Titulo_Doc_Projeto' and greendocs_data['Numero_do_cliente']:
+                    #Só verifica o titulo do documento do projeto se tiver numero do cliente.
                     if greendocs_data[key] not in text_data:
                         erro = True
                 else:
+                    # Verifica se o valor está no documento.
                     if greendocs_data[key] not in text_data:
                         erro = True
             if erro:
@@ -672,6 +688,9 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
                     if revision[key][0] in fin_str or revision[key][1] in fin_str:
                         finalidade = key     
                         break                                    
+                #Caso a finalidade não seja encontrada no dwg.
+                if 'dwg' in file[-4:].lower() and finalidade == 'Certificado':
+                    finalidade = ''
                 atividade_destino = 'Em_Revisao'
                 flx = f'RevisaoDocumento={rev-1}&AtividadeDestino={atividade_destino}'#Em Revisão, novo arquivo
                 new = (True, f',"Finalidade_do_documento":"{finalidade}","Revisao_do_cliente":{rev}'+'}&GerarRevisao=sim')
@@ -727,8 +746,8 @@ def check_files(self, tipo_item, teste=False, path=None):
         id do tipo_item, ambiente do greendocs.
     teste: bool
         Caso verdadeiro utiliza o ambiente de homologação.
-    path : list, optional
-        Lista com o caminho de cada arquivo.
+    path : str, optional
+        Caminho da pasta.
 
     Raises
     ------
@@ -750,6 +769,10 @@ def check_files(self, tipo_item, teste=False, path=None):
         raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
     if not path:
         path = get_docs(tipo_item, ambiente)
+    else:
+        if ospath.isfile(path):
+            path = ospath.dirname(path)
+        path = [ospath.join(path, x) for x in listdir(path)]
     if type(path) != list:
         raise Exception('Erro 4: path deve ser uma lista.')
     list_docs = []
@@ -775,12 +798,10 @@ def check_files(self, tipo_item, teste=False, path=None):
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
         progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
         #Verifica o tipo de arquivo para obter os textos.
-        text_data, code_error = text_from_file(file)
+        text_data = text_from_file(file)
         progress_recorder.set_progress(2, 5, f'Arquivo {c} de {tam}')
         #Caso o template tenha a tag.
-        if code_error:
-            text_error = {0: code_error}
-        elif text_data:
+        if text_data:
             text_error = get_text_error(text_data, greendocs_data, file, tipo_item, ambiente)#Corrigir para outros ambientes.
         else:
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}

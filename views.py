@@ -14,31 +14,30 @@ from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from django_celery_results.models import TaskResult
 
-from task_test import go_to_sleep
+from task_test import task_bar
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
-from a1ferramentas_a1rev import rev_xlsx
+from a1ferramentas_a1rev import create_path, rev_xlsx
 from a1ferramentas_a1rev_pdf import compare_path
 
 
 def upload(path):
     """
-    Realiza o upload dos arquivos para a pasta de media, ao final retorna uma lista com os caminhos dos arquivos.
+    Realiza o upload dos arquivos para a pasta temporária.
     """
-    if type(path) != list:
+    if not path:
+        return None
+    elif type(path) != list:
         path = [path]
     #Cria a pasta temporária.
-    while True:
-        tmp = NamedTemporaryFile().name
-        if os.path.basename(tmp) not in os.listdir(os.path.dirname(tmp)):
-            break
+    tmp = create_path()
     fs = FileSystemStorage(location=tmp)
     #Salva os arquivos localmente.
-    list_files = []
     for file in path:
         fs.save(file.name, file)
-        list_files.append(os.path.join(tmp, file.name))
-    return list_files
+    if len(path) == 1:
+        tmp = os.path.join(tmp, file.name)
+    return tmp
 
 
 def verify_user(requests):
@@ -59,8 +58,9 @@ def verify_user(requests):
         conn.unbind()
         return groups
 
+
 def bar(requests):
-    task = go_to_sleep.delay(5)
+    task = task_bar(5, 5).go_to_sleep.delay()
     return render(requests, 'task_test.html', {'task_id': task.task_id})
 
 
@@ -119,7 +119,7 @@ def a1mat_list(requests):
         temp = loader.get_template('a1mat_list.html')
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
-            template = upload(requests.FILES.get('file1'))[0]
+            template = upload(requests.FILES.get('file1'))
             options = requests.POST.get('options')
             rev = int(requests.POST.get('revision'))
             eng = requests.POST.get('english')
@@ -130,9 +130,9 @@ def a1mat_list(requests):
             elif options == 'lst_sec':
                 task = lst_sec.delay(path, template, rev, eng=eng)
             elif options == 'lst_iso':
-                task = lst_iso.delay(path[0], template, rev, eng=eng)
-            elif options == 'mat_sec':
-                task = mat_sec.delay(path, template, rev, eng=eng)
+                task = lst_iso.delay(path, template, rev, eng=eng)
+            elif options == 'mat_lst':
+                task = mat_lst.delay(path, template, rev, eng=eng)
             requests.session['task_id'] = task.task_id
             return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'a1mat_list.html')
@@ -144,8 +144,8 @@ def a1rev(requests):
     groups = verify_user(requests)
     if groups in [22015]:
         if requests.method == 'POST':
-            arq1 = upload(requests.FILES.get('file1'))[0]
-            arq2 = upload(requests.FILES.get('file2'))[0]
+            arq1 = upload(requests.FILES.get('file1'))
+            arq2 = upload(requests.FILES.get('file2'))
             key1 = requests.POST.get('key1')
             key2 = requests.POST.get('key2')
             tipo_lista = requests.POST.get('options')
