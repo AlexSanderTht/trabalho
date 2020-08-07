@@ -89,8 +89,8 @@ def get_docs(tipo_item, ambiente):
 
     Returns
     -------
-    path : list
-        Lista com o caminho de cada arquivo.
+    list_docs : list
+        Lista com contendo a tupla (caminho do arquivo, nome do arquivo, OS).
 
     """
     if tipo_item == 30083:
@@ -108,9 +108,16 @@ def get_docs(tipo_item, ambiente):
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response2 = request2.json()
     response = response1 + response2
-    path = [download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
-            for x in response]
-    return path
+    #Faz o download dos arquivos
+    list_docs = []
+    for x in response:
+        file = download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
+        ext = file.split('.')[-1]
+        nome_doc = ospath.basename(file).replace('.' + ext, '')
+        os_doc = x['Numero_da_OS']
+        if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
+            list_docs.append((file, nome_doc, os_doc))
+    return list_docs
 
 
 def get_response(nome_doc, tipo_item, ambiente, ext=None):
@@ -251,8 +258,6 @@ def text_from_file(file, font=None):
     -------
     text_data : str
         Texto obtido.
-    status : str
-        Texto de erro caso houver.
         
     """
     if not font:
@@ -610,7 +615,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
     return text_error
 
 
-def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
+def put_text(text_error, nome_doc, rev, tipo_item, campo_error, ambiente):
     """
     Atualiza o campo de revisão da crítica.
 
@@ -624,10 +629,8 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
         Número da revisão atual.
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
-    file : str
-        Caminho do arquivo.
-    text_data : str
-        Texto extraido do arquivo.
+    campo_error : str
+        Campo onde os erros serão inseridos no greendocs
     ambiente: str
         Endereço do ambiente de homologação ou de produção.
         
@@ -643,94 +646,35 @@ def put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente):
 
     """
     text = ''
-    new = (False, '}')
     if 0 not in text_error:
         #Agrupa todos os textos.
         for sub_text in text_error.values():
             text += sub_text+"\n"
-        #Se tem texto então tem erro. status = (Documento correto?, mensagem)
+        #Se tem texto então tem erro. status = mensagem
         if text:
-            status = (False, "IA Verificou e encontrou erros")
+            status = "Não Conforme"
         else:
-            status = (True, "IA Verificou e não encontrou erros")
+            status = "Verificação OK"
     else:
-       status = (None, 'IA Falhou')
+       status = 'Falhou'
        text = text_error[0]
-    g_rev, atividade_destino = get_num_rev(nome_doc, tipo_item, ambiente)
-    campo_error = 'Resumo_da_Critica'
-    #Casos especiais.
-    if tipo_item == 30024:
-        campo_error = 'Observacao'
-        #Faz a mudançã de fluxo se necessário.
-        if status[0]:
-            #AtividadeDestino=Nome_interno
-            #if rev == 0:
-            #    flx = f'RevisaoDocumento={rev}&AtividadeDestino=Aguardando_emissao'#Aguardando emissão
-            if rev == g_rev:
-                atividade_destino = 'Em_revisao' 
-                flx = f'RevisaoDocumento={rev}&AtividadeDestino={atividade_destino}'#Em Alteração, mesmo arquivo
-                new = (True, '}')
-            else:
-                revision = {'Preliminar':(' pr ', 'preliminary'), 'Para Aprovação':(' fa ', 'for approval'), 
-                    'Para Informação':(' fi ', 'for information'), 'Para Comentários':(' co ', 'for comments'), 
-                    'Liberado para Execução':(' re ','released for execution'), 
-                    'Liberado para Detalhamento':(' rd ', 'released for detailing'),
-                    'Conforme Construído':(' ab ', 'as built'), 'Cancelado':(' ca ','cancelled'),
-                    'Certificado':(' ', 'certified')}
-                fin_str = filter_str(text_data.replace('\n', ' '),
-                                             [('rev.', None), (f' {rev} ', None)])
-                ind_str = -1
-                for i in range(6):
-                    ind_str = fin_str.index(' ', ind_str+1)
-                fin_str = fin_str[:ind_str+1]   
-                finalidade = ''
-                for key in revision:
-                    if revision[key][0] in fin_str or revision[key][1] in fin_str:
-                        finalidade = key     
-                        break                                    
-                #Caso a finalidade não seja encontrada no dwg.
-                if 'dwg' in file[-4:].lower() and finalidade == 'Certificado':
-                    finalidade = ''
-                atividade_destino = 'Em_Revisao'
-                flx = f'RevisaoDocumento={rev-1}&AtividadeDestino={atividade_destino}'#Em Revisão, novo arquivo
-                new = (True, f',"Finalidade_do_documento":"{finalidade}","Revisao_do_cliente":{rev}'+'}&GerarRevisao=sim')
-            url = (f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
-            f'&{flx}')
-            request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            if request1.reason != 'OK':
-                raise Exception('Erro 11: Falha ao alterar o fluxo.')
-        else:
-            #Caso seja um arquivo de nova revisão e não esteja em conformidade.
-            if rev != g_rev:
-                return 'Falha ao gerar nova revisão.'
     # Atualiza os dados do documento
     text = text.strip().replace('"', "'")
     #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-    campos = f'"{campo_error}":"{text}","Status":"{status[1]}","IA_VERIFICOU":"True"{new[1]}'#Insere a var. FLX
+    campos = f'"{campo_error}":"{text}","Status":"{status}","IA_VERIFICOU":"True"'
     url = (f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-           f'&TipoItem={tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos)
+           f'&TipoItem={tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos+'}')
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception('Erro 12: Falha ao alterar documento, o arquivo não foi alterado.')
+        raise Exception('Erro 11: Falha ao alterar documento, o arquivo não foi alterado.')
     #elif atividade != 'Aprovado.' or atividade != ''
     reason = 'campos do greendocs atualizados'
-    if new[0]:
-        #Realiza Upload do arquivo na revisão atual.
-        urlf = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
-        up = {'file': open(file, 'rb')} #Informa arquivo para Upload
-        if new[1] == '}':
-            #Atualiza o arquivo.
-            request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            reason = 'Arquivo atualizado'
-        else:
-            #Insere novo arquivo.
-            request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            reason = 'Arquivo inserido'
     if request1.reason == 'OK':
         reason = f'{reason} com sucesso.'
     else:
         reason = f'{reason} sem sucesso.'
     return reason
+
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def check_files(self, tipo_item, teste=False, path=None):
@@ -767,6 +711,12 @@ def check_files(self, tipo_item, teste=False, path=None):
         ambiente = 'greendocs.a1.ind.br'
     if tipo_item not in (30083, 30024):
         raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
+    elif tipo_item == 30083:
+        campo_error = 'Resumo_da_Critica'
+    elif tipo_item == 30024:
+        campo_error = 'Observacao'
+
+
     if not path:
         path = get_docs(tipo_item, ambiente)
     else:
@@ -788,10 +738,14 @@ def check_files(self, tipo_item, teste=False, path=None):
             list_docs.append((file, nome_doc))
         progress_recorder.set_progress(c, tam, 'Listando arquivos')
         c+=1
+
+    list_docs = get_docs(tipo_item, ambiente)
     #Faz a verificação em cada documento.
+    report_list = [f"""Verificação finalizada de todos os documentos que estavam na atividade 
+    verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n"""]
     tam = len(list_docs)
     c=1
-    for file, nome_doc in list_docs:
+    for file, nome_doc, os_doc in list_docs:
         print(file, nome_doc)
         progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
         ext = file.split('.')[-1].lower()
@@ -807,17 +761,18 @@ def check_files(self, tipo_item, teste=False, path=None):
             text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
         progress_recorder.set_progress(3, 5, f'Arquivo {c} de {tam}')
         rev = int(greendocs_data['Numero_Revisao'])
-        reason = put_text(text_error, nome_doc, rev, tipo_item, file, text_data, ambiente)#Corrigir para outros ambientes.
+        reason = put_text(text_error, nome_doc, rev, tipo_item, campo_error, ambiente)#Corrigir para outros ambientes.
         progress_recorder.set_progress(4, 5, f'Arquivo {c} de {tam}')
-        with open(f'{tmp}/report_{ext}.txt', 'a+') as new_file:
-            file_name = ospath.basename(file)
-            new_file.write(f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n')
-            new_file.write(f'Nome Documento: {nome_doc} File: {file_name} Ambiente: {ambiente}\n')
-            new_file.writelines([f'{x}: {text_error[x]}\n' for x in text_error])
-            new_file.write(f'Reason: {reason}\n')
-            new_file.write(f'\n{"-"*200}\n\n')
+        report_text = ''
+        for x in text_error:
+            report_text += f'{x}: {text_error[x]}\n'
+        report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
+                       f'Nome Documento: {nome_doc} File: {file_name} Ambiente: {ambiente} OS: {os_doc}\n'
+                       f'{report_text}', f'Reason: {reason}\n', f'\n{"-"*200}\n\n')
+        report_list.append(report_text)
         progress_recorder.set_progress(5, 5, f'Arquivo {c} de {tam}')
         c+=1
+    #Manda o email para a documentação com o report.
     #Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
