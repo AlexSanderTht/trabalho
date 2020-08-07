@@ -23,6 +23,11 @@ from pdf2image import convert_from_path
 from PIL import Image
 from numpy import array
 from ezdxf import readfile
+import smtplib  # ssl #Permite envio automágico de emails
+from email import encoders
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+import ssl
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -72,8 +77,7 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
 
 def get_docs(tipo_item, ambiente):
     """
-    Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
-    ao final retorna um relatório do que foi revisado.
+    Verifica os documentos que estão em pendência e faz o download.
 
     Parameters
     ----------
@@ -95,12 +99,14 @@ def get_docs(tipo_item, ambiente):
     """
     if tipo_item == 30083:
         projeto = 30030
+    elif tipo_item == 30024:
+        projeto = 30030
     else:
         raise Exception(f'Erro 2: As pendências não foram mapeadas para {tipo_item}')
     tmp_download = create_path()
     # Verifica se o documento está em pendência.
-    url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-            '{16:"0|_|Documentos - Verificação DH - Execução"}')
+    url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&camposPesquisa='
+            '{16:"0|_|Documentos - Verificacao_Documentacao"}')
     request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response1 = request1.json()
     url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
@@ -667,7 +673,6 @@ def put_text(text_error, nome_doc, rev, tipo_item, campo_error, ambiente):
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
         raise Exception('Erro 11: Falha ao alterar documento, o arquivo não foi alterado.')
-    #elif atividade != 'Aprovado.' or atividade != ''
     reason = 'campos do greendocs atualizados'
     if request1.reason == 'OK':
         reason = f'{reason} com sucesso.'
@@ -693,6 +698,7 @@ def check_files(self, tipo_item, teste=False, path=None):
     path : str, optional
         Caminho da pasta.
 
+
     Raises
     ------
     Exception
@@ -709,40 +715,26 @@ def check_files(self, tipo_item, teste=False, path=None):
         ambiente = 'a1.hom.greendocs.net'
     else:
         ambiente = 'greendocs.a1.ind.br'
+    #Verifica o tipo_item
     if tipo_item not in (30083, 30024):
         raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif tipo_item == 30083:
+        os_item = '2024'
         campo_error = 'Resumo_da_Critica'
     elif tipo_item == 30024:
         campo_error = 'Observacao'
-
-
+        os_item = '2121'
+    #Cria a lista de documentos
     if not path:
-        path = get_docs(tipo_item, ambiente)
+        list_docs = get_docs(tipo_item, ambiente)
     else:
         if ospath.isfile(path):
             path = ospath.dirname(path)
-        path = [ospath.join(path, x) for x in listdir(path)]
-    if type(path) != list:
-        raise Exception('Erro 4: path deve ser uma lista.')
-    list_docs = []
-    tmp = create_path()
+        list_docs = [(ospath.join(path, x), ospath.splitext(x)[0], os_item)for x in listdir(path)]
     progress_recorder = ProgressRecorder(self)
-    tam = len(path)
-    progress_recorder.set_progress(0, tam, 'Listando arquivos')
-    c = 1
-    for file in path:
-        ext = file.split('.')[-1]
-        nome_doc = ospath.basename(file).replace('.' + ext, '')
-        if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
-            list_docs.append((file, nome_doc))
-        progress_recorder.set_progress(c, tam, 'Listando arquivos')
-        c+=1
-
-    list_docs = get_docs(tipo_item, ambiente)
     #Faz a verificação em cada documento.
-    report_list = [f"""Verificação finalizada de todos os documentos que estavam na atividade 
-    verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n"""]
+    report_list = ('Verificação finalizada de todos os documentos que estavam na atividade ' 
+                   f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n')
     tam = len(list_docs)
     c=1
     for file, nome_doc, os_doc in list_docs:
@@ -767,12 +759,24 @@ def check_files(self, tipo_item, teste=False, path=None):
         for x in text_error:
             report_text += f'{x}: {text_error[x]}\n'
         report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
-                       f'Nome Documento: {nome_doc} File: {file_name} Ambiente: {ambiente} OS: {os_doc}\n'
-                       f'{report_text}', f'Reason: {reason}\n', f'\n{"-"*200}\n\n')
-        report_list.append(report_text)
+                       f'Nome Documento: {nome_doc} File: {ospath.basename(file)} Ambiente: {ambiente} OS: {os_doc}\n'
+                       f'{report_text}' f'Reason: {reason}\n' f'\n{"-"*150}\n\n')
+        report_list += report_text
         progress_recorder.set_progress(5, 5, f'Arquivo {c} de {tam}')
         c+=1
     #Manda o email para a documentação com o report.
-    #Faz um zip da pasta com os reports
-    zip_file = zip_path(tmp)
-    return zip_file
+    env_email = 'robodoc@a1.ind.br'
+    emails = ('documentos@a1.ind.br', )
+    message = MIMEMultipart()
+    message["From"] = env_email
+    message["To"] = ', '.join(emails)  # Cria lista de e-mails separada por vírgulas
+    message["Subject"] = '[RoboDoc] Verificação de Documentos'
+    message['CC'] = 'robodoc@a1.ind.br'
+    message['X-A1-App'] = 'Robodoc v2.2.0'
+    message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
+    corpo = message.as_string()
+    context = ssl.create_default_context()
+    with smtplib.SMTP("smtp.a1.ind.br", 25) as server:
+        server.starttls(context=context)  # Secure the connection
+        server.sendmail(env_email, emails, corpo.encode('utf-8'))
+    return 'Done'

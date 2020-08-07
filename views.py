@@ -68,14 +68,13 @@ def download(requests):
     if requests.method == 'GET':
         task_id = requests.session.get('task_id')
         if task_id:
-            try:
-                file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+            file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+            del requests.session['task_id']
+            if os.path.isfile(file):
                 report = open(file, 'rb')
-            except:
-                report = None
-            if report:
-                del requests.session['task_id']
                 return FileResponse(report, content_type='application/zip')
+            else:
+                return HttpResponse('Done')
     return HttpResponse('A server error occurred. Please contact the administrator')
 
 
