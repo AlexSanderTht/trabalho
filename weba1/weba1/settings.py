@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
 import os
+from celery.schedules import crontab
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
     'weba1',
     'django_celery_results',
     'celery_progress',
+    'django_celery_beat',
 ]
 
 MIDDLEWARE = [
@@ -134,3 +136,15 @@ CELERY_BROKER_URL = 'redis://ferramentas.a1.ind.br'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
+CELERY_BEAT_SCHEDULE = {
+    'test-auto-bar': {
+        'task': 'task_test.go_to_sleep',
+        'schedule': crontab(minute=20),
+        'args': (5,5)
+    },
+    'robodoc-auto-check': {
+        'task': 'a1ferramentas_a1robodoc.check_files',
+        'schedule': crontab(minute=0, hour=12),
+        'args': (30024, True, r'U:\greendocs_robodoc\teste_080720')
+    },
+}

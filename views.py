@@ -14,7 +14,7 @@ from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from django_celery_results.models import TaskResult
 
-from task_test import task_bar
+from task_test import go_to_sleep
 from a1ferramentas_a1robodoc import check_files
 from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
 from a1ferramentas_a1rev import create_path, rev_xlsx
@@ -60,7 +60,7 @@ def verify_user(requests):
 
 
 def bar(requests):
-    task = task_bar().go_to_sleep.delay()
+    task = go_to_sleep.delay(5, 5)
     return render(requests, 'task_test.html', {'task_id': task.task_id})
 
 
@@ -97,8 +97,8 @@ def manual(requests):
 def robodoc(requests):
     #Verifica o usuário
     groups = verify_user(requests)
-    groups = 22015
-    if groups in [22015, 27769]:
+    #groups = 22015
+    if groups in (22015, ):
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
@@ -114,8 +114,7 @@ def robodoc(requests):
 
 def a1mat_list(requests):
     groups = verify_user(requests)
-    if groups in [22015]:
-        temp = loader.get_template('a1mat_list.html')
+    if groups in (22015, ):
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
             template = upload(requests.FILES.get('file1'))
@@ -141,7 +140,7 @@ def a1mat_list(requests):
 
 def a1rev(requests):
     groups = verify_user(requests)
-    if groups in [22015]:
+    if groups in (22015, ):
         if requests.method == 'POST':
             arq1 = upload(requests.FILES.get('file1'))
             arq2 = upload(requests.FILES.get('file2'))
@@ -159,7 +158,7 @@ def a1rev(requests):
 
 def a1revpdf(requests):
     groups = verify_user(requests)
-    if groups in [22015]:
+    if groups in (22015, ):
         if requests.method == 'POST':
             path1 = upload(requests.FILES.get('path1'))
             path2 = upload(requests.FILES.get('path2'))

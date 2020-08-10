@@ -8,33 +8,42 @@ Pytesseract:
 https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-options
 
 """
-from win32com.client import Dispatch
-from os import listdir, mkdir, remove, path as ospath
-from time import sleep, strftime, time
-from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
-from pythoncom import CoInitialize
-from requests import get, put, post
-from zipfile import ZipFile
-from shutil import copyfile, rmtree
-from PyPDF2 import PdfFileReader
-from pandas import ExcelFile
-from pytesseract import image_to_string, pytesseract
-from pdf2image import convert_from_path
-from PIL import Image
-from numpy import array
-from ezdxf import readfile
 import smtplib  # ssl #Permite envio automágico de emails
-from email import encoders
+import ssl
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-import ssl
+from os import listdir, mkdir, remove, path as ospath
+from shutil import copyfile, rmtree
+from time import strftime
+from zipfile import ZipFile
+
+from PIL import Image
+from PyPDF2 import PdfFileReader
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
+from ezdxf import readfile
+from numpy import array
+from pandas import ExcelFile
+from pdf2image import convert_from_path
+from pytesseract import image_to_string, pytesseract
+from pythoncom import CoInitialize
+from requests import get, put
+from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
+from win32com.client import Dispatch
+
+from a1ferramentas_a1rev import create_path
 
 
-from a1ferramentas_a1rev import create_path, zip_path
-#a1.hom.greendocs.net
-#greendocs.a1.ind.br
+#ambiente = 'a1.hom.greendocs.net'
+#ambiente = 'greendocs.a1.ind.br'
+
+def get_docs_from_zip(file, nome_doc, os_doc):
+    list_docs = []
+    with ZipFile(file, 'r') as zip_file:
+        path = ospath.dirname(file)
+        list_docs = [(ospath.join(path, x), nome_doc, os_doc) for x in zip_file.namelist()]
+        zip_file.extractall(path)
+    return list_docs
 
 
 def download_doc(nome_doc, tipo_item, path, ambiente):
@@ -98,19 +107,25 @@ def get_docs(tipo_item, ambiente):
 
     """
     if tipo_item == 30083:
+        #Westrock
         projeto = 30030
+        url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Execução"}')
+        url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
+                '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
     elif tipo_item == 30024:
-        projeto = 30030
+        #Bracell
+        projeto = 30020
+        url1 = (f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
+                "camposPesquisa={'Numero_da_OS':'2123',16:'0|_|Docs de Projeto - Verificação Documentação'}")
+        url2 = (f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
+                "camposPesquisa={'Numero_da_OS':'2121',16:'0|_|Docs de Projeto - Verificação Documentação'}")
     else:
         raise Exception(f'Erro 2: As pendências não foram mapeadas para {tipo_item}')
     tmp_download = create_path()
     # Verifica se o documento está em pendência.
-    url1 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&camposPesquisa='
-            '{16:"0|_|Documentos - Verificacao_Documentacao"}')
     request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response1 = request1.json()
-    url2 = (f'https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
-            '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     response2 = request2.json()
     response = response1 + response2
@@ -121,8 +136,11 @@ def get_docs(tipo_item, ambiente):
         ext = file.split('.')[-1]
         nome_doc = ospath.basename(file).replace('.' + ext, '')
         os_doc = x['Numero_da_OS']
-        if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in file:
-            list_docs.append((file, nome_doc, os_doc))
+        if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf', 'zip') and '~$' not in file:
+            if '.zip' in file:
+                list_docs += get_docs_from_zip(file, nome_doc, os_doc)
+            else:
+                list_docs.append((file, nome_doc, os_doc))
     return list_docs
 
 
@@ -527,34 +545,34 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
     erros = {
         30083:
             {'Numero_Fornecedor':(23, ('A numeração do projeto e do fornecedor deve ser a mesma '
-                                       'no cadastro e no documento.')),
+                                       'no cadastro e no documento;')),
              'Revisao_do_Fornecedor':(29, ('A revisão do projeto e do fornecedor deve ser a mesma '
-                                           'no cadastro e no documento.')),
-             'Subtitulo':(34, 'O subtítulo no documento deve ser o mesmo da GRDT.'),
-             'Titulo':(44, 'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema.'),
-             'Ilha_AreaSubarea':(1, 'A codificação da área deve seguir conforme descrito na LD.'),
-             'Nome_Documento':(2, 'A nomenclatura da área deve seguir conforme descrito na LD.'),
-             'Tipo_de_Documento':(43, 'Preencher o tipo documental no documento conforme indicação na LD.'),
-             'Numero_Revisao':(29, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'),
-             'Unidade':(21, 'Em projeto na legenda preencher Três Barras Expansion Project.'),
+                                           'no cadastro e no documento;')),
+             'Subtitulo':(34, 'O subtítulo no documento deve ser o mesmo da GRDT;'),
+             'Titulo':(44, 'O título no documento deve ser o mesmo previsto na LD e no cadastro do sistema;'),
+             'Ilha_AreaSubarea':(1, 'A codificação da área deve seguir conforme descrito na LD;'),
+             'Nome_Documento':(2, 'A nomenclatura da área deve seguir conforme descrito na LD;'),
+             'Tipo_de_Documento':(43, 'Preencher o tipo documental no documento conforme indicação na LD;'),
+             'Numero_Revisao':(29, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento;'),
+             'Unidade':(21, 'Em projeto na legenda preencher Três Barras Expansion Project;'),
              'Finalidade_de_Emissao':(18, ('A finalidade do cadastro e no documento estão divergentes, '
-                                           'verificar a correta e fazer alteração.')),
-             'NomeDownload':(14, 'Documento carregado não corresponde à numeração do cadastro.'),
+                                           'verificar a correta e fazer alteração;')),
+             'NomeDownload':(14, 'Documento carregado não corresponde à numeração do cadastro;'),
              'Emissao_Inicial':(13, ('O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, '
-                                     'outras informações devem ser inseridas nas notas.'))
+                                     'outras informações devem ser inseridas nas notas;'))
              },
         30024:
-            {'Nome_Documento':(11, 'Documento carregado não corresponde à numeração do cadastro.'), 
-             'Titulo_Doc_Projeto':(17, 'O subtítulo no documento deve ser o mesmo no greendocs.'), 
+            {'Nome_Documento':(11, 'Documento carregado não corresponde à numeração do cadastro;'),
+             'Titulo_Doc_Projeto':(17, 'O subtítulo no documento deve ser o mesmo no greendocs;'),
              'Numero_do_cliente':(13, ('A numeração do projeto e do fornecedor deve ser a mesma '
-                                       'no cadastro e no documento ')),
-             'Arquivos':(4, 'O padrão do arquivo eletrônico não foi reconhecido.'), 
-             'Numero_Revisao':(14, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento.'), 
+                                       'no cadastro e no documento;')),
+             'Arquivos':(4, 'O padrão do arquivo eletrônico não foi reconhecido;'),
+             'Numero_Revisao':(14, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento;'),
              'Emissao_Inicial':(10, ('O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, '
-                                     'outras informações devem ser inseridas nas notas.')), 
-             'Titulo':(2, 'O campo área está divergente da área indicada na numeração.'), 
-             'TAG':(21, 'A informação da TAG deve ser  o mesmo no greendocs.'),
-             'Finalidade_do_documento':(5, 'Indicar a mesma finalidade do cadastro na GRDT e no documento.')
+                                     'outras informações devem ser inseridas nas notas;')),
+             'Titulo':(2, 'O campo área está divergente da área indicada na numeração;'),
+             'TAG':(21, 'A informação da TAG deve ser  o mesmo no greendocs;'),
+             'Finalidade_do_documento':(5, 'Indicar a mesma finalidade do cadastro na GRDT e no documento;')
             }
             }
     error_list = []
@@ -696,7 +714,7 @@ def check_files(self, tipo_item, teste=False, path=None):
     teste: bool
         Caso verdadeiro utiliza o ambiente de homologação.
     path : str, optional
-        Caminho da pasta.
+        Caminho da pasta ou caminho do arquivo caso só tenha 1.
 
 
     Raises
@@ -723,14 +741,24 @@ def check_files(self, tipo_item, teste=False, path=None):
         campo_error = 'Resumo_da_Critica'
     elif tipo_item == 30024:
         campo_error = 'Observacao'
-        os_item = '2121'
+        os_item = '2121/2123'
     #Cria a lista de documentos
     if not path:
         list_docs = get_docs(tipo_item, ambiente)
     else:
         if ospath.isfile(path):
+            list_dir = [ospath.basename(path)]
             path = ospath.dirname(path)
-        list_docs = [(ospath.join(path, x), ospath.splitext(x)[0], os_item)for x in listdir(path)]
+        else:
+            list_dir = listdir(path)
+        list_docs = []
+        for x in list_dir:
+            file = ospath.join(path, x)
+            if '~$' not in file:
+                if '.zip' in file:
+                    list_docs += get_docs_from_zip(file, ospath.splitext(x)[0], os_item)
+                else:
+                    list_docs.append((file, ospath.splitext(x)[0], os_item))
     progress_recorder = ProgressRecorder(self)
     #Faz a verificação em cada documento.
     report_list = ('Verificação finalizada de todos os documentos que estavam na atividade ' 
@@ -744,32 +772,36 @@ def check_files(self, tipo_item, teste=False, path=None):
         greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
         progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
         #Verifica o tipo de arquivo para obter os textos.
-        text_data = text_from_file(file)
+        try:
+            text_data, text_error = text_from_file(file), None
+        except Exception as err:
+            text_data, text_error = None, {0: str(err)}
         progress_recorder.set_progress(2, 5, f'Arquivo {c} de {tam}')
         #Caso o template tenha a tag.
-        if text_data:
-            text_error = get_text_error(text_data, greendocs_data, file, tipo_item, ambiente)#Corrigir para outros ambientes.
-        else:
-            text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
+        if not text_error:
+            if text_data:
+                text_error = get_text_error(text_data, greendocs_data, file, tipo_item, ambiente)#Corrigir para outros ambientes.
+            else:
+                text_error = {0: 'Nenhuma informação foi encontrada dentro do arquivo.'}
         progress_recorder.set_progress(3, 5, f'Arquivo {c} de {tam}')
         rev = int(greendocs_data['Numero_Revisao'])
         reason = put_text(text_error, nome_doc, rev, tipo_item, campo_error, ambiente)#Corrigir para outros ambientes.
         progress_recorder.set_progress(4, 5, f'Arquivo {c} de {tam}')
         report_text = ''
         for x in text_error:
-            report_text += f'{x}: {text_error[x]}\n'
+            report_text += f'   ● {x}: {text_error[x]}\n'
         report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
-                       f'Nome Documento: {nome_doc} File: {ospath.basename(file)} Ambiente: {ambiente} OS: {os_doc}\n'
-                       f'{report_text}' f'Reason: {reason}\n' f'\n{"-"*150}\n\n')
+                        f'Nome Documento: {nome_doc}\nFile: {ospath.basename(file)}\nAmbiente: {ambiente}\nOS: {os_doc}\n\n'
+                        f'{report_text}' f'\nReason: {reason}\n' f'\n{"-"*150}\n\n')
         report_list += report_text
         progress_recorder.set_progress(5, 5, f'Arquivo {c} de {tam}')
         c+=1
     #Manda o email para a documentação com o report.
     env_email = 'robodoc@a1.ind.br'
-    emails = ('documentos@a1.ind.br', )
+    emails = ('documentos@a1.ind.br', 'robodoc@a1.ind.br')
     message = MIMEMultipart()
     message["From"] = env_email
-    message["To"] = ', '.join(emails)  # Cria lista de e-mails separada por vírgulas
+    message["To"] = 'documentos@a1.ind.br'#', '.join(emails)  # Cria lista de e-mails separada por vírgulas
     message["Subject"] = '[RoboDoc] Verificação de Documentos'
     message['CC'] = 'robodoc@a1.ind.br'
     message['X-A1-App'] = 'Robodoc v2.2.0'
