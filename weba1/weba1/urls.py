@@ -15,11 +15,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-import os
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import sys
-sys.path.append(BASE_DIR)
-from views import (home, manual, bar, download, robodoc, a1mat_list, a1rev, a1revpdf)
+from .views import (home, manual, bar, download, robodoc, a1mat_list, a1rev, a1revpdf)
 
 
 urlpatterns = [

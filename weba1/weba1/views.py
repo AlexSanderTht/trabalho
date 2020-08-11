@@ -5,20 +5,18 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
-from django.http import HttpResponse, FileResponse, StreamingHttpResponse
-from django.template import loader, RequestContext, Template
+from django.http import HttpResponse, FileResponse
 from django.shortcuts import render
-from tempfile import NamedTemporaryFile
 import os
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from django_celery_results.models import TaskResult
 
-from task_test import go_to_sleep
-from a1ferramentas_a1robodoc import check_files
-from a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
-from a1ferramentas_a1rev import create_path, rev_xlsx
-from a1ferramentas_a1rev_pdf import compare_path
+from .task_test import go_to_sleep
+from .a1ferramentas_a1robodoc import check_files
+from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
+from .a1ferramentas_a1rev import create_path, rev_xlsx
+from .a1ferramentas_a1rev_pdf import compare_path
 
 
 def upload(path):

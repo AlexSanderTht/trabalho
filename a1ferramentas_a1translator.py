@@ -4,12 +4,12 @@ Created on Mon Oct 14 16:25:53 2019
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile, isnull, DataFrame
+from pandas import ExcelFile, isnull
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
 
-from a1ferramentas_a1rev import verifica_valor
+from weba1.weba1.a1ferramentas_a1rev import verifica_valor
 
 
 def translate(template):

@@ -7,14 +7,11 @@ asksaveasfilename salva o arquivo com nome
 
 @author: marcelo.filho, Luiz.Rocha
 """
-from os import getcwd, makedirs
-from pyodbc import connect
-from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk, Entry
 from os import getcwd, makedirs
 from pyodbc import connect
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from a1ferramentas_a1rev_pdf import compare_files3, switch_color, text_to_image
+from weba1.weba1.a1ferramentas_a1rev_pdf import compare_files3, switch_color, text_to_image
 from tkinter.filedialog import askopenfilename
 from PIL import Image, ImageTk
 from shutil import copy # permite copiar arquivos de uma pasta até outra

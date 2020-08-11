@@ -31,7 +31,7 @@ from requests import get, put
 from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
 from win32com.client import Dispatch
 
-from a1ferramentas_a1rev import create_path
+from .a1ferramentas_a1rev import create_path
 
 
 #ambiente = 'a1.hom.greendocs.net'
@@ -737,11 +737,11 @@ def check_files(self, tipo_item, teste=False, path=None):
     if tipo_item not in (30083, 30024):
         raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
     elif tipo_item == 30083:
-        os_item = '2024'
+        os_item = 2024
         campo_error = 'Resumo_da_Critica'
     elif tipo_item == 30024:
         campo_error = 'Observacao'
-        os_item = '2121/2123'
+        os_item = 2121
     #Cria a lista de documentos
     if not path:
         list_docs = get_docs(tipo_item, ambiente)
@@ -759,8 +759,10 @@ def check_files(self, tipo_item, teste=False, path=None):
                     list_docs += get_docs_from_zip(file, ospath.splitext(x)[0], os_item)
                 else:
                     list_docs.append((file, ospath.splitext(x)[0], os_item))
-    progress_recorder = ProgressRecorder(self)
+    #Inicia o relatório no banco de dados.
+
     #Faz a verificação em cada documento.
+    progress_recorder = ProgressRecorder(self)
     report_list = ('Verificação finalizada de todos os documentos que estavam na atividade ' 
                    f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n')
     tam = len(list_docs)
@@ -796,6 +798,7 @@ def check_files(self, tipo_item, teste=False, path=None):
         report_list += report_text
         progress_recorder.set_progress(5, 5, f'Arquivo {c} de {tam}')
         c+=1
+        #Cadastro no banco de dados.
     #Manda o email para a documentação com o report.
     env_email = 'robodoc@a1.ind.br'
     emails = ('documentos@a1.ind.br', 'robodoc@a1.ind.br')

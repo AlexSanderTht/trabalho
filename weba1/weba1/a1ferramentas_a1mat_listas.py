@@ -15,9 +15,9 @@ from pyodbc import connect
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
-from a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor, 
-                                 verificar_valores, create_path, zip_path, 
-                                 revisar_excel)
+from .a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor,
+                                             verificar_valores, create_path, zip_path,
+                                             revisar_excel)
 
 
 def new_revision(template, rev, tipo_lista):

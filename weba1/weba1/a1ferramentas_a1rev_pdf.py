@@ -5,15 +5,14 @@ Created on Thu Nov 14 16:02:55 2019
 @author: luiz.rocha
 """
 
-from PIL import Image, ImageTk, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 from numpy import array, maximum, minimum, zeros
 from os import listdir, mkdir, path as ospath
 from pdf2image import convert_from_path
-from time import time
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
-from a1ferramentas_a1rev import create_path, zip_path
+from .a1ferramentas_a1rev import create_path, zip_path
 
 
 def text_to_image(text, x, y, img):

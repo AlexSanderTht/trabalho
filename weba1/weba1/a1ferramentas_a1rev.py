@@ -16,6 +16,7 @@ from zipfile import ZipFile
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
+from .models import TbTools, TbRegisters, TbReports, TbDocuments, TbErrors
 
 def fc_extrato(template):
     """
@@ -645,3 +646,15 @@ def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
+
+
+def insert_tool(name, version):
+    pass
+
+
+def insert_register(date):
+    pass
+
+
+def insert_report(time, duration, ration, environment):
+    pass
