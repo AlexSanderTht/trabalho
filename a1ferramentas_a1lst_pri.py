@@ -56,6 +56,7 @@ def soma_lst_pri(loc_arq, **kwargs):
             elif 'LISTA-PRIM' in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
+                    file = "Q:/TRANSF/SBP/LISTA-PRIM"
                     arq_rows = open(file).readlines()
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
@@ -68,14 +69,17 @@ def soma_lst_pri(loc_arq, **kwargs):
                 next(bar)
                 for index, values in arq_rows.iterrows():
                     #Verifica se tem a descrição em inglês e se ela foi habilitada.
-                    values["QTD"] = verifica_valor(values["QTD"], float)
-                    values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
-                    values["H(mm)"] = str(int(values["H(mm)"]))
-                    values["L(mm)"] = str(int(round(float(values["L(mm)"]),0)))
-                    values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
-                    cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
-                    key = cursor.fetchone()
-                
+                    try:
+                        values["QTD"] = verifica_valor(values["QTD"], float)
+                        values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
+                        values["H(mm)"] = str(int(values["H(mm)"]))
+                        values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
+                        cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+                        key = cursor.fetchone()                    
+                    except Exception as ex:
+                        messagebox.showinfo("Aviso", f"Arquivo {file} apresentou falha no índice {index}, cujo ERRO = {ex}")
+                        return DataFrame({}), DataFrame({})
+                    
                     if not key:
                         #Código não cadastrado deve ser incluido no log.
                         

@@ -199,7 +199,7 @@ def download(Nome,path): # Realiza o download dos documentos compactados
         request1 = get(url, auth=auth_gd()) #Requisição para consulta do nome do documento
         arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']+".zip"
         try:
-            with open(arq, 'wb') as f: 
+            with open(arq, 'wb') as f:
                 f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
         except:
             with open(arq.replace(".zip",""), 'wb') as f: 
