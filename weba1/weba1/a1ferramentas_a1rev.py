@@ -13,6 +13,7 @@ from win32com.client import Dispatch
 from os import listdir, mkdir, remove, path as ospath
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
+from datetime import datetime
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -648,13 +649,65 @@ def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
     return zip_file
 
 
-def insert_tool(name, version):
-    pass
+def new_report(name, version, environment):
+    date = datetime.now().date()
+    time = datetime.now()
+    #Verifica se a ferramenta já foi criada se não cria a ferramenta.
+    query = TbTools.objects.filter(tool_name=name, tool_version=version)
+    if not query:
+        query = TbTools(tool_name=name, tool_version=version)
+        query.save()
+    else:
+        query = query[0]
+    tool_id = int(query.tool_id)
+    #Verifica se o registro já foi criado se não cria o registro.
+    query = TbRegisters.objects.filter(register_date=date, tool_id=tool_id)
+    if not query:
+        query = TbRegisters(register_date=date, tool_id=tool_id)
+        query.save()
+    else:
+        query = query[0]
+    register_id = int(query.register_id)
+    # Cria o report.
+    query = TbReports(report_time=time, report_enviroment=environment,
+                      register_id=register_id)
+    query.save()
+    report_id = query.report_id
+    return report_id
 
 
-def insert_register(date):
-    pass
+def new_document(report_id, ext, doc_name, file, os, status, reason, text_error):
+    #Cria o documento.
+    query = TbDocuments(document_ext = ext, document_name = doc_name,
+                        document_file = file, document_os = os,
+                        document_status = status, document_reason = reason,
+                        report_id = report_id)
+    query.save()
+    document_id = int(query.document_id)
+    #Cria os erros
+    for x in text_error:
+        query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][0],
+                         error_item = x, document_id=document_id)
+        query.save()
+    return
 
 
-def insert_report(time, duration, ration, environment):
-    pass
+def update_report(report_id, ratio):
+    report_id = int(report_id)
+    #Busca as informações cadastradas
+    query = TbReports.objects.filter(report_id=report_id)
+    if query:
+        query = query[0]
+    else:
+        raise Exception('O Report ainda não foi criado')
+    report_time = query.report_time
+    report_environment = query.report_environment
+    register_id = int(query.register_id)
+    time = datetime.now()
+    duration = time - report_time
+    #Atualiza o report
+    query = TbReports(report_id = report_id, report_time = report_time,
+                      report_duration = duration, report_ratio = ratio,
+                      report_environment = report_environment, register_id = register_id)
+    query.save()
+    return
