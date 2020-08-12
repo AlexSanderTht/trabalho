@@ -37,7 +37,7 @@ SENHA ELIANA
 eliane.maeda@
 aNes3011
 
-https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-0009&TipoItem=30029
+https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=1411-4-1-03-VAL-0005-00&TipoItem=30029
 
 Endereço thunderbird:
 https://live.thunderbird.net/thunderbird/start?locale=pt-BR&version=68.10.0&channel=release&os=WINNT&buildid=20200629235513
@@ -250,8 +250,10 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
         messagebox.showerror("Erro!",err)
         return "conex"
     
-    em_revi = ("Em Revisao" in req.text or "Criado/Em alteração" in req.text or "Alterar_sem_Subir_Revisao" in req.text or "Alterar sem Revisao" in req.text or
-               "Em aprovação EXT" in req.text or "Aprovado EXT" in req.text or "Alterar sem Subir Revisão" in req.text)
+    # Atividades que indicam que o item encontra-se em revisão
+    em_revi = ("Em Revisao" in req.text  or "Alterar sem Subir Revisão" in req.text or "Alterar sem Revisao" in req.text or "Aguardando Emissão" in req.text or
+               "Em aprovação EXT" in req.text or "Aprovado EXT" in req.text or "Alterar sem Subir Revisão" in req.text or "Aguardando Emissão EXT" in req.text or
+               "Upload Responsável EXT" in req.text or "Verificação Documentação EXT" in req.text or "Em Alteração EXT" in req.text)
     #print(em_revi)
     req_certa = ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200))
     #print(req_certa)
@@ -279,7 +281,7 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
                     print("Revisão errada "+str(rev))
                     return "REV"
             else:
-                return "OS ERRADA"        
+                return "OS ERRADA"
         else:
             return "nao" #Se não estiver disponível
     elif "Incorrect Parameters" in req.text and not("Com Comentários" in req.text) and not(em_revi):
@@ -304,15 +306,6 @@ def p_chave(tit): # Essa função define a palavra chave do documento em funçã
     chaves = cadastro.parse(sheet_name=6)
     lista_conj = chaves["CONJ"]
     lista_bomba = chaves["BOMB"]
-    
-    #conj = "desenho do conjunto/desenhos do conjunto/desenho dos conjuntos/desenhos dos conjuntos/Desenho Do Arranjo geral"
-    #conj += "desenho de conjunto/desenhos de conjunto/desenho de arranjo geral/desenho geral/desenho dimensional/"
-    #conj += "Desenho de Arranjo Geral/Desenho de arranjo geral/Desenho De Arranjo/desenho do arranjo/desenho De Arranjo"
-    #lista_conj = conj.split("/")
-    #des = "desenho de conjunto"
-    #bomba = "desenho da bomba/desenho das bombas/desenhos de bombas/desenho de bombas/desenho bomba/Desenho Bomba/Desenho de Bomba"
-    #bomba += "desenhos bombas/desenho de montagem da bomba/Desenho da bomba/Desenho Da Bomba/Desenhos das Bombas/Bomba/Bombas"
-    #lista_bomba = bomba.split("/")
     des = ""
     
     # Tenta encontrar a lista de conjuntos no título fornecido
@@ -411,7 +404,7 @@ def ver_pend(ldq,name_lis):
     global dir_doc, tipo_item, authen, main_url
 
     url_cons = f'https://'+main_url+f'/api/v2/items?projeto=30020&idTipoItem={tipo_item}&camposPesquisa='
-    url_cons += "{16:'0|_|Docs. Externos - Criado/Em alteração'}"
+    url_cons += "{16:'0|_|Docs. Externos - Aguardando Emissão EXT'}"
     pend = get(url_cons,auth=auth_gd())
     
     #print("Status da pendência = " + str(pend.status_code))
@@ -491,8 +484,8 @@ def envia_email(docs):
     #Configura e-mail padrão de envio e 
     port = 25 #Porta de envio dos emails automágicos
     smtp_server = "smtp.a1.ind.br" #Servidor A1
-    env_email = "documentos@a1.ind.br"  # E-mail da documentação
-    senha = "!Engenhariaa1ind.." # Senha da documentação KKKKKK
+    env_email = "listdoc@a1.ind.br"#"documentos@a1.ind.br"  # E-mail da documentação
+    #senha = "!Engenhariaa1ind.." # Senha da documentação KKKKKK
     nl = chr(10) #Permite pular linha em 'fstrings'
     bar = "------------------------------------------------------------------------------"
     
@@ -516,36 +509,42 @@ def envia_email(docs):
         texto = f"Os documentos externos foram cadastrados por {user_final}, cujos códigos são:\n\n"
         for i in range(0,len(cods),1):
             texto += f"Código do Documento: {cods[i]}{nl}Revisão: {revs[i]}{nl}Título do Documento: {titulos[i]}{nl}"
-            texto += f"Finalidade: {finalidades[i]}{nl}Tag do Documento: {tags[i]}{nl}Código da GR: {cods_gr[i]}{nl}{bar}{nl}"
+            texto += f"Finalidade: {finalidades[i]}{nl}Tag do Documento: {tags[i]} {nl}Código da GR: {cods_gr[i]}{nl}{bar}{nl}"
         
         texto += "\nE-mail automático enviado pela ferramenta A1_List_Doc."
-        print(emails)
-        #texto += "Se não fosse um teste, Esse e-mail iria para os seguintes endereços: \n"+str(emails)
-        #emails = ["marcelo.filho@a1.ind.br","orlando.junior@a1.ind.br","stefany.tortato@a1.ind.br"]
-        emails.append(env_email)
-        emails.append(GetMail())
-        # Cria uma mensagem com várias partes, assunto, etc...
-        message = MIMEMultipart()
-        message["From"] = env_email
-        message["To"] = ", ".join(emails) # Cria lista de e-mails separada por vírgulasenv_email
-        message["Subject"] = subject
-        #message["Bcc"] = ", ".join(emails)  # Cria lista de e-mails separada por vírgulas
-        meng = MIMEText(texto, "plain")
-        encoders.encode_base64(meng)
-        message.attach(MIMEText(texto, "plain")) #Anexa a mensagem ao e-mail
         
-        #context = ssl.create_default_context()
-        corpo = message.as_string()
-        with smtplib.SMTP(smtp_server, port) as server:
-            #server.auth("NONE",env_email)
-            try: # Tenta logar
-                server.login(env_email,senha)
-            except: #Se n logou, F³³**
-                pass
-            server.sendmail(env_email, emails, corpo.encode("utf-8"))
+        emails.append("documentos@a1.ind.br")
+        emails.append(GetMail())
+        
+        env_mail(env_email,emails,subject,texto,smtp_server,port) #Envia o e-mail aos destinatários
+        
+
+def env_mail(env_email,emails,subject,texto,smtp_server,port):
+    """
+    Envia e-mail utilizando os seguintes argumentos, todos em formato de string, exceto 'port':
+    1. env_email: Endereço de E-mail que irá disparar os e-mails aos receptores (emails);
+    2. emails: São os endereços de e-mail dos receptores;
+    3. subject: Assunto do e-mail, string de linha única;
+    4. texto: Texto da mensagem que deseja ser disparada no email;
+    5. smtp_server: Servidor que será utilizado para disparar os e-mails, padrão: smtp.a1.ind.br
+    6. port: Porta do servidor, pode ser int e o padrão é na porta int(25) [25]
+    Ao final, a função encerra o servidor, sem retornar valores.
+    """
+    
+    # Cria uma mensagem com várias partes, assunto, etc...
+    message = MIMEMultipart()
+    message["From"] = env_email
+    message["To"] = ", ".join(emails) # Cria lista de e-mails separada por vírgulas
+    message["Subject"] = subject
+    message.attach(MIMEText(texto, "plain")) #Anexa a mensagem ao e-mail
+    
+    #context = ssl.create_default_context()
+    corpo = message.as_string()
+    with smtplib.SMTP(smtp_server, port) as server:
+        server.sendmail(env_email, emails, corpo.encode("utf-8"))
     
     server.quit() #Fecha o servidor após finalizar
-    
+
 def cadastra_LD(df):
     """
     Acrescenta o DataFrame [df] com os dados da LD processada e salva na planilha P:\APL\SEA\a1_list_doc.xlsx
@@ -561,7 +560,6 @@ def cadastra_LD(df):
 
     try: #Tenta abrir e coletar os dados da planilha LISTdoc
         writer.book = load_workbook(filename)
-
         startrow = writer.book[sheet_name].max_row #A linha de início é a ultima do documento, para acrescentar os dados
 
         writer.sheets = {ws.title:ws for ws in writer.book.worksheets} #COPIA PLANILHAS EXISTENTES
@@ -1061,9 +1059,14 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     
                                 #Tratando as revisões com formatação errônea
                                 rev_doc = str(lis_doc.cell(rowx=i,colx=10).value)
-                                if ("_" in rev_doc) and not(("Commented" in rev_doc) or ("comment" in rev_doc) or ("commented" in rev_doc) or ("Comment" in rev_doc) or ("*" in rev_doc)):
-                                    rev_doc = rev_doc.split("_")[0] #Pega o número
-                                elif ("Commented" in rev_doc) or ("comment" in rev_doc) or ("commented" in rev_doc) or ("Comment" in rev_doc) or ("*" in rev_doc):
+                                #Comentário na revisão que indica se é ou não comentado
+                                comentado = (("Commented" in rev_doc) or ("comment" in rev_doc) or ("commented" in rev_doc) or
+                                             ("Comment" in rev_doc) or ("*" in rev_doc) or ("CMM" in rev_doc))
+                                rev_and = ("_CMM" in rev_doc or "_APP" in rev_doc or "_CE_H" in rev_doc or "CE_A" in rev_doc)# Revisao com comentário da Andritz
+                                if ("_" in rev_doc) and not(comentado): 
+                                    rev_doc = rev_doc.split("_")[0] #Pega o número ou letra e continua normalmente
+                                    
+                                elif (not("_" in rev_doc) and comentado): #Se não tiver _ e for comentado 
                                     rev_doc = f'{rev_doc[0]}'+"*"
                                     finalidade_final = "Com Comentários"
                                 elif "**" in rev_doc: # Se houver dois asteriscos na revisão da GR, trocar por .0
@@ -1124,7 +1127,10 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 else: # Se nenhum dos dois for nulo, ou nenhum for igual carrega-se a revisão do documento nas revisões dos clientes
                                     rev_doc1 = rev_doc
                                     rev_doc2 = rev_doc
-                                    
+                                
+                                if rev_and: #Se a revisão veio da Andritz, rev do cliente 1 vira a que veio da GR
+                                    rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value)
+                                
                                 #Gera o dataframe principal com todos os casos
                                 df = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
                                                  "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
@@ -1136,7 +1142,8 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 try: #Se a revisão do arquivo não for numérica, um dataframe é gerado para ser salvo depois em .xls
                                     int(rev_doc)
                                 except:
-                                    if(cons_nome(cod,rev_doc)== "Letra" or cons_nome(n_cliente_1,rev_doc)== "Letra" or cons_nome(n_cliente_2,rev_doc)== "Letra" or "Commented" in rev_doc): #== "Letra" para verificar se foi comentado,
+                                    if(cons_nome(cod,rev_doc)== "Letra" or cons_nome(n_cliente_1,rev_doc)== "Letra" or cons_nome(n_cliente_2,rev_doc)== "Letra" or
+                                       "Commented" in rev_doc or finalidade_final == "Com Comentários"): #== "Letra" para verificar se foi comentado,
                                         # como está ele só vê se ta cad
                                         df3 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
                                                          "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
@@ -1149,7 +1156,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                         print(str(cod) + " Revisão com letra e ainda por cima comentado...")
                                         next
                                 
-                                if cons_nome(cod,rev_doc) == "em_rev": #Tb vaoi pro revisão
+                                if cons_nome(cod,rev_doc) == "em_rev" or comentado: #Tb vaoi pros comentados
                                     arq_blank.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido a este estar 'EM REVISÃO' no sistema, será alocado em LIST_DOC_TODOS \nGR: " + str(FILE.strip(".xlsx")))
                                     df3 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
                                                      "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],

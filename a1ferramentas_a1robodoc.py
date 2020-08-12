@@ -181,7 +181,6 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
     return greendocs_data, nome_doc
 
-
 def text_from_file(file, font=None):
     """
     Converte o formato do arquivo para obter o texto.
