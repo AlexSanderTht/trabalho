@@ -512,7 +512,7 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_sec(self, path, template, rev, eng=False):
+def mat_sec(self, list_dir, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -520,8 +520,8 @@ def mat_sec(self, path, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    path : str
-        Pasta com os arquivos de entrada.
+    list_dir : list
+        Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
     rev : int
@@ -531,7 +531,6 @@ def mat_sec(self, path, template, rev, eng=False):
 
 
     """
-    list_dir = [ospath.join(path, x) for x in listdir(path)]
     df = DataFrame({})
     tmp = create_path()
     tam = len(list_dir)
@@ -660,9 +659,9 @@ def input_lst_prim(file, eng=False):
         key = cursor.fetchone()
         if not key:
             #Código não cadastrado deve ser incluido no log.
-            
             new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
         else:
+            #Insere os dados no dataframe
             values["Diam."] = reformat_dim(values["Diam."])
             values["CODE"] += "-"+values["SpecFRP"]+"-"+values["DESP3"]
             description, weight = key[0], verifica_valor(key[2], float)
@@ -725,8 +724,8 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                        9:row["FAM"], 10:round(max_value,2), 11:round(row["QUANT"],2),
                        12:dif_value, 13:status, 14:round(row["PESOU"],2), 
                        15:round(row["PESOT"],2), 37:row["CODE"]}
-        update_cells(pyxl_sheet, loc, dict_values)        
-        #Faz os DCs no relatório geral.
+        update_cells(pyxl_sheet, loc, dict_values)
+        #Contabiliza os DCs no relatório geral.
         cursor.execute(f"""
         select tb_supdc_supplied, tb_supdc_code, tb_rel_psup_supdc_size, tb_rel_psup_supdc_quantity, tb_supdc_pt_desc, tb_supdc_eng_desc 
         from tb_primary_suports inner join (tb_rel_primary_suports_dc inner join tb_suports_dc 
@@ -738,7 +737,7 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         for values in key:
             if values[0] == "In Pieces" and j < 25:
                 j = 25
-            update_cells(pyxl_sheet, loc, {j:values[1],j+1:values[2],j+2:values[3]})        
+            update_cells(pyxl_sheet, loc, {j:values[1],j+1:values[2],j+2:values[3]})
             j+=3
             #Contabiliza os DCs.
             dc_code = values[1]+"-"+row["H"]+"-"+row["L"]+'-'+str(values[2])
@@ -755,9 +754,9 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                 pos = df3[df3["CODE"]==dc_code].index[0]
                 df3.at[pos, "QNT"] = df3["QNT"].iloc[pos] + qnt
             else:
-                df3 = DataFrame({"CODE":[dc_code], "DESC":[desc], "UNID":["UN."], "TAM":[values[2]], "QNT":[qnt],
+                mat = DataFrame({"CODE":[dc_code], "DESC":[desc], "UNID":["UN."], "TAM":[values[2]], "QNT":[qnt],
                                  "SUP":[values[0]], "L":[row["L"]], "H":[row["H"]]})
-                df3 = df3.append(df3, ignore_index=True)
+                df3 = df3.append(mat, ignore_index=True)
         #Formatação.
         format_cells(pyxl_sheet, loc, max_column, 30, [6])
     con.close()
@@ -842,7 +841,7 @@ def output_lst_pri_sheet3(df3, pyxl_sheet):
     max_column = 8
     for index, row in df3.iterrows():
         loc = pyxl_sheet.max_row+1
-        dict_values = {j:row[j-1].split("-")[0] if j==1 else row[j-1] for j in range(1, 8)}
+        dict_values = {j:row[j-1].split("-")[0] if j==1 else row[j-1] for j in range(1, 9)}
         dict_values.update({9:row[0]})
         update_cells(pyxl_sheet, loc, dict_values) 
         #Formatação das células.        
@@ -858,7 +857,7 @@ def lst_pri(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    path : str
+    list_dir : list
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
@@ -869,7 +868,6 @@ def lst_pri(self, list_dir, template, rev, eng=False):
 
 
     """
-    list_dir = [ospath.join(path, x) for x in listdir(path)]
     new_code = []
     tmp = create_path()
     progress_recorder = ProgressRecorder(self)
@@ -1153,7 +1151,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def lst_sec(self, path, template, rev, eng=False):
+def lst_sec(self, list_dir, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -1161,7 +1159,7 @@ def lst_sec(self, path, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    path : str
+    list_dir : list
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
@@ -1171,7 +1169,6 @@ def lst_sec(self, path, template, rev, eng=False):
         Opção para gerar em inglês. The default is False.
 
     """
-    list_dir = [ospath.join(path, x) for x in listdir(path)]
     df = DataFrame({})
     tmp = create_path()
     tam = len(list_dir)
@@ -1210,7 +1207,7 @@ def lst_sec(self, path, template, rev, eng=False):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_lst(self, path, template, rev, eng=False):
+def mat_lst(self, list_dir, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários + lista de secundários
 
@@ -1218,7 +1215,7 @@ def mat_lst(self, path, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    path : list
+    list_dir : list
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
@@ -1228,7 +1225,6 @@ def mat_lst(self, path, template, rev, eng=False):
         Opção para gerar em inglês. The default is False.
 
     """
-    list_dir = [ospath.join(path, x) for x in listdir(path)]
     df = DataFrame({})
     df2 = DataFrame({})
     tmp = create_path()
@@ -1264,7 +1260,7 @@ def mat_lst(self, path, template, rev, eng=False):
         elif title == title_list[1]:
             output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
-            output_mat_sec_sheet2(df1_2, pyxl_sheet, pd_sheet)
+            output_mat_sec_sheet2(df1_2, pyxl_sheet)
         elif title == title_list[3]:
             output_lst_sec_sheet0(df2, pyxl_sheet, pd_sheet, eng=eng)
         progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')

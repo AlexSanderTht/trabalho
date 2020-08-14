@@ -138,13 +138,13 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
-        'task': 'task_test.go_to_sleep',
-        'schedule': crontab(minute=20),
+        'task': 'weba1.task_test.go_to_sleep',
+        'schedule': crontab(minute=0, hour=0),
         'args': (5,5)
     },
     'robodoc-auto-check': {
-        'task': 'a1ferramentas_a1robodoc.check_files',
+        'task': 'weba1.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute=0, hour=12),
-        'args': (30024, True, r'U:\greendocs_robodoc\teste_080720')
+        'args': (30024, )
     },
 }

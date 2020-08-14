@@ -189,7 +189,7 @@ def compare_files3(arq1, arq2):
     return img_seq
 
 
-def compare_files2(arq1, arq2, saveas):
+def convert_files(arq1, arq2):
     """
     Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
     ao final salva em vermelho o que saiu e em verde o que entrou.   
@@ -200,12 +200,11 @@ def compare_files2(arq1, arq2, saveas):
         Caminho do arquivo .pdf da revisão anterior.
     arq2 : str
         Caminho do arquivo .pdf da revisão atual.
-    saveas : str
-        Caminho onde os documentos serão salvos.
 
     Returns
     -------
-    None.
+    file_pgs : list
+        Lista contendo a tupla (pagina rev1, pagina rev2, pasta base)
 
     """
     #Salva todas as páginas do pdf como imagens.
@@ -221,76 +220,93 @@ def compare_files2(arq1, arq2, saveas):
                 break
         except:
             pass
+    #Salva os documentos na mesma pasta do arquivo
     file1_pgs = []
-    arq1 = arq1.replace(".pdf", "")
+    base_arq1 = arq1.replace(".pdf", "")
     c = 0
     for page in pages1:
         c+=1
-        file = f"{arq1}-p{c}.jpg"
+        file = f"{base_arq1}-p{c}.jpg"
         page.save(file, "JPEG")
         file1_pgs.append(file)
     file2_pgs = []
-    arq2 = arq2.replace(".pdf", "")
+    base_arq2 = arq2.replace(".pdf", "")
     c = 0
     for page in pages2:
         c+=1
-        file = f"{arq2}-p{c}.jpg"
+        file = f"{base_arq2}-p{c}.jpg"
         page.save(file, "JPEG")
         file2_pgs.append(file)
-    #Faz uma varredura em todas as páginas criadas.
-    for i in range(len(file2_pgs)):
-        file1 = file1_pgs[i]
-        file2 = file2_pgs[i]
-        img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
-        img2 = array(Image.open(file2).convert("L"))#Revisão atual.
-        img1 = 255*(img1 > 220)#Considerando o ruído.
-        img2 = 255*(img2 > 220)
-        if img1.shape == img2.shape:
-            """
-            #Faz uma varredura para tratar as colisões.
-            img3 = zeros(img2.shape)
-            sz = 5
-            max_i = img3.shape[0]-sz
-            max_j = img3.shape[1]-sz
-            pcs = sz
-            for i in range(0, max_i, pcs):
-                for j in range(0, max_j, pcs):
-                    a = img1[i:i+sz, j:j+sz]
-                    b = img2[i:i+sz, j:j+sz]
-                    c = b - a
-                    if 255 in c and -255 in c:
-                        #Caso tenha alguma colisão apenas as novidades devem ser mostradas.
-                        c *= 0 #melhor resultado.
-                        #c = -255*(b == 0)
-                        #c = -255*(c < 0)
-                    img3[i:i+sz, j:j+sz] = c
-            """
-            img3 = img2 - img1
-            #Divide em vermelho e verde.
-            img3_rev1 = 255*(img3 > 0)#Linhas removidas
-            img3_rev2 = 255*(img3 < 0)#Linhhs novas
-            img4 = zeros((img2.shape[0], img2.shape[1], 3))
-            #img4 recebe img2 nos três canais.
-            img4[:,:,0] = img2
-            img4[:,:,1] = img2
-            img4[:,:,2] = img2
-            #Pinta de vermelho o que saiu.
-            img4[:,:,0] += img3_rev1
-            img4[:,:,1] -= img3_rev1
-            img4[:,:,2] -= img3_rev1
-            #Pinta de verde o que entrou.
-            img4[:,:,0] -= img3_rev2
-            img4[:,:,1] += img3_rev2
-            img4[:,:,2] -= img3_rev2
-            img4 = maximum(img4, 0)
-            img4 = minimum(img4, 255)
-            #Salva como imagem.
-            img4 = img4.astype("uint8")
-            im4 = Image.fromarray(img4).convert("RGB")
-            sub_path = ospath.join(saveas, ospath.basename(arq2))
-            if ospath.basename(sub_path) not in listdir(saveas):
-                mkdir(sub_path)
-            im4.save(ospath.join(sub_path, ospath.basename(file2).replace(".jpg", "_rev.jpg")))  
+    file_pgs = [(file1_pgs[x], file2_pgs[x], ospath.splitext(ospath.basename(arq2))[0]) for x in range(len(file2_pgs))]
+    return file_pgs
+
+
+def compare_files2(file1, file2, saveas):
+    """
+    Compara dois arquivos em jpg utilizando técnicas de processamento de imagem,
+    ao final salva em vermelho o que saiu e em verde o que entrou.
+
+    Parameters
+    ----------
+    file1 : str
+        Caminho do arquivo .jpg da revisão anterior.
+    file2 : str
+        Caminho do arquivo .jpg da revisão atual.
+    saveas : str
+        Caminho onde os documentos serão salvos.
+
+    Returns
+    -------
+    None.
+
+    """
+    img1 = array(Image.open(file1).convert("L"))#Revisão anterior.
+    img2 = array(Image.open(file2).convert("L"))#Revisão atual.
+    img1 = 255*(img1 > 220)#Considerando o ruído.
+    img2 = 255*(img2 > 220)
+    if img1.shape == img2.shape:
+        """
+        #Faz uma varredura para tratar as colisões.
+        img3 = zeros(img2.shape)
+        sz = 5
+        max_i = img3.shape[0]-sz
+        max_j = img3.shape[1]-sz
+        pcs = sz
+        for i in range(0, max_i, pcs):
+            for j in range(0, max_j, pcs):
+                a = img1[i:i+sz, j:j+sz]
+                b = img2[i:i+sz, j:j+sz]
+                c = b - a
+                if 255 in c and -255 in c:
+                    #Caso tenha alguma colisão apenas as novidades devem ser mostradas.
+                    c *= 0 #melhor resultado.
+                    #c = -255*(b == 0)
+                    #c = -255*(c < 0)
+                img3[i:i+sz, j:j+sz] = c
+        """
+        img3 = img2 - img1
+        #Divide em vermelho e verde.
+        img3_rev1 = 255*(img3 > 0)#Linhas removidas
+        img3_rev2 = 255*(img3 < 0)#Linhhs novas
+        img4 = zeros((img2.shape[0], img2.shape[1], 3))
+        #img4 recebe img2 nos três canais.
+        img4[:,:,0] = img2
+        img4[:,:,1] = img2
+        img4[:,:,2] = img2
+        #Pinta de vermelho o que saiu.
+        img4[:,:,0] += img3_rev1
+        img4[:,:,1] -= img3_rev1
+        img4[:,:,2] -= img3_rev1
+        #Pinta de verde o que entrou.
+        img4[:,:,0] -= img3_rev2
+        img4[:,:,1] += img3_rev2
+        img4[:,:,2] -= img3_rev2
+        img4 = maximum(img4, 0)
+        img4 = minimum(img4, 255)
+        #Salva como imagem.
+        img4 = img4.astype("uint8")
+        im4 = Image.fromarray(img4).convert("RGB")
+        im4.save(ospath.join(saveas, ospath.basename(file2).replace(".jpg", "_rev.jpg")))
 
 
 def compare_files(arq1, arq2, saveas):
@@ -399,32 +415,42 @@ def compare_path(self, path1, path2):
         if ospath.isdir(subs_path1[i]):
             for file in listdir(subs_path1[i]):
                 subs_path1.append(ospath.join(subs_path1[i], file))
-        progress_recorder.set_progress(i, len(subs_path1), 'Listando arquivos da revisão anterior')
         i+=1
+        progress_recorder.set_progress(i, len(subs_path1), 'Listando arquivos da revisão anterior')
     progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão atual')
     i=0
     while i < len(subs_path2):
         if ospath.isdir(subs_path2[i]):
             for file in listdir(subs_path2[i]):
                 subs_path2.append(ospath.join(subs_path2[i], file))
-        progress_recorder.set_progress(i, len(subs_path2), 'Listando arquivos da revisão atual')
         i+=1
+        progress_recorder.set_progress(i, len(subs_path2), 'Listando arquivos da revisão atual')
     #Seleciona somente os arquivos no formato jpg
     arq1_dict = {ospath.basename(x):x for x in subs_path1 if ".pdf" in x}
     arq2_dict = {ospath.basename(x):x for x in subs_path2 if ".pdf" in x}
-    tam = len(arq1_dict)
-    progress_recorder.set_progress(0, tam, 'Revisando arquivos')
-    c = 1
-    for key in arq1_dict:
+    tam = len(arq2_dict)
+    progress_recorder.set_progress(0, tam, 'Convertendo arquivos')
+    c = 0
+    file_pgs = []
+    #Converte todos os aruivos para jpg
+    for key in arq2_dict:
         arq1 = arq1_dict.get(key)
         arq2 = arq2_dict.get(key)
-        if arq1 and arq2:
-            try:
-                compare_files2(arq1, arq2, tmp)
-            except:
-                pass
+        file_pgs += convert_files(arq1, arq2)
+        c += 1
+        progress_recorder.set_progress(c, tam, 'Convertendo arquivos')
+    # Faz uma varredura em todas as páginas criadas.
+    c = 0
+    tam = len(file_pgs)
+    progress_recorder.set_progress(0, tam, 'Revisando arquivos')
+    for file1, file2, sub_path in file_pgs:
+        # Verifica se a pasta já existe
+        saveas = ospath.join(tmp, sub_path)
+        if sub_path not in listdir(tmp):
+            mkdir(saveas)
+        compare_files2(file1, file2, saveas)
+        c += 1
         progress_recorder.set_progress(c, tam, 'Revisando arquivos')
-        c+=1
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file

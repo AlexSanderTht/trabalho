@@ -19,9 +19,25 @@ from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 
 
-def upload(path):
+def upload(path, return_path):
     """
     Realiza o upload dos arquivos para a pasta temporária.
+
+    Parameters
+    ----------
+    path: list
+        Lista com django files.
+    return_path : bool
+        Caso verdadeiro retorna o caminho da pasta temporária,
+        caso falso retorna a lista de arquivos
+
+    Returns
+    -------
+    tmp : str
+        Caminho da pasta temporária.
+    list_dir = list
+        Retorna uma lista de caminhos.
+
     """
     if not path:
         return None
@@ -31,11 +47,14 @@ def upload(path):
     tmp = create_path()
     fs = FileSystemStorage(location=tmp)
     #Salva os arquivos localmente.
+    list_dir = []
     for file in path:
         fs.save(file.name, file)
-    if len(path) == 1:
-        tmp = os.path.join(tmp, file.name)
-    return tmp
+        list_dir.append(os.path.join(tmp, file.name))
+    if return_path:
+        return tmp
+    else:
+        return list_dir
 
 
 def verify_user(requests):
@@ -99,7 +118,7 @@ def robodoc(requests):
     if groups in (22015, ):
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
-            path = upload(requests.FILES.getlist('path'))
+            path = upload(requests.FILES.getlist('path'), True)
             tipo_item = int(requests.POST.get('tipo_item'))
             ambiente = requests.POST.get('ambiente')
             task = check_files.delay(tipo_item, ambiente, path)
@@ -114,8 +133,8 @@ def a1mat_list(requests):
     groups = verify_user(requests)
     if groups in (22015, ):
         if requests.method == 'POST':
-            path = upload(requests.FILES.getlist('path'))
-            template = upload(requests.FILES.get('file1'))
+            path = upload(requests.FILES.getlist('path'), False)
+            template = upload(requests.FILES.get('file1'), False)[0]
             options = requests.POST.get('options')
             rev = int(requests.POST.get('revision'))
             eng = requests.POST.get('english')
@@ -126,7 +145,7 @@ def a1mat_list(requests):
             elif options == 'lst_sec':
                 task = lst_sec.delay(path, template, rev, eng=eng)
             elif options == 'lst_iso':
-                task = lst_iso.delay(path, template, rev, eng=eng)
+                task = lst_iso.delay(path[0], template, rev, eng=eng)
             elif options == 'mat_lst':
                 task = mat_lst.delay(path, template, rev, eng=eng)
             requests.session['task_id'] = task.task_id
@@ -140,8 +159,8 @@ def a1rev(requests):
     groups = verify_user(requests)
     if groups in (22015, ):
         if requests.method == 'POST':
-            arq1 = upload(requests.FILES.get('file1'))
-            arq2 = upload(requests.FILES.get('file2'))
+            arq1 = upload(requests.FILES.get('file1'), False)[0]
+            arq2 = upload(requests.FILES.get('file2'), False)[0]
             key1 = requests.POST.get('key1')
             key2 = requests.POST.get('key2')
             tipo_lista = requests.POST.get('options')
@@ -158,8 +177,8 @@ def a1revpdf(requests):
     groups = verify_user(requests)
     if groups in (22015, ):
         if requests.method == 'POST':
-            path1 = upload(requests.FILES.get('path1'))
-            path2 = upload(requests.FILES.get('path2'))
+            path1 = upload(requests.FILES.get('path1'), True)
+            path2 = upload(requests.FILES.get('path2'), True)
             task = compare_path.delay(path1, path2)
             requests.session['task_id'] = task.task_id
             return render(requests, 'bar.html', {'task_id': task.task_id})
