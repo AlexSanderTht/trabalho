@@ -92,31 +92,52 @@ def new_revision(template, rev, tipo_lista):
     else:
         rev_column-=1
         pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-    #Cria a coluna dos IDS em todas as planilhas.
+    #Cria a coluna dos IDS nas listas  de primários e de isolamento.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         if rev != 0:
             for i in range(12, pyxl_sheet.max_row+1):
                 if pyxl_sheet.cell(row=i,column=1).value == None:
                     break
+                old_code = {}
+                index_column = 1
                 if tipo_lista == 'lst_pri':
                     #Insere o ID para lista de primários.
                     if title == title_list[0]:
-                        pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
+                        index_column = 37
+                        old_code = {1:str, 8:str, 4:int, 3:int, 2:str, 5:str}
+                        #pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
                     elif title == title_list[1]:
-                        pyxl_sheet.cell(row=i,column=30).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""                   
+                        index_column = 30
+                        old_code = {1: str, 8: str, 4: int, 3: int, 2: str, 5:str}
+                        #pyxl_sheet.cell(row=i,column=30).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
                     elif title == title_list[2]:
-                        pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{pyxl_sheet.cell(row=i,column=6).value}-{pyxl_sheet.cell(row=i,column=7).value}-{int(pyxl_sheet.cell(row=i,column=9).value)}-{int(pyxl_sheet.cell(row=i,column=8).value)}"""                   
+                        index_column = 11
+                        old_code = {1: str, 2: str, 6: str, 7: str, 9: int, 8:int}
+                        #pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=6).value}-{pyxl_sheet.cell(row=i,column=7).value}-{int(pyxl_sheet.cell(row=i,column=9).value)}-{int(pyxl_sheet.cell(row=i,column=8).value)}"""
                     elif title == title_list[3]:
-                        pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""                                     
+                        index_column = 9
+                        old_code = {1: str, 8: int, 7: int, 4: str}
+                        #pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""
                 elif tipo_lista == 'lst_iso':
                     #Insere o ID para lista de isolamento.
                     if title == title_list[0]:
-                        pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""   
+                        index_column = 13
+                        old_code = {2: str, 3: str, 6: str}
+                        #pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""
                     elif title == title_list[1]:
-                        pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=4).value}"""   
+                        index_column = 9
+                        old_code = {1: str, 3: str, 4: str}
+                        #pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=4).value}"""
                     elif title == title_list[2]:
-                        pyxl_sheet.cell(row=i,column=5).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}"""   
+                        index_column = 5
+                        old_code = {2: str, 3: str}
+                        #pyxl_sheet.cell(row=i,column=5).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}"""
+                if old_code:
+                    code = ''
+                    for key, ttype in old_code.items():
+                        code += f'-{ttype(pyxl_sheet.cell(row=i,column=key).value)}'
+                    pyxl_sheet.cell(row=i, column=index_column).value = code[1:]
         else:
             for j in range(1, 38):#Maior coluna entre todas as listas.
                 try:
@@ -574,7 +595,7 @@ def mat_sec(self, list_dir, template, rev, eng=False):
     return zip_file
 
 
-def input_lst_pri_linhas(file):
+def input_lst_prim_linhas(file):
     """
     Arquivo de entrada para gerar lista de primários.
     LISTA-PRIM-LINHAS
@@ -602,10 +623,10 @@ def input_lst_pri_linhas(file):
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
-    df2["CODE"] = [f"{row['NAME']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"
+    df2["CODE"] = [f"{row['NAME']}-{row['ID']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"
                    for index, row in df2.iterrows()]
-    df2.dropna(subset=["NAME", "TIPO"], inplace=True)
-    df2.sort_values(by=["TIPO"], inplace=True)
+    df2.dropna(subset=["CODE"], inplace=True)
+    df2.sort_values(by=["CODE"], inplace=True)
     df2.reset_index(inplace=True, drop=True)
     return df2
 
@@ -876,7 +897,7 @@ def lst_pri(self, list_dir, template, rev, eng=False):
     c = 1
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
-            df2 = input_lst_pri_linhas(file)
+            df2 = input_lst_prim_linhas(file)
         elif 'LISTA-PRIM' in file:
             df, new_code = input_lst_prim(file, eng=eng)
         progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')

@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 
 import os
 from celery.schedules import crontab
+from pytz import timezone
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -136,6 +137,7 @@ CELERY_BROKER_URL = 'redis://ferramentas.a1.ind.br'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
+CELERY_TIMEZONE = timezone('America/Sao_Paulo')
 CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
         'task': 'weba1.task_test.go_to_sleep',
@@ -144,7 +146,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     'robodoc-auto-check': {
         'task': 'weba1.a1ferramentas_a1robodoc.check_files',
-        'schedule': crontab(minute=0, hour=12),
+        'schedule': crontab(minute=0, hour='11, 15'),
         'args': (30024, )
     },
 }

@@ -60,7 +60,7 @@ def upload(path, return_path):
 def verify_user(requests):
     username = requests.session.get('username')
     password = requests.session.get('password')
-    server = Server('araucaria.ad.a1.ind.br', 389)
+    server = Server('DC00.ad.a1.ind.br', 389)
     conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
     if not conn.bind():
         conn.unbind()

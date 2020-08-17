@@ -38,6 +38,31 @@ from .models import  new_report, new_document, update_report
 #ambiente = 'greendocs.a1.ind.br'
 
 def get_docs_from_zip(file, nome_doc, os_doc):
+    """
+    Cria a lista de documentos que estão dentro do arquivo zip.
+
+    Parameters
+    ----------
+    file : str
+        Caminho do arquivo zip
+    nome_doc : str
+        nome do documento pelo código A1.
+    os_doc : int
+        OS do projeto.
+
+    Raises
+    ------
+    Exception
+        Caso o arquivo são seja zip.
+
+    Returns
+    -------
+    list_docs : list
+        Lista com contendo a tupla (caminho do arquivo, nome do arquivo, OS).
+
+    """
+    if '.zip' not in file:
+        raise Exception('Erro 4: Extenção do arquivo deve  ser zip')
     list_docs = []
     with ZipFile(file, 'r') as zip_file:
         path = ospath.dirname(file)
@@ -123,11 +148,11 @@ def get_docs(tipo_item, ambiente):
         projeto = 30020
         os1, os2 = 2123, 2121
         url1 = (f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
-                "camposPesquisa={'Numero_da_OS':'2123',16:'0|_|Docs de Projeto - Verificação Documentação'}"
-                "&retornaMetadados=True")
+                "camposPesquisa={" f"'Numero_da_OS':'{os1}',16:'0|_|Docs de Projeto - Verificação Documentação'" 
+                "}&retornaMetadados=True")
         url2 = (f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
-                "camposPesquisa={'Numero_da_OS':'2121',16:'0|_|Docs de Projeto - Verificação Documentação'}"
-                "&retornaMetadados=True")
+                "camposPesquisa={" f"'Numero_da_OS':'{os2}',16:'0|_|Docs de Projeto - Verificação Documentação'"
+                "}&retornaMetadados=True")
     else:
         raise Exception(f'Erro 2: As pendências não foram mapeadas para {tipo_item}')
     tmp_download = create_path()
@@ -161,10 +186,10 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
         nome do documento pelo código A1 ou número do cliente.
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
-    ext : str, optional
-        extenção do arquivo, obrigatório para tipo_item=30024.
     ambiente: str
         Endereço do ambiente de homologação ou de produção.
+    ext : str, optional
+        extenção do arquivo, obrigatório para tipo_item=30024.
 
     Raises
     ------
@@ -276,8 +301,8 @@ def text_from_file(file, font=None):
     ----------
     file : str
         Caminho do arquivo.
-    font : tuple
-        Opção de fonte para (dwg, xls, doc)
+    font : str, optional
+        Opção de fonte para dwg
 
     Raises
     ------
@@ -291,7 +316,7 @@ def text_from_file(file, font=None):
         
     """
     if not font:
-        font = ('Arial', 'Consolas', 'Consolas')#(dwg, xls, doc)
+        font = 'Arial'
     CoInitialize()
     pytesseract.tesseract_cmd = 'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
     poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
@@ -313,7 +338,7 @@ def text_from_file(file, font=None):
             text_type.Activate()
             text_type.Height = 3.5
             text_type.Spacing = 0.95
-            text_type.Font = font[0]
+            text_type.Font = font
         # alterar todos os textos para o text_type
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
@@ -327,7 +352,7 @@ def text_from_file(file, font=None):
         settings.scaleToFit = True
         settings.PrintOnCenter = True
         settings.PrintSheetLast = True
-        pdf_file = file.replace(file[-4:], f"_{font[0]}.pdf")
+        pdf_file = file.replace(file[-4:], f"_{font}.pdf")
         dxf_file = file.replace(file[-4:], '.dxf')
         settings.PrintOut(1, pdf_file)  # N copies.
         dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
@@ -469,9 +494,13 @@ def get_doc_info(nome_doc, tipo_item, ambiente):
     Returns
     -------
     num_rev : int
-        Número da última revisão.
+        Número da revisão atual.
     nome_atividade : str
         Nome externo da atividade.
+    status : str
+        Ultimo status do robodoc para o documento
+    text : str
+        Ultima observação do robodoc para o documento
         
     """
     request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
@@ -670,8 +699,10 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
         Nome do documento para o campo observação.
     ambiente: str
         Endereço do ambiente de homologação ou de produção.
-    clear : bool, optional
+    clear : str
         Opção para apagar o campo status e o campo observação.
+        caso Clear apaga tudo, caso First apaga a primeira vez,
+        caso Last concatena a observação e mantém o status de maior prioridade.
         
     Raises
     ------

@@ -6,14 +6,9 @@
       <change beforePath="$PROJECT_DIR$/weba1/celerybeat-schedule.bak" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/celerybeat-schedule.bak" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/celerybeat-schedule.dat" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/celerybeat-schedule.dat" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/celerybeat-schedule.dir" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/celerybeat-schedule.dir" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/A1Rev.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/A1Rev.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1mat_listas.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1mat_listas.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev_pdf.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev_pdf.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/celery.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/celery_setup.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/models.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/settings.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/views.py" afterDir="false" />
     </list>
@@ -64,7 +59,7 @@
       <recent name="U:\Programas\A1\a1ferramentas\weba1\templates" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.a1ferramentas_a1rev_pdf">
+  <component name="RunManager" selected="Python.a1ferramentas_a1mat_listas">
     <configuration name="a1ferramentas_a1mat_listas" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="a1ferramentas" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -218,10 +213,10 @@
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.a1ferramentas_a1mat_listas" />
         <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
         <item itemvalue="Python.a1ferramentas_a1rev" />
         <item itemvalue="Python.a1ferramentas_a1mat_listas" />
-        <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
         <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
       </list>
     </recent_temporary>
@@ -272,7 +267,7 @@
       <workItem from="1597252840994" duration="1230000" />
       <workItem from="1597254127765" duration="1438000" />
       <workItem from="1597317932437" duration="21961000" />
-      <workItem from="1597403635852" duration="20589000" />
+      <workItem from="1597403635852" duration="34254000" />
     </task>
     <servers />
   </component>
@@ -312,54 +307,54 @@
     </state>
     <state x="687" y="788" key="FileChooserDialogImpl/0.0.2048.1496@0.0.2048.1496" timestamp="1594750596479" />
     <state x="1030" y="889" key="FileChooserDialogImpl/0.0.3072.1688@0.0.3072.1688" timestamp="1594417403659" />
-    <state width="3029" height="233" key="GridCell.Tab.0.bottom" timestamp="1597426037790">
+    <state width="3029" height="231" key="GridCell.Tab.0.bottom" timestamp="1597674055552">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="127" key="GridCell.Tab.0.bottom/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
     <state width="2005" height="289" key="GridCell.Tab.0.bottom/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="233" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1597426037790" />
-    <state width="3029" height="233" key="GridCell.Tab.0.center" timestamp="1597426037790">
+    <state width="3029" height="231" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1597674055552" />
+    <state width="3029" height="231" key="GridCell.Tab.0.center" timestamp="1597674055552">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="127" key="GridCell.Tab.0.center/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
     <state width="2005" height="289" key="GridCell.Tab.0.center/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="233" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1597426037790" />
-    <state width="3029" height="233" key="GridCell.Tab.0.left" timestamp="1597426037790">
+    <state width="3029" height="231" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1597674055552" />
+    <state width="3029" height="231" key="GridCell.Tab.0.left" timestamp="1597674055552">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="127" key="GridCell.Tab.0.left/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
     <state width="2005" height="289" key="GridCell.Tab.0.left/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="233" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1597426037790" />
-    <state width="3029" height="233" key="GridCell.Tab.0.right" timestamp="1597426037790">
+    <state width="3029" height="231" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1597674055552" />
+    <state width="3029" height="231" key="GridCell.Tab.0.right" timestamp="1597674055552">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="127" key="GridCell.Tab.0.right/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
     <state width="2005" height="289" key="GridCell.Tab.0.right/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="233" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1597426037790" />
-    <state width="1491" height="542" key="GridCell.Tab.1.bottom" timestamp="1596650796986">
+    <state width="3029" height="231" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1597674055552" />
+    <state width="3029" height="542" key="GridCell.Tab.1.bottom" timestamp="1597672045507">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="345" key="GridCell.Tab.1.bottom/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863540" />
     <state width="2005" height="529" key="GridCell.Tab.1.bottom/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="1491" height="542" key="GridCell.Tab.1.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1596650796986" />
-    <state width="1491" height="542" key="GridCell.Tab.1.center" timestamp="1596650796986">
+    <state width="3029" height="542" key="GridCell.Tab.1.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
+    <state width="3029" height="542" key="GridCell.Tab.1.center" timestamp="1597672045507">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="345" key="GridCell.Tab.1.center/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863539" />
     <state width="2005" height="529" key="GridCell.Tab.1.center/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="1491" height="542" key="GridCell.Tab.1.center/0.0.3072.1688@0.0.3072.1688" timestamp="1596650796986" />
-    <state width="1491" height="542" key="GridCell.Tab.1.left" timestamp="1596650796986">
+    <state width="3029" height="542" key="GridCell.Tab.1.center/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
+    <state width="3029" height="542" key="GridCell.Tab.1.left" timestamp="1597672045507">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="345" key="GridCell.Tab.1.left/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863539" />
     <state width="2005" height="529" key="GridCell.Tab.1.left/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="1491" height="542" key="GridCell.Tab.1.left/0.0.3072.1688@0.0.3072.1688" timestamp="1596650796986" />
-    <state width="1491" height="542" key="GridCell.Tab.1.right" timestamp="1596650796986">
+    <state width="3029" height="542" key="GridCell.Tab.1.left/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
+    <state width="3029" height="542" key="GridCell.Tab.1.right" timestamp="1597672045507">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
     <state width="1877" height="345" key="GridCell.Tab.1.right/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863540" />
     <state width="2005" height="529" key="GridCell.Tab.1.right/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="1491" height="542" key="GridCell.Tab.1.right/0.0.3072.1688@0.0.3072.1688" timestamp="1596650796986" />
+    <state width="3029" height="542" key="GridCell.Tab.1.right/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
     <state x="796" y="474" width="916" height="708" key="SettingsEditor" timestamp="1596456404238">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
@@ -373,7 +368,7 @@
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/a1ferramentas$a1ferramentas_a1robodoc.coverage" NAME="a1ferramentas_a1robodoc Coverage Results" MODIFIED="1596547285833" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/a1ferramentas$runserver_reload.coverage" NAME="runserver reload Coverage Results" MODIFIED="1597162409554" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
-    <SUITE FILE_PATH="coverage/a1ferramentas$runserver_local.coverage" NAME="runserver local Coverage Results" MODIFIED="1597425239726" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
+    <SUITE FILE_PATH="coverage/a1ferramentas$runserver_local.coverage" NAME="runserver local Coverage Results" MODIFIED="1597673086201" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
     <SUITE FILE_PATH="coverage/a1ferramentas$task.coverage" NAME="task Coverage Results" MODIFIED="1595857818927" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/a1ferramentas$task_test.coverage" NAME="task_test Coverage Results" MODIFIED="1596644949559" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>

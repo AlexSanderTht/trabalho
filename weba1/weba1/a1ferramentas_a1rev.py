@@ -340,6 +340,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                 if paint_cell:
                                     pyxl_sheet.cell(row=m,column=n).fill = PatternFill(start_color="FFFFFF00",end_color="FFFFFF00",fill_type='solid')
                         if new_row == False:
+                            #Se a linha já existia então ela pode ter sido cancelada.
                             del_list.append(loc)
                 #Linhas apagadas devem ser tachadas e inseridas em sequênia.
                 row_height = pyxl_sheet.row_dimensions[lini].height
