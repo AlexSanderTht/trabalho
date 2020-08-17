@@ -10,17 +10,6 @@
 	<script type="text/javascript" src="{% static 'js/bootstrap-filestyle.min.js' %}"> </script>
 	<meta charset="utf-8">
 	<style type="text/css">
-		.size{
-			height: 40px;
-			width: 98px;
-			margin-left: 8px;
-			margin-right:8px;
-			margin-top: 5px;
-			margin-bottom: 5px;
-			text-align: center;
-			background-color: #f58c32;
-			color: white;
-		}
 		.reset-this {
 		all: initial;
 		}
@@ -54,7 +43,7 @@
 			border: 1px solid #000;
 			border-radius: 5px;
 			cursor: pointer;
-			height: 40px;
+			height: 45px;
 			font-size: 15px;
             font-family: Tahoma;
 		}
@@ -76,8 +65,7 @@
 			<button type="button" id="bot-docs" class="custom-button" onclick="clicked('docs')">Escolher</button>
 			<span id="text-docs" class="label-style">Pasta com os Arquivos.</span>
         </fieldset>
-		<br>
-        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
+		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
             <table>
                 <tr>
                     <legend class="reset-this redo-legend legend-style">Opções</legend>
@@ -95,7 +83,7 @@
                         <label for="ambiente" class="label-style">Homologação</label>
                     </td>
                     <td>
-                        <button style="margin-left: 100px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
+                        <button style="margin-left: 75px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
                     </td>
                 </tr>
             </table>
