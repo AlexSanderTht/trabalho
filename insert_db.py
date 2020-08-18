@@ -37,7 +37,7 @@ def code_redu(code):
 
 #Modificar file para o arquivo que será utilizado para o insert.
 #file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
-file = "U:/FAV.xlsx"#"INSERIR ARQUIVO"
+file = "U:/PESOS 14.08.2020.xlsx"#"INSERIR ARQUIVO"
 pd_wb = ExcelFile(file)
 pd_sheet = read_csv(file, sep=';', header=None, skiprows=1)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
@@ -55,7 +55,7 @@ dict_map = {'material_code':0, 'family_name':1, 'material_long_desc':2, 'materia
 #con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_mapa;USER=root;PASSWORD=lembrei")#login master
 #Selecionar servidor e banco de acordo com projeto e finalidade.
 #devel = teste; mysql = Produção; db_materials = A1; db_materials_andritz = Andritz, db_materials_mapa = Mapa.
-con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
 cursor = con.cursor()
 #Seleciona as familias
 famis = ''
