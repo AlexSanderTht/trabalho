@@ -241,7 +241,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                 if dict_keys:
                     ind = title_list.index(title)
                     key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
-                #pd_sheet.dropna(axis=1, how="all", inplace=True)
+                pd_sheet.dropna(axis=1, how="all", inplace=True)
                 pyxl_sheet = pyxl_wb[title]
                 pyxl_sheet.sheet_view.view ="pageBreakPreview"
                 if rev !=0 and new_template != True:
@@ -294,7 +294,10 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     row_height = pyxl_sheet.row_dimensions[lini].height
                     if del_list:
                         pd_sheet = pd_sheet.drop(index=del_list)
-                    pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
+                    try:
+                        pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
+                    except:
+                        pass
                     pd_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
                     pd_sheet.reset_index(inplace=True, drop=True)
                     new_sheet = DataFrame(pyxl_sheet.values)

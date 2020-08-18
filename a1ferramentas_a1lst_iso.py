@@ -31,7 +31,11 @@ def soma_lst_iso(arq1, **kwargs):
         mat1[0].at[index] = row[0].replace('/', '')
         mat1[1].at[index] = row[1]
         mat1[4].at[index] = row[4].replace('degC', '')
-        mat1[7].at[index] = float(row[7].replace('mm', ''))#float(row[7])
+        try:
+            mat1[7].at[index] = float(row[7].replace('mm', ''))#float(row[7])
+        except:
+            mat1[7].at[index] = float(row[7])
+            
         next(bar)
     mat1[8] = [str(row[5])+", "+str(row[4])+", "+str(row[6]) for index, row in mat1.iterrows()]
     mat1[9] = [str(row[1])+", "+str(row[5])+", "+str(row[4]) for index, row in mat1.iterrows()]

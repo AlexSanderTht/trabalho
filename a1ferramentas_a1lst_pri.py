@@ -56,7 +56,6 @@ def soma_lst_pri(loc_arq, **kwargs):
             elif 'LISTA-PRIM' in file:
                 #Caso o arquivo tenha a extensão .xsr o programa faz uma varredura pelo arquivo para coletar os dados.
                 try:
-                    file = "Q:/TRANSF/SBP/LISTA-PRIM"
                     arq_rows = open(file).readlines()
                     rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
                     header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
