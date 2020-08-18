@@ -67,10 +67,15 @@ def get_docs_from_zip(file, nome_doc, os_doc):
     with ZipFile(file, 'r') as zip_file:
         path = ospath.dirname(file)
         zip_list = zip_file.namelist()
-        #O primeiro limpa o campo observação.
-        list_docs = [(ospath.join(path, x), nome_doc, os_doc, 'First')
-                     if x == zip_list[0] else (ospath.join(path, x), nome_doc, os_doc, 'Last')
-                     for x in zip_list]
+        for sub_file in zip_list:
+            #Adiciona os arquivos que foram mapeados a lista.
+            ext = ospath.splitext(sub_file)[-1]
+            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in sub_file:
+                #O primeiro limpa o campo observação.
+                if sub_file == zip_list[0]:
+                    list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'First'))
+                else:
+                    list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'Last'))
         zip_file.extractall(path)
     return list_docs
 
@@ -105,6 +110,7 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
         raise Exception(f'Erro 3: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+    #Verificar possíveis erros.
     arq = ospath.join(path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
     url2 = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -164,15 +170,16 @@ def get_docs(tipo_item, ambiente):
     #Faz o download dos arquivos
     list_docs = []
     for response, os_doc in [(response1, os1), (response2, os2)]:
-        for x in response:
-            file = download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
-            ext = file.split('.')[-1]
-            nome_doc = ospath.basename(file).replace('.' + ext, '')
-            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf', 'zip') and '~$' not in file:
-                if '.zip' in file:
-                    list_docs += get_docs_from_zip(file, nome_doc, os_doc)
-                else:
-                    list_docs.append((file, nome_doc, os_doc, 'Clear'))
+        if response.reason == 'OK':
+            for x in response:
+                file = download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
+                ext = ospath.splitext(file)[-1]
+                nome_doc = x['Nome_Documento']
+                if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf', 'zip') and '~$' not in file:
+                    if '.zip' in file:
+                        list_docs += get_docs_from_zip(file, nome_doc, os_doc)
+                    else:
+                        list_docs.append((file, nome_doc, os_doc, 'Clear'))
     return list_docs
 
 
@@ -209,7 +216,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
         request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception(f'Erro 5: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+            raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
         response_doc = request1.json()
         request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -229,9 +236,9 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
                  '3131': ('depuração e deslig. 2a', 'brown stock screening and delignification 2a'), 
                  '3132': ('depuração e deslig. 2b', 'brown stock screening and delignification 2b'), 
                  '3140': ('branqueamento 2', 'bleaching 2'), '3141': ('branqueamento 2a', 'bleaching 2a'), 
-                 '3142': ('branqueamento 2b', 'bleaching 2b'), '3100':('Default Nothing', 'Default Nothing')}
+                 '3142': ('branqueamento 2b', 'bleaching 2b')}
         areas = {'312':'Cooking II', '313':'Brown Stock Screening and Delignification II',
-                 '314':'Bleaching II', '300':'Default Nothing'}
+                 '314':'Bleaching II'}
         revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'), 
                     'Para Informação':(' FI ', 'for information'), 'Para Comentários':(' CO ', 'for comments'), 
                     'Liberado para Execução':(' RE ','released for execution'), 
@@ -250,16 +257,19 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             else:
                 response_doc = request1.json()
                 if type(response_doc) == list:
+                    #Pode dar problema
                     response_doc = response_doc[0]
                 response_doc['Numero_Revisao'] = response_doc.pop('NumeroRevisao')
         else:
             response_doc = request1.json()
             if type(response_doc) == list:
+                #Pode dar problema
                 response_doc = response_doc[0]
             request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             response_id  = request2.json()
             response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+        #Possibilidade de não ter alguma chave.
         greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                    'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
         greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
@@ -270,19 +280,21 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             #Só verifica Titulo e Titulo_Doc_Projeto se tiver número do cliente
             #Se não tem utiliza o numero padrão.
             greendocs_data['Arquivos'] = greendocs_data['Nome_Documento']
-            number = '3100'
+            number = '0000'
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
         if ext == 'dwg':
-            greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[0]
+            #dwg não verifica o titulo do projeto no documento
+            greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[0]
             greendocs_data['Titulo_Doc_Projeto'] = ' '#response_doc['Tipo_de_documento']
-            greendocs_data['Titulo'] = (f'projeto star - {ilhas[number[:4]][0]}', 'projeto star - comum')
+            greendocs_data['Titulo'] = (f'projeto star - {ilhas.get(number[:4], ("", ""))[0]}', 'projeto star - comum')
         else:
-            greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'])[1]
-            greendocs_data['Titulo_Doc_Projeto'] = f'{number[:3]} - {number[:3]} - {areas[number[:3]]}'
-            greendocs_data['Titulo'] = (f'{number[:4]} - {ilhas[number[:4]][1]}', f'{number[:4]} - common')
+            greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[1]
+            greendocs_data['Titulo_Doc_Projeto'] = f'{number[:3]} - {number[:3]} - {areas.get(number[:3], "")}'
+            greendocs_data['Titulo'] = (f'{number[:4]} - {ilhas.get(number[:4], ("", ""))[1]}', f'{number[:4]} - common')
         nome_doc = greendocs_data['Nome_Documento']
     else:
         raise Exception(f'Erro 7: A busca não foi mapeada para {tipo_item}')
+    #Utiliza caixa baixa em todos os textos.
     for key in greendocs_data:
         if not greendocs_data[key]:
             greendocs_data[key] = '-'
@@ -318,97 +330,106 @@ def text_from_file(file, font=None):
     if not font:
         font = 'Arial'
     CoInitialize()
+    #Mudar quando passar para o servidor.
     pytesseract.tesseract_cmd = 'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
+    poppler_path = 'P:/APL/SEA/poppler-0.68.0/bin'
     text_data = ''
     if '.dwg' in file.lower():
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
+        #Verificar o tempo para pegar licença
         dsapp = Dispatch('DraftSight.Application')
         dsapp.AbortRunningCommand()
         dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        try:
-            name = dsdoc.GetSheets()[1].Name  # Layout
-        except:
-            name = dsdoc.GetSheets()[0].Name  # Model
-        dsdoc.GetSheet(name).Activate()
-        text_manager = dsdoc.GetTextStyleManager()
-        # Aplica o estilo em todos os textos
-        for text_type in text_manager.GetTextStyles():
-            text_type.Activate()
-            text_type.Height = 3.5
-            text_type.Spacing = 0.95
-            text_type.Font = font
-        # alterar todos os textos para o text_type
-        settings = dsapp.GetPrintManager()
-        settings.SetSheets([name])
-        settings.Printer = 'PDF'
-        settings.Quality = 2  # Normal 300dpi
-        settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
-        settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-        settings.Orientation = 0  # Portrait
-        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-        # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-        settings.scaleToFit = True
-        settings.PrintOnCenter = True
-        settings.PrintSheetLast = True
-        pdf_file = file.replace(file[-4:], f"_{font}.pdf")
         dxf_file = file.replace(file[-4:], '.dxf')
-        settings.PrintOut(1, pdf_file)  # N copies.
         dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
+        name_list = []
+        #Verificar se tem em vez de usar try except
+        try:
+            name_list.append(dsdoc.GetSheets()[1].Name)  # Layout
+        except:
+            pass
+        name_list.append(dsdoc.GetSheets()[0].Name)  # Model
+        for name in name_list:
+            #Obtem o texto do layout se existir, se não obtem o texto do modelo.
+            dsdoc.GetSheet(name).Activate()
+            text_manager = dsdoc.GetTextStyleManager()
+            # Aplica o estilo em todos os textos
+            for text_type in text_manager.GetTextStyles():
+                text_type.Activate()
+                text_type.Height = 3.5
+                text_type.Spacing = 0.95
+                text_type.Font = font
+            # alterar todos os textos para o text_type
+            settings = dsapp.GetPrintManager()
+            settings.SetSheets([name])
+            settings.Printer = 'PDF'
+            settings.Quality = 2  # Normal 300dpi
+            settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
+            settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+            settings.Orientation = 0  # Portrait
+            settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+            # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+            settings.scaleToFit = True
+            settings.PrintOnCenter = True
+            settings.PrintSheetLast = True
+            pdf_file = file.replace(file[-4:], f"_{font}.pdf")
+            settings.PrintOut(1, pdf_file)  # N copies.
+            #Recupera os textos por OCR
+            pages = convert_from_path(pdf_file, poppler_path=poppler_path)
+            remove(pdf_file)
+            for page in pages:
+                #Só utiliza a primeira página do pdf
+                jpg_file = pdf_file.replace('.pdf', '.jpg')
+                page.save(file, "JPEG")
+                break
+            #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
+            img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
+            img = array(img)
+            remove(jpg_file)
+            #Considera valor menor de 220 como zero e maior igual que 220 como 1
+            #Faz a busca pela posição da segunda passagem por zero da direita para a esquerda.
+            xf = 6622
+            c = 0
+            for i in range(6622, 3312, -1):
+                #Faz a verificação da passagem por zero em um vetor 5x1
+                if img[3505:3510, i].sum() < 220 * 5 and img[3505:3510, i - 1].sum() >= 220 * 5:
+                    c += 1
+                if c == 2:
+                    xf = i
+                    break
+            #Faz a busca pela posição da segunda passagem por zero de baixo para cima.
+            yf = 4677
+            c = 0
+            for j in range(4677, 2338, -1):
+                #Faz a verificação da passagem por zero em um vetor 1x5
+                if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() >= 220 * 5:
+                    c += 1
+                if c == 2:
+                    yf = j
+                    break
+            #Faz a busca pela posição da terceira passagem por zero da direita para a esquerda.
+            xi = 0
+            c = 0
+            for value1, value2 in [(10, 15), (-15, -10)]:
+                for i in range(xf - 5, 3312, -1):
+                    #Faz a verificação da passagem por zero em um vetor 5x1
+                    if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() >= 220 * 5:
+                        c += 1
+                    if c == 1:
+                        xi = i
+                        break
+            yi = 0
+            # print(xf, xi, yf, yi)
+            img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
+            try:
+                text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
+            except:
+                text_data = ''
+            if text_data:
+                break
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
         remove(file)
-        #Recupera os textos por OCR
-        file = pdf_file
-        pages = convert_from_path(file, poppler_path=poppler_path)
-        remove(file)
-        for page in pages:
-            file = file.replace('.pdf', '.jpg')
-            page.save(file, "JPEG")
-            break
-        #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
-        img = Image.open(file).convert('L')  # Para converter imagem em PB
-        img = array(img)
-        remove(file)
-        #Considera valor menor de 220 como zero e maior igual que 220 como 1
-        #Faz a busca pela posição da segunda passagem por zero da direita para a esquerda.
-        xf = 6622
-        c = 0
-        for i in range(6622, 3312, -1):
-            #Faz a verificação da passagem por zero em um vetor 5x1
-            if img[3505:3510, i].sum() < 220 * 5 and img[3505:3510, i - 1].sum() >= 220 * 5:
-                c += 1
-            if c == 2:
-                xf = i
-                break
-        #Faz a busca pela posição da segunda passagem por zero de baixo para cima.
-        yf = 4677
-        c = 0
-        for j in range(4677, 2338, -1):
-            #Faz a verificação da passagem por zero em um vetor 1x5
-            if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() >= 220 * 5:
-                c += 1
-            if c == 2:
-                yf = j
-                break
-        #Faz a busca pela posição da terceira passagem por zero da direita para a esquerda.
-        xi = 0
-        c = 0
-        for value1, value2 in [(10, 15), (-15, -10)]:
-            for i in range(xf - 5, 3312, -1):
-                #Faz a verificação da passagem por zero em um vetor 5x1
-                if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() >= 220 * 5:
-                    c += 1
-                if c == 1:
-                    xi = i
-                    break
-        yi = 0
-        # print(xf, xi, yf, yi)
-        img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
-        try:
-            text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
-        except:
-            text_data = ''
         text_data += '\n\n'
         #Recupera os textos pelo dxf
         doc = readfile(dxf_file)
@@ -473,7 +494,7 @@ def text_from_file(file, font=None):
         remove(file)
     else:
         raise Exception('Erro 8: Formato não suportado')
-    #Segunda conversão de tipo.
+    #Deixa todos os textos em caixa baixa.
     text_data = text_data.strip().lower()    
     return text_data
 
@@ -817,8 +838,10 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         if ospath.isfile(path):
             list_dir = [ospath.basename(path)]
             path = ospath.dirname(path)
-        else:
+        elif ospath.isdir(path):
             list_dir = listdir(path)
+        else:
+            raise Exception('Erro 5: A pasta informada não é um diretório válido.')
         list_docs = []
         for x in list_dir:
             file = ospath.join(path, x)
@@ -840,7 +863,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         for file, nome_doc, os_doc, clear in list_docs:
             print(file, nome_doc)
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
-            ext = file.split('.')[-1].lower()
+            ext = ospath.split(file)[-1].lower()
             greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
             progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
             #Verifica o tipo de arquivo para obter os textos.
@@ -889,8 +912,6 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         ratio_ok /= tam
         ratio_error /= tam
         ratio_fail /= tam
-    else:
-        ratio_fail, ratio_ok, ratio_error = 0, 0, 0
     update_report(report_id, ratio_ok, ratio_error, ratio_fail)
     #Manda o email para a documentação com o report.
     env_email = 'robodoc@a1.ind.br'

@@ -60,7 +60,7 @@ def new_revision(template, rev, tipo_lista):
     title_list = pyxl_wb.sheetnames[1:]
     if "COVER A1" in title_list:
         title_list.remove("COVER A1")
-    elif "COVER ARAUCO" in title_list:
+    if "COVER ARAUCO" in title_list:
         title_list.remove("COVER ARAUCO")
     #Cria a aba DC para lista de primários caso não exista
     if tipo_lista == 'lst_pri' and len(title_list) == 3:
@@ -105,11 +105,11 @@ def new_revision(template, rev, tipo_lista):
                     #Insere o ID para lista de primários.
                     if title == title_list[0]:
                         index_column = 37
-                        old_code = {1:str, 8:str, 4:int, 3:int, 2:str, 5:str}
+                        old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5: str}
                         #pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
                     elif title == title_list[1]:
                         index_column = 30
-                        old_code = {1: str, 8: str, 4: int, 3: int, 2: str, 5:str}
+                        old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5:str}
                         #pyxl_sheet.cell(row=i,column=30).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
                     elif title == title_list[2]:
                         index_column = 11
@@ -894,14 +894,14 @@ def lst_pri(self, list_dir, template, rev, eng=False):
     progress_recorder = ProgressRecorder(self)
     tam = len(list_dir)
     progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
-    c = 1
+    c = 0
     for file in list_dir:
         if 'LISTA-PRIM-LINHAS' in file:
             df2 = input_lst_prim_linhas(file)
         elif 'LISTA-PRIM' in file:
             df, new_code = input_lst_prim(file, eng=eng)
-        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
         c += 1
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')       
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
@@ -912,7 +912,7 @@ def lst_pri(self, list_dir, template, rev, eng=False):
     df3 = DataFrame({})
     tam = len(title_list)
     progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
-    c = 1
+    c = 0
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
@@ -926,8 +926,9 @@ def lst_pri(self, list_dir, template, rev, eng=False):
             output_lst_pri_sheet2(df2, pyxl_sheet)
         elif title == title_list[3]:
             output_lst_pri_sheet3(df3, pyxl_sheet)
-        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c += 1
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+    #Revisa os doumentos.
     dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_pri')
@@ -1495,3 +1496,9 @@ def lst_iso(self, in_file, template, rev, eng=False):
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
+
+list_dir = ['U:\\Programas\\A1MatListas\\Lst-Pri\\teste25\\LISTA-PRIM',
+ 'U:\\Programas\\A1MatListas\\Lst-Pri\\teste25\\LISTA-PRIM-LINHAS.txt']
+rev = 7
+template = 'U:\\Programas\\A1MatListas\\Lst-Pri\\teste25\\BLP-2121-120-M-LST-0001.xlsx'
+lst_pri(list_dir, template, rev, eng=False)

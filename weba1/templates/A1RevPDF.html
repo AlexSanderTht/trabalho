@@ -58,19 +58,19 @@
 <body style="background-color: #f58c32">
 	<form action="{% url 'a1revpdf' %}" method="POST" enctype="multipart/form-data">
 		{% csrf_token %}
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
+		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 320px; background-color: #cccccc">
 		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
 		    <input type="file" id="ant" hidden="hidden" onchange="selectedFolder1(event)" name="path1" webkitdirectory mozdirectory msdirectory odirectory directory multiple/>
 			<button type="button" id="bot-ant" class="custom-button" onclick="clicked('ant')">Escolher</button>
-			<span id="text-ant" class="label-style">Revisão anterior.</span>
+			<span id="text-ant" class="label-style">Selecione a pasta da revisão anterior.</span>
 			<br>
 			<br>
 		    <input type="file" id="atu" hidden="hidden"  onchange="selectedFolder2(event)" name="path2" webkitdirectory mozdirectory msdirectory odirectory directory multiple/>
 			<button type="button" id="bot-atu" class="custom-button" onclick="clicked('atu')">Escolher</button>
-			<span id="text-atu" class="label-style">Revisão atual.</span>
+			<span id="text-atu" class="label-style">Selecione a pasta da revisão atual.</span>
 			<br>
 			<br>
-			<button class="custom-button">Gerar Lista</button>
+			<button class="custom-button">Revisar PDF</button>
 		</fieldset>
 	</form>
 

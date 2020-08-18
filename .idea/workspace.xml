@@ -8,6 +8,13 @@
       <change beforePath="$PROJECT_DIR$/weba1/templates/a1mat_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/a1mat_list.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/templates/robodoc.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/robodoc.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1mat_listas.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1mat_listas.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/0001_initial.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/0002_auto_20200813_0842.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/0003_auto_20200814_1100.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/__init__.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -47,13 +54,13 @@
     <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable" />
   </component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="U:\Programas\A1\a1ferramentas\weba1\templates" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="U:\Programas\A1\a1ferramentas\weba1\weba1" />
       <recent name="U:\Programas\A1\a1ferramentas" />
       <recent name="U:\Programas\A1\a1ferramentas\weba1\robodoc" />
-    </key>
-    <key name="CopyFile.RECENT_KEYS">
-      <recent name="U:\Programas\A1\a1ferramentas\weba1\templates" />
     </key>
   </component>
   <component name="RunManager" selected="Python.runserver local">
@@ -210,11 +217,11 @@
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
         <item itemvalue="Python.a1ferramentas_a1mat_listas" />
         <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
         <item itemvalue="Python.a1ferramentas_a1rev" />
         <item itemvalue="Python.a1ferramentas_a1mat_listas" />
-        <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
       </list>
     </recent_temporary>
   </component>
@@ -264,7 +271,7 @@
       <workItem from="1597252840994" duration="1230000" />
       <workItem from="1597254127765" duration="1438000" />
       <workItem from="1597317932437" duration="21961000" />
-      <workItem from="1597403635852" duration="38396000" />
+      <workItem from="1597403635852" duration="56430000" />
     </task>
     <servers />
   </component>
@@ -304,54 +311,54 @@
     </state>
     <state x="687" y="788" key="FileChooserDialogImpl/0.0.2048.1496@0.0.2048.1496" timestamp="1594750596479" />
     <state x="1030" y="889" key="FileChooserDialogImpl/0.0.3072.1688@0.0.3072.1688" timestamp="1594417403659" />
-    <state width="3029" height="231" key="GridCell.Tab.0.bottom" timestamp="1597675475671">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="2027" height="541" key="GridCell.Tab.0.bottom" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="127" key="GridCell.Tab.0.bottom/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
+    <state width="2027" height="541" key="GridCell.Tab.0.bottom/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="289" key="GridCell.Tab.0.bottom/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="231" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1597675475671" />
-    <state width="3029" height="231" key="GridCell.Tab.0.center" timestamp="1597675475671">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="1491" height="255" key="GridCell.Tab.0.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1597690194250" />
+    <state width="2027" height="541" key="GridCell.Tab.0.center" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="127" key="GridCell.Tab.0.center/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
+    <state width="2027" height="541" key="GridCell.Tab.0.center/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="289" key="GridCell.Tab.0.center/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="231" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1597675475671" />
-    <state width="3029" height="231" key="GridCell.Tab.0.left" timestamp="1597675475671">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="1491" height="255" key="GridCell.Tab.0.center/0.0.3072.1688@0.0.3072.1688" timestamp="1597690194250" />
+    <state width="2027" height="541" key="GridCell.Tab.0.left" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="127" key="GridCell.Tab.0.left/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
+    <state width="2027" height="541" key="GridCell.Tab.0.left/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="289" key="GridCell.Tab.0.left/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="231" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1597675475671" />
-    <state width="3029" height="231" key="GridCell.Tab.0.right" timestamp="1597675475671">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="1491" height="255" key="GridCell.Tab.0.left/0.0.3072.1688@0.0.3072.1688" timestamp="1597690194250" />
+    <state width="2027" height="541" key="GridCell.Tab.0.right" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="127" key="GridCell.Tab.0.right/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597342151679" />
+    <state width="2027" height="541" key="GridCell.Tab.0.right/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="289" key="GridCell.Tab.0.right/0.0.2048.1496@0.0.2048.1496" timestamp="1594755267609" />
-    <state width="3029" height="231" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1597675475671" />
-    <state width="3029" height="542" key="GridCell.Tab.1.bottom" timestamp="1597672045507">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="1491" height="255" key="GridCell.Tab.0.right/0.0.3072.1688@0.0.3072.1688" timestamp="1597690194250" />
+    <state width="2027" height="541" key="GridCell.Tab.1.bottom" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="345" key="GridCell.Tab.1.bottom/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863540" />
+    <state width="2027" height="541" key="GridCell.Tab.1.bottom/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="529" key="GridCell.Tab.1.bottom/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="3029" height="542" key="GridCell.Tab.1.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
-    <state width="3029" height="542" key="GridCell.Tab.1.center" timestamp="1597672045507">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="2027" height="541" key="GridCell.Tab.1.bottom/0.0.3072.1688@0.0.3072.1688" timestamp="1597687269895" />
+    <state width="2027" height="541" key="GridCell.Tab.1.center" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="345" key="GridCell.Tab.1.center/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863539" />
+    <state width="2027" height="541" key="GridCell.Tab.1.center/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="529" key="GridCell.Tab.1.center/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="3029" height="542" key="GridCell.Tab.1.center/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
-    <state width="3029" height="542" key="GridCell.Tab.1.left" timestamp="1597672045507">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="2027" height="541" key="GridCell.Tab.1.center/0.0.3072.1688@0.0.3072.1688" timestamp="1597687269895" />
+    <state width="2027" height="541" key="GridCell.Tab.1.left" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="345" key="GridCell.Tab.1.left/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863539" />
+    <state width="2027" height="541" key="GridCell.Tab.1.left/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="529" key="GridCell.Tab.1.left/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="3029" height="542" key="GridCell.Tab.1.left/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
-    <state width="3029" height="542" key="GridCell.Tab.1.right" timestamp="1597672045507">
-      <screen x="0" y="0" width="3072" height="1688" />
+    <state width="2027" height="541" key="GridCell.Tab.1.left/0.0.3072.1688@0.0.3072.1688" timestamp="1597687269895" />
+    <state width="2027" height="541" key="GridCell.Tab.1.right" timestamp="1597767424187">
+      <screen x="0" y="0" width="1920" height="1040" />
     </state>
-    <state width="1877" height="345" key="GridCell.Tab.1.right/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1596130863540" />
+    <state width="2027" height="541" key="GridCell.Tab.1.right/0.0.1920.1040/1920.0.1280.984@0.0.1920.1040" timestamp="1597767424187" />
     <state width="2005" height="529" key="GridCell.Tab.1.right/0.0.2048.1496@0.0.2048.1496" timestamp="1594753378672" />
-    <state width="3029" height="542" key="GridCell.Tab.1.right/0.0.3072.1688@0.0.3072.1688" timestamp="1597672045507" />
+    <state width="2027" height="541" key="GridCell.Tab.1.right/0.0.3072.1688@0.0.3072.1688" timestamp="1597687269895" />
     <state x="796" y="474" width="916" height="708" key="SettingsEditor" timestamp="1596456404238">
       <screen x="0" y="0" width="3072" height="1688" />
     </state>
@@ -362,10 +369,41 @@
     </state>
     <state width="775" height="549" key="XDebugger.FullValuePopup/0.0.3072.1688@0.0.3072.1688" timestamp="1597410245196" />
   </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py</url>
+          <line>113</line>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py</url>
+          <line>260</line>
+          <option name="timeStamp" value="5" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py</url>
+          <line>266</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py</url>
+          <line>272</line>
+          <option name="timeStamp" value="7" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py</url>
+          <line>351</line>
+          <option name="timeStamp" value="8" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/a1ferramentas$a1ferramentas_a1robodoc.coverage" NAME="a1ferramentas_a1robodoc Coverage Results" MODIFIED="1596547285833" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/a1ferramentas$runserver_reload.coverage" NAME="runserver reload Coverage Results" MODIFIED="1597162409554" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
-    <SUITE FILE_PATH="coverage/a1ferramentas$runserver_local.coverage" NAME="runserver local Coverage Results" MODIFIED="1597675475671" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
+    <SUITE FILE_PATH="coverage/a1ferramentas$runserver_reload.coverage" NAME="runserver reload Coverage Results" MODIFIED="1597682033468" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
+    <SUITE FILE_PATH="coverage/a1ferramentas$runserver_local.coverage" NAME="runserver local Coverage Results" MODIFIED="1597689556146" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/weba1" />
     <SUITE FILE_PATH="coverage/a1ferramentas$task.coverage" NAME="task Coverage Results" MODIFIED="1595857818927" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/a1ferramentas$task_test.coverage" NAME="task_test Coverage Results" MODIFIED="1596644949559" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>

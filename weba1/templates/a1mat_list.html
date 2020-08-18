@@ -62,12 +62,12 @@
 		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
 		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFolder(event)" name="path" multiple />
 			<button type="button" id="bot-tipicos" class="custom-button" onclick="clicked('tipicos')">Escolher</button>
-			<span id="text-tipicos" class="label-style">Pasta com os materiais.</span>
+			<span id="text-tipicos" class="label-style">Selecione os materiais.</span>
 			<br>
 			<br>
 		    <input type="file" id="rev" hidden="hidden"  onchange="selectedFile(event)" name="file1" />
 			<button type="button" id="bot-rev" class="custom-button" onclick="clicked('rev')">Escolher</button>
-			<span id="text-rev" class="label-style">Template/revisão.</span>
+			<span id="text-rev" class="label-style">Selecione o template/revisão.</span>
 		</fieldset>
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
 		    <legend class="reset-this redo-legend legend-style">Tipo de lista</legend>
@@ -75,7 +75,7 @@
 			<input type="radio" name="options" value="lst_sec"><span class = "label-style">Lista de Secundários</span><br>
 			<input type="radio" name="options" value="lst_pri"><span class = "label-style">Lista de Primários</span><br>
 			<input type="radio" name="options" value="lst_iso"><span class = "label-style">Lista de Isolamento</span><br>
-			<input type="radio" name="options" value="mat_lst"><span class = "label-style">Secundários materiais e lista</span><br>
+			<input type="radio" name="options" value="mat_lst"><span class = "label-style">Materiais+Lista de secundários</span><br>
 		</fieldset>
 		<br>
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
@@ -95,7 +95,7 @@
 				<option value=8>8</option>
 				<option value=9>9</option>
 			</select>
-			<button class="custom-button">Gerar típico</button>
+			<button class="custom-button">Gerar lista</button>
 		</fieldset>
 	</form>
 

@@ -52,13 +52,6 @@
 			background: #f58c32;
 			color: black
 		}
-
-		.select-text{
-			font-family: tahoma,Verdana,Segoe,sans-serif; ;
-			font-size: 16px;
-			margin: 4px;
-		}
-
 	</style>
 
 </head>
@@ -69,12 +62,12 @@
 		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
 		    <input type="file" id="ant" hidden="hidden"  onchange="selectedFile1(event)" name="file1"/>
 			<button type="button" id="bot-ant" class="custom-button" onclick="clicked('ant')">Escolher</button>
-			<span id="text-ant" class="label-style">Revisão anterior.</span>
+			<span id="text-ant" class="label-style">Selecione o arquivo da revisão anterior.</span>
 			<br>
 			<br>
 		    <input type="file" id="atu" hidden="hidden"  onchange="selectedFile2(event)" name="file2"/>
 			<button type="button" id="bot-atu" class="custom-button" onclick="clicked('atu')">Escolher</button>
-			<span id="text-atu" class="label-style">Revisão atual.</span>
+			<span id="text-atu" class="label-style">Selecione o arquivo da revisão atual.</span>
 		</fieldset>
 		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
 		    <legend class="reset-this redo-legend legend-style" >Opções </legend>
@@ -82,7 +75,7 @@
 		    <input type="text" name="key2" placeholder="Chave 2"><br>
 		    <input type="checkbox" name="options" value="controladoria"><span class = "label-style">Revisar FC e Extrato</span><br>
 			<input type="checkbox" name="sequence" value="True"><span class = "label-style">Revisar abas por posição</span><br>
-			<button class="custom-button">Gerar Lista</button>
+			<button class="custom-button">Revisar</button>
 		</fieldset>
 	</form>
 

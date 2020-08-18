@@ -287,12 +287,16 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     pd_title = title
                 else:
                     pd_title = pyxl_wb.sheetnames[0]
+        #Verifica se a revisão anterior tem dados e se as colunas chave existem.
         pd_sheet = pd_wb.parse(sheet_name=pd_title, skiprows=lini-1, header=None)#Revisão anterior.
-        if not pd_sheet.empty:
-            if dict_keys:
-                ind = title_list.index(title)
-                key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
-            #pd_sheet.dropna(axis=1, how="all", inplace=True)
+        if dict_keys:
+            ind = title_list.index(title)
+            key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
+        if (key1-1) in pd_sheet.columns and (key1-1) in pd_sheet.columns:
+            pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
+        else:
+            pd_sheet = DataFrame()
+        if not pd_sheet.empty:            
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
             if rev !=0 and not new_template:
