@@ -2,6 +2,7 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/a1ferramentas_a1listdoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1listdoc.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/a1ferramentas_a1load.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1load.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/a1ferramentas_a1verify.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1verify.py" afterDir="false" />
@@ -271,7 +272,7 @@
       <workItem from="1597254127765" duration="1438000" />
       <workItem from="1597317932437" duration="21961000" />
       <workItem from="1597403635852" duration="56430000" />
-      <workItem from="1597767447338" duration="3762000" />
+      <workItem from="1597767447338" duration="4217000" />
     </task>
     <servers />
   </component>
