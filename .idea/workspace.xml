@@ -3,18 +3,13 @@
   <component name="ChangeListManager">
     <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/A1Rev.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/A1Rev.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/A1RevPDF.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/A1RevPDF.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/a1mat_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/a1mat_list.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/templates/robodoc.html" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/templates/robodoc.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/a1ferramentas_a1translator.py" beforeDir="false" afterPath="$PROJECT_DIR$/a1ferramentas_a1translator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/insert_db.sql" beforeDir="false" afterPath="$PROJECT_DIR$/insert_db.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/celerybeat-schedule.bak" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/celerybeat-schedule.dat" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/celerybeat-schedule.dir" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1mat_listas.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1mat_listas.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1rev.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/0001_initial.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/0002_auto_20200813_0842.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/0003_auto_20200814_1100.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/weba1/migrations/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -63,11 +58,14 @@
       <recent name="U:\Programas\A1\a1ferramentas\weba1\robodoc" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.runserver local">
+  <component name="RunManager" selected="Python.a1ferramentas_a1translator">
     <configuration name="a1ferramentas_a1mat_listas" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="a1ferramentas" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/weba1/weba1" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -87,6 +85,9 @@
       <module name="a1ferramentas" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/weba1/weba1" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -106,6 +107,9 @@
       <module name="a1ferramentas" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/weba1/weba1" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -125,6 +129,9 @@
       <module name="a1ferramentas" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/weba1/weba1" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -140,20 +147,17 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="models" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="a1ferramentas_a1translator" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="a1ferramentas" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/weba1/weba1" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/weba1/weba1/models.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/a1ferramentas_a1translator.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -209,19 +213,19 @@
     <list>
       <item itemvalue="Python.runserver reload" />
       <item itemvalue="Python.runserver local" />
-      <item itemvalue="Python.models" />
       <item itemvalue="Python.a1ferramentas_a1robodoc" />
       <item itemvalue="Python.a1ferramentas_a1mat_listas" />
       <item itemvalue="Python.a1ferramentas_a1rev" />
       <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
+      <item itemvalue="Python.a1ferramentas_a1translator" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.a1ferramentas_a1translator" />
         <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
         <item itemvalue="Python.a1ferramentas_a1mat_listas" />
         <item itemvalue="Python.a1ferramentas_a1rev_pdf" />
         <item itemvalue="Python.a1ferramentas_a1rev" />
-        <item itemvalue="Python.a1ferramentas_a1mat_listas" />
       </list>
     </recent_temporary>
   </component>
@@ -272,6 +276,7 @@
       <workItem from="1597254127765" duration="1438000" />
       <workItem from="1597317932437" duration="21961000" />
       <workItem from="1597403635852" duration="56430000" />
+      <workItem from="1597767447338" duration="3308000" />
     </task>
     <servers />
   </component>

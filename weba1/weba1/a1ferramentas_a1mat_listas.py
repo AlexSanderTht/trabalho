@@ -1496,9 +1496,3 @@ def lst_iso(self, in_file, template, rev, eng=False):
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file
-
-list_dir = ['U:\\Programas\\A1MatListas\\Lst-Pri\\teste25\\LISTA-PRIM',
- 'U:\\Programas\\A1MatListas\\Lst-Pri\\teste25\\LISTA-PRIM-LINHAS.txt']
-rev = 7
-template = 'U:\\Programas\\A1MatListas\\Lst-Pri\\teste25\\BLP-2121-120-M-LST-0001.xlsx'
-lst_pri(list_dir, template, rev, eng=False)

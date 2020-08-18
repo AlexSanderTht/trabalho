@@ -30,19 +30,6 @@ def translate(template):
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    
-    ###########
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
-    cursor = con.cursor()
-    #Lista de materiais em inglês.
-    not_list = []
-    for index, row in pd_sheet.iterrows():
-        cursor.execute(f"""insert into tb_material (material_code, material_long_desc, material_short_desc, material_unit,
-                                                        material_unit_buy, material_dimension, material_weight, material_manufacturer,
-                                                        material_supplier,family_id, material_extra_1, material_extra_2, material_extra_3)
-                           values ('{row[0]}','{row[1]}','{row[2]}','{row[3]}','{row[4]}','row[5]','row[6]','','','{row[9]}','{row[10]}','','')""")
-        con.commit()
-        
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     #Lista de materiais em inglês.

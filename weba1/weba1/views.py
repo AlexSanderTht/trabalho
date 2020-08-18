@@ -10,7 +10,7 @@ from django.shortcuts import render
 import os
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
-from django_celery_results.models import TaskResult
+#from django_celery_results.models import TaskResult
 
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import check_files
@@ -85,7 +85,8 @@ def download(requests):
     if requests.method == 'GET':
         task_id = requests.session.get('task_id')
         if task_id:
-            file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+            #file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+            file = 'abc'
             del requests.session['task_id']
             if os.path.isfile(file):
                 report = open(file, 'rb')
