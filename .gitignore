@@ -4,3 +4,5 @@
 /.idea
 #Verificador de bugs
 /.pylint.d
+#ignora o banco
+*.sqlite3
