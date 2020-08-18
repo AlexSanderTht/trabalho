@@ -9,15 +9,64 @@ import pytesseract as ocr
 from PIL import Image
 from numpy import array
 from pdf2image import convert_from_path
-from os import listdir 
+from os import listdir, path as ospath, mkdir
 from tkinter.filedialog import askdirectory
 from tkinter import (Canvas, Button, messagebox, LabelFrame, PhotoImage, Toplevel, Label)
+from pytesseract import image_to_string
+from shutil import copyfile
+#from a1ferramentas_a1listdoc import unzip
 
 try:
     ocr.pytesseract.tesseract_cmd = "P:/APL/SEA/Tesseract-OCR/tesseract.exe" #local onde o exe está
     poppler_path = "P:/APL/SEA/poppler-0.68.0/bin" #
 except:
     messagebox.showinfo("Aviso",f"Não há conexão com o P:\APL\SEA, ou você não tem autorização")
+
+def text_img(file):
+    img = Image.open(file).convert('L')  # Para converter imagem em PB
+    img = array(img)
+    #remove(file)
+    #Considera valor menor de 220 como zero e maior igual que 220 como 1
+    #Faz a busca pela posição da segunda passagem por zero da direita para a esquerda.
+    xf = 6622
+    c = 0
+    for i in range(6622, 3312, -1):
+        #Faz a verificação da passagem por zero em um vetor 5x1
+        if img[3505:3510, i].sum() < 220 * 5 and img[3505:3510, i - 1].sum() >= 220 * 5:
+            c += 1
+        if c == 2:
+            xf = i
+            break
+    #Faz a busca pela posição da segunda passagem por zero de baixo para cima.
+    yf = 4677
+    c = 0
+    for j in range(4677, 2338, -1):
+        #Faz a verificação da passagem por zero em um vetor 1x5
+        if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() >= 220 * 5:
+            c += 1
+        if c == 2:
+            yf = j
+            break
+    #Faz a busca pela posição da terceira passagem por zero da direita para a esquerda.
+    xi = 0
+    c = 0
+    for value1, value2 in [(10, 15), (-15, -10)]:
+        for i in range(xf - 5, 3312, -1):
+            #Faz a verificação da passagem por zero em um vetor 5x1
+            if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() >= 220 * 5:
+                c += 1
+            if c == 1:
+                xi = i
+                break
+    yi = 0
+    # print(xf, xi, yf, yi)
+    img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
+    try:
+        text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
+    except:
+        text_data = ''
+
+    return text_data
 
 
 def verify(**kwargs):
@@ -26,8 +75,11 @@ def verify(**kwargs):
     """
     dir_FILE = askdirectory() #Pede ao usuário o arquivo desejado
     
+    label = kwargs.get("label")
+    arquivos = listdir(dir_FILE) #Cria lista dos arquivos
+    
     #dir_FILE = 'C:/Users/marcelo.filho/Desktop/MARCELO F. FILHO/DOCS/Documentos_Stefany_Tortato'
-    subs_path1 = [dir_FILE+"/"+x for x in listdir(dir_FILE)]
+    subs_path1 = [dir_FILE+"/"+x for x in arquivos]
     i=0
     while i < len(subs_path1):
         try:
@@ -38,7 +90,11 @@ def verify(**kwargs):
             pass
         i+=1
     files = [x for x in subs_path1 if ".pdf" in x]
+    #files_zip = [y for y in subs_path1 if ospath.isdir(y)] #Sub pastas
+    #for zips in files_zip:
+    #    unzip(dir_FILE+"/"+zips,label = label)
     #files = listdir(dir_FILE) #Lista todos os documentos da pasta
+    
     
     arqs = []
     arqse = []
@@ -53,6 +109,9 @@ def verify(**kwargs):
     cert = 0
     for file in files:
         k += 1 #Conta o0 número de PDF´s na pasta
+    
+    
+    
     for file in files:
         print((files.index(file)+1)/len(files))
         #files2 = listdir(dir_FILE+"/"+file)
@@ -90,7 +149,6 @@ def verify(**kwargs):
                 arqse.append(file)
                 next
         i+=1
-        label = kwargs.get("label")
         label.place(width=int(190*i/k))
         if 100*i/k > 25:
             label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
@@ -116,7 +174,8 @@ def verify(**kwargs):
         txte.close()
     
     messagebox.showinfo("Aviso","txt com arquivos salvo em: " + dir_FILE)
-    
+
+
 def a1_verify(exe_path):  
     frame1 = Toplevel() 
     frame1.resizable(False,False)
