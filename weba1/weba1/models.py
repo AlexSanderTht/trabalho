@@ -1,0 +1,100 @@
+from django.db import models
+from django.utils import timezone
+import pytz
+
+
+class TbTools(models.Model):
+    tool_name = models.CharField(max_length=10)
+    tool_version = models.CharField(max_length=10)
+
+
+class TbRegisters(models.Model):
+    tool_id = models.ForeignKey(TbTools, on_delete=models.CASCADE)
+    register_date = models.DateField()
+
+
+class TbReports(models.Model):
+    register_id = models.ForeignKey(TbRegisters, on_delete=models.CASCADE)
+    report_time = models.DateTimeField()
+    report_duration = models.DurationField(null=True)
+    report_ratio_ok = models.FloatField(null=True)
+    report_ratio_error = models.FloatField(null=True)
+    report_ratio_fail = models.FloatField(null=True)
+    report_environment = models.CharField(max_length=30)
+
+
+class TbDocuments(models.Model):
+    report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
+    document_ext = models.CharField(max_length=5)
+    document_name = models.CharField(max_length=25)
+    document_file = models.CharField(max_length=250)
+    document_os = models.IntegerField()
+    document_status = models.CharField(max_length=15)
+    document_reason = models.CharField(max_length=50)
+
+
+class TbErrors(models.Model):
+    document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
+    error_desc = models.CharField(max_length=250)
+    error_item = models.IntegerField()
+    error_expected_value = models.CharField(max_length=100)
+
+
+def new_report(name, version, environment):
+    time = timezone.localtime(timezone.now())
+    date = time.date()
+    #Verifica se a ferramenta já foi criada se não cria a ferramenta.
+    query = TbTools.objects.filter(tool_name=name, tool_version=version)
+    if not query:
+        query = TbTools(tool_name=name, tool_version=version)
+        query.save()
+    else:
+        query = query[0]
+    tool_id = query
+    #Verifica se o registro já foi criado se não cria o registro.
+    query = TbRegisters.objects.filter(register_date=date, tool_id=tool_id)
+    if not query:
+        query = TbRegisters(register_date=date, tool_id=tool_id)
+        query.save()
+    else:
+        query = query[0]
+    register_id = query
+    # Cria o report.
+    query = TbReports(report_time=time, report_environment=environment,
+                      register_id=register_id)
+    query.save()
+    report_id = query.id
+    return report_id
+
+
+def new_document(report_id, ext, doc_name, file, os, status, reason, text_error):
+    #Cria o documento.
+    report_query = TbReports.objects.get(id=report_id)
+    query = TbDocuments(document_ext = ext, document_name = doc_name,
+                        document_file = file, document_os = os,
+                        document_status = status, document_reason = reason,
+                        report_id = report_query)
+    query.save()
+    document_id = query
+    #Cria os erros
+    for x in text_error:
+        query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
+                         error_item = x, document_id=document_id)
+        query.save()
+    return
+
+
+def update_report(report_id, ok, error=0, fail=0):
+    #Busca as informações cadastradas
+    query = TbReports.objects.get(id=report_id)
+    if not query:
+        raise Exception('O Report ainda não foi criado')
+    #Atualiza o report
+    time = timezone.localtime(timezone.now())
+    duration = time - query.report_time
+    query.report_duration = duration
+    query.report_ratio_ok = ok
+    query.report_ratio_error = error
+    query.report_ratio_fail = fail
+    query.save()
+    return

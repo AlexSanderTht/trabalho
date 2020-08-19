@@ -10,29 +10,32 @@
 	<script type="text/javascript" src="{% static 'js/bootstrap-filestyle.min.js' %}"> </script>
 	<meta charset="utf-8">
 	<style type="text/css">
-		.size{
-			height: 40px;
-			width: 98px;
-			margin-left: 8px;
-			margin-right:8px;
-			margin-top: 5px;
-			margin-bottom: 5px;
-			text-align: center;
-			background-color: #f58c32;
-			color: white;
-		}
 		.reset-this {
 		all: initial;
 		}
 
 		.redo-fieldset {
 			border: 1px solid black;
-			padding : 10px;
-		} 
+			padding : 20px;
+		}
 
 		.redo-legend {
 			color: black;
 		}
+
+        .legend-style {
+            color: black;
+            font-size: 20px;
+            font-family: Tahoma;
+            text-transform: uppercase;
+        }
+
+        .label-style {
+            font-size: 15px;
+            font-family: Tahoma;
+            color: black;
+        }
+
 		.custom-button {
 			padding: 2px;
 			color: black;
@@ -40,67 +43,60 @@
 			border: 1px solid #000;
 			border-radius: 5px;
 			cursor: pointer;
-			height: 40px;
-			font-size: 20px;
+			height: 45px;
+			font-size: 15px;
+            font-family: Tahoma;
 		}
 
 		.custom-button:hover {
 			background: #f58c32;
 			color: black
 		}
-
-		.custom-text {
-			margin-left: 10px;
-			font-family: Tahoma,Verdana,Segoe,sans-serif; ;
-			color: #aaa;
-			font-size: 10px;
-		}
-		.select-text{
-			font-family: tahoma,Verdana,Segoe,sans-serif; ;
-			font-size: 16px;
-			margin: 4px;
-		}
-
 	</style>
 
 </head>
-<body style="background-color: black">
+<body style="background-color: #f58c32">
 	<form action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data">
 		{% csrf_token %}
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 600px; background-color: #a0a0a0 ">
-		    <legend class="reset-this redo-legend" style="color: white">Arquivos</legend>
-		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
+		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
+		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
+		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFolder(event)" name="path" multiple />
 			<button type="button" id="bot-tipicos" class="custom-button" onclick="clicked('tipicos')">Escolher</button>
-			<span id="text-tipicos" style="font-size: 20px">Pasta com os materiais.</span>
+			<span id="text-tipicos" class="label-style">Selecione os materiais.</span>
 			<br>
 			<br>
 		    <input type="file" id="rev" hidden="hidden"  onchange="selectedFile(event)" name="file1" />
 			<button type="button" id="bot-rev" class="custom-button" onclick="clicked('rev')">Escolher</button>
-			<span id="text-rev" style="font-size: 20px">Template/revisão.</span>
+			<span id="text-rev" class="label-style">Selecione o template/revisão.</span>
 		</fieldset>
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
-		    <legend class="reset-this redo-legend" style="color: white">Tipo de lista</legend>
-		    <input type="radio" name="options" value="mat_sec"><span class = "select-text">Materiais Secundários</span><br>
-			<input type="radio" name="options" value="lst_sec"><span class = "select-text">Lista de Secundários</span><br>
-			<input type="radio" name="options" value="lst_pri"><span class = "select-text">Lista de Primários</span><br>
-			<input type="radio" name="options" value="lst_iso"><span class = "select-text">Lista de Isolamento</span><br>
+		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
+		    <legend class="reset-this redo-legend legend-style">Tipo de lista</legend>
+		    <input type="radio" name="options" value="mat_sec"><span class = "label-style">Materiais Secundários</span><br>
+			<input type="radio" name="options" value="lst_sec"><span class = "label-style">Lista de Secundários</span><br>
+			<input type="radio" name="options" value="lst_pri"><span class = "label-style">Lista de Primários</span><br>
+			<input type="radio" name="options" value="lst_iso"><span class = "label-style">Lista de Isolamento</span><br>
+			<input type="radio" name="options" value="mat_lst"><span class = "label-style">Materiais+Lista de secundários</span><br>
 		</fieldset>
-		<button style=" height: 208px;float: right; width: 291px; margin-top: 8px; margin-right: 9px" class="custom-button">Gerar típico</button>
 		<br>
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #a0a0a0 ">
+		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
 			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
 			<input type="checkbox" name="english" value="True"><span class = "select-text">English</span><br>
 			
 			<label for="Rev">Selecione o número da revisão:</label>
-			<select id="Rev" name="revision">
-				{% for x in range %}
-					<option value={{x}}>{{x}}</option>
-				{% endfor %}
-			</select> 	
-		
+			<select id="rev_value" name="revision">
+				<option value=0>0</option>
+				<option value=1>1</option>
+				<option value=2>2</option>
+				<option value=3>3</option>
+				<option value=4>4</option>
+				<option value=5>5</option>
+				<option value=6>6</option>
+				<option value=7>7</option>
+				<option value=8>8</option>
+				<option value=9>9</option>
+			</select>
+			<button class="custom-button">Gerar lista</button>
 		</fieldset>
-
-
 	</form>
 
 
@@ -113,14 +109,24 @@
 
 		function selectedFolder(e) {
 		    var theFiles = e.target.files;
-		    var relativePath = theFiles[0].webkitRelativePath;
-		    var folder = relativePath.split("/");
 		    console.log(theFiles);
 		    console.log("oi");
 		    if (1) {
-				$(`#text-tipicos`).text(folder[0]);
+				if (theFiles.length > 3)
+				{
+					text = 'Vários arquivos selecionados'
+				}
+				else
+				{
+					var text = '';
+					for (i=0; i<theFiles.length; i++) {
+						text = text.concat(theFiles[i].name, ';');
+					}
+				}
+
+		    	$(`#text-tipicos`).text(text);
 		  	} else {
-		    	$(`#text-tipicos`).innerHTML = "Pasta com os tipicos";
+		    	$(`#text-tipicos`).innerHTML = "Pasta com os materiais";
 			}
 		}
 		function selectedFile(e) {

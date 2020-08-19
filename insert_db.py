@@ -7,7 +7,7 @@ Created on Thu Feb 13 14:22:47 2020
 from pandas import ExcelFile, read_csv
 from pyodbc import connect
 
-from a1ferramentas_a1rev import verifica_valor
+from weba1.weba1.a1ferramentas_a1rev import verifica_valor
 
 def code_redu(code):
     """

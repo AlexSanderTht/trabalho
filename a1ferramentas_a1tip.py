@@ -4,17 +4,16 @@ Created on Tue Jul  9 16:06:49 2019
 
 @author: luiz.rocha
 """
-from os import listdir, getcwd, remove
+from os import listdir, getcwd, remove, path as ospath
 from win32com.client import Dispatch
-from numpy import dtype, vstack, array, delete, sort, size
+from numpy import nan
 from pyodbc import connect
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
 from time import strftime, sleep
-from tkinter import messagebox
-
-from a1ferramentas_a1rev import progress_bar
+from ezdxf import readfile
+from shutil import copyfile, rmtree
 
 
 def arredondar(qtd):
@@ -40,126 +39,103 @@ def db_mat(material_code, *args):
     Recebe um CODA1 e retorna as informações do banco de dados.
     """
     #Verificação no banco de dados do A1Mat.
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     cursor.execute("select material_code from tb_material where material_code=?",material_code)
     if cursor.fetchone():
         #Seleciona tudo de tb_material e de tb_family
         cursor.execute("select * from tb_material inner join tb_family on  tb_material.family_id = tb_family.family_id where material_code=?",material_code)
-        return cursor.fetchone()
+        key = cursor.fetchone()
+        con.close()
+        return key
     else:
         if args:
-            #print(f"{material_code} não está cadastrado")
-            messagebox.showinfo("Aviso", f"{material_code} não está cadastrado no banco de dados do A1Mat, verifique o arquivo {args}")
+            raise Exception(f"{material_code} não está cadastrado no banco de dados do A1Mat, verifique o arquivo {args}")
         return
 
 
-def soma_tip(loc_arq, **kwargs):
+def soma_tip(loc_arq):
     """
     Recebe um diretório contendo arquivos em dwg e xlsx, 
     após retorna um array com os típicos somados.
     """
-    data_type = dtype([("CODA1","<U12"),("QUANT", float),("UNID", "<U4"),
-                       ("DESC", f"<U{2**16}"),("EXT1","<U12"),("EXT2","<U12")])
-    value = [("",0.0,"","","","")]
-    mat = array(value, dtype=data_type) 
-    pos = 0
-    qtd_float = 0
-    
-    try:
-        list_dir = listdir(loc_arq)
-    except:
-        messagebox.showinfo("Aviso", "Falha em carregar a pasta!")
-        #print("Falha em carregar a pasta!")
-        return
-    
-    for t in range(2):
-        try:    
-            acad = Dispatch("AutoCAD.Application")
-        except:
-            if t >=1:
-                messagebox.showinfo("Aviso", "Falha na criação do AutoCAD.Application, execute o AutoCAD e tente novamente!")
-                #print("Falha na criação do AutoCAD.Application, execute o AutoCAD e tente novamente!")
-                return
-            else:
-                sleep(30)
-    label = kwargs.get("label")
-    bar = progress_bar(label, len(list_dir), 'ETAPA 1/2')
-    next(bar)
+    df = DataFrame({"CODA1":[nan], "QUANT": [nan], "UNID": [nan],
+                       "DESC": [nan], "EXT1": [nan], "EXT2": [nan]})
+    list_dir = listdir(loc_arq)
+    dsapp = Dispatch('DraftSight.Application')
+    dsapp.AbortRunningCommand()
+    #dsapp.Visible = False
     for arq in list_dir:
         if "~$" not in arq:
-            file = loc_arq+"/"+arq
-            if ".dwg" in file:
-                #Típicos dentro de arquivos do autocad.
-                try:
-                    acad.Documents.Open(file)
-                except:
-                    messagebox.showinfo("Aviso", f"Versão do arquivo {file} não é suportada pela versão do AutoCAD que está ativa!")
-                    #print("Versão do arquivo não é suportada pela versão do AutoCAD que está ativa!")
-                    return               
-                for entity in acad.ActiveDocument.ModelSpace:
-                    name = entity.EntityName
-                    if name == 'AcDbBlockReference':
-                        HasAttributes = entity.HasAttributes
-                        if HasAttributes:
-                            for attrib in entity.GetAttributes():
-                                #Se o CODA1 vir primeiro então atualiza a posição, se não atualiza a quantidade.
-                                tag_str = attrib.TagString
-                                if tag_str == "CODA1":
-                                    coda1 = attrib.TextString
-                                    coda1 = coda1.replace(" ", "")
-                                    key = db_mat(coda1, file)
-                                    if not key:
-                                        #return
-                                        pass
-                                    if coda1 not in mat["CODA1"]:
-                                        #Cria uma nova linha.
-                                        newrow =  [(coda1, 0.0,key[4],key[2],key[11],key[12])]
-                                        newrow = array(newrow, dtype=data_type) 
-                                        mat = vstack((mat,newrow))
-                                    #Posição no array
-                                    pos = list(mat["CODA1"]).index(coda1)
-                                    if qtd_float != 0:
-                                        mat["QUANT"][pos] += qtd_float
-                                if tag_str == "QUANT":
-                                    qtd_str = attrib.TextString
-                                    if ',' in qtd_str:
-                                        qtd_str = qtd_str.replace(',','.',1)
-                                        
-                                    if qtd_str.replace('.','',1).replace('-','').isdigit():
-                                        if pos != 0:
-                                            mat["QUANT"][pos] += arredondar(float(qtd_str))
-                                        else:
-                                            qtd_float = arredondar(float(qtd_str))
-                    pos, qtd_float = 0, 0
-                acad.Documents.Close()
+            file = ospath.join(loc_arq, arq)
+            if ".dwg" in file.lower():
+                #Típicos dentro de arquivos dwg.
+                file = copyfile(file, file.replace(file[-4:], 'bk' + file[-4:]))
+                dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+                dxf_file = file.replace(file[-4:], '.dxf')
+                dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
+                dsapp.CloseDocument(dsdoc.GetPathName(), True)
+                # Recupera os textos pelo dxf
+                doc = readfile(dxf_file)
+                msp = doc.modelspace()
+                sp = msp.query('INSERT[name=="Componente"]')
+                for entity in sp.entities:
+                    mat = {}
+                    for attrib in entity.attribs:
+                        if attrib.dxf.tag == 'CODA1':
+                            coda1 = attrib.dxf.text.replace(" ", "")
+                            key = db_mat(coda1, file)
+                            if not key:
+                                #Caso o código não esteja no banco.
+                                pass
+                            mat.update({'CODA1':[coda1], 'UNID': [key[4]], 'DESC': [key[2]],
+                                        'EXT1': [key[11]], 'EXT2': [key[12]]})
+                        elif attrib.dxf.tag == 'QUANT':
+                            qtd_str = attrib.dxf.text
+                            if ',' in qtd_str:
+                                qtd_str = qtd_str.replace(',', '.', 1)
+                            if qtd_str.replace('.', '', 1).replace('-', '').isdigit():
+                                qtd_float = arredondar(float(qtd_str))
+                            mat.update({'QUANT':qtd_float})
+                    #Verifica se o código já existe no dataframe.
+                    if df['CODA1'].isin(mat['CODA1']).any():
+                        #Soma a quantidade se já existe.
+                        pos = df[df['CODA1']==mat['CODA1'][0]].index[0]
+                        df.at[pos, 'QUANT'] = mat['QUANT'][0] + df['QUANT'].iloc[pos]
+                    else:
+                        #Incluir o material se não existe.
+                        mat = DataFrame(mat)
+                        df = df.append(mat, ignore_index=True)
             elif ".xlsx" in file:
                 #Típicos dentro de arquivos do excel.
                 try:
-                    wb = load_workbook(file)
+                    pd_wb = ExcelFile(file)
                 except:
-                    messagebox.showinfo("Aviso", f"Não foi possível abrir o arquivo {file}!")
-                    return
-                if "Lista Materiais" in wb.sheetnames:
-                    sheet = wb["Lista Materiais"]
-                    for i in range(10,sheet.max_row+1):
-                        key = db_mat(sheet.cell(row=i, column=2).value, file)
+                    raise Exception(f"Não foi possível abrir o arquivo {file}!")
+                if "Lista Materiais" in pd_wb.sheet_names:
+                    pd_sheet = pd_wb.parse(sheetname="Lista Materiais", skiprows=9, header=None)
+                    for index, row in pd_sheet.iterrows():
+                        key = db_mat(row[1], file)
                         if not key:
-                            return
-                        if sheet.cell(row=i, column=2).value not in mat["CODA1"]:#Caso novo CODA1.
-                            newrow =  [(sheet.cell(row=i, column=2).value, arredondar(sheet.cell(row=i, column=13).value), key[4], key[2], key[11], key[12])]
-                            newrow = array(newrow, dtype=data_type) 
-                            mat = vstack((mat,newrow))                       
+                            # Caso o código não esteja no banco.
+                            pass
+                        # Verifica se o código já existe no dataframe.
+                        if df['CODA1'].isin([row[1]]).any():
+                            # Soma a quantidade se já existe.
+                            pos = df[df['CODA1'] == row[1]].index[0]
+                            df.at[pos, 'QUANT'] = row[12] + df['QUANT'].iloc[pos]
                         else:
-                            pos = list(mat["CODA1"]).index(sheet(row=i, column=2).value)
-                            mat["QUANT"][pos] += arredondar(sheet.cell(row=i, column=13).value)
-        next(bar)                                 
-    mat = delete(mat, (0), axis=0)
-    mat = sort(mat, order="CODA1",axis=0)
-    return mat
+                            # Incluir o material se não existe.
+                            mat = DataFrame({"CODA1":[row[1]], "QUANT": [row[12]], "UNID": [key[4]], "DESC": [key[2]],
+                            "EXT1": [row[11]], "EXT2": [row[12]]})
+                            df = df.append(mat, ignore_index=True)
+    df.dropna(subset=["CODA1"], inplace=True)
+    df.sort_values(by=["CODA1"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    return df
 
 
-def imprimir_tip(template, array, ext1, ext2, rev, **kwargs):
+def imprimir_tip(template, df, ext1, ext2, rev):
     """
     Recebe os valores em:
         - template = local do arquivo que será usado como referência;
@@ -170,42 +146,39 @@ def imprimir_tip(template, array, ext1, ext2, rev, **kwargs):
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
     """
     
-    title_list = {"JA": ["ATERRAMENTO E ACESSÓRIOS"], "JC": ["CABOS"], "JD": ["DUTOS-ELETROCALHAS E ACESSÓRIOS"],
-                  "JE": ["ELETRODUTOS E ACESSÓRIOS"], "JI": ["ILUMINAÇÃO E ACESSÓRIOS"], "JL": ["LEITOS E ACESSÓRIOS"], 
-                  "JM": ["MANGUEIRAS"], "JP": ["PERFILADO E ACESSÓRIOS"], "JS": ["SECC-BOTOEIRAS E ACESSÓRIOS"], 
-                  "JT": ["TERMINAIS"], "JB": ["PAINÉIS E ACESSÓRIOS"], "MP": ["PERFIS E ELEMENTOS DE FIXAÇÃO"], "OU": ["OUTROS"]}
-    
-    new_list = {array["CODA1"].item(i)[:2] for i in range(len(array["CODA1"]))}
+    title_list = {"JA": "ATERRAMENTO E ACESSÓRIOS", "JC": "CABOS", "JD": "DUTOS-ELETROCALHAS E ACESSÓRIOS",
+                  "JE": "ELETRODUTOS E ACESSÓRIOS", "JI": "ILUMINAÇÃO E ACESSÓRIOS", "JL": "LEITOS E ACESSÓRIOS",
+                  "JM": "MANGUEIRAS", "JP": "PERFILADO E ACESSÓRIOS", "JS": "SECC-BOTOEIRAS E ACESSÓRIOS",
+                  "JT": "TERMINAIS", "JB": "PAINÉIS E ACESSÓRIOS", "MP": "PERFIS E ELEMENTOS DE FIXAÇÃO",
+                  "OU": "OUTROS"}
+    #Lista das abas que precisam ser criadas no documento
+    new_list = {row['CODA1'][:2] for index, row in df.iterrows()}
     new_list.discard("KW")
-    
-    if template == "":
+    #Verifica se precisa utilizar o template padrão
+    if not template:
         template = "Template_LME.xlsx"
-    
+    #Cria as abas que não estão no documento.
+    pyxl_wb = load_workbook(template)
+    template = template.replace(".xlsx", "_bk.xlsx")
+    pyxl_wb.save(template)
+    pyxl_wb.close()
+    excel = Dispatch("Excel.Application")
+    wb = excel.Workbooks.open(template)
+    name_list = [sheet.Name for sheet in wb.Worksheets]
+    sheet = wb.Worksheets[1]
+    for key in title_list:
+        title = title_list[key]
+        if title not in name_list and key in new_list:
+            sheet.Copy(Before=wb.Worksheets[1])
+            wb.Worksheets[1].Name = key
+    wb.Save()
+    wb.Close()
+    #Carrega o arquivo com as abas que serão utilizadas.
     try:
         pyxl_wb = load_workbook(template)
-        pyxl_wb.save(template.replace(".xlsx", "_bk.xlsx"))
-        pyxl_wb.close()
-        excel = Dispatch("Excel.Application")
-        wb = excel.Workbooks.open(template.replace(".xlsx", "_bk.xlsx"))
-        name_list = [sheet.Name for sheet in wb.Worksheets]
-        sheet = wb.Worksheets[1]
-        for key in title_list:
-            title = title_list[key][0]
-            if title not in name_list and key in new_list:
-                sheet.Copy(Before=wb.Worksheets[1])
-                wb.Worksheets[1].Name = key
-        wb.Save()
-        wb.Close()
+        pd_wb = ExcelFile(template)
     except:
-         messagebox.showinfo("Aviso", "Não foi possível cria o template, feche o arquivo e tente novamente!")
-         return None, None, None
-    
-    try:
-        pyxl_wb = load_workbook(template.replace(".xlsx", "_bk.xlsx"))
-        pd_wb = ExcelFile(template.replace(".xlsx", "_bk.xlsx"))
-        remove(template.replace(".xlsx", "_bk.xlsx"))
-    except:
-        messagebox.showinfo("Aviso", "Arquivo selecionado deve ser do tipo .xlsx")
+        raise Exception("Arquivo selecionado deve ser do tipo .xlsx")
         #print("Arquivo selecionado deve ser do tipo .xlsx")
         return None, None, None
     
@@ -219,40 +192,18 @@ def imprimir_tip(template, array, ext1, ext2, rev, **kwargs):
         rev_column = 10
     elif rev == 4:
         rev_column = 12
-    label = kwargs.get("label")
-    bar = progress_bar(label, size(array,0), 'ETAPA 2/2')
-    next(bar)
-    for i in range(size(array,0)):
+
+    for index, row in df.iterrows():
         #Verifica a família do típico e criar uma nova planilha caso ela não exista.
-        if "JA" in array["CODA1"].item(i):
-            title, key = title_list.get("JA")[0], "JA"
-        elif "JC" in array["CODA1"].item(i) or "KW" in array["CODA1"].item(i):
-            title, key = title_list.get("JC")[0], "JC"
-        elif "JD" in array["CODA1"].item(i):
-            title, key = title_list.get("JD")[0], "JD"
-        elif "JE" in array["CODA1"].item(i):
-            title, key = title_list.get("JE")[0], "JE"
-        elif "JI" in array["CODA1"].item(i):
-            title, key = title_list.get("JI")[0], "JI"
-        elif "JL" in array["CODA1"].item(i):
-            title, key = title_list.get("JL")[0], "JL"
-        elif "JM" in array["CODA1"].item(i):
-            title, key = title_list.get("JM")[0], "JM"
-        elif "JP" in array["CODA1"].item(i):
-            title, key = title_list.get("JP")[0], "JP"
-        elif "JS" in array["CODA1"].item(i):
-            title, key = title_list.get("JS")[0], "JS"
-        elif "JT" in array["CODA1"].item(i):
-            title, key = title_list.get("JT")[0], "JT"
-        elif "JB" in array["CODA1"].item(i):
-            title, key = title_list.get("JB")[0], "JB"
-        elif "M" in array["CODA1"].item(i):
-            title, key = title_list.get("MP")[0], "MP"
-        else:
-            title, key = title_list.get("OU")[0], "OU"
-        
-        #Verifica se a planilha existe, se não cria nova planilha.
-        if title in pyxl_wb.sheetnames:
+        title, key = 'OUTROS', 'OU'
+        for key in title_list:
+            if key == row['CODA1'][:2]:
+                if key == 'KW':
+                    key = 'JC'
+                title = title_list[key]
+                break
+        #Verifica se a planilha já existia, se não formata a nova planilha.
+        if title in name_list:
             pyxl_sheet = pyxl_wb[title]
         else:
             pyxl_sheet = pyxl_wb[key]
@@ -274,25 +225,25 @@ def imprimir_tip(template, array, ext1, ext2, rev, **kwargs):
             pd_sheet = pd_wb.parse(sheet_name=pyxl_wb.sheetnames[0])
         
         #Soma os típicos separados por famílias, típicos novos são adicionados ao final da lista.
-        if pd_sheet[pd_sheet.columns[1]].isin([array["CODA1"].item(i)]).any():
-            loc = pd_sheet[pd_sheet[pd_sheet.columns[1]]==array["CODA1"].item(i)].index[0]+2
-            pyxl_sheet.cell(row=loc,column=rev_column).value = array["QUANT"].item(i)
-            pyxl_sheet.cell(row=loc,column=13).value += array["QUANT"].item(i)
+        if pd_sheet[pd_sheet.columns[1]].isin([row["CODA1"]]).any():
+            loc = pd_sheet[pd_sheet[pd_sheet.columns[1]]==row["CODA1"]].index[0]+2
+            pyxl_sheet.cell(row=loc,column=rev_column).value = row["QUANT"]
+            pyxl_sheet.cell(row=loc,column=13).value += row["QUANT"]
         else:
             loc = pyxl_sheet.max_row+1
             pyxl_sheet.cell(row=loc,column=1).value = loc - 9
-            pyxl_sheet.cell(row=loc,column=2).value = array["CODA1"].item(i)
+            pyxl_sheet.cell(row=loc,column=2).value = row["CODA1"]
             if ext1:
-                pyxl_sheet.cell(row=loc,column=3).value = array["EXT1"].item(i)
+                pyxl_sheet.cell(row=loc,column=3).value = row["EXT1"]
             
             if ext2:
-                pyxl_sheet.cell(row=loc,column=4).value = array["DESC"].item(i)+" -"+array["EXT2"].item(i)
+                pyxl_sheet.cell(row=loc,column=4).value = row["DESC"]+" -"+row["EXT2"]
             else:
-                pyxl_sheet.cell(row=loc,column=4).value = array["DESC"].item(i)
+                pyxl_sheet.cell(row=loc,column=4).value = row["DESC"]
             
-            pyxl_sheet.cell(row=loc,column=5).value = array["UNID"].item(i)
-            pyxl_sheet.cell(row=loc,column=rev_column).value = array["QUANT"].item(i)
-            pyxl_sheet.cell(row=loc,column=13).value = array["QUANT"].item(i)
+            pyxl_sheet.cell(row=loc,column=5).value = row["UNID"]
+            pyxl_sheet.cell(row=loc,column=rev_column).value = row["QUANT"]
+            pyxl_sheet.cell(row=loc,column=13).value = row["QUANT"]
             
         #Formatação da tabela.
         pyxl_sheet.cell(row=9, column=rev_column).value = strftime("%d/%m/%y")
@@ -307,8 +258,10 @@ def imprimir_tip(template, array, ext1, ext2, rev, **kwargs):
                 pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center", wrapText=True)
             else:
                 pyxl_sheet.cell(row=loc,column=j).alignment = Alignment(horizontal="center", vertical="center")
-        next(bar)
     if "Lista Materiais" in pyxl_wb.sheetnames:
-        pyxl_wb.remove(pyxl_wb["Lista Materiais"])        
-    
+        pyxl_wb.remove(pyxl_wb["Lista Materiais"])
     return pyxl_wb, pd_wb, template
+
+loc_arq = r'U:\Programas\A1Tip\AutoCad\REF'
+
+df = soma_tip(loc_arq)

@@ -1,2 +1,8 @@
+#Compilados
 *.pyc
+#Pycharm
+/.idea
+#Verificador de bugs
+/.pylint.d
+#ignora o banco
 weba1/db.sqlite3

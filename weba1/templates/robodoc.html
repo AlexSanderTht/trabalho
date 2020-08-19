@@ -10,17 +10,6 @@
 	<script type="text/javascript" src="{% static 'js/bootstrap-filestyle.min.js' %}"> </script>
 	<meta charset="utf-8">
 	<style type="text/css">
-		.size{
-			height: 40px;
-			width: 98px;
-			margin-left: 8px;
-			margin-right:8px;
-			margin-top: 5px;
-			margin-bottom: 5px;
-			text-align: center;
-			background-color: #f58c32;
-			color: white;
-		}
 		.reset-this {
 		all: initial;
 		}
@@ -38,7 +27,6 @@
             color: black;
             font-size: 20px;
             font-family: Tahoma;
-            font: bold;
             text-transform: uppercase;
         }
 
@@ -55,7 +43,7 @@
 			border: 1px solid #000;
 			border-radius: 5px;
 			cursor: pointer;
-			height: 40px;
+			height: 45px;
 			font-size: 15px;
             font-family: Tahoma;
 		}
@@ -65,86 +53,42 @@
 			color: black
 		}
 
-		.custom-text {
-			margin-left: 10px;
-			font-family: Tahoma,Verdana,Segoe,sans-serif; ;
-			color: #aaa;
-			font-size: 10px;
-		}
-		.select-text{
-			font-family: tahoma,Verdana,Segoe,sans-serif; ;
-			font-size: 16px;
-			margin: 4px;
-		}
-
-        #download {
-            width: 100%;
-            height: 30px;
-            background-color: grey;
-        }
-
-        #space {
-            width: 300px;
-            background-color: white;
-            position: fixed;
-        }
-
-        #myBar {
-            width: 50%;
-            height: 25px;
-            background-color: #f58c32;
-        }
-
 	</style>
 
 </head>
 <body style="background-color: #f58c32">
-    <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" style="position: fixed">
+    <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data">
 		{% csrf_token %}
         <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
 		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
 		    <input type="file" id="docs" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
 			<button type="button" id="bot-docs" class="custom-button" onclick="clicked('docs')">Escolher</button>
-			<span id="text-docs" class="label-style">Pasta com os Arquivos.</span>
+			<span id="text-docs" class="label-style">Selecione a pasta com os documentos</span>
         </fieldset>
-		<br>
-        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
+		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
             <table>
                 <tr>
                     <legend class="reset-this redo-legend legend-style">Opções</legend>
                     <label for="item" class="label-style">Selecione a OS.</label>
                     <select id="item" name="tipo_item">
-                        {% for tipo, os in tipo_item %}
-                            <option value={{tipo}}>{{os}}</option>
-                        {% endfor %}
+                            <option value=30082>2094</option>
+                            <option value=30024>2121</option>
                     </select>
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="ambiente" name="ambiente" value="homologacao">
+                        <input type="checkbox" id="ambiente" name="ambiente" value="True">
                     </td>
                     <td>
                         <label for="ambiente" class="label-style">Homologação</label>
                     </td>
                     <td>
-                        <button style="margin-left: 100px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
+                        <button style="margin-left: 75px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
                     </td>
                 </tr>
             </table>
-
-
         </fieldset>
 	</form>
-    <form action="{% url 'robodoc' %}"  method="GET"  style="position: fixed; margin-top: 255px">
-        {% csrf_token %}
-        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
-            <div id="space">
-                <div id="myBar" style="width:{{percent}}%">{{percent}}%</div>
-            </div>
-            <input type="submit" class="custom-button" style="margin-top: 30px" value="Download"/>
-        </fieldset>
-    </form>
-
 	<script type="text/javascript">
 
 		function clicked(name){

@@ -1,0 +1,1498 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Wed Oct  9 18:05:58 2019
+
+@author: luiz.rocha
+"""
+from os import remove, listdir, path as ospath
+from openpyxl import load_workbook
+from openpyxl.styles import Border, Alignment, Side, Font
+from openpyxl.utils import get_column_letter as gcl
+from pandas import DataFrame, isnull, ExcelFile
+from numpy import nan
+from time import strftime
+from pyodbc import connect
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
+
+from .a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor,
+                                             verificar_valores, create_path, zip_path,
+                                             revisar_excel)
+
+
+def new_revision(template, rev, tipo_lista):
+    """
+    Prepara o template para receber a nova revisão.
+    Seleciona as abas, cria a coluna da nova revisão e insere o código da linha
+    caso não exista.
+
+    Parameters
+    ----------
+    template : str
+        caminho completo do template, arquivo xlsx.
+    rev : int
+        valor da nova revisão.
+    tipo_lista : str
+        tipo da lista que será preparada.
+
+    Raises
+    ------
+    Exception
+        Caso o template não possa ser lido.
+
+    Returns
+    -------
+    pyxl_wb : openpyxl.workbook.workbook.Workbook
+        Arquivo da revisão atual.
+    pd_wb : pandas.io.excel._base.ExcelFile
+        Arquivo da revisão anterior.
+    title_list : list
+        Lista de abas.
+    rev_column : int
+        Coluna da nova revisão.
+
+    """
+    try:
+        pyxl_wb = load_workbook(template)
+    except:
+        raise Exception("Arquivo de template selecionado deve ser do tipo .xlsx")
+    #Remove a CAPA e o COVER A1.
+    title_list = pyxl_wb.sheetnames[1:]
+    if "COVER A1" in title_list:
+        title_list.remove("COVER A1")
+    if "COVER ARAUCO" in title_list:
+        title_list.remove("COVER ARAUCO")
+    #Cria a aba DC para lista de primários caso não exista
+    if tipo_lista == 'lst_pri' and len(title_list) == 3:
+        pyxl_wb.create_sheet(title='DC')
+        title_list.append('DC')
+    #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
+    pyxl_sheet = pyxl_wb[title_list[1]]
+    rev_column=0
+    for j in range(1, pyxl_sheet.max_column+1):
+        value = str(pyxl_sheet.cell(row=11, column=j).value)
+        if "REV" in value:
+            rev_column = j+1
+    #Cria a coluna revisão atual.      
+    if rev > 0:
+        #Formatação da coluna de revisão.
+        if rev_column != 0:
+            pyxl_sheet.insert_cols(rev_column, 1)
+            pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
+            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"),
+                                                                      bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"),
+                                                                       bottom=Side(style="thin"))
+            pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center",
+                                                                             wrapText=True)
+            pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
+            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"),
+                                                                       right=Side(style="thin"), bottom=Side(style="thin"))
+    else:
+        rev_column-=1
+        pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+    #Cria a coluna dos IDS nas listas  de primários e de isolamento.
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        if rev != 0:
+            for i in range(12, pyxl_sheet.max_row+1):
+                if pyxl_sheet.cell(row=i,column=1).value == None:
+                    break
+                old_code = {}
+                index_column = 1
+                if tipo_lista == 'lst_pri':
+                    #Insere o ID para lista de primários.
+                    if title == title_list[0]:
+                        index_column = 37
+                        old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5: str}
+                        #pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
+                    elif title == title_list[1]:
+                        index_column = 30
+                        old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5:str}
+                        #pyxl_sheet.cell(row=i,column=30).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
+                    elif title == title_list[2]:
+                        index_column = 11
+                        old_code = {1: str, 2: str, 6: str, 7: str, 9: int, 8:int}
+                        #pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=6).value}-{pyxl_sheet.cell(row=i,column=7).value}-{int(pyxl_sheet.cell(row=i,column=9).value)}-{int(pyxl_sheet.cell(row=i,column=8).value)}"""
+                    elif title == title_list[3]:
+                        index_column = 9
+                        old_code = {1: str, 8: int, 7: int, 4: str}
+                        #pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""
+                elif tipo_lista == 'lst_iso':
+                    #Insere o ID para lista de isolamento.
+                    if title == title_list[0]:
+                        index_column = 13
+                        old_code = {2: str, 3: str, 6: str}
+                        #pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""
+                    elif title == title_list[1]:
+                        index_column = 9
+                        old_code = {1: str, 3: str, 4: str}
+                        #pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=4).value}"""
+                    elif title == title_list[2]:
+                        index_column = 5
+                        old_code = {2: str, 3: str}
+                        #pyxl_sheet.cell(row=i,column=5).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}"""
+                if old_code:
+                    code = ''
+                    for key, ttype in old_code.items():
+                        code += f'-{ttype(pyxl_sheet.cell(row=i,column=key).value)}'
+                    pyxl_sheet.cell(row=i, column=index_column).value = code[1:]
+        else:
+            for j in range(1, 38):#Maior coluna entre todas as listas.
+                try:
+                    pyxl_sheet.cell(row=12,column=j).value = '-'
+                except:
+                    pass
+    bk_template = template.replace('.xlsx', '_bk.xlsx')
+    pyxl_wb.save(bk_template)
+    pd_wb = ExcelFile(bk_template)
+    remove(bk_template)
+    #Remove as linhas.
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pyxl_sheet.delete_rows(12, pyxl_sheet.max_row+1)
+    return pyxl_wb, pd_wb, title_list, rev_column
+
+
+def get_ind(pd_sheet, ref_column, ref_id):
+    """
+    Pega o índice no pandas com base em um valor único para a linha.
+
+    Parameters
+    ----------
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    ref_column : int
+        indice da coluna para busca.
+    ref_id : 
+        Valor procurado.
+
+    Returns
+    -------
+    ind : int
+        indice da linha encontrada.
+
+    """
+    if pd_sheet[ref_column].isin([ref_id]).any():
+        ind = pd_sheet[pd_sheet[ref_column]==ref_id].index[0]
+    else:
+        ind = None
+    return ind
+    
+
+def get_max_value(pd_sheet, ref_column, ref_id, column1, column2):
+    """
+    Pega o valor máximo entro duas colunas, a linha é encontrada com base
+    na função get_id
+
+    Parameters
+    ----------
+    pd_sheet : DataFrame
+       Aba do arquivo da revisão anterior.
+    ref_column : int
+        indice da coluna para busca.
+    ref_id : 
+        Valor procurado.
+    column1 : int
+        Primeira coluna.
+    column2 : int
+        Segunda coluna.
+
+    Returns
+    -------
+    max_value : float
+        Maior valor entre a primeira e a segunda coluna.
+
+    """
+    ind = get_ind(pd_sheet, ref_column, ref_id)
+    if ind != None:
+        max_value = max(pd_sheet[column1].iloc[ind], pd_sheet[column2].iloc[ind])
+    else:
+        max_value = 0
+    return max_value
+
+
+def get_rev_value(pd_sheet, ref_column, ref_id, column1, column2):
+    """
+    Pega o histórico de revisões. [column1, column2)
+
+    Parameters
+    ----------
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    ref_column : int
+        indice da coluna para busca.
+    ref_id : 
+        Valor procurado.
+    column1 : int
+        Inicio da busca.
+    column2 : int
+        Fim da busca.
+
+    Returns
+    -------
+    rev_value : float
+        soma do histórico de revisões.
+    old_values : dict
+        histórico de revisões.
+
+    """
+    rev_value = 0
+    old_values = {}
+    if pd_sheet[ref_column].isin([ref_id]).any():
+        ind = pd_sheet[pd_sheet[ref_column]==ref_id].index[0]
+        old_values = {j:round(pd_sheet[j-1].iloc[ind], 2) if not isnull(pd_sheet[j-1].iloc[ind]) else 0.0 
+                      for j in range(column1, column2)}
+        rev_value = sum(old_values.values())
+    else:
+        old_values = {j:0 for j in range(column1, column2)}
+    return rev_value, old_values
+
+
+def get_status(value, list_status):
+    """
+    Seleciona um status com base no valor de referência.
+
+    Parameters
+    ----------
+    value : float
+        Valor de referência.
+    list_status : list
+        Lista com os três status possíveis.
+
+    Returns
+    -------
+    status : str
+        status obtido.
+
+    """
+    if value == 0:
+        status = list_status[0]
+    elif value > 0:
+        status = list_status[1]
+    else:
+        status = list_status[2]
+    return status
+
+
+def update_cells(pyxl_sheet, loc, dict_values):
+    """
+    Atualiza o valor da célula.
+
+    Parameters
+    ----------
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    loc : int
+        Linha que será atualizada.
+    dict_values : dict
+        Dicionário contendo a coluna e o valor.
+
+    """
+    for j, value in dict_values.items():
+        pyxl_sheet.cell(row=loc, column=j).value = value
+
+
+def format_cells(pyxl_sheet, loc, max_column, cell_height, left_list):
+    """
+    Formata as células no padrão. [1, max_column]
+
+    Parameters
+    ----------
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    loc : int
+        Linha que será atualizada.
+    max_column : int
+        Coluna final.
+    cell_height : int
+        Altura da célula.
+    left_list : list
+        Lista de colunas que o alinhamento deve ser a esquerda.
+
+    """
+    pyxl_sheet.row_dimensions[loc].height = cell_height
+    for j in range(1, max_column+1):
+        pyxl_sheet.cell(row=loc, column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"),
+                                                           right=Side(style="thin"), bottom=Side(style="thin"))
+        pyxl_sheet.cell(row=loc, column=j).font = Font(name="Tahoma", sz=12)
+        pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="center", vertical="center",
+                                                                 wrapText=False)
+        if j in left_list:
+            pyxl_sheet.cell(row=loc, column=j).alignment = Alignment(horizontal="left", vertical="center",
+                                                                     wrapText=True)
+    pyxl_sheet.print_area = f"A1:{gcl(max_column)}{pyxl_sheet.max_row}"
+
+
+def input_mat_sec(file, df=DataFrame({}), eng=False):
+    """
+    Arquivo de entrada para gerar materiais secundários.
+
+    Parameters
+    ----------
+    file : str
+        Caminho do arquivo .txt com os materiais.
+    df : DataFrame, optional
+        Dados de arquivos anteriores. The default is DataFrame({}).
+    eng : bool, optional
+        Opção para gerar os dados em inglês. The default is False.
+
+    Raises
+    ------
+    Exception
+        Caso o arquivo não possa ser lido.
+
+    Returns
+    -------
+    df : DataFrame
+        Dados do arquivo.
+
+    """
+    try:
+        arq_rows = open(file).readlines()
+        rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+        arq_rows = DataFrame(rows)
+    except:
+        raise Exception(f"Arquivo {file} não pode ser lido!")
+    #Coleta dos dados
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
+    if not df.empty:
+        if list(df.columns) != ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']:
+            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']")
+    else:
+        df = DataFrame({"TAG":[nan], "CODA1":[nan], "QUANT":[nan], "UNID":[nan], "DESC":[nan], "DIM":[nan],
+                        "FAM":[nan], "PESO":[nan]})
+    for index, values in arq_rows.iterrows():
+        #Seleciona as três primeiras colunas e remove os espaços da string.
+        values = values[:3]
+        values[0] = values[0].replace(" ", "").replace('"', "")
+        values[1] = values[1].replace(" ", "")
+        values[2] = values[2].replace(" ", "")
+        #Verifica se é um código.
+        cursor.execute("select material_id from tb_material where material_code=?", values[1])
+        if not cursor.fetchone():
+            cursor.execute("select group_id from tb_group where group_code=?", values[1])
+            key = cursor.fetchone()
+            #Verifica se é um conjunto.
+            if not key:
+                raise Exception(f"Código {values} não está cadastrado no banco!")
+            else:
+                #Adiciona os ids enquanto o indice i for menor que o tamanho da lista.
+                id_list = [(key[0], float(values[2]))]
+                i=0
+                while i < len(id_list):
+                    cursor.execute("""select tb_group_sub.group_id, sub_qty 
+                                   from tb_group inner join tb_group_sub on tb_group.group_id = tb_group_sub.sub_owner 
+                                   where tb_group.group_id=?""", id_list[i][0])
+                    for ids, qty in cursor.fetchall():
+                        id_list.append((ids, qty*id_list[i][1]))
+                    i+=1
+            #pega os materiais dos conjuntos multiplicados pela quantidade.
+            new_values = []
+            for ids, qty in id_list:
+                cursor.execute("""select material_code, item_qty
+                               from tb_group_item inner join tb_material
+                               on tb_group_item.material_id = tb_material.material_id
+                               where group_id=?""", ids)
+                for key in cursor.fetchall():
+                    new_values.append((values[0], key[0], key[1]*qty))
+        else:
+            new_values = [(values[0], values[1], values[2])]
+        #Pega os descritivos dos ids encontrados.
+        for values in new_values:
+            key = False
+            #Descritivos em inglês.
+            cursor.execute("""select material_unit, tb_material_eng_long_desc, tb_material_eng_dimension, tb_material_eng_family, material_weight 
+            from tb_material inner join tb_material_eng on tb_material.material_id = tb_material_eng.tb_material_eng_tb_material_fk
+            where material_code=?""", values[1])
+            key1 = cursor.fetchone()
+            #Descritivos em português.
+            cursor.execute("""select material_unit, material_long_desc, material_dimension, family_name, material_weight 
+            from tb_material inner join tb_family on tb_material.family_id = tb_family.family_id
+            where material_code=?""", values[1])
+            key2 = cursor.fetchone()
+            if key1 and eng:
+                #Lista em inglês e tem o descritivo.
+                key = key1
+            elif key2:
+                #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
+                key = key2
+            else:
+                key = key1
+            #Caso o CODA1 esteja no banco de dados.
+            new_row = True
+            if df["TAG"].isin([values[0]]).any():
+                area = df[df["TAG"]==values[0]]
+                if area["CODA1"].isin([values[1]]).any():
+                    new_row = False
+                    pos = area[area["CODA1"]==values[1]].index[0]
+            if new_row:
+                mat = DataFrame({"TAG":[values[0]], "CODA1":[values[1]], "QUANT":[float(values[2])],
+                                 "UNID":[key[0]], "DESC":[key[1]],
+                                "DIM":[key[2]], "FAM":[key[3]], "PESO":[key[4]]})
+                df = df.append(mat, ignore_index=True)
+            else:
+                df.at[pos, "QUANT"] = float(values[2]) + df["QUANT"].iloc[pos]
+    con.close()
+    df.dropna(subset=["TAG", "CODA1"], inplace=True)
+    df.sort_values(by=["CODA1"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    return df
+
+
+def output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
+    """
+    Primeira aba de materiais secundários. (General Report, Relatório Geral)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    """
+    max_column = 11
+    if eng:
+        status_list = ("-", "PURCHASE", "REMAINING/LEFTOVERS")
+    else:
+        status_list = ("-", "COMPRA", "SOBRA")
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row + 1
+        max_value = get_max_value(pd_sheet, 0, row["CODA1"], 5, 6)
+        dif_value = round(row["QUANT"] - max_value,2)
+        status = get_status(dif_value, status_list)
+        dict_values = {1:row["CODA1"], 2:row["DESC"], 3:row["UNID"], 4:row["DIM"],
+                       5:row["FAM"], 6:max_value, 7:round(row["QUANT"],2),
+                       8:dif_value, 9:status,10:round(row["PESO"],2), 
+                       11:round(row["QUANT"]*row["PESO"],2)}
+        update_cells(pyxl_sheet, loc, dict_values)        
+        #Formatação
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
+
+
+def output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
+    """
+    Segunda aba de materiais secundários. 
+    (Appendix I Review Report, Anexo I Relat Revisões)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    rev_column : int
+        Coluna da revisão atual.
+
+    """
+    max_column = rev_column+2
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row + 1
+        rev_value, old_values = get_rev_value(pd_sheet, 0, row["CODA1"], 6, rev_column)
+        dict_values = {1:row["CODA1"], 2:row["DESC"], 3:row["UNID"], 4:row["DIM"],
+                       5:row["FAM"], rev_column:round(row["QUANT"] - rev_value, 2),
+                       rev_column+1:round(row["PESO"],2), rev_column+2:round(row["QUANT"]*row["PESO"], 2)}
+        dict_values.update(old_values)
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
+
+
+def output_mat_sec_sheet2(df, pyxl_sheet):
+    """
+    Terceira aba de materiais secundários.
+    (Appendix II Total Support Report, Anexo II Relat Total Suporte)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+
+    """
+    df.sort_values(by=["TAG"], inplace=True)
+    max_column = 10
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row+1
+        dict_values = {1:row["TAG"], 2:row["CODA1"], 3:'-', 4:'-', 5:row["DESC"],
+                       6:row["UNID"], 7:row["DIM"], 8:round(row["QUANT"],2), 
+                       9:round(row["QUANT"]*row["PESO"],2), 10:'-'}
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.      
+        format_cells(pyxl_sheet, loc, max_column, 30, [5])
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def mat_sec(self, list_dir, template, rev, eng=False):
+    """
+    Gera a nova revisão de materiais secundários.
+
+    Parameters
+    ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
+    list_dir : list
+        Caminho da pasta com os arquivos de entrada.
+    template : str
+        Caminho do arquivo de template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
+
+
+    """
+    df = DataFrame({})
+    tmp = create_path()
+    tam = len(list_dir)
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    c=1
+    for file in list_dir:
+        if '.txt' in file:
+            df = input_mat_sec(file, df=df, eng=eng)
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+        c+=1
+    df2 = df.copy()
+    sum_df = df.groupby(['CODA1'], as_index=False).sum()
+    df.drop_duplicates(['CODA1'], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    df['QUANT'] = sum_df['QUANT']
+    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_sec')
+    tam = len(title_list)
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    c=1
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+        if pd_sheet.empty:
+            pd_sheet = DataFrame(columns=[x for x in range(37)])
+        if title == title_list[0]:
+            output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
+        elif title == title_list[1]:
+            output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
+        elif title == title_list[2]:
+            output_mat_sec_sheet2(df2, pyxl_sheet)
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+        c+=1
+    dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
+                            title_list=title_list, tipo_lista='mat_sec')
+    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
+    pyxl_wb.save(new_template)
+    # Faz um zip da pasta com os reports
+    zip_file = zip_path(tmp)
+    return zip_file
+
+
+def input_lst_prim_linhas(file):
+    """
+    Arquivo de entrada para gerar lista de primários.
+    LISTA-PRIM-LINHAS
+
+    Parameters
+    ----------
+    file : str
+        Local do arquivo.
+
+    Raises
+    ------
+    Exception
+        Caso o arquivo não possa ser lido.
+
+    Returns
+    -------
+    df2 : DataFrame
+        Dados do arquivo.
+
+    """
+    try:
+        arq_rows = open(file).readlines()
+        rows = [[y.replace(" ", "") for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
+    except:
+        raise Exception(f"Arquivo {file} não pode ser lido!")
+    #Coleta dos dados
+    df2["CODE"] = [f"{row['NAME']}-{row['ID']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"
+                   for index, row in df2.iterrows()]
+    df2.dropna(subset=["CODE"], inplace=True)
+    df2.sort_values(by=["CODE"], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    return df2
+
+
+def input_lst_prim(file, eng=False):
+    """
+    Arquivo de entrada para gerar lista de primários.
+    LISTA-PRIM
+
+    Parameters
+    ----------
+    file : str
+        Local do arquivo.
+    eng : bool, optional
+        Opção para gerar os dados em inglês. The default is False.
+
+    Raises
+    ------
+    Exception
+        Caso o arquivo não possa ser lido.
+
+    Returns
+    -------
+    df : DataFrame
+        Dados do arquivo.
+    new_code : list
+        Lista com códigos não cadastrados se houver.
+
+    """
+    try:
+        arq_rows = open(file).readlines()
+        rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
+        arq_rows = DataFrame(rows[:], columns=header)
+    except:
+        raise Exception(f"Arquivo {file} não pode ser lido!")
+    #Coleta dos dados
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
+    df = DataFrame({"CODE":[nan], "TIPO":[nan], "SFRP":[nan], "L":[nan], "H":[nan], "DESP":[nan], "DESC":[nan], "UNID":[nan],
+                     "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
+    new_code = ['tb_psup_code;tb_psup_pt_desc;tb_psup_eng_desc;tb_psup_h;tb_psup_l;tb_psup_weight;tb_psup_dimension\n']
+    for index, values in arq_rows.iterrows():
+        #Verifica se tem a descrição em inglês e se ela foi habilitada.
+        values["QTD"] = verifica_valor(values["QTD"], float)
+        values["PesoTotal(kg)"] = verifica_valor(values["PesoTotal(kg)"], float)
+        values["H(mm)"] = str(int(values["H(mm)"]))
+        values["L(mm)"] = str(int(round(float(values["L(mm)"]),0)))
+        values["CODE"] = values["Tipo"]+"-"+values["Diam."]+"-"+values["H(mm)"]+"-"+values["L(mm)"]
+        cursor.execute("""select tb_psup_eng_desc, tb_psup_pt_desc, tb_psup_weight from tb_primary_suports where tb_psup_code=?""", values["CODE"])
+        key = cursor.fetchone()
+        if not key:
+            #Código não cadastrado deve ser incluido no log.
+            new_code.append(f'{values["CODE"]};-;-;{values["H(mm)"]};{values["L(mm)"]};-;{values["Diam."]}\n')
+        else:
+            #Insere os dados no dataframe
+            values["Diam."] = reformat_dim(values["Diam."])
+            values["CODE"] += "-"+values["SpecFRP"]+"-"+values["DESP3"]
+            description, weight = key[0], verifica_valor(key[2], float)
+            if key[0] and eng:
+                #Lista em inglês e tem o descritivo.
+                description = key[0]
+            elif key[1]:
+                #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
+                description = key[1]
+            mat = DataFrame({"CODE":[values["CODE"]], "TIPO":[values["Tipo"]], "SFRP":[values["SpecFRP"]],
+                             "L":[values["L(mm)"]], "H":[values["H(mm)"]], "DESP":[values["DESP3"]],
+                             "DESC":[description], "UNID":["PÇ"], "DIM":[values["Diam."]], "FAM":["SUPORTE"],
+                             "QUANT":[values["QTD"]], "PESOU":[weight], "PESOT":[values["QTD"]*weight]})
+            df = df.append(mat, ignore_index=True)
+    con.close()
+    df.dropna(subset=["CODE"], inplace=True)
+    df.sort_values(by=["CODE"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    return df, new_code
+
+
+def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
+    """
+    Primeira aba da lista de primários.
+    (General Report, Relatório Geral)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    Returns
+    -------
+    df3 : DataFrame
+        Dados dos dcs.
+
+    """
+    max_column = 15
+    df3 = DataFrame({"CODE":[nan], "DESC":[nan], "UNID":[nan], "TAM":[nan], "QNT":[nan], "SUP":[nan],
+                     "L":[nan], "H":[nan]})
+    if eng:
+        status_list = ('-', "PURCHASE", "REMAINING/LEFTOVERS")
+    else:
+        status_list = ('-', "COMPRA", "SOBRA")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row+1
+        max_value = get_max_value(pd_sheet, 36, row["CODE"], 9, 10)
+        dif_value = round(row["QUANT"] - max_value, 2)
+        status = get_status(dif_value, status_list)
+        dict_values = {1:row["TIPO"], 2:row["SFRP"], 3:row["L"], 4:row["H"],
+                       5:row["DESP"], 6:row["DESC"], 7:row["UNID"], 8:row['DIM'],
+                       9:row["FAM"], 10:round(max_value,2), 11:round(row["QUANT"],2),
+                       12:dif_value, 13:status, 14:round(row["PESOU"],2), 
+                       15:round(row["PESOT"],2), 37:row["CODE"]}
+        update_cells(pyxl_sheet, loc, dict_values)
+        #Contabiliza os DCs no relatório geral.
+        cursor.execute(f"""
+        select tb_supdc_supplied, tb_supdc_code, tb_rel_psup_supdc_size, tb_rel_psup_supdc_quantity, tb_supdc_pt_desc, tb_supdc_eng_desc 
+        from tb_primary_suports inner join (tb_rel_primary_suports_dc inner join tb_suports_dc 
+        on tb_rel_primary_suports_dc.tb_rel_psup_supdc_supdc_fk = tb_suports_dc.tb_supdc_pk) 
+        on tb_primary_suports.tb_psup_pk = tb_rel_primary_suports_dc.tb_rel_psup_supdc_psup_fk
+        where tb_primary_suports.tb_psup_code like '{row['TIPO']}-{format_dim(row['DIM'])}%'""")
+        key = cursor.fetchall()
+        j=16
+        for values in key:
+            if values[0] == "In Pieces" and j < 25:
+                j = 25
+            update_cells(pyxl_sheet, loc, {j:values[1],j+1:values[2],j+2:values[3]})
+            j+=3
+            #Contabiliza os DCs.
+            dc_code = values[1]+"-"+row["H"]+"-"+row["L"]+'-'+str(values[2])
+            qnt = values[3]*row["QUANT"]
+            if values[5] and eng:
+                #Lista em inglês e tem o descritivo.
+                desc = values[5]
+            elif values[4]:
+                #Caso não tenha descritivo em inglês ou a opção em inglês não foi marcada.
+                desc = values[4]
+            else:
+                desc = values[5]
+            if df3["CODE"].isin([dc_code]).any():
+                pos = df3[df3["CODE"]==dc_code].index[0]
+                df3.at[pos, "QNT"] = df3["QNT"].iloc[pos] + qnt
+            else:
+                mat = DataFrame({"CODE":[dc_code], "DESC":[desc], "UNID":["UN."], "TAM":[values[2]], "QNT":[qnt],
+                                 "SUP":[values[0]], "L":[row["L"]], "H":[row["H"]]})
+                df3 = df3.append(mat, ignore_index=True)
+        #Formatação.
+        format_cells(pyxl_sheet, loc, max_column, 30, [6])
+    con.close()
+    df3.dropna(subset=["CODE"], inplace=True)
+    df3.sort_values(by=["SUP", "CODE"], inplace=True)
+    df3.reset_index(inplace=True, drop=True)
+    return df3
+
+
+def output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column):
+    """
+    Segunda aba da lista de primários.
+    (Appendix I Revision Report, Anexo I Relat Revisões)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    rev_column : int
+        Coluna da revisão atual.
+
+    """
+    max_column = rev_column+2
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row+1
+        rev_value, old_values = get_rev_value(pd_sheet, 29, row["CODE"], 10, rev_column)
+        dict_values = {1:row["TIPO"], 2:row["SFRP"], 3:row["L"], 4:row["H"],
+                       5:row["DESP"], 6:row["DESC"], 7:row["UNID"], 8:row['DIM'], 
+                       9:row["FAM"], rev_column:round(row["QUANT"] - rev_value,2),
+                       rev_column+1:round(row["PESOU"],2), rev_column+2:round(row["PESOT"],2),
+                       30:row["CODE"]}
+        dict_values.update(old_values)
+        update_cells(pyxl_sheet, loc, dict_values)   
+        #Formatação.
+        format_cells(pyxl_sheet, loc, max_column, 30, [6])
+
+
+def output_lst_pri_sheet2(df2, pyxl_sheet):
+    """
+    Terceira aba da lista de primários.
+    (Appendix II Primary per line, Anexo II Primários por linha)
+    
+
+    Parameters
+    ----------
+    df2 : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+
+    """
+    max_column = 10
+    for index, row in df2.iterrows():
+        #Atualização dos campos.
+        loc = pyxl_sheet.max_row+1
+        dict_values = {1:row["NAME"], 2:row["ID"], 3:row["DESC"],
+                       6:row["TIPO"], 7:row["DIM"], 8:row["L"],
+                       9:row["H"], 10:row["DESP"], 11:row["CODE"]}
+        update_cells(pyxl_sheet, loc, dict_values)   
+        #Formatação das células.
+        pyxl_sheet.merge_cells("C"+str(loc)+":E"+str(loc))
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
+
+
+def output_lst_pri_sheet3(df3, pyxl_sheet):
+    """
+    Quarta aba da lista de primários.
+    (Support CD, DC)
+
+    Parameters
+    ----------
+    df3 : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+
+    """
+    max_column = 8
+    for index, row in df3.iterrows():
+        loc = pyxl_sheet.max_row+1
+        dict_values = {j:row[j-1].split("-")[0] if j==1 else row[j-1] for j in range(1, 9)}
+        dict_values.update({9:row[0]})
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def lst_pri(self, list_dir, template, rev, eng=False):
+    """
+    Gera a nova revisão da lista de primários.
+
+    Parameters
+    ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
+    list_dir : list
+        Caminho da pasta com os arquivos de entrada.
+    template : str
+        Caminho do arquivo de template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
+
+
+    """
+    new_code = []
+    tmp = create_path()
+    progress_recorder = ProgressRecorder(self)
+    tam = len(list_dir)
+    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    c = 0
+    for file in list_dir:
+        if 'LISTA-PRIM-LINHAS' in file:
+            df2 = input_lst_prim_linhas(file)
+        elif 'LISTA-PRIM' in file:
+            df, new_code = input_lst_prim(file, eng=eng)
+        c += 1
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')       
+    if len(new_code) > 1:
+        with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
+            new_file.writelines(new_code)
+            # Faz um zip da pasta com os códigos novos.
+            zip_file = zip_path(tmp)
+            return zip_file
+    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
+    df3 = DataFrame({})
+    tam = len(title_list)
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    c = 0
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+        if pd_sheet.empty:
+            pd_sheet = DataFrame(columns=[x for x in range(37)])
+        if title == title_list[0]:
+            df3 = output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
+        elif title == title_list[1]:
+            output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
+        elif title == title_list[2]:
+            output_lst_pri_sheet2(df2, pyxl_sheet)
+        elif title == title_list[3]:
+            output_lst_pri_sheet3(df3, pyxl_sheet)
+        c += 1
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+    #Revisa os doumentos.
+    dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
+                            title_list=title_list, tipo_lista='lst_pri')
+    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
+    pyxl_wb.save(new_template)
+    # Faz um zip da pasta
+    zip_file = zip_path(tmp)
+    return zip_file
+        
+
+def input_lst_sec_esp(file, df=DataFrame({}), eng=False):
+    """
+    Arquivo de entrada para gerar a lista de secundários
+    LISTA-SECUNDÁRIOS_ESPECIAIS
+
+    Parameters
+    ----------
+    file : str
+        Caminho do arquivo.
+    df : DataFrame, optional
+        Dados de arquivos anteriores. The default is DataFrame({}).
+    eng : bool, optional
+        Opção para gerar os dados em inglês. The default is False.
+
+    Raises
+    ------
+    Exception
+        Caso o arquivo não possa ser lido.
+
+    Returns
+    -------
+    df : DataFrame
+        Dados do arquivo.
+
+    """
+    try:
+        arq_rows = open(file).readlines()
+        rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+        arq_rows = DataFrame(rows[1:], columns=rows[0])
+    except:
+        raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
+    if not df.empty:
+        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
+            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']")
+    else:  
+        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
+                        "C":[nan], 'D':[nan], "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
+    if eng:
+        desc = "SEE DRAWING"
+    else:
+        desc = "VER DESENHO"
+    for index, values in arq_rows.iterrows():
+        #print(values)
+        values["Número do Suporte"] = values["Número do Suporte"].replace("/", "")
+        values["DESENHO"] = values["DESENHO"].replace("\n", "").replace('/', '')
+        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["DESENHO"]],
+                         "TIPO":[values["TIPO"]], "REV":["-"], "A":["-"], "B":["-"], "C":["-"], "D":["-"],
+                         "ELEV":[desc], "NOTA":["-"], "QUANT":[1]})
+        df = df.append(mat, ignore_index=True)
+    df.dropna(subset=["TAG"], inplace=True)
+    df.sort_values(by=["TIPO", "TAG"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    return df
+
+
+def input_lst_sec(file, df=DataFrame({})):
+    """
+    Arquivo de entrada para gerar a lista de secundários
+    LISTA-SECUNDÁRIOS
+
+    Parameters
+    ----------
+    file : str
+        Caminho do arquivo.
+    df : DataFrame, optional
+        Dados de arquivos anteriores. The default is DataFrame({}).
+
+    Raises
+    ------
+    Exception
+        DESCRIPTION.
+
+    Returns
+    -------
+    df : DataFrame
+        Dados do arquivo.
+
+    """
+    try:
+        arq_rows = open(file).readlines()
+        rows = [[y for y in x.split(";") if y != "\n"] for x in arq_rows]
+        arq_rows = DataFrame(rows[1:], columns=rows[0])
+    except:
+        raise Exception("Aviso", f"Arquivo {file} não pode ser lido!")
+    if not df.empty:
+        if list(df.columns) != ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', 'ELEV', 'NOTA', 'QUANT']:
+            raise Exception("Cabeçalho errado, o esperado seria ['TAG', 'STS', 'TIPI', 'TIPO', 'REV', 'A', 'B', 'C', 'D', ELEV', 'NOTA', 'QUANT']")
+    else:  
+        df = DataFrame({"TAG":[nan], "STS":[nan], "TIPI":[nan], "TIPO":[nan], "REV":[nan], "A":[nan], "B":[nan],
+                        "C":[nan], 'D':[nan],
+                     "ELEV":[nan], "NOTA":[nan], "QUANT":[nan]})
+    for index, values in arq_rows.iterrows():
+        if values["NOTAS"] == " ":
+            values["NOTAS"] = "-"
+        mat = DataFrame({"TAG":[values["Número do Suporte"]], "STS":[values["Status"]], "TIPI":[values["Típico"]],
+                         "TIPO":[values["Tipo"]], "REV":[values["REVISÃO DO SUPORTE"]], "A":[values["A"]],
+                         "B":[values["B"]], "C":[values["C"]], "D": [values["D"]], "ELEV":[values["Elevação"]],
+                        "NOTA":[values["NOTAS"]], "QUANT":[1]})
+        df = df.append(mat, ignore_index=True)
+    df.dropna(subset=["TAG"], inplace=True)
+    df.sort_values(by=["TIPO", "TAG"], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    return df
+
+
+def verify_rev_sup(rev_sup, pd_series, dict_check):
+    """
+    Atualiza o numero da revisão do suporte.
+
+    Parameters
+    ----------
+    rev_sup : int, str
+        Int para revisão atual, str para suporte especial.
+    pd_series : Series
+        Linha da revisão anterior.
+    dict_check : dict
+        Dicionários com a coluna e o valor que devem ser verificados.
+
+    Returns
+    -------
+    rev_sup : int, str
+        Revisão atualizada.
+    check : int
+        DESCRIPTION.
+
+    """
+    check = 0
+    if type(rev_sup) == int:
+        for j, value in dict_check.items():
+            if verificar_valores(pd_series[j], value):
+                rev_sup += 1
+                check = 1
+                break
+    return rev_sup, check
+    
+
+def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
+    """
+    Primeira aba da lista de secundários. (General Report, Relatório Geral)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    """
+    max_column = 14
+    if eng:
+        status_list = ('-', 'REVIEW', 'MANUFACTURE', 'SEE DRAWING')
+    else:
+        status_list = ('-', 'REVISA', 'FABRICA', 'VER DESENHO')
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row+1
+        ind = get_ind(pd_sheet, 0, row["TAG"])
+        max_value = get_max_value(pd_sheet, 0, row["TAG"], 9, 10)
+        dif_value = int(row['QUANT'] - max_value)
+        rev_sup, check = 0, -1
+        if ind != None:
+            if 'SPECIAL' in row['TIPO']:
+                dict_check = {1:row['TIPI']}
+                rev_sup, check = verify_rev_sup(0, pd_sheet.iloc[ind], dict_check)
+                rev_sup = status_list[3]
+            else:
+                rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][4].iloc[0])
+                dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
+                              7:row['C'], 8:row['D']}
+                rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
+        status = get_status(check, status_list)
+        dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:row['ELEV'],
+                       5:rev_sup, 6:row['A'], 7:row['B'], 8:row['C'], 9:row['D'],
+                       10:max_value, 11:row['QUANT'], 12:dif_value, 13:status,
+                       14:row['NOTA']}    
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [])       
+
+
+def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
+    """
+    Segunda aba da lista secundários.
+    (Appendix I Review Report, Anexo I Relat Revisões)
+
+    Parameters
+    ----------
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    rev_column : int
+        Coluna da revisão atual.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    """
+    max_column = rev_column+1
+    if eng:
+        status = 'SEE DRAWING'
+    else:
+        status = 'VER DESENHO'
+    for index, row in df.iterrows():
+        loc = pyxl_sheet.max_row+1
+        ind = get_ind(pd_sheet, 0, row["TAG"])       
+        rev_value, old_values = get_rev_value(pd_sheet, 0, row['TAG'], 9, rev_column)
+        dif_value = int(row['QUANT'] - rev_value)
+        if 'SPECIAL' in row['TIPO']:
+            rev_sup = status
+        else:
+            if ind != None:
+                rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][3].iloc[0])
+                dict_check = {1:row['TIPI'], 2:row['TIPO'], 4:row['A'], 5:row['B'],
+                              6:row['C'], 7:row['D']}
+                rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
+            else:
+                rev_sup = 0
+        dict_values = {1:row['TAG'], 2:row['TIPI'], 3:row['TIPO'], 4:rev_sup, 
+                       5:row['A'], 6:row['B'], 7:row['C'], 8:row['D'],
+                       rev_column:dif_value, rev_column+1:row['NOTA']}
+        dict_values.update(old_values)
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [])
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def lst_sec(self, list_dir, template, rev, eng=False):
+    """
+    Gera a nova revisão de materiais secundários.
+
+    Parameters
+    ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
+    list_dir : list
+        Caminho da pasta com os arquivos de entrada.
+    template : str
+        Caminho do arquivo de template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
+
+    """
+    df = DataFrame({})
+    tmp = create_path()
+    tam = len(list_dir)
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    c = 1
+    for file in list_dir:
+        if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
+            df = input_lst_sec_esp(file, df=df, eng=eng)
+        elif 'LISTA-SECUNDÁRIOS' in file:
+            df = input_lst_sec(file, df=df)
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+        c += 1
+    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_sec')
+    tam = len(title_list)
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    c = 1
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+        if pd_sheet.empty:
+            pd_sheet = DataFrame(columns=[x for x in range(37)])
+        if title == title_list[0]:
+            output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
+        elif title == title_list[1]:
+            output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=eng)
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+        c += 1
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, linha_inicial=12,
+                            title_list=title_list, tipo_lista='lst_sec')
+    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
+    pyxl_wb.save(new_template)
+    # Faz um zip da pasta com os reports
+    zip_file = zip_path(tmp)
+    return zip_file
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def mat_lst(self, list_dir, template, rev, eng=False):
+    """
+    Gera a nova revisão de materiais secundários + lista de secundários
+
+    Parameters
+    ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
+    list_dir : list
+        Caminho da pasta com os arquivos de entrada.
+    template : str
+        Caminho do arquivo de template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
+
+    """
+    df = DataFrame({})
+    df2 = DataFrame({})
+    tmp = create_path()
+    tam = len(list_dir)
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
+    c = 1
+    for file in list_dir:
+        if 'LISTA-SECUNDÁRIOS_ESPECIAIS' in file:
+            df2 = input_lst_sec_esp(file, df=df2, eng=eng)
+        elif 'LISTA-SECUNDÁRIOS' in file:
+            df2 = input_lst_sec(file, df=df2)
+        elif '.txt' in file:
+            df = input_mat_sec(file, df=df, eng=eng)
+        progress_recorder.set_progress(c, tam, 'Carregando os arquivos de entrada')
+        c += 1
+    df1_2 = df.copy()
+    sum_df = df.groupby(['CODA1'], as_index=False).sum()
+    df.drop_duplicates(['CODA1'], inplace=True)
+    df.reset_index(inplace=True, drop=True)
+    df['QUANT'] = sum_df['QUANT']
+    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'mat_lst')
+    tam = len(title_list)
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    c = 1
+    for title in title_list:
+        pyxl_sheet = pyxl_wb[title]
+        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+        if pd_sheet.empty:
+            pd_sheet = DataFrame(columns=[x for x in range(37)])
+        if title == title_list[0]:
+            output_mat_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
+        elif title == title_list[1]:
+            output_mat_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
+        elif title == title_list[2]:
+            output_mat_sec_sheet2(df1_2, pyxl_sheet)
+        elif title == title_list[3]:
+            output_lst_sec_sheet0(df2, pyxl_sheet, pd_sheet, eng=eng)
+        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+        c += 1
+    dict_keys = {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
+                            title_list=title_list, tipo_lista='mat_lst')
+    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
+    pyxl_wb.save(new_template)
+    # Faz um zip da pasta com os reports
+    zip_file = zip_path(tmp)
+    return zip_file
+
+
+def input_lst_iso(file):
+    """
+    Arquivo de entrada para gerar a lista de isolamento.
+
+    Parameters
+    ----------
+    file : str
+        Caminho do arquivo .xlsx
+
+    Raises
+    ------
+    Exception
+        Caso o arquivo fornecido não seja xlsx.
+
+    Returns
+    -------
+    mat1 : DataFrame
+        Dados do arquivo.
+
+    """
+    try:
+        pd_wb = ExcelFile(file)
+    except:
+        raise Exception('Arquivo precisa ser um excel!')
+    mat1 = pd_wb.parse(sheet_name=pd_wb.sheet_names[0], skiprows=1, header=None) 
+    mat1[4] = mat1[4].astype("str")
+    for index, row in mat1.iterrows():
+        mat1[0].at[index] = row[0].replace('/', '')
+        mat1[1].at[index] = row[1]
+        mat1[4].at[index] = row[4].replace('degC', '')
+        mat1[7].at[index] = float(row[7].replace('mm', ''))
+    mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
+    mat1[9] = [str(row[1])+", "+str(row[5])+", "+str(row[4]) for index, row in mat1.iterrows()]
+    mat1[10] = [str(row[1])+", "+str(row[3]) for index, row in mat1.iterrows()]
+    return mat1
+
+
+def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
+    """
+    Primeira aba da lista de isolamento.
+    (General Report, Relatório Geral)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+    eng : bool, optional
+        Opção para gerar a lista em inglês. The default is False.
+
+    """
+    max_column = 12
+    if eng:
+        status_list = ("-", "PURCHASE", "REMAINING/LEFTOVERS")
+    else:
+        status_list = ("-", "COMPRA", "SOBRA")
+    df2 = df.copy()
+    df2.sort_values(by=[8], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    sum_df = df2.groupby([8], as_index=False).sum()
+    df2.drop_duplicates([8], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    df2[7] = sum_df[7]
+    for index, row in df2.iterrows():
+        loc = pyxl_sheet.max_row + 1
+        max_value = get_max_value(pd_sheet, 12, row[8], 6, 7)
+        dif_value = round(row[7] - max_value, 2)
+        if "Tub" in row[5]:
+            unid = 'm'
+        else:
+            unid = 'pç'
+        status = get_status(dif_value, status_list)
+        dict_values = {1:'-', 2:row[5], 3:row[4], 4:unid, 5:'-', 6:row[6],
+                       7:round(max_value, 2), 8:round(row[7],2), 9:dif_value,
+                       10:status, 11:'-', 12:'-', 13:row[8]}
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [2])
+
+
+def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
+    """
+    Segunda aba da lista de isolamento.
+    (Appendix II Line Report, Anexo II Relat Total Linha)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+
+    """
+    max_column = 8
+    df2 = df.copy()
+    df2.sort_values(by=[9], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    sum_df = df2.groupby([9], as_index=False).sum()
+    df2.drop_duplicates([9], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    df2[7] = sum_df[7]
+    for index, row in df2.iterrows():
+        loc = pyxl_sheet.max_row+1
+        if "Tub" in row[5]:
+            unid = 'm'
+        else:
+            unid = 'pç'
+        dict_values = {1:row[1], 2:'-', 3:row[5], 4:row[4], 5:unid, 6:row[7],
+                       7:'-', 8:row[6], 9:row[9]}
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [3])
+
+
+def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
+    """
+    Terceira aba da lista de isolamento.
+    (Appendix III Iso List, Anexo III Lista Iso)
+
+    Parameters
+    ----------
+    df : DataFrame
+        Dados de entrada.
+    pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
+        Aba do arquivo da revisão atual.
+    pd_sheet : DataFrame
+        Aba do arquivo da revisão anterior.
+
+    """
+    max_column = 4
+    df2 = df.copy()
+    df2.sort_values(by=[10], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    sum_df = df2.groupby([10], as_index=False).sum()
+    df2.drop_duplicates([10], inplace=True)
+    df2.reset_index(inplace=True, drop=True)
+    df2[7] = sum_df[7]
+    for index, row in df2.iterrows():
+        loc = pyxl_sheet.max_row+1
+        dict_values = {1:index+1, 2:row[1], 3:row[3], 5:row[10]}
+        update_cells(pyxl_sheet, loc, dict_values) 
+        #Formatação das células.        
+        format_cells(pyxl_sheet, loc, max_column, 30, [])
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def lst_iso(self, in_file, template, rev, eng=False):
+    """
+    Gera a nova revisão da lista de isolamento.
+
+    Parameters
+    ----------
+    self: shared_task
+        Acompanha o processo de modo assíncrono.
+    in_file : str
+        Caminho do arquivo .xlsx que será utilizado como entrada.
+    template : str
+        Caminho do arquivo será utilizado como template.
+    rev : int
+        Valor da revisão atual.
+    eng : bool, optional
+        Opção para gerar em inglês. The default is False.
+
+    """
+    tmp = create_path()
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 1, 'Carregando o arquivo de entrada')
+    df = input_lst_iso(in_file)
+    progress_recorder.set_progress(1, 1, 'Carregando o arquivo de entrada')
+    pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
+    tam = len(title_list)
+    progress_recorder.set_progress(0, tam, 'Atualizando as abas do documento')
+    c = 1
+    for title in title_list:
+       pyxl_sheet = pyxl_wb[title]
+       pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+       if pd_sheet.empty:
+           pd_sheet = DataFrame(columns=[x for x in range(37)])
+       if title == title_list[0]:
+           output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
+       elif title == title_list[1]:
+           output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet)
+       elif title == title_list[2]:
+           output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet)
+       progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
+       c += 1
+    dict_keys = {0:[13,13], 1:[9,9], 2:[5,5]}
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
+                            title_list=title_list, tipo_lista='lst_iso')
+    new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
+    pyxl_wb.save(new_template)
+    # Faz um zip da pasta com os reports
+    zip_file = zip_path(tmp)
+    return zip_file

@@ -10,7 +10,7 @@ from tkinter import messagebox
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from a1ferramentas_a1rev import verificar_valores
+from weba1.weba1.a1ferramentas_a1rev import verificar_valores
 
 def cfind(p, lista):
     """

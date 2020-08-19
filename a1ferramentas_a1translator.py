@@ -4,51 +4,13 @@ Created on Mon Oct 14 16:25:53 2019
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile, isnull, DataFrame
+from pandas import ExcelFile, isnull
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
 
-from a1ferramentas_a1rev import verifica_valor
+from weba1.weba1.a1ferramentas_a1rev import verifica_valor
 
-def format_dim(str_num):
-    #Retorna o diâmetro formatado. 1.1/5" -> 1.5in
-    str_num = str_num.replace("DN ", "").replace('"', "")
-    int_num = str_num.split(".")
-    if "/" in str_num:
-        if len(int_num) == 2:
-            float_num = int_num[1].split("/")
-            float_num = float(float_num[0])/float(float_num[1])
-            int_num = float(int_num[0])
-        else:
-            float_num = int_num[0].split("/")
-            float_num = float(float_num[0])/float(float_num[1]) 
-            int_num = 0.0
-        return str(round(int_num+float_num, 2))+"in"
-    else:
-        int_num = float(int_num[0])
-        float_num = 0
-        return str(int(int_num+float_num))+"in"
-
-
-def reformat_dim(str_num):
-    #Retorna o diâmetro formatado. 1.5in -> DN 1.1/2"
-    str_num = str_num.replace('in', '')
-    int_num = str_num.split(".")
-    float_num = ''
-    if "." in str_num:
-        if int_num[0] == '0':
-            int_num[0] = ''
-        else:
-            int_num[0] += '.'
-        if int_num[1] == '5':
-            float_num = '1/2' 
-        elif int_num[1] == '75':
-            float_num = '3/4'
-        elif int_num[1] == '25':
-            float_num = '1/4'
-    int_num = int_num[0]
-    return 'DN '+int_num+float_num+'"'
 
 def translate(template):
     try:
@@ -68,19 +30,6 @@ def translate(template):
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    
-    ###########
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
-    cursor = con.cursor()
-    #Lista de materiais em inglês.
-    not_list = []
-    for index, row in pd_sheet.iterrows():
-        cursor.execute(f"""insert into tb_material (material_code, material_long_desc, material_short_desc, material_unit,
-                                                        material_unit_buy, material_dimension, material_weight, material_manufacturer,
-                                                        material_supplier,family_id, material_extra_1, material_extra_2, material_extra_3)
-                           values ('{row[0]}','{row[1]}','{row[2]}','{row[3]}','{row[4]}','row[5]','row[6]','','','{row[9]}','{row[10]}','','')""")
-        con.commit()
-        
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
     #Lista de materiais em inglês.
