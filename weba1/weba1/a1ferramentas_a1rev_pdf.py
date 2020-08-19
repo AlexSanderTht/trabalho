@@ -209,7 +209,8 @@ def convert_files(arq1, arq2):
     """
     #Salva todas as páginas do pdf como imagens.
     #Tamanho 485,84*59,41 (cm) Altura do A1
-    poppler_path = r'P:\APL\SEA\poppler-0.68.0\bin'
+    base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+    poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
     for value in [200, 175, 150, 125, 100]:
         pages1 = None
         pages2 = None

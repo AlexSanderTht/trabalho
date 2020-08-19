@@ -294,6 +294,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             key1, key2 = dict_keys[ind][0], dict_keys[ind][1]
         if (key1-1) in pd_sheet.columns and (key1-1) in pd_sheet.columns:
             pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
+            pd_sheet.reset_index(inplace=True, drop=True)
         else:
             pd_sheet = DataFrame()
         if not pd_sheet.empty:            
@@ -314,6 +315,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         if area[key2-1].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
                             new_row = True
                         elif pyxl_sheet.cell(row=m, column=key2).value != None:
+                            #Só tem loc quando new_row é falso.
                             new_row = False
                             loc = area[area[key2-1]==str(pyxl_sheet.cell(row=m, column=key2).value)].index[0]
                         for n in range(1, pyxl_sheet.max_column+1):
@@ -642,7 +644,7 @@ def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
         pyxl_wb, pd_wb = carregar_excel(arq1, arq2)
     progress_recorder.set_progress(1, 2, 'Revisando documentos')
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, 2, seq=seq, tipo_lista=tipo_lista)
-    new_template = ospath.join(tmp, f'revisado-' + ospath.basename(arq2))
+    new_template = ospath.join(tmp, 'revisado-' + ospath.basename(arq2))
     pyxl_wb.save(new_template)
     progress_recorder.set_progress(2, 2, 'Revisando documentos')
     # Faz um zip da pasta com os reports

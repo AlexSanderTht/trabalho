@@ -164,13 +164,12 @@ def get_docs(tipo_item, ambiente):
     tmp_download = create_path()
     # Verifica se o documento está em pendência.
     request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response1 = request1.json()
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response2 = request2.json()
     #Faz o download dos arquivos
     list_docs = []
-    for response, os_doc in [(response1, os1), (response2, os2)]:
-        if response.reason == 'OK':
+    for request, os_doc in [(request1, os1), (request2, os2)]:
+        if request.reason == 'OK':
+            response = request.json()
             for x in response:
                 file = download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
                 ext = ospath.splitext(file)[-1]
@@ -329,8 +328,9 @@ def text_from_file(file, font='Arial'):
     """
     CoInitialize()
     #Mudar quando passar para o servidor.
-    pytesseract.tesseract_cmd = 'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    poppler_path = 'P:/APL/SEA/poppler-0.68.0/bin'
+    base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+    poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
+    pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
     text_data = ''
     if '.dwg' in file.lower():
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
@@ -852,7 +852,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
                 else:
                     list_docs.append((file, ospath.splitext(x)[0], os_item, 'Clear'))
     #Inicia o relatório no banco de dados.
-    report_id = new_report('robodoc', '2.3.2', ambiente)
+    report_id = new_report('robodoc', '2.3.3', ambiente)
     #Faz a verificação em cada documento.
     progress_recorder = ProgressRecorder(self)
     report_list = ('Verificação finalizada de todos os documentos que estavam na atividade ' 
@@ -926,7 +926,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     message['Auto-Submitted'] = 'Yes'
     message['X-Auto-Response-Surppress'] = 'OOF, DR, NDR, RN, NRN'
     message['Precedence'] = 'bulk'
-    message['X-A1-App'] = 'Robodoc v2.3.2'
+    message['X-A1-App'] = 'Robodoc v2.3.3'
     message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
     corpo = message.as_string()
     context = ssl.create_default_context()
