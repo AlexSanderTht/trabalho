@@ -1,8 +1,10 @@
 #Compilados
 *.pyc
 #Pycharm
-*.idea
+.idea/
 #Verificador de bugs
 *.pylint.d
 #ignora o banco
 *db.sqlite3
+#Celery
+celerybeat-schedule*

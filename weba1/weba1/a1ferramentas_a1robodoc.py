@@ -329,8 +329,9 @@ def text_from_file(file, font='Arial'):
     """
     CoInitialize()
     #Mudar quando passar para o servidor.
-    pytesseract.tesseract_cmd = 'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
-    poppler_path = 'P:/APL/SEA/poppler-0.68.0/bin'
+    base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+    poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
+    pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
     text_data = ''
     if '.dwg' in file.lower():
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
