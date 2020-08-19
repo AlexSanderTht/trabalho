@@ -6,5 +6,5 @@
 *.pylint.d
 #ignora o banco
 *db.sqlite3
-#Celery
+#celery
 celerybeat-schedule*
