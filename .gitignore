@@ -1,7 +1,7 @@
 #Compilados
 *.pyc
 #Pycharm
-*.idea
+.idea/
 #Verificador de bugs
 *.pylint.d
 #ignora o banco
