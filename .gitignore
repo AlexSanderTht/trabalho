@@ -5,4 +5,4 @@
 #Verificador de bugs
 /.pylint.d
 #ignora o banco
-*.sqlite3
+weba1/db.sqlite3

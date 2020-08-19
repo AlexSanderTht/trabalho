@@ -305,7 +305,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
     return greendocs_data, nome_doc
 
 
-def text_from_file(file, font=None):
+def text_from_file(file, font='Arial'):
     """
     Converte o formato do arquivo para obter o texto.
 
@@ -327,8 +327,6 @@ def text_from_file(file, font=None):
         Texto obtido.
         
     """
-    if not font:
-        font = 'Arial'
     CoInitialize()
     #Mudar quando passar para o servidor.
     pytesseract.tesseract_cmd = 'P:/APL/SEA/Tesseract-OCR/tesseract.exe'
@@ -366,14 +364,15 @@ def text_from_file(file, font=None):
             settings.Printer = 'PDF'
             settings.Quality = 2  # Normal 300dpi
             settings.PaperSize = 'ISO_expand_A1_(841.00_x_594.00_MM)'
-            settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+            settings.SetPrintMargins(2, 2, 2, 2)#Pode dar problema na área de impressão
             settings.Orientation = 0  # Portrait
             settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
             # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
             settings.scaleToFit = True
             settings.PrintOnCenter = True
             settings.PrintSheetLast = True
-            pdf_file = file.replace(file[-4:], f"_{font}.pdf")
+            settings.HideGeometryOnSheet = False
+            pdf_file = file.replace(file[-4:], f"_{name}.pdf")
             settings.PrintOut(1, pdf_file)  # N copies.
             #Recupera os textos por OCR
             pages = convert_from_path(pdf_file, poppler_path=poppler_path)
@@ -381,12 +380,12 @@ def text_from_file(file, font=None):
             for page in pages:
                 #Só utiliza a primeira página do pdf
                 jpg_file = pdf_file.replace('.pdf', '.jpg')
-                page.save(file, "JPEG")
+                page.save(jpg_file, "JPEG")
                 break
             #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
             img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
             img = array(img)
-            remove(jpg_file)
+            #remove(jpg_file)
             #Considera valor menor de 220 como zero e maior igual que 220 como 1
             #Faz a busca pela posição da segunda passagem por zero da direita para a esquerda.
             xf = 6622
@@ -398,28 +397,30 @@ def text_from_file(file, font=None):
                 if c == 2:
                     xf = i
                     break
-            #Faz a busca pela posição da segunda passagem por zero de baixo para cima.
-            yf = 4677
+            #Faz a busca pela posição da segunda passagem por zero de cima para baixo.
+            yi = 4677
             c = 0
-            for j in range(4677, 2338, -1):
+            for j in range(0, 2338, 1):
                 #Faz a verificação da passagem por zero em um vetor 1x5
                 if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() >= 220 * 5:
                     c += 1
                 if c == 2:
-                    yf = j
+                    yi = j
                     break
             #Faz a busca pela posição da terceira passagem por zero da direita para a esquerda.
             xi = 0
             c = 0
-            for value1, value2 in [(10, 15), (-15, -10)]:
+            for value1, value2 in [(-15, -10), (10, 15)]:
                 for i in range(xf - 5, 3312, -1):
                     #Faz a verificação da passagem por zero em um vetor 5x1
-                    if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() >= 220 * 5:
+                    if img[yi + value1:yi + value2, i].sum() < 220 * 5 and img[yi + value1:yi + value2, i - 1].sum() >= 220 * 5:
                         c += 1
                     if c == 1:
                         xi = i
                         break
-            yi = 0
+                if xi:
+                    break
+            yf = 4677
             # print(xf, xi, yf, yi)
             img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
             try:
