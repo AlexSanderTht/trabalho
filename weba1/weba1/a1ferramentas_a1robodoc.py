@@ -164,13 +164,12 @@ def get_docs(tipo_item, ambiente):
     tmp_download = create_path()
     # Verifica se o documento está em pendência.
     request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response1 = request1.json()
     request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response2 = request2.json()
     #Faz o download dos arquivos
     list_docs = []
-    for response, os_doc in [(response1, os1), (response2, os2)]:
-        if response.reason == 'OK':
+    for request, os_doc in [(request1, os1), (request2, os2)]:
+        if request.reason == 'OK':
+            response = request.json()
             for x in response:
                 file = download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
                 ext = ospath.splitext(file)[-1]
@@ -853,7 +852,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
                 else:
                     list_docs.append((file, ospath.splitext(x)[0], os_item, 'Clear'))
     #Inicia o relatório no banco de dados.
-    report_id = new_report('robodoc', '2.3.2', ambiente)
+    report_id = new_report('robodoc', '2.3.3', ambiente)
     #Faz a verificação em cada documento.
     progress_recorder = ProgressRecorder(self)
     report_list = ('Verificação finalizada de todos os documentos que estavam na atividade ' 
@@ -927,7 +926,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     message['Auto-Submitted'] = 'Yes'
     message['X-Auto-Response-Surppress'] = 'OOF, DR, NDR, RN, NRN'
     message['Precedence'] = 'bulk'
-    message['X-A1-App'] = 'Robodoc v2.3.2'
+    message['X-A1-App'] = 'Robodoc v2.3.3'
     message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
     corpo = message.as_string()
     context = ssl.create_default_context()
