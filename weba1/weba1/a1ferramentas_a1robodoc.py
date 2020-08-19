@@ -852,7 +852,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
                 else:
                     list_docs.append((file, ospath.splitext(x)[0], os_item, 'Clear'))
     #Inicia o relatório no banco de dados.
-    report_id = new_report('robodoc', '2.3.1', ambiente)
+    report_id = new_report('robodoc', '2.3.2', ambiente)
     #Faz a verificação em cada documento.
     progress_recorder = ProgressRecorder(self)
     report_list = ('Verificação finalizada de todos os documentos que estavam na atividade ' 
@@ -926,7 +926,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     message['Auto-Submitted'] = 'Yes'
     message['X-Auto-Response-Surppress'] = 'OOF, DR, NDR, RN, NRN'
     message['Precedence'] = 'bulk'
-    message['X-A1-App'] = 'Robodoc v2.2.0'
+    message['X-A1-App'] = 'Robodoc v2.3.2'
     message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
     corpo = message.as_string()
     context = ssl.create_default_context()

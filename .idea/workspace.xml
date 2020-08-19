@@ -3,8 +3,8 @@
   <component name="ChangeListManager">
     <list default="true" id="33bae7fd-26ab-4b98-957b-bd923831b87b" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weba1/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/db.sqlite3" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/a1ferramentas_a1robodoc.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weba1/weba1/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/weba1/weba1/views.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -276,6 +276,7 @@
       <workItem from="1597403635852" duration="56430000" />
       <workItem from="1597767447338" duration="4217000" />
       <workItem from="1597773581284" duration="5349000" />
+      <workItem from="1597842105772" duration="394000" />
     </task>
     <servers />
   </component>
