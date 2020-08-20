@@ -521,12 +521,12 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
 
     """
     df.sort_values(by=["TAG"], inplace=True)
-    max_column = 10
+    max_column = 8
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1
-        dict_values = {1:row["TAG"], 2:row["CODA1"], 3:'-', 4:'-', 5:row["DESC"],
-                       6:row["UNID"], 7:row["DIM"], 8:round(row["QUANT"],2), 
-                       9:round(row["QUANT"]*row["PESO"],2), 10:'-'}
+        dict_values = {1:row["TAG"], 2:row["CODA1"], 3:row["DESC"],
+                       4:row["UNID"], 5:row["DIM"], 6:round(row["QUANT"],2),
+                       7:round(row["QUANT"]*row["PESO"],2), 8:'-'}
         update_cells(pyxl_sheet, loc, dict_values) 
         #Formatação das células.      
         format_cells(pyxl_sheet, loc, max_column, 30, [5])
@@ -585,9 +585,11 @@ def mat_sec(self, list_dir, template, rev, eng=False):
             output_mat_sec_sheet2(df2, pyxl_sheet)
         progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c+=1
+    progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_sec')
+    progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta com os reports
@@ -929,9 +931,11 @@ def lst_pri(self, list_dir, template, rev, eng=False):
         c += 1
         progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
     #Revisa os doumentos.
+    progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     dict_keys = {0: [37, 37], 1: [30, 30], 2: [11, 11], 3: [9, 9]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_pri')
+    progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta
@@ -1219,8 +1223,10 @@ def lst_sec(self, list_dir, template, rev, eng=False):
             output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=eng)
         progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c += 1
+    progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, linha_inicial=12,
                             title_list=title_list, tipo_lista='lst_sec')
+    progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta com os reports
@@ -1287,9 +1293,11 @@ def mat_lst(self, list_dir, template, rev, eng=False):
             output_lst_sec_sheet0(df2, pyxl_sheet, pd_sheet, eng=eng)
         progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
         c += 1
+    progress_recorder.set_progress(0, 1, 'Revisando as abas do documento')
     dict_keys = {0:[1,1], 1:[1,1], 2:[1,2], 3:[1,1]}
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', 'B', rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
                             title_list=title_list, tipo_lista='mat_lst')
+    progress_recorder.set_progress(1, 1, 'Revisando as abas do documento')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta com os reports
