@@ -143,7 +143,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 1h.
-                    if elapsed_time(x, 3600):
+                    if elapsed_time(base_name, 3600):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -322,8 +322,6 @@ def text_from_file(file, font='Arial'):
         Caminho do arquivo.
     font : str, optional
         Opção de fonte para dwg
-    draft_re: bool, optional
-        Opção para reinicar a aplicação do draftsight.
 
     Raises
     ------
