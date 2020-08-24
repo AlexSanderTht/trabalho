@@ -31,54 +31,11 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
 from .a1ferramentas_a1rev import create_path
-from .models import  new_report, new_document, update_report
+from .models import  new_report, new_document, update_report, elapsed_time
 
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
-
-def get_docs_from_zip(file, nome_doc, os_doc):
-    """
-    Cria a lista de documentos que estão dentro do arquivo zip.
-
-    Parameters
-    ----------
-    file : str
-        Caminho do arquivo zip
-    nome_doc : str
-        nome do documento pelo código A1.
-    os_doc : int
-        OS do projeto.
-
-    Raises
-    ------
-    Exception
-        Caso o arquivo são seja zip.
-
-    Returns
-    -------
-    list_docs : list
-        Lista com contendo a tupla (caminho do arquivo, nome do arquivo, OS).
-
-    """
-    if '.zip' not in file:
-        raise Exception('Erro 4: Extenção do arquivo deve  ser zip')
-    list_docs = []
-    with ZipFile(file, 'r') as zip_file:
-        path = ospath.dirname(file)
-        zip_list = zip_file.namelist()
-        for sub_file in zip_list:
-            #Adiciona os arquivos que foram mapeados a lista.
-            ext = ospath.splitext(sub_file)[-1]
-            if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf') and '~$' not in sub_file:
-                #O primeiro limpa o campo observação.
-                if sub_file == zip_list[0]:
-                    list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'First'))
-                else:
-                    list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'Last'))
-        zip_file.extractall(path)
-    return list_docs
-
 
 def download_doc(nome_doc, tipo_item, path, ambiente):
     """
@@ -109,7 +66,7 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
     url = f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception(f'Erro 3: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+        raise Exception(f'Erro 2: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     #Verificar possíveis erros.
     arq = ospath.join(path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
     url2 = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
@@ -119,16 +76,20 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
     return arq
 
 
-def get_docs(tipo_item, ambiente):
+def get_docs(path, tipo_item, ambiente, progress_recorder):
     """
     Verifica os documentos que estão em pendência e faz o download.
 
     Parameters
     ----------
+    path : str
+        Caminho da pasta com os documentos
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
     ambiente: str
         Endereço do ambiente de homologação ou de produção.
+    progress_recorder : ProgressRecorder
+        Tarefa do celry para acompanhar o processo
 
     Raises
     ------
@@ -141,6 +102,11 @@ def get_docs(tipo_item, ambiente):
         Lista com contendo a tupla (caminho do arquivo, nome do arquivo, OS).
 
     """
+    progress_recorder.set_progress(0, 1, 'Verificando as pendências')
+    try:
+        request1 = get(f"https://{ambiente}", timeout=10, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    except:
+        raise Exception('Erro 0: Falha na conexão com o greendocs')
     if tipo_item == 30083:
         #Westrock
         projeto = 30030
@@ -160,25 +126,67 @@ def get_docs(tipo_item, ambiente):
                 "camposPesquisa={" f"'Numero_da_OS':'{os2}',16:'0|_|Docs de Projeto - Verificação Documentação'"
                 "}&retornaMetadados=True")
     else:
-        raise Exception(f'Erro 2: As pendências não foram mapeadas para {tipo_item}')
-    tmp_download = create_path()
-    # Verifica se o documento está em pendência.
-    request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    #Faz o download dos arquivos
+        raise Exception(f'Erro 1: As pendências não foram mapeadas para {tipo_item}')
+    #Carrega a lista de documentos
+    list_dir = []
+    if not path:
+        # Verifica se o documento está em pendência.
+        request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        # Faz o download dos arquivos
+        path = create_path()
+        for request, os_doc in [(request1, os1), (request2, os2)]:
+            if request.reason == 'OK':
+                response = request.json()
+                c=0
+                for x in response:
+                    file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
+                    base_name = ospath.basename(file)
+                    #Checa se o arquivo em pendência já não foi verificado em um intervalo de 1h.
+                    if elapsed_time(base_name, 3600):
+                        list_dir.append((base_name, os_doc))
+                    c+=1
+                    progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
+    else:
+        #Lista todos os documentos dentro da pasta.
+        if ospath.isfile(path):
+            list_dir = [(ospath.basename(path), os1)]
+            path = ospath.dirname(path)
+        elif ospath.isdir(path):
+            list_dir = [(x, os1) for x in listdir(path)]
+        else:
+            raise Exception('Erro 3: A pasta informada não é um diretório válido.')
+    #Prepara a lista de documentos para a etapa de verificação
+    progress_recorder.set_progress(1, 1, 'Verificando as pendências')
     list_docs = []
-    for request, os_doc in [(request1, os1), (request2, os2)]:
-        if request.reason == 'OK':
-            response = request.json()
-            for x in response:
-                file = download_doc(x['Nome_Documento'], tipo_item, tmp_download, ambiente)
-                ext = ospath.splitext(file)[-1]
-                nome_doc = x['Nome_Documento']
-                if ext in ('xlsx', 'xls', 'dwg', 'DWG', 'docx', 'doc', 'pdf', 'zip') and '~$' not in file:
-                    if '.zip' in file:
-                        list_docs += get_docs_from_zip(file, nome_doc, os_doc)
-                    else:
-                        list_docs.append((file, nome_doc, os_doc, 'Clear'))
+    supported_ext = ('.xlsx', '.xls', '.dwg', '.DWG', '.docx', '.doc', '.pdf', '.zip')
+    c = 0
+    tam = len(list_dir)
+    progress_recorder.set_progress(c, tam, 'Listando os documentos')
+    for x, os_doc in list_dir:
+        file = ospath.join(path, x)
+        nome_doc = ospath.splitext(x)[0]
+        ext = ospath.splitext(x)[-1]
+        if '~$' not in file and ext in supported_ext:
+            if '.zip' in file:
+                with ZipFile(file, 'r') as zip_file:
+                    zip_list = zip_file.namelist()
+                    for sub_file in zip_list:
+                        # Adiciona na lista os arquivos que estão dentro do zip.
+                        ext2 = ospath.splitext(sub_file)[-1]
+                        if ext2 in supported_ext and '~$' not in sub_file:
+                            if sub_file == zip_list[0]:
+                                #First substitui o campo observação pelo nome do arquivo e o status
+                                list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'First'))
+                            else:
+                                #Last concatena o campo observação com o nome do arquivo e o status
+                                list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'Last'))
+                    zip_file.extractall(path)
+            else:
+                #Clear substitui o campo observação
+                list_docs.append((file, nome_doc, os_doc, 'Clear'))
+        c += 1
+        progress_recorder.set_progress(c, tam, 'Listando os documentos')
     return list_docs
 
 
@@ -215,7 +223,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
         request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+            raise Exception(f'Erro 4: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
         response_doc = request1.json()
         request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -252,7 +260,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
                            "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
-                raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+                raise Exception(f'Erro 5: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
             else:
                 response_doc = request1.json()
                 if type(response_doc) == list:
@@ -290,9 +298,12 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[1]
             greendocs_data['Titulo_Doc_Projeto'] = f'{number[:3]} - {number[:3]} - {areas.get(number[:3], "")}'
             greendocs_data['Titulo'] = (f'{number[:4]} - {ilhas.get(number[:4], ("", ""))[1]}', f'{number[:4]} - common')
+        if number == '0000':
+            del greendocs_data['Titulo_Doc_Projeto']
+            del greendocs_data['Titulo']
         nome_doc = greendocs_data['Nome_Documento']
     else:
-        raise Exception(f'Erro 7: A busca não foi mapeada para {tipo_item}')
+        raise Exception(f'Erro 6: A busca não foi mapeada para {tipo_item}')
     #Utiliza caixa baixa em todos os textos.
     for key in greendocs_data:
         if not greendocs_data[key]:
@@ -336,8 +347,8 @@ def text_from_file(file, font='Arial'):
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
         #Verificar o tempo para pegar licença
         dsapp = Dispatch('DraftSight.Application')
-        dsapp.AbortRunningCommand()
-        dsapp.Visible = False
+        #dsapp.AbortRunningCommand()
+        #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         dxf_file = file.replace(file[-4:], '.dxf')
         dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
@@ -429,6 +440,7 @@ def text_from_file(file, font='Arial'):
                 text_data = ''
             if text_data:
                 break
+        #Fecha o documentos que está aberto.
         dsapp.CloseDocument(dsdoc.GetPathName(), True)
         remove(file)
         text_data += '\n\n'
@@ -494,7 +506,7 @@ def text_from_file(file, font='Arial'):
         pdf_file.close()
         remove(file)
     else:
-        raise Exception('Erro 8: Formato não suportado')
+        raise Exception('Erro 7: Formato não suportado')
     #Deixa todos os textos em caixa baixa.
     text_data = text_data.strip().lower()    
     return text_data
@@ -528,7 +540,7 @@ def get_doc_info(nome_doc, tipo_item, ambiente):
     request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception(f'Erro 9: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
+        raise Exception(f'Erro 8: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     response_doc = request1.json()
     request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -698,7 +710,7 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
                 #Tupla contendo o erro e o valor esperado conforme greendocs.
                 error_list.append((tipo_erros.get(key), greendocs_data[key]))
     else:
-        raise Exception('Erro 10: O ambiente não foi mapeado.')
+        raise Exception('Erro 9: O ambiente não foi mapeado.')
     text_error = {x[0]:(x[1], y) for x, y in error_list}
     return text_error
 
@@ -776,7 +788,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
            f'&TipoItem={tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos+'}')
     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
-        raise Exception('Erro 11: Falha ao alterar documento, o arquivo não foi alterado.')
+        raise Exception('Erro 10: Falha ao alterar documento, o arquivo não foi alterado.')
     reason = 'Campos do greendocs atualizados'
     if request1.reason == 'OK':
         reason = f'{reason} com sucesso.'
@@ -816,51 +828,26 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         Caminho do arquivo zipado.
 
     """
+    robodoc_version = '2.4.0'
+    progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
         ambiente = 'a1.hom.greendocs.net'
     else:
         ambiente = 'greendocs.a1.ind.br'
-    try:
-        request1 = get(f"https://{ambiente}", timeout=1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    except:
-        raise Exception('Erro 0: Falha na conexão com o greendocs')
-    #Verifica o tipo_item
-    if tipo_item not in (30083, 30024):
-        raise Exception('Erro 1: tipo_item {tipo_item} fornecido não foi mapeado.')
-    elif tipo_item == 30083:
-        os_item = 2024
-    elif tipo_item == 30024:
-        os_item = 2121
     #Cria a lista de documentos
-    if not path:
-        list_docs = get_docs(tipo_item, ambiente)
-    else:
-        if ospath.isfile(path):
-            list_dir = [ospath.basename(path)]
-            path = ospath.dirname(path)
-        elif ospath.isdir(path):
-            list_dir = listdir(path)
-        else:
-            raise Exception('Erro 5: A pasta informada não é um diretório válido.')
-        list_docs = []
-        for x in list_dir:
-            file = ospath.join(path, x)
-            if '~$' not in file:
-                if '.zip' in file:
-                    list_docs += get_docs_from_zip(file, ospath.splitext(x)[0], os_item)
-                else:
-                    list_docs.append((file, ospath.splitext(x)[0], os_item, 'Clear'))
-    #Inicia o relatório no banco de dados.
-    report_id = new_report('robodoc', '2.3.3', ambiente)
-    #Faz a verificação em cada documento.
-    progress_recorder = ProgressRecorder(self)
-    report_list = ('Verificação finalizada de todos os documentos que estavam na atividade ' 
-                   f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n')
-    tam = len(list_docs)
-    c=1
+    list_docs = get_docs(path, tipo_item, ambiente, progress_recorder)
+    #Faz a verificação se existir documentos.
     ratio_ok, ratio_error, ratio_fail = 0, 0, 0
     if list_docs:
+        # Inicia o relatório no banco de dados.
+        report_id = new_report('robodoc', robodoc_version, ambiente)
+        # Faz a verificação em cada documento.
+        report_list = ('Verificação finalizada de todos os documentos que estavam na atividade '
+                       f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n')
+        tam = len(list_docs)
+        c = 1
+        dwg_count = 0
         for file, nome_doc, os_doc, clear in list_docs:
             print(file, nome_doc)
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
@@ -913,6 +900,8 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         ratio_ok /= tam
         ratio_error /= tam
         ratio_fail /= tam
+    else:
+        return 'Done'
     update_report(report_id, ratio_ok, ratio_error, ratio_fail)
     #Manda o email para a documentação com o report.
     env_email = 'robodoc@a1.ind.br'
@@ -926,7 +915,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     message['Auto-Submitted'] = 'Yes'
     message['X-Auto-Response-Surppress'] = 'OOF, DR, NDR, RN, NRN'
     message['Precedence'] = 'bulk'
-    message['X-A1-App'] = 'Robodoc v2.3.3'
+    message['X-A1-App'] = f'Robodoc v{robodoc_version}'
     message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
     corpo = message.as_string()
     context = ssl.create_default_context()

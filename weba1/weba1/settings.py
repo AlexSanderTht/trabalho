@@ -147,7 +147,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     'robodoc-auto-check': {
         'task': 'weba1.a1ferramentas_a1robodoc.check_files',
-        'schedule': crontab(minute=0, hour='11, 15'),
+        'schedule': crontab(minute='*/15'),
         'args': (30024, )
     },
 }
