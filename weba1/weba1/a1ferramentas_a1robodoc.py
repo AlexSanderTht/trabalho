@@ -298,6 +298,9 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[1]
             greendocs_data['Titulo_Doc_Projeto'] = f'{number[:3]} - {number[:3]} - {areas.get(number[:3], "")}'
             greendocs_data['Titulo'] = (f'{number[:4]} - {ilhas.get(number[:4], ("", ""))[1]}', f'{number[:4]} - common')
+        if number == '0000':
+            del greendocs_data['Titulo_Doc_Projeto']
+            del greendocs_data['Titulo']
         nome_doc = greendocs_data['Nome_Documento']
     else:
         raise Exception(f'Erro 6: A busca não foi mapeada para {tipo_item}')
