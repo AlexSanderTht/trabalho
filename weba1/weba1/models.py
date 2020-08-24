@@ -31,6 +31,7 @@ class TbDocuments(models.Model):
     document_os = models.IntegerField()
     document_status = models.CharField(max_length=15)
     document_reason = models.CharField(max_length=50)
+    document_time = models.DateTimeField()
 
 
 class TbErrors(models.Model):
@@ -70,10 +71,11 @@ def new_report(name, version, environment):
 def new_document(report_id, ext, doc_name, file, os, status, reason, text_error):
     #Cria o documento.
     report_query = TbReports.objects.get(id=report_id)
+    time = timezone.localtime(timezone.now())
     query = TbDocuments(document_ext = ext, document_name = doc_name,
                         document_file = file, document_os = os,
                         document_status = status, document_reason = reason,
-                        report_id = report_query)
+                        document_time=time, report_id = report_query)
     query.save()
     document_id = query
     #Cria os erros
@@ -98,3 +100,20 @@ def update_report(report_id, ok, error=0, fail=0):
     query.report_ratio_fail = fail
     query.save()
     return
+
+
+def elapsed_time(basename, delay):
+    #Busca o ultimo arquivo criado com o nome fornecido
+    query = TbDocuments.objects.filter(document_file__contains=basename).order_by('document_time')
+    if query:
+        idx = len(query) - 1
+        arq = query[idx]
+        time = timezone.localtime(timezone.now())
+        #Verifica se já passou o intervalo entre verificações.
+        elapsed = time - arq.document_time
+        if elapsed.seconds > delay:
+            return True
+        else:
+            return False
+    return True
+

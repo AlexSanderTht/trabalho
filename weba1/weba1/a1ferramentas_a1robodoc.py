@@ -31,7 +31,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
 from .a1ferramentas_a1rev import create_path
-from .models import  new_report, new_document, update_report
+from .models import  new_report, new_document, update_report, elapsed_time
 
 
 #ambiente = 'a1.hom.greendocs.net'
@@ -104,7 +104,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
     """
     progress_recorder.set_progress(0, 1, 'Verificando as pendências')
     try:
-        request1 = get(f"https://{ambiente}", timeout=1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request1 = get(f"https://{ambiente}", timeout=10, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     except:
         raise Exception('Erro 0: Falha na conexão com o greendocs')
     if tipo_item == 30083:
@@ -141,7 +141,10 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                 c=0
                 for x in response:
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
-                    list_dir.append((ospath.basename(file), os_doc))
+                    base_name = ospath.basename(file)
+                    #Checa se o arquivo em pendência já não foi verificado em um intervalo de 1h.
+                    if elapsed_time(x, 3600):
+                        list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
     else:
@@ -309,7 +312,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
     return greendocs_data, nome_doc
 
 
-def text_from_file(file, font='Arial'):
+def text_from_file(file, font='Arial', draft_re=False):
     """
     Converte o formato do arquivo para obter o texto.
 
@@ -319,6 +322,8 @@ def text_from_file(file, font='Arial'):
         Caminho do arquivo.
     font : str, optional
         Opção de fonte para dwg
+    draft_re: bool, optional
+        Opção para reinicar a aplicação do draftsight.
 
     Raises
     ------
@@ -434,8 +439,10 @@ def text_from_file(file, font='Arial'):
                 text_data = ''
             if text_data:
                 break
-        dsapp.CloseDocument(dsdoc.GetPathName(), True)
-        remove(file)
+        #Fecha todos os documentos que estão abertos.
+        if draft_re:
+            dsapp.CloseDocument(dsdoc.GetPathName(), True)
+            #remove(file)
         text_data += '\n\n'
         #Recupera os textos pelo dxf
         doc = readfile(dxf_file)
@@ -840,15 +847,23 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
                        f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n')
         tam = len(list_docs)
         c = 1
+        dwg_count = 0
         for file, nome_doc, os_doc, clear in list_docs:
-            #print(file, nome_doc)
+            print(file, nome_doc)
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
             ext = ospath.split(file)[-1].lower()
+            #Verifica se a extenção é dwg.
+            draft_re = False
+            if ext == 'dwg':
+                dwg_count += 1
+                #A cada 10 arquivos o draftsight reinicia.
+                if not (dwg_count % 10):
+                    draft_re = True
             greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
             progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
             #Verifica o tipo de arquivo para obter os textos.
             try:
-                text_data, text_error = text_from_file(file), {}
+                text_data, text_error = text_from_file(file, draft_re=draft_re), {}
             except Exception as err:
                 text_data, text_error = None, {0: (str(err), '')}
             progress_recorder.set_progress(2, 5, f'Arquivo {c} de {tam}')
