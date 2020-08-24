@@ -312,7 +312,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
     return greendocs_data, nome_doc
 
 
-def text_from_file(file, font='Arial', draft_re=False):
+def text_from_file(file, font='Arial'):
     """
     Converte o formato do arquivo para obter o texto.
 
@@ -346,8 +346,8 @@ def text_from_file(file, font='Arial', draft_re=False):
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
         #Verificar o tempo para pegar licença
         dsapp = Dispatch('DraftSight.Application')
-        dsapp.AbortRunningCommand()
-        dsapp.Visible = False
+        #dsapp.AbortRunningCommand()
+        #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
         dxf_file = file.replace(file[-4:], '.dxf')
         dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
@@ -439,10 +439,9 @@ def text_from_file(file, font='Arial', draft_re=False):
                 text_data = ''
             if text_data:
                 break
-        #Fecha todos os documentos que estão abertos.
-        if draft_re:
-            dsapp.CloseDocument(dsdoc.GetPathName(), True)
-            #remove(file)
+        #Fecha o documentos que está aberto.
+        dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        remove(file)
         text_data += '\n\n'
         #Recupera os textos pelo dxf
         doc = readfile(dxf_file)
@@ -852,18 +851,11 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
             print(file, nome_doc)
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
             ext = ospath.split(file)[-1].lower()
-            #Verifica se a extenção é dwg.
-            draft_re = False
-            if ext == 'dwg':
-                dwg_count += 1
-                #A cada 10 arquivos o draftsight reinicia.
-                if not (dwg_count % 10):
-                    draft_re = True
             greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
             progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
             #Verifica o tipo de arquivo para obter os textos.
             try:
-                text_data, text_error = text_from_file(file, draft_re=draft_re), {}
+                text_data, text_error = text_from_file(file), {}
             except Exception as err:
                 text_data, text_error = None, {0: (str(err), '')}
             progress_recorder.set_progress(2, 5, f'Arquivo {c} de {tam}')
