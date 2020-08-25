@@ -17,6 +17,7 @@ from .a1ferramentas_a1robodoc import check_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
 from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
+from .a1ferramentas_a1tip import tip
 
 
 def upload(path, return_path):
@@ -182,5 +183,22 @@ def a1revpdf(requests):
             requests.session['task_id'] = task.task_id
             return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'A1RevPDF.html')
+    else:
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def a1tip(requests):
+    groups = verify_user(requests)
+    if groups in (22015,):
+        if requests.method == 'POST':
+            path = upload(requests.FILES.get('path'), True)
+            template = upload(requests.FILES.get('file'), False)[0]
+            rev = int(requests.POST.get('options'))
+            ext1 = requests.POST.get('ext1')
+            ext2 = requests.POST.get('ext2')
+            task = tip.delay(path, rev, ext1=ext1, ext2=ext2, template=template)
+            requests.session['task_id'] = task.task_id
+            return render(requests, 'bar.html', {'task_id': task.task_id})
+        return render(requests, 'A1Tip.html')
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')

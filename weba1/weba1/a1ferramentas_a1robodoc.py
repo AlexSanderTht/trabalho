@@ -805,7 +805,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
 
     Parameters
     ----------
-    self: shared_task
+    self : shared_task
         Acompanha o processo de modo assíncrono.
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
