@@ -39,12 +39,16 @@
 		function openPopup(name, width, heigth){
 			var w = window.open(name, name, `left=300,top=200,width=${width},height=${heigth},toolbar=1,scrollbars=0,status=1,menubar=1`);
 		}
+
 	</script>
 
 </head>
 <body style="background-color: black">
-	<div style="background-color: #a0a0a0; margin: 5px;">
-		<button type="button" class="custonBtn size" onclick="openPopup('robodoc', 360, 275)" onmouseover="explainText('Verifica se as informações do greendocs estão no documento.')"
+   <div style="background-color: #a0a0a0; margin: 5px;">
+       <button type="button" class="custonBtn size" onclick="location.href = ''" onmouseover="explainText('Faz o logout e retorna para a página de login.')"
+			onmouseleave="setToNormal()">Logout</button>
+
+        <button type="button" class="custonBtn size" onclick="openPopup('robodoc', 360, 275)" onmouseover="explainText('Verifica se as informações do greendocs estão no documento.')"
 			onmouseleave="setToNormal()">Robodoc</button>
 
 		<button type="button" class="custonBtn size" onclick="openPopup('a1rev', 340, 370)" onmouseover="explainText('Revisa as alterações entre dois arquivos com o mesmo template e faz uma marcação nas mudanças.')"

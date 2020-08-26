@@ -533,7 +533,7 @@ def output_mat_sec_sheet2(df, pyxl_sheet):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_sec(self, list_dir, template, rev, eng=False):
+def mat_sec(self, path, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -541,7 +541,7 @@ def mat_sec(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
+    path : str
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
@@ -554,6 +554,9 @@ def mat_sec(self, list_dir, template, rev, eng=False):
     """
     df = DataFrame({})
     tmp = create_path()
+    if ospath.isfile(path):
+        path = ospath.dirname(path)
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
@@ -872,7 +875,7 @@ def output_lst_pri_sheet3(df3, pyxl_sheet):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def lst_pri(self, list_dir, template, rev, eng=False):
+def lst_pri(self, path, template, rev, eng=False):
     """
     Gera a nova revisão da lista de primários.
 
@@ -880,7 +883,7 @@ def lst_pri(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
+    path : str
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
@@ -894,6 +897,9 @@ def lst_pri(self, list_dir, template, rev, eng=False):
     new_code = []
     tmp = create_path()
     progress_recorder = ProgressRecorder(self)
+    if ospath.isfile(path):
+        path = ospath.dirname(path)
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
     progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
     c = 0
@@ -1177,7 +1183,7 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def lst_sec(self, list_dir, template, rev, eng=False):
+def lst_sec(self, path, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários.
 
@@ -1185,7 +1191,7 @@ def lst_sec(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
+    path : str
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
@@ -1197,6 +1203,9 @@ def lst_sec(self, list_dir, template, rev, eng=False):
     """
     df = DataFrame({})
     tmp = create_path()
+    if ospath.isfile(path):
+        path = ospath.dirname(path)
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')
@@ -1235,7 +1244,7 @@ def lst_sec(self, list_dir, template, rev, eng=False):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def mat_lst(self, list_dir, template, rev, eng=False):
+def mat_lst(self, path, template, rev, eng=False):
     """
     Gera a nova revisão de materiais secundários + lista de secundários
 
@@ -1243,7 +1252,7 @@ def mat_lst(self, list_dir, template, rev, eng=False):
     ----------
     self: shared_task
         Acompanha o processo de modo assíncrono.
-    list_dir : list
+    path : str
         Caminho da pasta com os arquivos de entrada.
     template : str
         Caminho do arquivo de template.
@@ -1256,6 +1265,9 @@ def mat_lst(self, list_dir, template, rev, eng=False):
     df = DataFrame({})
     df2 = DataFrame({})
     tmp = create_path()
+    if ospath.isfile(path):
+        path = ospath.dirname(path)
+    list_dir = [ospath.join(path, x) for x in listdir(path)]
     tam = len(list_dir)
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, tam, 'Carregando os arquivos de entrada')

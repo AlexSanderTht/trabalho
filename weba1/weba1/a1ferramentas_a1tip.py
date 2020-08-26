@@ -318,6 +318,8 @@ def imprimir_tip(df, rev, ext1=False, ext2=False, template=None):
 def tip(self, path, rev, **kwargs):
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, 3, 'Carregando os arquivos de entrada')
+    if ospath.isfile(path):
+        path = ospath.dirname(path)
     df = soma_tip(path)
     progress_recorder.set_progress(1, 3, 'Criando o documento')
     pyxl_wb, pd_wb, file = imprimir_tip(df, rev, **kwargs)
