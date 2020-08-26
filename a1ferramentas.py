@@ -14,7 +14,7 @@ from time import strftime
 from pyodbc import connect
 #Blibiotecas da A1
 from weba1.weba1.a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
-from a1ferramentas_a1tip import soma_tip, imprimir_tip
+from weba1.weba1.a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book

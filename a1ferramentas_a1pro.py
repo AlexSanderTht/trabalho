@@ -10,7 +10,7 @@ from openpyxl.styles import Border, Alignment, Side
 from numpy import dtype, vstack, array, delete, sort
 from tkinter import messagebox
 
-from a1ferramentas_a1tip import arredondar, db_mat
+from weba1.weba1.a1ferramentas_a1tip import arredondar, db_mat
   
 
 def db_puma(motor_id, cursor):
