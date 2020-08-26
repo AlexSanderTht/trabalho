@@ -14,7 +14,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from os import listdir, mkdir, remove, path as ospath
 from shutil import copyfile, rmtree
-from time import strftime
+from time import strftime, time
 from zipfile import ZipFile
 from PIL import Image
 from PyPDF2 import PdfFileReader
@@ -129,8 +129,10 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
         raise Exception(f'Erro 1: As pendências não foram mapeadas para {tipo_item}')
     #Carrega a lista de documentos
     list_dir = []
+    auto_check = False
     if not path:
         # Verifica se o documento está em pendência.
+        auto_check = True
         request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         # Faz o download dos arquivos
@@ -143,7 +145,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 1h.
-                    if elapsed_time(base_name, 3600):
+                    if elapsed_time(base_name, 1800):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -187,7 +189,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                 list_docs.append((file, nome_doc, os_doc, 'Clear'))
         c += 1
         progress_recorder.set_progress(c, tam, 'Listando os documentos')
-    return list_docs
+    return list_docs, auto_check
 
 
 def get_response(nome_doc, tipo_item, ambiente, ext=None):
@@ -243,7 +245,11 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
                  '3131': ('depuração e deslig. 2a', 'brown stock screening and delignification 2a'), 
                  '3132': ('depuração e deslig. 2b', 'brown stock screening and delignification 2b'), 
                  '3140': ('branqueamento 2', 'bleaching 2'), '3141': ('branqueamento 2a', 'bleaching 2a'), 
-                 '3142': ('branqueamento 2b', 'bleaching 2b')}
+                 '3142': ('branqueamento 2b', 'bleaching 2b'), '3240': ('secagem de pasta 2', 'pulp drying 2'),
+                 '3241': ('depuração 2a', 'bleached stock screening 2a'),
+                 '3242': ('depuração 2b', 'bleached stock screening 2b'), '3243': ('secagem 2a', 'drying machine 2a'),
+                 '3244': ('secagem 2b', 'drying machine 2b'), '3245': ('enfardamento', 'baling'),
+                 '3246': ('depósito','bale storage'), '3247': ('depósito', 'wire and paper storage')}
         areas = {'312':'Cooking II', '313':'Brown Stock Screening and Delignification II',
                  '314':'Bleaching II'}
         revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'), 
@@ -289,10 +295,10 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             greendocs_data['Arquivos'] = greendocs_data['Nome_Documento']
             number = '0000'
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
-        if ext == 'dwg':
+        if ext == '.dwg':
             #dwg não verifica o titulo do projeto no documento
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[0]
-            greendocs_data['Titulo_Doc_Projeto'] = ' '#response_doc['Tipo_de_documento']
+            del greendocs_data['Titulo_Doc_Projeto']#response_doc['Tipo_de_documento']
             greendocs_data['Titulo'] = (f'projeto star - {ilhas.get(number[:4], ("", ""))[0]}', 'projeto star - comum')
         else:
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[1]
@@ -350,8 +356,6 @@ def text_from_file(file, font='Arial'):
         #dsapp.AbortRunningCommand()
         #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        dxf_file = file.replace(file[-4:], '.dxf')
-        dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
         name_list = []
         #Verificar se tem em vez de usar try except
         try:
@@ -393,6 +397,7 @@ def text_from_file(file, font='Arial'):
                 jpg_file = pdf_file.replace('.pdf', '.jpg')
                 page.save(jpg_file, "JPEG")
                 break
+            break
             #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
             img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
             img = array(img)
@@ -432,8 +437,23 @@ def text_from_file(file, font='Arial'):
                 if xi:
                     break
             yf = 4677
+            # Seleção de área especial para isométrico
+            if 'ISO' in file:
+                # Faz a busca de cima para baixo pela posição da parte superior da legenda.
+                a = 5#Área de busca
+                pct = 0.70#Porcentagem da área em branco.
+                yi = 4677
+                c = 0
+                for j in range(2338, 4677, 1):
+                    # Faz a verificação da passagem por zero em torno de xi
+                    if img[j-a:j+a+1, xi-a:xi+a+1].sum() < pct * 255 * (2*a+1)**2:
+                        c += 1
+                    if c == 1:
+                        yi = j
+                        break
+                xi = 0
             # print(xf, xi, yf, yi)
-            img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
+            img = img[yi:yf, xi:xf]
             try:
                 text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
             except:
@@ -441,7 +461,9 @@ def text_from_file(file, font='Arial'):
             if text_data:
                 break
         #Fecha o documentos que está aberto.
-        dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        dxf_file = file.replace(file[-4:], '.dxf')
+        dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
+        dsapp.CloseDocument(file, True)#dsdoc.GetPathName()
         remove(file)
         text_data += '\n\n'
         #Recupera os textos pelo dxf
@@ -828,7 +850,8 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         Caminho do arquivo zipado.
 
     """
-    robodoc_version = '2.4.0'
+    time0 = time()
+    robodoc_version = '2.4.1'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
@@ -836,22 +859,22 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     else:
         ambiente = 'greendocs.a1.ind.br'
     #Cria a lista de documentos
-    list_docs = get_docs(path, tipo_item, ambiente, progress_recorder)
+    list_docs, auto_check = get_docs(path, tipo_item, ambiente, progress_recorder)
     #Faz a verificação se existir documentos.
     ratio_ok, ratio_error, ratio_fail = 0, 0, 0
     if list_docs:
         # Inicia o relatório no banco de dados.
         report_id = new_report('robodoc', robodoc_version, ambiente)
         # Faz a verificação em cada documento.
-        report_list = ('Verificação finalizada de todos os documentos que estavam na atividade '
-                       f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n')
+        report_list = ('Verificação finalizada dos documentos que estavam na atividade '
+                       f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
+                       'e que ainda não foram verificados em um intervalo de 30min\n\n')
         tam = len(list_docs)
         c = 1
-        dwg_count = 0
         for file, nome_doc, os_doc, clear in list_docs:
             print(file, nome_doc)
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
-            ext = ospath.split(file)[-1].lower()
+            ext = ospath.splitext(file)[-1].lower()
             greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
             progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
             #Verifica o tipo de arquivo para obter os textos.
@@ -881,7 +904,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
             progress_recorder.set_progress(4, 5, f'Arquivo {c} de {tam}')
             report_text = ''
             for x in text_error:
-                report_text += f'   ● {x}: {text_error[x][0]} greendocs: {text_error[x][1]}\n'
+                report_text += f'   ● {x}: {text_error[x][0]} referência: {text_error[x][1]}\n'
             report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
                             f'Nome Documento: {nome_doc}\nArquivo: {ospath.basename(file)}\nAmbiente: {ambiente}\nOS: {os_doc}\n\n'
                             f'{report_text}' f'\nInfo: {reason}\n' f'\n{"-"*150}\n\n')
@@ -896,6 +919,11 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
                 ratio_error +=1
             else:
                 ratio_fail += 1
+            #Para o processo após 15min de verificação automática.
+            dtime = time() - time0
+            print(dtime)
+            if dtime > 900 and auto_check:
+                break
         #Atualiza as informações do report.
         ratio_ok /= tam
         ratio_error /= tam
