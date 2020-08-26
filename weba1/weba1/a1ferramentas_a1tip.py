@@ -123,7 +123,7 @@ def soma_tip(loc_arq):
                     for attrib in entity.attribs:
                         if attrib.dxf.tag == 'CODA1':
                             coda1 = attrib.dxf.text.replace(" ", "")
-                            key = db_mat(coda1, file)
+                            key = db_mat(coda1)
                             if not key:
                                 #Caso o código não esteja no banco.
                                 pass
@@ -155,7 +155,7 @@ def soma_tip(loc_arq):
                 if "Lista Materiais" in pd_wb.sheet_names:
                     pd_sheet = pd_wb.parse(sheetname="Lista Materiais", skiprows=9, header=None)
                     for index, row in pd_sheet.iterrows():
-                        key = db_mat(row[1], file)
+                        key = db_mat(row[1])
                         if not key:
                             # Caso o código não esteja no banco.
                             pass
@@ -230,8 +230,7 @@ def imprimir_tip(df, rev, ext1=False, ext2=False, template=None):
             wb.Worksheets[1].Name = title
     if "Lista Materiais" in name_list:
         excel.DisplayAlerts = False
-        wb.Worksheets["Lista Materiais"].Delete
-        excel.DisplayAlerts = True
+        wb.Worksheets["Lista Materiais"].Delete()
     wb.Save()
     wb.Close()
     #Carrega o arquivo com as abas que serão utilizadas.
