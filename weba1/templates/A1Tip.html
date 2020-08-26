@@ -68,8 +68,8 @@
         {% csrf_token %}
 		<fieldset class="reset-this redo-fieldset fieldset-style">
 		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
-		    <input type="file" id="tipicos" hidden="hidden"  name="path" onchange="selectedFolder(event)" multiple />
-			<button type="button" id="bot-tipicos" class="custom-button" onclick="clicked('tipicos')">Escolher</button>
+		    <input type="file" id="tipicos" hidden="hidden"  onchange="selectedFolder(event)" name="path" multiple />
+            <button type="button" id="bot-tipicos" class="custom-button" onclick="clicked('tipicos')">Escolher</button>
 			<span id="text-tipicos" class="label-style">Pasta com os típicos.</span>
 			<br>
 			<br>

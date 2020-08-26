@@ -191,7 +191,7 @@ def a1tip(requests):
     groups = verify_user(requests)
     if groups in (22015,):
         if requests.method == 'POST':
-            path = upload(requests.FILES.get('path'), True)
+            path = upload(requests.FILES.getlist('path'), True)
             template = upload(requests.FILES.get('file'), False)[0]
             rev = int(requests.POST.get('options'))
             ext1 = requests.POST.get('ext1')
