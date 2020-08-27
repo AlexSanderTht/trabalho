@@ -14,6 +14,7 @@ from pandas import ExcelFile, DataFrame
 from time import strftime, sleep
 from ezdxf import readfile
 from shutil import copyfile, rmtree
+from pythoncom import CoInitialize
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -98,6 +99,7 @@ def soma_tip(loc_arq):
     df : DataFrame
         Dados com os materiais.
     """
+    CoInitialize()
     df = DataFrame({"CODA1":[nan], "QUANT": [nan], "UNID": [nan],
                        "DESC": [nan], "EXT1": [nan], "EXT2": [nan]})
     list_dir = listdir(loc_arq)
