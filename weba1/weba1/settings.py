@@ -133,10 +133,7 @@ MEDIA_URL = '/media/'
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-if DEBUG:
-    CELERY_BROKER_URL = 'redis://localhost:6379'
-else:
-    CELERY_BROKER_URL = 'redis://ferramentas.a1.ind.br'
+CELERY_BROKER_URL = 'redis://localhost:6379'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
