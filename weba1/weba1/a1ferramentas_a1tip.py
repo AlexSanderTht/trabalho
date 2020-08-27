@@ -208,6 +208,7 @@ def imprimir_tip(df, rev, ext1=False, ext2=False, template=None):
     template : str
         Caminho do template utilizado
     """
+    CoInitialize()
     title_list = {"JA": "ATERRAMENTO E ACESSÓRIOS", "JC": "CABOS", "JD": "DUTOS-ELETROCALHAS E ACESSÓRIOS",
                   "JE": "ELETRODUTOS E ACESSÓRIOS", "JI": "ILUMINAÇÃO E ACESSÓRIOS", "JL": "LEITOS E ACESSÓRIOS",
                   "JM": "MANGUEIRAS", "JP": "PERFILADO E ACESSÓRIOS", "JS": "SECC-BOTOEIRAS E ACESSÓRIOS",
