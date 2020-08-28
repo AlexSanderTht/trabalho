@@ -5,11 +5,12 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
-from django.http import HttpResponse, FileResponse
+from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render
 import os
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
+from pyodbc import connect
 from django_celery_results.models import TaskResult
 
 from .task_test import go_to_sleep
@@ -201,3 +202,20 @@ def a1tip(requests):
         return render(requests, 'A1Tip.html')
     else:
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def a1pro(requests):
+    return render(requests, 'A1Pro.html')
+
+
+def completa_tip(requests):
+    """
+    Recebe uma string com o típico incompleto e retorna as próximas opções de letras
+    """
+    material_code = requests.GET.get('text')
+    con = connect(
+        "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    cursor = con.cursor()
+    cursor.execute(f"select material_code, material_long_desc from tb_material where material_code like '{material_code}%'")
+    dict_codes = {x[0].replace(material_code, "")[0]: x[1] for x in cursor.fetchall()}
+    return JsonResponse(dict_codes)
