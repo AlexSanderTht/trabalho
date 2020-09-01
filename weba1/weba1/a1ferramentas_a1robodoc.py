@@ -186,7 +186,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     zip_file.extractall(path)
             else:
                 #Clear substitui o campo observação
-                list_docs.append((file, nome_doc, os_doc, 'Clear'))
+                list_docs.append((file, nome_doc, os_doc, ''))
         c += 1
         progress_recorder.set_progress(c, tam, 'Listando os documentos')
     return list_docs, auto_check
@@ -549,10 +549,6 @@ def get_doc_info(nome_doc, tipo_item, ambiente):
 
     Returns
     -------
-    num_rev : int
-        Número da revisão atual.
-    nome_atividade : str
-        Nome externo da atividade.
     status : str
         Ultimo status do robodoc para o documento
     text : str
@@ -564,17 +560,12 @@ def get_doc_info(nome_doc, tipo_item, ambiente):
     if request1.reason != 'OK':
         raise Exception(f'Erro 8: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     response_doc = request1.json()
-    request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response_id = request2.json()
-    num_rev = int(response_id['Numero_Revisao'])
-    nome_atividade = response_doc['NomeAtividade']
     key = 'Resumo_da_Critica'
     if tipo_item == 30024:
         key = 'Observacao'
     status = response_doc['Status']
     text = response_doc[key]
-    return num_rev, nome_atividade, status, text
+    return status, text
 
 
 def filter_str(text, sub):
@@ -662,22 +653,19 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
         30024:
             {'Nome_Documento':(11, 'Documento carregado não corresponde à numeração do cadastro;'),
              'Titulo_Doc_Projeto':(17, 'O subtítulo no documento deve ser o mesmo no greendocs;'),
-             'Numero_do_cliente':(13, ('A numeração do projeto e do fornecedor deve ser a mesma '
-                                       'no cadastro e no documento;')),
+             'Numero_do_cliente':(13, 'A numeração deve ser a mesma no cadastro e no documento '),
              'Arquivos':(4, 'O padrão do arquivo eletrônico não foi reconhecido;'),
-             'Numero_Revisao':(14, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento;'),
+             'Numero_Revisao':(14, 'A revisão deve ser a mesma no cadastro e no documento;'),
              'Emissao_Inicial':(10, ('O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, '
                                      'outras informações devem ser inseridas nas notas;')),
              'Titulo':(2, 'O campo área está divergente da área indicada na numeração;'),
-             'TAG':(21, 'A informação da TAG deve ser  o mesmo no greendocs;'),
-             'Finalidade_do_documento':(5, 'Indicar a mesma finalidade do cadastro na GRDT e no documento;')
+             'TAG':(21, 'A informação da TAG deve ser o mesmo no greendocs;'),
+             'Finalidade_do_documento':(5, 'Indicar a mesma finalidade documento e cadastro;')
             }
             }
     error_list = []
     tipo_erros = erros.get(tipo_item)
     rev = int(greendocs_data['Numero_Revisao'])
-    g_rev = get_doc_info(greendocs_data['Nome_Documento']
-                , tipo_item, ambiente)[0]
     if tipo_erros:
         for key in greendocs_data:
             erro = False
@@ -696,16 +684,14 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
                     if greendocs_data[key] not in file.lower():
                         erro = True
                 elif key == 'Finalidade_do_documento':
-                    # Só verifica a finalidade do documento em alteração.
-                    if rev == g_rev:
-                        #Seleciona o texto que contém a finalidade.
-                        fin_str = filter_str(text_data.replace('\n', ' '),
-                                             [('rev.', None), (f' {rev} ', None)])
-                        ind_str = -1
-                        for i in range(6):
-                            ind_str = fin_str.index(' ', ind_str+1)
-                        if greendocs_data[key] not in fin_str[:ind_str+1]:
-                            erro = True
+                    #Seleciona o texto que contém a finalidade.
+                    fin_str = filter_str(text_data.replace('\n', ' '),
+                                         [('rev.', None), (f' {rev} ', None)])
+                    ind_str = -1
+                    for i in range(6):
+                        ind_str = fin_str.index(' ', ind_str+1)
+                    if greendocs_data[key] not in fin_str[:ind_str+1]:
+                        erro = True
                 elif key == 'Numero_Revisao':
                     # Seleciona o texto que contém o número da revisão.
                     if '.dwg' in file:
@@ -794,7 +780,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
         text = f'{file_name} : {status}'
     elif clear == 'Last':
         # Pega o status e a descrição dos erros que estão no greendocs
-        status_gdocs, desc_gdocs = get_doc_info(nome_doc, tipo_item, ambiente)[2:]
+        status_gdocs, desc_gdocs = get_doc_info(nome_doc, tipo_item, ambiente)
         # Concatena a descrição do erro
         text = f'{desc_gdocs}\n\n{file_name} : {status}'
         # Mantém o status de maior prioridade Falhou > Não Conforme > Verificação OK
@@ -872,7 +858,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         tam = len(list_docs)
         c = 1
         for file, nome_doc, os_doc, clear in list_docs:
-            print(file, nome_doc)
+            print(f'[RoboDoc] Verificação do arquivo {file}')
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
             ext = ospath.splitext(file)[-1].lower()
             greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
@@ -921,7 +907,6 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
                 ratio_fail += 1
             #Para o processo após 15min de verificação automática.
             dtime = time() - time0
-            print(dtime)
             if dtime > 900 and auto_check:
                 break
         #Atualiza as informações do report.
