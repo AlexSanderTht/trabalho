@@ -35,12 +35,14 @@ def upload(path):
         Caminho da pasta temporária, ou caminho do arquivo se só existir 1.
 
     """
-    is_file = False
     if not path:
         return None
     elif type(path) != list:
         path = [path]
+    if len(path) == 1:
         is_file = True
+    else:
+        is_file = False
     #Cria a pasta temporária.
     tmp = create_path()
     fs = FileSystemStorage(location=tmp)
