@@ -131,75 +131,60 @@ def robodoc(requests):
 
 
 def a1mat_list(requests):
-    groups = verify_user(requests)
-    if groups in (22015, ):
-        if requests.method == 'POST':
-            path = upload(requests.FILES.getlist('path'))
-            template = upload(requests.FILES.get('file1'))
-            options = requests.POST.get('options')
-            rev = int(requests.POST.get('revision'))
-            eng = requests.POST.get('english')
-            if options == 'lst_pri':
-                task = lst_pri.delay(path, template, rev, eng=eng)
-            elif options == 'mat_sec':
-                task = mat_sec.delay(path, template, rev, eng=eng)
-            elif options == 'lst_sec':
-                task = lst_sec.delay(path, template, rev, eng=eng)
-            elif options == 'lst_iso':
-                task = lst_iso.delay(path, template, rev, eng=eng)
-            elif options == 'mat_lst':
-                task = mat_lst.delay(path, template, rev, eng=eng)
-            requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'a1mat_list.html')
-    else:
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    if requests.method == 'POST':
+        path = upload(requests.FILES.getlist('path'))
+        template = upload(requests.FILES.get('file1'))
+        options = requests.POST.get('options')
+        rev = int(requests.POST.get('revision'))
+        eng = requests.POST.get('english')
+        if options == 'lst_pri':
+            task = lst_pri.delay(path, template, rev, eng=eng)
+        elif options == 'mat_sec':
+            task = mat_sec.delay(path, template, rev, eng=eng)
+        elif options == 'lst_sec':
+            task = lst_sec.delay(path, template, rev, eng=eng)
+        elif options == 'lst_iso':
+            task = lst_iso.delay(path, template, rev, eng=eng)
+        elif options == 'mat_lst':
+            task = mat_lst.delay(path, template, rev, eng=eng)
+        requests.session['task_id'] = task.task_id
+        return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'a1mat_list.html')
 
 
 def a1rev(requests):
-    groups = verify_user(requests)
-    if groups in (22015, ):
-        if requests.method == 'POST':
-            arq1 = upload(requests.FILES.get('file1'))
-            arq2 = upload(requests.FILES.get('file2'))
-            key1 = requests.POST.get('key1')
-            key2 = requests.POST.get('key2')
-            tipo_lista = requests.POST.get('options')
-            seq = requests.POST.get('sequence')
-            task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
-            requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Rev.html')
-    else:
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    if requests.method == 'POST':
+        arq1 = upload(requests.FILES.get('file1'))
+        arq2 = upload(requests.FILES.get('file2'))
+        key1 = requests.POST.get('key1')
+        key2 = requests.POST.get('key2')
+        tipo_lista = requests.POST.get('options')
+        seq = requests.POST.get('sequence')
+        task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
+        requests.session['task_id'] = task.task_id
+        return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'A1Rev.html')
 
 
 def a1revpdf(requests):
-    groups = verify_user(requests)
-    if groups in (22015, ):
-        if requests.method == 'POST':
-            path1 = upload(requests.FILES.getlist('path1'))
-            path2 = upload(requests.FILES.getlist('path2'))
-            task = compare_path.delay(path1, path2)
-            requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1RevPDF.html')
-    else:
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    if requests.method == 'POST':
+        path1 = upload(requests.FILES.getlist('path1'))
+        path2 = upload(requests.FILES.getlist('path2'))
+        task = compare_path.delay(path1, path2)
+        requests.session['task_id'] = task.task_id
+        return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'A1RevPDF.html')
 
 
 def a1tip(requests):
-    groups = verify_user(requests)
-    if groups in (22015,):
-        if requests.method == 'POST':
-            path = upload(requests.FILES.getlist('path'))
-            template = upload(requests.FILES.get('file'))
-            rev = int(requests.POST.get('options'))
-            ext1 = requests.POST.get('ext1')
-            ext2 = requests.POST.get('ext2')
-            task = tip.delay(path, rev, ext1=ext1, ext2=ext2, template=template)
-            requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Tip.html')
-    else:
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    if requests.method == 'POST':
+        path = upload(requests.FILES.getlist('path'))
+        template = upload(requests.FILES.get('file'))
+        rev = int(requests.POST.get('options'))
+        ext1 = requests.POST.get('ext1')
+        ext2 = requests.POST.get('ext2')
+        task = tip.delay(path, rev, ext1=ext1, ext2=ext2, template=template)
+        requests.session['task_id'] = task.task_id
+        return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'A1Tip.html')
+    
