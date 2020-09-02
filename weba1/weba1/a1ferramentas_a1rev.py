@@ -12,7 +12,7 @@ from copy import copy
 from win32com.client import Dispatch
 from os import listdir, mkdir, remove, path as ospath
 from tempfile import NamedTemporaryFile
-from zipfile import ZipFile
+from zipfile import ZipFile, ZIP_DEFLATED
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -511,7 +511,7 @@ def zip_path(tmp):
 
     """
     zip_file = tmp+'.zip'
-    with ZipFile(zip_file, 'w') as zip:
+    with ZipFile(zip_file, 'w', ZIP_DEFLATED) as zip:
         list_dir = [(ospath.join(tmp, x), '') for x in listdir(tmp)]
         i = 0
         while i < len(list_dir):
