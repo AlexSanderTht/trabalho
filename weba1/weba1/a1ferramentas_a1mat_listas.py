@@ -104,6 +104,7 @@ def new_revision(template, rev, tipo_lista):
                 index_column = 1
                 if tipo_lista == 'lst_pri':
                     #Insere o ID para lista de primários.
+                    sep = '-'
                     if title == title_list[0]:
                         index_column = 37
                         old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5: str}
@@ -118,6 +119,7 @@ def new_revision(template, rev, tipo_lista):
                         old_code = {1: str, 8: int, 7: int, 4: str}
                 elif tipo_lista == 'lst_iso':
                     #Insere o ID para lista de isolamento.
+                    sep = ', '
                     if title == title_list[0]:
                         index_column = 13
                         old_code = {2: str, 3: str, 6: str}
@@ -130,8 +132,8 @@ def new_revision(template, rev, tipo_lista):
                 if old_code:
                     code = ''
                     for key, ttype in old_code.items():
-                        code += f'-{ttype(pyxl_sheet.cell(row=i,column=key).value)}'
-                    pyxl_sheet.cell(row=i, column=index_column).value = code[1:]
+                        code += f'{sep}{ttype(pyxl_sheet.cell(row=i,column=key).value)}'
+                    pyxl_sheet.cell(row=i, column=index_column).value = code[len(sep):]
         else:
             for j in range(1, 38):#Maior coluna entre todas as listas.
                 try:
