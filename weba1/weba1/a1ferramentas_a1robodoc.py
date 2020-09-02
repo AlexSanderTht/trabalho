@@ -14,7 +14,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from os import listdir, mkdir, remove, path as ospath
 from shutil import copyfile, rmtree
-from time import strftime
+from time import strftime, time
 from zipfile import ZipFile
 from PIL import Image
 from PyPDF2 import PdfFileReader
@@ -129,8 +129,10 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
         raise Exception(f'Erro 1: As pendências não foram mapeadas para {tipo_item}')
     #Carrega a lista de documentos
     list_dir = []
+    auto_check = False
     if not path:
         # Verifica se o documento está em pendência.
+        auto_check = True
         request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         # Faz o download dos arquivos
@@ -143,7 +145,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 1h.
-                    if elapsed_time(base_name, 3600):
+                    if elapsed_time(base_name, 1800):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -184,10 +186,10 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     zip_file.extractall(path)
             else:
                 #Clear substitui o campo observação
-                list_docs.append((file, nome_doc, os_doc, 'Clear'))
+                list_docs.append((file, nome_doc, os_doc, ''))
         c += 1
         progress_recorder.set_progress(c, tam, 'Listando os documentos')
-    return list_docs
+    return list_docs, auto_check
 
 
 def get_response(nome_doc, tipo_item, ambiente, ext=None):
@@ -243,7 +245,11 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
                  '3131': ('depuração e deslig. 2a', 'brown stock screening and delignification 2a'), 
                  '3132': ('depuração e deslig. 2b', 'brown stock screening and delignification 2b'), 
                  '3140': ('branqueamento 2', 'bleaching 2'), '3141': ('branqueamento 2a', 'bleaching 2a'), 
-                 '3142': ('branqueamento 2b', 'bleaching 2b')}
+                 '3142': ('branqueamento 2b', 'bleaching 2b'), '3240': ('secagem de pasta 2', 'pulp drying 2'),
+                 '3241': ('depuração 2a', 'bleached stock screening 2a'),
+                 '3242': ('depuração 2b', 'bleached stock screening 2b'), '3243': ('secagem 2a', 'drying machine 2a'),
+                 '3244': ('secagem 2b', 'drying machine 2b'), '3245': ('enfardamento', 'baling'),
+                 '3246': ('depósito','bale storage'), '3247': ('depósito', 'wire and paper storage')}
         areas = {'312':'Cooking II', '313':'Brown Stock Screening and Delignification II',
                  '314':'Bleaching II'}
         revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'), 
@@ -289,10 +295,10 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             greendocs_data['Arquivos'] = greendocs_data['Nome_Documento']
             number = '0000'
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
-        if ext == 'dwg':
+        if ext == '.dwg':
             #dwg não verifica o titulo do projeto no documento
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[0]
-            greendocs_data['Titulo_Doc_Projeto'] = ' '#response_doc['Tipo_de_documento']
+            del greendocs_data['Titulo_Doc_Projeto']#response_doc['Tipo_de_documento']
             greendocs_data['Titulo'] = (f'projeto star - {ilhas.get(number[:4], ("", ""))[0]}', 'projeto star - comum')
         else:
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[1]
@@ -350,8 +356,6 @@ def text_from_file(file, font='Arial'):
         #dsapp.AbortRunningCommand()
         #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        dxf_file = file.replace(file[-4:], '.dxf')
-        dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
         name_list = []
         #Verificar se tem em vez de usar try except
         try:
@@ -393,6 +397,7 @@ def text_from_file(file, font='Arial'):
                 jpg_file = pdf_file.replace('.pdf', '.jpg')
                 page.save(jpg_file, "JPEG")
                 break
+            break
             #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
             img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
             img = array(img)
@@ -432,8 +437,23 @@ def text_from_file(file, font='Arial'):
                 if xi:
                     break
             yf = 4677
+            # Seleção de área especial para isométrico
+            if 'ISO' in file:
+                # Faz a busca de cima para baixo pela posição da parte superior da legenda.
+                a = 5#Área de busca
+                pct = 0.70#Porcentagem da área em branco.
+                yi = 4677
+                c = 0
+                for j in range(2338, 4677, 1):
+                    # Faz a verificação da passagem por zero em torno de xi
+                    if img[j-a:j+a+1, xi-a:xi+a+1].sum() < pct * 255 * (2*a+1)**2:
+                        c += 1
+                    if c == 1:
+                        yi = j
+                        break
+                xi = 0
             # print(xf, xi, yf, yi)
-            img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
+            img = img[yi:yf, xi:xf]
             try:
                 text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
             except:
@@ -441,7 +461,9 @@ def text_from_file(file, font='Arial'):
             if text_data:
                 break
         #Fecha o documentos que está aberto.
-        dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        dxf_file = file.replace(file[-4:], '.dxf')
+        dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
+        dsapp.CloseDocument(file, True)#dsdoc.GetPathName()
         remove(file)
         text_data += '\n\n'
         #Recupera os textos pelo dxf
@@ -527,10 +549,6 @@ def get_doc_info(nome_doc, tipo_item, ambiente):
 
     Returns
     -------
-    num_rev : int
-        Número da revisão atual.
-    nome_atividade : str
-        Nome externo da atividade.
     status : str
         Ultimo status do robodoc para o documento
     text : str
@@ -542,17 +560,12 @@ def get_doc_info(nome_doc, tipo_item, ambiente):
     if request1.reason != 'OK':
         raise Exception(f'Erro 8: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
     response_doc = request1.json()
-    request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    response_id = request2.json()
-    num_rev = int(response_id['Numero_Revisao'])
-    nome_atividade = response_doc['NomeAtividade']
     key = 'Resumo_da_Critica'
     if tipo_item == 30024:
         key = 'Observacao'
     status = response_doc['Status']
     text = response_doc[key]
-    return num_rev, nome_atividade, status, text
+    return status, text
 
 
 def filter_str(text, sub):
@@ -640,22 +653,19 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
         30024:
             {'Nome_Documento':(11, 'Documento carregado não corresponde à numeração do cadastro;'),
              'Titulo_Doc_Projeto':(17, 'O subtítulo no documento deve ser o mesmo no greendocs;'),
-             'Numero_do_cliente':(13, ('A numeração do projeto e do fornecedor deve ser a mesma '
-                                       'no cadastro e no documento;')),
+             'Numero_do_cliente':(13, 'A numeração deve ser a mesma no cadastro e no documento '),
              'Arquivos':(4, 'O padrão do arquivo eletrônico não foi reconhecido;'),
-             'Numero_Revisao':(14, 'A revisão do projeto e do fornecedor deve ser a mesma no cadastro e no documento;'),
+             'Numero_Revisao':(14, 'A revisão deve ser a mesma no cadastro e no documento;'),
              'Emissao_Inicial':(10, ('O preenchimento padrão da descrição da revisão "0" é EMISSÃO INICIAL, '
                                      'outras informações devem ser inseridas nas notas;')),
              'Titulo':(2, 'O campo área está divergente da área indicada na numeração;'),
-             'TAG':(21, 'A informação da TAG deve ser  o mesmo no greendocs;'),
-             'Finalidade_do_documento':(5, 'Indicar a mesma finalidade do cadastro na GRDT e no documento;')
+             'TAG':(21, 'A informação da TAG deve ser o mesmo no greendocs;'),
+             'Finalidade_do_documento':(5, 'Indicar a mesma finalidade documento e cadastro;')
             }
             }
     error_list = []
     tipo_erros = erros.get(tipo_item)
     rev = int(greendocs_data['Numero_Revisao'])
-    g_rev = get_doc_info(greendocs_data['Nome_Documento']
-                , tipo_item, ambiente)[0]
     if tipo_erros:
         for key in greendocs_data:
             erro = False
@@ -674,16 +684,14 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
                     if greendocs_data[key] not in file.lower():
                         erro = True
                 elif key == 'Finalidade_do_documento':
-                    # Só verifica a finalidade do documento em alteração.
-                    if rev == g_rev:
-                        #Seleciona o texto que contém a finalidade.
-                        fin_str = filter_str(text_data.replace('\n', ' '),
-                                             [('rev.', None), (f' {rev} ', None)])
-                        ind_str = -1
-                        for i in range(6):
-                            ind_str = fin_str.index(' ', ind_str+1)
-                        if greendocs_data[key] not in fin_str[:ind_str+1]:
-                            erro = True
+                    #Seleciona o texto que contém a finalidade.
+                    fin_str = filter_str(text_data.replace('\n', ' '),
+                                         [('rev.', None), (f' {rev} ', None)])
+                    ind_str = -1
+                    for i in range(6):
+                        ind_str = fin_str.index(' ', ind_str+1)
+                    if greendocs_data[key] not in fin_str[:ind_str+1]:
+                        erro = True
                 elif key == 'Numero_Revisao':
                     # Seleciona o texto que contém o número da revisão.
                     if '.dwg' in file:
@@ -772,7 +780,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
         text = f'{file_name} : {status}'
     elif clear == 'Last':
         # Pega o status e a descrição dos erros que estão no greendocs
-        status_gdocs, desc_gdocs = get_doc_info(nome_doc, tipo_item, ambiente)[2:]
+        status_gdocs, desc_gdocs = get_doc_info(nome_doc, tipo_item, ambiente)
         # Concatena a descrição do erro
         text = f'{desc_gdocs}\n\n{file_name} : {status}'
         # Mantém o status de maior prioridade Falhou > Não Conforme > Verificação OK
@@ -798,7 +806,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def check_files(self, tipo_item, teste=False, path=None, put_info=False):
+def check_files(self, tipo_item, teste=False, path=None, put_info=True):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -828,7 +836,8 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
         Caminho do arquivo zipado.
 
     """
-    robodoc_version = '2.4.0'
+    time0 = time()
+    robodoc_version = '2.4.1'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
@@ -836,22 +845,22 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     else:
         ambiente = 'greendocs.a1.ind.br'
     #Cria a lista de documentos
-    list_docs = get_docs(path, tipo_item, ambiente, progress_recorder)
+    list_docs, auto_check = get_docs(path, tipo_item, ambiente, progress_recorder)
     #Faz a verificação se existir documentos.
     ratio_ok, ratio_error, ratio_fail = 0, 0, 0
     if list_docs:
         # Inicia o relatório no banco de dados.
         report_id = new_report('robodoc', robodoc_version, ambiente)
         # Faz a verificação em cada documento.
-        report_list = ('Verificação finalizada de todos os documentos que estavam na atividade '
-                       f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")}\n\n')
+        report_list = ('Verificação finalizada dos documentos que estavam na atividade '
+                       f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
+                       'e que ainda não foram verificados em um intervalo de 30min\n\n')
         tam = len(list_docs)
         c = 1
-        dwg_count = 0
         for file, nome_doc, os_doc, clear in list_docs:
-            print(file, nome_doc)
+            print(f'[RoboDoc] Verificação do arquivo {file}')
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
-            ext = ospath.split(file)[-1].lower()
+            ext = ospath.splitext(file)[-1].lower()
             greendocs_data, nome_doc = get_response(nome_doc, tipo_item, ambiente, ext)#Corrigir para outros ambientes.
             progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
             #Verifica o tipo de arquivo para obter os textos.
@@ -881,7 +890,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
             progress_recorder.set_progress(4, 5, f'Arquivo {c} de {tam}')
             report_text = ''
             for x in text_error:
-                report_text += f'   ● {x}: {text_error[x][0]} greendocs: {text_error[x][1]}\n'
+                report_text += f'   ● {x}: {text_error[x][0]} referência: {text_error[x][1]}\n'
             report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
                             f'Nome Documento: {nome_doc}\nArquivo: {ospath.basename(file)}\nAmbiente: {ambiente}\nOS: {os_doc}\n\n'
                             f'{report_text}' f'\nInfo: {reason}\n' f'\n{"-"*150}\n\n')
@@ -896,6 +905,10 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
                 ratio_error +=1
             else:
                 ratio_fail += 1
+            #Para o processo após 15min de verificação automática.
+            dtime = time() - time0
+            if dtime > 900 and auto_check:
+                break
         #Atualiza as informações do report.
         ratio_ok /= tam
         ratio_error /= tam
