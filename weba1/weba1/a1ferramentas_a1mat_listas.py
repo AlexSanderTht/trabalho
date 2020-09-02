@@ -67,31 +67,32 @@ def new_revision(template, rev, tipo_lista):
         pyxl_wb.create_sheet(title='DC')
         title_list.append('DC')
     #Encontra a coluna onde os novos valores serão inseridos na planilha Anexo I Relat Revisões.
-    pyxl_sheet = pyxl_wb[title_list[1]]
-    rev_column=0
-    for j in range(1, pyxl_sheet.max_column+1):
-        value = str(pyxl_sheet.cell(row=11, column=j).value)
-        if "REV" in value:
-            rev_column = j+1
-    #Cria a coluna revisão atual.      
-    if rev > 0:
-        #Formatação da coluna de revisão.
-        if rev_column != 0:
-            pyxl_sheet.insert_cols(rev_column, 1)
-            pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
-            pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"),
-                                                                      bottom=Side(style="thin"))
-            pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"),
-                                                                       bottom=Side(style="thin"))
+    rev_column = 0
+    if tipo_lista != 'lst_iso':
+        pyxl_sheet = pyxl_wb[title_list[1]]
+        for j in range(1, pyxl_sheet.max_column+1):
+            value = str(pyxl_sheet.cell(row=11, column=j).value)
+            if "REV" in value:
+                rev_column = j+1
+        #Cria a coluna revisão atual.
+        if rev > 0:
+            #Formatação da coluna de revisão.
+            if rev_column != 0:
+                pyxl_sheet.insert_cols(rev_column, 1)
+                pyxl_sheet.column_dimensions[gcl(rev_column)].width = 13
+                pyxl_sheet.cell(row=9, column=rev_column).border = Border(top=Side(style="thin"),
+                                                                          bottom=Side(style="thin"))
+                pyxl_sheet.cell(row=10, column=rev_column).border = Border(top=Side(style="thin"),
+                                                                           bottom=Side(style="thin"))
+                pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
+                pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center",
+                                                                                 wrapText=True)
+                pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
+                pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"),
+                                                                           right=Side(style="thin"), bottom=Side(style="thin"))
+        else:
+            rev_column-=1
             pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
-            pyxl_sheet.cell(row=11, column=rev_column).alignment = Alignment(horizontal="center", vertical="center",
-                                                                             wrapText=True)
-            pyxl_sheet.cell(row=11, column=rev_column).font = Font(name="Arial", sz=11, bold=True)
-            pyxl_sheet.cell(row=11, column=rev_column).border = Border(top=Side(style="thin"), left=Side(style="thin"),
-                                                                       right=Side(style="thin"), bottom=Side(style="thin"))
-    else:
-        rev_column-=1
-        pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
     #Cria a coluna dos IDS nas listas  de primários e de isolamento.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -106,33 +107,26 @@ def new_revision(template, rev, tipo_lista):
                     if title == title_list[0]:
                         index_column = 37
                         old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5: str}
-                        #pyxl_sheet.cell(row=i,column=37).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
                     elif title == title_list[1]:
                         index_column = 30
                         old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5:str}
-                        #pyxl_sheet.cell(row=i,column=30).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{format_dim(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=4).value)}-{int(pyxl_sheet.cell(row=i,column=3).value)}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=5).value}"""
                     elif title == title_list[2]:
                         index_column = 11
                         old_code = {1: str, 2: str, 6: str, 7: str, 9: int, 8:int}
-                        #pyxl_sheet.cell(row=i,column=11).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{pyxl_sheet.cell(row=i,column=2).value}-{pyxl_sheet.cell(row=i,column=6).value}-{pyxl_sheet.cell(row=i,column=7).value}-{int(pyxl_sheet.cell(row=i,column=9).value)}-{int(pyxl_sheet.cell(row=i,column=8).value)}"""
                     elif title == title_list[3]:
                         index_column = 9
                         old_code = {1: str, 8: int, 7: int, 4: str}
-                        #pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}-{int(pyxl_sheet.cell(row=i,column=8).value)}-{int(pyxl_sheet.cell(row=i,column=7).value)}-{pyxl_sheet.cell(row=i,column=4).value}"""
                 elif tipo_lista == 'lst_iso':
                     #Insere o ID para lista de isolamento.
                     if title == title_list[0]:
                         index_column = 13
                         old_code = {2: str, 3: str, 6: str}
-                        #pyxl_sheet.cell(row=i,column=13).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=6).value}"""
                     elif title == title_list[1]:
                         index_column = 9
                         old_code = {1: str, 3: str, 4: str}
-                        #pyxl_sheet.cell(row=i,column=9).value = f"""{pyxl_sheet.cell(row=i,column=1).value}, {pyxl_sheet.cell(row=i,column=3).value}, {pyxl_sheet.cell(row=i,column=4).value}"""
                     elif title == title_list[2]:
                         index_column = 5
                         old_code = {2: str, 3: str}
-                        #pyxl_sheet.cell(row=i,column=5).value = f"""{pyxl_sheet.cell(row=i,column=2).value}, {pyxl_sheet.cell(row=i,column=3).value}"""
                 if old_code:
                     code = ''
                     for key, ttype in old_code.items():
@@ -1347,7 +1341,7 @@ def input_lst_iso(file):
         mat1[0].at[index] = row[0].replace('/', '')
         mat1[1].at[index] = row[1]
         mat1[4].at[index] = row[4].replace('degC', '')
-        mat1[7].at[index] = float(row[7].replace('mm', ''))
+        mat1[7].at[index] = verifica_valor(row[7], float)
     mat1[8] = [row[5]+", "+row[4]+", "+row[6] for index, row in mat1.iterrows()]
     mat1[9] = [str(row[1])+", "+str(row[5])+", "+str(row[4]) for index, row in mat1.iterrows()]
     mat1[10] = [str(row[1])+", "+str(row[3]) for index, row in mat1.iterrows()]
@@ -1400,7 +1394,7 @@ def output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         format_cells(pyxl_sheet, loc, max_column, 30, [2])
 
 
-def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
+def output_lst_iso_sheet1(df, pyxl_sheet):
     """
     Segunda aba da lista de isolamento.
     (Appendix II Line Report, Anexo II Relat Total Linha)
@@ -1411,8 +1405,6 @@ def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
         Aba do arquivo da revisão atual.
-    pd_sheet : DataFrame
-        Aba do arquivo da revisão anterior.
 
     """
     max_column = 8
@@ -1436,7 +1428,7 @@ def output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet):
         format_cells(pyxl_sheet, loc, max_column, 30, [3])
 
 
-def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
+def output_lst_iso_sheet2(df, pyxl_sheet):
     """
     Terceira aba da lista de isolamento.
     (Appendix III Iso List, Anexo III Lista Iso)
@@ -1447,8 +1439,6 @@ def output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet):
         Dados de entrada.
     pyxl_sheet : openpyxl.worksheet.worksheet.Worksheet
         Aba do arquivo da revisão atual.
-    pd_sheet : DataFrame
-        Aba do arquivo da revisão anterior.
 
     """
     max_column = 4
@@ -1503,9 +1493,9 @@ def lst_iso(self, in_file, template, rev, eng=False):
        if title == title_list[0]:
            output_lst_iso_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
        elif title == title_list[1]:
-           output_lst_iso_sheet1(df, pyxl_sheet, pd_sheet)
+           output_lst_iso_sheet1(df, pyxl_sheet)
        elif title == title_list[2]:
-           output_lst_iso_sheet2(df, pyxl_sheet, pd_sheet)
+           output_lst_iso_sheet2(df, pyxl_sheet)
        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
        c += 1
     dict_keys = {0:[13,13], 1:[9,9], 2:[5,5]}
