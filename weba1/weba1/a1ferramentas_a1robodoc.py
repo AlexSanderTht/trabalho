@@ -838,7 +838,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
 
     """
     time0 = time()
-    robodoc_version = '2.4.1'
+    robodoc_version = '2.4.2'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
