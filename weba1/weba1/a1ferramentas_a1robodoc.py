@@ -463,7 +463,8 @@ def text_from_file(file, font='Arial'):
         #Fecha o documentos que está aberto.
         dxf_file = file.replace(file[-4:], '.dxf')
         dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
-        dsapp.CloseDocument(file, True)#dsdoc.GetPathName()
+        active_document = dsapp.GetActiveDocument()
+        dsapp.CloseDocument(active_document.GetPathName(), True)
         remove(file)
         text_data += '\n\n'
         #Recupera os textos pelo dxf
@@ -806,7 +807,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def check_files(self, tipo_item, teste=False, path=None, put_info=True):
+def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
