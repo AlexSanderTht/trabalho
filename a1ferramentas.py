@@ -226,7 +226,7 @@ def a1list_open():
         if arq1 != "":
             f3_l1.config(text="Arquivo 1: "+arq1.split("/")[-1])
         else:
-            f3_l1.config(text="Selecione o arquivo da lista revisada ou template.")
+            f3_l1.config(text="Selecione o arquivo da lista revisada ou template.") 
     
     def sel_arq2():
         nonlocal arq2
@@ -240,7 +240,7 @@ def a1list_open():
         tipo_lista = sel_lista.get()
         rev = verifica_valor(f3_e1.get(), int)
         if type(rev) != int:
-            messagebox.showinfo("Aviso", "Revisão deve ser um valor inteiro!")
+            messagebox.showinfo("Aviso","Revisão deve ser um valor inteiro!")
             return
         
         pyxl_wb, pd_wb, new_temp = gerar_lista(arq1, arq2, tipo_lista, rev)
