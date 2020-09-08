@@ -145,7 +145,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 30min.
-                    if verify_doc_version(x['Nome_Documento'], '2.4.2'):
+                    if verify_doc_version(x['Nome_Documento'], '2.4.3'):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -463,8 +463,8 @@ def text_from_file(file, font='Arial'):
         #Fecha o documentos que está aberto.
         dxf_file = file.replace(file[-4:], '.dxf')
         dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
-        active_document = dsapp.GetActiveDocument()
-        dsapp.CloseDocument(active_document.GetPathName(), True)
+        dsapp.CloseDocument(file, True)
+        dsapp.CloseDocument(dxf_file, True)
         remove(file)
         text_data += '\n\n'
         #Recupera os textos pelo dxf
@@ -807,7 +807,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def check_files(self, tipo_item, teste=False, path=None, put_info=False):
+def check_files(self, tipo_item, teste=False, path=None, put_info=True):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -838,7 +838,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=False):
 
     """
     time0 = time()
-    robodoc_version = '2.4.2'
+    robodoc_version = '2.4.3'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
