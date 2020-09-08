@@ -9,11 +9,14 @@ import pytesseract as ocr
 from PIL import Image
 from numpy import array
 from pdf2image import convert_from_path
-from os import listdir, path as ospath, mkdir
+from os import listdir, path as ospath, mkdir, remove
 from tkinter.filedialog import askdirectory
 from tkinter import (Canvas, Button, messagebox, LabelFrame, PhotoImage, Toplevel, Label)
 from pytesseract import image_to_string
-from shutil import copyfile
+from shutil import move
+from zipfile import ZipFile
+from win32com.client import Dispatch
+from time import sleep
 #from a1ferramentas_a1listdoc import unzip
 
 try:
@@ -22,62 +25,20 @@ try:
 except:
     messagebox.showinfo("Aviso",f"Não há conexão com o P:\APL\SEA, ou você não tem autorização")
 
-def text_img(file):
-    img = Image.open(file).convert('L')  # Para converter imagem em PB
-    img = array(img)
-    #remove(file)
-    #Considera valor menor de 220 como zero e maior igual que 220 como 1
-    #Faz a busca pela posição da segunda passagem por zero da direita para a esquerda.
-    xf = 6622
-    c = 0
-    for i in range(6622, 3312, -1):
-        #Faz a verificação da passagem por zero em um vetor 5x1
-        if img[3505:3510, i].sum() < 220 * 5 and img[3505:3510, i - 1].sum() >= 220 * 5:
-            c += 1
-        if c == 2:
-            xf = i
-            break
-    #Faz a busca pela posição da segunda passagem por zero de baixo para cima.
-    yf = 4677
-    c = 0
-    for j in range(4677, 2338, -1):
-        #Faz a verificação da passagem por zero em um vetor 1x5
-        if img[j, 4960:4965].sum() < 220 * 5 and img[j - 1, 4960:4965].sum() >= 220 * 5:
-            c += 1
-        if c == 2:
-            yf = j
-            break
-    #Faz a busca pela posição da terceira passagem por zero da direita para a esquerda.
-    xi = 0
-    c = 0
-    for value1, value2 in [(10, 15), (-15, -10)]:
-        for i in range(xf - 5, 3312, -1):
-            #Faz a verificação da passagem por zero em um vetor 5x1
-            if img[yf + value1:yf + value2, i].sum() < 220 * 5 and img[yf + value1:yf + value2, i - 1].sum() >= 220 * 5:
-                c += 1
-            if c == 1:
-                xi = i
-                break
-    yi = 0
-    # print(xf, xi, yf, yi)
-    img = img[yi:yf, xi:xf]  # [yi:yf, xi:xf]
-    try:
-        text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
-    except:
-        text_data = ''
-
-    return text_data
-
-
 def verify(**kwargs):
     """
     Essa função utiliza processmento de imagem para verificar se há algo do tipo "fail" nas páginas dos arquivos
     """
-    dir_FILE = askdirectory() #Pede ao usuário o arquivo desejado
     
     label = kwargs.get("label")
+    lbl = kwargs.get("lbl_p")
+ 
+    dir_FILE = askdirectory() #Pede ao usuário a pasta desejada
+    if dir_FILE == "":
+        messagebox.showwarning("Aviso!","Selecione alguma pasta válida")
+        return
+    print(dir_FILE)
     arquivos = listdir(dir_FILE) #Cria lista dos arquivos
-    
     #dir_FILE = 'C:/Users/marcelo.filho/Desktop/MARCELO F. FILHO/DOCS/Documentos_Stefany_Tortato'
     subs_path1 = [dir_FILE+"/"+x for x in arquivos]
     i=0
@@ -90,12 +51,6 @@ def verify(**kwargs):
             pass
         i+=1
     files = [x for x in subs_path1 if ".pdf" in x]
-    #files_zip = [y for y in subs_path1 if ospath.isdir(y)] #Sub pastas
-    #for zips in files_zip:
-    #    unzip(dir_FILE+"/"+zips,label = label)
-    #files = listdir(dir_FILE) #Lista todos os documentos da pasta
-    
-    
     arqs = []
     arqse = []
         
@@ -110,7 +65,8 @@ def verify(**kwargs):
     for file in files:
         k += 1 #Conta o0 número de PDF´s na pasta
     
-    
+    lbl.place(width=190)
+    lbl.configure(text="ETAPA ÚNICA VER. FAIL",anchor="center")
     
     for file in files:
         print((files.index(file)+1)/len(files))
@@ -159,7 +115,7 @@ def verify(**kwargs):
     label.update()
     
     txt = open(dir_FILE+"/lista_FAIL.txt", "w") #dir_FILE
-    txt.write("Documentos que apresentam 'FAIL' no escopo = "+ fail +"\n Documentos que apresentam ou CERTIFICADO: "+cert+"\n\n")
+    txt.write(f"Documentos que apresentam 'FAIL' no escopo = {fail}\n Documentos que apresentam ou CERTIFICADO: {cert}\n\n")
     for i in range(0,len(arqs),1):
         txt.write(arqs[i]+"\n\n")
         next
@@ -175,6 +131,328 @@ def verify(**kwargs):
     
     messagebox.showinfo("Aviso","txt com arquivos salvo em: " + dir_FILE)
 
+def verify_cod(**kwargs):
+    """
+    Essa função inicia a verificação de códigos nos PDFS, a partir da pasta descompactada 
+    Aqui o txt do relatório é criado e toda não-conformidade é excrita nele. 
+    A pasta é fornecida pelo usuário e as variáveis recebidas como argumentos chave:
+        - lbl: Label que indica a etapa na qual a ferramenta está;
+        - label: label que cresce a cada iteração, em forma de barra de progresso.
+    com a pasta, o destino é criado e enviado como variável global para ser utilizado na etapa 3.
+    """
+    global txt, nl, destino
+    pasta = askdirectory() #Pede a pasta ao usuário
+    if pasta == "": #Se a pasta não foi escolhida, mostra o pop-up
+        messagebox.showwarning("Aviso!","Selecione alguma pasta válida")
+        return
+    ext = ".dwg" #Cria a extensão do documento que deverá ser extraído dos zips
+    label = kwargs.get("label") #Extrai o label de progresso do argumento chave
+    lbl = kwargs.get("lbl_p") #Extrai o label das etapas do argumento chave
+    nl = "\n"
+    destino = pasta+"/PDFS/" #Cria a variável global de destino
+    
+    try: #Tenta criar a pasta de destino onde ficam os pdfs
+        mkdir(destino)
+    except:
+        pass #Se não deu é porque já foi criado
+    
+    txt = open(destino+"Relatorio_verify2.txt","w") #Cria o txt de relatório na pasta de destino
+    txt.write("Relatório da verificação:\n") #Escreve que esse é o relatório de verificação
+    
+    limpa_pasta(pasta,ext,label = label, lbl_p = lbl) #Chama a função que irá limpar a pasta e fazer triagem
+    #Após terminar todos os processos, o pop-up deve ser mostrado
+    messagebox.showinfo("Aviso","As Verificações foram Realizadas com Sucesso!")
+
+def consulta_itens():
+    txt = open(destino+"Relatorio_isos.txt","w") #Cria o txt de relatório na pasta de destino
+    txt.write("Relatório de todos os isométricos:\n") #Escreve que esse é o relatório de verificação
+    url = "https://greendocs.a1.ind.br/api/v2/items?pesquisa=BLP-2121-120-M-ISO-"
+    
+
+def limpa_pasta(pasta,ext,**kwargs):
+    """
+    Essa função irá limpar a pasta, descompactando os ZIPS e fazendo triagem dos PDFS e DWGS
+    recebe como argumento:
+        - pasta: é a pasta fornecida pelo usuário na função verify_cod para que a triagem seja realizada
+        - ext: indica a extenção dos arquivos que serão extraídos
+        - lbl: Label que indica a etapa na qual a ferramenta está;
+        - label: label que cresce a cada iteração, em forma de barra de progresso.
+    Ao final, essa função chama a dwg_pdf que irá converter os documentos de DWG para PDF, não retorna valores
+    """
+    global destino, txt, nl
+    #Essa função limpa a pasta em questão, retirando os arquivos na extenção fornecida dos zips pasta
+    files = listdir(pasta)
+    
+    dwgs = f'{pasta}/DWGS/' #Cria a pasta onde os dwgs serão alocados e posteriormente convertidos
+    
+    lbl = kwargs.get("lbl_p")
+    label = kwargs.get("label")
+    try: #Cria a pasta dos arquivos
+        mkdir(dwgs) #Cria a pasta onde ficarão os DWGS
+    except:
+        pass
+    
+    if not "." in ext: #Corrige a extenção
+        ext = "." + ext
+    i = 0 #Cria indice para barra de progresso
+    k = len(files) #Pega o número total de arquivos
+    #Primeira fase, extração e triagem
+    
+    lbl.place(width=190)
+    lbl.configure(text="ETAPA 1/3 - TRIAGEM/DESCOMP",anchor="center")
+        
+    for file in files:
+        api = "Documentos_API_Integracao" in file #Variável que não permite pegar o zip geral pelo seu tamanho elevado
+        zipa = ".zip" in file #Var de controle se o doc é zipado ou não
+        exte = ext in file #Booleano que informa se a extenção é um dwg ou não
+        pdf = ".pdf" in file #Verifica se o arquivo é um PDF
+        if zipa and not(api or exte or pdf): # Pega apenas os zip's excruindo o zip geral
+            with ZipFile(pasta+"/"+file) as myzip: # Abre o arquivo como zip
+                name_list = myzip.namelist() # Lista os zips dentro do zip
+                for name in name_list:
+                    if ext in name: #Só extrai se for DWG
+                        myzip.extract(name, path=dwgs) #Extrai um por um (Não, não deu certo extrair sé PDF)
+        
+        elif exte and not (api or zipa): #Se for da extensão solicitada move
+            notzip = pasta+"/"+file #Arquivo que não é zip
+            try: #Tenta descompactar e mover para pasta dos DWGS
+                #Esse replace é dado pois às vezes o greendocs coloca arquivos com zip
+                move(notzip.replace(".zip",""),dwgs+file.replace(".zip","")) 
+            except: #Senão, insere a exceção no relatório
+                #Escreve que esse é o relatório de verificação
+                txt.write(f"\nO arquivo {file} não pôde ser movido para {pasta}\n")
+        
+        elif pdf and not(exte or zipa or api): #Se for um pdf
+            try:
+                notzip = pasta+"/"+file #Arquivo que não é zip
+                move(notzip.replace(".zip",""),destino+file.replace(".zip",""))
+            except:
+                txt.write(f"\nO arquivo {file} não pôde ser movido para {pasta}\n")
+                    
+        elif api and not(exte or zipa or pdf):
+            next
+
+        i+=1
+        label.place(width=int(190*i/k))
+        if 100*i/k > 25:
+            label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
+        else:
+            label.configure(text="",anchor="center")
+        label.update()
+        
+    label.place(width=190)
+    label.configure(text="100%")
+    label.update()
+    
+    dwg_pdf(dwgs, label = label, lbl_p = lbl)
+
+def dwg_pdf(dwgs,**kwargs):
+    """
+    A função objetiva converter DWG para PDF utilizando a API do Draft Sight
+    recebe como argumento:
+        - dwgs: a pasta onde estão os dwgs
+        - lbl: Label que indica a etapa na qual a ferramenta está;
+        - label: label que cresce a cada iteração, em forma de barra de progresso.
+    Não retorna valores, mas insere os PDFS convertidos na pasta PDFS e deixa os DWGS intactos na pasta DWG
+    """
+    
+    global destino, txt, nl #Variáveis globais de onde é o destino, o txt dpo relatório e nl é a nova linha em str
+    
+    #Recebe os labels dos argumentos chave
+    label = kwargs.get("label")
+    lbl = kwargs.get("lbl_p")
+    
+    #Atualiza o label de status
+    lbl.place(width=190)
+    lbl.configure(text="ETAPA 2/3 - CONV. DWG --> PDF",anchor="center")  
+    
+    lbl.update() # Atualiza o label de status
+    
+    feito = listdir(dwgs.replace("DWGS","PDFS"))
+    
+    num_docs = 20 #20 documentos abertos por vez
+    sleep_time = 10 #tempo de espera entre fechar os documentos e abrir o draftsight denovo
+    list_dwgs = listdir(dwgs) #Todos os arquivos da pasta
+    dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
+    dsapp.AbortRunningCommand() # Aborta os comandos que estariam ocorrendo
+    dsapp.Visible = False #Deixa invisível a aplicação
+    i=0 #índice dos arquivos zerado
+    
+    for item in feito: #Troca o .pdf por .dwg para comparar as listas
+        feito.remove(item)
+        feito.append(str(item).replace(".pdf",".dwg"))
+        
+        
+    
+    list_final = set(list_dwgs)-set(feito) #Lista dos faltantes
+    
+    k = len(list_final) #Número de arquivos a processar
+    last_file = "" #Último arquivo processado
+
+    for file_name in list_final:#Faz verredura na pasta toda
+        file = ospath.join(dwgs, file_name)
+        if 'dwg' in file:
+            try:
+                try:
+                    dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+                except:
+                    txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl} e deu erro no dispatch")
+                    dsapp.CloseDocument(last_file, False)
+                    sleep(sleep_time)
+                    dsapp = Dispatch('DraftSight.Application')
+                    dsapp.Visible = False
+                    next
+                name = dsdoc.GetSheets()[0].Name  # Model
+                dsdoc.GetSheet(name).Activate()
+                # alterar todos os textos para o text_type
+                settings = dsapp.GetPrintManager()
+                settings.SetSheets([name])
+                settings.Printer = 'PDF'
+                settings.Quality = 2  # Normal 300dpi
+                settings.PaperSize = 'ISO_expand_A4_(297.00_x_210.00_MM)'
+                settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+                settings.Orientation = 0  # Portrait
+                settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+                # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+                settings.scaleToFit = True
+                settings.PrintOnCenter = True
+                settings.PrintSheetLast = True
+                pdf_file = ospath.join(destino, file_name.replace(file[-4:], ".pdf"))
+                settings.PrintOut(1, pdf_file)  # N copies.
+            except:
+                try:
+                    dsapp.CloseDocument(last_file, False)
+                    sleep(sleep_time)
+                    dsapp = Dispatch('DraftSight.Application')
+                    dsapp.Visible = False
+                except:
+                    txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl}")
+                    pass
+            
+            last_file = file #Atualiza o último arquivo
+            
+            if not (i % num_docs): # A cada num_docs documentos o draft é fechado e novamente aberto
+                try:
+                    dsapp.CloseDocument(file, False)
+                    sleep(sleep_time)
+                    dsapp = Dispatch('DraftSight.Application')
+                    dsapp.Visible = False
+                except:
+                    txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl}")
+                    next
+            
+        i+=1 #Atualiza a barra de progresso
+        label.place(width=int(190*i/k))
+        if 100*i/k > 20: #Mostra o texto a partir de 20%
+            label.configure(text=str(round(100*i/k,2))+"%",anchor="center") #Calcula percentual
+        else: #Se for menor que 20%, não mostra texto
+            label.configure(text="",anchor="center")
+        
+        label.update()
+  
+    label.place(width=190)
+    label.configure(text="100%")
+    label.update()
+    
+    #Indo para a etapa 3
+    ver_zeros(destino,**kwargs)
+    
+def ver_zeros(path,**kwargs):
+    global txt, nl
+    try:
+        mkdir(path+"Reprovados")
+    except:
+        pass
+    
+    lbl = kwargs.get("lbl_p")
+    label = kwargs.get("label")
+    i = 0
+    arqs = listdir(path)
+    print(arqs)
+    lbl.place(width=190)
+    lbl.configure(text="ETAPA 3/3 - VERIFICANDO COD",anchor="center")
+    k = len(arqs)-2
+    feito = []
+    #Lista das POUCAS exceções
+    lista_ex = ["Valvula","Válvula","Valv","valv","válv","Instrumento","Medidor","Placa","handhebel","Handhebel","Manometro",
+                "tomada","manômetro","Manômetro","instrumento","amostrador","Amostrador","placa","klapppe","Klappe","Schieberventil",
+                "schieberventil","medidor","Sight","sight","Indicador","indicador","Indicator","indicator","Needlevalve","Alavanca",
+                "Pressure"," Air ","TE, ","Sifao","CERLIC","sifão","sifao","Sifão","Temperature","temperature","Sampling,NOVE",
+                "Sampling,BTG","Conexão","140BW","conexao","conexão","Conexão","Amostrador,BTG","Purgador,T","Purgador,W","Tomada",
+                "Air_valve,FL,","Purgador,FL,","purgador,","Filtro","filtro","Strainer,FL","Strainer,T","strainer","Dreiwegventil",
+                "Handratt,GS","handrat","dreiwegventil","Vohuda","Vélyula","Véivula","Vando","Volvo","Vhuda","HandhebeL",
+                "Dreiwegventil"]
+    #Lista dos possiveis códigos zerados
+    lista_z = ["000000000","00000000","0000000","000000","D00000","0D000000","00D00000","0DOD000","0DOOD00","0O00DOO","O00000",
+               "OD0000","00000D","D0O0","OOO0D","DDD","OOO0","OD0OD","00O0O","D0D00","00D0D","0OD00","D00OD","00DO0","D00O","D0D0","O0O00"]
+    
+    for arq in arqs[::-1]: #Varre toda pasta na ordem inversa
+        print(arq)
+        if ".pdf" in arq:
+            try:
+                pages = convert_from_path(path+arq, poppler_path=poppler_path) #Converte pdf para imagem
+            except:
+                next
+            arqi = arq.replace(".pdf", "") #Caminho do PDF fonte sem extenção
+            pg = 0
+            arq_pgs = [] #lista das páginas do arquivo
+            done = False #Variável de controle para documentos já movidos
+            for page in pages:
+                pg+=1 #Incrementa a página
+                fileimg = f"{path+arqi}-p{pg}.jpg" #Cria a imagem da página 'c'
+                arq_pgs.append(fileimg) #Adiciona página às páginas do arquivo
+                page.save(fileimg, "JPEG")
+                mv = path+"reprovados/"+arq
+                #try: #Tenta ler o texto da imagem
+                try:
+                    t = text_img(fileimg)
+                except:
+                    t = "Erro de conversão do texto 000000000"
+                    
+                for linha in t.split("\n"): #Varre as linhas da legenda
+                    for zero in lista_z:
+                        if zero in linha: #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
+                            #Verifica uma série de condições na linha, para então reprovar
+                            for word in lista_ex: #Para cada palavra na lista de exceções
+                                if not(word in linha): #Se não houver uma das palavras permitidas na mesma linha do zero
+                                    txt.write(f"{nl}O documento: {arq} apresentou código equivocado na linha: {linha}")
+                                    try:
+                                        move(path+arq,mv) #Move o arquivo para a pasta dos reprovados
+                                    except:
+                                        txt.write(f"{nl}Não foi possível mover o documento acima.")
+                                    
+                                    done = True #Foi feito
+                                    break #Quebra o loop das palavras
+                    if done: #Quebra o loop das linhas
+                        break
+                if done: #Se o arquivo foi movido, então quebra o loop das páginas
+                    break
+            feito.append(arq)
+            if done: #Se o arquivo foi movido, então vai para o próximo arquivo
+                next 
+            
+            i+=1
+            print(round(100*i/k,2))
+            label.place(width=int(190*i/k))
+            if 100*i/k > 25:
+                label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
+            else:
+                label.configure(text="",anchor="center")
+            label.update()
+    
+    
+    txt.close()
+
+def text_img(file): #Função que extrai texto da imagem 
+    img = Image.open(file).convert('L')  # Para converter imagem em PB
+    xf, yf = img.size
+    imag = array(img)
+    remove(file)
+    yi = 0
+    xi = int(0.7*xf)
+    img = imag[yi:yf, xi:xf]  
+    text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
+    return text_data
 
 def a1_verify(exe_path):  
     frame1 = Toplevel() 
@@ -197,21 +475,26 @@ def a1_verify(exe_path):
     lf0 = LabelFrame(frame1, text="")
     lf0.place(width=w,height=h,x=0,y=0)
     
-    VerFail = PhotoImage(file = exe_path + "icons/btnVerFail.png") #Carrega o botão de gerar LD da pasta icons  
+    Ver_Fail = PhotoImage(file = exe_path + "icons/btnVerFail.png") #Carrega o botão de gerar LD da pasta icons  
+    Ver_Cod = PhotoImage(file = exe_path + "icons/btnVerCod.png") #Carrega o botão de gerar LD da pasta icons  
     
     l0 = Label(frame1,text="Barra de progresso:",anchor="nw")
-    l0.place(width=160, height=20, x=10, y=85)       
+    l0.place(width=160, height=20, x=10, y=85)      
     
     l2 = Label(frame1,bg="#c8c8c8",anchor="nw")
-    l2.place(width=190, height=15, x=10, y=110)  
+    l2.place(width=190, height=15, x=10, y=110)
     
     l1 = Label(frame1,bg="#f58c32",anchor="nw")
     l1.place(width=190, height=15, x=10, y=110)  
     l1.update()
 
     b0 = Button(frame1)
-    b0.config(image=VerFail, command=lambda: verify(label = l1), width="150", height="60", bd=0)
-    b0.place(x=30,y=20) 
+    b0.config(image=Ver_Fail, command=lambda: verify(label = l1, lbl_p = l0), width="80", height="60", bd=0)
+    b0.place(x=20,y=20) 
+    
+    b0 = Button(frame1)
+    b0.config(image=Ver_Cod, command=lambda: verify_cod(label = l1, lbl_p = l0), width="80", height="60", bd=0)
+    b0.place(x=110,y=20)
     
     bg.pack()
     frame1.mainloop()
