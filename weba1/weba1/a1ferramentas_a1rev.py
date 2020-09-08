@@ -259,12 +259,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     title_list = kwargs.get("title_list")
     eng = kwargs.get("eng")    
     if not title_list:
-        if tipo_lista != 'controladoria':
-            ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
-        else:
+        if tipo_lista == 'controladoria':
             ignore_title = pyxl_wb.sheetnames
-            ignore_title.remove("FC")
-        title_list = [x for x in pyxl_wb.sheetnames if x not in ignore_title]
+            ignore_title.remove("fc")
+        elif tipo_lista == 'processos':
+            ignore_title = pyxl_wb.sheetnames
+            ignore_title.remove("list")
+        else:
+            ignore_title = ["capa", "legend1", "modelo de preenchimento", "cover"]
+        title_list = [x for x in pyxl_wb.sheetnames if x.lower() not in ignore_title]
     if not lini:
         lini=1
     if not sequential:

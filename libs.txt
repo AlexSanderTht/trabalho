@@ -7,8 +7,15 @@ conda install -c conda-forge pillow==7.1.2
 conda install -c conda-forge pdf2image==1.13.1
 conda install -c conda-forge pytesseract==0.3.4
 conda install -c conda-forge django==3.0.8
+conda install -c conda-forge celery==4.4.3
 conda install -c conda-forge ezdxf==0.13
 conda install -c conda-forge ldap3==2.7
 conda install -c conda-forge pywin32==227
 conda install -c conda-forge requests==2.24.0
 conda install -c conda-forge python-docx==0.8.10
+pip install redis==3.5.3
+pip install celery-progress==0.0.10
+pip install django-celery==3.3.1
+pip install django-celery-beat==2.0.0
+pip install django-celery-results==1.2.1
+pip install django-windows-tools==0.2.1

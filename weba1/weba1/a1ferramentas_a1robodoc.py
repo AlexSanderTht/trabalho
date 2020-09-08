@@ -31,7 +31,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
 from .a1ferramentas_a1rev import create_path
-from .models import  new_report, new_document, update_report, elapsed_time
+from .models import  new_report, new_document, update_report, verify_doc_version
 
 
 #ambiente = 'a1.hom.greendocs.net'
@@ -144,8 +144,8 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                 for x in response:
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
-                    #Checa se o arquivo em pendência já não foi verificado em um intervalo de 1h.
-                    if elapsed_time(base_name, 1800):
+                    #Checa se o arquivo em pendência já não foi verificado em um intervalo de 30min.
+                    if verify_doc_version(x['Nome_Documento'], '2.4.2'):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -807,7 +807,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def check_files(self, tipo_item, teste=False, path=None, put_info=True):
+def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.

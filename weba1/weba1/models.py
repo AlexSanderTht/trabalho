@@ -117,3 +117,14 @@ def elapsed_time(basename, delay):
             return False
     return True
 
+
+def verify_doc_version(nome_doc, new_tool_version):
+    #Verifica se o documento já foi revisado na versão atual da ferramenta.
+    query = TbDocuments.objects.filter(document_name=nome_doc).order_by('document_time')
+    if query:
+        idx = len(query) - 1
+        arq = query[idx]
+        old_tool_version = arq.report_id.register_id.tool_id.tool_version
+        if new_tool_version == old_tool_version:
+            return False
+    return True
