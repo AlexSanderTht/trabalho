@@ -37,7 +37,8 @@ SENHA ELIANA
 eliane.maeda@
 aNes3011
 
-https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=1411-4-1-03-VAL-0005-00&TipoItem=30029
+https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-5494&TipoItem=30029
+https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=ADT-2020-00010&TipoItem=30059
 
 Endereço thunderbird:
 https://live.thunderbird.net/thunderbird/start?locale=pt-BR&version=68.10.0&channel=release&os=WINNT&buildid=20200629235513
@@ -59,7 +60,7 @@ from datetime import date, timedelta, datetime
 from time import sleep
 from openpyxl import load_workbook
 import smtplib#ssl #Permite envio automágico de emails
-from email import encoders
+#from email import encoders
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
@@ -92,6 +93,7 @@ def auth_gd(): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
 
 def m_rev(rev,rev_gd):
     """
+    VERIFICA SE A REVISÃO DA gr É MAIOR OU IGUAL A REVISÃO 
     rev - Revisão vinda da GR
     rev_gd - Revisão vinda de requisição HTTP
     Retorna:
@@ -106,37 +108,57 @@ def m_rev(rev,rev_gd):
         if "*" in rev or "*" in rev_gd:
             rev_com = True
             try:
-                rev = rev.strip("*") #Se não tem * no primeiro,
+                rev = rev.replace("*","") #Se não tem * no primeiro,
                 try:
-                    rev_gd = rev_gd.strip("*") #Tem no segundo
+                    rev_gd = rev_gd.replace("*","") #Tem no segundo
                 except:
                     pass
             except:
-                rev_gd = rev_gd.strip("*") #Tem no segundo
+                rev_gd = rev_gd.replace("*","") #Tem no segundo
         
-        elif "+" in rev or "+" in rev_gd:
+        if "+" in rev or "+" in rev_gd:
             rev_com = True
             try:
-                rev = rev.strip("+") #Se não tem * no primeiro,
+                rev = rev.replace("+","") #Se não tem * no primeiro,
                 try:
-                    rev_gd = rev_gd.strip("+") #Tem no segundo
+                    rev_gd = rev_gd.replace("+","") #Tem no segundo
                 except:
                     pass
             except:
-                rev_gd = rev_gd.strip("+") #Tem no segundo 
-        elif "_Comment" in rev or "_Comment" in rev_gd:
+                rev_gd = rev_gd.replace("+","") #Tem no segundo 
+        if "_Comment" in rev or "_Comment" in rev_gd:
             rev_com = True
             try:
-                rev = rev.strip("_Comment") #Se não tem * no primeiro,
+                rev = rev.replace("_Comment","") #Se não tem * no primeiro,
                 try:
-                    rev_gd = rev_gd.strip("_Comment") #Tem no segundo
+                    rev_gd = rev_gd.replace("_Comment","") #Tem no segundo
                 except:
                     pass
             except:
-                rev_gd = rev_gd.strip("_Comment") #Tem no segundo     
-        else:
-            rev_com = False
-            
+                rev_gd = rev_gd.replace("_Comment","") #Tem no segundo
+        
+        if "_CMM" in rev or "_CMM" in rev_gd:
+            rev_com = True
+            try:
+                rev = rev.replace("_CMM","") #Se não tem * no primeiro,
+                try:
+                    rev_gd = rev_gd.replace("_CMM","") #Tem no segundo
+                except:
+                    pass
+            except:
+                rev_gd = rev_gd.replace("_CMM","") #Tem no segundo
+                
+        if "%2B" in rev or "%2B" in rev_gd:
+            rev_com = True
+            try:
+                rev = rev.replace("%2B","") #Se não tem * no primeiro,
+                try:
+                    rev_gd = rev_gd.replace("%2B","") #Tem no segundo
+                except:
+                    pass
+            except:
+                rev_gd = rev_gd.replace("%2B","") #Tem no segundo
+        
     except:
         pass
     try:
@@ -241,34 +263,39 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
     OS ERRADA - Indica que a ultima revisão de documento foi cadastrada em outra OS, então o programa gera novo cadastro (POST)
     REV - Revisão da GR menor ou igual a revisão do greendocs, documento vai para LD r
     """
-    global tipo_item, authen, os, url_cons
+    global tipo_item, authen, os, url_cons, main_url
     
-    if type(documento) != str and ".0" in str(documento):
+    if type(documento) != str or ".0" in str(documento)[-2:]:
         try:
             documento = str(int(documento))
         except:
             pass
-        
+    
+    re = "https://"+main_url+"/api/v2/items?NomeDocumento=" + str(documento) + "&TipoItem="+str(tipo_item)
     #print("\n\nCONSULTA DO DOCUMENTO:"  + str(documento))
-    try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa C-07-835462-024-K-DRW-0375
-        #
-        req = get("https://"+main_url+"/api/v2/items?NomeDocumento=" + str(documento) + "&TipoItem="+str(tipo_item), auth=authen)
+    try: #Estava dando erro de DLL, nas seguintes: getcwd()+r"\DLL\libcrypto-1_1-x64.dll",getcwd()+r"\DLL\libssl-1_1-x64.dll aí deu boa
+        req = get(re, auth=authen)
     except Exception as err:
         messagebox.showerror("Erro!",err)
         return "conex"
     
+    if req.text == "":
+        av = "O texto da requisição voltou vazia! Esse erro é faltal, entre em contato com a W3K, a requisição foi:"
+        messagebox.showerror("Erro!",f"{av} {re}! O código de status é {req.status_code}!")
+        exit
+        
     # Atividades que indicam que o item encontra-se em revisão
     em_revi = ("Em Revisao" in req.text  or "Alterar sem Subir Revisão" in req.text or "Alterar sem Revisao" in req.text or "Aguardando Emissão" in req.text or
-               "Em aprovação EXT" in req.text or "Aprovado EXT" in req.text or "Cadastrado" in req.text or "Aguardando Emissão EXT" in req.text or
+               "Em aprovação EXT" in req.text or "Aprovado EXT" in req.text or "Aguardando Emissão EXT" in req.text or
                "Upload Responsável EXT" in req.text or "Verificação Documentação EXT" in req.text or "Em Alteração EXT" in req.text or 
                "Em_Alteracao" in req.text or "Aprovado_EXT" in req.text or "Em_aprovacao" in req.text or "Verificacao_Documentacao" in req.text or
                "Upload_Responsavel" in req.text)
-    #print(em_revi)
+    
     req_certa = ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200))
-    #print(req_certa)
+    
     if req_certa and not("Com Comentários" in req.text) and not(em_revi): 
         #Se o documento estiver cadastrado e a resputa for 200 (online)
-        if ("Finalizadoext" in req.text or "Disponivel_para_informacao" in req.text): 
+        if ("Finalizadoext" in req.text or "Disponível para informação" in req.text):
             #Se for nulo, o documento deve ser liberado pelo setor de documentação
             print('A OS É = ' + str(os))
             if (str(os) in req.text): #Resolve o problema com as OS 
@@ -276,7 +303,7 @@ def cons_nome(documento, rev): #Essa função consulta cadastro por meio do nome
                 try: #Tenta consultar a revisão pelo ID da revisão 
                     id_rev = req.text.split('ID_Revisao":')[1].split(",")[0].strip('"')
                     req_rev = get("https://"+main_url+"/api/v2/items?ID_Revisao=" + str(id_rev) + "&TipoItem="+str(tipo_item), auth=authen)
-                    if "No document with ID" in req_rev.text: #Se não encontrou usa num cliente mesmo
+                    if "No document with ID" in req_rev.text or "An error has occurred." in req_rev.text: #Se não encontrou usa num cliente mesmo
                         rev_gd = req.text.split('Revisao_do_cliente":')[1].split(",")[0].strip('"')
                     else: #Se por algum MILAGRE encontrar, então a revisão correta é retornada
                         rev_gd = req_rev.text.split('"Numero_Revisao":')[1].split(",")[0].strip('"')
@@ -612,7 +639,11 @@ def pload_com(val_pasta,num_os,tipoitem,**kwargs): # Globaliza os dados e chama 
     os = num_os
     pasta = val_pasta
     upload_lds("Lista_Doc_COMENTADOS_",label = kwargs.get("label"))
-    
+
+def upload_mat(nome_lista,**kwargs):
+    global dir_doc, tipo_item, authen, user_final, os, cadastro, pasta, main_url, header, hj    
+    pass
+
 def upload_lds(nome_lista,**kwargs):
     """
     Tal função realiza upload dos dois tipos de listas no greendocs, tanto as Novas quantos as com revisão letra em formato de LD.
@@ -625,13 +656,12 @@ def upload_lds(nome_lista,**kwargs):
     windup = True  # Variável de controle do tipo de LD
     disciplinas = cadastro.parse(sheet_name=1) #Carrega o book das disciplinas
 
-    txt_dt = open(dir_doc+"/Relatorio_tempo.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
-    txt_dt.write("TEMPO DE CADASTRO: ")
-
     dir_FILE = askopenfilename()
     try:
         FILE = dir_FILE.split("/")[-1]
         dir_doc = dir_FILE.replace("/"+FILE,"")
+        txt_dt = open(dir_doc+"/Relatorio_tempo.txt", "w") #Abre o arquivo TXT ou cria um novo caso não esteja criado
+        txt_dt.write("TEMPO DE CADASTRO: ")
         arqs = listdir(dir_doc)
         lista_novos = FILE
         #print(lista_novos)
@@ -690,8 +720,10 @@ def upload_lds(nome_lista,**kwargs):
                         else:
                             arq_tx_new = arq_name #O arquivo não está na lista
                         next
-                    
-                    arqs.remove(arq_lin) #Remove o arquivo da lista de arquivos, impossibilitanto repetição
+                    try:
+                        arqs.remove(arq_lin) #Remove o arquivo da lista de arquivos, impossibilitanto repetição
+                    except:
+                        pass
                     
                     print("Arquivo da linha: "+str(arq_lin))
                     if arq_lin: #Se o arquivo da linha não for vazio
@@ -781,10 +813,13 @@ def upload_lds(nome_lista,**kwargs):
                             if ";;" in tg:
                                 tg = tg.replace(";;","")
                             tag = tg
-                            
+                            """
                             if ".0" in rev_doc:
-                                rev_doc.replace(".0","")
+                                rev_doc = rev_doc.replace(".0","")
                             
+                            if "_CMM" in rev_doc:
+                                rev_doc = rev_doc.replace("_CMM","")
+                            """
                             # Será cadastrado manualmente no sistema do GD
                             if autor == "A1":
                                 autor = "A1 Engenharia"
@@ -812,11 +847,13 @@ def upload_lds(nome_lista,**kwargs):
                             
                             rev_ant = rev_anterior(cod,rev_doc) #Determina a revisão anterior do documento
                             
+                            print(campos_text)
+                            
                             # ,"Pastas":"Externos"
                             rev_url = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&AtividadeDestino=Upload_Responsavel&RevisaoDocumento={rev_ant}'
                             req_rev = put(rev_url, auth=authen)
-                            update_url = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
-                            update_url += f'&Campos='+campos_text+'&GerarRevisao=SIM'
+                            update_url = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&Usuario={user_final}'
+                            update_url += f'&Campos={campos_text}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM'
                             
                             url = f'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                             req_pdate = put(update_url, auth=authen, headers = header)
@@ -994,7 +1031,11 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                     qtd_gr +=1
                     
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
-                if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
+                
+                gr_sim = (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13) #Se é uma GR
+                mto_sim = ".mto" in FILE# Se é lista de materias                
+                
+                if gr_sim and not(mto_sim): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
                     book = xlrd.open_workbook(dir_doc + "/" + FILE) #abre a workbook que contém o arquivo da vez
                     nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
                     lis_doc = book.sheet_by_index(0) #Encontra a primeira planilha
@@ -1092,9 +1133,12 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 elif "**" in rev_doc: # Se houver dois asteriscos na revisão da GR, trocar por .0
                                     rev_doc = f'{rev_doc[0]}'+".0"
                                     finalidade_final = "Com Comentários"
-                                elif ".0" in rev_doc:
+                                elif ".0" in rev_doc and not(rev_doc.count(".")>1) and (len(rev_doc)<5): #Bizarrices da data, tem revisão com data MEEEEEEE
                                     rev_doc = rev_doc.replace(".0","")
-                                
+                                elif "+" in rev_doc:
+                                    rev_doc = rev_doc.replace("+","%2B")
+                                elif "&" in rev_doc:
+                                    rev_doc = rev_doc.replace("&","%26")
                                 #Tratativa da finalidade do documento
                                 if lis_doc.cell(rowx=i,colx=11).value == "Certified":
                                     finalidade_final = "Certificado"
@@ -1104,13 +1148,13 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                 hj = hoje[8:10]+hoje[4:8]+hoje[0:4]+hoje[10:]
                                 prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                                 pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
-                                titulo = lis_doc.cell(rowx=i,colx=6).value + " / " + lis_doc.cell(rowx=i,colx=7).value
+                                titulo = lis_doc.cell(rowx=i,colx=6).value.replace("&","%26") + " / " + lis_doc.cell(rowx=i,colx=7).value.replace("&","%26")
                                 cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
                                 
                                 #Tratativas do código
                                 try:
-                                    if type(cod) != str or ".0" in str(cod):
-                                        cod = str(int(cod))
+                                    if type(cod) != str or ".0" in str(cod)[-2:]:
+                                        cod = str(int(cod)).strip(".0")
                                 except:
                                     pass
                                 
@@ -1173,7 +1217,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     rev_doc2 = rev_doc
                                 
                                 if rev_and: #Se a revisão veio da Andritz, rev do cliente 1 vira a que veio da GR
-                                    rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value)
+                                    rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value).replace("%2B","")
                                 
                                 #Gera o dataframe principal com todos os casos
                                 df = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
@@ -1242,10 +1286,11 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             req_pdate = post(update_url, auth=authen, headers = header)
                                             #Upload do arquivo, como atualização do ultimo post
                                             urlf = f'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
+                                            
                                             try:
                                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                                 r = put(urlf,files=up,auth=authen)
-                                                if "3" in r.text or "404" in r.text:
+                                                if "3" in r.text or "404" in r.text or ". Path " in r.text:
                                                     arq_blank.append("O arquivo ("+str(arq_lin)+") NOVO de código: " +str(cod)+ " Apresentou no Upload o status: \n" +str(r.text)+" Cod.req = "+str(r.status_code)+"\nGR: " + str(FILE.strip(".xlsx")))
                                                 else: #Se n deu erro, coloca codigo e disciplina na lista
                                                     if main_url == "greendocs.a1.ind.br":
@@ -1283,6 +1328,13 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     cadastrado = True
                                     cod = lis_doc.cell(rowx=i,colx=3).value
                                 
+                                #Tratativas do código, sim, uma segunda vez pois se o código 
+                                try:
+                                    if type(cod) != str or ".0" in str(cod)[-2:]:
+                                        cod = str(int(cod)).strip(".0")
+                                except:
+                                    pass
+                                
                                 if (cons_nome(cod,rev_doc) == "conex"): 
                                     #Se a função retornar conex, significa que houve algum problema de conexão, então o ciclo é interrompido
                                     messagebox.showinfo("Aviso","O servidor do greendocs provavelmente está fora do ar, tente novamente mais tarde!")
@@ -1315,8 +1367,9 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                         campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                         campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
                                         campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
-                                        update_url = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
-                                        update_url +='&Campos='+str(campos_text)
+                                        update_url = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&Campos={campos_text}&RevisaoDocumento={rev_doc}'
+                                        
+                                        nao_disp = "\nE não apresentou nome disponível, contudo foi cadastrada para análise em LD_TODOS e ld_cad. GR: "
                                         
                                         if cons_nome(cod,rev_doc)=="OS ERRADA": # Se o item estiver na OS errada, cria novo com método POST
                                             
@@ -1336,7 +1389,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                                             req_pdate = post(new_gr_url, auth=authen, headers = header)
                                                             cod = n_cliente_2 # Atualiza o código
                                                         else: #Se os dois forem vazios, gera log de erro
-                                                            arq_blank.append("O arquivo ("+str(arq_lin)+") de código: " +str(cod)+ " Não está cadastrada na OS: " +str(num_os)+"\nE não apresentou nome disponível, contudo foi cadastrada para análise em LD_TODOS e ld_cad. GR: " + str(FILE.strip(".xlsx")))
+                                                            arq_blank.append('O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {num_os} {nao_disp} {FILE.strip(".xlsx")}')
                                                             next #Pula ao próximo arquivo sem fazer upload
                                             elif n_cliente_2: # Tenta com o cliente 2 se cliente 1 for vazio
                                                 if not(cons_nome(n_cliente_2,rev_doc)): # Se não estiver cadastrado
@@ -1345,7 +1398,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                                     req_pdate = post(new_gr_url, auth=authen, headers = header)
                                                     cod = n_cliente_2 # Atualiza o código
                                             else: #Se os dois forem vazios, gera log de erro
-                                                arq_blank.append("O arquivo ("+str(arq_lin)+") de código: " +str(cod)+ " Não está cadastrada na OS: " +str(num_os)+"\nE não apresentou nome disponível, contudo foi cadastrada para análise em LD_TODOS e ld_cad. GR: " + str(FILE.strip(".xlsx")))
+                                                arq_blank.append(f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {num_os} {nao_disp} {FILE.strip(".xlsx")}')
                                                 next #Pula ao próximo arquivo sem fazer upload
                                         else: # Atualiza com metodo put
                                             #Update dos campos do arquivo
@@ -1378,7 +1431,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             print("\n---------------------cad---------------------\n")
                                             #print("Texto do pDate: " + req_pdate.text)
                                             print("CÓDIGO = " + str(cod))
-                                            print("Pdate Status: ",req_pdate.status_code)
+                                            #print("Pdate Status: ",req_pdate.status_code)
                                             print("\n ARQUIVO: " + dir_doc + "/" + arq_lin + "\n")
                                             print("Texto Upload: "+r.text)
                                             print("Texto do Update: "+req_up.text)
@@ -1428,6 +1481,8 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                         print(f"Deu erro no cadastro desso arquivo de tempo: {ex}")
                     
                     gr_ok += 1
+                elif ".mto" in FILE:
+                    print("MTO")
             
             lb_qtd.configure(text="Barra de Progresso: "+str(gr_ok)+"/"+str(qtd_gr),anchor="center") #Atualiza progresso total
             label.update()
@@ -1435,6 +1490,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
             try: #Tenta salvar
                 p = 0
                 if gera_novo == True: 
+                    ld1.drop_duplicates()
                     ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o 
                     #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
                     #ldcad = DataFrame({"COD":[dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx"],"DATA":[hj],"USER":[user_final]})
@@ -1442,16 +1498,19 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                     ld_gerada = True
                     p += 1
                 if gera_cad == True:
+                    ld2.drop_duplicates()
                     ld2.to_excel(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     #ldcad = DataFrame({"COD":[dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx"],"DATA":[hj],"USER":[user_final]})
                     #cadastra_LD(ldcad)
                     ld_gerada = True
                     p += 1
                 if gera_letra == True:
+                    ld3.drop_duplicates()
                     ld3.to_excel(dir_doc+"/Lista_Doc_COMENTADOS_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
                     p += 1
                 if gera_rev == True:
+                    ld4.drop_duplicates()
                     ld4.to_excel(dir_doc+"/Lista_Doc_REV_MENOR_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
                     p += 1
@@ -1469,33 +1528,33 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                 label.update()
             if ld_gerada: 
                 #Verifica pendência:
-                try:
+                try: #Tenta verificar as pendências da lista de todos
                     ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                     ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                     ver_pend(ld_todas_xlrd,"Lista_Pend_Todos_") 
-                except:
-                    try:
+                except: #Se não conseguir,
+                    try: #Tenta verificar na lista dos cadastrados
                         ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                         ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                         ver_pend(ld_todas_xlrd,"Lista_Pend_Cadastrados_") 
-                    except:
-                        try:
+                    except: #Em caso de falha o ufalta de arquivo
+                        try: #Tenta verificar na lista dos novos
                             ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                             ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                             ver_pend(ld_todas_xlrd,"Lista_Pend_Novos_") 
-                        except:
-                            try:
+                        except: #Se não conseguiu por qualquer razão,
+                            try: #Verifica na dos comentados
                                 ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_COMENTADOS_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                                 ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                                 ver_pend(ld_todas_xlrd,"Lista_Pend_Comentados_") 
-                            except:
-                                try:
+                            except: #Já sabe
+                                try: #Sim,
                                     ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_REV_MENOR_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                                     ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                                     ver_pend(ld_todas_xlrd,"Lista_Pend_REV_MENOR_")
-                                except:
-                                    pass
-                
+                                except: #Se nada deu certo, então avisa o usuário para ele dizer 'SIM'
+                                    messagebox.showinfo("Aviso","Não foi possível verificar as pendências!")
+
                 if disc_doc.size > 0: #Se o dataframe não estiver vazio, dispara e-mail
                     try: #Tenta enviar e-mail
                         label.place(width=400)
@@ -1507,7 +1566,8 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                         label.configure(text="Erro ao Enviar e-mails")
                         label.update()
                         sleep(2)
-                        messagebox.showwarning("Erro ao enviar E-mails",f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
+                        if not("connect" in str(ex)):
+                            messagebox.showwarning("Erro ao enviar E-mails",f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
                         
                 #Informa o usuário
                 label.place(width=400)

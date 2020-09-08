@@ -75,14 +75,7 @@ def Autoriza():
     users = open(r"P:\APL\SEA\A1Ferramentas\load.txt")
     usuarios = users.read() #Lê o txt e verifica 
     if GetUser() in usuarios: #Se o usuário está na lista de usuários
-        messagebox.showinfo("Aviso","SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS") 
-        path = askdirectory() #Pede a pasta ao usuário
-        loads = "/A1_LOAD_"+GetUser().replace(".","_")+"/" # Cria o caminho dos downloads
-        book_path = path+loads #Cria o caminho do book
-        try: #Tenta criar o diretório
-            os.mkdir(book_path)
-        except:
-            pass
+        
         return True
     else: #Se não for autorizado, retorna falso e já era
         return False
@@ -99,11 +92,20 @@ def ler():
             messagebox.showerror("ERRO FATAL!","A planilha padrão não se encontra no caminho: " + FILE + "Selecione a planilha")
             exit
 
+    messagebox.showinfo("Aviso","SELECIONE A PASTA ONDE OS DOWNLOADS SERÃO REALIZADOS") 
+    path = askdirectory() #Pede a pasta ao usuário
+    loads = "/A1_LOAD_"+GetUser().replace(".","_")+"/" # Cria o caminho dos downloads
+    book_path = path+loads #Cria o caminho do book
+    try: #Tenta criar o diretório
+        os.mkdir(book_path)
+    except:
+        pass
+
     NDown = [] # Cria lista dos suportes não baixados
     book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
     nomes = book.sheet_by_index(-1) #Encontra a primeira planilha
     Ok = True #Cria variável de controle sobre o sucesso de download ou n
-    
+    tipo_item = 30047
     try:
         DCs = book.sheet_by_index(4) #Tenta abrir a plan 4 
     except:
@@ -115,12 +117,13 @@ def ler():
             
             nome = nomes.cell(rowx=i, colx=0).value #Pega apenas dados da primeira coluna
             nomef = formatar(nome,i) #Formata o nome inserido pelo usuário no excel para o formato padrão do Greendocs
+            print(nomef)
             if nomef == "m" or nome == "": # Se o formato estiver uma M, ele interrompee segue ao próximo
                 next
             
-            dw = download(nome,path)
+            dw = download(nome,path,tipo_item)
             if dw == nome: #Se o nome foi retornado no download, irá tentar com o nome formatado
-                Ok = download(nomef,path) #Realiza o download do item da vez
+                Ok = download(nomef,path,tipo_item) #Realiza o download do item da vez
                 #Ok = download(nome,Ok,path) #Realiza o download do item da vez
                 if not Ok and nome != "":
                     NDown.append(nome)
@@ -131,7 +134,7 @@ def ler():
             DC = DCs.cell(rowx=i, colx=1).value #Pega apenas dados da primeira coluna
             if(DC.__len__()==5 or DC.__len__()==6): #Verifica se a célula não está vazia, contemplando DCXXX e DCEXXX
                 nomeDc = formatarDC(DC,i) #Formata o nome inserido pelo usuário no excel para o formato padrão do Greendocs
-                Ok = download(nomeDc,path) #Realiza o download do item da vez
+                Ok = download(nomeDc,path,tipo_item) #Realiza o download do item da vez
                 if not Ok and DC != "":
                     NDown.append(DC) #Coloca o nome que n foi baixado na variável global para gerar o txt
         #if Ok == True:
@@ -187,17 +190,20 @@ def formatarDC(sup,n):
     else:
         return messagebox.showinfo("Aviso", "Erro no formato do suporte localizado na linha "+str(n+1)+" do Excel")
 
-def download(Nome,path): # Realiza o download dos documentos compactados
-    global NDown #Declara a lista dos não baixados
-    #if V: #Se a verificação for verdadeira, prossegue para manipulações da API
-    url = "https://greendocs.a1.ind.br/api/v2/files?NomeDocumento="+str(Nome)+"&TipoItem=30047"
+def download(Nome,path,tipo_item): # Realiza o download dos documentos compactados
+    
+    url = f"https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={Nome}&TipoItem={tipo_item}"
     req = get(url,auth=auth_gd()) # Tenta download do item no greendocs qualidade
-    print(req.status_code) #Imprime no console o status
-
+    #print(req.text) #Imprime no console o status
+    
     if req.status_code == 200 or req.status_code == 204: #Se deu boa, faz download
-        url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem=30047'
+        url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem={tipo_item}'
         request1 = get(url, auth=auth_gd()) #Requisição para consulta do nome do documento
-        arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']+".zip"
+        
+        if ".zip" in request1.json()['Arquivos'][0]['Nome_Arquivo']:
+            arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']
+        else:
+            arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']+".zip"
         try:
             with open(arq, 'wb') as f:
                 f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
@@ -208,7 +214,7 @@ def download(Nome,path): # Realiza o download dos documentos compactados
         return True #Encerra e retorna que deu certo
     
     else: #Se não funcionou o download retorna o nome e a função é chamada novamente para tentar com nome diferente
-        print("Errado Code: " + str(Nome))
+        print(f"Errado Code: {Nome} e status: {req.status_code}")
         return Nome
 
 def gerar_book(down): #Função que cria o book em PDF
