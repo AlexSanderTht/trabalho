@@ -7,7 +7,6 @@ Created on Wed Jul 17 16:18:13 2019
 from pyodbc import connect
 from csv import writer
 
-from a1ferramentas_a1rev import remove_dup_str
 
 def rmv_dup(text):
     """

@@ -1,2 +1,11 @@
+#Compilados
 *.pyc
-weba1/db.sqlite3
+#Pycharm
+.idea/
+#Verificador de bugs
+.pylint.d
+#ignora o banco
+db.sqlite3
+migrations
+#celery
+celerybeat*

@@ -13,8 +13,8 @@ from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 from time import strftime
 from pyodbc import connect
 #Blibiotecas da A1
-from a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
-from a1ferramentas_a1tip import soma_tip, imprimir_tip
+from weba1.weba1.a1ferramentas_a1rev import carregar_excel, revisar_excel, verifica_valor, fc_extrato
+from weba1.weba1.a1ferramentas_a1tip import soma_tip, imprimir_tip
 from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1pro import soma_cabos, gerar_mat, completa_tip, op_tip
 from a1ferramentas_a1book import new_book
@@ -25,10 +25,10 @@ from a1ferramentas_a1lst_pri import soma_lst_pri, imprimir_lst_pri
 from a1ferramentas_a1lst_iso import soma_lst_iso, imprimir_lst_iso
 from a1ferramentas_a1mat_list_sec import soma_mat_lst, imprimir_mat_lst
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
-from a1ferramentas_a1rev_pdf import compare_path
+from weba1.weba1.a1ferramentas_a1rev_pdf import compare_path
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
-from a1ferramentas_a1robodoc import check_files
+from weba1.weba1.a1ferramentas_a1robodoc import check_files
 #from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'

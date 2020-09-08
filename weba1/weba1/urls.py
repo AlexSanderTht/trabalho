@@ -14,15 +14,20 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-import sys
-sys.path.append('U:/Programas/A1/a1ferramentas')
-from views import (home, robodoc, manual, bar)
+from django.urls import path, include
+from .views import (home, manual, bar, download, robodoc, a1mat_list, a1rev, a1revpdf, a1tip)
+
 
 urlpatterns = [
     path('', home),
     path('admin/', admin.site.urls),
-    path('robodoc/', robodoc, name='robodoc'),
+    path('celery-progress/', include('celery_progress.urls')),
     path('bar/', bar, name='bar'),
+    path('download/', download, name='download'),
     path('manual/', manual),
+    path('robodoc/', robodoc, name='robodoc'),
+    path('a1mat_list/', a1mat_list, name='a1mat_list'),
+    path('a1rev/', a1rev, name='a1rev'),
+    path('a1revpdf/', a1revpdf, name='a1revpdf'),
+    path('a1tip/', a1tip, name='a1tip'),
 ]

@@ -10,8 +10,6 @@ alter table tb_material drop index material_short_desc;
 
 select * from tb_material where material_extra_1 = 'RCA12U0300025031' and material_code = 'RCA12U121031';
 select * from tb_material where material_id = 241860;
-<<<<<<< HEAD
-=======
 
 select * from tb_material where material_extra_1 = 'RCA12U0300025031';
 
@@ -23,4 +21,3 @@ select * from tb_material;
 SELECT material_id, material_code, material_extra_1, COUNT(*) occurrences
 FROM tb_material where material_extra_1 != '-' and material_extra_1 != ''
 GROUP BY material_extra_1 HAVING COUNT(*) > 1;
->>>>>>> d908eba01c274f5a79a2f242179c424ba7e8281c
