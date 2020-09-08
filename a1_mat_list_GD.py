@@ -17,7 +17,6 @@ from a1ferramentas_a1listdoc import auth_gd, GetUser
 
 font = QFont("Tahoma",10) #Cria fonte padrão
 font_gnd = QFont("Tahoma",12) # Definição da fonte a ser utilizada
-icons = "P:/APL/SEA/A1Ferramentas/icons/"
 oss = ["","2121","2140"]
 cods = ["","BPL-{os}",""]
 areas = ["sim","Todas"]

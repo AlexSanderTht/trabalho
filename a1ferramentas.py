@@ -5,20 +5,18 @@ pdfam
 @author: luiz.rocha
 @author: marcelo.filho
 """
-from os import startfile, listdir
-from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
-                     Listbox, PhotoImage)
-from tkinter.filedialog import askdirectory, askopenfilename
+from os import startfile
+from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, StringVar, LabelFrame, PhotoImage)
+from tkinter.filedialog import askdirectory
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from time import strftime
-from pyodbc import connect
+#from pyodbc import connect
 #Blibiotecas da A1
-from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1load import ler, Autoriza, merge
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
+import webbrowser
 #from pandas import ExcelFile
 #from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
 #getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
@@ -38,6 +36,17 @@ def GetUser():
     usuario = user[9:-8]     #+"@a1.ind.br" #Caso o e-mail seja requerido
     return usuario
 
+def a1web_open(): #Abre a aplicação web
+
+    try: #Tenta no mozilla
+        fire = "C:\\Program Files\\Mozilla Firefox\\firefox.exe"
+        webbrowser.Mozilla(fire).open("ferramentas.a1.ind.br/")
+    except:
+        try: #Tenta no google
+            chrome = 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe %s'
+            webbrowser.get(chrome).open("ferramentas.a1.ind.br/")
+        except: #Vai no dinossauro
+            webbrowser.open("ferramentas.a1.ind.br/")
 
 def a1book_open():
     """
@@ -164,7 +173,7 @@ class Explica(object):
         
     def enter(self, event=None):
         lf4 = LabelFrame(root) #Recria o labelFrame 3
-        lf4.place(width=360,height=50,x=0,y=200) #Posiciona o LabelFrame 3
+        lf4.place(width=360,height=50,x=0,y=100) #Posiciona o LabelFrame 3
         lb0 = Label(lf4, wraplength=350, text=self.text, justify='left', 
                        background="#f58c32", relief='solid', borderwidth=1,
                        font=("times", "11", "normal"), fg="#FFFFFF") #Escreve a mensagem explicativa e escreve no label0 desse frame
@@ -172,7 +181,7 @@ class Explica(object):
 
     def close(self, event=None):
         lf4 = LabelFrame(root)
-        lf4.place(width=360,height=50,x=0,y=200)
+        lf4.place(width=360,height=50,x=0,y=100)
         lb0 = Label(lf4, wraplength=350, text="Posicione o cursor sobre um botão para visualizar aqui sua funcionalidade", justify='left',
                     background='#e5e5e5', relief='solid', borderwidth=1,
                     font=("times", "11", "normal"))
@@ -187,7 +196,7 @@ root.resizable(False,False)
 root.title("A1Ferramentas, Olá "+ Usuario)
 root.iconbitmap(exe_path+"icons/A1Ferramentas.ico")
 w = 360 # Largura da tela da interface
-h = 250 # Altura da tela da interface
+h = 150 # Altura da tela da interface
 bg = Canvas(root, bg="white", width=w, height=h)
 # Altura e largura da tela em que o programa está rodando
 ws = root.winfo_screenwidth() # largura da tela
@@ -198,6 +207,8 @@ y = (hs/2) - (h/2)
 # Posiciona o centro da interface no centro da tela
 root.geometry('%dx%d+%d+%d' % (w, h, x, y))
 #Importando as imagens dos botões
+
+A1Web = PhotoImage(file = exe_path+"icons/btnA1Web.png")
 A1Book = PhotoImage(file = exe_path+"icons/btnA1Book.png")
 A1Load = PhotoImage(file = exe_path+"icons/btnA1Load.png")
 A1Manual = PhotoImage(file = exe_path+"icons/btnA1Manual.png")
@@ -205,43 +216,41 @@ A1ListDoc = PhotoImage(file = exe_path+"icons/btnA1ListDoc.png")
 A1Verify = PhotoImage(file = exe_path+"icons/A1Verify.png")
 
 lf1 = LabelFrame(root)
-lf1.place(width=360,height=200,x=0,y=0)
-b5 = Button(lf1)
-b5.config(image=A1Book, command=a1book_open, width="100", height="40", bd=0)
-b5.place(x=128.5, y=51.5)
-button5_ttp = Explica(b5, "Agrupa as planilhas de vários arquivos do excel em um único arquivo.")
-b7 = Button(lf1)
-b7.config(image=A1Load, command=a1_load_open, width="100", height="40", bd=0)
-b7.place(x=7, y=101.5)
-button7_ttp = Explica(b7, "Realiza download automático de documentos do Greendocs provenientes de uma pasta do Excel.")
-b0 = Button(lf1)
-b0.config(image=A1Manual, command=a1fer_open, width="100", height="40", bd=0)
-b0.place(x=250, y=101.5)
-button0_ttp = Explica(b0, "Abre o manual do a1ferramentas.")
+lf1.place(width=360,height=100,x=0,y=0)
 
-b9 = Button(lf1)
-b9.config(image=A1ListDoc, command=a1_ListDoc_open, width="100", height="40", bd=0)
-b9.place(x=128.5, y=151.5)
-button9_ttp = Explica(b9, "Abre o a1ListDoc para gerar listas de documentos e realizar Uploads no GreenDocs.")
-b10 = Button(lf1)
-b10.config(image=A1Verify, command=a1_verify_open, width="100", height="40", bd=0)
-b10.place(x=7, y=151.5)
-button10_ttp = Explica(b10, "Abre o a1Verify para verificar Falhas em PDF´s.")
+b0 = Button(lf1)
+b0.config(image=A1Web, command=a1web_open, width="100", height="40", bd=0)
+b0.place(x=7, y=4)
+button9_ttp = Explica(b0, "Abre o A1Web que contém as ferramentas: A1RoboDoc, A1Rev, A1RevPDF, A1MatList e A1Tip.")
+b1 = Button(lf1)
+b1.config(image=A1Book, command=a1book_open, width="100", height="40", bd=0)
+b1.place(x=128, y=4)
+button1_ttp = Explica(b1, "Agrupa as planilhas de vários arquivos do excel em um único arquivo.")
+b2 = Button(lf1)
+b2.config(image=A1Load, command=a1_load_open, width="100", height="40", bd=0)
+b2.place(x=7, y=50)
+button2_ttp = Explica(b2, "Realiza download automático de documentos do Greendocs provenientes de uma pasta do Excel.")
+b3 = Button(lf1)
+b3.config(image=A1Manual, command=a1fer_open, width="100", height="40", bd=0)
+b3.place(x=247, y=4)
+button3_ttp = Explica(b3, "Abre o manual do a1ferramentas.")
+
+b4 = Button(lf1)
+b4.config(image=A1ListDoc, command=a1_ListDoc_open, width="100", height="40", bd=0)
+b4.place(x=128, y=50)
+button4_ttp = Explica(b4, "Abre o a1ListDoc para gerar listas de documentos e realizar Uploads no GreenDocs.")
+b5 = Button(lf1)
+b5.config(image=A1Verify, command=a1_verify_open, width="100", height="40", bd=0)
+b5.place(x=247, y=50)
+button5_ttp = Explica(b5, "Abre o a1Verify para verificar Falhas em PDF´s.")
 lf4 = LabelFrame(root)
-lf4.place(width=360,height=50,x=0,y=200)
+lf4.place(width=360,height=50,x=0,y=100)
 lb0 = Label(lf4, wraplength=350, text="Selecione um botão para visualizar aqui sua funcionalidade", justify='left',
                        background='#e5e5e5', relief='solid', borderwidth=1,
                        font=("times", "11", "normal"))
 lb0.place(width=350, height=40, x = 2.5, y = 2.5)
-try:
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
-    cursor = con.cursor()
-except Exception as ex:
-    #try:
-    #    con = connect("DRIVER={MySQL ODBC 5.314 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
-    #    cursor = con.cursor()
-    #except Exception as ex:
-    messagebox.showinfo("Aviso", "Você não tem os drivers necessários para utilizar todas as ferramentas! \nO erro foi: "+str(ex))
+
+messagebox.showinfo("Aviso!","As ferramentas estão em processo de migração e encontram-se disponíveis na Web! Se sentir falta de alguma ferramenta acesse através do botão A1Web!")
 
 bg.pack()
 root.mainloop()

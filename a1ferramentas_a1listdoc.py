@@ -33,10 +33,6 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para puter
 2. Como ficou a questão da pasta com a equipe W3K, alguma evolução?
 3. Quando eu testar o upload de documentos, terei suporte para saber se está tudo cadastrado corretamente?
 
-SENHA ELIANA
-eliane.maeda@
-aNes3011
-
 https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-5494&TipoItem=30029
 https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=ADT-2020-00010&TipoItem=30059
 
@@ -139,6 +135,7 @@ def m_rev(rev,rev_gd):
         
         if "_CMM" in rev or "_CMM" in rev_gd:
             rev_com = True
+            
             try:
                 rev = rev.replace("_CMM","") #Se não tem * no primeiro,
                 try:
@@ -582,7 +579,7 @@ def env_mail(env_email,emails,subject,texto,smtp_server,port):
     message["Auto-Submitted"] = "yes"
     message["X-Auto-Response-Suppress"] = "OOF, DR, NDR, RN, NRN"
     message["Procedence"]= "bulk"
-    message["X-A1-App"] = "ListDoc v1.5.8"
+    message["X-A1-App"] = "ListDoc v1.7.0"
     message.attach(MIMEText(texto, "plain")) #Anexa a mensagem ao e-mail
     
     #context = ssl.create_default_context()
@@ -1068,6 +1065,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                        (arq_name in str(lis_doc.cell(rowx=i,colx=2).value)) or (arq_name in str(lis_doc.cell(rowx=i,colx=3).value))) and not(".zip" in arq and (arq[2]=="-") and 
                                        (len(arq) < 15)):
                                     arq_lin = str(arq) #Arquivo da linha em questão
+                                    FILES.remove(arq_lin) #Para não pegar duas vezes o mesmo arquivo
                                 elif ((".xls" in arq) and (arq[2]=="-") and (len(arq) < 15)) or (".zip" in arq and (arq[2]=="-") and (len(arq) < 15)):
                                     #print(arq)
                                     next
@@ -1256,7 +1254,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     next # Vai direto ao próximo, não faz nada
                                 
                                 #A condição abaixo verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
-                                if (cons_nome(cod,rev_doc) == False):
+                                if (cons_nome(cod,rev_doc) == False and not(cons_nome(cod,rev_doc) == "em_rev" or comentado or comment)):
                                     
                                     if (cons_nome(n_cliente_1,rev_doc) == False):
                                         
@@ -1340,9 +1338,9 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     messagebox.showinfo("Aviso","O servidor do greendocs provavelmente está fora do ar, tente novamente mais tarde!")
                                     break
                                 #A condição abaixo verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
-                                if cons_nome(cod,rev_doc) == "OS ERRADA":
-                                    arq_blank.append("O arquivo: "+ str(arq_lin)+" está presente em outra OS. Com isso, o cod = "+str(cod)+" Foi recriado em paralelo.")
-                                    next
+                                #if cons_nome(cod,rev_doc) == "OS ERRADA":
+                                #    arq_blank.append("O arquivo: "+ str(arq_lin)+" está presente em outra OS. Com isso, o cod = "+str(cod)+" Foi recriado em paralelo.")
+                                #    next
                                 if cons_nome(cod,rev_doc) == "REV":
                                     rev_menor = True
                                 #print("Cadastro: ", (cadastrado == True) and not(gera_novo))
