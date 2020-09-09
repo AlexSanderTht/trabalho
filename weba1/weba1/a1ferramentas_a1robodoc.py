@@ -807,7 +807,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def check_files(self, tipo_item, teste=False, path=None, put_info=True):
+def check_files(self, tipo_item, teste=False, path=None, put_info=False):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -855,7 +855,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
         # Faz a verificação em cada documento.
         report_list = ('Verificação finalizada dos documentos que estavam na atividade '
                        f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
-                       'e que ainda não foram verificados em um intervalo de 30min\n\n')
+                       'e que ainda não foram verificados em um intervalo de 20min\n\n')
         tam = len(list_docs)
         c = 1
         for file, nome_doc, os_doc, clear in list_docs:
