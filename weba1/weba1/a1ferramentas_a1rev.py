@@ -259,12 +259,11 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     title_list = kwargs.get("title_list")
     eng = kwargs.get("eng")    
     if not title_list:
-        if tipo_lista != 'controladoria':
-            ignore_title = ["CAPA", "LEGEND1", "MODELO DE PREENCHIMENTO", "COVER"]
+        if tipo_lista == 'controladoria':
+            title_list = [x for x in pyxl_wb.sheetnames if x.lower() == 'fc']
         else:
-            ignore_title = pyxl_wb.sheetnames
-            ignore_title.remove("FC")
-        title_list = [x for x in pyxl_wb.sheetnames if x not in ignore_title]
+            ignore_title = ["capa", "legend1", "modelo de preenchimento", "cover"]
+            title_list = [x for x in pyxl_wb.sheetnames if x.lower() not in ignore_title]
     if not lini:
         lini=1
     if not sequential:
@@ -300,6 +299,14 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
         if not pd_sheet.empty:            
             pyxl_sheet = pyxl_wb[title]
             pyxl_sheet.sheet_view.view ="pageBreakPreview"
+            # Revisão atual pelo pandas
+            new_sheet = DataFrame(pyxl_sheet.values)
+            new_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
+            new_sheet[key1 - 1] = new_sheet[key1 - 1].astype(str)
+            new_sheet[key2 - 1] = new_sheet[key2 - 1].astype(str)
+            pyxl_shape = new_sheet.shape
+            pyxl_sheet.delete_rows(pyxl_shape[0]+1, pyxl_sheet.max_row+1)
+            pyxl_sheet.delete_cols(pyxl_shape[1] + 1, pyxl_sheet.max_column + 1)
             if rev !=0 and not new_template:
                 del_list = []
                 if key1-1 in pd_sheet.columns:
@@ -359,13 +366,6 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                     pd_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
                     pd_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
                     pd_sheet.reset_index(inplace=True, drop=True)
-                    new_sheet = DataFrame(pyxl_sheet.values)
-                    #new_sheet.fillna(value=np.nan, inplace=True)
-                    #new_sheet = new_sheet.dropna(subset=[key1-1, key2-1])
-                    new_sheet[key1-1] = new_sheet[key1-1].astype(str)
-                    new_sheet[key2-1] = new_sheet[key2-1].astype(str)
-                    #new_sheet.sort_values(by=[key1-1, key2-1], inplace=True)
-                    #new_sheet.reset_index(inplace=True, drop=True)
                     plin=0
                     for values in pd_sheet.values:
                         if values[key1-1] != "nan" and values[key2-1] != "nan":
@@ -660,6 +660,7 @@ def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
     """
     tmp = create_path()
     progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 2, 'Carregando documentos')
     if tipo_lista == 'controladoria':
         pyxl_wb, pd_wb = fc_extrato(arq2)
     else:
@@ -668,7 +669,7 @@ def rev_xlsx(self, arq1, arq2, key1, key2=None, tipo_lista=None, seq=None):
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, 2, seq=seq, tipo_lista=tipo_lista)
     new_template = ospath.join(tmp, 'revisado-' + ospath.basename(arq2))
     pyxl_wb.save(new_template)
-    progress_recorder.set_progress(2, 2, 'Revisando documentos')
+    progress_recorder.set_progress(2, 2, 'Enviando documentos')
     # Faz um zip da pasta com os reports
     zip_file = zip_path(tmp)
     return zip_file

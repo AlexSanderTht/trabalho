@@ -7,5 +7,5 @@
 #ignora o banco
 db.sqlite3
 migrations
-#celery
+celery
 celerybeat*
