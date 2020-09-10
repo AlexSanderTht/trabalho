@@ -6,6 +6,8 @@
 .pylint.d
 #ignora o banco
 db.sqlite3
-#migrations
-#celery
-#celerybeat*
+migrations
+celery
+celerybeat*
+#Ignora logs
+*.log
