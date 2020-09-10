@@ -393,6 +393,7 @@ def ver_zeros(path,**kwargs):
                 pages = convert_from_path(path+arq, poppler_path=poppler_path) #Converte pdf para imagem
             except:
                 next
+                
             arqi = arq.replace(".pdf", "") #Caminho do PDF fonte sem extenção
             pg = 0
             arq_pgs = [] #lista das páginas do arquivo
@@ -448,9 +449,10 @@ def text_img(file): #Função que extrai texto da imagem
     xf, yf = img.size
     imag = array(img)
     remove(file)
-    yi = 0
-    xi = int(0.7*xf)
-    img = imag[yi:yf, xi:xf]  
+    yi = int(0.12*yf)
+    yff = int(0.81*yf)
+    xi = int(0.687*xf)
+    img = imag[yi:yff, xi:xf]
     text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
     return text_data
 
