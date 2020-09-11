@@ -149,7 +149,7 @@ CELERY_BEAT_SCHEDULE = {
     'clear-temp': {
         'task': 'weba1.task_test.clear_temp',
         'schedule': crontab(minute=0, hour=0),
-        'args': (10e6,0)
+        'args': (10e9,2)
     },
     'robodoc-auto-check': {
         'task': 'weba1.a1ferramentas_a1robodoc.check_files',
