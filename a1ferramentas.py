@@ -148,13 +148,11 @@ def a1_load_open():
         messagebox.showinfo("Aviso", "Você não tem autorização para utilizar esse recurso no momento!")
         frame7.destroy()
 
-
 def a1_ListDoc_open():
     a1_list_doc()
     
 def a1_verify_open():
     a1_verify(exe_path)
-
     
 class Explica(object):
     '''

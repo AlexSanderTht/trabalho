@@ -33,7 +33,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para puter
 2. Como ficou a questão da pasta com a equipe W3K, alguma evolução?
 3. Quando eu testar o upload de documentos, terei suporte para saber se está tudo cadastrado corretamente?
 
-https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=C-07-835462-024-X-DRW-5494&TipoItem=30029
+https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-7993&TipoItem=30029
 https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=ADT-2020-00010&TipoItem=30059
 
 Endereço thunderbird:
@@ -53,7 +53,7 @@ from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from zipfile import ZipFile
 from datetime import date, timedelta, datetime
-from time import sleep
+from time import sleep, strftime
 from openpyxl import load_workbook
 import smtplib#ssl #Permite envio automágico de emails
 #from email import encoders
@@ -170,11 +170,11 @@ def m_rev(rev,rev_gd):
         if len(rev) == 10: #Se houver exatamente 10 dígitos na revisão é porque é uma data
             rev_gd_conv = rev_gd.split(".")
             rev_conv = rev.split(".")
-            rev_maior = (rev_gd_conv[2])
+            #rev_maior = (rev_gd_conv[2])
             m = [False,False,False]
             for i in range(2):
                 m[i] = (int(rev_conv[i]) > int(rev_gd_conv[i]))
-            
+                
             if (m[2]): #Se o ano for maior, a revisão é maior, então
                 rev_maior = True
             else: #Se não for maior
@@ -442,7 +442,7 @@ def ver_pend(ldq,name_lis):
     """
     global dir_doc, tipo_item, authen, main_url
 
-    url_cons = f'https://'+main_url+f'/api/v2/items?projeto=30020&idTipoItem={tipo_item}&camposPesquisa='
+    url_cons = 'https://'+main_url+f'/api/v2/items?projeto=30020&idTipoItem={tipo_item}&camposPesquisa='
     url_cons += "{16:'0|_|Docs. Externos - Aguardando Emissão EXT'}"
     pend = get(url_cons,auth=auth_gd())
     
@@ -553,7 +553,9 @@ def envia_email(docs):
         texto += "\nE-mail automático enviado pela ferramenta A1_List_Doc."
         
         emails.append("documentos@a1.ind.br")
-        emails.append(GetMail())
+        
+        if not(GetMail() in emails):
+            emails.append(GetMail())
         
         env_mail(env_email,emails,subject,texto,smtp_server,port) #Envia o e-mail aos destinatários
         
@@ -586,8 +588,7 @@ def env_mail(env_email,emails,subject,texto,smtp_server,port):
     corpo = message.as_string()
     with smtplib.SMTP(smtp_server, port) as server:
         server.sendmail(env_email, emails, corpo.encode("utf-8"))
-    
-    server.quit() #Fecha o servidor após finalizar
+        server.quit() #Fecha o servidor após finalizar
 
 def cadastra_LD(df):
     """
@@ -849,10 +850,10 @@ def upload_lds(nome_lista,**kwargs):
                             # ,"Pastas":"Externos"
                             rev_url = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&AtividadeDestino=Upload_Responsavel&RevisaoDocumento={rev_ant}'
                             req_rev = put(rev_url, auth=authen)
-                            update_url = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&Usuario={user_final}'
+                            update_url = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&Usuario={user_final}'
                             update_url += f'&Campos={campos_text}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM'
                             
-                            url = f'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
+                            url = 'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                             req_pdate = put(update_url, auth=authen, headers = header)
                             print(dir_doc + "/" + arq_lin)
                             
@@ -873,7 +874,7 @@ def upload_lds(nome_lista,**kwargs):
                             
                             # Lança a disciplina individualmente
                             disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
-                            url_disc = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
+                            url_disc = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
                             put(url_disc, auth=authen) #Envia individualmente a disciplina
                             #Após upadte e upload o documento é liberado para aprovação 
                             url_lib = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'
@@ -959,13 +960,18 @@ def upload_lds(nome_lista,**kwargs):
     label.update()
     txt_dt.close() #Fecha o txt de relatório do tempo
     
-def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
-    global dir_doc, ld_gerada, ld, label, cadastro, tipo_item, user_final, main_url, header, os, hj
+def gera_ld(val_pasta,num_os,tipoitem,dir_doc,main_url,user_final,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
+    
+    global label #Vai vir do celery para barra de progresso
+    global main_url #Vira entrada da função
+    global header, user_final, hj #Vou transformar em variável interna
+    
+
     
     tipos_item = cadastro.parse(sheet_name=2)
     tipo_itens = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
     tipo_item = tipo_itens[tipo_itens.index[0]]
-    os = num_os
+    
     pasta = val_pasta
     
     if Verifica(pasta,num_os,tipoitem): #Caso a verificação dos comboboxes estejam corretamente selecionadas, 
@@ -1142,8 +1148,8 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                     finalidade_final = "Certificado"
                                 finalidade_final = finalidade_final.strip()
                                 #Condições adversas de código dos clientes.....
-                                hoje = str(date.today()).replace("-","/")+" 00:00:00"
-                                hj = hoje[8:10]+hoje[4:8]+hoje[0:4]+hoje[10:]
+                                
+                                hj = strftime("%d/%m/%Y")
                                 prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                                 pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
                                 titulo = lis_doc.cell(rowx=i,colx=6).value.replace("&","%26") + " / " + lis_doc.cell(rowx=i,colx=7).value.replace("&","%26")
@@ -1278,12 +1284,12 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","TAG":"'+str(tag)+'","Entrega_realizada":"'
                                             campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
                                             campos_text += str(num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
-                                            update_url = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
+                                            update_url = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}'
                                             update_url +='&Campos='+str(campos_text)#+'&GerarRevisao=SIM'#&AtividadeDestino=Em_Revisao
                                             #Em_Revisao
                                             req_pdate = post(update_url, auth=authen, headers = header)
                                             #Upload do arquivo, como atualização do ultimo post
-                                            urlf = f'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
+                                            urlf = 'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                                             
                                             try:
                                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
@@ -1300,7 +1306,7 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                             
                                             # Lança a disciplina individualmente
                                             disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
-                                            url_disc = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
+                                            url_disc = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
                                             put(url_disc, auth=authen) #Envia individualmente a disciplina
                                             #Libera o documento
                                             url_lib = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'
@@ -1409,11 +1415,11 @@ def gera_ld(val_pasta,num_os,tipoitem,**kwargs): #Essa função gera uma LD com 
                                         
                                         # Lança a disciplina individualmente
                                         disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
-                                        url_disc = f'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
+                                        url_disc = 'https://'+main_url+f'/api/v2/items?NomeDocumento={cod}&TipoItem={tipo_item}&Usuario={user_final}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
                                         req_up = put(url_disc, auth=authen) #Envia individualmente a disciplina
                                         
                                         #Upload do arquivo
-                                        urlf = f'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
+                                        urlf = 'https://'+main_url+f'/api/v2/files?NomeDocumento={cod}&Usuario={user_final}&TipoItem={tipo_item}'#&RevisaoDocumento={rev_doc}'
                                         try:
                                             up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                             r = put(urlf,files=up,auth=authen)
@@ -1600,6 +1606,18 @@ def m_url(selec): #Função que seleciona a URL principal com base no checkbutto
         main_url = "a1.hom.greendocs.net" # Testes
     print(main_url)
 
+def load_cad():
+    try: #tENTA CARREGAR A PLANILHA COM O BD
+        cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
+    except: #Se não conseguir pede ao usuário fechar
+        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:/APL/SEA/a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
+    area_os = cadastro.parse()["NUMERO_OS"].to_list()
+    tipos_item = cadastro.parse(sheet_name=2)["DESCRIÇÃO_TIPO_ITEM"].to_list()
+    unidades = cadastro.parse(sheet_name=5)['unidade'].to_list()
+    usuarios = cadastro.parse(sheet_name=4)
+    
+    return area_os,tipos_item,unidades,usuarios
+
 def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     """
     Além de carregar diversas informações globais como:
@@ -1615,15 +1633,7 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     global Email, cadastro, authen, user_final, main_url, header#, os, pasta, tipo_item #Tais variáveis globais são utlizadas para saber quem é o usuário, carregar a base de dados do Excel para o List_Doc 
     authen = auth_gd() #Utiliza a função para ler um txt e retorna a request de autenticação no GD
     
-    try: #tENTA CARREGAR A PLANILHA COM O BD
-        cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo
-    except: #Se não conseguir pede ao usuário fechar
-        messagebox.showerror("Excel aberto!","Feche a planilha do excel no caminho: P:/APL/SEA/a1_list_doc.xlsx ou solicite para que o façam e tente novamente")
-    area_os = cadastro.parse()
-    tipos_item = cadastro.parse(sheet_name=2)
-    unidades = cadastro.parse(sheet_name=5)
-    usuarios = cadastro.parse(sheet_name=4)
-    
+    area_os,tipos_item,unidades,usuarios = load_cad()    
     try:
         usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
         user_final = usuario[usuario.index[0]]
@@ -1667,21 +1677,21 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     # Cria o combo para seleção da pasta na qual as GR´s serão cadastradas
     lpasta = Label(frame1, text="Pasta:",anchor="center")
     lpasta.place(width=30, height=20, x=5, y=32)
-    cmb_pasta = ttk.Combobox(frame1, values = [row for row in unidades['unidade']], state = "readonly") #readonly
+    cmb_pasta = ttk.Combobox(frame1, values = [row for row in unidades], state = "readonly") #readonly
     cmb_pasta.current(0)
     cmb_pasta.place(width=180, height=20, x=40, y=32)
     
     # Cria o combo de seleção da OS na qual o item será cadastrado
     los = Label(frame1, text="OS:",anchor="center")
     los.place(width=30, height=20, x=5, y=103)
-    cmb_os = ttk.Combobox(frame1, values = [row for row in area_os['NUMERO_OS']], state = "readonly") #readonly
+    cmb_os = ttk.Combobox(frame1, values = [row for row in area_os], state = "readonly") #readonly
     cmb_os.current(0)
     cmb_os.place(width=180, height=20, x=40, y=103)
     
     # Cria a combobox com o tipo e descrição do item 
     ltipo = Label(frame1, text="Tipo:",anchor="center")
     ltipo.place(width=30, height=20, x=5, y=174)
-    cmb_tipo = ttk.Combobox(frame1, values = [row for row in tipos_item['DESCRIÇÃO_TIPO_ITEM']], state = "readonly") #readonly
+    cmb_tipo = ttk.Combobox(frame1, values = [row for row in tipos_item], state = "readonly") #readonly
     cmb_tipo.current(0)
     cmb_tipo.place(width=180, height=20, x=40, y=174)
     

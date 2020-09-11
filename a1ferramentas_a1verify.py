@@ -17,13 +17,16 @@ from shutil import move
 from zipfile import ZipFile
 from win32com.client import Dispatch
 from time import sleep
-#from a1ferramentas_a1listdoc import unzip
+from a1ferramentas_a1listdoc import auth_gd
+from requests import get
+from pandas import DataFrame
+import mariadb
 
 try:
     ocr.pytesseract.tesseract_cmd = "P:/APL/SEA/Tesseract-OCR/tesseract.exe" #local onde o exe está
     poppler_path = "P:/APL/SEA/poppler-0.68.0/bin" #
 except:
-    messagebox.showinfo("Aviso",f"Não há conexão com o P:\APL\SEA, ou você não tem autorização")
+    messagebox.showinfo("Aviso","Não há conexão com o P:\APL\SEA, ou você não tem autorização")
 
 def verify(**kwargs):
     """
@@ -140,7 +143,24 @@ def verify_cod(**kwargs):
         - label: label que cresce a cada iteração, em forma de barra de progresso.
     com a pasta, o destino é criado e enviado como variável global para ser utilizado na etapa 3.
     """
-    global txt, nl, destino
+    global txt, nl, destino, cur, con, df
+    con = False
+    df = DataFrame({}) #Cria o dataframe 
+    
+    # Conexão a plataforma do maria db
+    try:
+        conn = mariadb.connect(
+            user="root",
+            password="lembrei", #Melhor senha, essa é braba
+            host="127.0.0.1",
+            port=3306,
+            database="db_a1_verify")
+        con = True
+        cur = conn.cursor() #Criando cursor
+        #Se conseguiu conectar
+    except mariadb.Error as e:
+        messagebox.showwarning("Aviso",f"A conexão com o banco de dados falhou devido ao erro: {e}, todas as informações serão registradas em uma planilha Excel")
+        
     pasta = askdirectory() #Pede a pasta ao usuário
     if pasta == "": #Se a pasta não foi escolhida, mostra o pop-up
         messagebox.showwarning("Aviso!","Selecione alguma pasta válida")
@@ -164,11 +184,29 @@ def verify_cod(**kwargs):
     messagebox.showinfo("Aviso","As Verificações foram Realizadas com Sucesso!")
 
 def consulta_itens():
-    txt = open(destino+"Relatorio_isos.txt","w") #Cria o txt de relatório na pasta de destino
-    txt.write("Relatório de todos os isométricos:\n") #Escreve que esse é o relatório de verificação
-    url = "https://greendocs.a1.ind.br/api/v2/items?pesquisa=BLP-2121-120-M-ISO-"
     
-
+    tipo_item = "30024"
+    num_os = "2121"
+    campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{num_os}"' #Cambos dos isométricos por os
+    url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem="+tipo_item+"&camposPesquisa={"+campos+"}&retornaMetadados=1" 
+    r = get(url,auth=auth_gd())
+    print(r.text)
+    
+    list_docs = [(x['Nome_Documento'], x['NumeroRevisao']) for x in r.json()] #Cria lista a partir do objeto json recebido
+    list_ok = [] #Cria lista dos arquivos que devem ser processados
+    
+    for doc in list_docs:
+        if doc[1] == '0':
+            cur.execute("SELECT (tb_verify_cod_doc,tb_verify_rev,tb_verify_erro) FROM tb_verify")
+            validados = cur.fetchall()# Recebe os documentos validados
+            
+            """
+            PRIMEIRO CADASTRO
+            verificado = [doc[0],doc[1],"Desconhecida: Verificado antes da v.1.7.0","Provavelmente sem erros","Estimado em 3.5 segundos"]
+            cur.execute("INSERT INTO tb_verify (tb_verify_cod_doc,tb_verify_rev,tb_verify_linha,tb_verify_erro,tb_verify_tempo) VALUES (?,?,?,?,?)",verificado)
+            """
+            
+            
 def limpa_pasta(pasta,ext,**kwargs):
     """
     Essa função irá limpar a pasta, descompactando os ZIPS e fazendo triagem dos PDFS e DWGS
@@ -270,7 +308,7 @@ def dwg_pdf(dwgs,**kwargs):
     
     feito = listdir(dwgs.replace("DWGS","PDFS"))
     
-    num_docs = 20 #20 documentos abertos por vez
+    num_docs = 15 #15 documentos abertos por vez
     sleep_time = 10 #tempo de espera entre fechar os documentos e abrir o draftsight denovo
     list_dwgs = listdir(dwgs) #Todos os arquivos da pasta
     dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
@@ -384,7 +422,7 @@ def ver_zeros(path,**kwargs):
                 "Dreiwegventil"]
     #Lista dos possiveis códigos zerados
     lista_z = ["000000000","00000000","0000000","000000","D00000","0D000000","00D00000","0DOD000","0DOOD00","0O00DOO","O00000",
-               "OD0000","00000D","D0O0","OOO0D","DDD","OOO0","OD0OD","00O0O","D0D00","00D0D","0OD00","D00OD","00DO0","D00O","D0D0","O0O00"]
+               "OD0000","00000D","D0O0D","OOO0D","DDD0","OD0OD","00O0O","D0D00","00D0D","0OD00","D00OD","00DO0","D00DO","D0D0","O0O00"]
     
     for arq in arqs[::-1]: #Varre toda pasta na ordem inversa
         print(arq)
