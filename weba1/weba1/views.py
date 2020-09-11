@@ -187,4 +187,61 @@ def a1tip(requests):
         requests.session['task_id'] = task.task_id
         return render(requests, 'bar.html', {'task_id': task.task_id})
     return render(requests, 'A1Tip.html')
-    
+
+
+def listdoc(requests):
+    if requests.method == 'POST':
+        ld_files = upload(requests.FILES.getlist('ld_files'))
+        new_files = upload(requests.FILES.getlist('new_file'))
+        letra_file = upload(requests.FILES.getlist('letra_file'))
+        pasta = requests.POST.get('pasta')
+        os = requests.POST.get('os')
+        tipo = requests.POST.get('tipo')
+        ambiente = requests.POST.get('ambiente')
+        user = requests.session.get('username')
+        if ld_files:
+            pass
+            # task = gerar_ld.delay(pasta, os, tipo, ld_files, ambiente, user)
+            # requests.session['task_id'] = task.task_id
+            # return render(requests, 'bar.html', {'task_id': task.task_id})
+        elif new_files:
+            pass
+            # task = pload_new.delay(pasta, os, tipo, ld_files, ambiente, user)
+            # requests.session['task_id'] = task.task_id
+            # return render(requests, 'bar.html', {'task_id': task.task_id})
+        elif letra_file:
+            pass
+            # task = pload_com.delay(pasta, os, tipo, ld_files, ambiente, user)
+            # requests.session['task_id'] = task.task_id
+            # return render(requests, 'bar.html', {'task_id': task.task_id})
+    #list_unidade, list_os, list_tipo = load_cad()
+    list_unidade, list_os, list_tipo = ['pasta1', 'pasta2'], [2121, 2120], ['tipo1', 'tipo2']
+    dict_values = {'pasta':list_unidade, 'os':list_os, 'tipo':list_tipo}
+    return render(requests, 'listdoc.html', dict_values)
+
+
+def a1verify(requests):
+    if requests.method == 'POST':
+        path1 = upload(requests.FILES.getlist('fail_files'))
+        path2 = upload(requests.FILES.getlist('cod_files'))
+        if path1:
+            pass
+            # task = verify.delay(path1)
+            # requests.session['task_id'] = task.task_id
+            # return render(requests, 'bar.html', {'task_id': task.task_id})
+        elif path2:
+            pass
+            # task = verify_cod.delay(path2)
+            # requests.session['task_id'] = task.task_id
+            # return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'a1verify.html')
+
+
+def a1load(requests):
+    if requests.method == 'POST':
+        file1 = upload(requests.FILES.get('file1'))
+        file2 = upload(requests.FILES.get('file2'))
+        # task = ler.delay(file1, file2)
+        # requests.session['task_id'] = task.task_id
+        # return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'a1load.html')
