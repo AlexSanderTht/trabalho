@@ -6,11 +6,13 @@ Created on Thu Jul 18 17:17:32 2019
 """
 from pandas import read_excel, ExcelFile, isnull, DataFrame
 from openpyxl import load_workbook
-from tkinter import messagebox
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from os import path as ospath
+from celery import shared_task
+from celery_progress.backend import ProgressRecorder
 
-from weba1.weba1.a1ferramentas_a1rev import verificar_valores
+from .a1ferramentas_a1rev import verificar_valores, revisar_excel, create_path, zip_path
 
 def cfind(p, lista):
     """
@@ -39,7 +41,8 @@ def cfind(p, lista):
     return val, p
 
 
-def gerar_lista(lista, query, tipo_lista, rev):
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def gerar_lista(self, lista, query, tipo_lista, rev):
     """
     Recebe em:
         - lista = arquivo da lista/template;
@@ -48,37 +51,35 @@ def gerar_lista(lista, query, tipo_lista, rev):
         - rev = revisão atual.
     ao final retorna um workbook do openpyxl e um dataframe do pandas.
     """
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 3, 'Carregando documentos')
     try:
         pyxl_wb = load_workbook(lista)
         pd_wb = ExcelFile(lista)
     except:
-        messagebox.showinfo("Aviso", "Selecione um arquivo da lista revisada ou template com a extensão .xlsx")
-        return None, None
-    
+        raise Exception("Selecione um arquivo da lista revisada ou template com a extensão .xlsx")
     try:
         qr_sheet = read_excel(query,sheet_name="Query", skiprows=1)
     except:
-        messagebox.showinfo("Aviso", "Selecione um arquivo que possua a planilha Query")
-        return None, None    
+        raise Exception("Selecione um arquivo que possua a planilha Query")
     #key["Coluna na query", "Coluna na lista", "quantidade de colunas da query"], valor inicial é 0.
     if tipo_lista == "Lista Instrumentos":
         key = (qr_sheet.columns[3],2, 44)
+        key1, key2 = "C", "B"
     elif tipo_lista == "Lista de Linhas":
         key = (qr_sheet.columns[6], 6, 27)
+        key1, key2 = "G", None
     elif tipo_lista == "Lista Valv. Manuais":
         key = (qr_sheet.columns[3], 1, 18)
+        key1, key2 = "B", None
+    elif tipo_lista not in pyxl_wb.sheetnames:
+        raise Exception(f"A lista/template não tem a planilha {tipo_lista}")
+    else:
+        raise Exception("Selecione um tipo de lista!")
 
-    if tipo_lista == "":
-        messagebox.showinfo("Aviso", f"Selecione um tipo de lista!")
-        return None, None
-    
-    if tipo_lista not in pyxl_wb.sheetnames:
-        messagebox.showinfo("Aviso", f"A lista/template não tem a planilha {tipo_lista}")
-        return None, None
-    
     if qr_sheet.shape[1] != key[2]:
-        messagebox.showinfo("Aviso", f"A query não tem {key[2]} colunas para ser do tipo {tipo_lista}")
-        return None, None
+        raise Exception(f"A query não tem {key[2]} colunas para ser do tipo {tipo_lista}")
+    progress_recorder.set_progress(1, 3, 'Atualizando o documento')
     #Converte a chave primaria para string para que evitar erros na comparação.
     pyxl_sheet = pyxl_wb[tipo_lista]
     pd_sheet = pd_wb.parse(sheet_name=tipo_lista)
@@ -221,6 +222,17 @@ def gerar_lista(lista, query, tipo_lista, rev):
                 pyxl_sheet.merge_cells("Q"+str(lin+b)+":R"+str(lin+b))
                 pyxl_sheet.cell(row=lin+b,column=17).alignment = Alignment(horizontal="center", vertical="center")
         lin+=14
-                    
-    pyxl_sheet.print_area = "A1:"+get_column_letter(pyxl_sheet.max_column)+str(lin)    
-    return pyxl_wb, pd_wb, new_temp
+    progress_recorder.set_progress(2, 3, 'Revisando o documento')
+    tmp = create_path()
+    pyxl_sheet.print_area = "A1:"+get_column_letter(pyxl_sheet.max_column)+str(lin)
+    
+    new_sheet = DataFrame(pyxl_sheet.values)
+    pd_sheet[pd_sheet[pd_sheet.columns[6]]=='6085']
+    
+    
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, new_template=new_temp, linha_inicial=lini)
+    new_template = ospath.join(tmp, 'revisado-' + ospath.basename(lista))
+    pyxl_wb.save(new_template)
+    zip_file = zip_path(tmp)
+    progress_recorder.set_progress(3, 3, 'Revisando o documento')
+    return zip_file

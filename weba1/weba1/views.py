@@ -18,6 +18,7 @@ from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_
 from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
+from .a1ferramentas_a1listas import gerar_lista
 
 
 def upload(path):
@@ -245,3 +246,15 @@ def a1load(requests):
         # requests.session['task_id'] = task.task_id
         # return render(requests, 'bar.html', {'task_id': task.task_id})
     return render(requests, 'a1load.html')
+
+
+def a1list(requests):
+    if requests.method == 'POST':
+        file1 = upload(requests.FILES.get('file1'))
+        file2 = upload(requests.FILES.get('file2'))
+        tipo_lista = requests.POST.get('options')
+        rev = int(requests.POST.get('revision'))
+        task = gerar_lista.delay(file1, file2, tipo_lista, rev)
+        requests.session['task_id'] = task.task_id
+        return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'A1Listas.html')
