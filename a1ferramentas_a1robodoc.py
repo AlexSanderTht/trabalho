@@ -11,7 +11,7 @@ https://stackoverflow.com/questions/44619077/pytesseract-ocr-multiple-config-opt
 from win32com.client import Dispatch
 from os import listdir, mkdir, remove
 from os.path import dirname
-from time import sleep, strftime, time
+from time import strftime
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from pythoncom import CoInitialize
 from requests import get, put, post

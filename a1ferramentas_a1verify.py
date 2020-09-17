@@ -17,9 +17,10 @@ from shutil import move
 from zipfile import ZipFile
 from win32com.client import Dispatch
 from time import sleep
+from datetime import datetime
 from a1ferramentas_a1listdoc import auth_gd
 from requests import get
-from pandas import DataFrame
+
 import mariadb
 
 try:
@@ -143,71 +144,163 @@ def verify_cod(**kwargs):
         - label: label que cresce a cada iteração, em forma de barra de progresso.
     com a pasta, o destino é criado e enviado como variável global para ser utilizado na etapa 3.
     """
-    global txt, nl, destino, cur, con, df
-    con = False
-    df = DataFrame({}) #Cria o dataframe 
     
     # Conexão a plataforma do maria db
     try:
         conn = mariadb.connect(
-            user="root",
-            password="lembrei", #Melhor senha, essa é braba
-            host="127.0.0.1",
+            user="a1verify",#"root",#
+            password="a1verifypw#", #"lembrei",##Melhor senha, essa é braba
+            host="maria.a1.ind.br", #"localhost",#
             port=3306,
-            database="db_a1_verify")
-        con = True
+            database="db_a1verify")
         cur = conn.cursor() #Criando cursor
         #Se conseguiu conectar
     except mariadb.Error as e:
-        messagebox.showwarning("Aviso",f"A conexão com o banco de dados falhou devido ao erro: {e}, todas as informações serão registradas em uma planilha Excel")
+        onde = "todas as informações serão registradas em um arquivo txt"
+        messagebox.showwarning("Aviso",f"A conexão com o banco de dados falhou devido ao erro: {e}, {onde}")
         
     pasta = askdirectory() #Pede a pasta ao usuário
     if pasta == "": #Se a pasta não foi escolhida, mostra o pop-up
         messagebox.showwarning("Aviso!","Selecione alguma pasta válida")
         return
-    ext = ".dwg" #Cria a extensão do documento que deverá ser extraído dos zips
     label = kwargs.get("label") #Extrai o label de progresso do argumento chave
     lbl = kwargs.get("lbl_p") #Extrai o label das etapas do argumento chave
-    nl = "\n"
     destino = pasta+"/PDFS/" #Cria a variável global de destino
     
     try: #Tenta criar a pasta de destino onde ficam os pdfs
         mkdir(destino)
     except:
         pass #Se não deu é porque já foi criado
-    
-    txt = open(destino+"Relatorio_verify2.txt","w") #Cria o txt de relatório na pasta de destino
+
+    #Txt com o relatório de erros de verificação de código    
+    txt = open(destino+"Relatorio_verify_cod.txt","w") #Cria o txt de relatório na pasta de destino
     txt.write("Relatório da verificação:\n") #Escreve que esse é o relatório de verificação
     
-    limpa_pasta(pasta,ext,label = label, lbl_p = lbl) #Chama a função que irá limpar a pasta e fazer triagem
+    consulta_itens(pasta,destino,txt,cur,conn,label = label, lbl_p = lbl) #Chama a função que irá limpar a pasta e fazer triagem
     #Após terminar todos os processos, o pop-up deve ser mostrado
     messagebox.showinfo("Aviso","As Verificações foram Realizadas com Sucesso!")
 
-def consulta_itens():
+def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
+    """
+    Essa função faz uma requisição ao greendocs que retorna todos os isométricos do projeto selecionado
+    e compara esses documentos com os salvos no banco de dados db_a1verify
     
-    tipo_item = "30024"
-    num_os = "2121"
-    campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{num_os}"' #Cambos dos isométricos por os
+    Parameters
+    ----------
+    pasta : string
+        É o caminho selecionado pelo usuário onde devem estar os documentos já descompactados.
+    destino : string
+        É a pasta PDFS criada dentro do diretório apontado pelo usuário.
+    txt : file
+        É o arquivo txt onde os dados são informados ao usuário.
+    cur : MariaDb.cursor
+        é o cursor de conexão com o banco de dados.
+    conn : MariaDb Connector
+        conexão com o banco de dados.
+    **kwargs : Tkinter.label
+        São dois labels do tkinter para avisar ao usuário o progresso do programa e as etapas.
+
+    Returns
+    -------
+    None. Mas chama a função que irá 'limpar a pasta, realizando triagem dos documentos'
+
+    """
+    
+    label = kwargs.get("label") #Extrai o label de progresso do argumento chave
+    lbl = kwargs.get("lbl_p") #Extrai o label das etapas do argumento chave
+    
+    #Atualizando os labels
+    lbl.place(width=190)
+    lbl.configure(text="Início -> Consulta ao Greendocs",anchor="center")
+    lbl.update()
+    label.place(width=190)
+    label.configure(text="Leva em torno de 20 segundos.",anchor="center")
+    label.update()
+    
+    tipo_item = "30024" #Tipo item dos isométricos de projeto
+    num_os = "2121" #Os selecionada para os isométricos que se desejam obter
+    campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{num_os}"' #Campos dos isométricos por os
     url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem="+tipo_item+"&camposPesquisa={"+campos+"}&retornaMetadados=1" 
     r = get(url,auth=auth_gd())
-    print(r.text)
     
-    list_docs = [(x['Nome_Documento'], x['NumeroRevisao']) for x in r.json()] #Cria lista a partir do objeto json recebido
-    list_ok = [] #Cria lista dos arquivos que devem ser processados
+    list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
+    revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
+    docs_gd = [doc[2] for doc in list_docs] #Nosmes do arquivo vindos do greendocs
     
-    for doc in list_docs:
-        if doc[1] == '0':
-            cur.execute("SELECT (tb_verify_cod_doc,tb_verify_rev,tb_verify_erro) FROM tb_verify")
-            validados = cur.fetchall()# Recebe os documentos validados
+    #Cria tuple com os documentos já verificados
+    #Se for diferente de 'ok', 
+    cur.execute("SELECT tb_verify_cod_doc,tb_verify_rev,tb_verify_arq,tb_verify_status FROM tb_verify where tb_verify_status = 'ok'")
+    cad = cur.fetchall()# Recebe os documentos validados
+    verificados = [(c[0],c[1],c[2],c[3]) for c in cad] #Lista os verificados com cod e extensão
+    ver_revs = [d[1] for d in verificados] #Revisões dos documentos verificados
+    ver_docs = [d[2] for d in verificados] #Nomes dos documentos verificados
+    folhas = [] #Lista das folhas dos documentos que foram verificados e estão no DB
+    docs_ok = [] #Lista dos documentos já verificados
+    
+    for documento in ver_docs: #Cria a lista dos documentos que estão ok
+        if "_F" in documento:
+            folhas.append((documento,ver_revs[ver_docs.index(documento)]))
+        else:
+            docs_ok.append((documento,ver_revs[ver_docs.index(documento)]))
+    
+    docs_folha = [] #Documentos referentes as folhas
+    for folha in folhas: #Separa as folhasdo mesmo documento
+        doc_f = folha[0].replace(folha[0][-5:],"")
+        if not(doc_f in docs_folha): #Se o documento não estiver na lista
+            docs_folha.append((doc_f,folha[1])) #Coloca na lista os documentos da folha
+
+    for arq_folha in docs_folha: #Insere na lista dos verificados os arquivos com n folhas
+        docs_ok.append(arq_folha)
+
+    verificar = [] #Cria lista dos arquivos que ainda devem ser verificados
+    for gr_doc in docs_gd: #Cria os itens que devem ser verificados
+        if gr_doc in ver_docs:
+            rev_gd = revs_gd[docs_gd.index(gr_doc)] #Encontra a revisão do arquivo no greendocs
+            if rev_gd.isdigit(): #Tenta verificar, se der qualquer erro, insere nos que devem ser verificados      
+                if int(rev_gd) > int(ver_revs[ver_docs.index(gr_doc)]): #Se a revisão do greendocs for maior
+                    verificar.append(list_docs[docs_gd.index(gr_doc)])
+            else:
+                verificar.append(list_docs[docs_gd.index(gr_doc)])
+        elif gr_doc + "_F001" in ver_docs: #Se for do tipo folha
+            gr_doc_fh = gr_doc + "_F001"
+            rev_gd = revs_gd[docs_gd.index(gr_doc)] #Encontra a revisão do arquivo no greendocs
+            if rev_gd.isdigit(): #Tenta verificar, se der qualquer erro, insere nos que devem ser verificados      
+                if int(rev_gd) > int(ver_revs[ver_docs.index(gr_doc_fh)]): #Se a revisão do greendocs for maior
+                    verificar.append(list_docs[docs_gd.index(gr_doc)])
+            else:
+                verificar.append(list_docs[docs_gd.index(gr_doc)])
+        else:
+            verificar.append(list_docs[docs_gd.index(gr_doc)])
+    
+    #docs_ok = OrderedDict.fromkeys(docs_ok) #Remove os duplicados
+    
+    for doc in verificados: #Compara revisão e nome dos arquivos que ainda precisam ser verificados
+        if "_F" in doc[2]: #Se o documento for uma folha e a folha estiver na lista para verificar, retira do _F para frente
+            arq = doc[2].replace(doc[2][-5:],"")
+        else:
+            arq = doc[2]
+        rev_gd = revs_gd[docs_gd.index(arq)] #Encontra a revisão do arquivo no greendocs
+        if rev_gd.isdigit(): #Tenta verificar, se der qualquer erro, insere nos que devem ser verificados      
+            if int(rev_gd) <= int(doc[1]) and doc[2]=="ok": #Se a revisão do greendocs for maior ou igual que a do banco de dados
+                verificar.remove(verificar[docs_gd.index(arq)])
+    
+    verificar_arqs = [row[2] for row in verificar]
+    cur.execute("SELECT tb_verify_cod_doc,tb_verify_rev,tb_verify_arq FROM tb_verify where tb_verify_status <> 'ok'")
+    errados = cur.fetchall()# Recebe os documentos errados
+    #arqs_errados = [err[2] for err in errados]
+    
+    for errado in errados:
+        if not(errado[2] in verificar_arqs): #Se o arquivo errado não estiver na lista para verificar, olha a revisão
+            arq_e = errado[2]
+            if "_F" in arq_e:
+                arq_e = arq_e.replace(arq_e[-5:],"")
+        
+            if errado[1] >= int(list_docs[docs_gd.index(arq_e)][1]):#Se a revisão do documento errado por maior ou igual a revisão do gdocs
+                verificar.append(errado) #Insere na lista os docs errados
             
-            """
-            PRIMEIRO CADASTRO
-            verificado = [doc[0],doc[1],"Desconhecida: Verificado antes da v.1.7.0","Provavelmente sem erros","Estimado em 3.5 segundos"]
-            cur.execute("INSERT INTO tb_verify (tb_verify_cod_doc,tb_verify_rev,tb_verify_linha,tb_verify_erro,tb_verify_tempo) VALUES (?,?,?,?,?)",verificado)
-            """
-            
-            
-def limpa_pasta(pasta,ext,**kwargs):
+    limpa_pasta(pasta,destino,txt,cur,verificar,conn, label = label, lbl_p = lbl) #Chama a função que irá limpar a pasta e fazer triagem
+    
+def limpa_pasta(pasta,destino,txt,cur,verificar,conn,**kwargs):
     """
     Essa função irá limpar a pasta, descompactando os ZIPS e fazendo triagem dos PDFS e DWGS
     recebe como argumento:
@@ -217,11 +310,26 @@ def limpa_pasta(pasta,ext,**kwargs):
         - label: label que cresce a cada iteração, em forma de barra de progresso.
     Ao final, essa função chama a dwg_pdf que irá converter os documentos de DWG para PDF, não retorna valores
     """
-    global destino, txt, nl
-    #Essa função limpa a pasta em questão, retirando os arquivos na extenção fornecida dos zips pasta
-    files = listdir(pasta)
     
+    #Essa função limpa a pasta em questão, retirando os arquivos na extenção fornecida dos zips pasta
+    docs = listdir(pasta)
     dwgs = f'{pasta}/DWGS/' #Cria a pasta onde os dwgs serão alocados e posteriormente convertidos
+    exts = [] #Lista para reencontrar as extensões nos arquivos
+    
+    for item in docs: #Remove as extensões para poder comparar as listas
+        ext = "."+str(item).split(".")[-1] #Encontra a extensão do arquivo
+        not_ext = str(item).replace(ext,"") #Retira a extensão do arquivo
+        exts.append([not_ext,ext]) #Salva nome e extensão em uma lista
+    
+    verif = [vf[2] for vf in verificar] #Cria lista dos docs que devem ser triados
+    triar = list(set([n[0] for n in exts]).intersection(verif)) #Arquivos para verificar sem extensão
+    
+    files = [] #Lista de arquivos que serão verificados
+    nomes = [ex[0] for ex in exts]
+    exten = [ex[1] for ex in exts]
+    for nome in triar: #Reencontra as extensões
+        f = nome+str(exten[nomes.index(nome)]) #Reconstroi o nome
+        files.append(f) #Adiciona o nome exato do arquivo que deve passar pela triagem
     
     lbl = kwargs.get("lbl_p")
     label = kwargs.get("label")
@@ -230,6 +338,7 @@ def limpa_pasta(pasta,ext,**kwargs):
     except:
         pass
     
+    ext = ".dwg"
     if not "." in ext: #Corrige a extenção
         ext = "." + ext
     i = 0 #Cria indice para barra de progresso
@@ -238,7 +347,7 @@ def limpa_pasta(pasta,ext,**kwargs):
     
     lbl.place(width=190)
     lbl.configure(text="ETAPA 1/3 - TRIAGEM/DESCOMP",anchor="center")
-        
+    
     for file in files:
         api = "Documentos_API_Integracao" in file #Variável que não permite pegar o zip geral pelo seu tamanho elevado
         zipa = ".zip" in file #Var de controle se o doc é zipado ou não
@@ -271,6 +380,7 @@ def limpa_pasta(pasta,ext,**kwargs):
             next
 
         i+=1
+        #print(i)
         label.place(width=int(190*i/k))
         if 100*i/k > 25:
             label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
@@ -282,9 +392,9 @@ def limpa_pasta(pasta,ext,**kwargs):
     label.configure(text="100%")
     label.update()
     
-    dwg_pdf(dwgs, label = label, lbl_p = lbl)
+    dwg_pdf(dwgs,destino,txt,cur,verificar,conn, label = label, lbl_p = lbl)
 
-def dwg_pdf(dwgs,**kwargs):
+def dwg_pdf(dwgs,destino,txt,cur,verificar,conn,**kwargs):
     """
     A função objetiva converter DWG para PDF utilizando a API do Draft Sight
     recebe como argumento:
@@ -294,8 +404,7 @@ def dwg_pdf(dwgs,**kwargs):
     Não retorna valores, mas insere os PDFS convertidos na pasta PDFS e deixa os DWGS intactos na pasta DWG
     """
     
-    global destino, txt, nl #Variáveis globais de onde é o destino, o txt dpo relatório e nl é a nova linha em str
-    
+    nl = "\n"
     #Recebe os labels dos argumentos chave
     label = kwargs.get("label")
     lbl = kwargs.get("lbl_p")
@@ -305,134 +414,227 @@ def dwg_pdf(dwgs,**kwargs):
     lbl.configure(text="ETAPA 2/3 - CONV. DWG --> PDF",anchor="center")  
     
     lbl.update() # Atualiza o label de status
+    done = listdir(dwgs.replace("DWGS","PDFS"))
     
-    feito = listdir(dwgs.replace("DWGS","PDFS"))
-    
-    num_docs = 15 #15 documentos abertos por vez
-    sleep_time = 10 #tempo de espera entre fechar os documentos e abrir o draftsight denovo
     list_dwgs = listdir(dwgs) #Todos os arquivos da pasta
-    dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
-    dsapp.AbortRunningCommand() # Aborta os comandos que estariam ocorrendo
-    dsapp.Visible = False #Deixa invisível a aplicação
-    i=0 #índice dos arquivos zerado
+    feito = [str(item).replace(".pdf",".dwg") for item in done] #Troca o .pdf por .dwg para comparar as listas
+    list_final = list_dwgs #Lista dos faltantes que serão convertidos
     
-    for item in feito: #Troca o .pdf por .dwg para comparar as listas
-        feito.remove(item)
-        feito.append(str(item).replace(".pdf",".dwg"))
-        
-        
-    
-    list_final = set(list_dwgs)-set(feito) #Lista dos faltantes
+    for conv in feito: #Para cada arquivo convertido nos arquivos feitos
+        if (str(conv) in list_dwgs): #Se o arquivo convertido estiver na lista dos dwgs
+            list_final.remove(conv) #Remove para não converter novamente
     
     k = len(list_final) #Número de arquivos a processar
-    last_file = "" #Último arquivo processado
-
-    for file_name in list_final:#Faz verredura na pasta toda
-        file = ospath.join(dwgs, file_name)
-        if 'dwg' in file:
-            try:
+    
+    if k > 0: #Se o número de arquivos para converter for maior que zero
+        num_docs = 20 #15 documentos abertos por vez
+        sleep_time = 1 #tempo de espera entre fechar os documentos e abrir o draftsight denovo
+        dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
+        dsapp.AbortRunningCommand() # Aborta os comandos que estariam ocorrendo
+        dsapp.Visible = True #Deixa invisível a aplicação
+        i=0 #índice dos arquivos zerados
+    
+        last_file = "" #Último arquivo processado
+    
+        for file_name in list_final:#Faz verredura na pasta toda
+            file = ospath.join(dwgs, file_name)
+            if 'dwg' in file:
                 try:
-                    dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+                    try:
+                        dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
+                    except:
+                        txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl} e deu erro no dispatch")
+                        dsapp.CloseDocument(last_file, False)
+                        sleep(sleep_time) #Espera antes de abrir novamente o DROFTOSIGTH
+                        dsapp = Dispatch('DraftSight.Application')
+                        dsapp.Visible = True
+                        next
+                    name = dsdoc.GetSheets()[0].Name  # Model
+                    dsdoc.GetSheet(name).Activate()
+                    # alterar todos os textos para o text_type
+                    settings = dsapp.GetPrintManager()
+                    settings.SetSheets([name])
+                    settings.Printer = 'PDF'
+                    settings.Quality = 2  # Normal 300dpi
+                    settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+                    settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+                    settings.Orientation = 0  # Portrait
+                    settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+                    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+                    settings.scaleToFit = True
+                    settings.PrintOnCenter = True
+                    settings.PrintSheetLast = True
+                    pdf_file = ospath.join(destino, file_name.replace(file[-4:], ".pdf"))
+                    settings.PrintOut(1, pdf_file)  # N copies.
                 except:
-                    txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl} e deu erro no dispatch")
-                    dsapp.CloseDocument(last_file, False)
-                    sleep(sleep_time)
-                    dsapp = Dispatch('DraftSight.Application')
-                    dsapp.Visible = False
-                    next
-                name = dsdoc.GetSheets()[0].Name  # Model
-                dsdoc.GetSheet(name).Activate()
-                # alterar todos os textos para o text_type
-                settings = dsapp.GetPrintManager()
-                settings.SetSheets([name])
-                settings.Printer = 'PDF'
-                settings.Quality = 2  # Normal 300dpi
-                settings.PaperSize = 'ISO_expand_A4_(297.00_x_210.00_MM)'
-                settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-                settings.Orientation = 0  # Portrait
-                settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-                # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-                settings.scaleToFit = True
-                settings.PrintOnCenter = True
-                settings.PrintSheetLast = True
-                pdf_file = ospath.join(destino, file_name.replace(file[-4:], ".pdf"))
-                settings.PrintOut(1, pdf_file)  # N copies.
-            except:
-                try:
-                    dsapp.CloseDocument(last_file, False)
-                    sleep(sleep_time)
-                    dsapp = Dispatch('DraftSight.Application')
-                    dsapp.Visible = False
-                except:
-                    txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl}")
-                    pass
-            
-            last_file = file #Atualiza o último arquivo
-            
-            if not (i % num_docs): # A cada num_docs documentos o draft é fechado e novamente aberto
-                try:
-                    dsapp.CloseDocument(file, False)
-                    sleep(sleep_time)
-                    dsapp = Dispatch('DraftSight.Application')
-                    dsapp.Visible = False
-                except:
-                    txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl}")
-                    next
-            
-        i+=1 #Atualiza a barra de progresso
-        label.place(width=int(190*i/k))
-        if 100*i/k > 20: #Mostra o texto a partir de 20%
-            label.configure(text=str(round(100*i/k,2))+"%",anchor="center") #Calcula percentual
-        else: #Se for menor que 20%, não mostra texto
-            label.configure(text="",anchor="center")
+                    try:
+                        dsapp.CloseDocument(last_file, False)
+                        sleep(sleep_time)
+                        dsapp = Dispatch('DraftSight.Application')
+                        dsapp.Visible = True
+                    except:
+                        txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl}")
+                        pass
+                
+                last_file = file #Atualiza o último arquivo
+                
+                if not (i % num_docs): # A cada num_docs documentos o draft é fechado e novamente aberto
         
-        label.update()
-  
+                    try:
+                        dsapp.CloseDocument(last_file, False)
+                        sleep(sleep_time)
+                        dsapp = Dispatch('DraftSight.Application')
+                        dsapp.Visible = True 
+                        #dsdoc_list = dsapp.GetDocuments()
+                        #for dsdoc in dsdoc_list:
+                        #    path_name = dsdoc.GetPathName()
+                        #    if path_name != 'NONAME_0.dwg':
+                        #        dsapp.CloseDocument(path_name, False)  
+                    except:  
+                        txt.write(f"{nl}O arquivo {file_name} não pôde ser convertido para pdf{nl}")
+                        print("Deu reuim ao fechar os drofto sigto")
+                        next
+                
+            i+=1 #Atualiza a barra de progresso
+            label.place(width=int(190*i/k))
+            if 100*i/k > 20: #Mostra o texto a partir de 20%
+                label.configure(text=str(round(100*i/k,2))+"%",anchor="center") #Calcula percentual
+            else: #Se for menor que 20%, não mostra texto
+                label.configure(text="",anchor="center")
+            
+            label.update()
+        
+        try:#Tenta fechar tudo + o draft
+            dsdoc_list = dsapp.GetDocuments()
+            for dsdoc in dsdoc_list:
+                path_name = dsdoc.GetPathName()
+                dsapp.CloseDocument(path_name, False)  
+            
+        except:
+            pass
+    
     label.place(width=190)
-    label.configure(text="100%")
+    label.configure(text="100%",anchor="center")
     label.update()
     
     #Indo para a etapa 3
-    ver_zeros(destino,**kwargs)
+    ver_zeros(destino,txt,cur,verificar,conn,label = label, lbl_p = lbl)
     
-def ver_zeros(path,**kwargs):
-    global txt, nl
+def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
+    
     try:
         mkdir(path+"Reprovados")
     except:
         pass
     
+    nl = "\n"
     lbl = kwargs.get("lbl_p")
     label = kwargs.get("label")
     i = 0
-    arqs = listdir(path)
+    pasta_list = listdir(path) #Obtem os arquivos da pasta
+    docs_list = [pdf.replace(".pdf","") for pdf in pasta_list] #Retira o .pdf do final do arquivo
+    ver_arqs = [row[2] for row in verificar] #Lista geral de arquivos que devem ser verificados
+    arqs_ft = [] #Lista dos arquivos que devem ser verificados naquela pasta sem extensão
+    arqs_son = [] #Nomes das folhas (Filhos) sem extensão
+    
+    #Primeira verificação para os nomes pais
+    for doc in docs_list: #Compara revisão e nome dos arquivos que ainda precisam ser verificados
+        if "_F001" in doc: #Se o arquivo for uma folha, então ele herdou do pai
+            #arqs_ft.append(doc.replace(doc[-5:],""))
+            c_doc = doc.replace(doc[-5:],"")
+            if c_doc in ver_arqs and not(c_doc in arqs_ft):
+                arqs_ft.append(doc) #Nesse caso específico acrescenta com o 1 na frente
+                next #E pula o resto
+        elif "_F" in doc and not ("_F001" in doc): #Se não for a primeira folha, então ele herdou do pai (F_001) o nome
+            arqs_son.append(doc)#Documento com nome corrigido para comparação do arquivo pai
+            next
+        else: #Senão, usa apenas o nome base
+            c_doc = doc
+            #Se o documento estiver na lista dos que devem ser verificados e não estiver ainda na lista de arquivos pai, append
+            if c_doc in ver_arqs and not(c_doc in arqs_ft) and not("_F" in doc): 
+                arqs_ft.append(c_doc)
+    
+    arqis = [] #Lista final dos arquivos que devem ser verificados
+    #Segunda verificação para os nomes filhos
+    for son in arqs_son:
+        filho = son.replace(son[-5:],"") #Nome do arquivo filho sem o _F00x
+        if filho in ver_arqs:
+            arqis.append(son)
+            
+    for ft in arqs_ft:
+        if ft in ver_arqs: #Se o arquivo pai em questão está em ver_arqs
+            arqis.append(ft) 
+        elif ft.replace(ft[-5:],"") in ver_arqs: #Verifica os arquivos da folha 1
+            arqis.append(ft)
+    
+    arqs = [str(iso)+".pdf" for iso in arqis]
     print(arqs)
+    
     lbl.place(width=190)
     lbl.configure(text="ETAPA 3/3 - VERIFICANDO COD",anchor="center")
-    k = len(arqs)-2
+    k = len(arqs)
     feito = []
     #Lista das POUCAS exceções
-    lista_ex = ["Valvula","Válvula","Valv","valv","válv","Instrumento","Medidor","Placa","handhebel","Handhebel","Manometro",
+    lista_ex = ["Valvula","Válvula","Valv","valv","válv","Instrumento","Medidor","Placa","handhebel","Handhebel","Manometro","Carretel",
                 "tomada","manômetro","Manômetro","instrumento","amostrador","Amostrador","placa","klapppe","Klappe","Schieberventil",
                 "schieberventil","medidor","Sight","sight","Indicador","indicador","Indicator","indicator","Needlevalve","Alavanca",
-                "Pressure"," Air ","TE, ","Sifao","CERLIC","sifão","sifao","Sifão","Temperature","temperature","Sampling,NOVE",
+                "Pressure"," Air ","TE, ","Sifao","CERLIC","sifão","sifao","Sifão","Temperature","temperature","Sampling,NOVE","Vvula",
                 "Sampling,BTG","Conexão","140BW","conexao","conexão","Conexão","Amostrador,BTG","Purgador,T","Purgador,W","Tomada",
                 "Air_valve,FL,","Purgador,FL,","purgador,","Filtro","filtro","Strainer,FL","Strainer,T","strainer","Dreiwegventil",
-                "Handratt,GS","handrat","dreiwegventil","Vohuda","Vélyula","Véivula","Vando","Volvo","Vhuda","HandhebeL",
-                "Dreiwegventil"]
+                "Handratt,GS","handrat","dreiwegventil","Vohuda","Vélyula","Véivula","Vando","Volvo","Vhuda","HandhebeL","Venda",
+                "Dreiwegventil","Vanda","Vinda","Wivula","Votuda","Vohnda","Véhuda"," Retenção ","Vobvula","Vélvula","Vólvula","Volvda"]
     #Lista dos possiveis códigos zerados
-    lista_z = ["000000000","00000000","0000000","000000","D00000","0D000000","00D00000","0DOD000","0DOOD00","0O00DOO","O00000",
+    lista_z = ["000000000","00000000","0000000","000000","D00000","0D000000","00D00000","0DOD000","0DOOD00","0O00DOO","O00000","00000",
                "OD0000","00000D","D0O0D","OOO0D","DDD0","OD0OD","00O0O","D0D00","00D0D","0OD00","D00OD","00DO0","D00DO","D0D0","O0O00"]
-    
+       
     for arq in arqs[::-1]: #Varre toda pasta na ordem inversa
         print(arq)
-        if ".pdf" in arq:
+        tic = datetime.now()# Inicia timer
+        arqi = arq.replace(".pdf", "") #Nome do PDF fonte sem extenção
+        verify = True #Variável de controle para verificação, resetado para true a cada ciclo
+
+        if "_F" in arqi:
+            #Verifica se o arquivo já foi verificado com sucesso
+            arq_f = arqi.replace(arqi[-5:],"")
+            
+            cur.execute(f"SELECT tb_verify_rev,tb_verify_status FROM tb_verify where tb_verify_arq = '{arqi}'")
+            ver_status = cur.fetchall()
+            
+            revs_arqi = [rw[0] for rw in ver_status] #Revisões cadastradas do documento em questão
+            status_arqi = [rw[1] for rw in ver_status] #Status do documento
+            rev_at = verificar[ver_arqs.index(arq_f)][1] #Revisão atual do arquivo folha
+            
+            if len(revs_arqi) > 0: #Se não veio vazio, verifica status e revisão
+                
+                if int(rev_at) > max(revs_arqi): #Se a revisão atual for maior que a do banco para arquivo folha
+                    
+                    verify = True #Variável de controle para verificação
+    
+                else: #Se for menor ou igual, verifica o status
+                    if status_arqi[revs_arqi.index(max(revs_arqi))] == "ok":
+                        verify = False #Variável de controle para verificação
+            else: #Verifica tudo e cadastra, se não veio vazio
+                verify = True
+
+        if ".pdf" in arq and verify:
             try:
                 pages = convert_from_path(path+arq, poppler_path=poppler_path) #Converte pdf para imagem
             except:
                 next
+            
+            ln = "Sem Cod. Zero"
+            err = "ok" #Zera o erro para a próxima iteração
+            verificado = []
+            
+            #Encontrar código e revisão do arquivo na lista que veio greendocs
+            try: #Se tentou e não achou, com certeza é folha tal, então as folhas também serão cadastradas
+                ix = ver_arqs.index(arqi) #Índice onde estão código+revisão do documento
+                dt = verificar[ix] #dados do código + revisão
+            except:
+                arq_base = "_"+arqi.split("_")[-1] #Formata os arquivos do tipo F_xx
+                cr = verificar[ver_arqs.index(arqi.replace(arq_base,""))] #Código e revisão
+                dt = [cr[0],cr[1],arqi] #Cria cadastro das folhas
                 
-            arqi = arq.replace(".pdf", "") #Caminho do PDF fonte sem extenção
             pg = 0
             arq_pgs = [] #lista das páginas do arquivo
             done = False #Variável de controle para documentos já movidos
@@ -447,40 +649,62 @@ def ver_zeros(path,**kwargs):
                     t = text_img(fileimg)
                 except:
                     t = "Erro de conversão do texto 000000000"
-                    
-                for linha in t.split("\n"): #Varre as linhas da legenda
-                    for zero in lista_z:
-                        if zero in linha: #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
+                
+                linhas = t.split("\n")
+                
+                for linha in linhas: #Varre as linhas da legenda
+                
+                    for zero in lista_z: #Verifica todos os zeros
+                        if zero in linha: #and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
                             #Verifica uma série de condições na linha, para então reprovar
+                            ln = linha
                             for word in lista_ex: #Para cada palavra na lista de exceções
-                                if not(word in linha): #Se não houver uma das palavras permitidas na mesma linha do zero
+                                if (word in linha): #Se houver uma das palavras permitidas na mesma linha do zero
+                                    break #Quebra o loop das palavras indo para a próxima linha
+                                elif word == lista_ex[-1]: #Se varreu tudo e não achou:
+                                    err = "cod errado"
                                     txt.write(f"{nl}O documento: {arq} apresentou código equivocado na linha: {linha}")
                                     try:
                                         move(path+arq,mv) #Move o arquivo para a pasta dos reprovados
                                     except:
-                                        txt.write(f"{nl}Não foi possível mover o documento acima.")
-                                    
+                                        err += f"Não foi possível mover o documento {arq}."
+                                        txt.write(f"{nl}{err}")
+                                        
                                     done = True #Foi feito
                                     break #Quebra o loop das palavras
+                            
+                            if done: #Quebra o for dos zeros se o arquivo foi movido
+                                break
+                        
                     if done: #Quebra o loop das linhas
                         break
+                    
                 if done: #Se o arquivo foi movido, então quebra o loop das páginas
                     break
             feito.append(arq)
-            if done: #Se o arquivo foi movido, então vai para o próximo arquivo
-                next 
             
-            i+=1
-            print(round(100*i/k,2))
-            label.place(width=int(190*i/k))
-            if 100*i/k > 25:
-                label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
-            else:
-                label.configure(text="",anchor="center")
-            label.update()
+            toc = datetime.now() - tic 
+            #Insere no banco de dados
+            verificado = [dt[0],dt[1],dt[2],ln,err,round(toc.total_seconds(),2)]
+            cur.execute("""INSERT INTO tb_verify (tb_verify_cod_doc,tb_verify_rev,tb_verify_arq,tb_verify_linha,
+                        tb_verify_status,tb_verify_tempo) VALUES (?,?,?,?,?,?)""",verificado)
+
+        i+=1
+        print(round(100*i/k,2))
+        label.place(width=int(190*i/k))
+        if 100*i/k > 25:
+            label.configure(text=str(round(100*i/k,2))+"%",anchor="center")
+        else:
+            label.configure(text="",anchor="center")
+        label.update()
     
+    cur.close() #Fecha o cursor
+    conn.commit() #Dá um commit nas alterações
+    conn.close() #Fecha o canal de comunicação com o Maria DB
     
-    txt.close()
+    txt.close() #Fecha o arquivo TXT
+    lbl.place(width=190)
+    lbl.configure(text="Verificações Finalizadas!",anchor="center")
 
 def text_img(file): #Função que extrai texto da imagem 
     img = Image.open(file).convert('L')  # Para converter imagem em PB
@@ -538,4 +762,3 @@ def a1_verify(exe_path):
     
     bg.pack()
     frame1.mainloop()
-

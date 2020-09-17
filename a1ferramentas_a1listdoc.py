@@ -34,7 +34,7 @@ Esse programa tem por intuito gerar LISTAS DE DOCUMENOS no padrão A1 para puter
 3. Quando eu testar o upload de documentos, terei suporte para saber se está tudo cadastrado corretamente?
 
 https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-7993&TipoItem=30029
-https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=ADT-2020-00010&TipoItem=30059
+https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-7993&TipoItem=30029
 
 Endereço thunderbird:
 https://live.thunderbird.net/thunderbird/start?locale=pt-BR&version=68.10.0&channel=release&os=WINNT&buildid=20200629235513
@@ -617,36 +617,48 @@ def cadastra_LD(df):
     df.to_excel(writer, sheet_name, startrow=startrow, index=False, header=False)# Formata os dados
     writer.save() # Salva nas planilhas
     
-def pload_new(val_pasta,num_os,tipoitem,**kwargs): #Essa função realiza upload dos arquivos novos
-    global tipo_item, pasta, os
+def pload_new(val_pasta,num_os,tipoitem,main_url,user_final,header,cadastro,**kwargs): #Essa função realiza upload dos arquivos novos
     
     tipos_item = cadastro.parse(sheet_name=2)
     tipo_itens = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
     tipo_item = tipo_itens[tipo_itens.index[0]]
     os = num_os
     pasta = val_pasta
-    upload_lds("Lista_Doc_Novos_",label = kwargs.get("label"))
+    upload_lds("Lista_Doc_Novos_",pasta,os,tipo_item,main_url,user_final,header,cadastro,label = kwargs.get("label"))
 
-def pload_com(val_pasta,num_os,tipoitem,**kwargs): # Globaliza os dados e chama a função de upload respectiva
+def pload_com(pasta,num_os,tipo_item,main_url,user_final,header,cadastro,**kwargs): # Globaliza os dados e chama a função de upload respectiva
     
-    global tipo_item, os, pasta
+    upload_lds("Lista_Doc_COMENTADOS_",pasta,os,tipo_item,main_url,user_final,header,cadastro,label = kwargs.get("label"))
+
+
+def upload_lds(nome_lista,pasta,num_os,tipo_item,main_url,user_final,header,cadastro,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
     
-    tipos_item = cadastro.parse(sheet_name=2)
-    tipo_itens = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
-    tipo_item = tipo_itens[tipo_itens.index[0]]
-    os = num_os
-    pasta = val_pasta
-    upload_lds("Lista_Doc_COMENTADOS_",label = kwargs.get("label"))
+    area_os,tipos_item,unidades,usuarios = load_cad() 
+    try:
+        usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
+        user_final = usuario[usuario.index[0]]
+    except:
+        messagebox.showwarning("Aviso","Cadastre o nome completo associado ao login: " + GetUser() + "\nNa planilha de usuários do caminho: \nP:\APL\SEA\a1_list_doc.xlsx")
+        #user_final = GetUser()
+        user_final = ""
 
-def upload_mat(nome_lista,**kwargs):
-    global dir_doc, tipo_item, authen, user_final, os, cadastro, pasta, main_url, header, hj    
-    pass
-
-def upload_lds(nome_lista,**kwargs):
     """
     Tal função realiza upload dos dois tipos de listas no greendocs, tanto as Novas quantos as com revisão letra em formato de LD.
     """
-    global dir_doc, tipo_item, authen, user_final, os, cadastro, pasta, main_url, header, hj
+    #global tipo_item, authen, user_final, os, cadastro, pasta, main_url, header, hj
+    
+    authen = auth_gd() #Utiliza a função para ler um txt e retorna a request de autenticação no GD
+    
+    area_os,tipos_item,unidades,usuarios = load_cad()    
+    try:
+        usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
+        user_final = usuario[usuario.index[0]]
+    except:
+        messagebox.showwarning("Aviso","Cadastre o nome completo associado ao login: " + GetUser() + "\nNa planilha de usuários do caminho: \nP:\APL\SEA\a1_list_doc.xlsx")
+        #user_final = GetUser()
+        user_final = ""
+    
+    
     lista_novos = ""
     arq_blank_new = []
     disc_doc = DataFrame({})
@@ -960,18 +972,20 @@ def upload_lds(nome_lista,**kwargs):
     label.update()
     txt_dt.close() #Fecha o txt de relatório do tempo
     
-def gera_ld(val_pasta,num_os,tipoitem,dir_doc,main_url,user_final,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
+def gera_ld(val_pasta,num_os,tipoitem,main_url,user_final,header,cadastro,**kwargs): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
     
-    global label #Vai vir do celery para barra de progresso
-    global main_url #Vira entrada da função
-    global header, user_final, hj #Vou transformar em variável interna
-    
+    area_os,tipos_item,unidades,usuarios = load_cad() 
+    try:
+        usuario = usuarios[usuarios["LOGIN_USUARIO"] == GetUser()]["NOME_COMPLETO_USUARIO"] #Encontra correspondência entre as colunas
+        user_final = usuario[usuario.index[0]]
+    except:
+        messagebox.showwarning("Aviso","Cadastre o nome completo associado ao login: " + GetUser() + "\nNa planilha de usuários do caminho: \nP:\APL\SEA\a1_list_doc.xlsx")
+        #user_final = GetUser()
+        user_final = ""
 
-    
     tipos_item = cadastro.parse(sheet_name=2)
     tipo_itens = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
     tipo_item = tipo_itens[tipo_itens.index[0]]
-    
     pasta = val_pasta
     
     if Verifica(pasta,num_os,tipoitem): #Caso a verificação dos comboboxes estejam corretamente selecionadas, 
@@ -1323,15 +1337,18 @@ def gera_ld(val_pasta,num_os,tipoitem,dir_doc,main_url,user_final,**kwargs): #Es
                                         else: #Caso não seja encontrado, o código cadastrado recebe o nome encontrado no GD
                                             cadastrado = True
                                             cod = lis_doc.cell(rowx=i,colx=1).value
+                                            comentado = False
                                             
                                     else: #Caso não seja encontrado, o código cadastrado recebe o nome encontrado no GD
                                         cadastrado = True
                                         cod = lis_doc.cell(rowx=i,colx=2).value
+                                        comentado = False
                                         
                                 else: #Caso não seja encontrado, o código cadastrado recebe o nome encontrado no GD
                                     cadastrado = True
                                     cod = lis_doc.cell(rowx=i,colx=3).value
-                                
+                                    comentado = False
+                                    
                                 #Tratativas do código, sim, uma segunda vez pois se o código 
                                 try:
                                     if type(cod) != str or ".0" in str(cod)[-2:]:
@@ -1712,13 +1729,16 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
     
     # Criando os botões da aplicação
     b0 = Button(lf0)
-    b0.config(image=gerar_ld, command=lambda: gera_ld(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),label = l0, lbl=l1), width="150", height="60", bd=0)
+    b0.config(image=gerar_ld, command=lambda: gera_ld(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),main_url,user_final,header,cadastro,
+                                                      label = l0, lbl=l1), width="150", height="60", bd=0)
     b0.place(x=240,y=10)
     b1 = Button(lf0)
-    b1.config(image=pload, command=lambda: pload_new(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),label = l0),width="150", height="60", bd=0)
+    b1.config(image=pload, command=lambda: pload_new(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),main_url,user_final,header,cadastro,
+                                                     label = l0),width="150", height="60", bd=0)
     b1.place(x=240,y=80)
     b2 = Button(lf0)
-    b2.config(image=ploadcom, command=lambda: pload_com(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),label = l0),width="150", height="60", bd=0)
+    b2.config(image=ploadcom, command=lambda: pload_com(cmb_pasta.get(),cmb_os.get(),cmb_tipo.get(),main_url,user_final,header,cadastro,
+                                                        label = l0),width="150", height="60", bd=0)
     b2.place(x=240,y=150)
     
     #Fecha a malha de exibição da interface do A1FLUXODOC
