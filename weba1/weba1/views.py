@@ -18,7 +18,7 @@ from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_
 from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
-from .a1ferramentas_a1listas import gerar_lista
+from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
 def upload(path):
@@ -75,7 +75,7 @@ def verify_user(requests):
 
 
 def bar(requests):
-    task = go_to_sleep.delay(5, 5)
+    task = go_to_sleep.delay(5, 2)
     return render(requests, 'task_test.html', {'task_id': task.task_id})
 
 
@@ -254,7 +254,10 @@ def a1list(requests):
         file2 = upload(requests.FILES.get('file2'))
         tipo_lista = requests.POST.get('options')
         rev = int(requests.POST.get('revision'))
-        task = gerar_lista.delay(file1, file2, tipo_lista, rev)
+        if tipo_lista != 'Lista de Compras':
+            task = gerar_lista.delay(file1, file2, tipo_lista, rev)
+        else:
+            task = verificar_lista_compra.delay(file1, file2)
         requests.session['task_id'] = task.task_id
         return render(requests, 'bar.html', {'task_id': task.task_id})
     return render(requests, 'A1Listas.html')

@@ -47,9 +47,9 @@ def translate(template):
             not_list.append(row[0])
     #Lista de suportes primários faltantes.
     for index, row in pd_sheet.iterrows():
-        cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
+        cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[1])
         key = cursor.fetchone()
-        peso = verifica_valor(row[5], float)
+        peso = verifica_valor(row[6], float)
         
         if type(peso) != float:
             peso = 0.0
@@ -57,14 +57,14 @@ def translate(template):
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
                                                             tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
-                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {
-                               (peso)}, '{row[6]}')""")
+                               values ('{row[1]}','{row[2]}','{row[3]}', {int(row[4])}, {int(row[5])}, {
+                               (peso)}, '{row[7]}')""")
             
         else:
-            cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 
-                           tb_psup_eng_desc = '{row[2]}',
+            cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[2]}', 
+                           tb_psup_eng_desc = '{row[3]}',
                            tb_psup_weight = {peso}
-                           where tb_psup_code = '{row[0]}'""") 
+                           where tb_psup_code = '{row[1]}'""") 
         con.commit()
     #Aba DC, insere o DC com peso e descrição.
     pd_sheet.dropna(subset=[0], inplace=True)

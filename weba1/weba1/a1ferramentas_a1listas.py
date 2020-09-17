@@ -4,7 +4,7 @@ Created on Thu Jul 18 17:17:32 2019
 
 @author: luiz.rocha
 """
-from pandas import read_excel, ExcelFile, isnull, DataFrame
+from pandas import read_excel, ExcelFile, isnull, DataFrame, Series
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -12,7 +12,15 @@ from os import path as ospath
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
-from .a1ferramentas_a1rev import verificar_valores, revisar_excel, create_path, zip_path
+from .a1ferramentas_a1rev import verificar_valores, verifica_valor, revisar_excel, create_path, zip_path
+
+
+def fstring(text):
+    if type(text) == str:
+        return text.lower().replace(' ', '')
+    else:
+        return ''
+
 
 def cfind(p, lista):
     """
@@ -225,14 +233,85 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
     progress_recorder.set_progress(2, 3, 'Revisando o documento')
     tmp = create_path()
     pyxl_sheet.print_area = "A1:"+get_column_letter(pyxl_sheet.max_column)+str(lin)
-    
-    new_sheet = DataFrame(pyxl_sheet.values)
-    pd_sheet[pd_sheet[pd_sheet.columns[6]]=='6085']
-    
-    
     pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, new_template=new_temp, linha_inicial=lini)
     new_template = ospath.join(tmp, 'revisado-' + ospath.basename(lista))
     pyxl_wb.save(new_template)
     zip_file = zip_path(tmp)
     progress_recorder.set_progress(3, 3, 'Revisando o documento')
+    return zip_file
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def verificar_lista_compra(self, list_file, query_file):
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 3, 'Verificando a query')
+    pyxl_wb = load_workbook(list_file)
+    pyxl_sheet = pyxl_wb['LIST']
+    # Prepara o arquivo da query
+    pd_wb = ExcelFile(query_file)
+    # Verifica se a query está certa
+    query_sheet = pd_wb.parse()
+    query_header = {x: fstring(x) for x in query_sheet.columns}
+    query_sheet.rename(columns=query_header, inplace=True)
+    dict_error = {}
+    for title in pd_wb.sheet_names[2:]:
+        pd_sheet = pd_wb.parse(sheet_name=title, header=None, usecols=[1, 6, 29])
+        pd_sheet[6] = [row[6] if not isnull(row[6]) else row[1] for index, row in pd_sheet.iterrows()]
+        del pd_sheet[1]
+        pd_sheet.dropna(inplace=True)
+        pd_index = ('identificação(tagnº)', 'linha(pipe)(diam/sch)/equip', 'serviço',
+                    'conexãoaoprocesso', 'mediadescription', 'designpressure(ps)',
+                    'designtemperature(ts)', 'pressurenorm', 'temperaturenorm',
+                    'modelo', 'acessórios')
+        pd_sheet = Series(
+            {fstring(item[6]): item[29] for index, item in pd_sheet.iterrows() if fstring(item[6]) in pd_index})
+        if pd_sheet.size != len(pd_index):
+            raise Exception('Tamanho errado, a etapa de verificação da query não poderá continuar')
+        if query_sheet['positionnocustomer'].isin([title]).any():
+            row = query_sheet[query_sheet['positionnocustomer'] == title].iloc[0]
+        for index in ('designpressure(ps)', 'designtemperature(ts)',
+                      'pressurenorm', 'temperaturenorm'):
+            pd_sheet[index] = verifica_valor(pd_sheet[index], float)
+            row[index] = verifica_valor(row[index], float)
+        for index, item in pd_sheet.iteritems():
+            title_error = []
+            if not row.isin([item]).any():
+                title_error.append((index, item))
+            if title_error:
+                dict_error.update({title: title_error})
+    progress_recorder.set_progress(1, 3, 'Verificando a lista')
+    # Verifica se a lista está certa
+    query_sheet['measuringrangemin'] = [row['faixadecalibrada'].split(' ')[0] for index, row in query_sheet.iterrows()]
+    query_sheet['measuringrangemax'] = [row['faixadecalibrada'].split(' ')[2] for index, row in query_sheet.iterrows()]
+    query_header = ('pressurenorm', 'consistencynorm', 'designtemperature(ts)',
+                    'loopdescription', 'pipe/equip.no', 'measuringrangemin',
+                    'temperaturenorm', 'densitynorm', 'mediadescription',
+                    'designpressure(ps)', 'measuringrangemax', 'positionnocustomer')
+    dict_header = {fstring(pyxl_sheet.cell(row=4, column=x).value): x
+                   for x in range(1, pyxl_sheet.max_column + 1)
+                   if fstring(pyxl_sheet.cell(row=4, column=x).value) in query_header}
+    query_sheet.rename(columns=dict_header, inplace=True)
+    del_columns = [x for x in query_sheet.columns if x not in dict_header.values()]
+    for key in del_columns:
+        del query_sheet[key]
+    # Verificação
+    for i in range(5, pyxl_sheet.max_row + 1):
+        value_key = pyxl_sheet.cell(row=i, column=6).value
+        if query_sheet[6].isin([value_key]).any():
+            row = query_sheet[query_sheet[6] == value_key].iloc[0]
+            for j, pd_value in row.iteritems():
+                pyxl_value = pyxl_sheet.cell(row=i, column=j).value
+                if verificar_valores(pyxl_value, pd_value):
+                    pyxl_sheet.cell(row=i, column=j).fill = PatternFill(start_color="FFFFFF00", end_color="FFFFFF00",
+                                                                        fill_type='solid')
+        if value_key in dict_error:
+            pyxl_sheet.cell(row=i, column=6).fill = PatternFill(start_color="FF0000", end_color="FF0000",
+                                                                fill_type='solid')
+    #Cria a pasta temporária.
+    progress_recorder.set_progress(2, 3, 'Preparando para o download')
+    tmp = create_path()
+    new_template = ospath.join(tmp, 'revisado-' + ospath.basename(list_file))
+    pyxl_wb.save(new_template)
+    zip_file = zip_path(tmp)
+    progress_recorder.set_progress(3, 3, 'Concluido')
     return zip_file

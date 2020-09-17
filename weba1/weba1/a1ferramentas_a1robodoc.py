@@ -931,9 +931,10 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
     message['CC'] = 'robodoc@a1.ind.br'
     message['Organization'] = 'A1 Engenharia'
     message['Auto-Submitted'] = 'Yes'
-    message['X-Auto-Response-Surppress'] = 'OOF, DR, NDR, RN, NRN'
+    message['X-Auto-Response-Suppress'] = 'OOF, DR, NDR, RN, NRN'
     message['Precedence'] = 'bulk'
     message['X-A1-App'] = f'Robodoc v{robodoc_version}'
+    message['Date'] = strftime("%H:%M:%S %d/%m/%Y")
     message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
     corpo = message.as_string()
     context = ssl.create_default_context()

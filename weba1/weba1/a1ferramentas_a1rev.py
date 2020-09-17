@@ -99,7 +99,7 @@ def verifica_valor(valor, tipo):
             #String com número.
             try:
                 if tipo != str:
-                    valor = float(valor.replace(",","."))
+                    valor = float(valor.split(' ')[0].replace(",","."))
                     if tipo == int:
                         valor = int(valor)
             except:
@@ -153,6 +153,20 @@ def verificar_valores(valor1, valor2):
     elif type(valor1) != type(valor2):
         return False
     return False
+
+
+def f_float_string(value):
+    if type(value) != str:
+        value = str(value)
+    if not value.isalpha():
+        #string com número
+        try:
+            value = float(value)
+            if value == int(value):
+                return str(value).split('.')[0]
+        except:
+            pass
+    return value
 
 
 def carregar_excel(file1, file2):
@@ -302,24 +316,28 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
             # Revisão atual pelo pandas
             new_sheet = DataFrame(pyxl_sheet.values)
             new_sheet.dropna(subset=[key1-1, key2-1], inplace=True)
-            new_sheet[key1 - 1] = new_sheet[key1 - 1].astype(str)
-            new_sheet[key2 - 1] = new_sheet[key2 - 1].astype(str)
-            pyxl_shape = new_sheet.shape
-            pyxl_sheet.delete_rows(pyxl_shape[0]+1, pyxl_sheet.max_row+1)
-            pyxl_sheet.delete_cols(pyxl_shape[1] + 1, pyxl_sheet.max_column + 1)
+            new_sheet[key1 - 1] = [f_float_string(x) for x in new_sheet[key1 - 1]]
+            new_sheet[key2 - 1] = [f_float_string(x) for x in new_sheet[key2 - 1]]
+            pyxl_shape = (new_sheet.index[-1]+1, new_sheet.shape[1])
+            if pyxl_sheet.max_row > 500:
+                pyxl_sheet.delete_rows(pyxl_shape[0] + 1, pyxl_sheet.max_row + 1)
+            if pyxl_sheet.max_column > 100:
+                pyxl_sheet.delete_cols(pyxl_shape[1] + 1, pyxl_sheet.max_column + 1)
             if rev !=0 and not new_template:
                 del_list = []
                 if key1-1 in pd_sheet.columns:
-                    pd_sheet[key1-1] = pd_sheet[key1-1].astype(str)
-                    pd_sheet[key2-1] = pd_sheet[key2-1].astype(str)
+                    pd_sheet[key1-1] = [f_float_string(x) for x in pd_sheet[key1-1]]
+                    pd_sheet[key2-1] = [f_float_string(x) for x in pd_sheet[key2-1]]
                     for m in range(lini, pyxl_sheet.max_row+1):
                         #Separa por área e depois verifica se a sequência está na área.
                         #Converte as colunas chaves e os valores de comparação para string.
                         #verificar se tem repetição na coluna no caso de key1=key2
-                        area = pd_sheet[pd_sheet[key1-1]==str(pyxl_sheet.cell(row=m, column=key1).value)]
+                        key1_value = f_float_string(pyxl_sheet.cell(row=m, column=key1).value)              
+                        key2_value = f_float_string(pyxl_sheet.cell(row=m, column=key2).value)
+                        area = pd_sheet[pd_sheet[key1-1]==key1_value]
                         new_row = None
                         #pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
-                        if area[key2-1].isin([str(pyxl_sheet.cell(row=m, column=key2).value)]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
+                        if area[key2-1].isin([key2_value]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
                             new_row = True
                         elif pyxl_sheet.cell(row=m, column=key2).value != None:
                             #Só tem loc quando new_row é falso.
