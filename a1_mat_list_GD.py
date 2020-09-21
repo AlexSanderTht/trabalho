@@ -25,7 +25,7 @@ areas_e = []
 class Window(QWidget): #QWidget
     def __init__(self):
         super().__init__()
-        self.resize(450, 650)
+        self.resize(450, 450)
         self.center()
         self.setWindowTitle(f"A1_Mat_List, olá {GetUser()}")
         self.UI()

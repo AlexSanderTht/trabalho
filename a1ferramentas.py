@@ -97,7 +97,6 @@ def a1book_open():
     bg5.pack()
     frame5.mainloop()
 
-
 def a1_load_open():
 
     if Autoriza() == True:
