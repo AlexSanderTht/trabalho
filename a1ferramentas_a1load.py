@@ -100,7 +100,6 @@ def ler():
         os.mkdir(book_path)
     except:
         pass
-
     NDown = [] # Cria lista dos suportes não baixados
     book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
     nomes = book.sheet_by_index(-1) #Encontra a primeira planilha

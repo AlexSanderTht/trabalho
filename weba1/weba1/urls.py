@@ -15,7 +15,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import (home, manual, bar, download, robodoc, a1mat_list, a1rev, a1revpdf, a1tip)
+from .views import (home, manual, bar, download, robodoc, a1mat_list, a1rev, a1revpdf, a1tip, listdoc, a1verify, a1load, a1list)
 
 
 urlpatterns = [
@@ -30,4 +30,8 @@ urlpatterns = [
     path('a1rev/', a1rev, name='a1rev'),
     path('a1revpdf/', a1revpdf, name='a1revpdf'),
     path('a1tip/', a1tip, name='a1tip'),
+    path('listdoc/', listdoc, name='listdoc'),
+    path('a1verify/', a1verify, name='a1verify'),
+    path('a1load/', a1load, name='a1load'),
+    path('a1list/', a1list, name='a1list'),
 ]

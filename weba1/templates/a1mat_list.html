@@ -52,6 +52,15 @@
 			background: #f58c32;
 			color: black
 		}
+
+        .custom-logo {
+			padding: 2px;
+			color: black;
+			background-color: white;
+			border: 1px solid #000;
+			border-radius: 5px;
+			height: 45px;
+		}
 	</style>
 
 </head>
@@ -78,8 +87,8 @@
 			<input type="radio" name="options" value="mat_lst"><span class = "label-style">Materiais+Lista de secundários</span><br>
 		</fieldset>
 		<br>
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
-			<legend class="reset-this redo-legend" style="color: white">Opções</legend>
+		<fieldset class="reset-this redo-fieldset " style="margin-left: 10px; width: 300px; background-color: #cccccc">
+			<legend class="reset-this redo-legend legend-style" >Opções</legend>
 			<input type="checkbox" name="english" value="True"><span class = "select-text">English</span><br>
 			
 			<label for="Rev">Selecione o número da revisão:</label>
@@ -98,6 +107,7 @@
 			<button class="custom-button">Gerar lista</button>
 		</fieldset>
 	</form>
+    <img src="{% static "logo.png" %}" alt="logo" style="margin-left: 10px; margin-top: 5px" class="custom-logo">
 
 
 	<script type="text/javascript">

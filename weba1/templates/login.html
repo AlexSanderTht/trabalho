@@ -1,20 +1,47 @@
 <!DOCTYPE html>
+{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Title</title>
+    <style type="text/css">
+        .legend-style {
+            color: black;
+            font-size: 20px;
+            font-family: Tahoma;
+        }
+
+        .custom-button:hover {
+			background: #f58c32;
+			color: black
+		}
+
+		.custom-button {
+			padding: 2px;
+			color: black;
+			background-color: white;
+			border: 1px solid #000;
+			border-radius: 5px;
+			cursor: pointer;
+			height: 30px;
+            width: 50px;
+			font-size: 15px;
+            font-family: Tahoma;
+		}
+	</style>
 </head>
 <body>
     <form class="form-signin" role="form" method="post">
         {% csrf_token %}
 
-        <h2 class="form-signin-heading">Login</h2>
+        <span class="legend-style">Faça o login com o seu usuário A1.</span>
+        <br>
 
         <input type="text" id="id_username" name="username" class="form-control" placeholder="Nome" required autofocus>
 
         <input type="password" id="id_password" name="password" class="form-control" placeholder="Senha" required>
 
-        <button class="btn btn-lg btn-primary btn-block" type="submit" value="Login">Login</button>
+        <button class="btn btn-lg btn-primary btn-block custom-button" type="submit" value="Login">Login</button>
 
         <input type="hidden" name="next" value="{{ next }}" />
 
@@ -26,5 +53,6 @@
         {% endif %}
 
     </form>
+    <img src="{% static "logo.png" %}" alt="logo" style="margin-left: 10px; margin-top: 10px" class="custom-logo">
 </body>
 </html>

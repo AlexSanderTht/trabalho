@@ -140,11 +140,13 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
+CELERYD_TIME_LIMIT = 960
+CELERYD_MAX_TASKS_PER_CHILD = 10
 CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
         'task': 'weba1.task_test.go_to_sleep',
-        'schedule': crontab(minute=0, hour=0),
-        'args': (5,5)
+        'schedule': crontab(minute=0, hour=1),
+        'args': (5,2)
     },
     'clear-temp': {
         'task': 'weba1.task_test.clear_temp',
