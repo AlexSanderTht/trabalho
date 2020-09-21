@@ -156,6 +156,15 @@ def verificar_valores(valor1, valor2):
 
 
 def f_float_string(value):
+    """
+    Formata um valor flutuante para string.
+
+    Parameters
+    ----------
+    value : float
+    :param value:
+    :return:
+    """
     if type(value) != str:
         value = str(value)
     if not value.isalpha():
@@ -472,11 +481,11 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[8] = -1 * values[6]
                                 elif title == title_list[1]:
                                     values[5] = 0
-                            elif title == 'Lista Instrumentos':
+                            elif tipo_lista == 'instrumentos':
                                 cancel_column, cancel_text = 29, 'CANCELADA'
-                            elif title == 'Lista de Linhas':
+                            elif tipo_lista == 'linhas':
                                 cancel_column, cancel_text = 17, 'CANCELADA'
-                            elif title == 'Lista Valv. Manuais':
+                            elif tipo_lista == 'valvulas':
                                 cancel_column, cancel_text = 13, 'CANCELADA'
                             #Formata as linhas canceladas.
                             n=1
@@ -496,9 +505,14 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
     return pyxl_wb
 
 
-def create_path():
+def create_path(make_dir=True):
     """
     Cria uma pasta temporária.
+
+    Parameters
+    -------
+    make_dir : bool, optional, default True
+        Opção para criar ou não a pasta.
 
     Returns
     -------
@@ -514,7 +528,8 @@ def create_path():
         tmp = NamedTemporaryFile(dir=dir).name
         if ospath.split(tmp)[-1] not in listdir(ospath.dirname(tmp)):
             break
-    mkdir(tmp)
+    if make_dir:
+        mkdir(tmp)
     return tmp
 
 

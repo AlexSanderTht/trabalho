@@ -53,6 +53,15 @@
 			color: black
 		}
 
+        .custom-logo {
+			padding: 2px;
+			color: black;
+			background-color: white;
+			border: 1px solid #000;
+			border-radius: 5px;
+			height: 45px;
+		}
+
 	</style>
 
 </head>
@@ -75,16 +84,16 @@
             <table>
                 <tr>
                     <tb>
-                        <input type="radio" name="options" value="Lista Instrumentos"><span class = "label-style">Lista de instrumentos</span><br>
+                        <input type="radio" name="options" value="instrumentos"><span class = "label-style">Lista de instrumentos</span><br>
                     </tb>
                     <tb>
-                        <input type="radio" name="options" value="Lista de Linhas"><span class = "label-style">Lista de linhas</span><br>
+                        <input type="radio" name="options" value="linhas"><span class = "label-style">Lista de linhas</span><br>
                     </tb>
                     <tb>
-                        <input type="radio" name="options" value="Lista Valv. Manuais"><span class = "label-style">Lista de válvulas manuais</span><br>
+                        <input type="radio" name="options" value="valvulas"><span class = "label-style">Lista de válvulas manuais</span><br>
                     </tb>
                     <tb>
-                        <input type="radio" name="options" value="Lista de Compras"><span class = "label-style">Lista de Compras</span><br>
+                        <input type="radio" name="options" value="compras"><span class = "label-style">Lista de Compras</span><br>
                     </tb>
                 </tr>
                 <tr>
@@ -112,7 +121,7 @@
             </table>
 		</fieldset>
 	</form>
-
+     <img src="{% static "logo.png" %}" alt="logo" style="margin-left: 10px; margin-top: 5px" class="custom-logo">
 
 	<script type="text/javascript">
 

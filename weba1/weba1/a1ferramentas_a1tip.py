@@ -104,7 +104,7 @@ def soma_tip(loc_arq):
                        "DESC": [nan], "EXT1": [nan], "EXT2": [nan]})
     list_dir = listdir(loc_arq)
     dsapp = Dispatch('DraftSight.Application')
-    dsapp.AbortRunningCommand()
+    #dsapp.AbortRunningCommand()
     #dsapp.Visible = False
     for arq in list_dir:
         if "~$" not in arq:
@@ -219,9 +219,13 @@ def imprimir_tip(df, rev, ext1=False, ext2=False, template=None):
     new_list.discard("KW")
     #Verifica se precisa utilizar o template padrão
     if not template:
-        template = "Template_LME.xlsx"
+        base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+        template = ospath.join(base_dir, 'static', "Template_LME.xlsx")
+        tmp_path = create_path()
+        template = copyfile(template, ospath.join(tmp_path, ospath.basename(template)))
+    else:
+        template = copyfile(template, template.replace(".xlsx", "_bk.xlsx"))
     #Cria as abas que não estão no documento.
-    template = copyfile(template, template.replace(".xlsx", "_bk.xlsx"))
     excel = Dispatch("Excel.Application")
     wb = excel.Workbooks.open(template)
     name_list = [sheet.Name for sheet in wb.Worksheets]

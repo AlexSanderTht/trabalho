@@ -145,7 +145,7 @@ CELERYD_MAX_TASKS_PER_CHILD = 10
 CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
         'task': 'weba1.task_test.go_to_sleep',
-        'schedule': crontab(minute=0, hour=0),
+        'schedule': crontab(minute=0, hour=1),
         'args': (5,2)
     },
     'clear-temp': {

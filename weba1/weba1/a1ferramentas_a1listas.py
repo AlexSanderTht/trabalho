@@ -16,6 +16,19 @@ from .a1ferramentas_a1rev import verificar_valores, verifica_valor, revisar_exce
 
 
 def fstring(text):
+    """
+    Formata a string removendo todos os espaços e deixa ela em caixa baixa.
+
+    Parameters
+    ----------
+    text: str
+        Texto que será formatado.
+
+    Returns
+    -------
+    text: str
+        Texto formatado.
+    """
     if type(text) == str:
         return text.lower().replace(' ', '')
     else:
@@ -26,23 +39,37 @@ def cfind(p, lista):
     """
     Recebe uma posição e o tipo de lista, 
     depois retorna a coluna correspondente da query a a atualização da posição.
+
+    Parameters
+    ----------
+    p: int
+        Posição da coluna atual no template.
+    lista : str
+        Tipo da lista.
+
+    Returns
+    -------
+    p : int
+        Correção da coluna atual no template.
+    val : int
+        Coluna atual da query.
     """
     val = p
-    if lista == "Lista Instrumentos":
+    if lista == "instrumentos":
         if p > 1:
             val+=1
         if p > 20:
             val+=1
         if p > 29:
             val = 0
-    elif lista == "Lista de Linhas":
+    elif lista == "linhas":
         val +=1
         if p > 2:
             p+=1
         if p >= 18:
             p+=1
             val = 0
-    elif lista == "Lista Valv. Manuais":
+    elif lista == "valvulas":
         val +=2
         if p > 13:
             val = 0
@@ -71,26 +98,28 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
     except:
         raise Exception("Selecione um arquivo que possua a planilha Query")
     #key["Coluna na query", "Coluna na lista", "quantidade de colunas da query"], valor inicial é 0.
-    if tipo_lista == "Lista Instrumentos":
+    if tipo_lista == "instrumentos":
         key = (qr_sheet.columns[3],2, 44)
         key1, key2 = "C", "B"
-    elif tipo_lista == "Lista de Linhas":
+        title = 'Lista Instrumentos'
+    elif tipo_lista == "linhas":
         key = (qr_sheet.columns[6], 6, 27)
         key1, key2 = "G", None
-    elif tipo_lista == "Lista Valv. Manuais":
+        title = 'Lista de Linhas'
+    elif tipo_lista == "valvulas":
         key = (qr_sheet.columns[3], 1, 18)
         key1, key2 = "B", None
-    elif tipo_lista not in pyxl_wb.sheetnames:
-        raise Exception(f"A lista/template não tem a planilha {tipo_lista}")
+        title = 'Lista Valv. Manuais'
     else:
         raise Exception("Selecione um tipo de lista!")
-
+    if title not in pyxl_wb.sheetnames:
+        raise Exception(f"A lista selecionada não tem a aba {title}")
     if qr_sheet.shape[1] != key[2]:
         raise Exception(f"A query não tem {key[2]} colunas para ser do tipo {tipo_lista}")
     progress_recorder.set_progress(1, 3, 'Atualizando o documento')
     #Converte a chave primaria para string para que evitar erros na comparação.
-    pyxl_sheet = pyxl_wb[tipo_lista]
-    pd_sheet = pd_wb.parse(sheet_name=tipo_lista)
+    pyxl_sheet = pyxl_wb[title]
+    pd_sheet = pd_wb.parse(sheet_name=title)
     pd_sheet[pd_sheet.columns[key[1]]] = pd_sheet[pd_sheet.columns[key[1]]].astype(str)
     qr_sheet[key[0]] = qr_sheet[key[0]].astype(str)
     #qr_sheet.sort_values(by=[key[0]], inplace=True)
@@ -98,7 +127,7 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
     lin=11
     lini=12
     new_temp = False
-    if tipo_lista == "Lista Instrumentos":
+    if tipo_lista == "instrumentos":
         lin+=1
         lini=14
         if pyxl_sheet.cell(row=14, column=1).value == None:
@@ -118,7 +147,7 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
     for i in range(0, qr_sheet.shape[0]):
         if isnull(qr_sheet[qr_sheet.columns[0]].iloc[i]):
             break
-        if isnull(qr_sheet[qr_sheet.columns[4]].iloc[i]):
+        elif isnull(qr_sheet[qr_sheet.columns[4]].iloc[i]):
             #Caso que acontece na lista de instrumentos em que uma linha deve ser pulada.
             lin += 1
             for j in range(1, pyxl_sheet.max_column+1):
@@ -128,7 +157,7 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
         if pd_sheet[pd_sheet.columns[key[1]]].isin([qr_sheet[key[0]].iloc[i]]).any():
             malha = pd_sheet[pd_sheet[pd_sheet.columns[key[1]]] == qr_sheet[key[0]].iloc[i]]
             #Verifica se é lista de Instrumentos.
-            if tipo_lista == "Lista Instrumentos":
+            if tipo_lista == "instrumentos":
                 #Verifica se a malha está no lista.
                 if malha[malha.columns[1]].isin([qr_sheet[qr_sheet.columns[2]].iloc[i]]).any():
                     malha = malha[malha[malha.columns[1]] == qr_sheet[qr_sheet.columns[2]].iloc[i]]
@@ -139,9 +168,9 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
             if col == 0:
                 break            
             valor = qr_sheet[qr_sheet.columns[col-1]].iloc[i]
-            if valor == 1 and tipo_lista == "Lista Instrumentos":
+            if valor == 1 and tipo_lista == "instrumentos":
                 valor = "X"
-            elif type(valor) == str and tipo_lista == "Lista de Linhas":
+            elif type(valor) == str and tipo_lista == "linhas":
                 if "No" in valor:
                     valor = "N"
                 elif "Yes" in valor:
@@ -165,7 +194,7 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
         for j in range(1, pyxl_sheet.max_column+1):
             pyxl_sheet.cell(row=i,column=j).font = Font(name="Tahoma")
             pyxl_sheet.cell(row=i,column=j).alignment = Alignment(horizontal="center", vertical="center")
-            if tipo_lista == "Lista Instrumentos":
+            if tipo_lista == "instrumentos":
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 max_width = len(str(pyxl_sheet.cell(row=i, column=j).value))
                 if max_width > int(pyxl_sheet.column_dimensions["D"].width) and j == 4:
@@ -176,7 +205,7 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
                     pyxl_sheet.column_dimensions["G"].width = max_width+4
                 if max_width > int(pyxl_sheet.column_dimensions["H"].width) and j == 8:
                     pyxl_sheet.column_dimensions["H"].width = max_width+4    
-            elif tipo_lista == "Lista de Linhas":
+            elif tipo_lista == "linhas":
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="hair"), left=Side(style="hair"), right=Side(style="hair"), bottom=Side(style="hair"))
                 if j == 1:
                     pyxl_sheet.cell(row=i,column=j).value = i - 11
@@ -184,12 +213,12 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
                     pyxl_sheet.merge_cells("B"+str(i)+":C"+str(i))
                 if j == 17:
                     pyxl_sheet.merge_cells("Q"+str(i)+":R"+str(i))            
-            elif tipo_lista == "Lista Valv. Manuais":
+            elif tipo_lista == "valvulas":
                 pyxl_sheet.cell(row=i,column=j).border = Border(top=Side(style="thin"), left=Side(style="thin"), right=Side(style="thin"), bottom=Side(style="thin"))
                 if j == 1:
                     pyxl_sheet.cell(row=i,column=j).value = i - 11
     #Refaz a tabela de sinais para lista de instrumentos
-    if tipo_lista == "Lista Instrumentos":
+    if tipo_lista == "instrumentos":
         lin = pyxl_sheet.max_row        
         sinais = DataFrame({})
         for i in range(pd_sheet.shape[0]):
@@ -215,7 +244,6 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
         pyxl_sheet.cell(row=lin+12,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[17]]==1].shape[0] + sinais[sinais[sinais.columns[16]]=='X'].shape[0]
         pyxl_sheet.cell(row=lin+13,column=10).value = "D0"
         pyxl_sheet.cell(row=lin+13,column=17).value = qr_sheet[qr_sheet[qr_sheet.columns[18]]==1].shape[0] + sinais[sinais[sinais.columns[17]]=='X'].shape[0]
-    
         for b in range(2,14):
             if b != 8:
                 pyxl_sheet.cell(row=lin+b,column=10).font = Font(name="Tahoma",bold=True)
@@ -233,7 +261,7 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
     progress_recorder.set_progress(2, 3, 'Revisando o documento')
     tmp = create_path()
     pyxl_sheet.print_area = "A1:"+get_column_letter(pyxl_sheet.max_column)+str(lin)
-    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, new_template=new_temp, linha_inicial=lini)
+    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, new_template=new_temp, linha_inicial=lini, tipo_lista=tipo_lista)
     new_template = ospath.join(tmp, 'revisado-' + ospath.basename(lista))
     pyxl_wb.save(new_template)
     zip_file = zip_path(tmp)
