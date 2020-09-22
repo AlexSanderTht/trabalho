@@ -789,7 +789,7 @@ def upload_lds(nome_lista,pasta,num_os,tipoitem,main_url,user_final,header,cadas
                                             break
                         #except Exception as ex:
                         #    print("O arquivo de código: "+ str(cod) + " Apresentou: \n" + str(ex))
-                            
+                        
                         print("nome ex = " + str(cod))
                         if len(cod)>0: #Se o nome excluso não for vazio    
                             #PLOAD dos documentos
@@ -1678,8 +1678,6 @@ def a1_list_doc(): #Essa função abre o A1_LIST_DOC
         - os: é a ordem de serviço na qual o item será cadastrado,
         - pasta: A pasta é a unidade principal onde a GR será alocada.
     """
-    
-    #global Email, cadastro, authen, user_final, main_url, header#, os, pasta, tipo_item #Tais variáveis globais são utlizadas para saber quem é o usuário, carregar a base de dados do Excel para o List_Doc 
     
     try: #tENTA CARREGAR A PLANILHA COM O BD
         cadastro = ExcelFile("P:/APL/SEA/a1_list_doc.xlsx") #abre a workbook que contém o arquivo

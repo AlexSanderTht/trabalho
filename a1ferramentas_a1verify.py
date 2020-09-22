@@ -142,7 +142,7 @@ def verify_cod(**kwargs):
     A pasta é fornecida pelo usuário e as variáveis recebidas como argumentos chave:
         - lbl: Label que indica a etapa na qual a ferramenta está;
         - label: label que cresce a cada iteração, em forma de barra de progresso.
-    com a pasta, o destino é criado e enviado como variável global para ser utilizado na etapa 3.
+
     """
     
     # Conexão a plataforma do maria db
@@ -165,7 +165,7 @@ def verify_cod(**kwargs):
         return
     label = kwargs.get("label") #Extrai o label de progresso do argumento chave
     lbl = kwargs.get("lbl_p") #Extrai o label das etapas do argumento chave
-    destino = pasta+"/PDFS/" #Cria a variável global de destino
+    destino = pasta+"/PDFS/" #Cria a variável de destino
     
     try: #Tenta criar a pasta de destino onde ficam os pdfs
         mkdir(destino)
