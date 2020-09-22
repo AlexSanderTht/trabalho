@@ -138,11 +138,26 @@ def get_tool_db(tool_name):
     file = ospath.join(base_dir, 'data.csv')
     query = TbErrors.objects.all()
     if query:
-        with open(file, 'w') as csvfile:
+        with open(file, 'w', newline='') as csvfile:
             spam = csv.writer(csvfile)
-            for row in query:
-                row_tool_name = row.document_id.report_id.register_id.tool_id.tool_name
-                if row_tool_name == tool_name:
-                    spam.writerow([row.error_desc, row.error_item])
+            spam.writerow(['tool_version',
+                           'document_name',
+                           'document_time',
+                           'document_status',
+                           'error_desc',
+                           'error_item'])
+            for row_error in query:
+                row_document = row_error.document_id
+                row_report = row_document.report_id
+                row_register = row_report.register_id
+                row_tool = row_register.tool_id
+                if row_tool.tool_name == tool_name:
+                    spam.writerow([row_tool.tool_version,
+                                   row_document.document_name,
+                                   row_document.document_time,
+                                   row_document.document_status,
+                                   row_document.document_ext,
+                                   row_error.error_desc,
+                                   row_error.error_item])
         return file
     return None

@@ -145,7 +145,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 30min.
-                    if verify_doc_version(x['Nome_Documento'], '2.4.3'):
+                    if verify_doc_version(x['Nome_Documento'], '2.4.4'):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -344,8 +344,8 @@ def text_from_file(file, font='Arial'):
         
     """
     CoInitialize()
-    #Mudar quando passar para o servidor.
-    base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+    #base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+    base_dir = r'U:\Programas\A1'
     poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
     pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
     text_data = ''
@@ -383,7 +383,7 @@ def text_from_file(file, font='Arial'):
             settings.Orientation = 0  # Portrait
             settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
             # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-            settings.scaleToFit = True
+            settings.ScaleToFit = True
             settings.PrintOnCenter = True
             settings.PrintSheetLast = True
             settings.HideGeometryOnSheet = False
@@ -397,7 +397,6 @@ def text_from_file(file, font='Arial'):
                 jpg_file = pdf_file.replace('.pdf', '.jpg')
                 page.save(jpg_file, "JPEG")
                 break
-            break
             #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
             img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
             img = array(img)
@@ -478,7 +477,12 @@ def text_from_file(file, font='Arial'):
             for search in block.query('TEXT'):
                 text_data += f'{search.dxf.text}\n'
             for search in block.query('ATTDEF'):
-                text_data += f'{search.dxf.text} {search.dxf.tag}\n'
+                text_data += f'{search.dxf.tag} {search.dxf.text}\n'
+            for search in block.query('ATTRIB'):
+                text_data += f'{search.dxf.tag} {search.dxf.text}\n'
+            for attrib in block.query('INSERT'):
+                for search in attrib.attribs:
+                    text_data += f'{search.dxf.tag} {search.dxf.text}\n'
         remove(dxf_file)
     elif '.xls' in file:
         #Texto do xlsx, xls.
@@ -606,7 +610,7 @@ def filter_str(text, sub):
     return ftext
 
 
-def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
+def get_text_error(text_data, greendocs_data, file, tipo_item):
     """
     Faz uma varredura no dicionário fornecido verificando se cada valor está no texto,
     inclui o erro a lista caso o valor não seja encontrado.
@@ -621,8 +625,6 @@ def get_text_error(text_data, greendocs_data, file, tipo_item, ambiente):
         Caminho do arquivo.
     tipo_item : int
         id do tipo_item, ambiente do greendocs.
-    ambiente: str
-        Endereço do ambiente de homologação ou de produção.
 
     Raises
     ------
@@ -842,7 +844,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
 
     """
     time0 = time()
-    robodoc_version = '2.4.3'
+    robodoc_version = '2.4.4'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
@@ -877,7 +879,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
             #Caso o template tenha a tag.
             if not text_error:
                 if text_data:
-                    text_error = get_text_error(text_data, greendocs_data, file, tipo_item, ambiente)#Corrigir para outros ambientes.
+                    text_error = get_text_error(text_data, greendocs_data, file, tipo_item)#Corrigir para outros ambientes.
                 else:
                     text_error = {0: ('Nenhuma informação foi encontrada dentro do arquivo.', '')}
             progress_recorder.set_progress(3, 5, f'Arquivo {c} de {tam}')
