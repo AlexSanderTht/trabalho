@@ -49,7 +49,6 @@ def soma_cabos(rotas):
     for i in range(2, pyxl_sheet.max_row+1):
         if "CNL:" not in str(pyxl_sheet.cell(row=i,column=1).value):
             motor_id = str(pyxl_sheet.cell(row=i,column=2).value)
-            motor_id = "29785"
             det_tip_cd, motor_sinais, motor_acessorios = db_puma(motor_id, cursor)
             if det_tip_cd:
                 if det_tip_cd[5] == ("8" or "9" or "0") or "-S" in det_tip_cd:#Se o documento são tiver -S então é um cabo de alimetnação.

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load static %}
 <html>
 <head>
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
@@ -24,9 +25,20 @@
 			border-radius: 5px;
 			cursor: pointer;
 		}
+
 		.custonBtn:hover{
 			color: black;
+            font-family: Tahoma;
 			background-color: #f58c32;
+		}
+
+        .custom-logo {
+			padding: 2px;
+			color: black;
+			background-color: white;
+			border: 1px solid #000;
+			border-radius: 5px;
+			height: 45px;
 		}
 	</style>
 	<script type="text/javascript">
@@ -44,52 +56,85 @@
 
 </head>
 <body style="background-color: black">
-   <div style="background-color: #a0a0a0; margin: 5px;">
-       <button type="button" class="custonBtn size" onclick="location.href = ''" onmouseover="explainText('Faz o logout e retorna para a página de login.')"
-			onmouseleave="setToNormal()">Logout</button>
+    <fieldset class="reset-this redo-fieldset" style="background-color: #f58c32; height: 220px">
+        <div style="background-color: #cccccc; margin: 5px; border: 1px solid #000">
+            <button type="button" class="custonBtn size" onclick="location.href = ''" onmouseover="explainText('Faz o logout e retorna para a página de login.')"
+                onmouseleave="setToNormal()">Logout</button>
 
-        <button type="button" class="custonBtn size" onclick="openPopup('robodoc', 360, 275)" onmouseover="explainText('Verifica se as informações do greendocs estão no documento.')"
-			onmouseleave="setToNormal()">Robodoc</button>
+            <button type="button" class="custonBtn size" onclick="window.open('manual')" onmouseover="explainText('Abre o manual do A1Ferramentas')"
+                onmouseleave="setToNormal()">A1Manual</button>
 
-		<button type="button" class="custonBtn size" onclick="openPopup('a1rev', 340, 420)" onmouseover="explainText('Revisa as alterações entre dois arquivos com o mesmo template e faz uma marcação nas mudanças.')"
-			onmouseleave="setToNormal()">A1Rev</button>
+            {% if robodoc%}
+                <button type="button" class="custonBtn size" onclick="openPopup('robodoc', 360, 335)" onmouseover="explainText('Verifica se as informações do greendocs estão no documento.')"
+                    onmouseleave="setToNormal()">Robodoc</button>
+            {% endif %}
 
-		<button type="button" class="custonBtn size" onclick="openPopup('a1revpdf', 380, 250)" onmouseover="explainText('Revisa as alterações entre duas pastas com arquivos pdfs.')"
-			onmouseleave="setToNormal()">A1RevPDF</button>
+            <button type="button" class="custonBtn size" onclick="openPopup('a1rev', 340, 440)" onmouseover="explainText('Revisa as alterações entre dois arquivos com o mesmo template e faz uma marcação nas mudanças.')"
+                onmouseleave="setToNormal()">A1Rev</button>
 
-		<button type="button" class="custonBtn size" onclick="openPopup('a1mat_list', 360, 505)" onmouseover="explainText('Gera as listas de materiais de secundários e lista de secundários.')"
-			onmouseleave="setToNormal()">A1MatList</button>
+            <button type="button" class="custonBtn size" onclick="openPopup('a1revpdf', 380, 290)" onmouseover="explainText('Revisa as alterações entre duas pastas com arquivos pdfs.')"
+                onmouseleave="setToNormal()">A1RevPDF</button>
 
-        <button type="button" class="custonBtn size" onclick="openPopup('a1tip', 360, 355)"
-			onmouseover="explainText('Soma típicos de vários arquivos e gera uma lista de materiais separados por família.')"
-			onmouseleave="setToNormal()">A1Tip</button>
+            <button type="button" class="custonBtn size" onclick="openPopup('a1mat_list', 360, 545)" onmouseover="explainText('Gera as listas de materiais de secundários e lista de secundários.')"
+                onmouseleave="setToNormal()">A1MatList</button>
 
-        <!--
-		<button type="button" class="custonBtn size" onclick="window.open('manual')" onmouseover="explainText('Abre o manual do A1Ferramentas')"
-			onmouseleave="setToNormal()">A1Manual</button>
+            <button type="button" class="custonBtn size" onclick="openPopup('a1tip', 360, 395)"
+                onmouseover="explainText('Soma típicos de vários arquivos e gera uma lista de materiais separados por família.')"
+                onmouseleave="setToNormal()">A1Tip</button>
 
-		<button type="button" class="custonBtn size" onclick="openPopup('a1list', 640, 260)" onmouseover="explainText('Gera a lista de instrumentos, linhas e válvulas manuais.')"
-			onmouseleave="setToNormal()">A1Listas</button>
+            <button type="button" class="custonBtn size" onclick="openPopup('a1list', 340, 400)" onmouseover="explainText('Gera a lista de instrumentos, linhas e válvulas manuais.')"
+                onmouseleave="setToNormal()">A1Listas</button>
 
-		<button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Gera a lista de materiais da planta utilizando o relatório de cabos do A1Cabos.')" 
-			onmouseleave="setToNormal()">A1Pro</button>
+            {% if listdoc%}
+            <button type="button" class="custonBtn size" onclick="openPopup('listdoc', 420, 290)" onmouseover="explainText('Gera listas de documentos e realiza upload no greendocs.')"
+                onmouseleave="setToNormal()">ListDoc</button>
+            {% endif %}
 
-		<button type="button" class="custonBtn size" onclick="openPopup('a1book', 640, 179)" onmouseover="explainText('Agrupa as planilhas de vários arquivos Excel em um único arquivo.')" 
-			onmouseleave="setToNormal()">A1Book</button>
+            {% if a1verify%}
+            <button type="button" class="custonBtn size" onclick="openPopup('a1verify', 360, 220)" onmouseover="explainText('Verifica falhas em arquivo PDF.')"
+                onmouseleave="setToNormal()">A1Verify</button>
+            {% endif %}
 
-		<button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Realiza o download automático de documentos do Greendocs provenientes de uma pasta do excel')" 
-			onmouseleave="setToNormal()">A1Load</button>
+            {% if a1load%}
+            <button type="button" class="custonBtn size" onclick="openPopup('a1load', 380, 300)" onmouseover="explainText('Realiza download automático de documentos do Greendocs provenientes de uma pasta do Excel.')"
+                onmouseleave="setToNormal()">A1Load</button>
+            {% endif %}
 
-		<button type="button" class="custonBtn size" onclick="window.open('flxdoc', 'A1FlxDoc')" onmouseover="explainText('Realiza a revisão entre dois arquivos em formato pdf')"
-			onmouseleave="setToNormal()">A1FlxDoc</button>
-		-->
-	</div>
-	<div style="background-color: #a0a0a0; margin: 5px; height: 45px">
-		<div style="height: 42px">
-			<div id="explainText" style="font-size: 13px; font-weight: 600; padding: 1px">
-				Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
-			</div>
+           <!--
+            (x, y)
+            <button type="button" class="custonBtn size" onclick="window.open('manual')" onmouseover="explainText('Abre o manual do A1Ferramentas')"
+                onmouseleave="setToNormal()">A1Manual</button>
+
+            <button type="button" class="custonBtn size" onclick="openPopup('listdoc', 360, 230)" onmouseover="explainText('Gera listas de documentos e realiza upload no greendocs.')"
+                onmouseleave="setToNormal()">ListDoc</button>
+
+           <button type="button" class="custonBtn size" onclick="openPopup('a1verify', 360, 160)" onmouseover="explainText('Verifica falhas em arquivo PDF.')"
+                onmouseleave="setToNormal()">A1Verify</button>
+
+           <button type="button" class="custonBtn size" onclick="openPopup('a1load', 380, 250)" onmouseover="explainText('Realiza download automático de documentos do Greendocs provenientes de uma pasta do Excel.')"
+                onmouseleave="setToNormal()">A1Load</button>
+
+            <button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Gera a lista de materiais da planta utilizando o relatório de cabos do A1Cabos.')"
+                onmouseleave="setToNormal()">A1Pro</button>
+
+            <button type="button" class="custonBtn size" onclick="openPopup('a1book', 640, 179)" onmouseover="explainText('Agrupa as planilhas de vários arquivos Excel em um único arquivo.')"
+                onmouseleave="setToNormal()">A1Book</button>
+
+            <button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Realiza o download automático de documentos do Greendocs provenientes de uma pasta do excel')"
+                onmouseleave="setToNormal()">A1Load</button>
+
+            <button type="button" class="custonBtn size" onclick="window.open('flxdoc', 'A1FlxDoc')" onmouseover="explainText('Realiza a revisão entre dois arquivos em formato pdf')"
+                onmouseleave="setToNormal()">A1FlxDoc</button>
+            -->
         </div>
-	</div>
+        <div style="background-color: #cccccc; margin: 5px; height: 45px; border: 1px solid #000">
+            <div style="height: 42px">
+                <div id="explainText" style="font-size: 13px; font-weight: 600; padding: 1px">
+                    Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
+                </div>
+            </div>
+        </div>
+        <img src="{% static "logo.png" %}" alt="logo" style="margin-left: 5px; margin-top: 5px" class="custom-logo">
+    </fieldset>
 </body>
 </html>

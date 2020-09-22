@@ -5,15 +5,12 @@ pdfam
 @author: luiz.rocha
 @author: marcelo.filho
 """
-from os import startfile, listdir
-from tkinter import (messagebox, Tk, ttk, Canvas, Button, Toplevel, Label, Radiobutton, IntVar, Checkbutton, Entry, StringVar, LabelFrame, Scrollbar, 
-                     Listbox, PhotoImage)
-from tkinter.filedialog import askdirectory, askopenfilename
+from os import startfile
+from tkinter import (messagebox, Tk, Canvas, Button, Toplevel, Label, Radiobutton, StringVar, LabelFrame, PhotoImage)
+from tkinter.filedialog import askdirectory
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
-from time import strftime
 from pyodbc import connect
 #Blibiotecas da A1
-from a1ferramentas_a1listas import gerar_lista
 from a1ferramentas_a1book import new_book
 from a1ferramentas_a1load import ler, Autoriza, merge
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc

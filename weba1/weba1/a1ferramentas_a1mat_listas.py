@@ -1114,7 +1114,10 @@ def output_lst_sec_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
                 rev_sup, check = verify_rev_sup(0, pd_sheet.iloc[ind], dict_check)
                 rev_sup = status_list[3]
             else:
-                rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][4].iloc[0])
+                try:
+                    rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][4].iloc[0])
+                except:
+                    rev_sup = 'Error'
                 dict_check = {1:row['TIPI'], 2:row['TIPO'], 5:row['A'], 6:row['B'],
                               7:row['C'], 8:row['D']}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)
@@ -1163,7 +1166,10 @@ def output_lst_sec_sheet1(df, pyxl_sheet, pd_sheet, rev_column, eng=False):
             rev_sup = status
         else:
             if ind != None:
-                rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][3].iloc[0])
+                try:
+                    rev_sup = int(pd_sheet[pd_sheet[0]==row["TAG"]][3].iloc[0])
+                except:
+                    rev_sup = 'Error'
                 dict_check = {1:row['TIPI'], 2:row['TIPO'], 4:row['A'], 5:row['B'],
                               6:row['C'], 7:row['D']}
                 rev_sup, check = verify_rev_sup(rev_sup, pd_sheet.iloc[ind], dict_check)

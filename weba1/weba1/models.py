@@ -1,7 +1,10 @@
 from django.db import models
 from django.utils import timezone
+from os import path as ospath
+import csv
 import pytz
 
+from .a1ferramentas_a1rev import create_path
 
 class TbTools(models.Model):
     tool_name = models.CharField(max_length=10)
@@ -128,3 +131,18 @@ def verify_doc_version(nome_doc, new_tool_version):
         if new_tool_version == old_tool_version:
             return False
     return True
+
+
+def get_tool_db(tool_name):
+    base_dir = create_path()
+    file = ospath.join(base_dir, 'data.csv')
+    query = TbErrors.objects.all()
+    if query:
+        with open(file, 'w') as csvfile:
+            spam = csv.writer(csvfile)
+            for row in query:
+                row_tool_name = row.document_id.report_id.register_id.tool_id.tool_name
+                if row_tool_name == tool_name:
+                    spam.writerow([row.error_desc, row.error_item])
+        return file
+    return None

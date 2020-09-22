@@ -9,3 +9,5 @@ db.sqlite3
 migrations
 celery
 celerybeat*
+#Ignora logs
+*.log
