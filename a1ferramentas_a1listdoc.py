@@ -928,7 +928,7 @@ def upload_lds(nome_lista,pasta,num_os,tipoitem,main_url,user_final,header,cadas
             #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
             #ldcad = DataFrame({"COD":[dir_doc+"/"+nome_lista+".xlsx"],"DATA":[hj],"USER":[user_final]})
             #cadastra_LD(ldcad) # Realiza cadastro da LD em um banco de dados
-            ver_pend(ld_new_xlrd,nome_lista) #Assim que termina de varrer a planilha verifica se está em pendência
+            ver_pend(ld_new_xlrd,nome_lista,dir_doc,tipo_item,authen,main_url) #Assim que termina de varrer a planilha verifica se está em pendência
             if disc_doc.size > 0: #Seo dataframe não estiver vazio, dispara e-mail
                 try: #Tenta enviar e-mail
                     label.place(width=400)
@@ -1583,27 +1583,27 @@ def gera_ld(val_pasta,num_os,tipoitem,main_url,user_final,header,cadastro,**kwar
                 try: #Tenta verificar as pendências da lista de todos
                     ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                     ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                    ver_pend(ld_todas_xlrd,"Lista_Pend_Todos_") 
+                    ver_pend(ld_todas_xlrd,"Lista_Pend_Todos_",dir_doc,tipo_item,authen,main_url) 
                 except: #Se não conseguir,
                     try: #Tenta verificar na lista dos cadastrados
                         ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                         ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                        ver_pend(ld_todas_xlrd,"Lista_Pend_Cadastrados_") 
+                        ver_pend(ld_todas_xlrd,"Lista_Pend_Cadastrados_",dir_doc,tipo_item,authen,main_url) 
                     except: #Em caso de falha o ufalta de arquivo
                         try: #Tenta verificar na lista dos novos
                             ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                             ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                            ver_pend(ld_todas_xlrd,"Lista_Pend_Novos_") 
+                            ver_pend(ld_todas_xlrd,"Lista_Pend_Novos_",dir_doc,tipo_item,authen,main_url) 
                         except: #Se não conseguiu por qualquer razão,
                             try: #Verifica na dos comentados
                                 ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_COMENTADOS_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                                 ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                                ver_pend(ld_todas_xlrd,"Lista_Pend_Comentados_") 
+                                ver_pend(ld_todas_xlrd,"Lista_Pend_Comentados_",dir_doc,tipo_item,authen,main_url) 
                             except: #Já sabe
                                 try: #Sim,
                                     ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_REV_MENOR_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
                                     ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
-                                    ver_pend(ld_todas_xlrd,"Lista_Pend_REV_MENOR_")
+                                    ver_pend(ld_todas_xlrd,"Lista_Pend_REV_MENOR_",dir_doc,tipo_item,authen,main_url)
                                 except: #Se nada deu certo, então avisa o usuário para ele dizer 'SIM'
                                     messagebox.showinfo("Aviso","Não foi possível verificar as pendências!")
 
