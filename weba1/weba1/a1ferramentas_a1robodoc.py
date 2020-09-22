@@ -104,7 +104,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
     """
     progress_recorder.set_progress(0, 1, 'Verificando as pendências')
     try:
-        request1 = get(f"https://{ambiente}", timeout=10, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        request1 = get(f"https://{ambiente}", timeout=15, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     except:
         raise Exception('Erro 0: Falha na conexão com o greendocs')
     if tipo_item == 30083:
@@ -344,25 +344,19 @@ def text_from_file(file, font='Arial'):
         
     """
     CoInitialize()
-    #base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
-    base_dir = r'U:\Programas\A1'
+    base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
     poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
     pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
     text_data = ''
     if '.dwg' in file.lower():
+        base_name = ospath.splitext(ospath.basename(file))[0]
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
         #Verificar o tempo para pegar licença
         dsapp = Dispatch('DraftSight.Application')
         #dsapp.AbortRunningCommand()
         #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
-        name_list = []
-        #Verificar se tem em vez de usar try except
-        try:
-            name_list.append(dsdoc.GetSheets()[1].Name)  # Layout
-        except:
-            pass
-        name_list.append(dsdoc.GetSheets()[0].Name)  # Model
+        name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
         for name in name_list:
             #Obtem o texto do layout se existir, se não obtem o texto do modelo.
             dsdoc.GetSheet(name).Activate()
@@ -462,12 +456,18 @@ def text_from_file(file, font='Arial'):
         #Fecha o documentos que está aberto.
         dxf_file = file.replace(file[-4:], '.dxf')
         dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
-        #Fecha todos os documentos que foram abertos e mantém o draftsight rodando.
-        dsdoc_list = dsapp.GetDocuments()
-        for dsdoc in dsdoc_list:
-            path_name = dsdoc.GetPathName()
-            if path_name != 'NONAME_0.dwg':
-                dsapp.CloseDocument(path_name, False)
+        #Fecha todos os documentos que tem o mesmo nome básico.
+        done_time0 = time()
+        while True:
+            done = True
+            dsdoc_list = dsapp.GetDocuments()
+            for dsdoc in dsdoc_list:
+                path_name = dsdoc.GetPathName()
+                if base_name in path_name:
+                    dsapp.CloseDocument(path_name, False)
+                    done = False
+            if done or (time()-done_time0) > 10:
+                break
         remove(file)
         text_data += '\n\n'
         #Recupera os textos pelo dxf
@@ -936,7 +936,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
     message['X-Auto-Response-Suppress'] = 'OOF, DR, NDR, RN, NRN'
     message['Precedence'] = 'bulk'
     message['X-A1-App'] = f'Robodoc v{robodoc_version}'
-    message['Date'] = strftime("%H:%M:%S %d/%m/%Y")
+    message['Date'] = strftime("%a, %d %b %Y %H:%M:%S %z")
     message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
     corpo = message.as_string()
     context = ssl.create_default_context()
