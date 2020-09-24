@@ -25,10 +25,9 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
-ALLOWED_HOSTS = ['mic-314', 'localhost', '127.0.0.1']
-
+ALLOWED_HOSTS = ['mic-314', 'mic-275','localhost', '127.0.0.1']
 
 # Application definition
 
@@ -150,5 +149,9 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'weba1.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
         'args': (30024, )
+    },
+    'pdms-verify-pnc': {
+        'task': 'weba1.a1ferramentas_a1_verify_pnc.gera_df',
+        'schedule': crontab(minute=59, hour=23),
     },
 }

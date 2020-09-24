@@ -524,6 +524,7 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
     
     try:
         mkdir(path+"Reprovados")
+        mkdir(path+"Reprovados/P_Falso_Positivo")
     except:
         pass
     
@@ -582,7 +583,8 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
                 "Sampling,BTG","Conexão","140BW","conexao","conexão","Conexão","Amostrador,BTG","Purgador,T","Purgador,W","Tomada",
                 "Air_valve,FL,","Purgador,FL,","purgador,","Filtro","filtro","Strainer,FL","Strainer,T","strainer","Dreiwegventil",
                 "Handratt,GS","handrat","dreiwegventil","Vohuda","Vélyula","Véivula","Vando","Volvo","Vhuda","HandhebeL","Venda",
-                "Dreiwegventil","Vanda","Vinda","Wivula","Votuda","Vohnda","Véhuda"," Retenção ","Vobvula","Vélvula","Vólvula","Volvda"]
+                "Dreiwegventil","Vanda","Vinda","Wivula","Votuda","Vohnda","Véhuda"," Retenção ","Vobvula","Vélvula","Vólvula","Volvda",
+                "Retenção","Esfera","Borboleta","Alavanca"]
     #Lista dos possiveis códigos zerados
     lista_z = ["000000000","00000000","0000000","000000","D00000","0D000000","00D00000","0DOD000","0DOOD00","0O00DOO","O00000","00000",
                "OD0000","00000D","D0O0D","OOO0D","DDD0","OD0OD","00O0O","D0D00","00D0D","0OD00","D00OD","00DO0","D00DO","D0D0","O0O00"]
@@ -644,6 +646,7 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
                 arq_pgs.append(fileimg) #Adiciona página às páginas do arquivo
                 page.save(fileimg, "JPEG")
                 mv = path+"reprovados/"+arq
+                mvf = path+"reprovados/P_Falso_Positivo"+arq
                 #try: #Tenta ler o texto da imagem
                 try:
                     t = text_img(fileimg)
@@ -666,6 +669,18 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
                                     txt.write(f"{nl}O documento: {arq} apresentou código equivocado na linha: {linha}")
                                     try:
                                         move(path+arq,mv) #Move o arquivo para a pasta dos reprovados
+                                    except:
+                                        err += f"Não foi possível mover o documento {arq}."
+                                        txt.write(f"{nl}{err}")
+                                        
+                                    done = True #Foi feito
+                                    break #Quebra o loop das palavras
+                            
+                                elif linha == "000000000": #Se a linha for zerada, pode ser um falso positivo
+                                    err = "cod zerado, possível falso positivo" #Código que será cadastrado no banco de dados
+                                    txt.write(f"{nl}O documento: {arq} apresentou código equivocado na linha: {linha}")
+                                    try: #Tenta mover para a pasta de possíveis falsos positivos
+                                        move(path+arq,mvf) #Move o arquivo para a pasta dos reprovados
                                     except:
                                         err += f"Não foi possível mover o documento {arq}."
                                         txt.write(f"{nl}{err}")
