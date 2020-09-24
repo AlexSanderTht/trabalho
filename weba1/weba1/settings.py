@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'celery_progress',
     'django_celery_beat',
     'django_windows_tools',
+    'djcelery',
 ]
 
 MIDDLEWARE = [
