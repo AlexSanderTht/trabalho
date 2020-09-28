@@ -1,3 +1,5 @@
-[INFO/Process-1] Starting command : C:\Users\luiz.rocha\.conda\envs\weba1_venv\lib\site-packages\django_windows_tools\service.py celeryd -f C:\Users\luiz.rocha\Documents\a1ferramentas\weba1\logs\celery.log -l info
-[INFO/Process-1] process shutting down
-[INFO/Process-1] process exiting with exitcode 0
+[2020-09-28 10:48:52,799: INFO   ] Starting weba1Runserver service ...
+[2020-09-28 10:48:52,799: INFO   ] cwd: C:\Users\luiz.rocha\Documents\a1ferramentas\weba1
+[2020-09-28 10:48:52,799: INFO   ] command: "C:\Users\luiz.rocha\.conda\envs\weba1_venv\python.exe" manage.py runserver --noreload
+[2020-09-28 10:48:52,799: INFO   ] pid: 79236
+[2020-09-28 10:50:09,284: INFO   ] Stopping weba1Runserver service ...
