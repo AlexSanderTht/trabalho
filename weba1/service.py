@@ -87,6 +87,6 @@ class RunserverService(CeleryService):
         options ='--noreload')
 
 if __name__ == '__main__':
-    #win32serviceutil.HandleCommandLine(CeleryService)
-    #win32serviceutil.HandleCommandLine(CeleryBeatService)
+    win32serviceutil.HandleCommandLine(CeleryService)
+    win32serviceutil.HandleCommandLine(CeleryBeatService)
     win32serviceutil.HandleCommandLine(RunserverService)
