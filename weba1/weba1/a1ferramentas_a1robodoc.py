@@ -466,7 +466,7 @@ def text_from_file(file, font='Arial'):
                 if base_name in path_name:
                     dsapp.CloseDocument(path_name, False)
                     done = False
-            if done or (time()-done_time0) > 10:
+            if done or (time()-done_time0) > 15:
                 break
         remove(file)
         text_data += '\n\n'
