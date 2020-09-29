@@ -544,7 +544,7 @@ def zip_path(tmp):
 
     """
     zip_file = tmp+'.zip'
-    with ZipFile(zip_file, 'w', ZIP_DEFLATED) as zip:
+    with ZipFile(zip_file, 'w', compression=ZIP_DEFLATED) as zip:
         list_dir = [(ospath.join(tmp, x), '') for x in listdir(tmp)]
         i = 0
         while i < len(list_dir):
