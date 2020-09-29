@@ -33,7 +33,6 @@ from celery_progress.backend import ProgressRecorder
 from .a1ferramentas_a1rev import create_path
 from .models import  new_report, new_document, update_report, verify_doc_version
 
-
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
 

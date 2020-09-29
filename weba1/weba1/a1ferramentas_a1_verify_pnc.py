@@ -23,6 +23,42 @@ try:
 except mariadb.Error as e:
     onde = f"todas as informações serão registradas em um arquivo txt. Com erro: {e}"
 
+def inter_h(entrada,saida):
+    """
+    Essa função calcula o intervalo entre duas horas dadas em str
+
+    Parameters
+    ----------
+    entrada : STR
+        É o primeiro instante que se deseja medir no dia.
+    saida : STR
+        É o último instante que se deseja medir no dia.
+
+    Returns
+    -------
+    h_dia : STR
+        formato da hora:minutos totais trabalhadas no dia.
+    hora : INT
+        Número de horas trabalhadas no dia.
+    minutos : INT
+        Total de minutos inteiros trabalhados.
+
+    """
+    
+    dt = datetime.strptime(saida, '%H:%M')-datetime.strptime(entrada, '%H:%M')
+    hora = str(int(dt.seconds/3600))
+    minu = str(round(60*(dt.seconds/3600-int(dt.seconds/3600))))
+    if int(entrada[0:2]) < 12 and int(saida[0:2]) > 13: #Antes do meio dia - almoço
+        hora = str(int(hora) - 1) #Desconta 1h de almoço
+    
+    if int(minu) < 10:
+        minutos = "0" + minu
+    else:
+        minutos = minu
+    h_dia = hora+":"+minutos
+    
+    return h_dia,int(hora),int(minutos)+1
+
 def gera_df():
     path = "Q:/PRJ/SEA/HISTORY_LOG/"
     logs = listdir(path) #Carrega a lista de logs no diretório
@@ -56,7 +92,7 @@ def gera_df():
                         batidas.append(inf) #Insere a informação na batida
                         
                 primeira_entrada = batidas[0] #Encontra a primeira entrada do dia
-                if primeira_entrada[3] != "Entrada": #Se o primeiro não for uma entrada
+                if primeira_entrada[3] == "Saida": #Se o primeiro não for uma entrada
                     for batida in batidas:
                         if batida[3] == "Entrada": #Se o primeiro não for uma entrada
                             entrada = batidas[batidas.index(batida)][2]
@@ -74,30 +110,41 @@ def gera_df():
                 else:
                     saida = ultima_saida[2]
             
-                dt = datetime.strptime(saida, '%H:%M')-datetime.strptime(entrada, '%H:%M')
-                hora = str(int(dt.seconds/3600))
-                minu = str(round(60*(dt.seconds/3600-int(dt.seconds/3600))))
-                if int(entrada[0:2]) < 12 and int(saida[0:2]) > 13: #Antes do meio dia - almoço
-                    hora = str(int(hora) - 1) #Desconta 1h de almoço
+                h_dia,hora,minutos = inter_h(saida,entrada) #Computa o número de horas do dia
                 
-                if int(minu) < 10:
-                    minutos = "0" + minu
-                else:
-                    minutos = minu
-                h_dia = hora+":"+minutos
-            
+                #Saves
+                n_saves = 0
+                first_save = ""
+                last_save = ""
+                for batida in batidas: #Varre todos os registros do dia
+                    if batida[3] == "SaveWork":
+                        n_saves += 1
+                        
+                        if first_save: #Encontra o último save
+                            first_save = batida[2] #Horário do primeiro save
+                            
+                        elif first_save and n_saves > 1: #Encontra o último save
+                            last_save = batida[2] #Horário do último save
+                
                 # Computa status
                 if int(hora)+int(minutos)/60 < 8: #Trabalhou menos que 8h
                     status = "trabalhou menos de 8h no PDMS."
-                elif int(hora)+int(minutos)/60 > 18 or batidas[-1] == "Entrada": #Não saiu
-                    status = "não saiu do PDMS."
+                elif int(hora)+int(minutos)/60 >= 12 or batidas[-1][3] == "Entrada": #Não saiu
+                    status = "não saiu do PDMS, contabilizando horas do save."
+                    
+                    #Contabiliza horas dos saves:
+                    if n_saves > 1: #Se o cidadão salvou mais de 1 vez, calcula, senão é zero
+                        h_dia = inter_h(first_save,last_save)[0] #Recebe apenas as horas do dia
+                    else:
+                        status = "Salvou menos de 1x"
+                        h_dia = "00:00"
+                        
                 else:
-                    status = "trabalhou dentro do contrato."
+                    status = "Trabalhou 8h ou mais."
                 
                 #print(f"""usuário = {user} , data = {data} , Entrou: {entrada},Saiu: {saida},Tempo Total: {h_dia}
                 #      Status = {status}""")
-                
-                df = [user,data,entrada,saida,h_dia,status] #Quadro de dados para inserção no banco
+                df = [user,data,entrada,saida,first_save,last_save,h_dia,status,n_saves] #Quadro de dados para inserção no banco
                 
                 #Consulta o db para ver se não está cadastrado
                 cadastrar = True
@@ -111,21 +158,25 @@ def gera_df():
                 
                 if cadastrar: #Se o cursor voltou vazio, cadastra, senão próximo!
                     cur.execute("""INSERT INTO tb_pdms_users (tb_pdms_users_user,tb_pdms_users_data,
-                                tb_pdms_users_entrada,tb_pdms_users_saida,tb_pdms_users_horas,
-                                tb_pdms_users_status) VALUES (?,?,?,?,?,?)""",df)
-        except:
+                                tb_pdms_users_entrada,tb_pdms_users_saida,tb_pdms_users_fsave,
+                                tb_pdms_users_lsave,tb_pdms_users_horas,tb_pdms_users_status
+                                tb_pdms_users_saves) VALUES (?,?,?,?,?,?,?,?,?)""",df)
+                
+        except Exception as ex:
+            print(ex)
             pass
         
     toc = datetime.now() - ti
     print(toc)
 
-def t_h_mes(): #Soma as horas trabalhadas no mês pelo usuário, roda todo dia 16
+def t_h_mes(): #Soma as horas trabalhadas no mês pelo usuário, roda todo dia último dos meses
     
     path = "Q:/PRJ/SEA/HISTORY_LOG/"
     logs = listdir(path) #Carrega a lista de logs no diretório
     logs.remove("Total.csv")
+    all_h = []
     
-    for nome in logs:    
+    for nome in logs:
         cur.execute(f"SELECT * FROM tb_pdms_users WHERE tb_pdms_users_user = '{nome}'")
         dados = cur.fetchall() #Resgata todos os registros com o nome do usuário
         
@@ -134,7 +185,7 @@ def t_h_mes(): #Soma as horas trabalhadas no mês pelo usuário, roda todo dia 1
             mes = str(dado[2].month)+"/"+str(dado[2].year)#Pega o mês
             if not(mes in meses): #Se o nome ainda não estiver no mês
                 meses.append(mes)
-        
+
         for mes in meses: #Calcula as horas daquele mes
             h_mes = 0 #Variável para soma de horas mensais, zera a cada mês computado
         
@@ -149,8 +200,18 @@ def t_h_mes(): #Soma as horas trabalhadas no mês pelo usuário, roda todo dia 1
                     if mes == mes_cad: #Se o mês cadastrado no dado for igual ao mês do for, calcula as horas do mês
                         #Calcula horas daquele dia a soma as demais h do mês
                         h_mes += dado[3].hour + dado[3].minute/60
-                        print(h_mes)
-                    
-                total = str(int(h_mes)) + ":" + str(int(60*(h_mes - int(h_mes))+.5)) 
-                
-                    
+                        
+                total = str(int(h_mes)) + ":" + str(int(60*(h_mes - int(h_mes))+.5))
+                all_h.append([dado[2].strftime("%b/%Y"),nome,total])
+                cur.execute(f"""SELECT tb_verify_h_mes_mes,tb_verify_h_mes_user FROM tb_verify_h_mes 
+                            WHERE tb_verify_h_mes_user = '{nome}'""")
+                pass_cad = cur.fetchall() #Carrega cadastro dos meses passados
+                if pass_cad: #Se não voltou vazio
+                    for cad in pass_cad:
+                        if int(mes.split("/")[0]) > datetime.strptime(pass_cad[0][0],"%b/%Y").month: #Se o mês for maior cadastra
+                            cur.execute("""INSERT INTO tb_verify_h_mes (tb_verify_h_mes_mes,tb_verify_h_mes_user,
+                                        tb_verify_h_mes_horas) VALUES (?,?,?)""",([dado[2].strftime("%b/%Y"),nome,total]))
+                            
+                else: #Se voltou vazio, cadastra sem verificar o mês
+                    cur.execute("""INSERT INTO tb_verify_h_mes (tb_verify_h_mes_mes,tb_verify_h_mes_user,
+                                    tb_verify_h_mes_horas) VALUES (?,?,?)""",([dado[2].strftime("%b/%Y"),nome,total]))

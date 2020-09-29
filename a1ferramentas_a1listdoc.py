@@ -658,7 +658,7 @@ def upload_lds(nome_lista,pasta,num_os,tipoitem,main_url,user_final,header,cadas
     # Extrai os tiipos de item da planilha de cadastro 
     tipos_item = cadastro.parse(sheet_name=2)
     tipo_item = tipos_item[tipos_item["DESCRIÇÃO_TIPO_ITEM"] == tipoitem]["NUMERO"]
-    tipo_item = tipo_item[tipo_item.index[0]]
+    tipo_item = 30029
 
     dir_FILE = askopenfilename()
     try:
@@ -767,7 +767,7 @@ def upload_lds(nome_lista,pasta,num_os,tipoitem,main_url,user_final,header,cadas
                                             
                                             # Nova funcionalidade de palavra chave
                                             if disp == "K - Equipment" or disp == "T - Tank, Tower, Vessel":
-                                                keyword = p_chave(str(ld_new_xlrd.cell(rowx=i,colx=6).value),dir_doc,tipo_item,authen,main_url)
+                                                keyword = p_chave(str(ld_new_xlrd.cell(rowx=i,colx=6).value),cadastro)
                                             else:
                                                 keyword = ""
                                             
@@ -850,7 +850,7 @@ def upload_lds(nome_lista,pasta,num_os,tipoitem,main_url,user_final,header,cadas
                                 campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
                                 campos_text += str(os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
                             
-                            rev_ant = rev_anterior(cod,rev_doc,tipo_item) #Determina a revisão anterior do documento
+                            rev_ant = rev_anterior(cod,rev_doc,tipo_item,main_url) #Determina a revisão anterior do documento
                             
                             print(campos_text)
                             
@@ -1101,7 +1101,7 @@ def gera_ld(val_pasta,num_os,tipoitem,main_url,user_final,header,cadastro,**kwar
                                 
                                 # Nova funcionalidade de palavra chave
                                 if displicina == "K - Equipment" or displicina == "T - Tank, Tower, Vessel":
-                                    keyword = p_chave(str(lis_doc.cell(rowx=i,colx=6).value),dir_doc,tipo_item,authen,main_url)
+                                    keyword = p_chave(str(lis_doc.cell(rowx=i,colx=6).value),cadastro)
                                 else:
                                     keyword = ""
                                     
