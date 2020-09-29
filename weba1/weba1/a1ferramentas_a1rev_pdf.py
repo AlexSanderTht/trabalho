@@ -212,15 +212,14 @@ def convert_files(arq1, arq2):
     base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
     poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
     for value in [200, 175, 150, 125, 100]:
-        pages1 = None
-        pages2 = None
         try:
             pages1 = convert_from_path(arq1, dpi=value, poppler_path=poppler_path)
             pages2 = convert_from_path(arq2, dpi=value, poppler_path=poppler_path)
-            if pages1 != None and pages2 != None:
-                break
         except:
-            pass
+            pages1 = None
+            pages2 = None
+        if pages1 != None and pages2 != None:
+            break
     #Salva os documentos na mesma pasta do arquivo
     file1_pgs = []
     base_arq1 = arq1.replace(".pdf", "")

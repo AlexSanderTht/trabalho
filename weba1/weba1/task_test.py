@@ -15,12 +15,12 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
 @shared_task(bind=True)
-def go_to_sleep(self, lena, duration):
+def go_to_sleep(self):
     progress = ProgressRecorder(self)
-    for i in range(lena):
+    for i in range(self.lena):
         print(i)
-        progress.set_progress(i, lena, f'Aguarde {duration * (lena - i)} segundos')
-        sleep(duration)
+        progress.set_progress(i, self.lena, f'Aguarde {self.duration * (self.lena - i)} segundos')
+        sleep(self.duration)
     return 'Done'
 
 
