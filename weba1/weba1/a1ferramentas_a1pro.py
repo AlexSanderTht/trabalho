@@ -12,6 +12,7 @@ from pandas import DataFrame
 
 
 from .a1ferramentas_a1tip import arredondar, db_mat
+
   
 
 def db_puma(motor_id):
