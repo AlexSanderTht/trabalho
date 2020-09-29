@@ -72,7 +72,7 @@ def clear_temp(self, size, days):
 
 def test_tools():
     #Para todas as tarefas.
-    app.control.revoke()
+    app.control.revoke(None)
     app.control.purge()
     #pasta onde estão os arquivos de teste
     base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
