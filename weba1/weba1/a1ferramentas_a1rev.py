@@ -12,7 +12,7 @@ from copy import copy
 from win32com.client import Dispatch
 from os import listdir, mkdir, remove, path as ospath
 from tempfile import NamedTemporaryFile
-from zipfile import ZipFile, ZIP_DEFLATED
+import zipfile
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -544,16 +544,16 @@ def zip_path(tmp):
 
     """
     zip_file = tmp+'.zip'
-    with ZipFile(zip_file, 'w', compression=ZIP_DEFLATED) as zip:
-        list_dir = [(ospath.join(tmp, x), '') for x in listdir(tmp)]
-        i = 0
-        while i < len(list_dir):
-            if ospath.isdir(list_dir[i][0]):
-                for file in listdir(list_dir[i][0]):
-                    #tupla contendo arquivo e pasta onde será salvo.
-                    list_dir.append((ospath.join(list_dir[i][0], file),
-                                    ospath.join(list_dir[i][1], ospath.basename(list_dir[i][0]))))
-            i += 1
+    list_dir = [(ospath.join(tmp, x), '') for x in listdir(tmp)]
+    i = 0
+    while i < len(list_dir):
+        if ospath.isdir(list_dir[i][0]):
+            for file in listdir(list_dir[i][0]):
+                # tupla contendo arquivo e pasta onde será salvo.
+                list_dir.append((ospath.join(list_dir[i][0], file),
+                                 ospath.join(list_dir[i][1], ospath.basename(list_dir[i][0]))))
+        i += 1
+    with zipfile.ZipFile(zip_file, 'w', compression=zipfile.ZIP_DEFLATED) as zip:
         for file, path in list_dir:
             if ospath.isfile(file):
                 zip.write(file, arcname=ospath.join(path, ospath.basename(file)))

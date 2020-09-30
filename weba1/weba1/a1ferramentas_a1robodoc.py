@@ -26,7 +26,7 @@ from pytesseract import image_to_string, pytesseract
 from pythoncom import CoInitialize
 from requests import get, put
 from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
-from win32com.client import Dispatch
+from win32com.client import Dispatch, DispatchEx
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -321,7 +321,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
     return greendocs_data, nome_doc
 
 
-def text_from_file(file, font='Arial'):
+def text_from_file(file, dsapp):
     """
     Converte o formato do arquivo para obter o texto.
 
@@ -329,8 +329,8 @@ def text_from_file(file, font='Arial'):
     ----------
     file : str
         Caminho do arquivo.
-    font : str, optional
-        Opção de fonte para dwg
+    dsapp : Dispatch('DraftSight.Application')
+        Processo do draftsight
 
     Raises
     ------
@@ -351,8 +351,6 @@ def text_from_file(file, font='Arial'):
     if '.dwg' in file.lower():
         base_name = ospath.splitext(ospath.basename(file))[0]
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
-        #Verificar o tempo para pegar licença
-        dsapp = Dispatch('DraftSight.Application')
         #dsapp.AbortRunningCommand()
         #dsapp.Visible = False
         dsdoc = dsapp.OpenDocument2(file, 0, 0)#Default, Default.
@@ -366,7 +364,7 @@ def text_from_file(file, font='Arial'):
                 text_type.Activate()
                 text_type.Height = 3.5
                 text_type.Spacing = 0.95
-                text_type.Font = font
+                text_type.Font = 'Arial'
             # alterar todos os textos para o text_type
             settings = dsapp.GetPrintManager()
             settings.SetSheets([name])
@@ -864,6 +862,10 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
                        'e que ainda não foram verificados em um intervalo de 20min\n\n')
         tam = len(list_docs)
         c = 1
+        try:
+            dsapp = DispatchEx('DraftSight.Application')
+        except:
+            pass
         for file, nome_doc, os_doc, clear in list_docs:
             print(f'[RoboDoc] Verificação do arquivo {file}')
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
@@ -872,7 +874,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
             progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
             #Verifica o tipo de arquivo para obter os textos.
             try:
-                text_data, text_error = text_from_file(file), {}
+                text_data, text_error = text_from_file(file, dsapp), {}
             except Exception as err:
                 text_data, text_error = None, {0: (str(err), '')}
             progress_recorder.set_progress(2, 5, f'Arquivo {c} de {tam}')

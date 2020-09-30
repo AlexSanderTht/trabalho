@@ -5,7 +5,7 @@ Created on Tue Jul  9 16:06:49 2019
 @author: luiz.rocha
 """
 from os import listdir, getcwd, remove, path as ospath
-from win32com.client import Dispatch
+from win32com.client import Dispatch, DispatchEx
 from numpy import nan
 from pyodbc import connect
 from openpyxl import load_workbook
@@ -14,7 +14,7 @@ from pandas import ExcelFile, DataFrame
 from time import strftime, sleep
 from ezdxf import readfile
 from shutil import copyfile, rmtree
-from pythoncom import CoInitialize
+from pythoncom import CoInitialize, CLSCTX_SERVER
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -103,7 +103,10 @@ def soma_tip(loc_arq):
     df = DataFrame({"CODA1":[nan], "QUANT": [nan], "UNID": [nan],
                        "DESC": [nan], "EXT1": [nan], "EXT2": [nan]})
     list_dir = listdir(loc_arq)
-    dsapp = Dispatch('DraftSight.Application')
+    try:
+        dsapp = DispatchEx('DraftSight.Application')
+    except:
+        pass
     #dsapp.AbortRunningCommand()
     #dsapp.Visible = False
     for arq in list_dir:
@@ -226,7 +229,7 @@ def imprimir_tip(df, rev, ext1=False, ext2=False, template=None):
     else:
         template = copyfile(template, template.replace(".xlsx", "_bk.xlsx"))
     #Cria as abas que não estão no documento.
-    excel = Dispatch("Excel.Application")
+    excel = DispatchEx("Excel.Application")
     wb = excel.Workbooks.open(template)
     name_list = [sheet.Name for sheet in wb.Worksheets]
     sheet = wb.Worksheets[1]

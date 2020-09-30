@@ -909,9 +909,9 @@ def lst_pri(self, path, template, rev, eng=False):
     if len(new_code) > 1:
         with open(ospath.join(tmp, 'new_codes.txt'), 'w') as new_file:
             new_file.writelines(new_code)
-            # Faz um zip da pasta com os códigos novos.
-            zip_file = zip_path(tmp)
-            return zip_file
+        # Faz um zip da pasta com os códigos novos.
+        zip_file = zip_path(tmp)
+        return zip_file
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_pri')
     df3 = DataFrame({})
     tam = len(title_list)
