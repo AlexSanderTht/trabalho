@@ -110,17 +110,17 @@ def gera_df():
                 else:
                     saida = ultima_saida[2]
             
-                h_dia,hora,minutos = inter_h(saida,entrada) #Computa o número de horas do dia
+                h_dia,hora,minutos = inter_h(entrada,saida) #Computa o número de horas do dia
                 
                 #Saves
-                n_saves = 0
-                first_save = ""
-                last_save = ""
+                n_saves = 0 #Pela entrada ser considerada um save, subtrai 1
+                first_save = entrada
+                last_save = saida #Vazio
                 for batida in batidas: #Varre todos os registros do dia
                     if batida[3] == "SaveWork":
                         n_saves += 1
                         
-                        if first_save: #Encontra o último save
+                        if first_save == entrada: #Encontra o último save
                             first_save = batida[2] #Horário do primeiro save
                             
                         elif first_save and n_saves > 1: #Encontra o último save
@@ -129,22 +129,36 @@ def gera_df():
                 # Computa status
                 if int(hora)+int(minutos)/60 < 8: #Trabalhou menos que 8h
                     status = "trabalhou menos de 8h no PDMS."
-                elif int(hora)+int(minutos)/60 >= 12 or batidas[-1][3] == "Entrada": #Não saiu
-                    status = "não saiu do PDMS, contabilizando horas do save."
+                elif int(hora)+int(minutos)/60 >= 16: #Não saiu
                     
-                    #Contabiliza horas dos saves:
-                    if n_saves > 1: #Se o cidadão salvou mais de 1 vez, calcula, senão é zero
-                        h_dia = inter_h(first_save,last_save)[0] #Recebe apenas as horas do dia
+                    if last_save != saida: #Se houver mais de um save, ele contabiliza, senão
+                        status = "não saiu do PDMS, contabilizando horas do save."
+            
+                        if batidas[-1][3] == "Saida": #Se a ultima ação for um save ou entrada
+                            h_dia = inter_h(entrada,last_save)[0] #Recebe apenas as horas do dia
+                            ht = int(h_dia.split(":")[0]) + (int(h_dia.split(":")[0])/60)
+                            
+                            if ht < 8: #Se o total trabalhado for menor que 8h
+                                status = "Trabalhou menos de 8h e não saiu do PDMS!"
+                            elif ht >= 8:
+                                status = "Trabalhou mais de 8h e não saiu do PDMS!"
+                                
+                        elif batidas[-1][3] == "Entrada":
+                            #Contabiliza horas dos saves:
+                            if n_saves > 1: #Se o cidadão salvou mais de 1 vez, calcula, senão é zero
+                                h_dia = inter_h(entrada,last_save)[0] #Recebe apenas as horas do dia
+                            else:
+                                status = "Salvou menos de 1x, contabilizando diferença entre entrada e saída"
+                                h_dia = inter_h(entrada,saida)[0]
                     else:
-                        status = "Salvou menos de 1x"
+                        status = "O usuário não saiu do PDMS e não salvou, contabilizando 00:00h"
                         h_dia = "00:00"
-                        
                 else:
-                    status = "Trabalhou 8h ou mais."
+                    status = "Trabalhou 8h ou mais."                
                 
                 #print(f"""usuário = {user} , data = {data} , Entrou: {entrada},Saiu: {saida},Tempo Total: {h_dia}
                 #      Status = {status}""")
-                df = [user,data,entrada,saida,first_save,last_save,h_dia,status,n_saves] #Quadro de dados para inserção no banco
+                df = [user,data,entrada,saida,first_save,last_save,datetime.strptime(h_dia,"%H:%M"),status,n_saves]
                 
                 #Consulta o db para ver se não está cadastrado
                 cadastrar = True
@@ -159,7 +173,7 @@ def gera_df():
                 if cadastrar: #Se o cursor voltou vazio, cadastra, senão próximo!
                     cur.execute("""INSERT INTO tb_pdms_users (tb_pdms_users_user,tb_pdms_users_data,
                                 tb_pdms_users_entrada,tb_pdms_users_saida,tb_pdms_users_fsave,
-                                tb_pdms_users_lsave,tb_pdms_users_horas,tb_pdms_users_status
+                                tb_pdms_users_lsave,tb_pdms_users_horas,tb_pdms_users_status,
                                 tb_pdms_users_saves) VALUES (?,?,?,?,?,?,?,?,?)""",df)
                 
         except Exception as ex:
