@@ -11,6 +11,7 @@ import os
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from pyodbc import connect
+from time import strftime
 from django_celery_results.models import TaskResult
 
 from .task_test import go_to_sleep
@@ -87,8 +88,8 @@ def bar(requests):
 
 
 def download(requests):
+    task_id = requests.session.get('task_id')
     if requests.method == 'GET':
-        task_id = requests.session.get('task_id')
         if task_id:
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
             del requests.session['task_id']
@@ -97,7 +98,8 @@ def download(requests):
                 return FileResponse(report, content_type='application/zip')
             elif file == 'Done':
                 return HttpResponse('Done')
-    return HttpResponse('A server error occurred. Please contact the administrator')
+    token = f'time: {strftime("%Y-%m-%d %H:%M:%S")} 10:32:43 token: {task_id}'
+    return HttpResponse(f'A server error occurred. Please contact the administrator. {token}')
 
 
 #Só acessa elementos com o atributo name.
@@ -110,7 +112,6 @@ def home(requests):
             groups_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
                               'doc':{'robodoc':True}}
             buttons = groups_buttons.get(groups, {})
-            print(buttons)
             return render(requests, 'index.html', buttons)
     else:
         if requests.session.get('username'):
