@@ -17,7 +17,7 @@ from celery_progress.backend import ProgressRecorder
 
 from .a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor,
                                              verificar_valores, create_path, zip_path,
-                                             revisar_excel)
+                                             revisar_excel, f_float_string)
 
 
 def new_revision(template, rev, tipo_lista):
@@ -107,16 +107,16 @@ def new_revision(template, rev, tipo_lista):
                     sep = '-'
                     if title == title_list[0]:
                         index_column = 37
-                        old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5: str}
+                        old_code = {1: str, 8: format_dim, 4: f_float_string, 3: f_float_string, 2: str, 5: str}
                     elif title == title_list[1]:
                         index_column = 30
-                        old_code = {1: str, 8: format_dim, 4: int, 3: int, 2: str, 5:str}
+                        old_code = {1: str, 8: format_dim, 4: f_float_string, 3: f_float_string, 2: str, 5:str}
                     elif title == title_list[2]:
                         index_column = 11
-                        old_code = {1: str, 2: str, 6: str, 7: str, 9: int, 8:int}
+                        old_code = {1: str, 2: str, 6: str, 7: str, 9: f_float_string, 8:f_float_string}
                     elif title == title_list[3]:
                         index_column = 9
-                        old_code = {1: str, 8: int, 7: int, 4: str}
+                        old_code = {1: str, 8: f_float_string, 7: f_float_string, 4: str}
                 elif tipo_lista == 'lst_iso':
                     #Insere o ID para lista de isolamento.
                     sep = ', '
