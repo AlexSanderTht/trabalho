@@ -138,8 +138,9 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
-CELERYD_TIME_LIMIT = 960
+CELERYD_TIME_LIMIT = 960#16 mins
 CELERYD_MAX_TASKS_PER_CHILD = 10
+DJANGO_CELERY_RESULTS_TASK_ID_MAX_LENGTH = 5000
 CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
         'task': 'weba1.task_test.go_to_sleep',

@@ -3,6 +3,7 @@ from django.utils import timezone
 from os import path as ospath
 import csv
 import pytz
+from django_celery_results.models import TaskResult
 
 from .a1ferramentas_a1rev import create_path
 
@@ -162,3 +163,13 @@ def get_tool_db(tool_name):
                                    row_error.error_item])
         return file
     return None
+
+
+def update_task_worker(task_id, user='default'):
+    if task_id:
+        query = TaskResult.objects.get(task_id=task_id)
+        if query:
+            query.worker = user
+            query.save()
+            return True
+    return False
