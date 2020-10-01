@@ -144,6 +144,7 @@ def get_tool_db(tool_name):
                            'document_name',
                            'document_time',
                            'document_status',
+                           'document_ext',
                            'error_desc',
                            'error_item'])
             for row_error in query:

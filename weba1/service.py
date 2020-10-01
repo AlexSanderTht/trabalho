@@ -19,7 +19,7 @@ BASEDIR = os.path.dirname(os.path.abspath(__file__))
 # The path of python Scripts
 # Usually it is in path_to/venv/Scripts.
 # If it is already in system PATH, then it can be set as ''
-PYTHONPATH = r'C:\Users\luiz.rocha\.conda\envs\weba1_venv'
+PYTHONPATH = r'C:\Program Files\Python37'
 # The directory name of django project
 # Note: it is the directory at the same level of manage.py
 # not the parent directory
