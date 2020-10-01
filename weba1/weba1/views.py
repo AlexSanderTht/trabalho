@@ -22,6 +22,8 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
+from .models import update_task_worker
+
 
 def upload(path):
     """
@@ -84,11 +86,13 @@ def verify_user(requests):
 
 def bar(requests):
     task = go_to_sleep.delay(5, 2)
-    return render(requests, 'task_test.html', {'task_id': task.task_id})
+    requests.session['task_id'] = task.task_id
+    return render(requests, 'bar.html', {'task_id': task.task_id})
 
 
 def download(requests):
     task_id = requests.session.get('task_id')
+    update_task_worker(task_id, requests.session['username'])
     if requests.method == 'GET':
         if task_id:
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')

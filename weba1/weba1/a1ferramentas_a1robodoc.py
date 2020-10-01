@@ -299,7 +299,10 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             #dwg não verifica o titulo do projeto no documento
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[0]
             del greendocs_data['Titulo_Doc_Projeto']#response_doc['Tipo_de_documento']
-            greendocs_data['Titulo'] = (f'projeto star - {ilhas.get(number[:4], ("", ""))[0]}', 'projeto star - comum')
+            if 'ISO' in greendocs_data['Nome_Documento']:
+                greendocs_data['Titulo'] = ('projeto star - fiber line', 'projeto star - comum')
+            else:
+                greendocs_data['Titulo'] = (f'projeto star - {ilhas.get(number[:4], ("", ""))[0]}', 'projeto star - comum')
         else:
             greendocs_data['Finalidade_do_documento'] = revision.get(greendocs_data['Finalidade_do_documento'], ('',''))[1]
             greendocs_data['Titulo_Doc_Projeto'] = f'{number[:3]} - {number[:3]} - {areas.get(number[:3], "")}'

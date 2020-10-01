@@ -25,7 +25,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-275']
 
@@ -138,8 +138,9 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
-CELERYD_TIME_LIMIT = 960
+CELERYD_TIME_LIMIT = 960#16 mins
 CELERYD_MAX_TASKS_PER_CHILD = 10
+DJANGO_CELERY_RESULTS_TASK_ID_MAX_LENGTH = 5000
 CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
         'task': 'weba1.task_test.go_to_sleep',
