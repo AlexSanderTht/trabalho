@@ -158,3 +158,8 @@ CELERY_BEAT_SCHEDULE = {
         'args': (30024, )
     },
 }
+#    'pdms-verify-pnc': {
+#        'task': 'weba1.a1ferramentas_a1_verify_pnc.gera_df',
+#        'schedule': crontab(minute=59, hour=23),
+#    },
+#}

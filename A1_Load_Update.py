@@ -46,7 +46,7 @@ for i in range(1,rel.nrows):
                 if i>=len(linha):
                     linha.append("")
             try:
-                cur.execute(f"""INSERT INTO Tb_sup_dc (Tb_sub_dc_sup,Tb_sup_dc_dc_01,Tb_sup_dc_dc_02,Tb_sup_dc_dc_03,Tb_sup_dc_dc_04,Tb_sup_dc_dc_05,
+                cur.execute("""INSERT INTO Tb_sup_dc (Tb_sub_dc_sup,Tb_sup_dc_dc_01,Tb_sup_dc_dc_02,Tb_sup_dc_dc_03,Tb_sup_dc_dc_04,Tb_sup_dc_dc_05,
                                 Tb_sup_dc_dc_06,Tb_sup_dc_dc_07,Tb_sup_dc_dc_08,Tb_sup_dc_dc_09,Tb_sup_dc_dc_10,Tb_sup_dc_dc_11,Tb_sup_dc_dc_12,
                                 Tb_sup_dc_dc_13,Tb_sup_dc_dc_14,Tb_sup_dc_dc_15) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",linha)
             except:
@@ -59,7 +59,7 @@ for i in range(1,rel.nrows):
             if i>=len(linha):
                 linha.append("")
         try:
-            cur.execute(f"""INSERT INTO Tb_sup_dc (Tb_sub_dc_sup,Tb_sup_dc_dc_01,Tb_sup_dc_dc_02,Tb_sup_dc_dc_03,Tb_sup_dc_dc_04,Tb_sup_dc_dc_05,
+            cur.execute("""INSERT INTO Tb_sup_dc (Tb_sub_dc_sup,Tb_sup_dc_dc_01,Tb_sup_dc_dc_02,Tb_sup_dc_dc_03,Tb_sup_dc_dc_04,Tb_sup_dc_dc_05,
                             Tb_sup_dc_dc_06,Tb_sup_dc_dc_07,Tb_sup_dc_dc_08,Tb_sup_dc_dc_09,Tb_sup_dc_dc_10,Tb_sup_dc_dc_11,Tb_sup_dc_dc_12,
                             Tb_sup_dc_dc_13,Tb_sup_dc_dc_14,Tb_sup_dc_dc_15) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",linha)
         except:
