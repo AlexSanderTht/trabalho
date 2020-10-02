@@ -14,10 +14,10 @@ from PyQt5.QtWidgets import (QWidget, QLabel, QApplication, QPushButton, QLineEd
 from PyQt5.QtGui import QPixmap, QFont, QIcon #Permite imprimir imagens na tela e alterar a fonte
 from PyQt5.QtCore import QTimer, Qt, QSize
 from a1ferramentas_a1listdoc import auth_gd, GetUser
+from requests import get #Importa a biblioteca para API´s
 
 font = QFont("Tahoma",10) #Cria fonte padrão
 font_gnd = QFont("Tahoma",12) # Definição da fonte a ser utilizada
-icons = "P:/APL/SEA/A1Ferramentas/icons/"
 oss = ["","2121","2140"]
 cods = ["","BPL-{os}",""]
 areas = ["sim","Todas"]
@@ -26,7 +26,7 @@ areas_e = []
 class Window(QWidget): #QWidget
     def __init__(self):
         super().__init__()
-        self.resize(450, 650)
+        self.resize(450, 450)
         self.center()
         self.setWindowTitle(f"A1_Mat_List, olá {GetUser()}")
         self.UI()
@@ -146,6 +146,7 @@ class Window(QWidget): #QWidget
             projeto = 30020
         url1 = (f'https://greendocs.a1.ind.br/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&camposPesquisa='
                 '{16:"0|_|Documentos - Verificação DH - Execução"}')
+        req = get(url1,auth=auth_gd())
         
         pass
     
@@ -156,7 +157,7 @@ class Window(QWidget): #QWidget
         global areas, areas_e
         for sel_item in self.list_area_t.selectedItems():
             self.list_area_e.addItem(sel_item.text())
-            self.list_area_t.takeItem(self.list_area_t.currentRow())#sel_item.text())
+            self.list_area_t.takeItem(self.list_area_t.currentRow())
     
     def add_t(self):
         global areas, areas_e
@@ -167,7 +168,7 @@ class Window(QWidget): #QWidget
 # Inicia a aplicação
 def main():
     App = QApplication(sys.argv)
-    window = Window()
+    Window()
     #window.start()
     sys.exit(App.exec_())
     

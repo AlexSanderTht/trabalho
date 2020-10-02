@@ -9,6 +9,111 @@ from pyodbc import connect
 
 from weba1.weba1.a1ferramentas_a1rev import verifica_valor
 
+def insert_mapa(file):
+    pd_wb = ExcelFile(file)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
+
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+    
+    for row in pd_sheet.iterrows():
+        suporte = [row[1][0],row[1][1],row[1][2],row[1][3],row[1][4],row[1][5],row[1][6]]
+        
+        cursor.execute(f"SELECT tb_psup_code FROM tb_primary_suports WHERE tb_psup_code = '{row[1][0]}'")
+        sups = cursor.fetchone()
+        
+        if not(sups):
+            try:
+                cursor.execute(f"""INSERT INTO tb_primary_suports (tb_psup_code,tb_psup_pt_desc,tb_psup_eng_desc,tb_psup_h,tb_psup_l,tb_psup_weight,
+                               tb_psup_dimension) VALUES ('{suporte[0]}','{suporte[1]}','{suporte[2]}','{suporte[3]}','{suporte[4]}',
+                                                         '{suporte[5]}','{suporte[6]}')""")
+            except Exception as Ex:
+                print(Ex)
+            
+def update_db_materials_andritz(file):
+    """
+    Essa função atualiza erros no banco de dados, o template de input dee ser uma planilha do excel
+
+    Returns
+    -------
+    None.
+
+    """
+    pd_wb = ExcelFile(file)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
+
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+    
+    for row in pd_sheet.iterrows():
+        s = [row[1][0],row[1][1],row[1][2],row[1][3],row[1][4],row[1][5],row[1][6],'','',row[1][7],row[1][8],'','']
+        
+        cursor.execute(f"SELECT material_code FROM tb_material WHERE material_code = '{row[1][0]}'")
+        sups = cursor.fetchone()
+        
+        if not(sups):
+            try:
+                cursor.execute(f"""INSERT INTO tb_material (material_code,material_long_desc,material_short_desc,material_unit,
+                               material_unit_buy,material_dimension,material_weight,material_manufacturer,material_supplier,family_id,
+                               material_extra_1,material_extra_2,material_extra_3) VALUES ('{s[0]}','{s[1]}','{s[2]}','{s[3]}','{s[4]}','{s[5]}','{s[6]}',
+                                                                                           '{s[7]}','{s[8]}','{s[9]}','{s[10]}','{s[11]}','{s[12]}')""")
+            except Exception as Ex:
+                print(Ex)
+        else:
+            try:
+                querry = f"""update tb_material set
+                        material_long_desc = '{s[1]}', 
+                        material_short_desc = '{s[2]}',
+                        material_unit = '{s[3]}',
+                        material_unit_buy = '{s[4]}', 
+                        material_dimension = '{s[5]}', 
+                        material_weight = {s[6]},
+                        material_manufacturer = '{s[7]}',
+                        material_supplier = '{s[8]}',
+                        family_id = {s[9]},
+                        material_extra_1 = '{s[10]}',
+                        material_extra_2 = '{s[11]}',
+                        material_extra_3 = '{s[12]}'
+                        where material_code = '{s[0]}'"""
+                cursor.execute(querry)
+            except Exception as Ex:
+                print(Ex)
+            cursor.commit()
+            
+def insert_db_materials():
+    pd_wb = ExcelFile(file)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
+
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+    
+    for row in pd_sheet.iterrows():
+        s = [row[1][0],row[1][1],row[1][2],row[1][3],row[1][4],row[1][5],row[1][6],
+             '','','','','','']
+        
+        
+        cursor.execute(f"SELECT material_code FROM tb_material WHERE material_code = '{row[1][0]}'")
+        sups = cursor.fetchone()
+        
+        if not(sups):
+            try:
+                cursor.execute(f"""INSERT INTO tb_material (material_code,material_long_desc,material_short_desc,material_unit,
+                               material_unit_buy,material_dimension,material_weight,material_manufacturer,material_supplier,family_id,
+                               material_extra_1,material_extra_2,material_extra_3) VALUES ('{s[0]}','{s[1]}','{s[2]}','{s[3]}','{s[4]}',
+                                                                                           '{s[5]}','{s[6]}','{s[7]}','{s[8]}','{s[9]}',
+                                                                                           '{s[10]}','{s[11]}','{s[12]}')""")
+            except Exception as Ex:
+                print(Ex)
+
 def code_redu(code):
     """
     Reduz os códigos com tamanho maior que 15.
@@ -37,7 +142,7 @@ def code_redu(code):
 
 #Modificar file para o arquivo que será utilizado para o insert.
 #file = r'U:\Programas\insert_db\CODES-PRK.xlsx'.replace('\\', '/')
-file = "U:/PESOS 14.08.2020.xlsx"#"INSERIR ARQUIVO"
+file = r"P:\TRANSF\RMO\Suportes_Luiz.xlsx"#"INSERIR ARQUIVO"
 pd_wb = ExcelFile(file)
 pd_sheet = read_csv(file, sep=';', header=None, skiprows=1)
 pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header

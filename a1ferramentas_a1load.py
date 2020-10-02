@@ -41,37 +41,34 @@ import shutil
 
 def merge():
     #Função brabíssima que mescla os PDFs, gerando o book
-    global book_path
-    if not(book_path): #Se o cidadão n declarou o caminho antes porque não leu
-        quest = "Você deseja apenas mesclar os PDFs já baixados? (não será feito download) Então selecione a pasta com todos"
-        messagebox.askquestion("Aviso",quest)
+    quest = "Você deseja apenas mesclar os PDFs já baixados? (não será feito download) Então selecione a pasta com todos"
+    if messagebox.askquestion("Aviso",quest):
         book_path = askdirectory() #Pede ao usuário o caminho dos arquivos do book
-    book = PdfFileWriter() #Cria variável do book
-    messagebox.showinfo("Aviso","Selecione o PDF da capa") 
-    capa = askopenfilename() #Pede ao usuário o arquivo da capa do book
-    if not ".pdf" in capa: # Se não tiver a extensão .pdf na capa, dá erro e o programa retorna ao menu
-        messagebox.showerror("Erro","Selecione um arquivo pdf!")
-        return
-    pdfs = os.listdir(book_path) # Caminho dos pdfs
-    capas = PdfFileReader(capa) # Folhas da capa 
-    for page in range(capas.getNumPages()): # Coloca a capa no book
-        book.addPage(capas.getPage(page))
-    
-    for pdf in pdfs: # Varre pdf por pdf e insere no book
-        pdf_reader = PdfFileReader(book_path+pdf)
-        for page in range(pdf_reader.getNumPages()): #Varre as páginas do pdf em questão
-            book.addPage(pdf_reader.getPage(page))
-    
-    with open(book_path+"book_sup.pdf", 'wb') as fh: # Cria o book na pasta
-        book.write(fh)
+        book = PdfFileWriter() #Cria variável do book
+        messagebox.showinfo("Aviso","Selecione o PDF da capa") 
+        capa = askopenfilename() #Pede ao usuário o arquivo da capa do book
+        if not ".pdf" in capa: # Se não tiver a extensão .pdf na capa, dá erro e o programa retorna ao menu
+            messagebox.showerror("Erro","Selecione um arquivo pdf!")
+            return
+        pdfs = os.listdir(book_path) # Caminho dos pdfs
+        capas = PdfFileReader(capa) # Folhas da capa 
+        for page in range(capas.getNumPages()): # Coloca a capa no book
+            book.addPage(capas.getPage(page))
         
-    messagebox.showinfo("Aviso","Book Gerado!") 
+        for pdf in pdfs: # Varre pdf por pdf e insere no book
+            pdf_reader = PdfFileReader(book_path+pdf)
+            for page in range(pdf_reader.getNumPages()): #Varre as páginas do pdf em questão
+                book.addPage(pdf_reader.getPage(page))
+        
+        with open(book_path+"book_sup.pdf", 'wb') as fh: # Cria o book na pasta
+            book.write(fh)
+            
+        messagebox.showinfo("Aviso","Book Gerado!") 
 #from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 
 # Libera acesso apenas aos usuários especificados abaixo, futuramente pode-se consultador no banco de dados que pode ter acesso
 def Autoriza(): 
     #Função que verifica se o nome do usuário na máquina e autoriza ou não o uso do software
-    global path, book_path
     users = open(r"P:\APL\SEA\A1Ferramentas\load.txt")
     usuarios = users.read() #Lê o txt e verifica 
     if GetUser() in usuarios: #Se o usuário está na lista de usuários
@@ -82,7 +79,7 @@ def Autoriza():
     
 # Essa função lê a planilha de excel e varre linha a linha para fazer download
 def ler(): 
-    global NDown, path
+    
     try:
         FILE = "P:/PRJ/OS/CC 060-314 Padrões_de_Suporte_de_Tubulação/05_Mecanica/01_CADERNO DE SUPORTE PADRÃO/DC POR SUPORTE.xlsx"
         book = xlrd.open_workbook(FILE) #abre a workbook que contém o arquivo
@@ -135,7 +132,7 @@ def ler():
                 nomeDc = formatarDC(DC,i) #Formata o nome inserido pelo usuário no excel para o formato padrão do Greendocs
                 Ok = download(nomeDc,path,tipo_item) #Realiza o download do item da vez
                 if not Ok and DC != "":
-                    NDown.append(DC) #Coloca o nome que n foi baixado na variável global para gerar o txt
+                    NDown.append(DC) #Coloca o nome que n foi baixado na variável para gerar o txt
         #if Ok == True:
     
     print(NDown)
@@ -144,7 +141,7 @@ def ler():
         messagebox.showwarning("Aviso","Alguns arquivos apresentaram erro e estão no txt localizado em: "+str(path))
     else:
         messagebox.showinfo("Aviso", "Downloads realizados com Sucesso! Na pasta: " + str(path))
-    gerar_book(path) #Chama a função que gera o book na pasta, mas não o book final
+    gerar_book(path,book_path) #Chama a função que gera o book na pasta, mas não o book final
 def salva_txt(dir_F, arqs): #Essa função salva em um TXT um vetor 
     txt = open(dir_F+"/Lista_Formato.txt", "w") #Cria txt na pasta escolhida no inicio
     txt.write("Documentos que não apresentam nome formatado ou não estão disponíveis para download:\n\n")
@@ -216,8 +213,7 @@ def download(Nome,path,tipo_item): # Realiza o download dos documentos compactad
         print(f"Errado Code: {Nome} e status: {req.status_code}")
         return Nome
 
-def gerar_book(down): #Função que cria o book em PDF
-    global book_path
+def gerar_book(down,book_path): #Função que cria o book em PDF
     
     try: #Tenta listar os itens na pasta de download
         files = os.listdir(down) 

@@ -11,6 +11,7 @@ import os
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from pyodbc import connect
+from time import strftime
 from django_celery_results.models import TaskResult
 
 from .task_test import go_to_sleep
@@ -20,6 +21,8 @@ from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
+
+from .models import update_task_worker
 
 
 def upload(path):
@@ -83,12 +86,14 @@ def verify_user(requests):
 
 def bar(requests):
     task = go_to_sleep.delay(5, 2)
-    return render(requests, 'task_test.html', {'task_id': task.task_id})
+    requests.session['task_id'] = task.task_id
+    return render(requests, 'bar.html', {'task_id': task.task_id})
 
 
 def download(requests):
+    task_id = requests.session.get('task_id')
+    update_task_worker(task_id, requests.session['username'])
     if requests.method == 'GET':
-        task_id = requests.session.get('task_id')
         if task_id:
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
             del requests.session['task_id']
@@ -97,7 +102,8 @@ def download(requests):
                 return FileResponse(report, content_type='application/zip')
             elif file == 'Done':
                 return HttpResponse('Done')
-    return HttpResponse('A server error occurred. Please contact the administrator')
+    token = f'time: {strftime("%Y-%m-%d %H:%M:%S")} 10:32:43 token: {task_id}'
+    return HttpResponse(f'A server error occurred. Please contact the administrator. {token}')
 
 
 #Só acessa elementos com o atributo name.
@@ -110,7 +116,6 @@ def home(requests):
             groups_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
                               'doc':{'robodoc':True}}
             buttons = groups_buttons.get(groups, {})
-            print(buttons)
             return render(requests, 'index.html', buttons)
     else:
         if requests.session.get('username'):
