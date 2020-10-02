@@ -32,7 +32,7 @@ def insert_mapa(file):
                                                          '{suporte[5]}','{suporte[6]}')""")
             except Exception as Ex:
                 print(Ex)
-            
+
 def update_db_materials_andritz(file):
     """
     Essa função atualiza erros no banco de dados, o template de input dee ser uma planilha do excel

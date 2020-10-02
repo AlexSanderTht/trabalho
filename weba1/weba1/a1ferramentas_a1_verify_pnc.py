@@ -59,6 +59,7 @@ def inter_h(entrada,saida):
     
     return h_dia,int(hora),int(minutos)+1
 
+<<<<<<< HEAD
 
 
 def cad_periodo():
@@ -71,6 +72,8 @@ def cad_periodo():
         data_log = open(path+log,"r")
         
 
+=======
+>>>>>>> b5b448902aaa1ccd7cc114f422f318519bcf8304
 def gera_df():
     path = "Q:/PRJ/SEA/HISTORY_LOG/"
     logs = listdir(path) #Carrega a lista de logs no diretório
