@@ -113,7 +113,7 @@ def new_revision(template, rev, tipo_lista):
                         old_code = {1: str, 8: format_dim, 4: f_float_string, 3: f_float_string, 2: str, 5:str}
                     elif title == title_list[2]:
                         index_column = 11
-                        old_code = {1: str, 2: str, 6: str, 7: str, 9: f_float_string, 8:f_float_string}
+                        old_code = {1: lambda x: str(x).replace('"', ''), 2: str, 6: str, 7: str, 9: f_float_string, 8:f_float_string}
                     elif title == title_list[3]:
                         index_column = 9
                         old_code = {1: str, 8: f_float_string, 7: f_float_string, 4: str}
@@ -619,7 +619,7 @@ def input_lst_prim_linhas(file):
     """
     try:
         arq_rows = open(file).readlines()
-        rows = [[y.replace(" ", "") for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        rows = [[y.replace('"', '').strip() for y in x.split(";")[:10] if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         df2 = DataFrame(rows[:], columns=["NAME","ID","DESC","","-","TIPO","DIM","L","H","DESP"])
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
