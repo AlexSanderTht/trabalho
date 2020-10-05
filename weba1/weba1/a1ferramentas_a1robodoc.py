@@ -62,6 +62,7 @@ def download_doc(nome_doc, tipo_item, path, ambiente):
         caminho onde o arquivo foi baixado.
 
     """
+    #zip vaziu em alguns casos.
     url = f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
     request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
     if request1.reason != 'OK':
@@ -144,7 +145,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 30min.
-                    if verify_doc_version(x['Nome_Documento'], '2.4.4'):
+                    if verify_doc_version(x['Nome_Documento'], '2.4.5'):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -172,17 +173,18 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
             if '.zip' in file:
                 with ZipFile(file, 'r') as zip_file:
                     zip_list = zip_file.namelist()
-                    for sub_file in zip_list:
-                        # Adiciona na lista os arquivos que estão dentro do zip.
-                        ext2 = ospath.splitext(sub_file)[-1]
-                        if ext2 in supported_ext and '~$' not in sub_file:
-                            if sub_file == zip_list[0]:
-                                #First substitui o campo observação pelo nome do arquivo e o status
-                                list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'First'))
-                            else:
-                                #Last concatena o campo observação com o nome do arquivo e o status
-                                list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'Last'))
-                    zip_file.extractall(path)
+                    if zip_list:
+                        for sub_file in zip_list:
+                            # Adiciona na lista os arquivos que estão dentro do zip.
+                            ext2 = ospath.splitext(sub_file)[-1]
+                            if ext2 in supported_ext and '~$' not in sub_file:
+                                if sub_file == zip_list[0]:
+                                    #First substitui o campo observação pelo nome do arquivo e o status
+                                    list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'First'))
+                                else:
+                                    #Last concatena o campo observação com o nome do arquivo e o status
+                                    list_docs.append((ospath.join(path, sub_file), nome_doc, os_doc, 'Last'))
+                        zip_file.extractall(path)
             else:
                 #Clear substitui o campo observação
                 list_docs.append((file, nome_doc, os_doc, ''))
@@ -844,7 +846,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
 
     """
     time0 = time()
-    robodoc_version = '2.4.4'
+    robodoc_version = '2.4.5'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
