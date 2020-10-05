@@ -14,6 +14,15 @@ from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
+class TaskTest(app.Task):
+    def sleep(self):
+        progress = ProgressRecorder(self)
+        for i in range(5):
+            progress.set_progress(i, 5)
+            sleep(2)
+            print(i)
+
+
 @shared_task(bind=True)
 def go_to_sleep(self, lena, duration):
     progress = ProgressRecorder(self)

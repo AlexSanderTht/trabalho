@@ -145,7 +145,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 30min.
-                    if verify_doc_version(x['Nome_Documento'], '2.4.5'):
+                    if verify_doc_version(x['Nome_Documento'], '2.5.0'):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -232,20 +232,20 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response_id  = request2.json()
         response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
-        greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento', 
-                                  'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor', 
+        greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento',
+                                  'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor',
                                   'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))
         greendocs_data['Unidade'] = 'Três Barras Expansion Project'
         greendocs_data['Emissao_Inicial'] = 'emissão inicial'
         greendocs_data['Finalidade_de_Emissao'] = 'x '+greendocs_data['Finalidade_de_Emissao']
     elif tipo_item == 30024 and ext:
-        ilhas = {'3120': ('cozimento 2', 'cooking 2'), '3121': ('extrator de cavaco 2a', 'chip extractor 2a'), 
-                 '3122': ('extrator de cavabo 2b', 'chip extractor 2b'), '3123': ('cozimento 2a', 'cooking 2a'), 
+        ilhas = {'3120': ('cozimento 2', 'cooking 2'), '3121': ('extrator de cavaco 2a', 'chip extractor 2a'),
+                 '3122': ('extrator de cavabo 2b', 'chip extractor 2b'), '3123': ('cozimento 2a', 'cooking 2a'),
                  '3124': ('cozimento 2b', 'cooking 2b'),
                  '3130': ('depuração e deslig. 2', 'brown stock screening and delignification 2'),
-                 '3131': ('depuração e deslig. 2a', 'brown stock screening and delignification 2a'), 
-                 '3132': ('depuração e deslig. 2b', 'brown stock screening and delignification 2b'), 
-                 '3140': ('branqueamento 2', 'bleaching 2'), '3141': ('branqueamento 2a', 'bleaching 2a'), 
+                 '3131': ('depuração e deslig. 2a', 'brown stock screening and delignification 2a'),
+                 '3132': ('depuração e deslig. 2b', 'brown stock screening and delignification 2b'),
+                 '3140': ('branqueamento 2', 'bleaching 2'), '3141': ('branqueamento 2a', 'bleaching 2a'),
                  '3142': ('branqueamento 2b', 'bleaching 2b'), '3240': ('secagem de pasta 2', 'pulp drying 2'),
                  '3241': ('depuração 2a', 'bleached stock screening 2a'),
                  '3242': ('depuração 2b', 'bleached stock screening 2b'), '3243': ('secagem 2a', 'drying machine 2a'),
@@ -253,9 +253,9 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
                  '3246': ('depósito','bale storage'), '3247': ('depósito', 'wire and paper storage')}
         areas = {'312':'Cooking II', '313':'Brown Stock Screening and Delignification II',
                  '314':'Bleaching II'}
-        revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'), 
-                    'Para Informação':(' FI ', 'for information'), 'Para Comentários':(' CO ', 'for comments'), 
-                    'Liberado para Execução':(' RE ','released for execution'), 
+        revision = {'Preliminar':(' PR ', 'preliminary'), 'Para Aprovação':(' FA ', 'for approval'),
+                    'Para Informação':(' FI ', 'for information'), 'Para Comentários':(' CO ', 'for comments'),
+                    'Liberado para Execução':(' RE ','released for execution'),
                     'Liberado para Detalhamento':(' RD ', 'released for detailing'),
                     'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
                     'Certificado':(' ', 'certified')}
@@ -264,7 +264,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
         if request1.reason != 'OK':
             campos = f'"Numero_do_cliente":"{nome_doc}"'
             request1 = get((f"https://{ambiente}/api/v2/items?projeto=30020&idTipoItem={tipo_item}&"
-                           "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
+                           "camposPesquisa={"+campos+"}&retornaMetadados=1"),
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
                 raise Exception(f'Erro 5: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
@@ -345,7 +345,7 @@ def text_from_file(file, dsapp):
     -------
     text_data : str
         Texto obtido.
-        
+
     """
     CoInitialize()
     base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -491,7 +491,7 @@ def text_from_file(file, dsapp):
         file = copyfile(file, file.replace('.xls', 'bk.xls'))
         pd_wb = ExcelFile(file)
         pd_sheet = pd_wb.parse(sheet_name=0).fillna('').astype(str)
-        text_data = ''        
+        text_data = ''
         for index, row in pd_sheet.iterrows():
             sub_text = ''
             for ind, value in row.iteritems():
@@ -541,7 +541,7 @@ def text_from_file(file, dsapp):
     else:
         raise Exception('Erro 7: Formato não suportado')
     #Deixa todos os textos em caixa baixa.
-    text_data = text_data.strip().lower()    
+    text_data = text_data.strip().lower()
     return text_data
 
 
@@ -564,7 +564,7 @@ def get_doc_info(nome_doc, tipo_item, ambiente):
         Ultimo status do robodoc para o documento
     text : str
         Ultima observação do robodoc para o documento
-        
+
     """
     request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -754,7 +754,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
         Opção para apagar o campo status e o campo observação.
         caso Clear apaga tudo, caso First apaga a primeira vez,
         caso Last concatena a observação e mantém o status de maior prioridade.
-        
+
     Raises
     ------
     Exception
@@ -846,7 +846,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
 
     """
     time0 = time()
-    robodoc_version = '2.4.5'
+    robodoc_version = '2.5.0'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
