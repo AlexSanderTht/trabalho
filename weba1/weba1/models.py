@@ -25,6 +25,9 @@ class TbReports(models.Model):
     report_ratio_error = models.FloatField(null=True)
     report_ratio_fail = models.FloatField(null=True)
     report_environment = models.CharField(max_length=30)
+    report_task = models.CharField(max_length=40)
+    report_user = models.CharField(max_length=15)
+    report_name = models.CharField(max_length=20)
 
 
 class TbDocuments(models.Model):

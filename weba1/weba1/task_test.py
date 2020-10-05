@@ -78,32 +78,51 @@ def test_tools():
     base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
     path = ospath.join(base_dir, 'media')
     path = copytree(path, create_path(make_dir=False))
+    tasks = {}
     #Robodoc 1xTask
-    check_files.delay(30024, False, ospath.join(path, 'robodoc'), False)
+    fpath = ospath.join(path, 'robodoc')
+    tasks.update({'robodoc':(check_files.delay(30024, False, ospath.join(fpath, 'input'), False),
+                             ospath.join(fpath, 'output'))})
     #A1MatListas 5xTask
-    for func, path2 in ((lst_pri, 'primarios'),
+    for func, basename in ((lst_pri, 'primarios'),
                         (mat_sec, 'materiais_secundarios'),
                         (lst_sec, 'lista_secundarios'),
                         (lst_iso, 'isolamento'),
                         (mat_lst, 'lista_e_materiais_secundarios')):
-        template = ospath.join(path, 'a1matlistas', path2, 'template.xlsx')
-        if path2 == 'isolamento':
-            path2 = ospath.join(path, 'a1matlistas', path2, 'query.xlsx')
-        else:
-            path2 = ospath.join(path, 'a1matlistas', path2)
-        func.delay(path2, template, 1)
+        fpath = ospath.join(path, 'a1matlistas', basename)
+        path2 = ospath.join(fpath, 'input')
+        template = ospath.join(path2, 'template.xlsx')
+        if basename == 'isolamento':
+            path2 = ospath.join(path2, 'query.xlsx')
+        tasks.update({basename:(func.delay(path2, template, 1), ospath.join(fpath, 'output'))})
     #A1Rev 1xTask
-    rev_xlsx.delay(ospath.join(path, 'a1rev', 'rev_anterior.xlsx'), ospath.join(path, 'a1rev', 'rev_atual.xlsx'),
-                   'A')
+    fpath = ospath.join(path, 'a1rev')
+    path2 = ospath.join(fpath, 'input')
+    tasks.update({'a1rev':(rev_xlsx.delay(ospath.join(path2, 'rev_anterior.xlsx'), ospath.join(path2, 'rev_atual.xlsx'), 'A'),
+                           ospath.join(fpath, 'output'))})
     #A1RevPDF 1xTask
-    compare_path.delay(ospath.join(path, 'a1revpdf', 'rev_anterior'), ospath.join(path, 'a1revpdf', 'rev_atual'))
+    fpath = ospath.join(path, 'a1revpdf')
+    path2 = ospath.join(fpath, 'input')
+    tasks.update({'a1revpdf':(compare_path.delay(ospath.join(path2, 'rev_anterior'), ospath.join(path2, 'rev_atual')),
+                 ospath.join(fpath, 'output'))})
     #A1Tip 1xTask
-    tip.delay(ospath.join(path, 'a1tip', 'dwg'), 0, ext1=True, ext2=True)
+    fpath = ospath.join(path, 'a1tip')
+    tasks.update({'a1tip':(tip.delay(ospath.join(fpath, 'input', 'dwg'), 0, ext1=True, ext2=True),
+                           ospath.join(fpath, 'output'))})
     #A1Listas 4xTask
-    for path2 in ('compras', 'instrumentos', 'linhas', 'valvulas'):
-        template = ospath.join(path, 'a1listas', path2, 'template.xlsx')
-        query = ospath.join(path, 'a1listas', path2, 'query.xls')
-        if path2 == 'compras':
-            verificar_lista_compra.delay(template, query)
+    for basename in ('compras', 'instrumentos', 'linhas', 'valvulas'):
+        fpath = ospath.join(path, 'a1listas', basename)
+        path2 = ospath.join(fpath, 'input')
+        template = ospath.join(path2, 'template.xlsx')
+        query = ospath.join(path2, 'query.xls')
+        if basename == 'compras':
+            tasks.update({basename:(verificar_lista_compra.delay(template, query),
+                                    ospath.join(fpath, 'output'))})
         else:
-            gerar_lista.delay(template, query, path2, 1)
+            tasks.update({basename:(gerar_lista.delay(template, query, basename, 1),
+                                    ospath.join(fpath, 'output'))})
+    a = lambda x: ospath.splitext(x)[0]
+    b = lambda x: ospath.getsize(ospath.join(a(x), listdir(a(x))[0]))
+    c = lambda x, y: abs(b(x) - b(y))
+    result = {key:c(values[0].result, values[1]) for key, values in tasks.items()}
+    return result
