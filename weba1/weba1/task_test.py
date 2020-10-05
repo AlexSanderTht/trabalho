@@ -81,8 +81,9 @@ def test_tools():
     tasks = {}
     #Robodoc 1xTask
     fpath = ospath.join(path, 'robodoc')
-    tasks.update({'robodoc':(check_files.delay(30024, False, ospath.join(fpath, 'input'), False),
-                             ospath.join(fpath, 'output'))})
+    #tasks.update({'robodoc':(check_files.delay(30024, False, ospath.join(fpath, 'input'), False),
+    #                        ospath.join(fpath, 'output'))})
+    check_files.delay(30024, False, ospath.join(fpath, 'input'))
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),
                         (mat_sec, 'materiais_secundarios'),
@@ -121,8 +122,15 @@ def test_tools():
         else:
             tasks.update({basename:(gerar_lista.delay(template, query, basename, 1),
                                     ospath.join(fpath, 'output'))})
-    a = lambda x: ospath.splitext(x)[0]
-    b = lambda x: ospath.getsize(ospath.join(a(x), listdir(a(x))[0]))
-    c = lambda x, y: abs(b(x) - b(y))
-    result = {key:c(values[0].result, values[1]) for key, values in tasks.items()}
+    while True:
+        done = True
+        for task, p in tasks.values():
+            if type(task.result) != str:
+                done = False
+        if done:
+            a = lambda x: ospath.splitext(x)[0]
+            b = lambda x: ospath.getsize(ospath.join(a(x), listdir(a(x))[0]))
+            c = lambda x, y: abs(b(x) - b(y))
+            result = {key:c(values[0].result, values[1]) for key, values in tasks.items()}
+            break
     return result
