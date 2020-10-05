@@ -26,7 +26,7 @@ from pytesseract import image_to_string, pytesseract
 from pythoncom import CoInitialize
 from requests import get, put
 from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
-from win32com.client import Dispatch, DispatchEx
+from win32com.client import Dispatch
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
@@ -145,7 +145,7 @@ def get_docs(path, tipo_item, ambiente, progress_recorder):
                     file = download_doc(x['Nome_Documento'], tipo_item, path, ambiente)
                     base_name = ospath.basename(file)
                     #Checa se o arquivo em pendência já não foi verificado em um intervalo de 30min.
-                    if verify_doc_version(x['Nome_Documento'], '2.4.5'):
+                    if verify_doc_version(x['Nome_Documento'], '2.4.6'):
                         list_dir.append((base_name, os_doc))
                     c+=1
                     progress_recorder.set_progress(c, len(response), 'Verificando as pendências')
@@ -846,7 +846,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
 
     """
     time0 = time()
-    robodoc_version = '2.4.5'
+    robodoc_version = '2.4.6'
     progress_recorder = ProgressRecorder(self)
     # Verifica o ambiente.
     if teste:
@@ -867,7 +867,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
         tam = len(list_docs)
         c = 1
         try:
-            dsapp = DispatchEx('DraftSight.Application')
+            dsapp = Dispatch('DraftSight.Application')
         except:
             pass
         for file, nome_doc, os_doc, clear in list_docs:
