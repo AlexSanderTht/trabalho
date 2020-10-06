@@ -3,8 +3,10 @@ from celery_progress.backend import ProgressRecorder
 from .celery_setup import app
 from time import sleep
 from os import path as ospath, listdir, remove
-from shutil import rmtree, copytree
+from shutil import rmtree, copytree, copyfile
 from datetime import datetime
+from win32com.client import Dispatch, DispatchEx
+from pythoncom import CoInitialize
 
 from .a1ferramentas_a1robodoc import check_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -67,6 +69,24 @@ def clear_temp(self, size, days):
                 else:
                     remove(sub_path)
     progress.set_progress(1, 1, 'Limpeza concluída')
+    return 'Done'
+
+
+@shared_task(bind=True)
+def test_dwg(self):
+    #CoInitialize()
+    # pasta onde estão os arquivos de teste
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 3, 'Copiando arquivo')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'media', 'dwg', 'arquivo.dwg')
+    file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
+    progress_recorder.set_progress(1, 3, 'Abrindo o DraftSight')
+    #testa o draftsight
+    dsapp = Dispatch('DraftSight.Application')
+    progress_recorder.set_progress(2, 3, 'Abrindo o documento')
+    dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
+    progress_recorder.set_progress(3, 3, 'Finalizando')
     return 'Done'
 
 
