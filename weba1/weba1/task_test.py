@@ -2,7 +2,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .celery_setup import app
 from time import sleep
-from os import path as ospath, listdir, remove
+from os import path as ospath, listdir, remove, access, R_OK
 from shutil import rmtree, copytree, copyfile
 from datetime import datetime
 from win32com.client import Dispatch, DispatchEx
@@ -82,8 +82,9 @@ def test_dwg(self):
     file = ospath.join(base_dir, 'media', 'dwg', 'arquivo.dwg')
     file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
     progress_recorder.set_progress(1, 3, 'Abrindo o DraftSight')
+    print(access(file, R_OK))
     #testa o draftsight
-    dsapp = Dispatch('DraftSight.Application')
+    dsapp = DispatchEx('DraftSight.Application')
     progress_recorder.set_progress(2, 3, 'Abrindo o documento')
     dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
     progress_recorder.set_progress(3, 3, 'Finalizando')
