@@ -79,9 +79,9 @@
                 <tr>
                     <legend class="reset-this redo-legend legend-style">Opções</legend>
                     <label for="item" class="label-style">Selecione a OS.</label>
-                    <select id="item" name="tipo_item">
-                            <option value=30082>2094</option>
-                            <option value=30024>2121</option>
+                    <select id="item" name="os">
+                            <option value=2094>2094</option>
+                            <option value=2121>2121</option>
                     </select>
                 </tr>
                 <tr>
@@ -92,7 +92,10 @@
                         <label for="ambiente" class="label-style">Homologação</label>
                     </td>
                     <td>
-                        <button style="margin-left: 75px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
+                        {% if doc %}
+                            <button name="button" value="verify" style="margin-left: 75px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
+                        {% endif %}
+                        <button name="button" value="upload" style="margin-left: 75px" class="custom-button" onclick="move(0)">Upload</button>
                     </td>
                 </tr>
             </table>

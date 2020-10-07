@@ -15,13 +15,14 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
 class TaskTest(app.Task):
-    def sleep(self):
-        progress = ProgressRecorder(self)
-        for i in range(5):
-            progress.set_progress(i, 5)
-            sleep(2)
-            print(i)
+    name = 'weba1.task_test.sleeper'
+    def run(self, lena, duration):
+        for i in range(lena):
+            self.update_state(state='PROGRESS',
+                              meta={'current': i, 'total': lena})
+            sleep(duration)
 
+app.tasks.register(TaskTest)
 
 @shared_task(bind=True)
 def go_to_sleep(self, lena, duration):
@@ -92,7 +93,7 @@ def test_tools():
     fpath = ospath.join(path, 'robodoc')
     #tasks.update({'robodoc':(check_files.delay(30024, False, ospath.join(fpath, 'input'), False),
     #                        ospath.join(fpath, 'output'))})
-    check_files.delay(30024, False, ospath.join(fpath, 'input'))
+    check_files.delay(2121, ospath.join(fpath, 'input'), True)
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),
                         (mat_sec, 'materiais_secundarios'),

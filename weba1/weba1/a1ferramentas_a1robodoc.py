@@ -24,7 +24,7 @@ from pandas import ExcelFile
 from pdf2image import convert_from_path
 from pytesseract import image_to_string, pytesseract
 from pythoncom import CoInitialize
-from requests import get, put
+from requests import get, put, post
 from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
 from win32com.client import Dispatch, DispatchEx
 from celery import shared_task
@@ -815,7 +815,7 @@ def put_text(text_error, nome_doc, rev, tipo_item, file_name, ambiente, clear):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def check_files(self, tipo_item, teste=False, path=None, put_info=True):
+def check_files(self, os, path=None, teste=False, put_info=True):
     """
     Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
     ao final retorna um relatório do que foi revisado.
@@ -824,12 +824,12 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
     ----------
     self : shared_task
         Acompanha o processo de modo assíncrono.
-    tipo_item : int
-        id do tipo_item, ambiente do greendocs.
-    teste: bool
-        Caso verdadeiro utiliza o ambiente de homologação.
+    os : int
+        OS do documento.
     path : str, optional
         Caminho da pasta com os documentos
+    teste: bool
+        Caso verdadeiro utiliza o ambiente de homologação.
     put_info : bool, optional
         Caso verdadeiro insere as informações no greendocs.
 
@@ -854,6 +854,8 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
     else:
         ambiente = 'greendocs.a1.ind.br'
     #Cria a lista de documentos
+    os_dict = {2094:30082, 2121:30024}
+    tipo_item = os_dict.get(os)
     list_docs, auto_check = get_docs(path, tipo_item, ambiente, progress_recorder)
     #Faz a verificação se existir documentos.
     ratio_ok, ratio_error, ratio_fail = 0, 0, 0
@@ -950,3 +952,171 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
         server.starttls(context=context)  # Secure the connection
         server.sendmail(env_email, emails, corpo.encode('utf-8'))
     return 'Done'
+
+
+def doc_info(nome_doc, os, ambiente):
+    """
+    Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão e o nome da atividade.
+
+    Parameters
+    ----------
+    nome_doc : str
+        nome do documento pelo código A1.
+    os : int
+        OS do documento.
+    ambiente: str
+        Ambiente que a requisição será feita.
+
+    Returns
+    -------
+    nome_doc : str
+        Atualiza o nome do documento.
+    tipo_item : int
+        Tipo item do documento.
+    num_rev : int
+        Número da última revisão.
+    nome_atividade : str
+        Nome externo da atividade.
+
+    """
+    #Obtem o tipo_item e o número do projeto pelo número da OS
+    #if os == 2121:
+    tipo_item = 30024
+    projeto = 30020
+    #Verifica se o nome do documento está correto.
+    request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}&retornaMetadados=1",
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    #Verifica se o nome do documento não está no numero do cliente ou na tag.
+    if not request1.ok:
+        for key in ('Numero_do_cliente', 'TAG'):
+            campos = f'"{key}":"{nome_doc}"'
+            request1 = get((f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
+                            "camposPesquisa={" + campos + "}&retornaMetadados=1"),
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            if request1.json():
+                break
+    #Falha na busca
+    if not request1.json():
+        return nome_doc, os, None, None
+    response_doc = request1.json()
+    if type(response_doc) == list:
+        response_doc = response_doc[0]
+    #Inclui o número da revisão no dicionário.
+    request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
+                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    if not request2.ok:
+        raise Exception('Erro 11: Falha ao obter o número da revisão.')
+    response_id  = request2.json()
+    response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+    nome_doc = response_doc['Nome_Documento']
+    num_rev = int(response_doc['Numero_Revisao'])
+    nome_atividade = response_doc['NomeAtividade']
+    num_os = response_doc['Numero_da_OS']
+    return nome_doc, tipo_item, num_rev, nome_atividade, num_os
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def upload_files(self, os_doc, path, teste=False, user=('robodoc', 'A1 teste', 'sea')):
+    """
+    Aumenta o número da revisão e faz o upload do documento.
+
+    Parameters
+    ----------
+    path : str
+        Pasta onde estão os documentos
+    """
+    robodoc_version = '2.5.0'
+    progress_recorder = ProgressRecorder(self)
+    if teste:
+        ambiente = 'a1.hom.greendocs.net'
+    else:
+        ambiente = 'greendocs.a1.ind.br'
+    if not path:
+        raise Exception('Erro 12: Nenhuma pasta foi informada.')
+    elif ospath.isfile(path):
+        list_dir = [path]
+    else:
+        list_dir = [ospath.join(path, basename) for basename in listdir(path)
+                    if '~' not in basename and ospath.isfile(ospath.join(path, basename))]
+    c=0
+    report_list = ''
+    for file in list_dir:
+        nome_doc = ospath.splitext(ospath.basename(file))[0]
+        nome_doc, tipo_item, num_rev, nome_atividade, num_os = doc_info(nome_doc, os_doc, ambiente)
+        #Verifica se o documento foi encontrado.
+        if nome_atividade in ('Finalizado', 'Upload Responsável'):
+            #Altera o fluxo
+            flx = 'Verificacao_Documentacao'
+            url = (f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
+                   f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
+            request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            if not request1.ok:
+                raise Exception('Erro 13: Falha ao alterar o fluxo.')
+            campos = f'"Usuario_elaborador":"{user[1]}"'
+            up = {'file': open(file, 'rb')} #Informa arquivo para Upload
+            #Verifica se o documento já foi finalizado para subir revisão
+            if nome_atividade == 'Finalizado':
+                #Cria nova revisão.
+                num_rev += 1
+                url = (f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}'
+                       f'&TipoItem={tipo_item}&RevisaoDocumento={num_rev}&GerarRevisao=SIM'
+                       '&campos={'+campos+'}')
+                request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                if not request1.ok:
+                    raise Exception('Erro 14: Falha ao subir revisão')
+                #Insere arquivo na nova revisão.
+                urlf = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
+                request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            else:
+                #Atualiza os campos.
+                url = (f'https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}'
+                       f'&TipoItem={tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
+                request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                if not request1.ok:
+                    raise Exception('Erro 15: Falha ao atualizar campo')
+                #Atualiza o arquivo da revisão atual.
+                urlf = f'https://{ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={tipo_item}'
+                request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            if not request1.ok:
+                raise Exception('Erro 16: Falha ao realizar o upload do arquivo.')
+        else:
+            #Documento não conforme
+            report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
+                           f'Arquivo: {ospath.basename(file)}\nAmbiente: {ambiente}\nOS: {num_os}\n'
+                           f'\n{"-" * 150}\n\n')
+            report_list += report_text
+        c+=1
+        progress_recorder.set_progress(c, len(list_dir), 'Carregando arquivos')
+    # Manda o email para o usuário com o report dos documentos que não deram certo.
+    if report_list:
+        report_list = 'Arquivos listados não estão na atividade Finalizado ou Upload Responsável.\n\n'+report_list
+        env_email = 'robodoc@a1.ind.br'
+        emails = ('documentos@a1.ind.br', 'robodoc@a1.ind.br')
+        to_emails = ('documentos@a1.ind.br', f'{user[0]}@a1.ind.br')
+        message = MIMEMultipart()
+        message["From"] = env_email
+        message["To"] = ', '.join(to_emails)  # Cria lista de e-mails separada por vírgulas
+        message["Subject"] = '[RoboDoc] Upload de Documentos'
+        message['CC'] = 'robodoc@a1.ind.br'
+        message['Organization'] = 'A1 Engenharia'
+        message['Auto-Submitted'] = 'Yes'
+        message['X-Auto-Response-Suppress'] = 'OOF, DR, NDR, RN, NRN'
+        message['Precedence'] = 'bulk'
+        message['X-A1-App'] = f'Robodoc v{robodoc_version}'
+        message['Date'] = strftime("%a, %d %b %Y %H:%M:%S %z")
+        message.attach(MIMEText(report_list, "plain"))  # Anexa a mensagem ao e-mail
+        corpo = message.as_string()
+        context = ssl.create_default_context()
+        with smtplib.SMTP("smtp.a1.ind.br", 25) as server:
+            server.starttls(context=context)  # Secure the connection
+            server.sendmail(env_email, emails, corpo.encode('utf-8'))
+    return 'Done'
+            
+            
+            
+            
+
+            
+
+
+
