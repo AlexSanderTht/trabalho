@@ -1001,15 +1001,15 @@ def doc_info(nome_doc, os, ambiente):
     response_doc = request1.json()
     if type(response_doc) == list:
         response_doc = response_doc[0]
-    #Inclui o número da revisão no dicionário.
-    request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-    if not request2.ok:
+    #Obtem o número da revisão pelo ID.
+    request_id = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
+                   auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+    if not request_id.ok:
         raise Exception('Erro 11: Falha ao obter o número da revisão.')
-    response_id  = request2.json()
-    response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+    num_rev = request1.json()['Numero_Revisao']
+    if not num_rev:
+        num_rev = 0
     nome_doc = response_doc['Nome_Documento']
-    num_rev = int(response_doc['Numero_Revisao'])
     nome_atividade = response_doc['NomeAtividade']
     num_os = response_doc['Numero_da_OS']
     return nome_doc, tipo_item, num_rev, nome_atividade, num_os
@@ -1052,9 +1052,9 @@ def upload_files(self, os_doc, path, teste=False, user=('robodoc', 'A1 teste', '
             request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if not request1.ok:
                 raise Exception('Erro 13: Falha ao alterar o fluxo.')
+            # Verifica se o documento já foi finalizado para subir revisão
             campos = f'"Usuario_elaborador":"{user[1]}"'
             up = {'file': open(file, 'rb')} #Informa arquivo para Upload
-            #Verifica se o documento já foi finalizado para subir revisão
             if nome_atividade == 'Finalizado':
                 #Cria nova revisão.
                 num_rev += 1
