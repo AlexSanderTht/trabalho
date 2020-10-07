@@ -59,21 +59,30 @@ def inter_h(entrada,saida):
     
     return h_dia,int(hora),int(minutos)+1
 
-<<<<<<< HEAD
-
 
 def cad_periodo():
     path = "Q:/PRJ/SEA/HISTORY_LOG/"
     logs = listdir(path) #Carrega a lista de logs no diretório
-    logs.remove("Total.csv")
     
     for log in logs:
         user = log #Recebe o nome do usuário
         data_log = open(path+log,"r")
+        linhas = data_log.readlines()
+        data_log.close()
+        dados = [] #Lista com todos os dados já separados por ;
+        for linha in linhas: #Trata as linhas corrompidas com ï»¿ e cria os dados
+            if "ï»¿" in linha: #Remove o lixo de memória
+                linha = linha.replace("ï»¿","")#Troca lixo por nada
+            
+            linha = linha.replace("\n","")
+            ln = linha.split(";") #Cria linha com os dados gerais
+            dados.append(ln) #Acrescenta a linha obtida na lista de dados
+        
+        info = dados
+        all_days = [dia[1] for dia in dados] #Lista com todos os dias, incluindo repetidos
+        days = list(dict.fromkeys(all_days)) #Lista dos dias excluindo repetidos
         
 
-=======
->>>>>>> b5b448902aaa1ccd7cc114f422f318519bcf8304
 def gera_df():
     path = "Q:/PRJ/SEA/HISTORY_LOG/"
     logs = listdir(path) #Carrega a lista de logs no diretório

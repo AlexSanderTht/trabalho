@@ -21,6 +21,7 @@ from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
+from .a1ferramentas_a1listdoc import a1_fer_list_doc #Importa a classe do list_doc
 
 from .models import update_task_worker
 

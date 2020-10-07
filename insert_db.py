@@ -9,14 +9,30 @@ from pyodbc import connect
 
 from weba1.weba1.a1ferramentas_a1rev import verifica_valor
 
-def insert_mapa(file):
+def insert_mat(file,modo_up):
+    """
+    
+
+    Parameters
+    ----------
+    file : STR
+        Caminho da planilha do excel que se deseja inserir ou atualizar no db_materials.tb_materials.
+    modo_up : TYPE
+        Modo de operação TRUE para atualização somente e False para cadastro novo.
+
+    Returns
+    -------
+    None.
+
+    """
     pd_wb = ExcelFile(file)
     pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
+    #modo_up = True #Seleciona o modo update das informações
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
     
     for row in pd_sheet.iterrows():
@@ -32,7 +48,8 @@ def insert_mapa(file):
                                                          '{suporte[5]}','{suporte[6]}')""")
             except Exception as Ex:
                 print(Ex)
-
+    con.commit()
+    
 def update_db_materials_andritz(file):
     """
     Essa função atualiza erros no banco de dados, o template de input dee ser uma planilha do excel
@@ -48,15 +65,16 @@ def update_db_materials_andritz(file):
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
     
     for row in pd_sheet.iterrows():
-        s = [row[1][0],row[1][1],row[1][2],row[1][3],row[1][4],row[1][5],row[1][6],'','',row[1][7],row[1][8],'','']
-        
+        s = [row[1][0],row[1][1],row[1][2],row[1][3],row[1][4],row[1][5],row[1][6],row[1][7],row[1][8],
+             row[1][9],row[1][10],row[1][11],row[1][12]]
+
         cursor.execute(f"SELECT material_code FROM tb_material WHERE material_code = '{row[1][0]}'")
         sups = cursor.fetchone()
-        
+    
         if not(sups):
             try:
                 cursor.execute(f"""INSERT INTO tb_material (material_code,material_long_desc,material_short_desc,material_unit,
@@ -76,7 +94,7 @@ def update_db_materials_andritz(file):
                         material_weight = {s[6]},
                         material_manufacturer = '{s[7]}',
                         material_supplier = '{s[8]}',
-                        family_id = {s[9]},
+                        family_id = '{s[9]}',
                         material_extra_1 = '{s[10]}',
                         material_extra_2 = '{s[11]}',
                         material_extra_3 = '{s[12]}'
@@ -84,9 +102,10 @@ def update_db_materials_andritz(file):
                 cursor.execute(querry)
             except Exception as Ex:
                 print(Ex)
-            cursor.commit()
-            
-def insert_db_materials():
+        
+    con.commit()
+        
+def insert_db_materials(file):
     pd_wb = ExcelFile(file)
     pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
     pd_sheet.fillna('-', inplace=True)
@@ -99,7 +118,6 @@ def insert_db_materials():
     for row in pd_sheet.iterrows():
         s = [row[1][0],row[1][1],row[1][2],row[1][3],row[1][4],row[1][5],row[1][6],
              '','','','','','']
-        
         
         cursor.execute(f"SELECT material_code FROM tb_material WHERE material_code = '{row[1][0]}'")
         sups = cursor.fetchone()
