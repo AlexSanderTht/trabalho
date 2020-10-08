@@ -92,6 +92,12 @@ def bar(requests):
     return render(requests, 'bar.html', {'task_id': task.task_id})
 
 
+def test(requests):
+    if requests.method == 'POST':
+        pass
+    return render(requests, 'test.html')
+
+
 def download(requests):
     task_id = requests.session.get('task_id')
     update_task_worker(task_id, requests.session['username'])

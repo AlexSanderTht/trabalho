@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Test</title>
+	<meta charset="utf-8">
+	<style type="text/css">
+        #drop-zone{
+            border: 5px solid blue;
+            width:  200px;
+            height: 100px;
+        }
+	</style>
+
+</head>
+<body style="background-color: #f58c32">
+    <form action="{% url 'test' %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div id="drop-zone" ondrop="dropHandler(event);" ondragover="dragOverHandler(event);">
+          <p>Drag one or more files to this Drop Zone ...</p>
+        </div>
+    </form>
+    <script>
+        function dropHandler(ev) {
+          console.log('File(s) dropped');
+
+          // Prevent default behavior (Prevent file from being opened)
+          ev.preventDefault();
+
+          if (ev.dataTransfer.items) {
+            // Use DataTransferItemList interface to access the file(s)
+            for (var i = 0; i < ev.dataTransfer.items.length; i++) {
+              // If dropped items aren't files, reject them
+              if (ev.dataTransfer.items[i].kind === 'file') {
+                var file = ev.dataTransfer.items[i].getAsFile();
+                console.log('... file[' + i + '].name = ' + file.name);
+              }
+            }
+          } else {
+            // Use DataTransfer interface to access the file(s)
+            for (var i = 0; i < ev.dataTransfer.files.length; i++) {
+              console.log('... file[' + i + '].name = ' + ev.dataTransfer.files[i].name);
+            }
+          }
+        }
+
+        function dragOverHandler(ev) {
+          console.log('File(s) in drop zone');
+
+          // Prevent default behavior (Prevent file from being opened)
+          ev.preventDefault();
+        }
+    </script>
+</body>
+</html>
