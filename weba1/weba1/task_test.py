@@ -1,12 +1,16 @@
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .celery_setup import app
-from time import sleep
-from os import path as ospath, listdir, remove, access, R_OK
+from time import sleep, time
+import win32api
+from os import path as ospath, listdir, remove, access, F_OK, R_OK, W_OK, X_OK
 from shutil import rmtree, copytree, copyfile
 from datetime import datetime
+from requests import get
+from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
+
+import pythoncom
 from win32com.client import Dispatch, DispatchEx
-from pythoncom import CoInitialize
 
 from .a1ferramentas_a1robodoc import check_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -73,53 +77,51 @@ def clear_temp(self, size, days):
 
 
 @shared_task(bind=True)
-def dwg_to_pdf(self, file):
-    #CoInitialize()
-    # pasta onde estão os arquivos de teste
-    progress_recorder = ProgressRecorder(self)
-    progress_recorder.set_progress(0, 5, 'Copiando arquivo.')
-    #base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
-    #file = ospath.join(base_dir, 'media', 'dwg', 'arquivo.dwg')
+def dwg_task(self):
+    # Para todas as tarefas.
+    app.control.revoke(None)
+    app.control.purge()
+    #Progresso
+    progress = ProgressRecorder(self)
+    #Abre o draftsight
+    progress.set_progress(0, 3, 'Abrindo o draftsight')
+    pythoncom.CoInitialize()
+    dsapp = Dispatch('Draftsight.application')
+    #Faz uma copia do arquivo para a pasta de temporários.
+    progress.set_progress(1, 3, 'Copiando o arquivo')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'media', 'files', 'arquivo.dwg')
     file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
-    progress_recorder.set_progress(1, 5, 'Abrindo o DraftSight.')
-    #print(access(file, R_OK))
-    #testa o draftsight
-    dsapp = DispatchEx('DraftSight.Application')
-    progress_recorder.set_progress(2, 5, 'Abrindo o documento.')
+    #Abre e fecha o documento.
+    progress.set_progress(2, 3, 'Abrindo o documento')
     dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
-    name = dsdoc.GetSheets()[0].Name  # Model
-    dsdoc.GetSheet(name).Activate()
-    progress_recorder.set_progress(3, 5, 'Configurando a impresão.')
-    # alterar todos os textos para o text_type
-    settings = dsapp.GetPrintManager()
-    settings.SetSheets([name])
-    settings.Printer = 'PDF'
-    settings.Quality = 2  # Normal 300dpi
-    settings.PaperSize = 'ISO_expand_A4_(297.00_x_210.00_MM)'
-    settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-    settings.Orientation = 0  # Portrait
-    settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-    settings.scaleToFit = True
-    settings.PrintOnCenter = True
-    settings.PrintSheetLast = True
-    progress_recorder.set_progress(4, 5, 'Convertendo o documento.')
-    pdf_file = file.replace(file[-4:], ".pdf")
-    settings.PrintOut(1, pdf_file)  # N copies.
+    progress.set_progress(3, 3, 'Fechando o documento')
     dsapp.CloseDocument(dsdoc.GetPathName(), True)
-    progress_recorder.set_progress(5, 5, 'Documento convertido.')
     return 'Done'
 
 
-def test_dwg(path, max_tasks=None):
-    if ospath.isdir(path):
-        list_dir = [ospath.join(path, x) for x in listdir(path)]
-    elif ospath.isfile(path):
-        list_dir = [path]
-    else:
-        raise Exception('Informe uma pasta ou arquivo válido.')
-    for file in list_dir[:max_tasks]:
-        dwg_to_pdf.delay(file)
+@shared_task(bind=True)
+def xlsx_task(self):
+    # Para todas as tarefas.
+    app.control.revoke(None)
+    app.control.purge()
+    #Progresso
+    progress = ProgressRecorder(self)
+    #Abre o draftsight
+    progress.set_progress(0, 3, 'Abrindo o excel')
+    pythoncom.CoInitialize()
+    excel = Dispatch("Excel.Application")
+    #Faz uma copia do arquivo para a pasta de temporários.
+    progress.set_progress(1, 3, 'Copiando o arquivo')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'media', 'files', 'template.xlsx')
+    file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
+    #Abre e fecha o documento.
+    progress.set_progress(2, 3, 'Abrindo o documento')
+    wb = excel.Workbooks.open(file)
+    progress.set_progress(3, 3, 'Fechando o documento')
+    wb.Close()
+    return 'Done'
 
 
 def test_tools():
