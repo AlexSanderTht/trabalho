@@ -16,9 +16,9 @@ import time
 # The directory for celery.log and celery_service.log
 # Default: the directory of this script
 BASEDIR = os.path.dirname(os.path.abspath(__file__))
-# The path of python Scripts
-# Usually it is in path_to/venv/Scripts.
-# If it is already in system PATH, then it can be set as ''
+# The path of python
+# Usually it is in path_to/venv.
+#PYTHONPATH = r'C:\Users\luiz.rocha\.conda\envs\weba1_venv'
 PYTHONPATH = r'C:\Program Files\Python37'
 # The directory name of django project
 # Note: it is the directory at the same level of manage.py

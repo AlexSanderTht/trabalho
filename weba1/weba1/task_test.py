@@ -1,10 +1,16 @@
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from .celery_setup import app
-from time import sleep
-from os import path as ospath, listdir, remove
-from shutil import rmtree, copytree
+from time import sleep, time
+import win32api
+from os import path as ospath, listdir, remove, access, F_OK, R_OK, W_OK, X_OK
+from shutil import rmtree, copytree, copyfile
 from datetime import datetime
+from requests import get
+from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
+
+import pythoncom
+from win32com.client import Dispatch, DispatchEx
 
 from .a1ferramentas_a1robodoc import check_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -67,6 +73,54 @@ def clear_temp(self, size, days):
                 else:
                     remove(sub_path)
     progress.set_progress(1, 1, 'Limpeza concluída')
+    return 'Done'
+
+
+@shared_task(bind=True)
+def dwg_task(self):
+    # Para todas as tarefas.
+    app.control.revoke(None)
+    app.control.purge()
+    #Progresso
+    progress = ProgressRecorder(self)
+    #Abre o draftsight
+    progress.set_progress(0, 3, 'Abrindo o draftsight')
+    pythoncom.CoInitialize()
+    dsapp = Dispatch('Draftsight.application')
+    #Faz uma copia do arquivo para a pasta de temporários.
+    progress.set_progress(1, 3, 'Copiando o arquivo')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'media', 'files', 'arquivo.dwg')
+    file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
+    #Abre e fecha o documento.
+    progress.set_progress(2, 3, 'Abrindo o documento')
+    dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
+    progress.set_progress(3, 3, 'Fechando o documento')
+    dsapp.CloseDocument(dsdoc.GetPathName(), True)
+    return 'Done'
+
+
+@shared_task(bind=True)
+def xlsx_task(self):
+    # Para todas as tarefas.
+    app.control.revoke(None)
+    app.control.purge()
+    #Progresso
+    progress = ProgressRecorder(self)
+    #Abre o draftsight
+    progress.set_progress(0, 3, 'Abrindo o excel')
+    pythoncom.CoInitialize()
+    excel = Dispatch("Excel.Application")
+    #Faz uma copia do arquivo para a pasta de temporários.
+    progress.set_progress(1, 3, 'Copiando o arquivo')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'media', 'files', 'template.xlsx')
+    file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
+    #Abre e fecha o documento.
+    progress.set_progress(2, 3, 'Abrindo o documento')
+    wb = excel.Workbooks.open(file)
+    progress.set_progress(3, 3, 'Fechando o documento')
+    wb.Close()
     return 'Done'
 
 

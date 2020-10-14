@@ -9,7 +9,6 @@ https://docs.djangoproject.com/en/3.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.0/ref/settings/
 """
-
 import os
 from celery.schedules import crontab
 from pytz import timezone
@@ -138,8 +137,6 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
-CELERYD_TIME_LIMIT = 960#16 mins
-CELERYD_MAX_TASKS_PER_CHILD = 10
 DJANGO_CELERY_RESULTS_TASK_ID_MAX_LENGTH = 5000
 CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
