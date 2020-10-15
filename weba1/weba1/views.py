@@ -14,6 +14,7 @@ from pyodbc import connect
 from time import strftime
 from django_celery_results.models import TaskResult
 
+from .celery_setup import app
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import check_files, upload_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -60,6 +61,7 @@ def upload(path):
 
 
 def verify_user(requests):
+    #(fulano.tal, Fulano de Tal, geral)
     username = requests.session.get('username')
     password = requests.session.get('password')
     if username and password:
@@ -87,6 +89,7 @@ def verify_user(requests):
 
 
 def bar(requests):
+    #task = app.tasks['weba1.task_test.sleep'].delay(5,2)
     task = go_to_sleep.delay(5, 2)
     requests.session['task_id'] = task.task_id
     return render(requests, 'bar.html', {'task_id': task.task_id})

@@ -15,7 +15,9 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
 class TaskTest(app.Task):
-    name = 'weba1.task_test.sleeper'
+    name = 'weba1.task_test.sleep'
+    max_retries = 2
+    default_retry_delay = 5
     def run(self, lena, duration):
         for i in range(lena):
             self.update_state(state='PROGRESS',

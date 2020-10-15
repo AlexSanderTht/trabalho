@@ -1091,13 +1091,12 @@ def upload_files(self, os_doc, path, teste=False, user=('robodoc', 'A1 teste', '
     if report_list:
         report_list = 'Arquivos listados não estão na atividade Finalizado ou Upload Responsável.\n\n'+report_list
         env_email = 'robodoc@a1.ind.br'
-        emails = ('documentos@a1.ind.br', 'robodoc@a1.ind.br')
-        to_emails = ('documentos@a1.ind.br', f'{user[0]}@a1.ind.br')
+        emails = (f'{user[0]}@a1.ind.br', env_email)
         message = MIMEMultipart()
         message["From"] = env_email
-        message["To"] = ', '.join(to_emails)  # Cria lista de e-mails separada por vírgulas
+        message["To"] = emails[0]#', '.join(to_emails)  # Cria lista de e-mails separada por vírgulas
+        message['CC'] = emails[1]
         message["Subject"] = '[RoboDoc] Upload de Documentos'
-        message['CC'] = 'robodoc@a1.ind.br'
         message['Organization'] = 'A1 Engenharia'
         message['Auto-Submitted'] = 'Yes'
         message['X-Auto-Response-Suppress'] = 'OOF, DR, NDR, RN, NRN'
