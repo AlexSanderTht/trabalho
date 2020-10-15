@@ -226,34 +226,30 @@ def listdoc(requests):
     if groups in ('sea', 'doc'):
         if requests.method == 'POST':
             ld_files = upload(requests.FILES.getlist('ld_files'))
-            new_files = upload(requests.FILES.getlist('new_file'))
-            letra_file = upload(requests.FILES.getlist('letra_file'))
-            pasta = requests.POST.get('pasta')
+            rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
+            comm_files = upload(requests.FILES.getlist('letra_file')) #Apenas arquivo com planilha do excel
             os = requests.POST.get('os')
             tipo = requests.POST.get('tipo')
             ambiente = requests.POST.get('ambiente')
             user = requests.session.get('username')
             if ld_files:
                 pass
-                # task = gerar_ld.delay(pasta, os, tipo, ld_files, ambiente, user)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
-            elif new_files:
-                pass
-                # task = pload_new.delay(pasta, os, tipo, ld_files, ambiente, user)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
-            elif letra_file:
-                pass
-                # task = pload_com.delay(pasta, os, tipo, ld_files, ambiente, user)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
+                task = a1_fer_list_doc.init.delay(os, tipo, ld_files, ambiente, user, ld_files, 'gerar')
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id': task.task_id})
+            elif rev_files:
+                task = a1_fer_list_doc.init(os, tipo, ld_files, ambiente, user, rev_files, 'rev')
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id': task.task_id})
+            elif comm_files:
+                task = a1_fer_list_doc.init(os, tipo, ld_files, ambiente, user, comm_files, 'comm')
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id': task.task_id})
         #list_unidade, list_os, list_tipo = load_cad()
-        list_unidade, list_os, list_tipo = ['pasta1', 'pasta2'], [2121, 2120], ['tipo1', 'tipo2']
-        dict_values = {'pasta':list_unidade, 'os':list_os, 'tipo':list_tipo}
+        list_os, list_tipo = [2121, 2123, 2140], ['tipo1', 'tipo2']
+        dict_values = {'os':list_os, 'tipo':list_tipo}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 
 def a1verify(requests):
     groups = verify_user(requests)
@@ -273,7 +269,6 @@ def a1verify(requests):
                 # return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'a1verify.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 
 def a1load(requests):
     groups = verify_user(requests)

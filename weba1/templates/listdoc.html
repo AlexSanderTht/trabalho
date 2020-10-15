@@ -70,16 +70,7 @@
         <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 350px; margin-top: 10px; background-color: #cccccc">
             <table>
                 <tr>
-                    <td>
-                        <label class="label-style">Pasta:</label>
-                    </td>
-                    <td>
-                        <select name="pasta" style="width: 150px">
-                            {% for x in pasta%}
-                                <option value={{ x }}>{{ x }}</option>
-                            {% endfor %}
-			            </select>
-                    </td>
+
                     <td>
                         <input type="file" id="ld" hidden="hidden"  onchange="selected(event)" name="ld_files" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
 			            <button type="button" id="bot-ld" class="custom-button" style="width: 145px" sonclick="clicked('ld')">Gerar LD</button>

@@ -311,7 +311,7 @@ def cons_nome(documento, rev, tipo_item, os, main_url): #Essa função consulta 
                 print("Rev GD = "+str(rev_gd))
                 if m_rev(rev,rev_gd):
                     return True
-                else:                
+                else:
                     print("Revisão errada "+str(rev))
                     return "REV"
             else:

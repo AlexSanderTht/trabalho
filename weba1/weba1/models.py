@@ -26,7 +26,6 @@ class TbReports(models.Model):
     report_ratio_fail = models.FloatField(null=True)
     report_environment = models.CharField(max_length=30)
 
-
 class TbDocuments(models.Model):
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
     document_ext = models.CharField(max_length=5)
@@ -37,13 +36,40 @@ class TbDocuments(models.Model):
     document_reason = models.CharField(max_length=50)
     document_time = models.DateTimeField()
 
-
 class TbErrors(models.Model):
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
     error_desc = models.CharField(max_length=250)
     error_item = models.IntegerField()
     error_expected_value = models.CharField(max_length=100)
 
+class TbTipoItem(models.Model):
+    """
+    CLasse que cria a tabela dos tipos_item disponíveis
+    """
+    desc = models.CharField(max_length=50) #Descrição para os comboboxes
+    num = models.IntegerField() #Cria os números do tipo item para URL
+
+class TbDisciplina(models.Model):
+    """
+    Essa classe permite a criação de uma tabela que relaciona as disciplinas com os aprovadores.
+    """
+    disciplina_pt = models.CharField(max_length=50)
+    disciplina_en = models.CharField(max_length=50)
+    aprovador = models.CharField(max_length=50)
+
+class TbFinalidades(models.Model):
+    """
+    Armazena a correspondência entre finalidades da andritz para as da A1
+    """
+    andritz = models.CharField(max_length=50)
+    a1 = models.CharField(max_length=50)
+
+class TbChaves(models.Model):
+    """
+    Tabela que armazena as chaves em função das tags
+    """
+    conj = models.CharField(max_length=50)
+    bomb = models.CharField(max_length=50)
 
 def new_report(name, version, environment):
     time = timezone.localtime(timezone.now())
@@ -88,7 +114,6 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
                          error_item = x, document_id=document_id)
         query.save()
     return
-
 
 def update_report(report_id, ok, error=0, fail=0):
     #Busca as informações cadastradas
@@ -173,3 +198,33 @@ def update_task_worker(task_id, user='default'):
             query.save()
             return True
     return False
+
+def list_doc_cons(tb,item):
+    
+    if tb == 'tipo': #Se for consulta de tipo_item, retorna a correspondência
+        return TbTipoItem.objects.get(desc = item)
+    elif tb == 'disp':
+        return TbDisciplina.objects.get(disciplina_en = item)
+    elif tb == 'fin':
+        return TbFinalidades.objects.get(andritz = item)
+    elif tb == 'key':
+        return TbChaves.objects.all()
+    
+def update_tipo(tb,d,tipo): #Atualiza a tabela 
+    qr = TbTipoItem(desc = d, num = tipo)
+    qr.save() #Salva a query executada
+    
+def update_disp(tb,d,tipo): #Atualiza a tabela 
+    qr = TbTipoItem(desc = d, num = tipo)
+    qr.save() #Salva a query executada
+
+def update_fin(tb,d,tipo): #Atualiza a tabela 
+    qr = TbTipoItem(desc = d, num = tipo)
+    qr.save() #Salva a query executada
+    
+def update_key(tb,conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bomba
+    qr = TbChaves(conj = conjunto, bomb = bomba)
+    qr.save() #Salva a query executada
+
+def cad_list_doc(): #Cadastra a planilha do listdoc 
+    
