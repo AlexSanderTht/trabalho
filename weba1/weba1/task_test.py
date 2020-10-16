@@ -1,4 +1,5 @@
 from celery import shared_task, Task
+from celery.local import Proxy
 from .celery_setup import app
 from celery_progress.backend import ProgressRecorder
 from time import sleep
@@ -14,15 +15,31 @@ from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
-class TaskTest:
-    @shared_task(bind=True)
-    def sleeper(self, lena, duration):
-        for i in range(lena):
+class TaskTest(Task):
+    def __init__(self):
+        self.total = 2
+        self.sleep_duration = 1
+        self.progress = ProgressRecorder(self)
+
+    def update_progress(self, current, description):
+        self.progress.set_progress(current, self.total, description)
+        sleep(self.sleep_duration)
+
+    def new_progress(self, total, sleep_duration):
+        self.total = total
+        self.sleep_duration = sleep_duration
+
+    def sleeper(self):
+        self.new_progress(5, 2)
+        for i in range(self.total):
             print(i)
-            self.update_state(state='PROGRESS',
-                              meta={'current': i, 'total': lena})
-            sleep(duration)
+            self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
         return 'Done'
+
+@shared_task(bind=True, base=TaskTest)
+def task_sleeper(self):
+    return self.sleeper()
+
 
 @shared_task(bind=True)
 def go_to_sleep(self, lena, duration):

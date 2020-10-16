@@ -38,7 +38,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'weba1',
-    'weba1.celery_setup',
     'django_celery_results',
     'celery_progress',
     'django_celery_beat',
