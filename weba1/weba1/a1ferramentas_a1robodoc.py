@@ -323,7 +323,7 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
     return greendocs_data, nome_doc
 
 
-def text_from_file(file, dsapp):
+def text_from_file(file):
     """
     Converte o formato do arquivo para obter o texto.
 
@@ -331,8 +331,6 @@ def text_from_file(file, dsapp):
     ----------
     file : str
         Caminho do arquivo.
-    dsapp : Dispatch('DraftSight.Application')
-        Processo do draftsight
 
     Raises
     ------
@@ -351,6 +349,10 @@ def text_from_file(file, dsapp):
     pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
     text_data = ''
     if '.dwg' in file.lower():
+        try:
+            dsapp = Dispatch('DraftSight.Application')
+        except:
+            pass
         base_name = ospath.splitext(ospath.basename(file))[0]
         file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
         #dsapp.AbortRunningCommand()
@@ -864,10 +866,6 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
                        'e que ainda não foram verificados em um intervalo de 20min\n\n')
         tam = len(list_docs)
         c = 1
-        try:
-            dsapp = Dispatch('DraftSight.Application')
-        except:
-            pass
         for file, nome_doc, os_doc, clear in list_docs:
             print(f'[RoboDoc] Verificação do arquivo {file}')
             progress_recorder.set_progress(0, 5, f'Arquivo {c} de {tam}')
@@ -876,7 +874,7 @@ def check_files(self, tipo_item, teste=False, path=None, put_info=True):
             progress_recorder.set_progress(1, 5, f'Arquivo {c} de {tam}')
             #Verifica o tipo de arquivo para obter os textos.
             try:
-                text_data, text_error = text_from_file(file, dsapp), {}
+                text_data, text_error = text_from_file(file), {}
             except Exception as err:
                 text_data, text_error = None, {0: (str(err), '')}
             progress_recorder.set_progress(2, 5, f'Arquivo {c} de {tam}')
