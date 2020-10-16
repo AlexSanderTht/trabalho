@@ -5,11 +5,13 @@
 	<title>Test</title>
 	<meta charset="utf-8">
     <script type="text/javascript" src="{% static 'js/dropzone.js' %}"></script>
+    <style type="text/css">
+    </style>
 </head>
 <body>
-    <form action="{% url 'test' %}" class="dropzone" method="POST" enctype="multipart/form-data">
+    <form action="/file-upload" class="dropzone">
         <div class="fallback">
-            <input name="files" type="file" multiple />
+            <input name="file" type="file" multiple />
         </div>
     </form>
 </body>
