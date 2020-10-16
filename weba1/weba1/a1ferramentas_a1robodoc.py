@@ -266,18 +266,16 @@ def get_response(nome_doc, tipo_item, ambiente, ext=None):
             request1 = get((f"https://{ambiente}/api/v2/items?projeto=30020&idTipoItem={tipo_item}&"
                            "camposPesquisa={"+campos+"}&retornaMetadados=1"), 
                    auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            if request1.reason != 'OK':
+            response_doc = request1.json()
+            if not response_doc:
                 raise Exception(f'Erro 5: O documento {nome_doc} não foi encontrado no ambiente {tipo_item}')
             else:
-                response_doc = request1.json()
                 if type(response_doc) == list:
-                    #Pode dar problema
                     response_doc = response_doc[0]
                 response_doc['Numero_Revisao'] = response_doc.pop('NumeroRevisao')
         else:
             response_doc = request1.json()
             if type(response_doc) == list:
-                #Pode dar problema
                 response_doc = response_doc[0]
             request2 = get(f"https://{ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
