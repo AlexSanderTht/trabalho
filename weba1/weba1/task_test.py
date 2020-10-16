@@ -1,6 +1,6 @@
-from celery import shared_task
-from celery_progress.backend import ProgressRecorder
+from celery import shared_task, Task
 from .celery_setup import app
+from celery_progress.backend import ProgressRecorder
 from time import sleep
 from os import path as ospath, listdir, remove
 from shutil import rmtree, copytree
@@ -14,17 +14,15 @@ from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
-class TaskTest(app.Task):
-    name = 'weba1.task_test.sleep'
-    max_retries = 2
-    default_retry_delay = 5
-    def run(self, lena, duration):
+class TaskTest:
+    @shared_task(bind=True)
+    def sleeper(self, lena, duration):
         for i in range(lena):
+            print(i)
             self.update_state(state='PROGRESS',
                               meta={'current': i, 'total': lena})
             sleep(duration)
-
-app.tasks.register(TaskTest)
+        return 'Done'
 
 @shared_task(bind=True)
 def go_to_sleep(self, lena, duration):
