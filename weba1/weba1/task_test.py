@@ -1,3 +1,5 @@
+from abc import ABC
+
 from celery import shared_task, Task
 from celery.local import Proxy
 from .celery_setup import app
@@ -15,24 +17,26 @@ from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
-class TaskTest(Task):
+class TaskTest(Task, ABC):
     def __init__(self):
         self.total = 2
         self.sleep_duration = 1
         self.progress = ProgressRecorder(self)
 
-    def update_progress(self, current, description):
-        self.progress.set_progress(current, self.total, description)
-        sleep(self.sleep_duration)
-
     def new_progress(self, total, sleep_duration):
         self.total = total
         self.sleep_duration = sleep_duration
 
+    def update_progress(self, current, description):
+        if not self.request.called_directly:
+            self.progress.set_progress(current, self.total, description)
+        else:
+            print(description)
+        sleep(self.sleep_duration)
+
     def sleeper(self):
         self.new_progress(5, 2)
         for i in range(self.total):
-            print(i)
             self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
         return 'Done'
 
