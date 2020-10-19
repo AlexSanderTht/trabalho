@@ -16,7 +16,7 @@ from django_celery_results.models import TaskResult
 
 from .celery_setup import app
 from .task_test import go_to_sleep
-from .a1ferramentas_a1robodoc import check_files, upload_files
+from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
 from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
@@ -155,9 +155,9 @@ def robodoc(requests):
             ambiente = requests.POST.get('ambiente')
             button = requests.POST.get('button')
             if button == 'verify':
-                task = check_files.delay(os_doc, path, ambiente)
+                task = task_check_files.delay(os=os_doc, path=path, greendocs=ambiente, put_info=False, send_email=False)
             else:
-                task = upload_files.delay(os_doc, path, ambiente, user_info)
+                task = task_upload_files.delay(user_info, os=os_doc, path=path, greendocs=ambiente)
             requests.session['task_id'] = task.task_id
             return render(requests, 'bar.html', {'task_id' : task.task_id})
         if user_info[2] in ('sea', 'doc'):

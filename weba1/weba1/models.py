@@ -1,6 +1,9 @@
 from django.db import models
+from celery import shared_task, Task
+from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from os import path as ospath
+from time import sleep
 import csv
 import pytz
 from django_celery_results.models import TaskResult
@@ -176,3 +179,34 @@ def update_task_worker(task_id, user='default'):
             query.save()
             return True
     return False
+
+class ProgressTask(Task):
+    def __init__(self):
+        self.total = 2
+        self.sleep_duration = 1
+        self.progress = ProgressRecorder(self)
+
+    def new_progress(self, total, sleep_duration=None):
+        self.total = total
+        self.sleep_duration = sleep_duration
+
+    def update_progress(self, current, description=''):
+        current = min(current, self.total)
+        if not self.request.called_directly:
+            self.progress.set_progress(current, self.total, description)
+        else:
+            print(current, self.total, description)
+        if self.sleep_duration:
+            sleep(self.sleep_duration)
+        if current < self.total:
+            return current + 1
+
+    def sleeping(self):
+        self.new_progress(5, 2)
+        for i in range(self.total):
+            self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
+        return 'Done'
+
+@shared_task(bind=True, base=ProgressTask, name='weba1.models.sleeping')
+def task_sleeping(self):
+    return self.sleeper()

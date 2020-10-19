@@ -9,40 +9,12 @@ from os import path as ospath, listdir, remove
 from shutil import rmtree, copytree
 from datetime import datetime
 
-from .a1ferramentas_a1robodoc import check_files
+from .a1ferramentas_a1robodoc import task_check_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
 from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
-
-
-class TaskTest(Task, ABC):
-    def __init__(self):
-        self.total = 2
-        self.sleep_duration = 1
-        self.progress = ProgressRecorder(self)
-
-    def new_progress(self, total, sleep_duration):
-        self.total = total
-        self.sleep_duration = sleep_duration
-
-    def update_progress(self, current, description):
-        if not self.request.called_directly:
-            self.progress.set_progress(current, self.total, description)
-        else:
-            print(description)
-        sleep(self.sleep_duration)
-
-    def sleeper(self):
-        self.new_progress(5, 2)
-        for i in range(self.total):
-            self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
-        return 'Done'
-
-@shared_task(bind=True, base=TaskTest)
-def task_sleeper(self):
-    return self.sleeper()
 
 
 @shared_task(bind=True)
@@ -114,7 +86,7 @@ def test_tools():
     fpath = ospath.join(path, 'robodoc')
     #tasks.update({'robodoc':(check_files.delay(30024, False, ospath.join(fpath, 'input'), False),
     #                        ospath.join(fpath, 'output'))})
-    check_files.delay(2121, ospath.join(fpath, 'input'), True)
+    task_check_files.delay(os=2121, path=ospath.join(fpath, 'input'), put_info=False, send_email=False)
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),
                         (mat_sec, 'materiais_secundarios'),
