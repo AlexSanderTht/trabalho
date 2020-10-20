@@ -152,7 +152,7 @@ def robodoc(requests):
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
             os_doc = int(requests.POST.get('os'))
-            ambiente = requests.POST.get('ambiente')
+            ambiente = requests.POST.get('ambiente', 1)
             button = requests.POST.get('button')
             if button == 'verify':
                 task = task_check_files.delay(os=os_doc, path=path, greendocs=ambiente, put_info=False, send_email=False)

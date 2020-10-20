@@ -200,6 +200,7 @@ class ProgressTask(Task):
             sleep(self.sleep_duration)
         if current < self.total:
             return current + 1
+        return self.total
 
     def sleeping(self):
         self.new_progress(5, 2)

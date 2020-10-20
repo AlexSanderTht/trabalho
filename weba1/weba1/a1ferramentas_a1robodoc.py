@@ -159,8 +159,8 @@ class Robodoc(ProgressTask):
                         file = self.download_doc(x['Nome_Documento'])
                         base_name = ospath.basename(file)
                         #Checa se o arquivo em pendência já não foi verificado na versão atual do robodoc.
-                        if verify_doc_version(x['Nome_Documento'], self.robodoc_version):
-                            list_dir.append((base_name, os_doc))
+                        #if verify_doc_version(x['Nome_Documento'], self.robodoc_version):
+                        list_dir.append((base_name, os_doc))
                         c+=1
                         self.update_progress(c, 'Verificando as pendências.')
         else:
@@ -185,6 +185,7 @@ class Robodoc(ProgressTask):
             ext = ospath.splitext(x)[-1]
             if '~$' not in file and ext in supported_ext:
                 if '.zip' in file:
+                    breakpoint()
                     with ZipFile(file, 'r') as zip_file:
                         zip_list = zip_file.namelist()
                         if zip_list:
@@ -868,7 +869,7 @@ class Robodoc(ProgressTask):
             tam = len(list_docs)
             c = 0
             arq = 1
-            self.new_progress(tam*5)
+            self.new_progress(tam*6)
             for file, nome_doc, os_doc, clear in list_docs:
                 print(f'[RoboDoc] Verificação do arquivo {file}')
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
@@ -976,7 +977,7 @@ class Robodoc(ProgressTask):
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if not request_id.ok:
             raise Exception('Erro 10: Falha ao obter o número da revisão.')
-        num_rev = request1.json()['Numero_Revisao']
+        num_rev = int(request_id.json()['Numero_Revisao'])
         if not num_rev:
             num_rev = 0
         nome_doc = response_doc['Nome_Documento']
