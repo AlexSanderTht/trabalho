@@ -29,9 +29,9 @@ def inter_h(entrada,saida):
 
     Parameters
     ----------
-    entrada : STR
+    e : STR
         É o primeiro instante que se deseja medir no dia.
-    saida : STR
+    s : STR
         É o último instante que se deseja medir no dia.
 
     Returns
@@ -47,7 +47,7 @@ def inter_h(entrada,saida):
     
     dt = datetime.strptime(saida, '%H:%M')-datetime.strptime(entrada, '%H:%M')
     hora = str(int(dt.seconds/3600))
-    minu = str(round(60*(dt.seconds/3600-int(dt.seconds/3600))))
+    minu = str(round(60*(dt.seconds/3600-int(dt.seconds/3600)))+1)
     if int(entrada[0:2]) < 12 and int(saida[0:2]) > 13: #Antes do meio dia - almoço
         hora = str(int(hora) - 1) #Desconta 1h de almoço
     
@@ -57,16 +57,31 @@ def inter_h(entrada,saida):
         minutos = minu
     h_dia = hora+":"+minutos
     
-    return h_dia,int(hora),int(minutos)+1
+    return h_dia,int(hora),int(minutos)
 
 def cad_dia():
+    """
+    Legenda dos status:
+        0 - Tudo certo
+        1 - Usuário não salvou
+        2 - Usuário salvou
+        3 - Usuario não saiu, usando horas do save
+        4 - Usuario não salvou e não saiu
+
+    FROM_UNIXTIME(tb_h_dia_ts_data,'%H:%i:%s')
+    Returns
+    -------
+    None.
+
+    """
     path = "Q:/PRJ/SEA/HISTORY_LOG/"
     logs = listdir(path) #Carrega a lista de logs no diretório
     logs.remove('ate_Setembro')
     ti = datetime.now()
+    logs.sort()
+
     for log in logs: #Para cada arquivo de log na pasta
-        user = log
-        data_log = open(path+log,"r")
+        data_log = open(path+log,"r",encoding="utf-8")
         linhas = data_log.readlines()
         data_log.close()
         dados = [] #Lista com todos os dados já separados por ;
@@ -75,108 +90,125 @@ def cad_dia():
                 linha = linha.replace("ï»¿","").replace('Ã£','a').replace('Ã­-','i')#Troca lixo por nada
             if linha[-1] == ';': #Se o último item for ;, salva
                 linha = linha[0:-1] #Retira o ; do final
+            if 'SaÃ\xadda' in linha:
+                linha = linha.replace('SaÃ\xadda','Saída')
             
-            linha = linha.replace("\n","")
-            ln = linha.split(";") #Cria linha com os dados gerais
-            dados.append(ln) #Acrescenta a linha corrigida na lista de dados
-        
-        info = dados
-        all_days = [dia[1].split('ada ')[1] for dia in dados] #Lista com todos os dias, incluindo repetidos
-        
-        days = list(dict.fromkeys(all_days)) #Lista dos dias excluindo repetidos
-        
-        dias = [] #Lista de dias convertidos em timestamp
-        for dia in all_days: #Formata os dias
-            if '/' in dia: #Se o dia é separado por barra
-                dia_dt = datetime.timestamp(datetime.strptime(dia,"%d/%m/%Y"))
+            linha = linha.replace('\ufeff','').replace("\n","")
+            
+            if not('  Oct ' in linha) and not('AAAAAAA' in linha):
+                ln = linha.split(";") #Cria linha com os dados gerais
+                dados.append(ln) #Acrescenta a linha corrigida na lista de dados
+            
+        info = [] #Vetor com a formatação mais simples de entradas e saídas
+        all_days = []
+        for dia in dados:
+            if 'Entrada ' in dia[1]:
+                if '/' in dia[1]:
+                    df = datetime.fromtimestamp(datetime.timestamp((datetime.strptime(dia[1].split('Entrada ')[1],"%d/%m/%Y %H:%M"))))
+                else:
+                    df = datetime.fromtimestamp(datetime.timestamp(datetime.strptime(dia[1].split('Entrada ')[1],"%d %b %Y %H:%M")))
             else:
-                dia_dt = datetime.timestamp(datetime.strptime(dia,"%d  %b %Y"))
-            dias.append[dia_dt]
-        
-        for day in days:
+                df = datetime.fromtimestamp(datetime.timestamp(datetime.strptime(dia[1],"%d  %b %Y")))
+            d = (df.strftime("%x").split("/")[1]+'/'+df.strftime("%x").split("/")[0]+'/20'+
+                df.strftime("%x").split("/")[2]) #Dia em ptbr, vai funcionar até 2100, dps disso arrume para 21
+            h = df.strftime("%X")
+            all_days.append(d)
+            info.append([log,d,h,dia[2]]) #Usuário, dia, hora de entrada e copia dado do array
+            
+        days = list(dict.fromkeys(all_days)) #Lista dos dias excluindo repetidos
+        print(days)
+    
+        for day in days: #Varre os dias
             
             batidas = [] #Cria lista de todas as batidas do dia
             for inf in info:
-                if day == inf[1]: #Se a data for igual o dia em questão
+                if inf[1] == day: #Se a data for igual o dia em questão
                     batidas.append(inf) #Insere a informação na batida
-                    
-            primeira_entrada = batidas[0] #Encontra a primeira entrada do dia
-            if primeira_entrada[3] == "Saida": #Se o primeiro não for uma entrada
-                for batida in batidas:
-                    if batida[3] == "Entrada": #Se o primeiro não for uma entrada
-                        entrada = batidas[batidas.index(batida)][2]
-                        break
+            
+            #Por meio das batidas, encontra o horário da saída e contabiliza os saveworks
+            saidas = [] #Lista com as saidas do dia em questão
+            entradas = []
+            saves = []
+            inter = [] #vetor com os intervalos
+            sv = 0
+            for batida in batidas:
+                if 'Saída' in batida[3]:
+                    e = datetime.timestamp(datetime.strptime(batida[1]+' '+batida[2][0:-3],"%d/%m/%Y %H:%M"))
+                    entradas.append(datetime.fromtimestamp(e).strftime('%X'))
+                    s = datetime.timestamp(datetime.strptime(batida[3].split('Saída ')[1],"%d/%m/%Y %H:%M"))
+                    saidas.append(datetime.fromtimestamp(s).strftime('%X'))
+                    inter.append(s-e)
+                    status = 0
+                elif 'Save' in batida[3]:
+                    sa = datetime.timestamp(datetime.strptime(batida[3].split('SaveWork ')[1],"%d/%m/%Y %H:%M"))
+                    sv += 1
+                    status = 2
+                    saves.append(datetime.fromtimestamp(sa).strftime('%X'))
+            
+            entradas = list(dict.fromkeys(entradas)) #Remove entradas repetidas
+            saidas = list(dict.fromkeys(saidas)) #Remove saidas repetidas
+            if sv > 0: #Se houver savework
+                f_save = min(saves)[0:-3]; l_save = max(saves)[0:-3]
             else:
-                entrada = primeira_entrada[2]
+                status = 1 # Usuário não salvou
+                f_save = '00:00'; l_save = '00:00'
             
-            data = str(datetime.strptime(day, '%d %b %Y')).replace(" 00:00:00","").replace("-","/")
-            ultima_saida = batidas[-1] #Encontra a ultima saida do dia
-            if ultima_saida[3] != "Saida": #Se o primeiro não for uma entrada
-                for batida in batidas:
-                    if batida[3] == "Saida": #Se o primeiro não for uma entrada
-                        saida = batidas[batidas.index(batida)][2]
-                        break
-            else:
-                saida = ultima_saida[2]
-        
-            h_dia,hora,minutos = inter_h(entrada,saida) #Computa o número de horas do dia
-            
-            #Saves
-            n_saves = 0 #Pela entrada ser considerada um save, subtrai 1
-            first_save = entrada
-            last_save = saida #Vazio
-            for batida in batidas: #Varre todos os registros do dia
-                if batida[3] == "SaveWork":
-                    n_saves += 1
-                    
-                    if first_save == entrada: #Encontra o último save
-                        first_save = batida[2] #Horário do primeiro save
-                        
-                    elif first_save and n_saves > 1: #Encontra o último save
-                        last_save = batida[2] #Horário do último save
-            
-            # Computa status
-            if int(hora)+int(minutos)/60 < 8: #Trabalhou menos que 8h
-                status = "trabalhou menos de 8h no PDMS."
-            elif int(hora)+int(minutos)/60 >= 16: #Não saiu
-                
-                if last_save != saida: #Se houver mais de um save, ele contabiliza, senão
-                    status = "não saiu do PDMS, contabilizando horas do save."
-        
-                    if batidas[-1][3] == "Saida": #Se a ultima ação for um save ou entrada
-                        h_dia = inter_h(entrada,last_save)[0] #Recebe apenas as horas do dia
-                        ht = int(h_dia.split(":")[0]) + (int(h_dia.split(":")[0])/60)
-                        
-                        if ht < 8: #Se o total trabalhado for menor que 8h
-                            status = "Trabalhou menos de 8h e não saiu do PDMS!"
-                        elif ht >= 8:
-                            status = "Trabalhou mais de 8h e não saiu do PDMS!"
-                            
-                    elif batidas[-1][3] == "Entrada":
-                        #Contabiliza horas dos saves:
-                        if n_saves > 1: #Se o cidadão salvou mais de 1 vez, calcula, senão é zero
-                            h_dia = inter_h(entrada,last_save)[0] #Recebe apenas as horas do dia
-                        else:
-                            status = "Salvou menos de 1x, contabilizando diferença entre entrada e saída"
-                            h_dia = inter_h(entrada,saida)[0]
+            h_dia = '00:00' #Zera as horas do dia
+            if not(entradas): # Se o vetor de entradas estiver vazio
+                entrada = f_save #Encontra a primeira entrada do dia como sendo o primeiro save
+                if status != 1:
+                    status = 3 #Usuário salvou e fez login
                 else:
-                    status = "O usuário não saiu do PDMS e não salvou, contabilizando 00:00h"
-                    h_dia = "00:00"
+                    status = 4 #Não salvou e não saiu
+                h_dia = inter_h(f_save,l_save)[0]
             else:
-                status = "Trabalhou 8h ou mais."                
+                entrada = min(entradas)[0:-3]
+
+            if not(saidas): #Se o usuário não saiu
+                entrada = f_save #Encontra a primeira entrada do dia
+                if status != 1:
+                    status = 3
+                else:
+                    status = 4
+                h_dia = inter_h(f_save,l_save)[0]
+            elif status == 3: #Se tem saída, então calcula entre entrada e saída
+                saida = max(saidas)[0:-3]
+                h_dia = inter_h(entrada,saida)[0]
+            elif status == 1:
+                h_dia = inter_h(f_save,l_save)[0]
+            else:
+                h_dia = inter_h(entrada,l_save)[0]
+            #Computando status em função das horas trabalhadas
+            s_dia = 0 #Segundos trabalhados no dia
+            for inte in inter:
+                s_dia += inte
             
-            #print(f"""usuário = {user} , data = {data} , Entrou: {entrada},Saiu: {saida},Tempo Total: {h_dia}
-            #      Status = {status}""")
-            df = [user,data,entrada,saida,first_save,last_save,datetime.strptime(h_dia,"%H:%M"),status,n_saves]
+            sh_dia = 0
+            if s_dia:
+                hora = str(int(s_dia/3600))
+                minu = str(round(60*(s_dia/3600-int(s_dia/3600)))+1)
+
+                if int(minu) < 10:
+                    minutos = "0" + minu
+                else:
+                    minutos = minu
+                sh_dia = hora+":"+minutos
             
+            if status == 1 and sh_dia:
+                h_dia = sh_dia
+            
+            dtf = [log,day,entrada,saida,f_save,l_save,h_dia,status,sv]
+            print(dtf)
+            print(sh_dia)
+
             #Consulta o db para ver se não está cadastrado
             cadastrar = True
             cur.execute(f"""SELECT tb_pdms_users_user,tb_pdms_users_data,tb_pdms_users_status FROM 
-                        tb_pdms_users WHERE tb_pdms_users_user = '{user}'""")
+                        tb_pdms_users WHERE tb_pdms_users_user = '{log}'""")
             cad = cur.fetchall()
             if cad: #Se o cursor não veio vazio
                 for c in cad: #Encontra a data especificada
-                    if c[1].strftime("%Y/%m/%d") == data: #Se a data do cadastro for igual a data do dia
+                    if c[1].strftime("%Y/%m/%d") == day: #Se a data do cadastro for igual a data do dia
                         cadastrar = False
             
             if cadastrar: #Se o cursor voltou vazio, cadastra, senão próximo!
@@ -287,12 +319,13 @@ def gera_df():
                     status = "Trabalhou 8h ou mais."                
 
                 df = [user,data,entrada,saida,first_save,last_save,datetime.strptime(h_dia,"%H:%M"),status,n_saves]
-                
+            
                 #Consulta o db para ver se não está cadastrado
                 cadastrar = True
                 cur.execute(f"""SELECT tb_pdms_users_user,tb_pdms_users_data,tb_pdms_users_status FROM 
                             tb_pdms_users WHERE tb_pdms_users_user = '{user}'""")
                 cad = cur.fetchall()
+
                 if cad: #Se o cursor não veio vazio
                     for c in cad: #Encontra a data especificada
                         if c[1].strftime("%Y/%m/%d") == data: #Se a data do cadastro for igual a data do dia
@@ -303,7 +336,7 @@ def gera_df():
                                 tb_pdms_users_entrada,tb_pdms_users_saida,tb_pdms_users_fsave,
                                 tb_pdms_users_lsave,tb_pdms_users_horas,tb_pdms_users_status,
                                 tb_pdms_users_saves) VALUES (?,?,?,?,?,?,?,?,?)""",df)
-                
+
         except Exception as ex:
             print(ex)
             pass

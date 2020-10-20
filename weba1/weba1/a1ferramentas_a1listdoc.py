@@ -85,7 +85,6 @@ class a1_fer_list_doc():
         self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
-        self.progress = ProgressRecorder(self) #Cria objeto da barra de progresso na classe
         self.dir_FILE = diretorio
         self.arq_blank_new = [] #Relatório dos arquivos em branco
         
@@ -94,6 +93,33 @@ class a1_fer_list_doc():
             self.gera_ld(diretorio)
         else: #Senão, chama a função que realiza upload das LDs
             self.upload_lds(fx)
+    
+        #Variáveis da barra de progresso
+        self.total = 1
+        self.sleep_duration = 1
+        self.progress = ProgressRecorder(self)
+
+    def new_progress(self, total, sleep_duration=None):
+        self.total = total
+        self.sleep_duration = sleep_duration
+
+    def update_progress(self, current, description=''):
+        current = min(current, self.total)
+        if not self.request.called_directly:
+            self.progress.set_progress(current, self.total, description)
+        else:
+            print(current, self.total, description)
+        if self.sleep_duration:
+            sleep(self.sleep_duration)
+        if current < self.total:
+            return current + 1
+
+    def sleeping(self):
+        self.new_progress(5, 2)
+        for i in range(self.total):
+            self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
+        return 'Done'
+
     
     def auth_gd(self): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
         #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e sehha
@@ -673,7 +699,6 @@ class a1_fer_list_doc():
                             #PLOAD dos documentos
                             revs = str(ld_new_xlrd.cell(rowx=i,colx=3).value)
                             #Update da informação
-                            #Datas de hoje e de prazo
                             hoje = str(date.today()).replace("-","/")+" 00:00:00"
                             hj = hoje[8:10]+hoje[4:8]+hoje[0:4]+hoje[10:]
                             prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
@@ -788,7 +813,7 @@ class a1_fer_list_doc():
             raise Exception("Aviso","Não foi gerada uma LD com novos documentos na pasta selecionada")
             return
         if len(self.arq_blank_new) > 0: #Se a lista de documentos cagados for maior que zero, então:
-            self.relatorio.append("Erro de preenchimento: Os arquivos a seguir não constam em nenhuma das LDs" + str(self.arq_blank_new) + "\nOs demais foram carregados com sucesso!")
+            self.relatorio.append(f"Erro de preenchimento: Os arquivos a seguir não constam em nenhuma das LDs {self.arq_blank_new}\nOs demais foram carregados com sucesso!")
             self.salva_txt(dir_doc, self.arq_blank_new, "Arquivos_N_carregados_") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
             return
         else:
@@ -1032,10 +1057,11 @@ class a1_fer_list_doc():
                                             campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
                                             campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc1)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                                             campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(self.user_final)+'","GR_Cliente":"'+str(cod_gr)
-                                            campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
-                                            campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Entrega_realizada":"'
+                                            campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)
+                                            campos_text += '","StatusEXT":"","Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Entrega_realizada":"'
                                             campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                            campos_text += str(self.num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
+                                            campos_text += str(self.num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação",'
+                                            campos_text += '"PalavraChave":"'+str(keyword)+'"}'
                                             
                                             update_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}&RevisaoDocumento={rev_doc}'
                                             update_url +='&Campos='+str(campos_text)
@@ -1125,25 +1151,21 @@ class a1_fer_list_doc():
                                     rev_menor = True
                                 
                                 if ((cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor)): #Documentos já cadastrados com revisão maior
-                                        #Gerando o DataFrame com as informações da linha, uma linha por vez
-                                        df2 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
-                                                         "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
-                                                         "NOME DOC":[titulo], "CATEGORIA":[np.nan],
-                                                         "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
-                                                         "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
-                                        ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+
                                         gera_cad = True
 
                                         prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                                         pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
-                                        campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)+'",'
-                                        campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc1)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
-                                        campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(self.user_final)+'","GR_Cliente":"'+str(cod_gr)
-                                        campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
-                                        campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Entrega_realizada":"'
+                                        campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)
+                                        campos_text += '","Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(rev_doc1)+'","Numero_do_Cliente_2":"'+str(n_cliente_2)
+                                        campos_text += '","Revisao_do_cliente_2":"'+str(rev_doc2)+'","Cadastrado_Por":"'+str(self.user_final)+'","GR_Cliente":"'+str(cod_gr)
+                                        campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)
+                                        campos_text += '","StatusEXT":"","Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Entrega_realizada":"'
                                         campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                                        campos_text += str(self.num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
-                                        update_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}&Campos={campos_text}&RevisaoDocumento={rev_doc}'
+                                        campos_text += str(self.num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para'
+                                        campos_text += 'informação","PalavraChave":"'+str(keyword)+'"}'
+                                        update_url = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
+                                                         &Campos={campos_text}&RevisaoDocumento={rev_doc}'''
                                         print("Campos de texto ==== "+str(update_url))
                                         nao_disp = "\nE não apresentou nome disponível, contudo foi cadastrada para análise em LD_TODOS e ld_cad. GR: "
                                         
@@ -1166,7 +1188,7 @@ class a1_fer_list_doc():
                                                             cod = n_cliente_2 # Atualiza o código
                                                         else: #Se os dois forem vazios, gera log de erro
                                                             self.arq_blank_new.append(f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}')
-                                                            next #Pula ao próximo arquivo sem fazer upload
+                                                            continue #Pula ao próximo arquivo sem fazer upload
                                             elif n_cliente_2: # Tenta com o cliente 2 se cliente 1 for vazio
                                                 if not(self.cons_nome(n_cliente_2,rev_doc)): # Se não estiver cadastrado
                                                     new_gr_url = update_url.replace(cod,n_cliente_2)
@@ -1207,26 +1229,13 @@ class a1_fer_list_doc():
                                             req_lib = put(url_lib, auth = self.authen)
                                             
                                             bar_cad = "\n--------------------CADASTRADO---------------------\n"
-                                            self.relatorio.append(f'''{bar_cad}\nCódigo do Documento: {cod}\n\n{update_url}\n\n
-                                                                  O status de update de {cod} da disciplina {disciplina} é {req_pdate.status_code}
-                                                                  e Upload = {req_pdate.text} {bar_cad}''')
-                                            
-                                            # Imprime no log dados importantes na debugação
-                                            print("\n\n")
-                                            #print("Status em rev = " + str(req_rev.status_code))
-                                            
-                                            print("\n---------------------cad---------------------\n")
-                                            #print("Pdate Status: ",req_pdate.status_code)
-                                            print("\n ARQUIVO: " + dir_doc + "/" + arq_lin + "\n")
-                                            print("Texto Upload: "+r.text)
-                                            print("Texto do Update: "+req_up.text)
-                                            print("Status: ",r.status_code)
-                                            print("Pdate Status: ",req_pdate.status_code)
-                                            print("Status liberação: "+str(req_lib.status_code))
-                                            print("\n---------------------cad---------------------\n")
-                                            
+                                            self.relatorio.append(f'''{bar_cad}\nCódigo do Documento: {cod}\n\n{update_url}\n\nO status de update de {cod} da disciplina {disciplina}
+                                                                  é {req_pdate.status_code}.\nARQUIVO: {dir_doc} / {arq_lin}\n\nTexto Upload: {r.text}\n\n"Texto do Update: {req_up.text},
+                                                                  \nStatus do Upload do arquivo: {r.status_code} e do Upadte = {req_pdate.text}\nStatus: {req_pdate.status_code}\n
+                                                                  Status liberação: {req_lib.status_code}{bar_cad}''')
+
                                             if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text)) or "<head>" in req_pdate.text): #Se der erro de upload ele vai para o TXT
-                                                self.arq_blank_new.append(f"O arquivo ({arq_lin}) de código: {cod} Apresentou no Upload o status: \n\n{r.text}\n\n Cod.req = {r.status_code}\nGR: {FILE.strip('.xlsx'}")
+                                                self.arq_blank_new.append(f"O arquivo ({arq_lin}) de código: {cod} Apresentou no Upload o status: \n\n{r.text}\n\n Cod.req = {r.status_code}\nGR: {FILE.strip('.xlsx')}")
                                                 next #Pula ao próximo arquivo sem fazer upload
                                             else: #Se n deu erro, coloca codigo e disciplina na lista
                                                 if self.main_url == "greendocs.a1.ind.br": # se estiver na produção
@@ -1237,20 +1246,24 @@ class a1_fer_list_doc():
                                         except Exception as ex:
                                             self.arq_blank_new.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex)+"\nGR: " + str(FILE.strip(".xlsx")))
                                             next #Pula ao próximo arquivo sem fazer upload
+                                            
+                                        #Gerando o DataFrame com as informações da linha, uma linha por vez
+                                        df2 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
+                                                         "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
+                                                         "NOME DOC":[titulo], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
+                                                         "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                                        ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+                                
                                 elif rev_menor: #Se a revisão for menor ou igual, append no dataframe
                                     df4 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
                                                      "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
-                                                     "NOME DOC":[titulo], "CATEGORIA":[np.nan],
-                                                     "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
+                                                     "NOME DOC":[titulo], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
                                                      "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                     ld4 = ld4.append(df4,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                     gera_rev = True
-                                    print("\n\nO doc de cod = " + str(cod) + " É revisão menor e será gerado em outra LD\n\n")
+                                    self.relatorio.append("\n\nO doc de cod = {cod} apresenta revisão menor ou igual no greendocs e será gerado em outra LD\n\n")
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
-                                self.arq_blank_new.append("Não houve correspondência do arquivo ("+ str(arq_tx)+") de código "+str(lis_doc.cell(rowx=i,colx=3).value)+" na GR = " + str(FILE.strip(".xlsx")))
-                                next
-                        
-                        next
+                                self.arq_blank_new.append(f"Não houve correspondência do arquivo ({arq_tx}) de código {cod} na GR = {FILE.strip('.xlsx')}")
                     
                     try:
                         tf = datetime.now() #Reeinicia a variável tf do tempo final da GR
@@ -1354,21 +1367,23 @@ class a1_fer_list_doc():
             self.salva_txt(dir_doc, self.arq_blank_new, "Relatorio_Erros_LD") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
         
         sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão retornados nas respectivas LDs"
-        self.progress.set_progress(1, 1, sucess) 
-        #Atualiza a barra de progresso
+        self.progress.set_progress(1, 1, sucess) #Atualiza a barra de progresso
         
     def salva_txt(self,dir_F, arqs, nome_arq): #Essa função salva em um TXT um vetor com os documentos que não constam nas LDs ou constam mas não estão nas pastas
         self.relatorio.append("Documentos que apresentaram erros:\n\n") #Escreve essa frase no arquivo selecionado
         for i in range(0,len(arqs),1): #Varre o vetor de arquivos que não estão em nenhuma das linhas
             if not((".zip" in arqs[i] and not arqs[i][2] == "-") or (".xls" in arqs[i] and arqs[i][2] == "-")): #Verifica novamente se o arquivo não encontrado não é uma LD
                 self.relatorio.append(arqs[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
-            next
         
     def m_url(selec): #Função que seleciona a URL principal com base no checkbutton
-        
         if selec == 0:
             main_url = "greendocs.a1.ind.br" # Produção
         else:
             main_url = "a1.hom.greendocs.net" # Testes
         print(main_url)
         return main_url
+
+#Chama a tarefa compartilhada por meio do decorator
+@shared_task(bind=True, base=a1_fer_list_doc, name='weba1.models.sleeping')
+def task_sleeping(self):
+    return self.sleeper()

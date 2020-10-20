@@ -225,6 +225,3 @@ def update_fin(tb,d,tipo): #Atualiza a tabela
 def update_key(tb,conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bomba
     qr = TbChaves(conj = conjunto, bomb = bomba)
     qr.save() #Salva a query executada
-
-def cad_list_doc(): #Cadastra a planilha do listdoc 
-    
