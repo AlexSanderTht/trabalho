@@ -54,7 +54,6 @@ class Robodoc(ProgressTask):
     robodoc_version = '2.5.0'
     os_map = {2094:(30083, 30030), 2121:(30024, 30020)}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
-    tipo_item, path, ambiente, put_info, send_email = None, None, None, None, None
     def verify_input(self, **kwargs):
         os = kwargs.get('os')
         greendocs = kwargs.get('greendocs', 1)

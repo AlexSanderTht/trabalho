@@ -209,4 +209,4 @@ class ProgressTask(Task):
 
 @shared_task(bind=True, base=ProgressTask, name='weba1.models.sleeping')
 def task_sleeping(self):
-    return self.sleeper()
+    return self.sleeping()
