@@ -1,0 +1,95 @@
+from win32com.client import Dispatch
+from os import listdir, path as ospath
+from PyPDF2 import PdfFileWriter, PdfFileReader
+from celery import shared_task
+from .a1ferramentas_a1rev import create_path, zip_path
+from celery_progress.backend import ProgressRecorder
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def dxf_to_dwg(self, path):
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
+    dsapp = Dispatch('DraftSight.Application')
+    dsapp.Visible = True
+    c = 0
+    tmp = create_path()
+    list_dir = listdir(path)
+    progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+    for file in list_dir:
+        dwg_file = ospath.join(tmp, file).replace(file[-4:], ".dwg")
+        file = ospath.join(path, file)
+        if 'dwx' in file:
+            dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
+            name = dsdoc.GetSheets()[0].Name  # Model
+            dsdoc.GetSheet(name).Activate()
+            dsdoc.SaveAs2(dwg_file, 24)#R2013_DWG
+            dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        c += 1
+        progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+    zip_file = zip_path(tmp)
+    return zip_file
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def dwg_to_pdf(self, path):
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
+    dsapp = Dispatch('DraftSight.Application')
+    dsapp.Visible = True
+    c = 0
+    tmp = create_path()
+    list_dir = listdir(path)
+    progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+    for file in list_dir:
+        pdf_file = ospath.join(tmp, file).replace(file[-4:], ".pdf")
+        file = ospath.join(path, file)
+        if 'dwg' in file:
+            dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
+            name = dsdoc.GetSheets()[0].Name  # Model
+            dsdoc.GetSheet(name).Activate()
+            # alterar todos os textos para o text_type
+            settings = dsapp.GetPrintManager()
+            settings.SetSheets([name])
+            settings.Printer = 'PDF'
+            settings.Quality = 2  # Normal 300dpi
+            settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+            settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+            settings.Orientation = 0  # Portrait
+            settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+            # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+            settings.scaleToFit = True
+            settings.PrintOnCenter = True
+            settings.PrintSheetLast = True
+            settings.PrintOut(1, pdf_file)  # N copies.
+            dsapp.CloseDocument(dsdoc.GetPathName(), True)
+        c += 1
+        progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+    zip_file = zip_path(tmp)
+    return zip_file
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def pdf_merge(self, book_path):
+    progress_recorder = ProgressRecorder(self)
+    progress_recorder.set_progress(0, 1, 'Agrupando arquivos')
+    # Função brabíssima que mescla os PDFs, gerando o book
+    book = PdfFileWriter()  # Cria variável do book
+    pdfs = listdir(book_path)  # Caminho dos pdfs
+    pdfs.sort()
+    c=0
+    progress_recorder.set_progress(c, len(pdfs), 'Criando arquivo agrupado')
+    for pdf in pdfs:  # Varre pdf por pdf e insere no book
+        if '.pdf' in pdf:
+            pdf_reader = PdfFileReader(ospath.join(book_path, pdf))
+            for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
+                book.addPage(pdf_reader.getPage(page))
+        c+=1
+        progress_recorder.set_progress(c, len(pdfs), 'Criando arquivo agrupado')
+    progress_recorder.set_progress(0, 1, 'Salvando arquivo')
+    tmp = create_path()
+    file_out = ospath.join(tmp, 'pdf_merged.pdf')
+    with open(file_out, 'wb') as fh:  # Cria o book na pasta
+        book.write(fh)
+    zip_file = zip_path(tmp)
+    progress_recorder.set_progress(1, 1, 'Salvando arquivo')
+    return zip_file
