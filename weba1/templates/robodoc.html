@@ -8,7 +8,7 @@
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
 	<script type="text/javascript" src="{% static 'js/bootstrap-filestyle.min.js' %}"> </script>
-	<meta charset="utf-8">
+    <meta charset="utf-8">
 	<style type="text/css">
 		.reset-this {
 		all: initial;
@@ -61,7 +61,6 @@
 			border-radius: 5px;
 			height: 45px;
 		}
-
 	</style>
 
 </head>
@@ -73,26 +72,32 @@
 		    <input type="file" id="docs" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
 			<button type="button" id="bot-docs" class="custom-button" onclick="clicked('docs')">Escolher</button>
 			<span id="text-docs" class="label-style">Selecione a pasta com os documentos</span>
+
+
         </fieldset>
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
+
+        <fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
             <table>
                 <tr>
                     <legend class="reset-this redo-legend legend-style">Opções</legend>
-                    <label for="item" class="label-style">Selecione a OS.</label>
+                    <label for="item" class="label-style">Selecione o tipo de documento.</label>
                     <select id="item" name="tipo_item">
-                            <option value=30082>2094</option>
-                            <option value=30024>2121</option>
+                            <option value=30024>Documento de Projeto</option>
+                            <option value=30029>Documento externo</option>
                     </select>
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="ambiente" name="ambiente" value="True">
+                        <input type="checkbox" id="ambiente" name="ambiente" value="2">
                     </td>
                     <td>
                         <label for="ambiente" class="label-style">Homologação</label>
                     </td>
                     <td>
-                        <button style="margin-left: 75px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
+                        {% if doc %}
+                            <button name="button" value="verify" style="margin-left: 75px" class="custom-button" onclick="move(0)">Verificar Documentos</button>
+                        {% endif %}
+                        <button name="button" value="upload" style="margin-left: 75px" class="custom-button" onclick="move(0)">Enviar</button>
                     </td>
                 </tr>
             </table>
@@ -118,6 +123,7 @@
 		    	$(`#text-docs`).innerHTML = "Pasta com os arquivos.";
 			}
 		}
+
 
 	</script>
 </body>

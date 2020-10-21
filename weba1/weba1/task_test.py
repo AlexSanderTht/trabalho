@@ -1,16 +1,16 @@
-from celery import shared_task
-from celery_progress.backend import ProgressRecorder
+from abc import ABC
+
+from celery import shared_task, Task
+from celery.local import Proxy
 from .celery_setup import app
+from celery_progress.backend import ProgressRecorder
 from time import sleep
 import win32api
 from os import path as ospath, listdir, remove
 from shutil import rmtree, copytree, copyfile
 from datetime import datetime
 
-import pythoncom
-from win32com.client import Dispatch, DispatchEx
-
-from .a1ferramentas_a1robodoc import check_files
+from .a1ferramentas_a1robodoc import task_check_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
 from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
@@ -141,7 +141,7 @@ def test_tools():
     fpath = ospath.join(path, 'robodoc')
     #tasks.update({'robodoc':(check_files.delay(30024, False, ospath.join(fpath, 'input'), False),
     #                        ospath.join(fpath, 'output'))})
-    check_files.delay(30024, False, ospath.join(fpath, 'input'))
+    task_check_files.delay(os=2121, path=ospath.join(fpath, 'input'), put_info=False, send_email=False)
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),
                         (mat_sec, 'materiais_secundarios'),
