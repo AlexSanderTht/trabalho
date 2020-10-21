@@ -5,6 +5,22 @@ from celery import shared_task
 from .a1ferramentas_a1rev import create_path, zip_path
 from celery_progress.backend import ProgressRecorder
 
+
+def path_format(path):
+    """
+    Verifica se é um arquivo ou uma pasta.
+    """
+    if ospath.isfile(path):
+        list_dir = [ospath.basename(path)]
+        path = ospath.dirname(path)
+    elif ospath.isdir(path):
+        list_dir = listdir(path)
+    else:
+        raise Exception('path deve ser um arquivo ou diretório.')
+    return list_dir, path
+
+
+
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def dxf_to_dwg(self, path):
     progress_recorder = ProgressRecorder(self)
@@ -13,16 +29,16 @@ def dxf_to_dwg(self, path):
     dsapp.Visible = True
     c = 0
     tmp = create_path()
-    list_dir = listdir(path)
+    list_dir, path = path_format(path)
     progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     for file in list_dir:
         dwg_file = ospath.join(tmp, file).replace(file[-4:], ".dwg")
         file = ospath.join(path, file)
-        if 'dwx' in file:
+        if 'dxf' in file:
             dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
             name = dsdoc.GetSheets()[0].Name  # Model
             dsdoc.GetSheet(name).Activate()
-            dsdoc.SaveAs2(dwg_file, 24)#R2013_DWG
+            dsdoc.SaveAs2(dwg_file, 4, True)#dsDocumentSaveAs_R2000_R2002_DWG 4
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
         c += 1
         progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
@@ -38,7 +54,7 @@ def dwg_to_pdf(self, path):
     dsapp.Visible = True
     c = 0
     tmp = create_path()
-    list_dir = listdir(path)
+    list_dir, path = path_format(path)
     progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     for file in list_dir:
         pdf_file = ospath.join(tmp, file).replace(file[-4:], ".pdf")
@@ -69,22 +85,22 @@ def dwg_to_pdf(self, path):
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def pdf_merge(self, book_path):
+def pdf_merge(self, path):
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, 1, 'Agrupando arquivos')
     # Função brabíssima que mescla os PDFs, gerando o book
     book = PdfFileWriter()  # Cria variável do book
-    pdfs = listdir(book_path)  # Caminho dos pdfs
-    pdfs.sort()
+    list_dir, path = path_format(path)
+    list_dir.sort()
     c=0
-    progress_recorder.set_progress(c, len(pdfs), 'Criando arquivo agrupado')
-    for pdf in pdfs:  # Varre pdf por pdf e insere no book
+    progress_recorder.set_progress(c, len(list_dir), 'Criando arquivo agrupado')
+    for pdf in list_dir:  # Varre pdf por pdf e insere no book
         if '.pdf' in pdf:
-            pdf_reader = PdfFileReader(ospath.join(book_path, pdf))
+            pdf_reader = PdfFileReader(ospath.join(path, pdf))
             for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
                 book.addPage(pdf_reader.getPage(page))
         c+=1
-        progress_recorder.set_progress(c, len(pdfs), 'Criando arquivo agrupado')
+        progress_recorder.set_progress(c, len(list_dir), 'Criando arquivo agrupado')
     progress_recorder.set_progress(0, 1, 'Salvando arquivo')
     tmp = create_path()
     file_out = ospath.join(tmp, 'pdf_merged.pdf')
