@@ -21,6 +21,7 @@ from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
+from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 
 from .models import update_task_worker
 
@@ -320,3 +321,28 @@ def completa_tip(requests):
     cursor.execute(f"select material_code, material_long_desc from tb_material where material_code like '{material_code}%'")
     dict_codes = {x[0].replace(material_code, "")[0]: x[1] for x in cursor.fetchall()}
     return JsonResponse(dict_codes)
+
+
+def convertdocs(requests):
+    #Verifica o usuário
+    groups = verify_user(requests)
+    if groups:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            path = upload(requests.FILES.getlist('path'))
+            #Opção conforme a entrada do arquivo.
+            options = requests.POST.get('options')
+            if options == 'dxf':
+                pass
+                task = dxf_to_dwg.delay(path)
+            elif options == 'dwg':
+                pass
+                task = dwg_to_pdf.delay(path)
+            elif options == 'pdf':
+                pass
+                task = pdf_merge.delay(path)
+            if task:
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id' : task.task_id})
+        return render(requests, 'convertdocs.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
