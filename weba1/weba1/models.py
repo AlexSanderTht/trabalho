@@ -28,9 +28,9 @@ class TbReports(models.Model):
     report_ratio_error = models.FloatField(null=True)
     report_ratio_fail = models.FloatField(null=True)
     report_environment = models.CharField(max_length=30)
-    report_task = models.CharField(max_length=40)
+    task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=15)
-    report_name = models.CharField(max_length=20)
+    report_desc = models.CharField(max_length=20)
 
 
 class TbDocuments(models.Model):
@@ -51,13 +51,13 @@ class TbErrors(models.Model):
     error_expected_value = models.CharField(max_length=100)
 
 
-def new_report(name, version, environment):
+def new_report(tool_name, version, environment, task_id, user_name, desc):
     time = timezone.localtime(timezone.now())
     date = time.date()
     #Verifica se a ferramenta já foi criada se não cria a ferramenta.
-    query = TbTools.objects.filter(tool_name=name, tool_version=version)
+    query = TbTools.objects.filter(tool_name=tool_name, tool_version=version)
     if not query:
-        query = TbTools(tool_name=name, tool_version=version)
+        query = TbTools(tool_name=tool_name, tool_version=version)
         query.save()
     else:
         query = query[0]
@@ -72,7 +72,7 @@ def new_report(name, version, environment):
     register_id = query
     # Cria o report.
     query = TbReports(report_time=time, report_environment=environment,
-                      register_id=register_id)
+                      register_id=register_id, task_id=task_id, report_user=user_name, report_desc=desc)
     query.save()
     report_id = query.id
     return report_id
@@ -171,15 +171,6 @@ def get_tool_db(tool_name):
     return None
 
 
-def update_task_worker(task_id, user='default'):
-    if task_id:
-        query = TaskResult.objects.get(task_id=task_id)
-        if query:
-            query.worker = user
-            query.save()
-            return True
-    return False
-
 class ProgressTask(Task):
     def __init__(self):
         self.total = 2
@@ -191,6 +182,7 @@ class ProgressTask(Task):
         self.sleep_duration = sleep_duration
 
     def update_progress(self, current, description=''):
+        print(self.request.id)
         current = min(current, self.total)
         if not self.request.called_directly:
             self.progress.set_progress(current, self.total, description)

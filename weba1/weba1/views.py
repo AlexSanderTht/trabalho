@@ -23,8 +23,6 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
-from .models import update_task_worker
-
 
 def upload(path):
     """
@@ -103,7 +101,6 @@ def test(requests):
 
 def download(requests):
     task_id = requests.session.get('task_id')
-    update_task_worker(task_id, requests.session['username'])
     if requests.method == 'GET':
         if task_id:
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
@@ -155,7 +152,7 @@ def robodoc(requests):
             ambiente = requests.POST.get('ambiente', 1)
             button = requests.POST.get('button')
             if button == 'verify':
-                task = task_check_files.delay(os=os_doc, path=path, greendocs=ambiente, put_info=False, send_email=False)
+                task = task_check_files.delay(user_info, os=os_doc, path=path, greendocs=ambiente, put_info=False, send_email=False)
             else:
                 task = task_upload_files.delay(user_info, os=os_doc, path=path, greendocs=ambiente)
             requests.session['task_id'] = task.task_id

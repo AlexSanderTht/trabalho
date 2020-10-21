@@ -51,7 +51,8 @@ class Robodoc(ProgressTask):
     send_email : bool
         Caso verdadeiro envia email para a documentação com o report.
     """
-    robodoc_version = '2.5.0'
+    tool_name = 'Robodoc'
+    tool_version = '2.5.0'
     os_map = {2094:(30083, 30030), 2121:(30024, 30020)}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def verify_input(self, **kwargs):
@@ -816,14 +817,15 @@ class Robodoc(ProgressTask):
         ----------
         message_text : str
             Texto que será adicionado no corpo do email.
-        email_to : str
-            Endereço de email que receberá a mensagem.
+        email_to : list
+            Lista com os endereços de email que receberão a mensagem.
         """
         message = MIMEMultipart()
         env_email = 'robodoc@a1.ind.br'
         if self.send_email:
-            emails = (env_email, email_to)
-            message["To"] = email_to
+            message["To"] = ', '.join(email_to)
+            email_to.append(env_email)
+            emails = email_to
         else:
             emails = env_email
         message["From"] = env_email
@@ -833,7 +835,7 @@ class Robodoc(ProgressTask):
         message['Auto-Submitted'] = 'Yes'
         message['X-Auto-Response-Suppress'] = 'OOF, DR, NDR, RN, NRN'
         message['Precedence'] = 'bulk'
-        message['X-A1-App'] = f'Robodoc v{self.robodoc_version}'
+        message['X-A1-App'] = f'Robodoc v{self.tool_version}'
         message['Date'] = strftime("%a, %d %b %Y %H:%M:%S %z")
         message.attach(MIMEText(message_text, "plain"))  # Anexa a mensagem ao e-mail
         corpo = message.as_string()
@@ -842,7 +844,7 @@ class Robodoc(ProgressTask):
             server.starttls(context=context)  # Secure the connection
             server.sendmail(env_email, emails, corpo.encode('utf-8'))
 
-    def check_files(self, **kwargs):
+    def check_files(self, user, **kwargs):
         """
         Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
         ao final retorna um relatório do que foi revisado.
@@ -861,7 +863,8 @@ class Robodoc(ProgressTask):
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         if list_docs:
             # Inicia o relatório no banco de dados.
-            report_id = new_report('robodoc', self.robodoc_version, self.ambiente)
+            report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
+                                   'Verificação de documentos')
             # Faz a verificação em cada documento.
             report_list = ('Verificação finalizada dos documentos que estavam na atividade '
                            f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
@@ -930,7 +933,7 @@ class Robodoc(ProgressTask):
             return 'Done'
         update_report(report_id, ratio_ok, ratio_error, ratio_fail)
         #Manda o email para a documentação com o report.
-        self.robodoc_emails(report_list, 'documentos@a1.ind.br')
+        self.robodoc_emails(report_list, ['documentos@a1.ind.br'])
         return 'Done'
 
     def doc_info(self, nome_doc):
@@ -996,6 +999,8 @@ class Robodoc(ProgressTask):
 
         """
         self.verify_input(**kwargs)
+        report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
+                               'Upload de documentos')
         if not self.path:
             raise Exception('Erro 12: Pasta não foi informada')
         elif ospath.isfile(self.path):
@@ -1008,7 +1013,7 @@ class Robodoc(ProgressTask):
         self.update_progress(c, 'Carregando arquivos')
         report_list = ''
         for file in list_dir:
-            nome_doc = ospath.splitext(ospath.basename(file))[0]
+            nome_doc, ext = ospath.splitext(ospath.basename(file))
             nome_doc, num_rev, nome_atividade, num_os = self.doc_info(nome_doc)
             #Verifica se o documento foi encontrado.
             if nome_atividade in ('Finalizado', 'Upload Responsável'):
@@ -1054,15 +1059,17 @@ class Robodoc(ProgressTask):
                 report_list += report_text
             c+=1
             self.update_progress(c, 'Carregando arquivos')
+            #Insere os dados no banco.
+            new_document(report_id, ext, nome_doc, file, num_os, status, reason, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
             report_list = 'Arquivos listados não estão na atividade Finalizado ou Upload Responsável.\n\n' + report_list
-            self.robodoc_emails(report_list, f'{user[0]}@a1.ind.br')
+            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'])
         return 'Done'
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5)
-def task_check_files(self, **kwargs):
-    return self.check_files(**kwargs)
+def task_check_files(self, user, **kwargs):
+    return self.check_files(user, **kwargs)
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5)
 def task_upload_files(self, user, **kwargs):
