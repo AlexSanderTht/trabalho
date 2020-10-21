@@ -5,8 +5,9 @@ from celery.local import Proxy
 from .celery_setup import app
 from celery_progress.backend import ProgressRecorder
 from time import sleep
+import win32api
 from os import path as ospath, listdir, remove
-from shutil import rmtree, copytree
+from shutil import rmtree, copytree, copyfile
 from datetime import datetime
 
 from .a1ferramentas_a1robodoc import task_check_files
@@ -27,49 +28,103 @@ def go_to_sleep(self, lena, duration):
     return 'Done'
 
 
+def path_info(path):
+    path_size = 0
+    path_time = ospath.getmtime(path)
+    if ospath.isdir(path):
+        list_path = [path]
+        #Busca em profundidade o tamanho da pasta. 
+        i=0
+        while i < len(list_path):
+            dirname = list_path[i]
+            if ospath.isdir(dirname):
+                for basename in listdir(dirname):
+                    file = ospath.join(dirname, basename)
+                    if ospath.isdir(file):
+                        #Adiciona na lista se for uma pasta.
+                        list_path.append(file)
+                    else:
+                        #Pega o tamanho se for um arquivo.
+                        path_size += ospath.getsize(file)
+            i += 1
+    else:
+        path_size = ospath.getsize(path)
+    return path, path_size, path_time
+
+
 @shared_task(bind=True)
-def clear_temp(self, size, days):
+def clear_temp(self, max_size, max_days):
     progress = ProgressRecorder(self)
     progress.set_progress(0, 1, 'Limpando pasta Temp')
     # busca todas as pastas.
     base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
     path = ospath.join(base_dir, 'Temp')
-    i = 0
-    list_path = [(path, 0, ospath.getmtime(path))]
-    while i < len(list_path):
-        dirname, size, time = list_path[i]
-        if ospath.isdir(dirname):
-            tam = 0
-            for basename in listdir(dirname):
-                file = ospath.join(dirname, basename)
-                if ospath.isdir(file):
-                    list_path.append((file, 0, ospath.getmtime(file)))
-                else:
-                    value = ospath.getsize(file)
-                    if i == 0:
-                        list_path.append((file, value, ospath.getmtime(file)))
-                    tam += value  # Tamanho em bytes
-            list_path[i] = (dirname, tam, time)
-        i += 1
-    # Atualiza o tamanho
-    filt = lambda name, data: [data.index(x) for x in data if x[0] == name][0]
-    for i in range(len(list_path) - 1, 0, -1):
-        sub_path_1, size_1, time_1 = list_path[i]  # Filho
-        dirname = ospath.dirname(sub_path_1)  # Pai
-        idx = filt(dirname, list_path)  # ID do pai
-        sub_path_0, size_0, time_0 = list_path[idx]  # Info do pai
-        list_path[idx] = (sub_path_0, size_0 + size_1, time_0)
-    # Verifica se a pasta Temp tem mais de 10GB.
-    if list_path[0][1] > size:
-        for sub_path, size, time in list_path[:0:-1]:
+    list_path = [path] + [ospath.join(path, x) for x in listdir(path)]
+    list_info = [path_info(x) for x in list_path]
+    # Verifica se a pasta Temp tem mais de {max_size} bytes.
+    len_path = list_info[0][1]
+    #do mais velho para o mais novo.
+    list_info = list_info[1:]
+    list_info.sort(key=lambda x: x[2])
+    if len_path >= max_size:
+        for sub_path, size, time in list_info:
             dtime = datetime.now() - datetime.fromtimestamp(time)
-            # Apaga o contéudo de pasta se estiver a mais de dois dias.
-            if dtime.days >= days:
+            # Apaga o contéudo de pasta se estiver a mais de {max_days} dias ou se o tamanho da pasta Temp estiver maior que {max_size}.
+            if dtime.days >= max_days or len_path >= max_size:
+                len_path -= size
                 if ospath.isdir(sub_path):
                     rmtree(sub_path)
                 else:
                     remove(sub_path)
     progress.set_progress(1, 1, 'Limpeza concluída')
+    return 'Done'
+
+
+@shared_task(bind=True)
+def dwg_task(self):
+    # Para todas as tarefas.
+    app.control.revoke(None)
+    app.control.purge()
+    #Progresso
+    progress = ProgressRecorder(self)
+    #Abre o draftsight
+    progress.set_progress(0, 3, 'Abrindo o draftsight')
+    pythoncom.CoInitialize()
+    dsapp = Dispatch('Draftsight.application')
+    #Faz uma copia do arquivo para a pasta de temporários.
+    progress.set_progress(1, 3, 'Copiando o arquivo')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'media', 'files', 'arquivo.dwg')
+    file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
+    #Abre e fecha o documento.
+    progress.set_progress(2, 3, 'Abrindo o documento')
+    dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
+    progress.set_progress(3, 3, 'Fechando o documento')
+    dsapp.CloseDocument(dsdoc.GetPathName(), True)
+    return 'Done'
+
+
+@shared_task(bind=True)
+def xlsx_task(self):
+    # Para todas as tarefas.
+    app.control.revoke(None)
+    app.control.purge()
+    #Progresso
+    progress = ProgressRecorder(self)
+    #Abre o draftsight
+    progress.set_progress(0, 3, 'Abrindo o excel')
+    pythoncom.CoInitialize()
+    excel = Dispatch("Excel.Application")
+    #Faz uma copia do arquivo para a pasta de temporários.
+    progress.set_progress(1, 3, 'Copiando o arquivo')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'media', 'files', 'template.xlsx')
+    file = copyfile(file, ospath.join(create_path(), ospath.basename(file)))
+    #Abre e fecha o documento.
+    progress.set_progress(2, 3, 'Abrindo o documento')
+    wb = excel.Workbooks.open(file)
+    progress.set_progress(3, 3, 'Fechando o documento')
+    wb.Close()
     return 'Done'
 
 

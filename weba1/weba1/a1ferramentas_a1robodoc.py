@@ -26,7 +26,7 @@ from pytesseract import image_to_string, pytesseract
 from pythoncom import CoInitialize
 from requests import get, put, post
 from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
-from win32com.client import Dispatch, DispatchEx
+from win32com.client import Dispatch
 from celery import shared_task
 
 from .a1ferramentas_a1rev import create_path
@@ -287,7 +287,6 @@ class Robodoc(ProgressTask):
                     else:
                         raise Exception('Erro x: Falha ao obter o número da revisão')
             else:
-                response_doc = request1.json()
                 if type(response_doc) == list:
                     response_doc = response_doc[0]
                 request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
