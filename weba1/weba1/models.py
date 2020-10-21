@@ -71,8 +71,9 @@ def new_report(tool_name, version, environment, task_id, user_name, desc):
         query = query[0]
     register_id = query
     # Cria o report.
+    query_task = TaskResult.objects.get(task_id=task_id)
     query = TbReports(report_time=time, report_environment=environment,
-                      register_id=register_id, task_id=task_id, report_user=user_name, report_desc=desc)
+                      register_id=register_id, task_id=query_task, report_user=user_name, report_desc=desc)
     query.save()
     report_id = query.id
     return report_id
@@ -177,12 +178,25 @@ class ProgressTask(Task):
         self.sleep_duration = 1
         self.progress = ProgressRecorder(self)
 
+    def start_task(self):
+        if not self.request.called_directly:
+            self.progress.set_progress(0, 1, 'iniciando a tarefa...')
+            task_id = self.request.id
+            query = TaskResult.objects.get(task_id=task_id)
+            if query:
+                self.progress.set_progress(1, 1, 'Tarefa iniciada.')
+            else:
+                self.progress.set_progress(1, 1, 'Falha ao iniciar a tarefa.')
+                raise Exception('O id da tarefa não foi encontrado no banco de dados.')
+        else:
+            print(1, 1, 'A tarefa não foi criada, o progresso será exibido no console.')
+
+
     def new_progress(self, total, sleep_duration=None):
         self.total = total
         self.sleep_duration = sleep_duration
 
     def update_progress(self, current, description=''):
-        print(self.request.id)
         current = min(current, self.total)
         if not self.request.called_directly:
             self.progress.set_progress(current, self.total, description)
