@@ -245,7 +245,7 @@ def listdoc(requests):
                 requests.session['task_id'] = task.task_id
                 return render(requests, 'bar.html', {'task_id': task.task_id})
             elif rev_files:
-                list_doc = a1_fer_list_doc(os, tipo, ld_files, ambiente, user, rev_files, 'rev') 
+                list_doc = a1_fer_list_doc(os, tipo, ld_files, ambiente, user, rev_files, 'rev')
                 @shared_task(bind=True, base=list_doc, name='weba1.a1ferramentas_a1listdoc.upload_lds_rev')
                 def task_up_rev_LD(self):
                     #Chamar uma função que faz o fluxo do listdoc

@@ -203,7 +203,6 @@ def cons_tipos():
     return TbTipoItem.objects.all()
 
 def list_doc_cons(tb,item):
-    
     if tb == 'tipo': #Se for consulta de tipo_item, retorna a correspondência
         return TbTipoItem.objects.get(desc = item)
     elif tb == 'disp':
@@ -214,7 +213,7 @@ def list_doc_cons(tb,item):
         return TbChaves.objects.all()
     
 def update_disp(d_pt,d_en,ap): #Atualiza a tabela 
-    qr = TbTipoItem(disciplina_pt = d_pt, disciplina_en = d_en, aprovador = ap)
+    qr = TbDisciplina(disciplina_pt = d_pt, disciplina_en = d_en, aprovador = ap)
     qr.save() #Salva a query executada
 
 def update_tipo(d,tipo): #Atualiza a tabela de tipos item
@@ -228,23 +227,27 @@ def update_fin(andr,a): #Atualiza a tabela
 def update_key(conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bomba
     qr = TbChaves(conj = conjunto, bomb = bomba)
     qr.save() #Salva a query executada
-
+    
 def cadastra_list_doc():
+    
     ldocs = ExcelFile('P:/APL/SEA/a1_list_doc.xlsx')
-    disp = ldocs.parse(sheet_name = 1)
-    tipos = ldocs.parse(sheet_name = 2)
-    fin = ldocs.parse(sheet_name = 3)
-    chaves = ldocs.parse(sheet_name = 6)
+    disp = ldocs.parse(sheet_name=1)
+    tipos = ldocs.parse(sheet_name=2)
+    fin = ldocs.parse(sheet_name=3)
+    chaves = ldocs.parse(sheet_name=6)
 
     for d in disp.iterrows():
         update_disp(d[1][0],d[1][1],d[1][2])
-
+        print(d[1][0],d[1][1],d[1][2])
+        
     for tipo in tipos.iterrows():
         update_tipo(tipo[1][0],tipo[1][1])
+        print(tipo[1][0],tipo[1][1])
 
-    for f in fin:
+    for f in fin.iterrows():
         update_fin(f[1][0],f[1][1])
-    
-    for key in chaves:
+        print(f[1][0],f[1][1])
+
+    for key in chaves.iterrows():
         update_key(key[1][0],key[1][1])
-    
+        print(key[1][0],key[1][1])

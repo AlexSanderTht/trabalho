@@ -44,7 +44,6 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
 from .models import list_doc_cons
-from celery import shared_task
 
 class a1_fer_list_doc():
     
@@ -890,7 +889,8 @@ class a1_fer_list_doc():
                                 aprov = discip.aprovador #Recebe o aprovador associado
                                 
                                 #Traduzindo as finalidades, por meio de querry
-                                finalidade = list_doc_cons('fin',lis_doc.cell(rowx=i,colx=12).value) #Encontra correspondência entre as colunas
+                                find = list_doc_cons('fin',lis_doc.cell(rowx=i,colx=12).value) #Encontra correspondência entre as colunas
+                                finalidade = find.a1 #Finalidade 
                                 try:
                                     finalidade_final = finalidade[finalidade.index[0]]
                                 except: 
