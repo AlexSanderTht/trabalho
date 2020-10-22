@@ -13,6 +13,7 @@ from ldap3 import Server, Connection
 from pyodbc import connect
 from time import strftime
 from django_celery_results.models import TaskResult
+from celery import shared_task
 
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import check_files
@@ -234,16 +235,33 @@ def listdoc(requests):
             ambiente = requests.POST.get('ambiente')
             user = requests.session.get('username')
             if ld_files:
-                pass
-                task = a1_fer_list_doc.init.delay(os, tipo, ld_files, ambiente, user, ld_files, 'gerar')
+                list_doc = a1_fer_list_doc(os, tipo, ambiente, user, ld_files, 'gerar') 
+                @shared_task(bind=True, base=list_doc, name='weba1.a1ferramentas_a1listdoc.gerar_ld')
+                def task_gera_LD(self):
+                    #Chamar uma função que faz o fluxo do listdoc
+                    return self.gerar_ld()
+                
+                task = task_gera_LD.delay()
                 requests.session['task_id'] = task.task_id
                 return render(requests, 'bar.html', {'task_id': task.task_id})
             elif rev_files:
-                task = a1_fer_list_doc.init(os, tipo, ld_files, ambiente, user, rev_files, 'rev')
+                list_doc = a1_fer_list_doc(os, tipo, ld_files, ambiente, user, rev_files, 'rev') 
+                @shared_task(bind=True, base=list_doc, name='weba1.a1ferramentas_a1listdoc.upload_lds_rev')
+                def task_up_rev_LD(self):
+                    #Chamar uma função que faz o fluxo do listdoc
+                    return self.upload_lds()
+                
+                task = task_gera_LD.delay()
                 requests.session['task_id'] = task.task_id
                 return render(requests, 'bar.html', {'task_id': task.task_id})
             elif comm_files:
-                task = a1_fer_list_doc.init(os, tipo, ld_files, ambiente, user, comm_files, 'comm')
+                list_doc = a1_fer_list_doc(os, tipo, ld_files, ambiente, user, comm_files, 'comm')
+                @shared_task(bind=True, base=list_doc, name='weba1.a1ferramentas_a1listdoc.upload_lds_comm')
+                def task_up_comm_LD(self):
+                    #Chamar uma função que faz o fluxo do listdoc
+                    return self.upload_lds()
+                
+                task = task_gera_LD.delay()
                 requests.session['task_id'] = task.task_id
                 return render(requests, 'bar.html', {'task_id': task.task_id})
         #list_unidade, list_os, list_tipo = load_cad()

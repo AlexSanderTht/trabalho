@@ -49,7 +49,7 @@ from celery import shared_task
 class a1_fer_list_doc():
     
     #@shared_task(bind=True, max_retries=2, default_retry_delay=5)
-    def init(self, os, tipo, ld_files, ambiente, user, diretorio, fx):
+    def __init__(self, os, tipo, ambiente, user, diretorio, fx):
         """
         Parameters
         ----------
@@ -57,16 +57,12 @@ class a1_fer_list_doc():
             Código da ordem de serviço escolhido pelo usuário.
         tipo : int
             Código do greendocs para o tpo de item a ser cadastrado, por padrão é documento externo.
-        ld_files : TYPE
-            DESCRIPTION.
         ambiente : TYPE
             DESCRIPTION.
         user : TYPE
             DESCRIPTION.
         diretorio : str
             é o caminho em que os documentos se encontram no servidor
-        fx: STR
-            Função escolhida de acordo com o botão pressionado
         Returns
         -------
         None. Mas carrega os dados fornecidos e constantes necessárias para execução do a1_list_doc, tais como:
@@ -79,7 +75,6 @@ class a1_fer_list_doc():
         self.authen = self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD
         self.num_os = os
         self.tipo_item = tipo #Converter para numero
-        self.arquivos = ld_files
         self.main_url = ambiente
         self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
@@ -88,12 +83,7 @@ class a1_fer_list_doc():
         self.dir_FILE = diretorio
         self.arq_blank_new = [] #Relatório dos arquivos em branco
         self.bar = "------------------------------------------------------------------------------"
-        
-        #Chamar uma função que faz o fluxo do listdoc
-        if fx == 'gerar': #Se a função for gerar a LD, então essa será chamada
-            self.gera_ld(diretorio)
-        else: #Senão, chama a função que realiza upload das LDs
-            self.upload_lds(fx)
+        self.fx = fx
     
         #Variáveis da barra de progresso
         self.total = 1
@@ -1353,14 +1343,3 @@ class a1_fer_list_doc():
             if not((".zip" in arqs[i] and not arqs[i][2] == "-") or (".xls" in arqs[i] and arqs[i][2] == "-")): #Verifica novamente se o arquivo não encontrado não é uma LD
                 self.relatorio.append(arqs[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
         
-    def m_url(selec): #Função que seleciona a URL principal com base no checkbutton
-        if selec == 0:
-            main_url = "greendocs.a1.ind.br" # Produção
-        else:
-            main_url = "a1.hom.greendocs.net" # Testes
-        return main_url
-
-#Chama a tarefa compartilhada por meio do decorator
-@shared_task(bind=True, base=a1_fer_list_doc, name='weba1.models.sleeping')
-def task_init(self):
-    return self.init()
