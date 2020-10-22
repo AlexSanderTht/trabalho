@@ -153,7 +153,7 @@ def robodoc(requests):
             ambiente = requests.POST.get('ambiente', 1)
             button = requests.POST.get('button')
             if button == 'verify':
-                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente, put_info=False, send_email=False)
+                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
             else:
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
             requests.session['task_id'] = task.task_id

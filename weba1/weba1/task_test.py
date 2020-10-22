@@ -4,11 +4,13 @@ from celery import shared_task, Task
 from celery.local import Proxy
 from .celery_setup import app
 from celery_progress.backend import ProgressRecorder
-from time import sleep
+from time import sleep, time
 import win32api
 from os import path as ospath, listdir, remove
 from shutil import rmtree, copytree, copyfile
 from datetime import datetime
+import pythoncom
+from win32com.client import Dispatch
 
 from .a1ferramentas_a1robodoc import task_check_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -132,6 +134,7 @@ def test_tools():
     #Para todas as tarefas.
     app.control.revoke(None)
     app.control.purge()
+    time0 = time()
     #pasta onde estão os arquivos de teste
     base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
     path = ospath.join(base_dir, 'media')
@@ -139,9 +142,8 @@ def test_tools():
     tasks = {}
     #Robodoc 1xTask
     fpath = ospath.join(path, 'robodoc')
-    #tasks.update({'robodoc':(check_files.delay(30024, False, ospath.join(fpath, 'input'), False),
-    #                        ospath.join(fpath, 'output'))})
-    task_check_files.delay(os=2121, path=ospath.join(fpath, 'input'), put_info=False, send_email=False)
+    tasks.update({'robodoc':task_check_files.delay(('robodoc', 'A1 teste', 'sea'), tipo_item=30024,
+                                        path=ospath.join(fpath, 'input'), put_info=False, send_email=False)})
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),
                         (mat_sec, 'materiais_secundarios'),
@@ -153,21 +155,19 @@ def test_tools():
         template = ospath.join(path2, 'template.xlsx')
         if basename == 'isolamento':
             path2 = ospath.join(path2, 'query.xlsx')
-        tasks.update({basename:(func.delay(path2, template, 1), ospath.join(fpath, 'output'))})
+        tasks.update({basename:func.delay(path2, template, 1)})
     #A1Rev 1xTask
     fpath = ospath.join(path, 'a1rev')
     path2 = ospath.join(fpath, 'input')
-    tasks.update({'a1rev':(rev_xlsx.delay(ospath.join(path2, 'rev_anterior.xlsx'), ospath.join(path2, 'rev_atual.xlsx'), 'A'),
-                           ospath.join(fpath, 'output'))})
+    tasks.update({'a1rev':rev_xlsx.delay(ospath.join(path2, 'rev_anterior.xlsx'), ospath.join(path2, 'rev_atual.xlsx'),
+                                         'A')})
     #A1RevPDF 1xTask
     fpath = ospath.join(path, 'a1revpdf')
     path2 = ospath.join(fpath, 'input')
-    tasks.update({'a1revpdf':(compare_path.delay(ospath.join(path2, 'rev_anterior'), ospath.join(path2, 'rev_atual')),
-                 ospath.join(fpath, 'output'))})
+    tasks.update({'a1revpdf':compare_path.delay(ospath.join(path2, 'rev_anterior'), ospath.join(path2, 'rev_atual'))})
     #A1Tip 1xTask
     fpath = ospath.join(path, 'a1tip')
-    tasks.update({'a1tip':(tip.delay(ospath.join(fpath, 'input', 'dwg'), 0, ext1=True, ext2=True),
-                           ospath.join(fpath, 'output'))})
+    tasks.update({'a1tip':tip.delay(ospath.join(fpath, 'input', 'dwg'), 0, ext1=True, ext2=True)})
     #A1Listas 4xTask
     for basename in ('compras', 'instrumentos', 'linhas', 'valvulas'):
         fpath = ospath.join(path, 'a1listas', basename)
@@ -175,20 +175,17 @@ def test_tools():
         template = ospath.join(path2, 'template.xlsx')
         query = ospath.join(path2, 'query.xls')
         if basename == 'compras':
-            tasks.update({basename:(verificar_lista_compra.delay(template, query),
-                                    ospath.join(fpath, 'output'))})
+            tasks.update({basename:verificar_lista_compra.delay(template, query)})
         else:
-            tasks.update({basename:(gerar_lista.delay(template, query, basename, 1),
-                                    ospath.join(fpath, 'output'))})
+            tasks.update({basename:gerar_lista.delay(template, query, basename, 1)})
     while True:
         done = True
-        for task, p in tasks.values():
-            if type(task.result) != str:
+        for key, task in tasks.items():
+            result = task.result
+            if type(result) == dict:
+                print(f'{key} : {task.result.get("percent")}%')
                 done = False
         if done:
-            a = lambda x: ospath.splitext(x)[0]
-            b = lambda x: ospath.getsize(ospath.join(a(x), listdir(a(x))[0]))
-            c = lambda x, y: abs(b(x) - b(y))
-            result = {key:c(values[0].result, values[1]) for key, values in tasks.items()}
-            break
-    return result
+           break
+    dtime = time() - time0
+    return dtime

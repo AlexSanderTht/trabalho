@@ -3,21 +3,27 @@
 <html>
 <head>
 	<title>Test</title>
-	<script type="text/javascript" src="{% static 'js/dropzone.js' %}"> </script>
+	<script src="https://rawgit.com/enyo/dropzone/master/dist/dropzone.js"></script>
+    <link rel="stylesheet" href="https://rawgit.com/enyo/dropzone/master/dist/dropzone.css">
 	<meta charset="utf-8">
-	<style type="text/css">
-
-	</style>
 
 </head>
 <body style="background-color: #f58c32">
-    <form action="{% url 'test' %}" method="POST" enctype="multipart/form-data" class="dropzone dz-clickable dz-started">
+    <form action="{% url 'test' %}" method="POST" enctype="multipart/form-data" class="dropzone">
 		{% csrf_token %}
-        <div class="dz-default dz-message">
-		    <button class="dz-button" type="button">Upload</button>
+        <div class="fallback">
+		    <input type="file" name="file" multiple/>
         </div>
 	</form>
-	<script type="text/javascript">
-	</script>
+    <script type="text/javascript">
+        Dropzone.options.myAwesomeDropzone = {
+          paramName: "file", // The name that will be used to transfer the file
+          uploadMultiple: true,
+
+        };
+    </script>
 </body>
 </html>
+
+
+
