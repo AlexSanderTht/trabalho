@@ -174,7 +174,7 @@ def get_tool_db(tool_name):
 
 class ProgressTask(Task):
     def __init__(self):
-        self.total = 2
+        self.total = 0
         self.sleep_duration = 1
         self.progress = ProgressRecorder(self)
 

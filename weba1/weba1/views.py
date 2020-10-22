@@ -96,7 +96,7 @@ def bar(requests):
 
 def test(requests):
     if requests.method == 'POST':
-        path = upload(requests.FILES.getlist('path'))
+        path = upload([file for key, file in requests.FILES.items()])
     return render(requests, 'test.html')
 
 
