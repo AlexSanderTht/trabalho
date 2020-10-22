@@ -22,6 +22,7 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import a1_fer_list_doc #Importa a classe do list_doc
+from .models import cons_tipos
 
 from .models import update_task_worker
 
@@ -246,7 +247,8 @@ def listdoc(requests):
                 requests.session['task_id'] = task.task_id
                 return render(requests, 'bar.html', {'task_id': task.task_id})
         #list_unidade, list_os, list_tipo = load_cad()
-        list_os, list_tipo = [2121, 2123, 2140], ['tipo1', 'tipo2']
+        tipos = [tipo.desc for tipo in cons_tipos()]
+        list_os, list_tipo = [2121, 2123, 2140], tipos
         dict_values = {'os':list_os, 'tipo':list_tipo}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

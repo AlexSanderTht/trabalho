@@ -4,6 +4,7 @@ from os import path as ospath
 import csv
 import pytz
 from django_celery_results.models import TaskResult
+from pandas import ExcelFile
 
 from .a1ferramentas_a1rev import create_path
 
@@ -189,7 +190,6 @@ def get_tool_db(tool_name):
         return file
     return None
 
-
 def update_task_worker(task_id, user='default'):
     if task_id:
         query = TaskResult.objects.get(task_id=task_id)
@@ -198,6 +198,9 @@ def update_task_worker(task_id, user='default'):
             query.save()
             return True
     return False
+
+def cons_tipos():
+    return TbTipoItem.objects.all()
 
 def list_doc_cons(tb,item):
     
@@ -210,18 +213,38 @@ def list_doc_cons(tb,item):
     elif tb == 'key':
         return TbChaves.objects.all()
     
-def update_tipo(tb,d,tipo): #Atualiza a tabela 
-    qr = TbTipoItem(desc = d, num = tipo)
-    qr.save() #Salva a query executada
-    
-def update_disp(tb,d,tipo): #Atualiza a tabela 
-    qr = TbTipoItem(desc = d, num = tipo)
+def update_disp(d_pt,d_en,ap): #Atualiza a tabela 
+    qr = TbTipoItem(disciplina_pt = d_pt, disciplina_en = d_en, aprovador = ap)
     qr.save() #Salva a query executada
 
-def update_fin(tb,d,tipo): #Atualiza a tabela 
+def update_tipo(d,tipo): #Atualiza a tabela de tipos item
     qr = TbTipoItem(desc = d, num = tipo)
     qr.save() #Salva a query executada
     
-def update_key(tb,conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bomba
+def update_fin(andr,a): #Atualiza a tabela 
+    qr = TbFinalidades(andritz = andr, a1 = a)
+    qr.save() #Salva a query executada
+    
+def update_key(conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bomba
     qr = TbChaves(conj = conjunto, bomb = bomba)
     qr.save() #Salva a query executada
+
+def cadastra_list_doc():
+    ldocs = ExcelFile('P:/APL/SEA/a1_list_doc.xlsx')
+    disp = ldocs.parse(sheet_name = 1)
+    tipos = ldocs.parse(sheet_name = 2)
+    fin = ldocs.parse(sheet_name = 3)
+    chaves = ldocs.parse(sheet_name = 6)
+
+    for d in disp.iterrows():
+        update_disp(d[1][0],d[1][1],d[1][2])
+
+    for tipo in tipos.iterrows():
+        update_tipo(tipo[1][0],tipo[1][1])
+
+    for f in fin:
+        update_fin(f[1][0],f[1][1])
+    
+    for key in chaves:
+        update_key(key[1][0],key[1][1])
+    
