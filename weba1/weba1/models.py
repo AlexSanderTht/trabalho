@@ -1,5 +1,6 @@
 from django.db import models
 from celery import shared_task, Task
+from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from os import path as ospath
@@ -173,10 +174,21 @@ def get_tool_db(tool_name):
 
 
 class ProgressTask(Task):
-    def __init__(self):
-        self.total = 2
-        self.sleep_duration = 1
+    def __call__(self, *args, **kwargs):
+        """In celery task this function call the run method, here you can
+        set some environment variable before the run of the task"""
+        #Variavéis de ambiente.
+        self.total = kwargs.get('total')
+        self.sleep_duration = kwargs.get('duration')
         self.progress = ProgressRecorder(self)
+        #Variáveis do celery.
+        _task_stack.push(self)
+        self.push_request(args=args, kwargs=kwargs)
+        try:
+            return self.run(*args, **kwargs)
+        finally:
+            self.pop_request()
+            _task_stack.pop()
 
     def start_task(self):
         if not self.request.called_directly:
@@ -209,11 +221,11 @@ class ProgressTask(Task):
         return self.total
 
     def sleeping(self):
-        self.new_progress(5, 2)
+        #self.new_progress(5,2)
         for i in range(self.total):
             self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
         return 'Done'
 
 @shared_task(bind=True, base=ProgressTask, name='weba1.models.sleeping')
-def task_sleeping(self):
+def task_sleeping(self, *args, **kwargs):
     return self.sleeping()
