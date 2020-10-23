@@ -242,7 +242,7 @@ def a1tip(requests):
 
 def listdoc(requests):
     user_info = verify_user(requests)
-    if user_info in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             ld_files = upload(requests.FILES.getlist('ld_files'))
             rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
@@ -290,7 +290,7 @@ def listdoc(requests):
 
 def a1verify(requests):
     user_info = verify_user(requests)
-    if user_info in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             path1 = upload(requests.FILES.getlist('fail_files'))
             path2 = upload(requests.FILES.getlist('cod_files'))
@@ -309,7 +309,7 @@ def a1verify(requests):
 
 def a1load(requests):
     user_info = verify_user(requests)
-    if user_info in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             file1 = upload(requests.FILES.get('file1'))
             file2 = upload(requests.FILES.get('file2'))
@@ -357,8 +357,8 @@ def completa_tip(requests):
 
 def convertdocs(requests):
     #Verifica o usuário
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
