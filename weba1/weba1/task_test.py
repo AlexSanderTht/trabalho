@@ -183,7 +183,6 @@ def test_tools():
         for key, task in tasks.items():
             result = task.result
             if type(result) == dict:
-                print(f'{key} : {task.result.get("percent")}%')
                 done = False
         if done:
            break
