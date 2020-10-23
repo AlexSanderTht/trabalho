@@ -268,7 +268,10 @@ class ProgressTask(Task):
         self.total = kwargs.get('total')
         self.sleep_duration = kwargs.get('duration')
         self.progress = ProgressRecorder(self)
+        self.start_task()
         #Variáveis do celery.
+        return self.run(*args, **kwargs)
+        """
         _task_stack.push(self)
         self.push_request(args=args, kwargs=kwargs)
         try:
@@ -276,6 +279,7 @@ class ProgressTask(Task):
         finally:
             self.pop_request()
             _task_stack.pop()
+        """
 
     def start_task(self):
         if not self.request.called_directly:
@@ -284,12 +288,13 @@ class ProgressTask(Task):
             query = TaskResult.objects.get(task_id=task_id)
             if query:
                 self.progress.set_progress(1, 1, 'Tarefa iniciada.')
+                return True
             else:
                 self.progress.set_progress(1, 1, 'Falha ao iniciar a tarefa.')
                 raise Exception('O id da tarefa não foi encontrado no banco de dados.')
         else:
-            print(1, 1, 'A tarefa não foi criada, o progresso será exibido no console.')
-
+            print('A tarefa não foi criada, o progresso será exibido no console.')
+            return False
 
     def new_progress(self, total, sleep_duration=None):
         self.total = total
@@ -300,7 +305,7 @@ class ProgressTask(Task):
         if not self.request.called_directly:
             self.progress.set_progress(current, self.total, description)
         else:
-            print(current, self.total, description)
+            print(f'status: {round(100*current/self.total, 2)}%, description: {description}')
         if self.sleep_duration:
             sleep(self.sleep_duration)
         if current < self.total:
