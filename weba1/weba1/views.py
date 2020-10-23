@@ -15,17 +15,17 @@ from time import strftime
 from django_celery_results.models import TaskResult
 from celery import shared_task
 
+from .celery_setup import app
 from .task_test import go_to_sleep
-from .a1ferramentas_a1robodoc import check_files
+from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
 from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import a1_fer_list_doc #Importa a classe do list_doc
-from .models import cons_tipos
-
-from .models import update_task_worker
+from .models import cons_tipos, update_task_worker
+from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 
 
 def upload(path):
@@ -63,6 +63,7 @@ def upload(path):
 
 
 def verify_user(requests):
+    #(fulano.tal, Fulano de Tal, geral)
     username = requests.session.get('username')
     password = requests.session.get('password')
     if username and password:
@@ -70,32 +71,40 @@ def verify_user(requests):
         conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
         if not conn.bind():
             conn.unbind()
-            return ''
+            return None
         else:
             #user:a1ferramentas
             conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Jo2e5jhnzbgMzKSzN4rw')
             conn.bind()
-            for groups in ('sea', 'doc', 'geral'):
+            for group in ('sea', 'doc', 'geral'):
                 if conn.search(
                     search_base='DC=ad,DC=a1,DC=ind,DC=br',
-                    search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={groups},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
+                    search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
                     attributes=['cn', 'displayName', 'memberOf']
                 ):
                     break
+            display_name = conn.entries[0].entry_attributes_as_dict['displayName'][0]
+            user_info = (username, display_name, group)
             conn.unbind()
-            return groups
+            return user_info
     return ''
 
 
 def bar(requests):
+    #task = app.tasks['weba1.task_test.sleep'].delay(5,2)
     task = go_to_sleep.delay(5, 2)
     requests.session['task_id'] = task.task_id
     return render(requests, 'bar.html', {'task_id': task.task_id})
 
 
+def test(requests):
+    if requests.method == 'POST':
+        path = upload([file for key, file in requests.FILES.items()])
+    return render(requests, 'test.html')
+
+
 def download(requests):
     task_id = requests.session.get('task_id')
-    update_task_worker(task_id, requests.session['username'])
     if requests.method == 'GET':
         if task_id:
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
@@ -114,11 +123,11 @@ def home(requests):
     if requests.method == 'POST':
         requests.session['username'] = requests.POST.get('username')
         requests.session['password'] = requests.POST.get('password')
-        groups = verify_user(requests)
-        if groups:
-            groups_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
+        user_info = verify_user(requests)
+        if user_info:
+            user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
                               'doc':{'robodoc':True}}
-            buttons = groups_buttons.get(groups, {})
+            buttons = user_info_buttons.get(user_info[2], {})
             return render(requests, 'index.html', buttons)
     else:
         if requests.session.get('username'):
@@ -129,8 +138,8 @@ def home(requests):
 
 
 def manual(requests):
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'manual a1ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -138,23 +147,31 @@ def manual(requests):
 
 def robodoc(requests):
     #Verifica o usuário
-    groups = verify_user(requests)
-    if groups in ('sea', 'doc'):
+    user_info = verify_user(requests)
+    if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
             tipo_item = int(requests.POST.get('tipo_item'))
-            ambiente = requests.POST.get('ambiente')
-            task = check_files.delay(tipo_item, ambiente, path)
+            ambiente = requests.POST.get('ambiente', 1)
+            button = requests.POST.get('button')
+            if button == 'verify':
+                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
+            else:
+                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
             requests.session['task_id'] = task.task_id
             return render(requests, 'bar.html', {'task_id' : task.task_id})
-        return render(requests, 'robodoc.html')
+        if user_info[2] in ('sea', 'doc'):
+            doc = True
+        else:
+            doc = False
+        return render(requests, 'robodoc.html', {'doc':doc})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def a1mat_list(requests):
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
             template = upload(requests.FILES.get('file1'))
@@ -178,8 +195,8 @@ def a1mat_list(requests):
 
 
 def a1rev(requests):
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         if requests.method == 'POST':
             arq1 = upload(requests.FILES.get('file1'))
             arq2 = upload(requests.FILES.get('file2'))
@@ -195,8 +212,8 @@ def a1rev(requests):
 
 
 def a1revpdf(requests):
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         if requests.method == 'POST':
             path1 = upload(requests.FILES.getlist('path1'))
             path2 = upload(requests.FILES.getlist('path2'))
@@ -208,8 +225,8 @@ def a1revpdf(requests):
 
 
 def a1tip(requests):
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
             template = upload(requests.FILES.get('file'))
@@ -224,8 +241,8 @@ def a1tip(requests):
 
 
 def listdoc(requests):
-    groups = verify_user(requests)
-    if groups in ('sea', 'doc'):
+    user_info = verify_user(requests)
+    if user_info in ('sea', 'doc'):
         if requests.method == 'POST':
             ld_files = upload(requests.FILES.getlist('ld_files'))
             rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
@@ -272,8 +289,8 @@ def listdoc(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1verify(requests):
-    groups = verify_user(requests)
-    if groups in ('sea', 'doc'):
+    user_info = verify_user(requests)
+    if user_info in ('sea', 'doc'):
         if requests.method == 'POST':
             path1 = upload(requests.FILES.getlist('fail_files'))
             path2 = upload(requests.FILES.getlist('cod_files'))
@@ -291,8 +308,8 @@ def a1verify(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1load(requests):
-    groups = verify_user(requests)
-    if groups in ('sea', 'doc'):
+    user_info = verify_user(requests)
+    if user_info in ('sea', 'doc'):
         if requests.method == 'POST':
             file1 = upload(requests.FILES.get('file1'))
             file2 = upload(requests.FILES.get('file2'))
@@ -304,8 +321,8 @@ def a1load(requests):
 
 
 def a1list(requests):
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         if requests.method == 'POST':
             file1 = upload(requests.FILES.get('file1'))
             file2 = upload(requests.FILES.get('file2'))
@@ -336,3 +353,28 @@ def completa_tip(requests):
     cursor.execute(f"select material_code, material_long_desc from tb_material where material_code like '{material_code}%'")
     dict_codes = {x[0].replace(material_code, "")[0]: x[1] for x in cursor.fetchall()}
     return JsonResponse(dict_codes)
+
+
+def convertdocs(requests):
+    #Verifica o usuário
+    groups = verify_user(requests)
+    if groups:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            path = upload(requests.FILES.getlist('path'))
+            #Opção conforme a entrada do arquivo.
+            options = requests.POST.get('options')
+            if options == 'dxf':
+                pass
+                task = dxf_to_dwg.delay(path)
+            elif options == 'dwg':
+                pass
+                task = dwg_to_pdf.delay(path)
+            elif options == 'pdf':
+                pass
+                task = pdf_merge.delay(path)
+            if task:
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id' : task.task_id})
+        return render(requests, 'convertdocs.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')

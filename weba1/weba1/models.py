@@ -1,6 +1,10 @@
 from django.db import models
+from celery import shared_task, Task
+from celery._state import _task_stack
+from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from os import path as ospath
+from time import sleep
 import csv
 import pytz
 from django_celery_results.models import TaskResult
@@ -26,6 +30,9 @@ class TbReports(models.Model):
     report_ratio_error = models.FloatField(null=True)
     report_ratio_fail = models.FloatField(null=True)
     report_environment = models.CharField(max_length=30)
+    task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
+    report_user = models.CharField(max_length=15)
+    report_desc = models.CharField(max_length=20)
 
 class TbDocuments(models.Model):
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
@@ -72,13 +79,13 @@ class TbChaves(models.Model):
     conj = models.CharField(max_length=50)
     bomb = models.CharField(max_length=50)
 
-def new_report(name, version, environment):
+def new_report(tool_name, version, environment, task_id, user_name, desc):
     time = timezone.localtime(timezone.now())
     date = time.date()
     #Verifica se a ferramenta já foi criada se não cria a ferramenta.
-    query = TbTools.objects.filter(tool_name=name, tool_version=version)
+    query = TbTools.objects.filter(tool_name=tool_name, tool_version=version)
     if not query:
-        query = TbTools(tool_name=name, tool_version=version)
+        query = TbTools(tool_name=tool_name, tool_version=version)
         query.save()
     else:
         query = query[0]
@@ -92,8 +99,9 @@ def new_report(name, version, environment):
         query = query[0]
     register_id = query
     # Cria o report.
+    query_task = TaskResult.objects.get(task_id=task_id)
     query = TbReports(report_time=time, report_environment=environment,
-                      register_id=register_id)
+                      register_id=register_id, task_id=query_task, report_user=user_name, report_desc=desc)
     query.save()
     report_id = query.id
     return report_id
@@ -251,3 +259,60 @@ def cadastra_list_doc():
     for key in chaves.iterrows():
         update_key(key[1][0],key[1][1])
         print(key[1][0],key[1][1])
+
+class ProgressTask(Task):
+    def __call__(self, *args, **kwargs):
+        """In celery task this function call the run method, here you can
+        set some environment variable before the run of the task"""
+        #Variavéis de ambiente.
+        self.total = kwargs.get('total')
+        self.sleep_duration = kwargs.get('duration')
+        self.progress = ProgressRecorder(self)
+        #Variáveis do celery.
+        _task_stack.push(self)
+        self.push_request(args=args, kwargs=kwargs)
+        try:
+            return self.run(*args, **kwargs)
+        finally:
+            self.pop_request()
+            _task_stack.pop()
+
+    def start_task(self):
+        if not self.request.called_directly:
+            self.progress.set_progress(0, 1, 'iniciando a tarefa...')
+            task_id = self.request.id
+            query = TaskResult.objects.get(task_id=task_id)
+            if query:
+                self.progress.set_progress(1, 1, 'Tarefa iniciada.')
+            else:
+                self.progress.set_progress(1, 1, 'Falha ao iniciar a tarefa.')
+                raise Exception('O id da tarefa não foi encontrado no banco de dados.')
+        else:
+            print(1, 1, 'A tarefa não foi criada, o progresso será exibido no console.')
+
+
+    def new_progress(self, total, sleep_duration=None):
+        self.total = total
+        self.sleep_duration = sleep_duration
+
+    def update_progress(self, current, description=''):
+        current = min(current, self.total)
+        if not self.request.called_directly:
+            self.progress.set_progress(current, self.total, description)
+        else:
+            print(current, self.total, description)
+        if self.sleep_duration:
+            sleep(self.sleep_duration)
+        if current < self.total:
+            return current + 1
+        return self.total
+
+    def sleeping(self):
+        #self.new_progress(5,2)
+        for i in range(self.total):
+            self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
+        return 'Done'
+
+@shared_task(bind=True, base=ProgressTask, name='weba1.models.sleeping')
+def task_sleeping(self, *args, **kwargs):
+    return self.sleeping()
