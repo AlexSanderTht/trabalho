@@ -13,6 +13,7 @@ from ldap3 import Server, Connection
 from pyodbc import connect
 from time import strftime
 from django_celery_results.models import TaskResult
+from celery import shared_task
 
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import check_files
@@ -21,6 +22,8 @@ from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
+from .a1ferramentas_a1listdoc import a1_fer_list_doc #Importa a classe do list_doc
+from .models import cons_tipos
 
 from .models import update_task_worker
 
@@ -225,34 +228,48 @@ def listdoc(requests):
     if groups in ('sea', 'doc'):
         if requests.method == 'POST':
             ld_files = upload(requests.FILES.getlist('ld_files'))
-            new_files = upload(requests.FILES.getlist('new_file'))
-            letra_file = upload(requests.FILES.getlist('letra_file'))
-            pasta = requests.POST.get('pasta')
+            rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
+            comm_files = upload(requests.FILES.getlist('letra_file')) #Apenas arquivo com planilha do excel
             os = requests.POST.get('os')
             tipo = requests.POST.get('tipo')
             ambiente = requests.POST.get('ambiente')
             user = requests.session.get('username')
             if ld_files:
-                pass
-                # task = gerar_ld.delay(pasta, os, tipo, ld_files, ambiente, user)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
-            elif new_files:
-                pass
-                # task = pload_new.delay(pasta, os, tipo, ld_files, ambiente, user)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
-            elif letra_file:
-                pass
-                # task = pload_com.delay(pasta, os, tipo, ld_files, ambiente, user)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
+                list_doc = a1_fer_list_doc(os, tipo, ambiente, user, ld_files, 'gerar') 
+                @shared_task(bind=True, base=list_doc, name='weba1.a1ferramentas_a1listdoc.gerar_ld')
+                def task_gera_LD(self):
+                    #Chamar uma função que faz o fluxo do listdoc
+                    return self.gerar_ld()
+                
+                task = task_gera_LD.delay()
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id': task.task_id})
+            elif rev_files:
+                list_doc = a1_fer_list_doc(os, tipo, ld_files, ambiente, user, rev_files, 'rev')
+                @shared_task(bind=True, base=list_doc, name='weba1.a1ferramentas_a1listdoc.upload_lds_rev')
+                def task_up_rev_LD(self):
+                    #Chamar uma função que faz o fluxo do listdoc
+                    return self.upload_lds()
+                
+                task = task_gera_LD.delay()
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id': task.task_id})
+            elif comm_files:
+                list_doc = a1_fer_list_doc(os, tipo, ld_files, ambiente, user, comm_files, 'comm')
+                @shared_task(bind=True, base=list_doc, name='weba1.a1ferramentas_a1listdoc.upload_lds_comm')
+                def task_up_comm_LD(self):
+                    #Chamar uma função que faz o fluxo do listdoc
+                    return self.upload_lds()
+                
+                task = task_gera_LD.delay()
+                requests.session['task_id'] = task.task_id
+                return render(requests, 'bar.html', {'task_id': task.task_id})
         #list_unidade, list_os, list_tipo = load_cad()
-        list_unidade, list_os, list_tipo = ['pasta1', 'pasta2'], [2121, 2120], ['tipo1', 'tipo2']
-        dict_values = {'pasta':list_unidade, 'os':list_os, 'tipo':list_tipo}
+        tipos = [tipo.desc for tipo in cons_tipos()]
+        list_os, list_tipo = [2121, 2123, 2140], tipos
+        dict_values = {'os':list_os, 'tipo':list_tipo}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 
 def a1verify(requests):
     groups = verify_user(requests)
@@ -272,7 +289,6 @@ def a1verify(requests):
                 # return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'a1verify.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 
 def a1load(requests):
     groups = verify_user(requests)

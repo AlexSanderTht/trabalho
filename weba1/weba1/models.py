@@ -4,6 +4,7 @@ from os import path as ospath
 import csv
 import pytz
 from django_celery_results.models import TaskResult
+from pandas import ExcelFile
 
 from .a1ferramentas_a1rev import create_path
 
@@ -26,7 +27,6 @@ class TbReports(models.Model):
     report_ratio_fail = models.FloatField(null=True)
     report_environment = models.CharField(max_length=30)
 
-
 class TbDocuments(models.Model):
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
     document_ext = models.CharField(max_length=5)
@@ -37,13 +37,40 @@ class TbDocuments(models.Model):
     document_reason = models.CharField(max_length=50)
     document_time = models.DateTimeField()
 
-
 class TbErrors(models.Model):
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
     error_desc = models.CharField(max_length=250)
     error_item = models.IntegerField()
     error_expected_value = models.CharField(max_length=100)
 
+class TbTipoItem(models.Model):
+    """
+    CLasse que cria a tabela dos tipos_item disponíveis
+    """
+    desc = models.CharField(max_length=50) #Descrição para os comboboxes
+    num = models.IntegerField() #Cria os números do tipo item para URL
+
+class TbDisciplina(models.Model):
+    """
+    Essa classe permite a criação de uma tabela que relaciona as disciplinas com os aprovadores.
+    """
+    disciplina_pt = models.CharField(max_length=50)
+    disciplina_en = models.CharField(max_length=50)
+    aprovador = models.CharField(max_length=50)
+
+class TbFinalidades(models.Model):
+    """
+    Armazena a correspondência entre finalidades da andritz para as da A1
+    """
+    andritz = models.CharField(max_length=50)
+    a1 = models.CharField(max_length=50)
+
+class TbChaves(models.Model):
+    """
+    Tabela que armazena as chaves em função das tags
+    """
+    conj = models.CharField(max_length=50)
+    bomb = models.CharField(max_length=50)
 
 def new_report(name, version, environment):
     time = timezone.localtime(timezone.now())
@@ -88,7 +115,6 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
                          error_item = x, document_id=document_id)
         query.save()
     return
-
 
 def update_report(report_id, ok, error=0, fail=0):
     #Busca as informações cadastradas
@@ -164,7 +190,6 @@ def get_tool_db(tool_name):
         return file
     return None
 
-
 def update_task_worker(task_id, user='default'):
     if task_id:
         query = TaskResult.objects.get(task_id=task_id)
@@ -173,3 +198,56 @@ def update_task_worker(task_id, user='default'):
             query.save()
             return True
     return False
+
+def cons_tipos():
+    return TbTipoItem.objects.all()
+
+def list_doc_cons(tb,item):
+    if tb == 'tipo': #Se for consulta de tipo_item, retorna a correspondência
+        return TbTipoItem.objects.get(desc = item)
+    elif tb == 'disp':
+        return TbDisciplina.objects.get(disciplina_en = item)
+    elif tb == 'fin':
+        return TbFinalidades.objects.get(andritz = item)
+    elif tb == 'key':
+        return TbChaves.objects.all()
+    
+def update_disp(d_pt,d_en,ap): #Atualiza a tabela 
+    qr = TbDisciplina(disciplina_pt = d_pt, disciplina_en = d_en, aprovador = ap)
+    qr.save() #Salva a query executada
+
+def update_tipo(d,tipo): #Atualiza a tabela de tipos item
+    qr = TbTipoItem(desc = d, num = tipo)
+    qr.save() #Salva a query executada
+    
+def update_fin(andr,a): #Atualiza a tabela 
+    qr = TbFinalidades(andritz = andr, a1 = a)
+    qr.save() #Salva a query executada
+    
+def update_key(conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bomba
+    qr = TbChaves(conj = conjunto, bomb = bomba)
+    qr.save() #Salva a query executada
+    
+def cadastra_list_doc():
+    
+    ldocs = ExcelFile('P:/APL/SEA/a1_list_doc.xlsx')
+    disp = ldocs.parse(sheet_name=1)
+    tipos = ldocs.parse(sheet_name=2)
+    fin = ldocs.parse(sheet_name=3)
+    chaves = ldocs.parse(sheet_name=6)
+
+    for d in disp.iterrows():
+        update_disp(d[1][0],d[1][1],d[1][2])
+        print(d[1][0],d[1][1],d[1][2])
+        
+    for tipo in tipos.iterrows():
+        update_tipo(tipo[1][0],tipo[1][1])
+        print(tipo[1][0],tipo[1][1])
+
+    for f in fin.iterrows():
+        update_fin(f[1][0],f[1][1])
+        print(f[1][0],f[1][1])
+
+    for key in chaves.iterrows():
+        update_key(key[1][0],key[1][1])
+        print(key[1][0],key[1][1])

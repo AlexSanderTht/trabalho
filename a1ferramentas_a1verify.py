@@ -584,7 +584,7 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
                 "Air_valve,FL,","Purgador,FL,","purgador,","Filtro","filtro","Strainer,FL","Strainer,T","strainer","Dreiwegventil",
                 "Handratt,GS","handrat","dreiwegventil","Vohuda","Vélyula","Véivula","Vando","Volvo","Vhuda","HandhebeL","Venda",
                 "Dreiwegventil","Vanda","Vinda","Wivula","Votuda","Vohnda","Véhuda"," Retenção ","Vobvula","Vélvula","Vólvula","Volvda",
-                "Retenção","Esfera","Borboleta","Alavanca"]
+                "Retenção","Esfera","Borboleta","Alavanca","vélvula"]
     #Lista dos possiveis códigos zerados
     lista_z = ["000000000","00000000","0000000","000000","D00000","0D000000","00D00000","0DOD000","0DOOD00","0O00DOO","O00000","00000",
                "OD0000","00000D","D0O0D","OOO0D","DDD0","OD0OD","00O0O","D0D00","00D0D","0OD00","D00OD","00DO0","D00DO","D0D0","O0O00"]
@@ -646,7 +646,7 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
                 arq_pgs.append(fileimg) #Adiciona página às páginas do arquivo
                 page.save(fileimg, "JPEG")
                 mv = path+"reprovados/"+arq
-                mvf = path+"reprovados/P_Falso_Positivo"+arq
+                mvf = path+"reprovados/P_Falso_Positivo/"+arq
                 #try: #Tenta ler o texto da imagem
                 try:
                     t = text_img(fileimg)

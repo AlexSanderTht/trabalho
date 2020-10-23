@@ -122,16 +122,16 @@ def m_rev(rev,rev_gd):
                     pass
             except:
                 rev_gd = rev_gd.replace("+","") #Tem no segundo 
-        if "_Comment" in rev or "_Comment" in rev_gd:
+        if "_" in rev or "_" in rev_gd:
             rev_com = True
             try:
-                rev = rev.replace("_Comment","") #Se não tem * no primeiro,
+                rev = rev.split("_")[0] #Se não tem * no primeiro,
                 try:
-                    rev_gd = rev_gd.replace("_Comment","") #Tem no segundo
+                    rev_gd = rev_gd.split("_")[0] #Tem no segundo
                 except:
                     pass
             except:
-                rev_gd = rev_gd.replace("_Comment","") #Tem no segundo
+                rev_gd = rev_gd.split("_")[0] #Tem no segundo
         
         if "_CMM" in rev or "_CMM" in rev_gd:
             rev_com = True
@@ -311,7 +311,7 @@ def cons_nome(documento, rev, tipo_item, os, main_url): #Essa função consulta 
                 print("Rev GD = "+str(rev_gd))
                 if m_rev(rev,rev_gd):
                     return True
-                else:                
+                else:
                     print("Revisão errada "+str(rev))
                     return "REV"
             else:
@@ -1039,6 +1039,7 @@ def gera_ld(val_pasta,num_os,tipoitem,main_url,user_final,header,cadastro,**kwar
             
             try:
                 FILES = listdir(dir_doc)
+                FILES.sort()
             except Exception as ex:
                 messagebox.showerror("Erro Fatal","Status do Erro = " + str(ex))
 
@@ -1049,6 +1050,7 @@ def gera_ld(val_pasta,num_os,tipoitem,main_url,user_final,header,cadastro,**kwar
             for FILE in FILES:
                 if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
                     qtd_gr +=1
+                    
                     
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
                 
