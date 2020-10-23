@@ -290,7 +290,6 @@ class ProgressTask(Task):
         else:
             print(1, 1, 'A tarefa não foi criada, o progresso será exibido no console.')
 
-
     def new_progress(self, total, sleep_duration=None):
         self.total = total
         self.sleep_duration = sleep_duration

@@ -44,50 +44,80 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
 from .models import list_doc_cons
+from celery import shared_task
+from django_celery_results.models import TaskResult
+from celery._state import _task_stack
 
 class a1_fer_list_doc():
     
-    #@shared_task(bind=True, max_retries=2, default_retry_delay=5)
-    def __init__(self, os, tipo, ambiente, user, diretorio, fx):
-        """
+    def __call__(self, *args, **kwargs):
+        """In celery task this function call the run method, here you can
+        set some environment variable before the run of the task
         Parameters
         ----------
-        os : int
-            Código da ordem de serviço escolhido pelo usuário.
-        tipo : int
-            Código do greendocs para o tpo de item a ser cadastrado, por padrão é documento externo.
-        ambiente : TYPE
-            DESCRIPTION.
-        user : TYPE
-            DESCRIPTION.
-        diretorio : str
-            é o caminho em que os documentos se encontram no servidor
+        dentro de *args obtemos:
+            os : int
+                Código da ordem de serviço escolhido pelo usuário.
+            tipo : int
+                Código do greendocs para o tpo de item a ser cadastrado, por padrão é documento externo.
+            ambiente : TYPE
+                DESCRIPTION.
+            user : TYPE
+                DESCRIPTION.
+            diretorio : str
+                é o caminho em que os documentos se encontram no servidor
         Returns
         -------
         None. Mas carrega os dados fornecidos e constantes necessárias para execução do a1_list_doc, tais como:
 
         """
+        #Variavéis de ambiente.
+        self.total = kwargs.get('total')
+        self.sleep_duration = kwargs.get('duration')
+        self.progress = ProgressRecorder(self)
         
-        self.user_final = user #Declara o nome completo do usuário
-        self.email = f'{user.split(" ")[0]}.{user.split(" ")[-1]}@a1.ind.br'
+        self.user_final = args[4] #Declara o nome completo do usuário
+        self.email = f'{self.user_final.split(" ")[0]}.{self.user_final.split(" ")[-1]}@a1.ind.br'
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
         self.authen = self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD
-        self.num_os = os
-        self.tipo_item = tipo #Converter para numero
-        self.main_url = ambiente
+        self.num_os = args[0]
+        self.tipo_item = args[1] #Converter para numero
+        self.main_url = args[3]
         self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
-        self.dir_FILE = diretorio
+        self.dir_FILE = args[5]
         self.arq_blank_new = [] #Relatório dos arquivos em branco
         self.bar = "------------------------------------------------------------------------------"
-        self.fx = fx
+        self.fx = args[6]
     
         #Variáveis da barra de progresso
         self.total = 1
         self.sleep_duration = 1
         self.progress = ProgressRecorder(self)
+        #Variáveis do celery.
+        _task_stack.push(self)
+        self.push_request(args=args, kwargs=kwargs)
+        try:
+            return self.run(*args, **kwargs)
+        finally:
+            self.pop_request()
+            _task_stack.pop()
+
+    def start_task(self):
+        if not self.request.called_directly:
+            self.progress.set_progress(0, 1, 'iniciando a tarefa...')
+            task_id = self.request.id
+            query = TaskResult.objects.get(task_id=task_id)
+            if query:
+                self.progress.set_progress(1, 1, 'Tarefa iniciada.')
+            else:
+                self.progress.set_progress(1, 1, 'Falha ao iniciar a tarefa.')
+                raise Exception('O id da tarefa não foi encontrado no banco de dados.')
+        else:
+            print(1, 1, 'A tarefa não foi criada, o progresso será exibido no console.')
+
 
     def new_progress(self, total, sleep_duration=None):
         self.total = total
@@ -103,12 +133,6 @@ class a1_fer_list_doc():
             sleep(self.sleep_duration)
         if current < self.total:
             return current + 1
-
-    def sleeping(self):
-        self.new_progress(5, 2)
-        for i in range(self.total):
-            self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
-        return 'Done'
 
     
     def auth_gd(self): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
@@ -1343,3 +1367,10 @@ class a1_fer_list_doc():
             if not((".zip" in arqs[i] and not arqs[i][2] == "-") or (".xls" in arqs[i] and arqs[i][2] == "-")): #Verifica novamente se o arquivo não encontrado não é uma LD
                 self.relatorio.append(arqs[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
         
+@shared_task(bind=True, base=a1_fer_list_doc, name='a1_fer_list_doc.gera_LD')
+def task_gera_ld(self, *args, **kwargs):
+    return self.gera_LD()
+
+@shared_task(bind=True, base=a1_fer_list_doc, name='a1_fer_list_docs.upload_lds')
+def task_upload_lds(self, *args, **kwargs):
+    return self.upload_lds()
