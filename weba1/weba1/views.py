@@ -378,3 +378,32 @@ def convertdocs(requests):
                 return render(requests, 'bar.html', {'task_id' : task.task_id})
         return render(requests, 'convertdocs.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def portal_doc(requests):
+    # Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        if user_info[2] in ('sea', 'doc'):
+            doc = True
+        else:
+            doc = False
+        if requests.method == 'POST':
+            path = upload([file for key, file in requests.FILES.items()])
+            os = requests.POST.get('os')
+            tipo_item = requests.POST.get('tipo_item')
+            button = requests.POST.get('button')
+            if button == 'Verificar Arquivos':
+                pass
+            elif button == 'Enviar Arquivos':
+                pass
+            elif button == 'Gerar LD':
+                pass
+            elif button == 'Upload New':
+                pass
+            elif button == 'Upload Letra':
+                pass
+        context = {'tipo_item':[(30024, 'Documento de Projeto'), (30029, 'Documento Externo')],
+                   'os':[2121, 2123, 2140], 'doc':doc}
+        return render(requests, 'portal_doc.html', context)
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
