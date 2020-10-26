@@ -394,15 +394,17 @@ def portal_doc(requests):
             tipo_item = requests.POST.get('tipo_item')
             button = requests.POST.get('button')
             if button == 'Verificar Arquivos':
-                pass
+                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             elif button == 'Enviar Arquivos':
-                pass
+                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
             elif button == 'Gerar LD':
                 pass
             elif button == 'Upload New':
                 pass
             elif button == 'Upload Letra':
                 pass
+            requests.session['task_id'] = task.task_id
+            return render(requests, 'bar.html', {'task_id': task.task_id})
         context = {'tipo_item':[(30024, 'Documento de Projeto'), (30029, 'Documento Externo')],
                    'os':[2121, 2123, 2140], 'doc':doc}
         return render(requests, 'portal_doc.html', context)
