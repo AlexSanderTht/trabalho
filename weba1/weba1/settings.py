@@ -153,7 +153,8 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'weba1.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
         'args': (('robodoc', 'A1 teste', 'sea'), ),
-        'kwargs': {'tipo_item':30024}
+        'kwargs': {'tipo_item':30024},
+        'options':{'time_limit':960}
     },
 }
 #    'pdms-verify-pnc': {
