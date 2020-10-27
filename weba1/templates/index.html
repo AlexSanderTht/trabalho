@@ -56,8 +56,8 @@
 
 </head>
 <body style="background-color: black">
-    <fieldset class="reset-this redo-fieldset" style="background-color: #f58c32; height: 220px">
-        <div style="background-color: #cccccc; margin: 5px; border: 1px solid #000">
+    <fieldset class="reset-this redo-fieldset" style="background-color: #f58c32; height: 250px">
+        <div style="background-color: #cccccc; margin: 5px; border: 1px solid #000; height: 130px">
             <button type="button" class="custonBtn size" onclick="location.href = ''" onmouseover="explainText('Faz o logout e retorna para a página de login.')"
                 onmouseleave="setToNormal()">Logout</button>
 
@@ -100,9 +100,11 @@
                 onmouseleave="setToNormal()">A1Load</button>
             {% endif %}
 
-            <button type="button" class="custonBtn size" onclick="openPopup('convertdocs', 360, 335)" onmouseover="explainText('Realiza a conversão de documentos DXF, DWG e PDF.')"
+            <button type="button" class="custonBtn size" style="width: 110px"onclick="openPopup('convertdocs', 360, 335)" onmouseover="explainText('Realiza a conversão de documentos DXF, DWG e PDF.')"
                 onmouseleave="setToNormal()">ConvertDocs</button>
 
+            <button type="button" class="custonBtn size" style="width: 150px; height: 50px" onclick="openPopup('portal_doc', 390, 520)" onmouseover="explainText('Abre a janela do portal da documentação, contendo as ferramentas robodoc e listdoc.')"
+                onmouseleave="setToNormal()">Portal Documentação</button>
            <!--
             (x, y)
             <button type="button" class="custonBtn size" onclick="window.open('manual')" onmouseover="explainText('Abre o manual do A1Ferramentas')"

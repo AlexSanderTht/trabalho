@@ -17,7 +17,7 @@ from django.contrib import admin
 from django.urls import path, include
 from .views import (home, manual, bar, download, test, robodoc, a1mat_list, a1rev,
                     a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro,
-                    completa_tip, convertdocs)
+                    completa_tip, convertdocs, portal_doc)
 
 
 urlpatterns = [
@@ -40,4 +40,5 @@ urlpatterns = [
     path('a1pro/', a1pro, name='a1pro'),
     path('completa_tip/', completa_tip),
     path('convertdocs/', convertdocs, name='convertdocs'),
+    path('portal_doc/', portal_doc, name='portal_doc'),
 ]
