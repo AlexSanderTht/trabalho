@@ -275,7 +275,7 @@ def listdoc(requests):
 
 def a1verify(requests):
     user_info = verify_user(requests)
-    if user_info in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             path1 = upload(requests.FILES.getlist('fail_files'))
             path2 = upload(requests.FILES.getlist('cod_files'))
@@ -294,7 +294,7 @@ def a1verify(requests):
 
 def a1load(requests):
     user_info = verify_user(requests)
-    if user_info in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             file1 = upload(requests.FILES.get('file1'))
             file2 = upload(requests.FILES.get('file2'))
@@ -342,8 +342,8 @@ def completa_tip(requests):
 
 def convertdocs(requests):
     #Verifica o usuário
-    groups = verify_user(requests)
-    if groups:
+    user_info = verify_user(requests)
+    if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
@@ -362,4 +362,35 @@ def convertdocs(requests):
                 requests.session['task_id'] = task.task_id
                 return render(requests, 'bar.html', {'task_id' : task.task_id})
         return render(requests, 'convertdocs.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def portal_doc(requests):
+    # Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        if user_info[2] in ('sea', 'doc'):
+            doc = True
+        else:
+            doc = False
+        if requests.method == 'POST':
+            path = upload([file for key, file in requests.FILES.items()])
+            os = int(requests.POST.get('os'))
+            tipo_item = int(requests.POST.get('tipo_item'))
+            button = requests.POST.get('button')
+            if button == 'Verificar Arquivos':
+                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
+            elif button == 'Enviar Arquivos':
+                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
+            elif button == 'Gerar LD':
+                task = task_gera_ld.delay(os, tipo_item, path, user_info, 'gera')
+            elif button == 'Upload New':
+                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'rev')
+            elif button == 'Upload Letra':
+                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'comm')
+            requests.session['task_id'] = task.task_id
+            return render(requests, 'bar.html', {'task_id': task.task_id})
+        context = {'tipo_item':[(30024, 'Documento de Projeto'), (30029, 'Documento Externo')],
+                   'os':[2121, 2123, 2140], 'doc':doc}
+        return render(requests, 'portal_doc.html', context)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

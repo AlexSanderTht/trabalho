@@ -28,6 +28,8 @@ from requests import get, put, post
 from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
 from win32com.client import Dispatch
 from celery import shared_task
+from celery._state import _task_stack
+from celery_progress.backend import ProgressRecorder
 
 from .a1ferramentas_a1rev import create_path
 from .models import  new_report, new_document, update_report, verify_doc_version, ProgressTask
@@ -50,10 +52,15 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.5.0'
+    tool_version = '2.6.0'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
-    def verify_input(self, **kwargs):
+    def __call__(self, *args, **kwargs):
+        """In celery task this function call the run method, here you can
+        set some environment variable before the run of the task"""
+        # Variavéis de ambiente.
+        self.progress = ProgressRecorder(self)
+        self.start_task()
         self.tipo_item = kwargs.get('tipo_item')
         greendocs = kwargs.get('greendocs', 1)
         self.projeto = self.item_map.get(self.tipo_item, None)
@@ -65,6 +72,8 @@ class Robodoc(ProgressTask):
             raise Exception(f'Erro 0: o tipo_item {self.tipo_item} não foi mapeado.')
         if not self.ambiente:
             raise Exception(f'Erro 1: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
+        # Variáveis do celery.
+        return self.run(*args, **kwargs)
 
     def download_doc(self, nome_doc):
         """
@@ -158,7 +167,7 @@ class Robodoc(ProgressTask):
                         file = self.download_doc(x['Nome_Documento'])
                         base_name = ospath.basename(file)
                         #Checa se o arquivo em pendência já não foi verificado na versão atual do robodoc.
-                        if verify_doc_version(x['Nome_Documento'], self.robodoc_version):
+                        if verify_doc_version(x['Nome_Documento'], self.tool_version):
                             list_dir.append((base_name, os_doc))
                         c+=1
                         self.update_progress(c, 'Verificando as pendências.')
@@ -287,6 +296,7 @@ class Robodoc(ProgressTask):
                     else:
                         raise Exception('Erro x: Falha ao obter o número da revisão')
             else:
+                response_doc = request1.json()
                 if type(response_doc) == list:
                     response_doc = response_doc[0]
                 request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
@@ -477,7 +487,7 @@ class Robodoc(ProgressTask):
                     if base_name in path_name:
                         dsapp.CloseDocument(path_name, False)
                         done = False
-                if done or (time()-done_time0) > 15:
+                if done or (time()-done_time0) > 20:
                     break
             remove(file)
             text_data += '\n\n'
@@ -817,6 +827,8 @@ class Robodoc(ProgressTask):
             Texto que será adicionado no corpo do email.
         email_to : list
             Lista com os endereços de email que receberão a mensagem.
+        subject : str
+            Mensagem que será exibida no título.
         """
         message = MIMEMultipart()
         env_email = 'robodoc@a1.ind.br'
@@ -842,7 +854,7 @@ class Robodoc(ProgressTask):
             server.starttls(context=context)  # Secure the connection
             server.sendmail(env_email, emails, corpo.encode('utf-8'))
 
-    def check_files(self, user, **kwargs):
+    def check_files(self, user):
         """
         Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
         ao final retorna um relatório do que foi revisado.
@@ -854,7 +866,6 @@ class Robodoc(ProgressTask):
 
         """
         self.start_task()
-        self.verify_input(**kwargs)
         time0 = time()
         #Cria a lista de documentos
         list_docs, auto_check = self.get_docs()
@@ -869,11 +880,11 @@ class Robodoc(ProgressTask):
                            f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
                            'e que ainda não foram verificados em um intervalo de 20min\n\n')
             tam = len(list_docs)
-            c = 0
             arq = 1
-            self.new_progress(tam*6)
             for file, nome_doc, os_doc, clear in list_docs:
                 print(f'[RoboDoc] Verificação do arquivo {file}')
+                self.new_progress(6)
+                c = 0
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 ext = ospath.splitext(file)[-1].lower()
                 greendocs_data, nome_doc = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
@@ -987,7 +998,7 @@ class Robodoc(ProgressTask):
         num_os = response_doc['Numero_da_OS']
         return nome_doc, num_rev, nome_atividade, num_os
 
-    def upload_files(self, user=('robodoc', 'A1 teste', 'sea'), **kwargs):
+    def upload_files(self, user):
         """
         Aumenta o número da revisão e faz o upload do documento.
 
@@ -997,8 +1008,6 @@ class Robodoc(ProgressTask):
             Tupla contendo (usuario, Nome Usuario, grupo ao qual pertence).
 
         """
-        self.start_task()
-        self.verify_input(**kwargs)
         report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
                                'Upload de documentos')
         if not self.path:
@@ -1094,12 +1103,12 @@ class Robodoc(ProgressTask):
         return 'Done'
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5)
-def task_check_files(self, user, **kwargs):
-    return self.check_files(user, **kwargs)
+def task_check_files(self, user, *args, **kwargs):
+    return self.check_files(user)
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5)
-def task_upload_files(self, user, **kwargs):
-    return self.upload_files(user, **kwargs)
+def task_upload_files(self, user, *args, **kwargs):
+    return self.upload_files(user)
 
             
 
