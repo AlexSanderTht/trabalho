@@ -23,7 +23,7 @@ from .a1ferramentas_a1rev import create_path, rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
-from .a1ferramentas_a1listdoc import a1_fer_list_doc #Importa a classe do list_doc
+from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds
 from .models import cons_tipos, update_task_worker
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 
@@ -390,19 +390,19 @@ def portal_doc(requests):
             doc = False
         if requests.method == 'POST':
             path = upload([file for key, file in requests.FILES.items()])
-            os = requests.POST.get('os')
-            tipo_item = requests.POST.get('tipo_item')
+            os = int(requests.POST.get('os'))
+            tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
             if button == 'Verificar Arquivos':
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             elif button == 'Enviar Arquivos':
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
             elif button == 'Gerar LD':
-                pass
+                task = task_gera_ld.delay(os, tipo_item, path, user_info, 'gera')
             elif button == 'Upload New':
-                pass
+                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'rev')
             elif button == 'Upload Letra':
-                pass
+                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'comm')
             requests.session['task_id'] = task.task_id
             return render(requests, 'bar.html', {'task_id': task.task_id})
         context = {'tipo_item':[(30024, 'Documento de Projeto'), (30029, 'Documento Externo')],
