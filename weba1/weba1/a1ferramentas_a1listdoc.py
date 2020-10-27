@@ -93,11 +93,6 @@ class A1FerListDoc(ProgressTask):
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
         self.dir_FILE = args[2]
-        print(ospath.isfile(self.dir_FILE))
-        if ospath.isfile(self.dir_FILE): #Se o usuário enviou apenas um arquivo
-            self.dir_FILE = ospath.dirname(self.dir_FILE.replace) #Retira o arquivo do final do caminho enviado
-            
-        print(self.dir_FILE)
         self.bar = "------------------------------------------------------------------------------"
         self.fx = args[5]
         self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br', 'I':'instrumentacao@a1.ind.br', 'E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
@@ -435,22 +430,18 @@ class A1FerListDoc(ProgressTask):
         files = listdir(dir_doc) #Recebe todos os arquivos da pasta
         n_arq = 0; qtd_grs = 0 #Dados utilizados na barra de progresso
         
-        self.all_grs = [] #Cria a lista de quem deve ser estraído
+        all_grs = [] #Cria a lista de quem deve ser estraído
         for file in files: #Calcula o número de zips no diretório
-            if (".zip" in file) and (file[0:2]=="GR-"): #Se for uma GR  em pasta compactada
+            if (".zip" in file) and ("-" in file): #Se for uma GR  em pasta compactada
                 qtd_grs +=1
-                self.all_grs.append(file)
+                all_grs.append(file)
         
+        print(all_grs)
         self.total = qtd_grs
-        for gr in self.all_grs: #Varre o diretório arquivo por arquivo
-            with ZipFile(dir_doc+"/"+file) as myzip:
-                name_list = myzip.namelist()
-                for name in name_list:
-                    try: #Tenta descompactar
-                        myzip.extract(name, path=dir_doc+"/")
-                    except: #Se não conseguir, cria excessão 
-                        return False
-            
+        for gr in all_grs: #Varre o diretório arquivo por arquivo
+            with ZipFile(ospath.join(dir_doc,gr)) as myzip:
+                myzip.extractall(dir_doc)
+                    
             percent = round(100*n_arq/self.total,2)
             n_arq += self.update_progress(n_arq, f'Descompactando GRs: {percent}%') #Atualiza a barra de progresso
         return True
@@ -492,7 +483,7 @@ class A1FerListDoc(ProgressTask):
             lista.append(cod[1])
         return lista
         
-    def envia_email(self,docs, cadastro):
+    def envia_email(self,docs):
         """
         Envia e-mail automático para documentação a cada GR que é cadastrada 
         docs: Dicionário com as informações dos documentos cadastrados
@@ -806,8 +797,11 @@ class A1FerListDoc(ProgressTask):
     
         gera_novo = False; gera_cad = False; gera_rev = False # Variável de controle para gerar LD de docs cadastrados
         ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
-        FILE = self.dir_FILE.split("/")[-1]
-        dir_doc = self.dir_FILE.replace("/"+FILE,"") #Encontra apenas o diretório do documento, para posterior uso
+        
+        dir_doc = self.dir_FILE #Encontra apenas o diretório do documento, para posterior uso
+        if ospath.isfile(self.dir_FILE): #Se o usuário enviou apenas um arquivo
+            dir_doc = ospath.dirname(self.dir_FILE) #Retira o arquivo do final do caminho enviado
+            
         gera_letra = False #Variável de controle para gerar revisão comentada/letra
         qtd_gr = 0 # Armazena numero total de GRs na pasta
         gr_ok = 0 #Computa o numero de GRs já processadas
@@ -1318,8 +1312,7 @@ class A1FerListDoc(ProgressTask):
                         self.envia_email(disc_doc)
                     except Exception as ex: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
                         self.update_progress(1, f"Erro ao Enviar e-mails {ex}") #Atualiza a barra de progresso
-                        if not("connect" in str(ex)):
-                            self.relatorio.append("O ERRO AO ENVIAR E-MAILS FOI: {ex}")
+                        self.relatorio.append("O ERRO AO ENVIAR E-MAILS FOI: {ex}")
                         
                 #Informa o usuário
                 self.update_progress(1, "Processo finalizado! Para béns!") #Atualiza a barra de progresso
