@@ -154,7 +154,7 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute='*/20'),
         'args': (('robodoc', 'A1 teste', 'sea'), ),
         'kwargs': {'tipo_item':30024},
-        'options':{'time_limit':960}
+        'options':{'time_limit':960, 'expires':960}
     },
 }
 #    'pdms-verify-pnc': {
