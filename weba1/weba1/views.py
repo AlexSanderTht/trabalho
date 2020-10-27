@@ -267,7 +267,7 @@ def listdoc(requests):
                 return render(requests, 'bar.html', {'task_id': task.task_id})
             
         #list_unidade, list_os, list_tipo = load_cad()
-        tipos = [tipo.desc for tipo in cons_tipos()][1:-1]
+        tipos = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
         list_os, list_tipo = [2121, 2123, 2140], tipos
         dict_values = {'os':list_os, 'tipo':list_tipo}
         return render(requests, 'listdoc.html', dict_values)

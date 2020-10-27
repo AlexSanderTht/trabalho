@@ -47,7 +47,7 @@ from .models import list_doc_cons, ProgressTask
 from celery import shared_task
 versao = "ListDoc v2.0.0 - WEB"
 
-class A1_Fer_List_Doc(ProgressTask):
+class A1FerListDoc(ProgressTask):
     
     def __call__(self, *args, **kwargs):
         """In celery task this function call the run method, here you can
@@ -86,7 +86,7 @@ class A1_Fer_List_Doc(ProgressTask):
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
         self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
         self.num_os = args[0]
-        self.tipo_item = 30029#args[1] #Converter para numero
+        self.tipo_item = args[1] #Converter para numero
         self.main_url = main
         self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
@@ -1346,10 +1346,10 @@ class A1_Fer_List_Doc(ProgressTask):
             if not((".zip" in arqs[i] and not arqs[i][2] == "-") or (".xls" in arqs[i] and arqs[i][2] == "-")): #Verifica novamente se o arquivo não encontrado não é uma LD
                 self.relatorio.append(arqs[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
         
-@shared_task(bind=True, base=A1_Fer_List_Doc, name='a1_fer_list_doc.gera_LD')
+@shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
     return self.gera_ld()
 
-@shared_task(bind=True, base=A1_Fer_List_Doc, name='a1_fer_list_docs.upload_lds')
+@shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_docs.upload_lds')
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
