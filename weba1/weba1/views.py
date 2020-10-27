@@ -242,14 +242,14 @@ def a1tip(requests):
 
 def listdoc(requests):
     user_info = verify_user(requests)
-    if user_info in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             ld_files = upload(requests.FILES.getlist('ld_files'))
             rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
             comm_files = upload(requests.FILES.getlist('letra_file')) #Apenas arquivo com planilha do excel
             os = requests.POST.get('os')
             tipo = requests.POST.get('tipo')
-            ambiente = requests.POST.get('ambiente')
+            ambiente = requests.POST.get('ambiente',1)
             user = requests.session.get('username')
             if ld_files:
                 task = task_gera_ld.delay(os, tipo, ld_files, ambiente, user, 'gera')
@@ -267,7 +267,7 @@ def listdoc(requests):
                 return render(requests, 'bar.html', {'task_id': task.task_id})
             
         #list_unidade, list_os, list_tipo = load_cad()
-        tipos = [tipo.desc for tipo in cons_tipos()]
+        tipos = [tipo.desc for tipo in cons_tipos()][1:-1]
         list_os, list_tipo = [2121, 2123, 2140], tipos
         dict_values = {'os':list_os, 'tipo':list_tipo}
         return render(requests, 'listdoc.html', dict_values)

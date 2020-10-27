@@ -29,7 +29,7 @@ https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-7993&T
 @author: marcelo.filho
 """
 
-from os import listdir#, path as ospath
+from os import listdir, path as ospath
 import xlrd# Permite carregar excel
 import numpy as np
 from pandas import DataFrame, ExcelFile
@@ -37,18 +37,17 @@ from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from zipfile import ZipFile
 from datetime import date, timedelta, datetime
-from time import sleep, strftime
+from time import strftime
 import smtplib#ssl #Permite envio automágico de emails
 #from email import encoders
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from .models import list_doc_cons
+from .models import list_doc_cons, ProgressTask
 from celery import shared_task
-from django_celery_results.models import TaskResult
-from celery._state import _task_stack
+versao = "ListDoc v2.0.0 - WEB"
 
-class a1_fer_list_doc():
+class A1_Fer_List_Doc(ProgressTask):
     
     def __call__(self, *args, **kwargs):
         """In celery task this function call the run method, here you can
@@ -76,65 +75,41 @@ class a1_fer_list_doc():
         self.sleep_duration = kwargs.get('duration')
         self.progress = ProgressRecorder(self)
         
+        print(f'Argumentos recebidos: {args}')
+        if args[3] == 1:
+            main = 'greendocs.a1.ind.br'
+        else:
+            main = 'a1.hom.greendocs.net'
+        
         self.user_final = args[4] #Declara o nome completo do usuário
         self.email = f'{self.user_final.split(" ")[0]}.{self.user_final.split(" ")[-1]}@a1.ind.br'
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
-        self.authen = self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD
+        self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
         self.num_os = args[0]
-        self.tipo_item = args[1] #Converter para numero
-        self.main_url = args[3]
+        self.tipo_item = 30029#args[1] #Converter para numero
+        self.main_url = main
         self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
-        self.dir_FILE = args[5]
-        self.arq_blank_new = [] #Relatório dos arquivos em branco
+        self.dir_FILE = args[2]
+        print(ospath.isfile(self.dir_FILE))
+        if ospath.isfile(self.dir_FILE): #Se o usuário enviou apenas um arquivo
+            self.dir_FILE = ospath.dirname(self.dir_FILE.replace) #Retira o arquivo do final do caminho enviado
+            
+        print(self.dir_FILE)
         self.bar = "------------------------------------------------------------------------------"
-        self.fx = args[6]
+        self.fx = args[5]
+        self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br', 'I':'instrumentacao@a1.ind.br', 'E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
     
         #Variáveis da barra de progresso
         self.total = 1
         self.sleep_duration = 1
         self.progress = ProgressRecorder(self)
         #Variáveis do celery.
-        _task_stack.push(self)
-        self.push_request(args=args, kwargs=kwargs)
-        try:
-            return self.run(*args, **kwargs)
-        finally:
-            self.pop_request()
-            _task_stack.pop()
+        self.start_task()
+        return self.run(*args, **kwargs)
 
-    def start_task(self):
-        if not self.request.called_directly:
-            self.progress.set_progress(0, 1, 'iniciando a tarefa...')
-            task_id = self.request.id
-            query = TaskResult.objects.get(task_id=task_id)
-            if query:
-                self.progress.set_progress(1, 1, 'Tarefa iniciada.')
-            else:
-                self.progress.set_progress(1, 1, 'Falha ao iniciar a tarefa.')
-                raise Exception('O id da tarefa não foi encontrado no banco de dados.')
-        else:
-            print(1, 1, 'A tarefa não foi criada, o progresso será exibido no console.')
-
-
-    def new_progress(self, total, sleep_duration=None):
-        self.total = total
-        self.sleep_duration = sleep_duration
-
-    def update_progress(self, current, description=''):
-        current = min(current, self.total)
-        if not self.request.called_directly:
-            self.progress.set_progress(current, self.total, description)
-        else:
-            print(current, self.total, description)
-        if self.sleep_duration:
-            sleep(self.sleep_duration)
-        if current < self.total:
-            return current + 1
-
-    
     def auth_gd(self): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
         #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e sehha
         try:
@@ -142,8 +117,7 @@ class a1_fer_list_doc():
                 gr_auth = file.read()
         except:
             self.relatorio.append('Erro 0: Selecione um arquivo válido (NOME = greendocs.txt) com novo login/senha master do GD!')
-        
-        gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
+            #gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
         self.authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
         
     def m_rev(self,rev,rev_gd):
@@ -309,8 +283,14 @@ class a1_fer_list_doc():
                         rev_maior = (int(rev) >= int(rev_gd))
         return rev_maior
                     
-    def cons_nome(self,documento, rev): #Essa função consulta cadastro por meio do nome fornecido  
+    def cons_nome(self,documento,rev): #Essa função consulta cadastro por meio do nome fornecido  
         """
+        documento: STR
+            código do documento proveniente da GR
+        rev: STR
+            Número da revisão, pode ser 1, 1.1, A, A.1, 1_comm, 1*, etc...
+        ------
+        Return:
         Existem seis possíveis retornos para essa função:
         True - Significa que a consulta funcionou e o arquivo já foi cadastrado e está apto a ser atualizado 
         False - Caso o documento não seja encontrado no sistema ou os parâmetros da requisição sejam incorretos
@@ -368,7 +348,7 @@ class a1_fer_list_doc():
                     if self.m_rev(rev,rev_gd):
                         return True
                     else:          
-                        self.relatorio.append(f"Revisão recebida na GR: {rev}")
+                        self.relatorio.append(f"Revisão recebida na GR: {rev} é menor que a cadastrada no greendocs {rev_gd}")
                         return "REV"
                 else:
                     return "OS ERRADA"
@@ -531,7 +511,8 @@ class a1_fer_list_doc():
         for disciplina in docs["disciplina"].drop_duplicates(): #Varre os dados da mesma disciplina dentro do OF
             
             dict_disc = docs[docs["disciplina"]==disciplina] #Cria o dicionário da disciplina em questão
-            emails = [] #Lista com os emails de grupos
+            emails = [] #Cria ou limpa a Lista dos emails de grupos
+            emails.append(self.dict_mail[disciplina[0]])
             
             #Quebra as colunas desse dicionário
             cods_gr = self.tuple_lista(dict_disc["codigo_gr"]) #Coleta apenas a coluna com os codigos da GR
@@ -549,7 +530,7 @@ class a1_fer_list_doc():
                 texto += f"Código do Documento: {cods[i]}{nl}Revisão: {revs[i]}{nl}Título do Documento: {titulos[i]}{nl}"
                 texto += f"Finalidade: {finalidades[i]}{nl}Tag do Documento: {tags[i]}{nl}Código da GR: {cods_gr[i]}{nl}{self.bar}{nl}"
             
-            texto += "\nE-mail automático enviado pela ferramenta A1_List_Doc."
+            texto += f"\nE-mail automático enviado pela ferramenta A1_{versao}"
             emails.append("documentos@a1.ind.br")
             
             if not(self.email in emails): #Evita que um email seja inserido duas vezes
@@ -577,7 +558,7 @@ class a1_fer_list_doc():
         message["Auto-Submitted"] = "yes"
         message["X-Auto-Response-Suppress"] = "OOF, DR, NDR, RN, NRN"
         message["Procedence"]= "bulk"
-        message["X-A1-App"] = "ListDoc v1.7.0"
+        message["X-A1-App"] = versao
         message.attach(MIMEText(texto, "plain")) #Anexa a mensagem ao e-mail
         
         #context = ssl.create_default_context()
@@ -590,12 +571,9 @@ class a1_fer_list_doc():
         """
         Tal função realiza upload dos dois tipos de listas no greendocs, tanto as Novas quantos as com revisão letra em formato de LD.
         """
-        #globa tipo_item, authen, user_final, os, cadastro, pasta, main_url, header, hj
-        
         lista_novos = ""
         disc_doc = DataFrame({})
         windup = True  # Variável de controle do tipo de LD
-        #disciplinas = self.cadastro.parse(sheet_name=1) #Carrega o book das disciplinas
     
         try:
             FILE = self.dir_FILE.split('/')[-1] #Recebe nome da LD com extensão
@@ -755,14 +733,14 @@ class a1_fer_list_doc():
                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                 r = put(url,files=up,auth=self.authen)
                                 if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text))): #Se der erro de upload ele vai para o TXT
-                                    self.arq_blank_new.append(f"O arquivo {arq_lin} de código: {cod} Apresentou no Upload o status: \n{r.text} Cod.req = {r.status_code}\nGR: {cod_gr}")
+                                    self.Relatorio_Erros_LD.append(f"O arquivo {arq_lin} de código: {cod} Apresentou no Upload o status: \n{r.text} Cod.req = {r.status_code}\nGR: {cod_gr}")
                                 else: #Se n deu erro, coloca codigo e disciplina na lista
                                     if self.main_url == "greendocs.a1.ind.br":
                                         data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
                                                                "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
                                         disc_doc = disc_doc.append(data_doc,ignore_index=True)
                             except Exception as ex:
-                                self.arq_blank_new.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex)+"\nGR = "+str(cod_gr))
+                                self.Relatorio_Erros_LD.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}\nDevido ao erro: {ex}\nGR = {cod_gr}")
                             
                             # Lança a disciplina individualmente
                             disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
@@ -787,7 +765,7 @@ class a1_fer_list_doc():
                         
                         n_doc = self.update_progress(n_doc, f"Subindo documentos de {FILE}, {n_doc}/{f}") #Atualiza a barra de progresso
                     else:
-                        self.arq_blank_new.append(arq_tx_new) #Incrementa lista dos arquivos que não estão com nomes nas LDS
+                        self.Relatorio_Erros_LD.append(arq_tx_new) #Incrementa lista dos arquivos que não estão com nomes nas LDS
                 
                 #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
                 #ldcad = DataFrame({"COD":[dir_doc+"/"+nome_lista+".xlsx"],"DATA":[hj],"USER":[user_final]})
@@ -799,17 +777,16 @@ class a1_fer_list_doc():
                         self.update_progress(1, "Enviando Emails")
                         self.envia_email(disc_doc)
                     except: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
-                        self.update_progress(1, "Erro ao enviar Emails") 
-                        sleep(2)
+                        self.update_progress(1, "Erro ao enviar Emails")
             else:
                 raise Exception("Aviso: Você deve gerar e cadastrar no Greendocs a Lista de Documentos antes de realizar o Upload!")
                 return
         else:
             raise Exception("Aviso","Não foi gerada uma LD com novos documentos na pasta selecionada")
             return
-        if len(self.arq_blank_new) > 0: #Se a lista de documentos cagados for maior que zero, então:
-            self.relatorio.append(f"Erro de preenchimento: Os arquivos a seguir não constam em nenhuma das LDs {self.arq_blank_new}\nOs demais foram carregados com sucesso!")
-            self.salva_txt(dir_doc, self.arq_blank_new, "Arquivos_N_carregados_") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
+        if len(self.Relatorio_Erros_LD) > 0: #Se a lista de documentos cagados for maior que zero, então:
+            self.relatorio.append(f"Erro de preenchimento: Os arquivos a seguir não constam em nenhuma das LDs {self.Relatorio_Erros_LD}\nOs demais foram carregados com sucesso!")
+            self.salva_txt(dir_doc, self.Relatorio_Erros_LD, "Arquivos_N_carregados_") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
             return
         else:
             self.relatorio.append("Aviso","Todos os Uploads foram realizados com Sucesso!")
@@ -851,7 +828,7 @@ class a1_fer_list_doc():
             
             try:
                 FILES = listdir(dir_doc)
-                FILE.sort()
+                FILES.sort()
             except Exception as ex:
                 raise Exception(f"Erro Fatal: Status do Erro = {ex}")
             ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
@@ -926,7 +903,7 @@ class a1_fer_list_doc():
                                 #Tratando as revisões com formatação errônea
                                 rev_doc = str(lis_doc.cell(rowx=i,colx=10).value)
                                 #Comentário na revisão que indica se é ou não comentado
-                                comentado = (("Com" in rev_doc) or ("com" in rev_doc) or ("COMM" in rev_doc)
+                                comentado = (("Com" in rev_doc) or ("com" in rev_doc) or ("COMM" in rev_doc) or
                                              ("Comm" in rev_doc) or ("*" in rev_doc) or ("CMM" in rev_doc))
                                 rev_and = ("_CMM" in rev_doc or "_APP" in rev_doc or "_CE_H" in rev_doc or "CE_A" in rev_doc)# Revisao com comentário da Andritz
                                 if ("_" in rev_doc) and not(comentado): 
@@ -964,7 +941,7 @@ class a1_fer_list_doc():
                                     pass
                                 
                                 cod_gr = str(lis_doc.cell(rowx=5,colx=1).value) #Recebe o código da GR
-                                dt_gr = lis_doc.cell_value(rowx=6,colx=1)#.value #Recebe a data da GR 
+                                dt_gr = lis_doc.cell_value(rowx=6,colx=1) #.value #Recebe a data da GR 
                                 
                                 try: #Tenta as conversões da data
                                     dt_gr1 = datetime(*xlrd.xldate_as_tuple(dt_gr, book.datemode))
@@ -1028,12 +1005,14 @@ class a1_fer_list_doc():
                                 if rev_and: #Se a revisão veio da Andritz, rev do cliente 1 vira a que veio da GR
                                     rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value).replace("%2B","")
                                 
+                                cons_cod = self.cons_nome(cod,rev_doc); cons_cl1 = self.cons_nome(n_cliente_1,rev_doc); cons_cl2 = self.cons_nome(n_cliente_2,rev_doc)
+                                
                                 #A condição em cascata verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
-                                if (self.cons_nome(cod,rev_doc) == False):
+                                if (cons_cod == False):
                                     
-                                    if (self.cons_nome(n_cliente_1,rev_doc) == False):
+                                    if (cons_cl1 == False):
                                         
-                                        if (self.cons_nome(n_cliente_2,rev_doc) == False):
+                                        if (cons_cl2 == False):
                                             
                                             #Gerando o DataFrame de documentos novos com as informações da linha, uma linha por vez
                                             df1 = DataFrame(({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
@@ -1072,14 +1051,14 @@ class a1_fer_list_doc():
                                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                                 r = put(urlf,files=up,auth=self.authen)
                                                 if "3" in r.text or "404" in r.text or ". Path " in r.text:
-                                                    self.arq_blank_new.append(f'O arquivo ({arq_lin}) NOVO de código: {cod} Retornou no Update os dados: {r.text}\nCod.req = {r.status_code}\nGR: {FILE.strip(".xlsx")}')
+                                                    self.Relatorio_Erros_LD.append(f'O arquivo ({arq_lin}) NOVO de código: {cod} Retornou no Update os dados: {r.text}\nCod.req = {r.status_code}\nGR: {FILE.strip(".xlsx")}')
                                                 else: #Se n deu erro, coloca codigo e disciplina na lista
                                                     if self.main_url == "greendocs.a1.ind.br":
                                                         data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
                                                                            "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
                                                         disc_doc = disc_doc.append(data_doc,ignore_index=True)
                                             except Exception as ex:
-                                                self.arq_blank_new.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex))
+                                                self.Relatorio_Erros_LD.append("Não foi possível carregar o arquivo: "+str(arq_lin)+" De cod = "+str(cod)+"\nDevido ao erro: "+str(ex))
                                             
                                             # Lança a disciplina individualmente
                                             disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
@@ -1116,36 +1095,38 @@ class a1_fer_list_doc():
                                                  "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                 ld = ld.append(df,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                 
-                                try: #Se a revisão do arquivo não for numérica, um dataframe é gerado para ser salvo depois em .xls
-                                    int(rev_doc)
-                                except:
-                                    if((self.cons_nome(cod,rev_doc)== "Letra" or self.cons_nome(n_cliente_1,rev_doc)== "Letra" or 
-                                       self.cons_nome(n_cliente_2,rev_doc)== "Letra" or "Commented" in rev_doc or 
-                                       finalidade_final == "Com Comentários") and comentado): #Testes realizados para para verificar se foi comentado,
-                                        #== "Letra" para verificar se foi comentado,
-                                        # como está ele só vê se ta cad
-                                        df3 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
-                                                         "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
-                                                         "NOME DOC":[titulo], "CATEGORIA":[np.nan],
-                                                         "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
-                                                         "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
-                                        ld3 = ld3.append(df3,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                                        gera_letra = True
-                                        comment = True
-                                        self.relatorio.append(f"O código: {cod} apresenta revisão com letra e ainda por cima com finalidade 'Com Comentários'.")
-                                        next
+                                cons_cod = self.cons_nome(cod,rev_doc) #Nova consulta com código novo
+                                if((cons_cod == "Letra" or "Commented" in rev_doc or finalidade_final == "Com Comentários") and comentado): #Testes realizados para para verificar se foi comentado,
+                                    #"Letra" para verificar se foi comentado,como está ele só vê se ta cad
+                                    df3 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
+                                                     "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
+                                                     "NOME DOC":[titulo], "CATEGORIA":[np.nan],
+                                                     "DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
+                                                     "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                                    ld3 = ld3.append(df3,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+                                    gera_letra = True
+                                    comment = True
+                                    self.relatorio.append(f"O código: {cod} apresenta revisão com letra e ainda por cima com finalidade 'Com Comentários'.")
+                                    continue
                                 
-                                if (self.cons_nome(cod,rev_doc) == "conex"): #Se a função retornar conex, significa que houve algum problema de conexão, então o ciclo é interrompido
+                                if (cons_cod == "conex"): #Se a função retornar conex, significa que houve algum problema de conexão, então o ciclo é interrompido
                                     raise Exception("Aviso: O servidor do greendocs provavelmente está fora do ar, tente novamente mais tarde!")
                                     break
 
-                                if self.cons_nome(cod,rev_doc) == "REV":
+                                if cons_cod == "REV":
+                                    df4 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
+                                                     "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
+                                                     "NOME DOC":[titulo], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
+                                                     "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
+                                    ld4 = ld4.append(df4,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
+                                    gera_rev = True
+                                    self.relatorio.append("\n\nO doc de cod = {cod} apresenta revisão menor ou igual no greendocs e será gerado em outra LD\n\n")
                                     rev_menor = True
+                                    continue #Vai ao próximo item do for e não realiza upload
                                 
                                 if ((cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor)): #Documentos já cadastrados com revisão maior
 
                                     gera_cad = True
-
                                     prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                                     pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
                                     campos_text = '{"Nome_Documento":"'+str(cod)+'","NomeAtividade":"Disponível para informação","Finalidade_do_documento":"'+str(finalidade_final)
@@ -1161,10 +1142,10 @@ class a1_fer_list_doc():
                                     self.relatorio.append("Campos da URL de Upload: {update_url}")
                                     nao_disp = "\nE não apresentou nome disponível, contudo foi cadastrada para análise em LD_TODOS e ld_cad. GR: "
                                     
-                                    if self.cons_nome(cod,rev_doc)=="OS ERRADA": # Se o item estiver na OS errada, cria novo com método POST
+                                    if cons_cod == "OS ERRADA": # Se o item estiver na OS errada, cria novo com método POST
                                         #verifica se o cliente 1 está vazio e associa ao cod se n estiver
                                         if n_cliente_1: # Só verifica cons_name se exister cliente 1
-                                            if not(self.cons_nome(n_cliente_1,rev_doc)): # Se não estiver cadastrado
+                                            if not(cons_cl1): # Se não estiver cadastrado
                                                 new_gr_url = update_url.replace(cod,n_cliente_1)
                                                 new_gr_url = new_gr_url.replace('Numero_do_cliente":"'+str(n_cliente_1)+'",','Numero_do_cliente":"'+str(cod)+'",')
                                                 req_pdate = post(new_gr_url, auth=self.authen, headers = self.header)
@@ -1172,16 +1153,16 @@ class a1_fer_list_doc():
                                                 cod = n_cliente_1
                                             else: # Tenta com o cliente 2 se existir
                                                 if n_cliente_2: # Tenta com o cliente 2 se cliente 1 for vazio
-                                                    if not(self.cons_nome(n_cliente_2,rev_doc)): # Se não estiver cadastrado
+                                                    if not(cons_cl2): # Se não estiver cadastrado
                                                         new_gr_url = update_url.replace(cod,n_cliente_2)
                                                         new_gr_url = new_gr_url.replace('Numero_do_cliente":"'+str(n_cliente_2)+'",','Numero_do_cliente":"'+str(cod)+'",')
                                                         req_pdate = post(new_gr_url, auth=self.authen, headers = self.header)
                                                         cod = n_cliente_2 # Atualiza o código
                                                     else: #Se os dois forem vazios, gera log de erro
-                                                        self.arq_blank_new.append(f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}')
+                                                        self.Relatorio_Erros_LD.append(f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}')
                                                         continue #Pula ao próximo arquivo sem fazer upload
                                         elif n_cliente_2: # Tenta com o cliente 2 se cliente 1 for vazio
-                                            if not(self.cons_nome(n_cliente_2,rev_doc)): # Se não estiver cadastrado
+                                            if not(cons_cl2): # Se não estiver cadastrado
                                                 new_gr_url = update_url.replace(cod,n_cliente_2)
                                                 new_gr_url = new_gr_url.replace('Numero_do_cliente":"'+str(n_cliente_2)+'",','Numero_do_cliente":"'+str(cod)+'",')
                                                 req_pdate = post(new_gr_url, auth=self.authen, headers = self.header)
@@ -1194,7 +1175,7 @@ class a1_fer_list_doc():
                                                 
                                                 cod = n_cliente_2 # Atualiza o código
                                         else: #Se os dois forem vazios, gera log de erro
-                                            self.arq_blank_new.append(f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}')
+                                            self.Relatorio_Erros_LD.append(f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}')
                                             continue #Pula ao próximo arquivo sem fazer upload
                                     else: # Atualiza com metodo put
                                         #Update dos campos do arquivo
@@ -1227,7 +1208,7 @@ class a1_fer_list_doc():
 
                                         if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text)) or "<head>" in req_pdate.text): #Se der erro de upload ele vai para o TXT
                                             arq_blank = f"O arquivo ({arq_lin}) de cod: {cod} Apresentou no Upload: \n\n{r.text}\n\n Cod.req = {r.status_code}\nGR: {FILE.strip('.xlsx')}"
-                                            self.arq_blank_new.append(arq_blank)
+                                            self.Relatorio_Erros_LD.append(arq_blank)
                                             next #Pula ao próximo arquivo sem fazer upload
                                         else: #Se n deu erro, coloca codigo e disciplina na lista
                                             if self.main_url == "greendocs.a1.ind.br": # se estiver na produção
@@ -1236,7 +1217,7 @@ class a1_fer_list_doc():
                                                 disc_doc = disc_doc.append(data_doc,ignore_index=True)
                                             
                                     except Exception as ex:
-                                        self.arq_blank_new.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}\nDevido ao erro: {ex}\nGR: {FILE.strip('.xlsx')}")
+                                        self.Relatorio_Erros_LD.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}\nDevido ao erro: {ex}\nGR: {FILE.strip('.xlsx')}")
                                         next #Pula ao próximo arquivo sem fazer upload
                                         
                                     #Gerando o DataFrame com as informações da linha, uma linha por vez
@@ -1246,16 +1227,8 @@ class a1_fer_list_doc():
                                                      "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                     ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                 
-                                elif rev_menor: #Se a revisão for menor ou igual, append no dataframe
-                                    df4 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
-                                                     "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
-                                                     "NOME DOC":[titulo], "CATEGORIA":[np.nan],"DESC. CATEGORIA":[np.nan],"DATA_GR":[data_gr],"CÓDIGO GR":[cod_gr], 
-                                                     "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
-                                    ld4 = ld4.append(df4,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
-                                    gera_rev = True
-                                    self.relatorio.append("\n\nO doc de cod = {cod} apresenta revisão menor ou igual no greendocs e será gerado em outra LD\n\n")
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
-                                self.arq_blank_new.append(f"Não houve correspondência do arquivo ({arq_tx}) de código {cod} na GR = {FILE.strip('.xlsx')}")
+                                self.Relatorio_Erros_LD.append(f"Não houve correspondência do arquivo ({arq_tx}) de código {cod} na GR = {FILE.strip('.xlsx')}")
                     
                     try:
                         tf = datetime.now() #Reeinicia a variável tf do tempo final da GR
@@ -1277,7 +1250,7 @@ class a1_fer_list_doc():
                 p = 0
                 if gera_novo == True: 
                     ld1.drop_duplicates() #Limpa as duplicatas na lista em questão
-                    ld1.to_excel(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o 
+                    ld1.to_excel(f'{dir_doc}/Lista_Doc_Novos_{nome_arq}.xlsx', sheet_name='LD', index=False) # Salva o 
                     #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
                     #ldcad = DataFrame({"COD":[dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx"],"DATA":[hj],"USER":[user_final]})
                     #cadastra_LD(ldcad)
@@ -1344,7 +1317,7 @@ class a1_fer_list_doc():
                         self.update_progress(1, "Enviando e-mails") #Atualiza a barra de progresso
                         self.envia_email(disc_doc)
                     except Exception as ex: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
-                        self.update_progress(1, "Erro ao Enviar e-mails") #Atualiza a barra de progresso
+                        self.update_progress(1, f"Erro ao Enviar e-mails {ex}") #Atualiza a barra de progresso
                         if not("connect" in str(ex)):
                             self.relatorio.append("O ERRO AO ENVIAR E-MAILS FOI: {ex}")
                         
@@ -1352,11 +1325,17 @@ class a1_fer_list_doc():
                 self.update_progress(1, "Processo finalizado! Para béns!") #Atualiza a barra de progresso
                 self.relatorio.append("A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
             else:
-                self.relatorio.append("Erro!","Nenhuma das LD´s foram geradas")
+                self.relatorio.append("Nenhuma das LD´s foram geradas")
         
-        if len(self.arq_blank_new) > 0: #Se a lista de documentos cagados for maior que zero, então:
-            self.Relatorio_Erros_LD.append("Erro de preenchimento","Os arquivos a seguir não constam em nenhuma das LDs ou não foram carregados corretamente" + str(self.arq_blank_new))
-            self.salva_txt(dir_doc, self.arq_blank_new, "Relatorio_Erros_LD") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
+        if len(self.Relatorio_Erros_LD) > 0: #Se a lista de documentos cagados for maior que zero, então:
+            self.Relatorio_Erros_LD.append(f"Os arquivos a seguir não constam em nenhuma das LDs ou não foram carregados corretamente {self.Relatorio_Erros_LD}")
+            self.salva_txt(dir_doc, self.Relatorio_Erros_LD, "Relatorio_Erros_LD") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
+        if len(self.relatorio) > 0:
+            self.salva_txt(dir_doc,self.relatorio, "Relatorio_Geral")
+        if len(self.relatorio_verify) > 0:
+            self.salva_txt(dir_doc,self.relatorio_verify, "Relatorio_Pendencias")
+        if len(self.relatorio_tempo) > 0:
+            self.salva_txt(dir_doc,self.relatorio_tempo, "Relatorio_Tempo")
         
         sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão retornados nas respectivas LDs"
         self.update_progress(1, sucess) #Atualiza a barra de progresso
@@ -1367,10 +1346,10 @@ class a1_fer_list_doc():
             if not((".zip" in arqs[i] and not arqs[i][2] == "-") or (".xls" in arqs[i] and arqs[i][2] == "-")): #Verifica novamente se o arquivo não encontrado não é uma LD
                 self.relatorio.append(arqs[i]+"\n\n") #Escreve o arquivo em uma nova linha e pula uma
         
-@shared_task(bind=True, base=a1_fer_list_doc, name='a1_fer_list_doc.gera_LD')
+@shared_task(bind=True, base=A1_Fer_List_Doc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
-    return self.gera_LD()
+    return self.gera_ld()
 
-@shared_task(bind=True, base=a1_fer_list_doc, name='a1_fer_list_docs.upload_lds')
+@shared_task(bind=True, base=A1_Fer_List_Doc, name='a1_fer_list_docs.upload_lds')
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
