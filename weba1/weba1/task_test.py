@@ -101,6 +101,8 @@ def dwg_task(self):
     #Abre e fecha o documento.
     progress.set_progress(2, 3, 'Abrindo o documento')
     dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
+    name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
+    print(name_list)
     progress.set_progress(3, 3, 'Fechando o documento')
     dsapp.CloseDocument(dsdoc.GetPathName(), True)
     return 'Done'

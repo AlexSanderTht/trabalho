@@ -120,7 +120,7 @@ class Robodoc(ProgressTask):
         Returns
         -------
         list_docs : list
-            Lista com contendo a tupla (caminho do arquivo, nome do arquivo, OS).
+            Lista com contendo a tupla (caminho do arquivo, nome do arquivo).
 
         """
         self.new_progress(2)
@@ -157,7 +157,7 @@ class Robodoc(ProgressTask):
             request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             # Faz o download dos arquivos
             self.path = create_path()
-            for request, os_doc in [(request1, os1), (request2, os2)]:
+            for request in [request1, request2]:
                 if request.reason == 'OK':
                     response = request.json()
                     c=0
@@ -168,16 +168,16 @@ class Robodoc(ProgressTask):
                         base_name = ospath.basename(file)
                         #Checa se o arquivo em pendência já não foi verificado na versão atual do robodoc.
                         if verify_doc_version(x['Nome_Documento'], self.tool_version):
-                            list_dir.append((base_name, os_doc))
+                            list_dir.append(base_name)
                         c+=1
                         self.update_progress(c, 'Verificando as pendências.')
         else:
             #Lista todos os documentos dentro da pasta.
             if ospath.isfile(self.path):
-                list_dir = [(ospath.basename(self.path), os1)]
+                list_dir = [ospath.basename(self.path)]
                 self.path = ospath.dirname(self.path)
             elif ospath.isdir(self.path):
-                list_dir = [(x, os1) for x in listdir(self.path)]
+                list_dir = [x for x in listdir(self.path)]
             else:
                 raise Exception('Erro 4: A pasta informada não é um diretório válido.')
         #Prepara a lista de documentos para a etapa de verificação
@@ -187,7 +187,7 @@ class Robodoc(ProgressTask):
         tam = len(list_dir)
         self.new_progress(tam)
         self.update_progress(c, 'Listando os documentos.')
-        for x, os_doc in list_dir:
+        for x in list_dir:
             file = ospath.join(self.path, x)
             nome_doc = ospath.splitext(x)[0]
             ext = ospath.splitext(x)[-1]
@@ -203,15 +203,15 @@ class Robodoc(ProgressTask):
                                 if ext2 in supported_ext and '~$' not in sub_file:
                                     if first:
                                         #First substitui o campo observação pelo nome do arquivo e o status
-                                        list_docs.append((sub_file, nome_doc, os_doc, 'First'))
+                                        list_docs.append((sub_file, nome_doc, 'First'))
                                         first = False
                                     else:
                                         #Last concatena o campo observação com o nome do arquivo e o status
-                                        list_docs.append((sub_file, nome_doc, os_doc, 'Last'))
+                                        list_docs.append((sub_file, nome_doc, 'Last'))
                             zip_file.extractall(self.path)
                 else:
                     #Clear substitui o campo observação
-                    list_docs.append((file, nome_doc, os_doc, ''))
+                    list_docs.append((file, nome_doc,''))
             c += 1
             self.update_progress(c, 'Listando os documentos.')
         return list_docs, auto_check
@@ -238,7 +238,8 @@ class Robodoc(ProgressTask):
             Dicionário contendo as informações do greendocs que serão comparadas com o documento.
         nome_doc : str
             Atualização do nome do documento.
-
+        os_doc : str
+            Número da OS que o documento está cadastrado.
         """
         key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
         if self.tipo_item == 30083:
@@ -251,6 +252,7 @@ class Robodoc(ProgressTask):
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             response_id  = request2.json()
             response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+            os_doc = response_doc.get('Numero_da_OS', 'not found')
             greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento',
                                       'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor',
                                       'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))
@@ -304,6 +306,7 @@ class Robodoc(ProgressTask):
                 response_id  = request2.json()
                 response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
             #Possibilidade de não ter alguma chave.
+            os_doc = response_doc.get('Numero_da_OS', 'not found')
             greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                        'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
             greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
@@ -340,7 +343,7 @@ class Robodoc(ProgressTask):
                 greendocs_data[key] = greendocs_data[key].lower()
             else:
                 greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
-        return greendocs_data, nome_doc
+        return greendocs_data, nome_doc, os_doc
 
     def text_from_file(self, file):
         """
@@ -859,10 +862,15 @@ class Robodoc(ProgressTask):
         Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
         ao final retorna um relatório do que foi revisado.
 
+        Parameters
+        ----------
+        user : tuple
+            Tupla contendo (usuario, Nome usuario, grupo).
+
         Returns
         -------
-        zip_file : str
-            Caminho do arquivo zipado.
+        : str
+            Retorna 'Done'
 
         """
         self.start_task()
@@ -881,13 +889,13 @@ class Robodoc(ProgressTask):
                            'e que ainda não foram verificados em um intervalo de 20min\n\n')
             tam = len(list_docs)
             arq = 1
-            for file, nome_doc, os_doc, clear in list_docs:
+            for file, nome_doc, clear in list_docs:
                 print(f'[RoboDoc] Verificação do arquivo {file}')
                 self.new_progress(6)
                 c = 0
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 ext = ospath.splitext(file)[-1].lower()
-                greendocs_data, nome_doc = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
+                greendocs_data, nome_doc, os_doc = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 #Verifica o tipo de arquivo para obter os textos.
                 try:
