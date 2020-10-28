@@ -69,6 +69,7 @@ def dwg_to_pdf(self, path):
             settings.Printer = 'PDF'
             settings.Quality = 2  # Normal 300dpi
             settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+            settings.StyleTable = 'A1-Engenharia.ctb'
             settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
             settings.Orientation = 0  # Portrait
             settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
