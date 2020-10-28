@@ -111,17 +111,17 @@
     </script>
 </head>
 <body style="background-color: #f58c32">
-    <div style="overflow: scroll; width: 375px; height: 150px">
-        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="dropzone">
+    <div style="overflow: scroll">
+        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="dropzone" style="height: 50vh">
             {% csrf_token %}
             <div class="fallback">
             </div>
         </form>
     </div>
     <br>
-    <table style="background-color: #cccccc">
+    <table style="background-color: #cccccc; width: 100%">
         <tr>
-            <td>
+            <td style="width:300px;">
                 <label for="item" class="label-style">Selecione o tipo de documento:</label>
             </td>
             <td>
@@ -144,33 +144,39 @@
                 </select>
             </td>
         </tr>
+        <tr>
+            <td>
+                <div class="tab">
+                    <button class="tablinks custom-button" onclick="openTool(event, 'Robodoc')">Robodoc</button>
+                    {% if doc %}
+                        <button class="tablinks custom-button" onclick="openTool(event, 'Listdoc')">Listdoc</button>
+                    {% endif %}
+                </div>
+                <div id="Robodoc" class="tabcontent" style="height: 125px">
+                    {% if doc %}
+                        <input name="button" type="button" class="custom-button" value='Verificar Arquivos' onclick="clicked(this.value)" onmouseover="explainText('Verifica se o contéudo do documento está conforme o cadastro no greendocs.')" onmouseleave="setToNormal()">
+                    {% endif %}
+                    <input name="button" type="button" class="custom-button" value='Enviar Arquivos' onclick="clicked(this.value)" onmouseover="explainText('Verifica a atividade do documento e realiza o upload para o greendocs.')" onmouseleave="setToNormal()">
+                    <div id="explainText" class="label-style" style="font-size: 16px; font-weight: 400; padding: 1px">
+                        Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
+                    </div>
+                </div>
+                <div id="Listdoc" class="tabcontent" style="height: 125px">
+                    <input name="button" type="button" class="custom-button" value='Gerar LD' onclick="clicked(this.value)" onmouseover="explainText2('Esse botão descompacta as GRs e faz triagem dos documentos, classificando-os Em: Novos, Cadastrados, Comentados e Revisão menor.')" onmouseleave="setToNormal()">
+                    <input name="button" type="button" class="custom-button" value='Upload New' onclick="clicked(this.value)" onmouseover="explainText2('Faz upload das LDs de documentos com revisão menor ou igual a do greendocs, caso desejado pela LD_REV_MENOR_+num_gr.')" onmouseleave="setToNormal()">
+                    <input name="button" type="button" class="custom-button" value='Upload Letra' onclick="clicked(this.value)" onmouseover="explainText2('Upload dos arquivos de LD que apresentem revisão comentada no greendocs, linhas de documentos não desejadas para atualização devem ser deletadas.')" onmouseleave="setToNormal()">
+                    <div id="explainText2" class="label-style" style="font-size: 16px; font-weight: 400; padding: 1px">
+                        Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+           <td>
+               <img src="{% static "logo.png" %}" alt="logo" style="margin-top: 5px" class="custom-logo">
+           </td>
+        </tr>
     </table>
-    <br>
-    <div class="tab" >
-        <button class="tablinks custom-button" onclick="openTool(event, 'Robodoc')">Robodoc</button>
-        {% if doc %}
-            <button class="tablinks custom-button" onclick="openTool(event, 'Listdoc')">Listdoc</button>
-        {% endif %}
-    </div>
-    <div id="Robodoc" class="tabcontent" style="height: 125px">
-        {% if doc %}
-            <input name="button" type="button" class="custom-button" value='Verificar Arquivos' onclick="clicked(this.value)" onmouseover="explainText('Verifica se o contéudo do documento está conforme o cadastro no greendocs.')" onmouseleave="setToNormal()">
-        {% endif %}
-        <input name="button" type="button" class="custom-button" value='Enviar Arquivos' onclick="clicked(this.value)" onmouseover="explainText('Verifica a atividade do documento e realiza o upload para o greendocs.')" onmouseleave="setToNormal()">
-        <div id="explainText" class="label-style" style="font-size: 16px; font-weight: 400; padding: 1px">
-            Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
-        </div>
-    </div>
-    <div id="Listdoc" class="tabcontent" style="height: 125px">
-        <input name="button" type="button" class="custom-button" value='Gerar LD' onclick="clicked(this.value)" onmouseover="explainText2('Esse botão descompacta as GRs e faz triagem dos documentos, classificando-os Em: Novos, Cadastrados, Comentados e Revisão menor.')" onmouseleave="setToNormal()">
-        <input name="button" type="button" class="custom-button" value='Upload New' onclick="clicked(this.value)" onmouseover="explainText2('Faz upload das LDs de documentos com revisão menor ou igual a do greendocs, caso desejado pela LD_REV_MENOR_+num_gr.')" onmouseleave="setToNormal()">
-        <input name="button" type="button" class="custom-button" value='Upload Letra' onclick="clicked(this.value)" onmouseover="explainText2('Upload dos arquivos de LD que apresentem revisão comentada no greendocs, linhas de documentos não desejadas para atualização devem ser deletadas.')" onmouseleave="setToNormal()">
-        <div id="explainText2" class="label-style" style="font-size: 16px; font-weight: 400; padding: 1px">
-            Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
-        </div>
-    </div>
-    <img src="{% static "logo.png" %}" alt="logo" style="margin-top: 5px" class="custom-logo">
-
     <script type="text/javascript">
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {
@@ -185,7 +191,6 @@
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('tipo_item', document.getElementsByName('tipo_item')[0].value);
             formData.append('os', document.getElementsByName('os')[0].value);
-            formData.append('ambiente', document.getElementsByName('ambiente')[0].value);
             formData.append('button', button);});
             myDropzone.processQueue();
         }
