@@ -111,15 +111,15 @@
     </script>
 </head>
 <body style="background-color: #f58c32">
-    <div style="overflow: scroll">
-        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="dropzone" style="height: 50vh">
+    <div style="overflow: scroll; height: 50vh">
+        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="dropzone" style="min-height: 450px">
             {% csrf_token %}
             <div class="fallback">
             </div>
         </form>
     </div>
     <br>
-    <table style="background-color: #cccccc; width: 100%">
+    <table style="background-color: #cccccc; margin: auto">
         <tr>
             <td style="width:300px;">
                 <label for="item" class="label-style">Selecione o tipo de documento:</label>
@@ -172,7 +172,7 @@
             </td>
         </tr>
         <tr>
-           <td>
+            <td>
                <img src="{% static "logo.png" %}" alt="logo" style="margin-top: 5px" class="custom-logo">
            </td>
         </tr>
