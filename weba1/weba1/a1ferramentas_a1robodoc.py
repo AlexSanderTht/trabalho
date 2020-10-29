@@ -296,7 +296,8 @@ class Robodoc(ProgressTask):
                     if response_doc.get('NumeroRevisao'):
                         response_doc['Numero_Revisao'] = response_doc.pop('NumeroRevisao')
                     else:
-                        raise Exception('Erro x: Falha ao obter o número da revisão')
+                        response_doc['Numero_Revisao'] = 0
+                        #raise Exception('Erro 7: Falha ao obter o número da revisão')
             else:
                 response_doc = request1.json()
                 if type(response_doc) == list:
@@ -481,17 +482,8 @@ class Robodoc(ProgressTask):
             dxf_file = file.replace(file[-4:], '.dxf')
             dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
             #Fecha todos os documentos que tem o mesmo nome básico.
-            done_time0 = time()
-            while True:
-                done = True
-                dsdoc_list = dsapp.GetDocuments()
-                for dsdoc in dsdoc_list:
-                    path_name = dsdoc.GetPathName()
-                    if base_name in path_name:
-                        dsapp.CloseDocument(path_name, False)
-                        done = False
-                if done or (time()-done_time0) > 20:
-                    break
+            dsapp.CloseDocument(file, False)
+            dsapp.CloseDocument(dxf_file, False)
             remove(file)
             text_data += '\n\n'
             #Recupera os textos pelo dxf
@@ -561,7 +553,7 @@ class Robodoc(ProgressTask):
             pdf_file.close()
             remove(file)
         else:
-            raise Exception('Erro 7: Formato não suportado')
+            raise Exception('Erro 8: Formato não suportado')
         #Deixa todos os textos em caixa baixa.
         text_data = text_data.strip().lower()
         return text_data
@@ -587,7 +579,7 @@ class Robodoc(ProgressTask):
         request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception(f'Erro 8: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 9: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
         response_doc = request1.json()
         key = 'Resumo_da_Critica'
         if self.tipo_item == 30024:
@@ -812,7 +804,7 @@ class Robodoc(ProgressTask):
                f'&TipoItem={self.tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos+'}')
         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception('Erro 9: Falha ao alterar documento, o arquivo não foi alterado.')
+            raise Exception('Erro 10: Falha ao alterar documento, o arquivo não foi alterado.')
         reason = 'Campos do greendocs atualizados'
         if request1.reason == 'OK':
             reason = f'{reason} com sucesso.'
@@ -873,7 +865,6 @@ class Robodoc(ProgressTask):
             Retorna 'Done'
 
         """
-        self.start_task()
         time0 = time()
         #Cria a lista de documentos
         list_docs, auto_check = self.get_docs()
@@ -997,7 +988,7 @@ class Robodoc(ProgressTask):
         request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if not request_id.ok:
-            raise Exception('Erro 10: Falha ao obter o número da revisão.')
+            raise Exception('Erro 12: Falha ao obter o número da revisão.')
         num_rev = int(request_id.json()['Numero_Revisao'])
         if not num_rev:
             num_rev = 0
@@ -1019,7 +1010,7 @@ class Robodoc(ProgressTask):
         report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
                                'Upload de documentos')
         if not self.path:
-            raise Exception('Erro 12: Pasta não foi informada')
+            raise Exception('Erro 13: Pasta não foi informada')
         elif ospath.isfile(self.path):
             list_dir = [self.path]
         else:
@@ -1051,7 +1042,7 @@ class Robodoc(ProgressTask):
                            f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
                     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                     if not request1.ok:
-                        raise Exception('Erro 13: Falha ao alterar o fluxo.')
+                        raise Exception('Erro 14: Falha ao alterar o fluxo.')
                     # Verifica se o documento já foi finalizado para subir revisão
                     campos = f'"Usuario_elaborador":"{user[1]}"'
                     up = {'file': open(file, 'rb')} #Informa arquivo para Upload
@@ -1063,7 +1054,7 @@ class Robodoc(ProgressTask):
                                '&campos={'+campos+'}')
                         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                         if not request1.ok:
-                            raise Exception('Erro 14: Falha ao subir revisão')
+                            raise Exception('Erro 15: Falha ao subir revisão')
                         #Insere arquivo na nova revisão.
                         urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                         request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -1073,12 +1064,12 @@ class Robodoc(ProgressTask):
                                f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
                         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                         if not request1.ok:
-                            raise Exception('Erro 15: Falha ao atualizar campo')
+                            raise Exception('Erro 16: Falha ao atualizar campo')
                         #Atualiza o arquivo da revisão atual.
                         urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                         request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                     if not request1.ok:
-                        raise Exception('Erro 16: Falha ao realizar o upload do arquivo.')
+                        raise Exception('Erro 17: Falha ao realizar o upload do arquivo.')
                     ratio_ok += 1
                 except Exception as err:
                     reason = 'sem sucesso'
