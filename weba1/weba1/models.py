@@ -212,11 +212,11 @@ def cons_tipos():
 
 def list_doc_cons(tb,item):
     if tb == 'tipo': #Se for consulta de tipo_item, retorna a correspondência
-        return TbTipoItem.objects.get(desc = item)
+        return TbTipoItem.objects.filter(desc = item)
     elif tb == 'disp':
-        return TbDisciplina.objects.get(disciplina_en = item)
+        return TbDisciplina.objects.filter(disciplina_en = item)
     elif tb == 'fin':
-        return TbFinalidades.objects.get(andritz = item)
+        return TbFinalidades.objects.filter(andritz = item)
     elif tb == 'key':
         return TbChaves.objects.all()
     

@@ -126,7 +126,7 @@ def home(requests):
         user_info = verify_user(requests)
         if user_info:
             user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
-                              'doc':{'robodoc':True}}
+                              'doc':{'robodoc':True, 'listdoc':True}}
             buttons = user_info_buttons.get(user_info[2], {})
             return render(requests, 'index.html', buttons)
     else:
@@ -242,7 +242,7 @@ def a1tip(requests):
 
 def listdoc(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
+    if True:#user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             ld_files = upload(requests.FILES.getlist('ld_files'))
             rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
@@ -250,7 +250,7 @@ def listdoc(requests):
             os = requests.POST.get('os')
             tipo = requests.POST.get('tipo')
             ambiente = requests.POST.get('ambiente',1)
-            user = requests.session.get('username')
+            user = user_info[1]#requests.session.get('username')
             if ld_files:
                 task = task_gera_ld.delay(os, tipo, ld_files, ambiente, user, 'gera')
                 requests.session['task_id'] = task.task_id
@@ -363,7 +363,6 @@ def convertdocs(requests):
                 return render(requests, 'bar.html', {'task_id' : task.task_id})
         return render(requests, 'convertdocs.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 
 def portal_doc(requests):
     # Verifica o usuário

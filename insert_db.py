@@ -50,7 +50,7 @@ def insert_mat(file,modo_up):
                 print(Ex)
     con.commit()
     
-def update_db_materials_andritz(file):
+def update_db_materials(file,db):
     """
     Essa função atualiza erros no banco de dados, o template de input dee ser uma planilha do excel
 
@@ -65,7 +65,7 @@ def update_db_materials_andritz(file):
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE="+db+";USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
     
     for row in pd_sheet.iterrows():

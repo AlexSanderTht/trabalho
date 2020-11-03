@@ -279,7 +279,10 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
             arq = doc[2].replace(doc[2][-5:],"")
         else:
             arq = doc[2]
-        rev_gd = revs_gd[docs_gd.index(arq)] #Encontra a revisão do arquivo no greendocs
+        try:
+            rev_gd = revs_gd[docs_gd.index(arq)] #Encontra a revisão do arquivo no greendocs
+        except:
+            pass
         if rev_gd.isdigit(): #Tenta verificar, se der qualquer erro, insere nos que devem ser verificados      
             if int(rev_gd) <= int(doc[1]) and doc[2]=="ok": #Se a revisão do greendocs for maior ou igual que a do banco de dados
                 verificar.remove(verificar[docs_gd.index(arq)])
