@@ -97,6 +97,14 @@ def bar(requests):
     return render(requests, 'bar.html', {'task_id': task.task_id})
 
 
+def render_task(requests):
+    #POST com ajax o render não funciona, tem q utilizar window.location.href = '/render_task/' dentro do javascript.
+    task_id = requests.session.get('task_id')
+    if task_id:
+        return render(requests, 'bar.html', {'task_id': task_id})
+    return HttpResponse('Nenhuma tarefa na sessão.')
+
+
 def test(requests):
     if requests.method == 'POST':
         path = upload([file for key, file in requests.FILES.items()])
@@ -375,7 +383,7 @@ def portal_doc(requests):
             doc = False
         if requests.method == 'POST':
             path = upload([file for key, file in requests.FILES.items()])
-            os = int(requests.POST.get('os'))
+            os_doc = int(requests.POST.get('os'))
             tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
             if button == 'Verificar Arquivos':
@@ -383,13 +391,13 @@ def portal_doc(requests):
             elif button == 'Enviar Arquivos':
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
             elif button == 'Gerar LD':
-                task = task_gera_ld.delay(os, tipo_item, path, user_info, 'gera')
+                task = task_gera_ld.delay(os_doc, tipo_item, path, user_info, 'gera')
             elif button == 'Upload New':
-                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'rev')
+                task = task_upload_lds.delay(os_doc, tipo_item, path, user_info, 'rev')
             elif button == 'Upload Letra':
-                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'comm')
+                task = task_upload_lds.delay(os_doc, tipo_item, path, user_info, 'comm')
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
+            #return render(requests, 'bar.html', {'task_id': task.task_id})
         context = {'tipo_item':[(30024, 'Documento de Projeto'), (30029, 'Documento Externo')],
                    'os':[2121, 2123, 2140], 'doc':doc}
         return render(requests, 'portal_doc.html', context)
