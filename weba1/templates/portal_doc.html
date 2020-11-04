@@ -97,6 +97,31 @@
           border-top: none;
           background-color: #cccccc;
         }
+
+        .sortable {
+          padding: 0;
+          -webkit-touch-callout: none;
+          -webkit-user-select: none;
+          -khtml-user-select: none;
+          -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+        }
+        .sortable li {
+            display: flex;
+            float: left;
+            width: 250px;
+            height: 75px;
+            overflow:hidden;
+            border:1px solid black;
+            margin:5px;
+            justify-content: left;
+            align-items: center;
+        }
+        li.sortable-placeholder {
+                border: 1px dashed #CCC;
+                background: none;
+            }
     </style>
     <script type="text/javascript">
 		function setToNormal(){
@@ -113,7 +138,7 @@
 </head>
 <body style="background-color: #f58c32">
     <div style="overflow: scroll; height: 50vh; min-width: 500px">
-        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="dropzone" style="min-height: 50vh">
+        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="min-height: 100%">
             {% csrf_token %}
             <div class="fallback">
             </div>
@@ -179,34 +204,51 @@
         </tr>
     </table>
 
-    <div class="dz-preview dz-file-preview" id="tpl">
-      <div class="dz-details">
-        <table>
-            <tr>
-                <td>
-                    <div class="dz-filename"><span data-dz-name></span></div>
-                    <div class="dz-size" data-dz-size></div>
-                </td>
-                <td>
-                    <img style="width: 40px; height: 40px" src="{% static "file_delete.png" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />
-                </td>
-            </tr>
-        </table>
-      </div>
-      <div class="dz-progress"><span class="dz-upload" data-dz-uploadprogress></span></div>
-      <div class="dz-success-mark"><span></span></div>
-      <div class="dz-error-mark"><span></span></div>
-      <div class="dz-error-message"><span data-dz-errormessage></span></div>
-    </div>
+    <ul>
+        <div class="preview" style="display:none;">
+            <li>
+                <div>
+                    <div class="dz-preview dz-file-preview">
+                      <div class="dz-details">
+                        <table>
+                            <tr>
+                                <td>
+                                    <div class="dz-filename"><span data-dz-name></span></div>
+                                    <div class="dz-size" data-dz-size></div>
+                                </td>
+                                <td>
+                                    <img style="width: 40px; height: 40px" src="{% static "file_delete.png" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />
+                                </td>
+                            </tr>
+                        </table>
+                      </div>
+                      <div class="dz-progress" style="margin-left: 40px; margin-top: 18px"><span class="dz-upload" data-dz-uploadprogress></span></div>
+                      <div class="dz-success-mark"><span></span></div>
+                      <div class="dz-error-mark"><span></span></div>
+                      <div class="dz-error-message"><span data-dz-errormessage></span></div>
+                    </div>
+                </div>
+            </li>
+        </div>
+    </ul>
 
     <script type="text/javascript">
+        $(document).ready(function(){
+            $('.sortable').sortable();
+        });
+
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {
             autoProcessQueue: false,
             parallelUploads: 10,// Number of files process at a time (default 2)//
             uploadMultiple: true,
             dictDefaultMessage: 'Arraste os arquivos aqui.',
-            previewTemplate: document.querySelector('#tpl').innerHTML
+            previewTemplate: $('.preview').html(),
+            init: function() {
+                this.on('completemultiple', function (file, json) {
+                    $('.sortable').sortable('enable');
+                });
+            }
         });
 
         function clicked(button){
