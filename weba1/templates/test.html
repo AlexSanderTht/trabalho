@@ -9,24 +9,10 @@
 	<meta charset="utf-8">
 </head>
 <body style="background-color: #f58c32">
-    <form action="{% url 'test' %}" method="POST" enctype="multipart/form-data" class="dropzone">
+    <form action="{% url 'test' %}" method="POST" enctype="multipart/form-data">
 		{% csrf_token %}
-        <div class="fallback">
-        </div>
 	</form>
     <input type="button" id='uploadfiles' value='Upload Files' >
-    <script type="text/javascript">
-        Dropzone.autoDiscover = false;
-        var myDropzone = new Dropzone(".dropzone", {
-            autoProcessQueue: false,
-            parallelUploads: 10,// Number of files process at a time (default 2)//
-            uploadMultiple: true
-        });
-
-        $('#uploadfiles').click(function(){
-           myDropzone.processQueue();
-        });
-    </script>
 </body>
 </html>
 

@@ -15,7 +15,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import (home, manual, bar, download, test, robodoc, a1mat_list, a1rev,
+from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,
                     a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro,
                     completa_tip, convertdocs, portal_doc)
 
@@ -25,6 +25,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),
     path('bar/', bar, name='bar'),
+    path('render_task/', render_task, name='render_task'),
     path('download/', download, name='download'),
     path('test/', test, name='test'),
     path('manual/', manual),
