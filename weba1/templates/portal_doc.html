@@ -110,7 +110,7 @@
         .sortable li {
             display: flex;
             float: left;
-            width: 250px;
+            width: 200px;
             height: 75px;
             overflow:hidden;
             border:1px solid black;
@@ -137,8 +137,8 @@
     </script>
 </head>
 <body style="background-color: #f58c32">
-    <div style="overflow: scroll; height: 50vh; min-width: 500px">
-        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="min-height: 100%">
+    <div style="overflow: scroll; height: 50vh; min-width: 650px">
+        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; min-height: 50vh">
             {% csrf_token %}
             <div class="fallback">
             </div>
@@ -151,7 +151,7 @@
                 <label for="item" class="label-style">Selecione o tipo de documento:</label>
             </td>
             <td>
-                <select name="tipo_item" class="label-style" style="width: 175px">
+                <select name="tipo_item" class="label-style" style="width: 200px">
                     {% for key, value in tipo_item%}
                         <option value={{ key }}>{{ value }}</option>
                     {% endfor %}
@@ -163,7 +163,7 @@
                 <label for="item" class="label-style">Selecione a OS:</label>
             </td>
             <td>
-                <select name="os" class="label-style" style="width: 175px">
+                <select name="os" class="label-style" style="width: 200px">
                     {% for x in os%}
                         <option value={{ x }}>{{ x }}</option>
                     {% endfor %}
@@ -207,7 +207,7 @@
     <ul>
         <div class="preview" style="display:none;">
             <li>
-                <div>
+                <div style="margin-left: -25px; margin-top: -10px">
                     <div class="dz-preview dz-file-preview">
                       <div class="dz-details">
                         <table>
@@ -217,12 +217,12 @@
                                     <div class="dz-size" data-dz-size></div>
                                 </td>
                                 <td>
-                                    <img style="width: 40px; height: 40px" src="{% static "file_delete.png" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />
+                                    <img style="width: 40px; height: 40px; cursor: pointer" src="{% static "file_delete.png" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />
                                 </td>
                             </tr>
                         </table>
                       </div>
-                      <div class="dz-progress" style="margin-left: 40px; margin-top: 18px"><span class="dz-upload" data-dz-uploadprogress></span></div>
+                      <div class="dz-progress" style="margin-left: 40px; margin-top: 18px; background-color: #f8ae6d"><span class="dz-upload" data-dz-uploadprogress></span></div>
                       <div class="dz-success-mark"><span></span></div>
                       <div class="dz-error-mark"><span></span></div>
                       <div class="dz-error-message"><span data-dz-errormessage></span></div>
@@ -261,6 +261,19 @@
 
         myDropzone.on("queuecomplete", function () {
             window.location.href = '/render_task/';
+        });
+
+        myDropzone.on("addedfile", function(file) {
+            if (this.files.length) {
+                var _i, _len;
+                for (_i = 0, _len = this.files.length; _i < _len - 1; _i++) // -1 to exclude current file
+                {
+                    if(this.files[_i].name === file.name && this.files[_i].size === file.size && this.files[_i].lastModified.toString() === file.lastModified.toString())
+                    {
+                        this.removeFile(file);
+                    }
+                }
+            }
         });
 
         function openTool(evt, Name) {
