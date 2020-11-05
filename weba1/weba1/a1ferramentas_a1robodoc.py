@@ -979,7 +979,7 @@ class Robodoc(ProgressTask):
                 if request1.json():
                     break
         #Falha na busca
-        if not request1.json():
+        if not request1.json() or not request1.ok:
             raise Exception('Erro 11: Falha na busca')
         response_doc = request1.json()
         if type(response_doc) == list:
@@ -1024,17 +1024,18 @@ class Robodoc(ProgressTask):
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         for file in list_dir:
             nome_doc, ext = ospath.splitext(ospath.basename(file))
-            nome_doc, num_rev, nome_atividade, num_os = self.doc_info(nome_doc)
-            atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
-                          'Finalizado', 'Finalizado EXT')
-            #Verifica se o documento foi encontrado.
-            if nome_atividade in atividades:
-                #Altera o fluxo
-                if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
-                    flx = 'Verificacao_Documentacao_ext'
-                else:
-                    flx = 'Verificacao_Documentacao'
-                try:
+            num_os = '0'
+            try:
+                nome_doc, num_rev, nome_atividade, num_os = self.doc_info(nome_doc)
+                atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
+                              'Finalizado', 'Finalizado EXT')
+                #Verifica se o documento foi encontrado.
+                if nome_atividade in atividades:
+                    #Altera o fluxo
+                    if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
+                        flx = 'Verificacao_Documentacao_ext'
+                    else:
+                        flx = 'Verificacao_Documentacao'
                     status = 'OK'
                     text_error = {}
                     reason = 'com sucesso'
@@ -1071,21 +1072,21 @@ class Robodoc(ProgressTask):
                     if not request1.ok:
                         raise Exception('Erro 17: Falha ao realizar o upload do arquivo.')
                     ratio_ok += 1
-                except Exception as err:
-                    reason = 'sem sucesso'
-                    status = 'Falhou'
-                    ratio_fail += 1
-                    text_error = {0:(err, '')}
-            else:
-                status = 'Não Conforme'
-                reason = '-'
-                ratio_error += 1
-                text_error = {'1':(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
-                #Documento não conforme
-                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
-                               f'Arquivo: {ospath.basename(file)}\nAmbiente: {self.ambiente}\nOS: {num_os}\n'
-                               f'\n{"-" * 150}\n\n')
-                report_list += report_text
+                else:
+                    status = 'Não Conforme'
+                    reason = '-'
+                    ratio_error += 1
+                    text_error = {'1':(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
+                    #Documento não conforme
+                    report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
+                                   f'Arquivo: {ospath.basename(file)}\nAmbiente: {self.ambiente}\nOS: {num_os}\n'
+                                   f'\n{"-" * 150}\n\n')
+                    report_list += report_text
+            except Exception as err:
+                reason = 'sem sucesso'
+                status = 'Falhou'
+                ratio_fail += 1
+                text_error = {0: (err, '')}
             c+=1
             self.update_progress(c, 'Carregando arquivos')
             #Insere os dados no banco.
@@ -1093,7 +1094,7 @@ class Robodoc(ProgressTask):
             new_document(report_id, ext, nome_doc, file, num_os, status, reason, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
-            report_list = 'Arquivos listados não estão na atividade Finalizado ou Upload Responsável.\n\n' + report_list
+            report_list = 'Arquivos listados não estão na atividade Finalizado, Upload Responsável ou Disponível para informação.\n\n' + report_list
             self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'], '[RoboDoc] Upload de Documentos')
             ratio_ok /= tam
             ratio_error /= tam

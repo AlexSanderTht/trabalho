@@ -240,7 +240,8 @@
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {
             autoProcessQueue: false,
-            parallelUploads: 10,// Number of files process at a time (default 2)//
+            parallelUploads: 100,// Number of files process at a time (default 2)//
+            maxFiles: 100,
             uploadMultiple: true,
             dictDefaultMessage: 'Arraste os arquivos aqui.',
             previewTemplate: $('.preview').html(),

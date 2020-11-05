@@ -39,7 +39,7 @@ class TbDocuments(models.Model):
     document_ext = models.CharField(max_length=5)
     document_name = models.CharField(max_length=25)
     document_file = models.CharField(max_length=250)
-    document_os = models.IntegerField()
+    document_os = models.CharField(max_length=10)
     document_status = models.CharField(max_length=15)
     document_reason = models.CharField(max_length=50)
     document_time = models.DateTimeField()
