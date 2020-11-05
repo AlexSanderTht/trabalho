@@ -248,6 +248,23 @@
                 this.on('completemultiple', function (file, json) {
                     $('.sortable').sortable('enable');
                 });
+
+                this.on("queuecomplete", function () {
+                    window.location.href = '/render_task/';
+                });
+
+                this.on("addedfile", function(file) {
+                    if (this.files.length) {
+                        var _i, _len;
+                        for (_i = 0, _len = this.files.length; _i < _len - 1; _i++) // -1 to exclude current file
+                        {
+                            if(this.files[_i].name === file.name && this.files[_i].size === file.size && this.files[_i].lastModified.toString() === file.lastModified.toString())
+                            {
+                                this.removeFile(file);
+                            }
+                        }
+                    }
+                })
             }
         });
 
@@ -257,24 +274,7 @@
             formData.append('os', document.getElementsByName('os')[0].value);
             formData.append('button', button);});
             myDropzone.processQueue();
-        }
-
-        myDropzone.on("queuecomplete", function () {
-            window.location.href = '/render_task/';
-        });
-
-        myDropzone.on("addedfile", function(file) {
-            if (this.files.length) {
-                var _i, _len;
-                for (_i = 0, _len = this.files.length; _i < _len - 1; _i++) // -1 to exclude current file
-                {
-                    if(this.files[_i].name === file.name && this.files[_i].size === file.size && this.files[_i].lastModified.toString() === file.lastModified.toString())
-                    {
-                        this.removeFile(file);
-                    }
-                }
-            }
-        });
+        };
 
         function openTool(evt, Name) {
           // Declare all variables
