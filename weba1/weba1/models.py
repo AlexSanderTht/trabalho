@@ -8,7 +8,8 @@ from time import sleep
 import csv
 import pytz
 from django_celery_results.models import TaskResult
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
+from numpy import nan
 
 from .a1ferramentas_a1rev import create_path
 
@@ -26,6 +27,7 @@ class TbReports(models.Model):
     register_id = models.ForeignKey(TbRegisters, on_delete=models.CASCADE)
     report_time = models.DateTimeField()
     report_duration = models.DurationField(null=True)
+    report_length = models.IntegerField()
     report_ratio_ok = models.FloatField(null=True)
     report_ratio_error = models.FloatField(null=True)
     report_ratio_fail = models.FloatField(null=True)
@@ -124,7 +126,7 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
         query.save()
     return
 
-def update_report(report_id, ok, error=0, fail=0):
+def update_report(report_id, total, ok, error=0, fail=0):
     #Busca as informações cadastradas
     query = TbReports.objects.get(id=report_id)
     if not query:
@@ -133,6 +135,7 @@ def update_report(report_id, ok, error=0, fail=0):
     time = timezone.localtime(timezone.now())
     duration = time - query.report_time
     query.report_duration = duration
+    query.report_length = total
     query.report_ratio_ok = ok
     query.report_ratio_error = error
     query.report_ratio_fail = fail
@@ -168,48 +171,51 @@ def verify_doc_version(nome_doc, new_tool_version):
     return True
 
 
-def get_tool_db(tool_name):
-    base_dir = create_path()
-    file = ospath.join(base_dir, f'{tool_name}_data.csv')
-    query = TbErrors.objects.filter(document_id__report_id__register_id__tool_id__tool_name=tool_name)
+def get_tool_db(tool_name, csv=False, full=True):
+    if full:
+        query = TbErrors.objects.filter(document_id__report_id__register_id__tool_id__tool_name=tool_name)
+        keys = ('task_id', 'tool_version', 'report_user', 'report_desc', 'document_name', 'document_os',
+                'document_file', 'document_ext', 'document_time', 'document_status', 'document_reason', 'error_item',
+                'error_desc', 'error_expected_value')
+    else:
+        query = TbReports.objects.filter(register_id__tool_id__tool_name=tool_name)
+        keys = ('tool_version', 'report_time', 'report_duration', 'report_length', 'report_ratio_ok',
+                'report_ratio_error', 'report_ratio_fail', 'report_environment', 'report_user', 'report_desc')
     if query:
-        with open(file, 'w', newline='') as csvfile:
-            spam = csv.writer(csvfile)
-            spam.writerow(['tool_version',
-                           'report_user',
-                           'report_desc',
-                           'document_name',
-                           'document_os',
-                           'document_file',
-                           'document_ext',
-                           'document_time',
-                           'document_status',
-                           'document_reason',
-                           'error_item',
-                           'error_desc',
-                           'error_expected_value'])
-            for row_error in query:
-                row_document = row_error.document_id
+        df = dict.fromkeys(keys, [nan])
+        df = DataFrame(df)
+        for row in query:
+            if full:
+                row_document = row.document_id
                 row_report = row_document.report_id
                 row_register = row_report.register_id
                 row_task = row_report.task_id
                 row_tool = row_register.tool_id
-                if row_tool.tool_name == tool_name:
-                    spam.writerow([row_task.task_id,
-                                   row_tool.tool_version,
-                                   row_report.report_user,
-                                   row_report.report_desc,
-                                   row_document.document_name,
-                                   row_document.document_os,
-                                   row_document.document_file,
-                                   row_document.document_ext,
-                                   row_document.document_time,
-                                   row_document.document_status,
-                                   row_document.document_reason,
-                                   row_error.error_item,
-                                   row_error.error_desc,
-                                   row_error.error_expected_value])
+                values = ([row_task.task_id], [row_tool.tool_version], [row_report.report_user], [row_report.report_desc],
+                          [row_document.document_name], [row_document.document_os], [row_document.document_file],
+                          [row_document.document_ext], [row_document.document_time], [row_document.document_status],
+                          [row_document.document_reason], [row.error_item], [row.error_desc],
+                          [row.error_expected_value])
+            else:
+                row_register = row.register_id
+                row_tool = row_register.tool_id
+                values = ([row_tool.tool_version], [row.report_time], [row.report_duration],
+                          [row.report_length], [row.report_ratio_ok], [row.report_ratio_error],
+                          [row.report_ratio_fail], [row.report_environment], [row.report_user],
+                          [row.report_desc])
+            mat = dict(zip(keys, values))
+            mat = DataFrame(mat)
+            df = df.append(mat, ignore_index=True)
+        df.dropna(inplace=True)
+    else:
+        return None
+    if csv:
+        base_dir = create_path()
+        file = ospath.join(base_dir, f'{tool_name}_data.csv')
+        df.to_csv(file, index=False)
         return file
+    else:
+        return df
     return None
 
 def update_task_worker(task_id, user='default'):
