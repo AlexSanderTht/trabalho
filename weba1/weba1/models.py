@@ -170,31 +170,45 @@ def verify_doc_version(nome_doc, new_tool_version):
 
 def get_tool_db(tool_name):
     base_dir = create_path()
-    file = ospath.join(base_dir, 'data.csv')
-    query = TbErrors.objects.all()
+    file = ospath.join(base_dir, f'{tool_name}_data.csv')
+    query = TbErrors.objects.filter(document_id__report_id__register_id__tool_id__tool_name=tool_name)
     if query:
         with open(file, 'w', newline='') as csvfile:
             spam = csv.writer(csvfile)
             spam.writerow(['tool_version',
+                           'report_user',
+                           'report_desc',
                            'document_name',
+                           'document_os',
+                           'document_file',
+                           'document_ext',
                            'document_time',
                            'document_status',
-                           'document_ext',
+                           'document_reason',
+                           'error_item',
                            'error_desc',
-                           'error_item'])
+                           'error_expected_value'])
             for row_error in query:
                 row_document = row_error.document_id
                 row_report = row_document.report_id
                 row_register = row_report.register_id
+                row_task = row_report.task_id
                 row_tool = row_register.tool_id
                 if row_tool.tool_name == tool_name:
-                    spam.writerow([row_tool.tool_version,
+                    spam.writerow([row_task.task_id,
+                                   row_tool.tool_version,
+                                   row_report.report_user,
+                                   row_report.report_desc,
                                    row_document.document_name,
+                                   row_document.document_os,
+                                   row_document.document_file,
+                                   row_document.document_ext,
                                    row_document.document_time,
                                    row_document.document_status,
-                                   row_document.document_ext,
+                                   row_document.document_reason,
+                                   row_error.error_item,
                                    row_error.error_desc,
-                                   row_error.error_item])
+                                   row_error.error_expected_value])
         return file
     return None
 
