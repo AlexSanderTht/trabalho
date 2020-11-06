@@ -27,7 +27,7 @@ class TbReports(models.Model):
     register_id = models.ForeignKey(TbRegisters, on_delete=models.CASCADE)
     report_time = models.DateTimeField()
     report_duration = models.DurationField(null=True)
-    report_length = models.IntegerField()
+    report_length = models.IntegerField(null=True)
     report_ratio_ok = models.FloatField(null=True)
     report_ratio_error = models.FloatField(null=True)
     report_ratio_fail = models.FloatField(null=True)
