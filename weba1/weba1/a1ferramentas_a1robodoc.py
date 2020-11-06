@@ -52,7 +52,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.6.2'
+    tool_version = '2.6.3'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -967,23 +967,27 @@ class Robodoc(ProgressTask):
 
         """
         #Verifica se o nome do documento está correto.
-        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}&retornaMetadados=1",
+        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         #Verifica se o nome do documento não está no numero do cliente ou na tag.
         if not request1.ok:
             for key in ('Numero_do_cliente', 'TAG'):
                 campos = f'"{key}":"{nome_doc}"'
                 request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                                "camposPesquisa={" + campos + "}&retornaMetadados=1"),
+                                "camposPesquisa={" + campos + "}"),
                                auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                if request1.json():
+                if request1.json() and request1.ok:
+                    response_doc = request1.json()
+                    if type(response_doc) == list:
+                        response_doc = response_doc[0]
+                    nome_doc = response_doc.get('Nome_Documento')
                     break
+            request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            response_doc = request1.json()
         #Falha na busca
         if not request1.json() or not request1.ok:
             raise Exception('Erro 11: Falha na busca')
-        response_doc = request1.json()
-        if type(response_doc) == list:
-            response_doc = response_doc[0]
         #Obtem o número da revisão pelo ID.
         request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
