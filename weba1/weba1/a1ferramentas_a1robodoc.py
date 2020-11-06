@@ -940,7 +940,7 @@ class Robodoc(ProgressTask):
             ratio_fail /= tam
         else:
             return 'Done'
-        update_report(report_id, ratio_ok, ratio_error, ratio_fail)
+        update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         #Manda o email para a documentação com o report.
         self.robodoc_emails(report_list, ['documentos@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
@@ -1099,7 +1099,7 @@ class Robodoc(ProgressTask):
             ratio_ok /= tam
             ratio_error /= tam
             ratio_fail /= tam
-            update_report(report_id, ratio_ok, ratio_error, ratio_fail)
+            update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         return 'Done'
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5)
