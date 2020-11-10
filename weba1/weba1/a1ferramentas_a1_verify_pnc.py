@@ -179,7 +179,7 @@ def cad_dia():
             else:#Se o vetor de saídas for populado
                 #Se a hora de entrada for > saida
                 entrada = max(entradas)[0:-3]
-                saida = max(saidas)[0:-3] 
+                saida = max(saidas)[0:-3]
                 if int(entrada[0:2].strip(':')) < int(saida[0:2].strip(':')): 
                     h_dia = inter_h(entrada,saida)[0]
                 else:

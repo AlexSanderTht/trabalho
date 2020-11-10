@@ -9,7 +9,7 @@ https://greendocs.a1.ind.br/api/v2/items?NomeDocumento=BLP-2121-120-M-ISO-7993&T
 @author: marcelo.filho
 """
 
-from os import listdir, path as ospath, remove
+from os import listdir, path as ospath, remove, mkdir
 import xlrd# Permite carregar excel
 import numpy as np
 from pandas import DataFrame, ExcelFile
@@ -17,13 +17,13 @@ from requests import put, get, post #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
 from zipfile import ZipFile
 from datetime import date, timedelta, datetime
-from time import strftime
+from time import strftime, sleep
 import smtplib#ssl #Permite envio automágico de emails
 #from email import encoders
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from .models import list_doc_cons, ProgressTask
+from .models import list_doc_cons, ProgressTask, cad_list_doc
 from celery import shared_task
 versao = "ListDoc v2.0.1 - WEB"
 
@@ -64,11 +64,11 @@ class A1FerListDoc(ProgressTask):
         self.user_final = args[4] #Declara o nome completo do usuário
         self.email = f'{self.user_final}@a1.ind.br'
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
+        self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
         self.num_os = args[0]
         self.tipo_item = args[1] #Converter para numero
         self.main_url = main
-        self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
@@ -76,6 +76,7 @@ class A1FerListDoc(ProgressTask):
         self.bar = "------------------------------------------------------------------------------"
         self.fx = args[5]
         self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br','I':'instrumentacao@a1.ind.br','E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
+        self.path_rep = args[2].replace('Temp','Reports')
     
         #Variáveis da barra de progresso
         self.total = 1
@@ -351,19 +352,17 @@ class A1FerListDoc(ProgressTask):
     def p_chave(self,tit): # Essa função define a palavra chave do documento em função do título e da diciplina
 
         chaves = list_doc_cons('key','') #Recebe todos os registros na tabela
-        lista_conj = chaves.conj #Select * from TbChaves
-        lista_bomba = chaves.bomb
         des = ""
         
         # Tenta encontrar a lista de conjuntos no título fornecido
-        for (k,con) in lista_conj.items():
-            if str(con) in tit:
+        for cj in chaves:
+            if str(cj.conj) in tit:
                 des = "desenho de conjunto" # Define o desenho da bomba
                 break
     
         if not(des): #Se não encontrou o tipo de desenho, procura na lista de bombas
-            for (j,bom) in lista_bomba.items(): #Para cada probabilidade de bomba na lista das bombas
-                if str(bom) in tit: # Se a sequencia de caracteres da bomba estiver no título
+            for bb in chaves: #Para cada probabilidade de bomba na lista das bombas
+                if str(bb.bomb) in tit: # Se a sequencia de caracteres da bomba estiver no título
                     des = "desenho da bomba" # Define o desenho da bomba
                     break
         
@@ -640,8 +639,11 @@ class A1FerListDoc(ProgressTask):
                                                 keyword = ""
                                             
                                             discip = list_doc_cons('disp',disp) #Encontra correspondência entre as colunas
-                                            disciplina = discip.disciplina_pt #Recebe a disciplina em PTBR
-                                            aprov = discip.aprovador #Recebe o aprovador associado
+                                            if discip:
+                                                disciplina = discip[0].disciplina_pt #Recebe a disciplina em PTBR
+                                                aprov = discip[0].aprovador #Recebe o aprovador associado
+                                            else:
+                                                raise Exception(f"Disciplina {disp} Não cadastrada!")
                         
                         self.relatorio.append(f"O código do documento da linha em questão é: {cod}")
                         if len(cod)>0: #Se o nome excluso não for vazio    
@@ -681,13 +683,14 @@ class A1FerListDoc(ProgressTask):
                             campos_text += '"Numero_do_cliente":"'+str(n_cliente_1)+'","Revisao_do_cliente":"'+str(revs.replace("+","*"))+'","Numero_do_Cliente_2":"'+str(n_cliente_2)+'",'
                             campos_text += '"Revisao_do_cliente_2":"'+str(rev_doc2.replace("+","*"))+'","Cadastrado_Por":"'+str(self.user_final)+'","GR_Cliente":"'+str(cod_gr)
                             campos_text += '","Data_GRC":"'+str(data_gr)+'","Cliente_Doc_Externo":"ANDRITZ","Prazo_de_Retorno":"'+str(pz)+'","Data_Revisao":"'+str(hj)+'","StatusEXT":"",'
-                            campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Entrega_realizada":"'
+                            campos_text += '"Disciplina":"'+str(disciplina)+'","Titulo_do_Documento_Externo":"'+str(titulo)+'","Aprovacao_do_Cliente_":"Não","Entrega_realizada":"'
                             campos_text += str(hj)+'","Status":"","Proprietario_do_documento":"'+str(autor)+'","Codigo_do_Documento":"'+str(cod)+'","Numero_da_OS":"'
-                            campos_text += str(self.num_os)+'","Aprovacao_do_Cliente_":"Não","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
+                            campos_text += str(self.num_os)+'","Usuario_aprovador":"'+str(aprov)+'","AtividadeDestino":"Disponível para informação","PalavraChave":"'+str(keyword)+'"}'
 
                             rev_ant = self.rev_anterior(cod,rev_doc) #Determina a revisão anterior do documento
 
-                            rev_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}&AtividadeDestino=Upload_Responsavel&RevisaoDocumento={rev_ant}'
+                            rev_url = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}&
+                                          AtividadeDestino=Upload_Responsavel&RevisaoDocumento={rev_ant}'''
                             req_rev = put(rev_url, auth=self.authen)
                             update_url = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}'
                             update_url += f'&Campos={campos_text}&RevisaoDocumento={rev_doc}&GerarRevisao=SIM'
@@ -705,7 +708,9 @@ class A1FerListDoc(ProgressTask):
                                 up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                 r = put(url,files=up,auth=self.authen)
                                 if (r.status_code!=200 or r.reason != "OK" or not("0" in str(r.text))): #Se der erro de upload ele vai para o TXT
-                                    self.Relatorio_Erros_LD.append(f"{self.bar}\nO arquivo {arq_lin} de código: {cod} Apresentou no Upload o status: \n{r.text} Cod.req = {r.status_code}\nGR: {cod_gr}")
+                                    err_ld = f"{self.bar}\nO arquivo {arq_lin} de código: {cod} Apresentou no Upload o status: \n{r.text} Cod.req = {r.status_code}\nGR: {cod_gr}"
+                                    
+                                    self.Relatorio_Erros_LD.append(err_ld)
                                 else: #Se n deu erro, coloca codigo e disciplina na lista
                                     if self.main_url == "greendocs.a1.ind.br":
                                         data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
@@ -725,9 +730,9 @@ class A1FerListDoc(ProgressTask):
                             put(url_lib, auth = self.authen) #Requisição da liberação
                             
                             bar_cad = '\n------------------LD_CAD----------------\n'
-                            self.relatorio.append(f'''{bar_cad}\nCódigo do Documento: {cod}\n\nA URL para update foi: {update_url}\n\n
-                                                  Status da Revisão: {req_rev.status_code}\nStatus de Update: {req_pdate.status_code}\n\n
-                                                  Texto recebido após update: {r.text}\n\nStatus da requisição: {r.status_code}{bar_cad}''')
+                            self.relatorio.append(f'{bar_cad}\nCódigo do Documento: {cod}\n\nA URL para update foi: {update_url}\n\n')
+                            self.relatorio.append(f'Status da Revisão: {req_rev.status_code}\nStatus de Update: {req_pdate.status_code}\n\n')
+                            self.relatorio.append(f'Texto recebido após update: {r.text}\n\nStatus da requisição: {r.status_code}{bar_cad}')
 
                             if r.status_code == 401: #
                                 raise Exception("Erro de Autenticação: Verifique se o login e senha mestres continuam os mesmos no caminho secreto!") 
@@ -810,7 +815,11 @@ class A1FerListDoc(ProgressTask):
             for FILE in FILES:
                 if (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
                     qtd_gr +=1
-                
+            
+            #Realiza o cadastro geral em questão
+            
+            print([self.user_final,self.path_rep,0,self.num_os,self.tipo_item])
+            
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
                 
                 gr_sim = (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13) #Se é uma GR
@@ -861,19 +870,20 @@ class A1FerListDoc(ProgressTask):
                                     
                                 discip = list_doc_cons('disp',displicina) #Encontra correspondência entre as colunas
                                 if discip:
-                                    disciplina = discip.disciplina_pt #Recebe a disciplina em PTBR
+                                    disciplina = discip[0].disciplina_pt #Recebe a disciplina em PTBR
+                                    aprov = discip[0].aprovador #Recebe o aprovador associado
                                 else:
-                                    self.Relatorio_Erros_LD.append('A Disciplina {disciplina} não foi encontrada n banco, cadastrando conforme cliente')
-                                aprov = discip.aprovador #Recebe o aprovador associado
+                                    self.Relatorio_Erros_LD.append(f'A Disciplina {disciplina} não foi encontrada n banco, cadastrando conforme recebido do cliente e aprovador vazio')
+                                    aprov = ''
+                                    
                                 fin_gr = str(lis_doc.cell(rowx=i,colx=12).value)
                                 #Traduzindo as finalidades, por meio de querry
                                 find = list_doc_cons('fin',fin_gr) #Encontra correspondência entre as colunas
                                 if find:                                    
-                                    finalidade = find.a1 #Finalidade 
-                                try:
-                                    finalidade_final = finalidade[finalidade.index[0]]
-                                except: 
-                                    finalidade_final = ""
+                                    finalidade_final = find[0].a1 #Finalidade 
+                                else:
+                                    self.Relatorio_Erros_LD.append(f'A Disciplina {fin_gr} não foi encontrada n banco, cadastrando conforme recebido do cliente')
+                                    finalidade_final = fin_gr
                                 
                                 percent = round(100*n_doc/n_arqs,2)
                                 n_doc = self.update_progress(n_doc, f"Barra de Progresso: {percent}%, Quantidade de GRs Processadas: {gr_ok}/{qtd_gr}") #Atualiza a barra de progresso
@@ -1030,11 +1040,13 @@ class A1FerListDoc(ProgressTask):
                                                     up = {'file': open(dir_doc + "/" + arq_lin, 'rb')} #Informa arquivo para Upload
                                                     r = put(urlf,files=up,auth=self.authen)
                                                     if "3" in r.text or "404" in r.text or ". Path " in r.text:
-                                                        self.Relatorio_Erros_LD.append(f'{self.bar}\nO arquivo ({arq_lin}) NOVO de código: {cod} Retornou no Update os dados: {r.text}\nCod.req = {r.status_code}\nGR: {FILE.strip(".xlsx")}')
+                                                        str_erro_sim = f'''{self.bar}\nO arquivo ({arq_lin}) NOVO de código: {cod} Retornou no Update os dados: {r.text}\n
+                                                                         Cod.req = {r.status_code}\nGR: {FILE.strip(".xlsx")}'''
+                                                        self.Relatorio_Erros_LD.append(str_erro_sim)
                                                     else: #Se n deu erro, coloca codigo e disciplina na lista
                                                         if self.main_url == "greendocs.a1.ind.br":
-                                                            data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],"finalidade":[finalidade_final],
-                                                                               "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
+                                                            data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],
+                                                                                   "finalidade":[finalidade_final],"tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
                                                             disc_doc = disc_doc.append(data_doc,ignore_index=True)
                                                 except Exception as ex:
                                                     self.Relatorio_Erros_LD.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}, Devido ao erro: {ex}")
@@ -1043,16 +1055,18 @@ class A1FerListDoc(ProgressTask):
                                             
                                             # Lança a disciplina individualmente
                                             disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
-                                            url_disc =f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
+                                            url_disc =f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&RevisaoDocumento={rev_doc}&Campos={disc_campo}'
                                             put(url_disc, auth=self.authen) #Envia individualmente a disciplina
                                             #Libera o documento
-                                            url_lib =f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'
-                                            req_lib = put(url_lib, auth = self.authen)
+                                            for i in [0,1]: #Faz duas vezes
+                                                sleep(.3) #Espera 300ms antes de chamar de novo
+                                                url_lib =f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'''
+                                                req_lib = put(url_lib, auth = self.authen)
                                             
                                             bar_nw = "\n--------------------novo---------------------\n"
-                                            self.relatorio.append(f'''{bar_nw}\nCódigo do Documento: {cod}\n\n{update_url}\n\n
-                                                                  O status de update de {cod} da disciplina {disciplina} é {req_pdate.status_code},
-                                                                  Subida de Tag: {req_tag.status_code} e Upload = {req_pdate.text} {bar_nw}''')
+                                            self.relatorio.append(f'{bar_nw}\nCódigo do Documento: {cod}\n\n{update_url}')
+                                            self.relatorio.append(f'O status de update de {cod} da disciplina {disciplina} é {req_pdate.status_code},')
+                                            self.relatorio.append(f'Subida de Tag: {req_tag.status_code} e Upload = {req_pdate.text} {bar_nw}')
                                             
                                         else: #Caso não seja encontrado, o código cadastrado recebe o nome encontrado no GD
                                             cadastrado = True
@@ -1077,7 +1091,7 @@ class A1FerListDoc(ProgressTask):
                                 ld = ld.append(df,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                 
                                 cons_cod = self.cons_nome(cod,rev_doc) #Nova consulta com código novo
-                                if((cons_cod == "Letra" or "Commented" in rev_doc or finalidade_final == "Com Comentários") and comentado): #Testes realizados para para verificar se foi comentado,
+                                if not(novo_gerado) and ((cons_cod == "Letra" or "Commented" in rev_doc or finalidade_final == "Com Comentários") and comentado): #Testes realizados para para verificar se foi comentado,
                                     #"Letra" para verificar se foi comentado,como está ele só vê se ta cad
                                     df3 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
                                                      "REV CLIENTE 1":[rev_doc1],"NÚMERO CLIENTE 2":[n_cliente_2], "REV CLIENTE 2":[rev_doc2],
@@ -1140,7 +1154,8 @@ class A1FerListDoc(ProgressTask):
                                                         req_pdate = post(new_gr_url, auth=self.authen, headers = self.header)
                                                         cod = n_cliente_2 # Atualiza o código
                                                     else: #Se os dois forem vazios, gera log de erro
-                                                        self.Relatorio_Erros_LD.append(f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}')
+                                                        err_void = f'O arquivo {arq_lin} de código: {cod} Não está cadastrada na OS: {self.num_os} {nao_disp} {FILE.strip(".xlsx")}'
+                                                        self.Relatorio_Erros_LD.append(err_void)
                                                         continue #Pula ao próximo arquivo sem fazer upload
                                         elif n_cliente_2: # Tenta com o cliente 2 se cliente 1 for vazio
                                             if not(cons_cl2): # Se não estiver cadastrado
@@ -1165,11 +1180,6 @@ class A1FerListDoc(ProgressTask):
                                         put(rev_url, auth=self.authen) # Subindo revisão
                                         req_pdate = put(update_url, auth = self.authen, headers = self.header) #Update das informações do cadastro provenientes da GR
                                     
-                                    # Lança a disciplina individualmente
-                                    disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
-                                    url_disc = f'https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}&RevisaoDocumento={rev_doc}&Campos='+str(disc_campo)
-                                    req_up = put(url_disc, auth = self.authen) #Envia individualmente a disciplina
-                                    
                                     #Upload do arquivo
                                     urlf = f'https://{self.main_url}/api/v2/files?NomeDocumento={cod}&Usuario={self.user_final}&TipoItem={self.tipo_item}'#&RevisaoDocumento={rev_doc}'
                                     if ospath.getsize(ospath.join(dir_doc,arq_lin)) < 10e7: #Se o tamanho do documento for menor que 10 elevado à sétima potência
@@ -1179,7 +1189,13 @@ class A1FerListDoc(ProgressTask):
                                         except Exception as ex:
                                             self.Relatorio_Erros_LD.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}\nDevido ao erro: {ex}\nGR: {FILE.strip('.xlsx')}")
                                         #next #Pula ao próximo arquivo sem fazer upload
-                                            
+
+                                    # Lança a disciplina individualmente
+                                    disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'
+                                    url_disc = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
+                                                   &RevisaoDocumento={rev_doc}&Campos={disc_campo}'''
+                                    req_up = put(url_disc, auth = self.authen) #Envia individualmente a disciplina
+                                                                                
                                     #Libera o documento se for o contrário da erro cod 3
                                     url_lib = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
                                                 &AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'''
@@ -1197,10 +1213,10 @@ class A1FerListDoc(ProgressTask):
                                                                    "tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
                                             disc_doc = disc_doc.append(data_doc,ignore_index=True)
                                     
-                                    self.relatorio.append(f'''{bar_cad}\nCódigo do Documento: {cod}\n\n{update_url}\n\nO status de update de {cod} da disciplina {disciplina}
-                                                              é {req_pdate.status_code}.\nARQUIVO: {dir_doc} / {arq_lin}\n\nTexto Upload: {r.text}\n\n"Texto do Update: {req_up.text},
-                                                              \nStatus do Upload do arquivo: {r.status_code} e do Upadte = {req_pdate.text}\nStatus: {req_pdate.status_code}\n
-                                                              Status liberação: {req_lib.status_code}{bar_cad}''')
+                                    self.relatorio.append(f'{bar_cad}\nCódigo do Documento: {cod}\n\n{update_url}\n\nO status de update de {cod} da disciplina {disciplina}')
+                                    self.relatorio.append(f'é {req_pdate.status_code}.\nARQUIVO: {dir_doc} / {arq_lin}\n\nTexto Upload: {r.text}\n\n"Texto do Update: {req_up.text},')
+                                    self.relatorio.append(f'\nStatus do Upload do arquivo: {r.status_code} e do Upadte = {req_pdate.text}\nStatus: {req_pdate.status_code}\n')
+                                    self.relatorio.append(f'Status liberação: {req_lib.text}\n{req_lib.status_code}{bar_cad}\n')
                                     
                                     #Gerando o DataFrame com as informações da linha, uma linha por vez
                                     df2 = DataFrame({"CÓDIGO":[cod],"REV_DOC":[rev_doc],"NÚMERO CLIENTE 1":[n_cliente_1],
@@ -1209,8 +1225,11 @@ class A1FerListDoc(ProgressTask):
                                                      "FINALIDADE DOC":[finalidade_final],"TAG":[tag], "Entrega prevista":[np.nan],"Pendências":[np.nan]})
                                     ld2 = ld2.append(df2,ignore_index=True) #Carrega a lista de documentos com as informações do dataframe
                                 
+                                print([self.user_final,self.path_rep,0,self.num_os,self.tipo_item])
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
                                 self.Relatorio_Erros_LD.append(f"Não houve correspondência do arquivo ({arq_tx}) de código {cod} na GR = {FILE.strip('.xlsx')}")
+                    
+                    print([self.user_final,self.path_rep,0,self.num_os,self.tipo_item]) #Cadastra a GR cad_list_doc
                     
                     try:
                         tf = datetime.now() #Reeinicia a variável tf do tempo final da GR
@@ -1225,7 +1244,7 @@ class A1FerListDoc(ProgressTask):
                     except Exception as ex:
                         self.Relatorio_Erros_LD.append(f"Deu erro no cadastro do arquivo {cod_gr} de tempo: {ex}")
                     
-                gr_ok +=1 #Incrementa em 1 o número de GRs processadas
+                    gr_ok +=1 #Incrementa em 1 o número de GRs processadas
             
             self.total = 1 #
             try: #Tenta salvar
@@ -1300,23 +1319,28 @@ class A1FerListDoc(ProgressTask):
                         self.envia_email(disc_doc)
                     except Exception as ex: #Caso falhe, informa por 5 segundos o usuário e acrescenta na lista de erros
                         self.update_progress(1, f"Erro ao Enviar e-mails {ex}") #Atualiza a barra de progresso
-                        self.relatorio.append("O ERRO AO ENVIAR E-MAILS FOI: {ex}")
+                        self.relatorio.append(f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
                         
                 #Informa o usuário
                 self.update_progress(1, "Processo finalizado! Para béns!") #Atualiza a barra de progresso
                 self.relatorio.append("A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
             else:
                 self.relatorio.append("Nenhuma das LD´s foram geradas")
-        
+        try:
+            mkdir(self.path_rep)
+        except:
+            print(f'Deu ruim ao criar o diretório dos relatórios {self.path_rep}')
+            self.path_rep = dir_doc
+            
         if len(self.Relatorio_Erros_LD) > 0: #Se a lista de documentos cagados for maior que zero, então:
             #fm = f"Os arquivos a seguir não constam em nenhuma das LDs ou não foram carregados corretamente {self.Relatorio_Erros_LD}"
-            self.salva_txt(dir_doc, self.Relatorio_Erros_LD, "Relatorio_Erros_LD") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
+            self.salva_txt(self.path_rep, self.Relatorio_Erros_LD, "Relatorio_Erros_LD") #Salva na mesma pasta um TXt com os arquivos que não estão constando na LD
         if len(self.relatorio) > 0:
-            self.salva_txt(dir_doc,self.relatorio, "Relatorio_Geral")
+            self.salva_txt(self.path_rep,self.relatorio, "Relatorio_Geral")
         if len(self.relatorio_verify) > 0:
-            self.salva_txt(dir_doc,self.relatorio_verify, "Relatorio_Pendencias")
+            self.salva_txt(self.path_rep,self.relatorio_verify, "Relatorio_Pendencias")
         if len(self.relatorio_tempo) > 0:
-            self.salva_txt(dir_doc,self.relatorio_tempo, "Relatorio_Tempo")
+            self.salva_txt(self.path_rep,self.relatorio_tempo, "Relatorio_Tempo")
         
         sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão retornados nas respectivas LDs"
         self.update_progress(1, sucess) #Atualiza a barra de progresso

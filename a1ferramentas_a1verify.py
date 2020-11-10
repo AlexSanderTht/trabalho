@@ -221,11 +221,16 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
     num_os = "2121" #Os selecionada para os isométricos que se desejam obter
     campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{num_os}"' #Campos dos isométricos por os
     url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem="+tipo_item+"&camposPesquisa={"+campos+"}&retornaMetadados=1" 
-    r = get(url,auth=auth_gd())
     
-    list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
-    revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
-    docs_gd = [doc[2] for doc in list_docs] #Nosmes do arquivo vindos do greendocs
+    while True:
+        try:
+            r = get(url,auth=auth_gd())
+            list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
+            revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
+            docs_gd = [doc[2] for doc in list_docs] #Nosmes do arquivo vindos do greendocs
+            break #Se n deu ruim, é porque deu boa
+        except:
+            pass #Tenta de novo
     
     #Cria tuple com os documentos já verificados
     #Se for diferente de 'ok', 
