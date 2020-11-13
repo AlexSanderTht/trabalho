@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from .models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors, 
                      TbTipoItem, TbDisciplina, TbFinalidades, TbChaves,
-                     TbListDocCad, TbListDocGrs, TbListDocDocs)
+                     TbListDoc, TbListDocStatus)
 
 admin.site.register(TbTools)
 admin.site.register(TbRegisters)
@@ -13,6 +13,5 @@ admin.site.register(TbTipoItem)
 admin.site.register(TbDisciplina)
 admin.site.register(TbFinalidades)
 admin.site.register(TbChaves)
-admin.site.register(TbListDocCad)
-admin.site.register(TbListDocGrs)
-admin.site.register(TbListDocDocs)
+admin.site.register(TbListDoc)
+admin.site.register(TbListDocStatus)

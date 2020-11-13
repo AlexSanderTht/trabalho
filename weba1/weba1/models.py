@@ -39,22 +39,25 @@ class TbDocuments(models.Model):
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
     document_ext = models.CharField(max_length=5) #Extensão do documento
     document_name = models.CharField(max_length=25) #Código do documento no greendocs
-    Rev_Doc = models.CharField(max_length = 7) #Revisão cadastrada do documento
     document_file = models.CharField(max_length=250)
     document_os = models.IntegerField()
     document_status = models.CharField(max_length=15)
     document_reason = models.CharField(max_length=50)
     document_time = models.DateTimeField()
 
-class TbListDoc(models.Model):
-    doc_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE) #Recebe ID do documento acima
-    document_gr = models.CharField(max_length = 15) #GR do documento na revisão em questão
-    document_rev = models.CharField(max_length = 7) #Revisão cadastrada do documento
-    document_disciplina = models.CharField(max_length = 35) #Disciplinacadastrada para o documento
-    document_list_doc = models.IntegerField() #Número (status) correlacionado com a triagem do documento
 
 class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
-    status_list_doc = models.CharField(max_length = 15)
+    status_list_doc = models.CharField(max_length = 50)
+
+
+class TbListDoc(models.Model):
+    list_doc_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE) #Recebe ID do documento acima
+    list_doc_gr = models.CharField(max_length = 15) #GR do documento na revisão em questão
+    list_doc_rev = models.CharField(max_length = 7) #Revisão cadastrada do documento
+    list_doc_disciplina = models.CharField(max_length = 35) #Disciplina cadastrada para o documento (Civil, Mecanica, etc)
+    list_doc_status = models.ForeignKey(TbListDocStatus, on_delete=models.CASCADE) #Número (status) correlacionado com a triagem do documento
+    list_doc_ttime = models.DurationField() #Tempo total do documento
+    list_doc_path = models.CharField(max_length = 250)
 
 class TbErrors(models.Model):
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
@@ -62,12 +65,14 @@ class TbErrors(models.Model):
     error_item = models.IntegerField()
     error_expected_value = models.CharField(max_length=100)
 
+
 class TbTipoItem(models.Model):
     """
     CLasse que cria a tabela dos tipos_item disponíveis
     """
     desc = models.CharField(max_length=50) #Descrição para os comboboxes
     num = models.IntegerField() #Cria os números do tipo item para URL
+
 
 class TbDisciplina(models.Model):
     """
@@ -77,6 +82,7 @@ class TbDisciplina(models.Model):
     disciplina_en = models.CharField(max_length=50)
     aprovador = models.CharField(max_length=50)
 
+
 class TbFinalidades(models.Model):
     """
     Armazena a correspondência entre finalidades da andritz para as da A1
@@ -84,12 +90,14 @@ class TbFinalidades(models.Model):
     andritz = models.CharField(max_length=50)
     a1 = models.CharField(max_length=50)
 
+
 class TbChaves(models.Model):
     """
     Tabela que armazena as chaves em função das tags
     """
     conj = models.CharField(max_length=50)
     bomb = models.CharField(max_length=50)
+
 
 def new_report(tool_name, version, environment, task_id, user_name, desc):
     time = timezone.localtime(timezone.now())
@@ -128,13 +136,13 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
                         document_status = status, document_reason = reason,
                         document_time=time, report_id = report_query)
     query.save()
-    document_id = query
+    document_id = query.id
     #Cria os erros
     for x in text_error:
         query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
                          error_item = x, document_id=document_id)
         query.save()
-    return
+    return document_id
 
 
 def update_report(report_id, ok, error=0, fail=0):
@@ -152,6 +160,7 @@ def update_report(report_id, ok, error=0, fail=0):
     query.save()
     return
 
+
 def list_doc_cad(dt):
     """
     Realiza os cadastros do list doc
@@ -161,8 +170,11 @@ def list_doc_cad(dt):
     None
     
     """
-    query = TbListDoc(document_gr = dt[0], document_rev = dt[1],document_file = dt[2], document_os = dt[3])
+    query = TbListDoc(list_doc_gr = dt[0], list_doc_rev = dt[1], list_doc_disciplina = dt[2], list_doc_status = dt[3],
+                      list_doc_ttime = dt[4], list_doc_path = dt[5])
     query.save()
+    doc_id = query.id
+    return doc_id
 
 
 def elapsed_time(basename, delay):
@@ -223,6 +235,7 @@ def get_tool_db(tool_name):
         return file
     return None
 
+
 def update_task_worker(task_id, user='default'):
     if task_id:
         query = TaskResult.objects.get(task_id=task_id)
@@ -246,7 +259,30 @@ def list_doc_cons(tb,item):
         return TbFinalidades.objects.filter(andritz = item)
     elif tb == 'key':
         return TbChaves.objects.all()
+
+
+def ld_path(doc,rev):
+    """
     
+
+    Parameters
+    ----------
+    doc : STR
+        Código do documento no greendocs.
+    rev : STR
+        Revisão do documento no greendocs.
+
+    Returns
+    -------
+    O caminho do documento em questão no servidor para realização do upload
+
+    """
+    cons_doc = TbDocuments.objects.filter(doc) #Recebe todas as versões do documento
+    
+    for doc in cons_doc: #Varre todos, até encontrar a revisão em questão
+        qr = TbListDoc.objects.objects.filter(list_doc_id = cons_doc.list_doc_id)
+        if qr.list_doc_rev == rev: #Se a revisão do documento em questão for igual
+            return qr.list_doc_path #Retorna o caminho do item
     
 def update_disp(d_pt,d_en,ap): #Atualiza a tabela 
     qr = TbDisciplina(disciplina_pt = d_pt, disciplina_en = d_en, aprovador = ap)
@@ -295,7 +331,15 @@ def cadastra_list_doc():
             update_key(key[1][0],key[1][1])
             print(key[1][0],key[1][1])
 
-
+def cad_status_list_doc():
+    """
+    Cadastra os status possíveis das listas geradas
+    """
+    list_status = ['Documento Novo','Documento Cadastrado','Documento Comentado',
+                   'Documento de revisão menor ou igual']
+    for status in list_status:
+        qr = TbListDocStatus(status_list_doc = status)
+        qr.save()
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):
