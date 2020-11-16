@@ -30,7 +30,7 @@ class TbReports(models.Model):
     report_ratio_error = models.FloatField(null=True)
     report_ratio_fail = models.FloatField(null=True)
     report_environment = models.CharField(max_length=30)
-    report_path = models.CharField(max_length = 100)#Armazena o caminho completo para a pasta dos relatórios
+    report_path = models.CharField(max_length = 250,default="C:/Temp") #Armazena o caminho completo para a pasta dos relatórios
     task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=20)
@@ -274,8 +274,8 @@ def ld_path(doc,rev):
 
     Returns
     -------
-    O caminho do documento em questão no servidor para realização do upload
-
+    O caminho do documento em questão no servidor para realização do upload OU
+    False se não encontrou  caminho do documento na revisão
     """
     cons_doc = TbDocuments.objects.filter(doc) #Recebe todas as versões do documento
     
@@ -283,6 +283,8 @@ def ld_path(doc,rev):
         qr = TbListDoc.objects.objects.filter(list_doc_id = cons_doc.list_doc_id)
         if qr.list_doc_rev == rev: #Se a revisão do documento em questão for igual
             return qr.list_doc_path #Retorna o caminho do item
+    
+    return False #Retorna falso se não encontrou
     
 def update_disp(d_pt,d_en,ap): #Atualiza a tabela 
     qr = TbDisciplina(disciplina_pt = d_pt, disciplina_en = d_en, aprovador = ap)

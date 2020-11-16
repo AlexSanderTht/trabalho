@@ -23,6 +23,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
 from email.mime.text import MIMEText
 from email import encoders
+from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
 from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report
 from celery import shared_task
@@ -80,7 +81,12 @@ class A1FerListDoc(ProgressTask):
         self.fx = args[5]
         self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br','I':'instrumentacao@a1.ind.br','E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
         self.path_rep = args[2].replace('Temp','Reports')
-        self.path_lds = args[2].replace('Temp','List_Doc')
+        abrv = [a[0] for a in self.user_final.split(' ')] #Lista das iniciais
+        abr = '' #Abreviatura de quem cadastrou
+        for ab in abrv:
+            abr += ab
+        self.ld_name = datetime.strftime(datetime.now(),'%Y_%b_%d_%Hh%Mm%Ss')+'_'+abr #Nome único da LD em questão
+        self.path_lds = ospath.join(args[2].replace('Temp','List_Doc'),self.ld_name)
         self.total_docs = 0 #Número total de documentos processados
     
         #Variáveis da barra de progresso
@@ -837,7 +843,7 @@ class A1FerListDoc(ProgressTask):
         ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
         
         dir_doc = self.dir_FILE #Encontra apenas o diretório do documento, para posterior uso
-        arq_ld = ospath.filename(dir_doc)
+
         if ospath.isfile(self.dir_FILE): #Se o usuário enviou apenas um arquivo
             dir_doc = ospath.dirname(self.dir_FILE) #Retira o arquivo do final do caminho enviado
             
@@ -880,8 +886,8 @@ class A1FerListDoc(ProgressTask):
             
             #Realiza o cadastro geral em questão tool_name, version, environment, task_id, user_name, desc
             #new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final)
-            print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {arq_ld}'])
-            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {arq_ld}')
+            print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}'])
+            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}')
             
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
                 
@@ -890,7 +896,7 @@ class A1FerListDoc(ProgressTask):
                 
                 if gr_sim and not(mto_sim): #Só prossegue se houver pelo menos o .xls como extensão do documento E UM TRAÇÕ PARA IDENTIFICAR A gr
                     book = xlrd.open_workbook(dir_doc + "/" + FILE) #abre a workbook que contém o arquivo da vez
-                    nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
+                    #nome_arq = FILE.split(".")[0] #Pega apenas o nome do arquivo
                     lis_doc = book.sheet_by_index(0) #Encontra a primeira planilha
                     n_doc = 1 #Coloca 1 no número do documento processado
                     n_arqs = lis_doc.nrows - 8
@@ -1119,6 +1125,9 @@ class A1FerListDoc(ProgressTask):
                                                             data_doc = DataFrame(({"disciplina":[disciplina],"codigo":[cod],"revisao":[rev_doc],"titulo":[titulo],
                                                                                    "finalidade":[finalidade_final],"tag":[tag],"codigo_gr":[cod_gr],"datas_gr":[data_gr]}))
                                                             disc_doc = disc_doc.append(data_doc,ignore_index=True)
+                                                    #Se chegou até aqui, pode apagar o arquivo que já subiu
+                                                    remove(ospath.join(dir_doc,arq_lin)) #Move o arquivo para outra pasta para uso posterior
+                                                    
                                                 except Exception as ex:
                                                     fail_up += 1 #Acrescenta uma falha
                                                     self.Relatorio_Erros_LD.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}, Devido ao erro: {ex}")
@@ -1182,6 +1191,7 @@ class A1FerListDoc(ProgressTask):
                                     print([rep_id,arq_lin.split('.')[-1],cod,rev_doc,arq_lin,self.num_os,doc_status,doc_reason,'OK'])
                                     print(['id_acima',cod_gr,rev_doc,disciplina,status_listdoc,datetime.now()-tdi,self.path_lds])
                                     list_doc_cad([nw_id,cod_gr,rev_doc,disciplina,status_listdoc,datetime.now()-tdi,self.path_lds])
+                                    move(ospath.join(self.path_lds,arq_lin)) #Move o arquivo para outra pasta para uso posterior
                                     continue
                                 
                                 if (cons_cod == "conex"): #Se a função retornar conex, significa que houve algum problema de conexão, então o ciclo é interrompido
@@ -1202,6 +1212,7 @@ class A1FerListDoc(ProgressTask):
                                     print([rep_id,arq_lin.split('.')[-1],cod,rev_doc,arq_lin,self.num_os,doc_status,doc_reason,'OK'])
                                     print(['id_acima',cod_gr,rev_doc,disciplina,status_listdoc,datetime.now()-tdi,self.path_lds])
                                     list_doc_cad([nw_id,cod_gr,rev_doc,disciplina,status_listdoc,datetime.now()-tdi,self.path_lds])
+                                    move(ospath.join(self.path_lds,arq_lin)) #Move o arquivo para outra pasta para uso posterior
                                     continue #Vai ao próximo item do for e não realiza upload
                                 
                                 if ((cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor)): #Documentos já cadastrados com revisão maior
@@ -1363,27 +1374,27 @@ class A1FerListDoc(ProgressTask):
                 p = 0
                 if gera_novo == True: 
                     ld1.drop_duplicates() #Limpa as duplicatas na lista em questão
-                    ld1.to_excel(f'{self.path_rep}/Lista_Doc_Novos_{nome_arq}.xlsx', sheet_name='LD', index=False) # Salva o 
+                    ld1.to_excel(f'{self.path_rep}/Lista_Doc_Novos_{self.ld_name}.xlsx', sheet_name='LD', index=False) # Salva o 
                     ld_gerada = True
                     p += 1
                 if gera_cad == True:
                     ld2.drop_duplicates() #Limpa as duplicatas na lista em questão
-                    ld2.to_excel(self.path_rep+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                    ld2.to_excel(self.path_rep+f"/Lista_Doc_Cadastrados_{self.ld_name}.xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
                     p += 1
                 if gera_letra == True:
                     ld3.drop_duplicates() #Limpa as duplicatas na lista em questão
-                    ld3.to_excel(self.path_rep+"/Lista_Doc_COMENTADOS_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                    ld3.to_excel(self.path_rep+f"/Lista_Doc_COMENTADOS_{self.ld_name}.xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
                     p += 1
                 if gera_rev == True:
                     ld4.drop_duplicates() #Limpa as duplicatas na lista em questão
-                    ld4.to_excel(self.path_rep+"/Lista_Doc_REV_MENOR_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                    ld4.to_excel(self.path_rep+f"/Lista_Doc_REV_MENOR_{self.ld_name}.xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
                     p += 1
                 
                 if p > 0: #Se pelo menos duas listas foram geradas, deve ser gerada uma lista auxiliar com TODOS
-                    ld.to_excel(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx", sheet_name='LD', index=False) # Salva o Arquivo
+                    ld.to_excel(dir_doc+f"/Lista_Doc_Todos_{self.ld_name}.xlsx", sheet_name='LD', index=False) # Salva o Arquivo
                     ld_gerada = True
             except Exception as Exx: #Se não conseguir, dá uma sugestão ao usuário
                 self.relatorio.append(f"Aviso: Não foi possível salvar o documento na pasta selecionada! Devido ao erro: {Exx}")
@@ -1392,27 +1403,27 @@ class A1FerListDoc(ProgressTask):
             if ld_gerada: 
                 #Verifica pendência:
                 try: #Tenta verificar as pendências da lista de todos
-                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Todos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+f"/Lista_Doc_Todos_{self.ld_name}.xlsx") #abre a workbook que contém o arquivo
                     ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                     self.ver_pend(ld_todas_xlrd,dir_doc) 
                 except: #Se não conseguir,
                     try: #Tenta verificar na lista dos cadastrados
-                        ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Cadastrados_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                        ld_todas_xlrd = xlrd.open_workbook(dir_doc+f"/Lista_Doc_Cadastrados_{self.ld_name}.xlsx") #abre a workbook que contém o arquivo
                         ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                         self.ver_pend(ld_todas_xlrd,dir_doc) 
                     except: #Em caso de falha o ufalta de arquivo
                         try: #Tenta verificar na lista dos novos
-                            ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_Novos_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                            ld_todas_xlrd = xlrd.open_workbook(dir_doc+f"/Lista_Doc_Novos_{self.ld_name}.xlsx") #abre a workbook que contém o arquivo
                             ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                             self.ver_pend(ld_todas_xlrd,dir_doc)
                         except: #Se não conseguiu por qualquer razão,
                             try: #Verifica na dos comentados
-                                ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_COMENTADOS_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                                ld_todas_xlrd = xlrd.open_workbook(dir_doc+f"/Lista_Doc_COMENTADOS_{self.ld_name}.xlsx") #abre a workbook que contém o arquivo
                                 ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                                 self.ver_pend(ld_todas_xlrd,dir_doc) 
                             except: #Já sabe
                                 try: #Sim,
-                                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+"/Lista_Doc_REV_MENOR_"+nome_arq+".xlsx") #abre a workbook que contém o arquivo
+                                    ld_todas_xlrd = xlrd.open_workbook(dir_doc+f"/Lista_Doc_REV_MENOR_{self.ld_name}.xlsx") #abre a workbook que contém o arquivo
                                     ld_todas_xlrd = ld_todas_xlrd.sheet_by_index(0)
                                     self.ver_pend(ld_todas_xlrd,dir_doc)
                                 except: #Se nada deu certo, então avisa o usuário para ele dizer 'SIM'
@@ -1455,7 +1466,7 @@ class A1FerListDoc(ProgressTask):
         self.update_progress(1, sucess) #Atualiza a barra de progresso
         
     def salva_txt(self,dir_F, relatorio, nome_arq): #Essa função salva em um TXT um vetor com os documentos que não constam nas LDs ou constam mas não estão nas pastas
-        txt = open(ospath.join(dir_F,f'{nome_arq}_{round(datetime.timestamp(datetime.now()))}.txt'),"w",encoding="utf-8")
+        txt = open(ospath.join(dir_F,f'{nome_arq}_{self.ld_name}.txt'),"w",encoding="utf-8")
         txt.write(f'\nRelatório {nome_arq} gerado por {self.user_final}, em {datetime.now()}:\n{self.bar}')
         for line in relatorio:
             txt.write(f'\n{line}\n')
