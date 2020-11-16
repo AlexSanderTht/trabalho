@@ -52,7 +52,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.6.3'
+    tool_version = '2.6.4'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -311,7 +311,7 @@ class Robodoc(ProgressTask):
             greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                        'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
             greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
-            if greendocs_data['Numero_do_cliente']:
+            if greendocs_data.get('Numero_do_cliente'):
                 greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
                 number = greendocs_data['Numero_do_cliente']
             else:
@@ -373,7 +373,7 @@ class Robodoc(ProgressTask):
         text_data = ''
         if '.dwg' in file.lower():
             base_name = ospath.splitext(ospath.basename(file))[0]
-            file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
+            file = copyfile(file,  file.replace(file[-4:], 'bk'+file[-4:]))
             try:
                 dsapp = Dispatch('DraftSight.Application')
             except:
@@ -482,8 +482,14 @@ class Robodoc(ProgressTask):
             dxf_file = file.replace(file[-4:], '.dxf')
             dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
             #Fecha todos os documentos que tem o mesmo nome básico.
-            dsapp.CloseDocument(file, False)
-            dsapp.CloseDocument(dxf_file, False)
+            time_close = time()
+            while True:
+                close_this = dsapp.GetActiveDocument().GetPathName()
+                dtime = time() - time_close
+                if base_name in close_this or dtime > 30:
+                    dsapp.CloseDocument(close_this, False)
+                else:
+                    break
             remove(file)
             text_data += '\n\n'
             #Recupera os textos pelo dxf
