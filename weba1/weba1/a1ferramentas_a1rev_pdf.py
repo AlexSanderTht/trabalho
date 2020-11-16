@@ -265,31 +265,23 @@ def compare_files2(file1, file2, saveas):
     img1 = 255*(img1 > 220)#Considerando o ruído.
     img2 = 255*(img2 > 220)
     if img1.shape == img2.shape:
-        """
-        #Faz uma varredura para tratar as colisões.
-        img3 = zeros(img2.shape)
-        sz = 5
-        max_i = img3.shape[0]-sz
-        max_j = img3.shape[1]-sz
-        pcs = sz
-        for i in range(0, max_i, pcs):
-            for j in range(0, max_j, pcs):
-                a = img1[i:i+sz, j:j+sz]
-                b = img2[i:i+sz, j:j+sz]
-                c = b - a
-                if 255 in c and -255 in c:
-                    #Caso tenha alguma colisão apenas as novidades devem ser mostradas.
-                    c *= 0 #melhor resultado.
-                    #c = -255*(b == 0)
-                    #c = -255*(c < 0)
-                img3[i:i+sz, j:j+sz] = c
-        """
         img3 = img2 - img1
         #Divide em vermelho e verde.
         img3_rev1 = 255*(img3 > 0)#Linhas removidas
-        img3_rev2 = 255*(img3 < 0)#Linhhs novas
-        img4 = zeros((img2.shape[0], img2.shape[1], 3))
-        #img4 recebe img2 nos três canais.
+        img3_rev2 = 255*(img3 < 0)#Linhas novas
+        #trata as colisões.
+        sz = 20
+        min_value = sz**2*255*0.20#20% de preenchimento novo
+        max_i = img3.shape[0]
+        max_j = img3.shape[1]
+        for i in range(0, max_i-sz, int(sz/2)):
+            for j in range(0, max_j-sz, int(sz/2)):
+                new_sum = img3_rev2[i:i+sz, j:j+sz].sum()
+                if new_sum >= min_value:
+                    img3_rev1[i:i+sz, j:j+sz] = 0
+                    img3_rev2[i:i+sz, j:j+sz] += 255*(img2[i:i+sz, j:j+sz] == 0)
+        img3_rev2[i:i + sz, j:j + sz]
+        img4 = zeros((max_i, max_j, 3))
         img4[:,:,0] = img2
         img4[:,:,1] = img2
         img4[:,:,2] = img2
