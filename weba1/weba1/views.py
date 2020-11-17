@@ -6,9 +6,10 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 from django.http import HttpResponse, FileResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 import os
 from django.core.files.storage import FileSystemStorage
+from django.contrib import messages
 from ldap3 import Server, Connection
 from pyodbc import connect
 from time import strftime
@@ -94,7 +95,7 @@ def bar(requests):
     #task = app.tasks['weba1.task_test.sleep'].delay(5,2)
     task = go_to_sleep.delay(5, 2)
     requests.session['task_id'] = task.task_id
-    return render(requests, 'bar.html', {'task_id': task.task_id})
+    return render(requests, 'bar2.html', {'task_id': task.task_id})
 
 
 def test(requests):
@@ -129,6 +130,10 @@ def home(requests):
                               'doc':{'robodoc':True}}
             buttons = user_info_buttons.get(user_info[2], {})
             return render(requests, 'index.html', buttons)
+        else:
+            messages.error(requests, 'Usuário e/ou senha incorreto')
+            return redirect('/')
+        
     else:
         if requests.session.get('username'):
             del requests.session['username']
