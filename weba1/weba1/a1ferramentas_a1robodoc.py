@@ -973,7 +973,7 @@ class Robodoc(ProgressTask):
 
         """
         #Verifica se o nome do documento está correto.
-        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
+        request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         #Verifica se o nome do documento não está no numero do cliente ou na tag.
         if not request1.ok:
@@ -990,7 +990,7 @@ class Robodoc(ProgressTask):
                     break
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            response_doc = request1.json()
+        response_doc = request1.json()
         #Falha na busca
         if not request1.json() or not request1.ok:
             raise Exception('Erro 11: Falha na busca')
