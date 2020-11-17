@@ -1055,7 +1055,7 @@ class Robodoc(ProgressTask):
                     if not request1.ok:
                         raise Exception('Erro 14: Falha ao alterar o fluxo.')
                     # Verifica se o documento já foi finalizado para subir revisão
-                    campos = f'"Usuario_elaborador":"{user[1]}"'
+                    campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}"'
                     up = {'file': open(file, 'rb')} #Informa arquivo para Upload
                     if nome_atividade in atividades[2:]:
                         #Cria nova revisão.
