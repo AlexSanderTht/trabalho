@@ -14,7 +14,6 @@ from pyodbc import connect
 from time import strftime
 from django_celery_results.models import TaskResult
 from celery import shared_task
-
 from .celery_setup import app
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files

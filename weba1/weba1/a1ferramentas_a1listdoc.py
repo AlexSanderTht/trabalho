@@ -885,12 +885,10 @@ class A1FerListDoc(ProgressTask):
                     qtd_gr +=1
             
             #Realiza o cadastro geral em questão tool_name, version, environment, task_id, user_name, desc
-            #new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final)
             print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}'])
             rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}')
             
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
-                
                 gr_sim = (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13) #Se é uma GR
                 mto_sim = ".mto" in FILE# Se é lista de materias                
                 
@@ -1305,12 +1303,10 @@ class A1FerListDoc(ProgressTask):
                                     url_disc = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
                                                    &RevisaoDocumento={rev_doc}&Campos={disc_campo}'''
                                     req_up = put(url_disc, auth = self.authen) #Envia individualmente a disciplina
-                                                                                
                                     #Libera o documento se for o contrário da erro cod 3
                                     url_lib = f'''https://{self.main_url}/api/v2/items?NomeDocumento={cod}&TipoItem={self.tipo_item}&Usuario={self.user_final}
                                                 &AtividadeDestino=Disponivel_para_informacao&RevisaoDocumento={rev_doc}'''
                                     req_lib = put(url_lib, auth = self.authen)
-                                    
                                     bar_cad = "\n------------------------------------------CADASTRADO------------------------------------------\n"
                                     
                                     if not(maior_100):
@@ -1437,7 +1433,6 @@ class A1FerListDoc(ProgressTask):
                         self.update_progress(1, f"Erro ao Enviar e-mails {ex}") #Atualiza a barra de progresso
                         print(f"Erro ao Enviar e-mails {ex}")
                         self.relatorio.append(f"O ERRO AO ENVIAR E-MAILS FOI: {ex}")
-                        
                 #Informa o usuário
                 self.update_progress(1, "Processo finalizado! Para béns!") #Atualiza a barra de progresso
                 self.relatorio.append("A lista de documentos foi gerada com Sucesso na pasta: " + dir_doc)
@@ -1462,7 +1457,6 @@ class A1FerListDoc(ProgressTask):
         sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão retornados nas respectivas LDs"
         print([rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up])
         #update_report(rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up)
-        
         self.update_progress(1, sucess) #Atualiza a barra de progresso
         
     def salva_txt(self,dir_F, relatorio, nome_arq): #Essa função salva em um TXT um vetor com os documentos que não constam nas LDs ou constam mas não estão nas pastas

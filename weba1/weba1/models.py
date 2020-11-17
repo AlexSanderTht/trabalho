@@ -30,7 +30,7 @@ class TbReports(models.Model):
     report_ratio_error = models.FloatField(null=True)
     report_ratio_fail = models.FloatField(null=True)
     report_environment = models.CharField(max_length=30)
-    report_path = models.CharField(max_length = 250,default="C:/Temp") #Armazena o caminho completo para a pasta dos relatórios
+    report_path = models.CharField(max_length = 250,default="C:/Temp",editable=True) #Armazena o caminho completo para a pasta dos relatórios
     task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=20)
