@@ -28,9 +28,9 @@ class TbReports(models.Model):
     report_time = models.DateTimeField()
     report_duration = models.DurationField(null=True)
     report_length = models.IntegerField(null=True)
-    report_ratio_ok = models.FloatField(null=True)
-    report_ratio_error = models.FloatField(null=True)
-    report_ratio_fail = models.FloatField(null=True)
+    report_ratio_ok = models.FloatField(null=True)#Documento foi processado com sucesso e não foram encontrados erros
+    report_ratio_error = models.FloatField(null=True)#Documento foi processado com sucesso e erros foram encontrados
+    report_ratio_fail = models.FloatField(null=True)#Documento não foi processado por falha no programa
     report_environment = models.CharField(max_length=30)
     task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=15)
