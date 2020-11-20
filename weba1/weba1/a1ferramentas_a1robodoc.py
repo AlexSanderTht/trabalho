@@ -1126,8 +1126,3 @@ def task_check_files(self, user, *args, **kwargs):
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5)
 def task_upload_files(self, user, *args, **kwargs):
     return self.upload_files(user)
-
-            
-
-
-

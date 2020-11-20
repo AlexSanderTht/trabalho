@@ -14,7 +14,6 @@ from pyodbc import connect
 from time import strftime
 from django_celery_results.models import TaskResult
 from celery import shared_task
-
 from .celery_setup import app
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
@@ -134,7 +133,7 @@ def home(requests):
         user_info = verify_user(requests)
         if user_info:
             user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
-                              'doc':{'robodoc':True}}
+                              'doc':{'robodoc':True, 'listdoc':True}}
             buttons = user_info_buttons.get(user_info[2], {})
             return render(requests, 'index.html', buttons)
     else:
@@ -258,7 +257,7 @@ def listdoc(requests):
             os = requests.POST.get('os')
             tipo = requests.POST.get('tipo')
             ambiente = requests.POST.get('ambiente',1)
-            user = requests.session.get('username')
+            user = user_info[1]#requests.session.get('username')
             if ld_files:
                 task = task_gera_ld.delay(os, tipo, ld_files, ambiente, user, 'gera')
                 requests.session['task_id'] = task.task_id
@@ -276,10 +275,11 @@ def listdoc(requests):
             
         #list_unidade, list_os, list_tipo = load_cad()
         tipos = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os, list_tipo = [2121, 2123, 2140], tipos
+        list_os, list_tipo = [2121, 2123, 2140, '060-416'], tipos
         dict_values = {'os':list_os, 'tipo':list_tipo}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 def a1verify(requests):
     user_info = verify_user(requests)
@@ -299,6 +299,7 @@ def a1verify(requests):
                 # return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'a1verify.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 def a1load(requests):
     user_info = verify_user(requests)
@@ -371,7 +372,6 @@ def convertdocs(requests):
                 return render(requests, 'bar.html', {'task_id' : task.task_id})
         return render(requests, 'convertdocs.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 
 def portal_doc(requests):
     # Verifica o usuário

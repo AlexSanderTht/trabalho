@@ -2,8 +2,9 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
-from .models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors,
-                     TbTipoItem, TbDisciplina, TbFinalidades, TbChaves)
+from .models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors, 
+                     TbTipoItem, TbDisciplina, TbFinalidades, TbChaves,
+                     TbListDoc, TbListDocStatus)
 
 
 class ErrorsAdmin(admin.ModelAdmin):
@@ -100,3 +101,5 @@ admin.site.register(TbTipoItem)
 admin.site.register(TbDisciplina)
 admin.site.register(TbFinalidades)
 admin.site.register(TbChaves)
+admin.site.register(TbListDoc)
+admin.site.register(TbListDocStatus)

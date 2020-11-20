@@ -221,11 +221,16 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
     num_os = "2121" #Os selecionada para os isométricos que se desejam obter
     campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{num_os}"' #Campos dos isométricos por os
     url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem="+tipo_item+"&camposPesquisa={"+campos+"}&retornaMetadados=1" 
-    r = get(url,auth=auth_gd())
     
-    list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
-    revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
-    docs_gd = [doc[2] for doc in list_docs] #Nosmes do arquivo vindos do greendocs
+    while True:
+        try:
+            r = get(url,auth=auth_gd())
+            list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
+            revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
+            docs_gd = [doc[2] for doc in list_docs] #Nosmes do arquivo vindos do greendocs
+            break #Se n deu ruim, é porque deu boa
+        except:
+            pass #Tenta de novo
     
     #Cria tuple com os documentos já verificados
     #Se for diferente de 'ok', 
@@ -279,7 +284,10 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
             arq = doc[2].replace(doc[2][-5:],"")
         else:
             arq = doc[2]
-        rev_gd = revs_gd[docs_gd.index(arq)] #Encontra a revisão do arquivo no greendocs
+        try:
+            rev_gd = revs_gd[docs_gd.index(arq)] #Encontra a revisão do arquivo no greendocs
+        except:
+            pass
         if rev_gd.isdigit(): #Tenta verificar, se der qualquer erro, insere nos que devem ser verificados      
             if int(rev_gd) <= int(doc[1]) and doc[2]=="ok": #Se a revisão do greendocs for maior ou igual que a do banco de dados
                 verificar.remove(verificar[docs_gd.index(arq)])
@@ -661,11 +669,14 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
                         if zero in linha: #and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
                             #Verifica uma série de condições na linha, para então reprovar
                             ln = linha
+                            
                             for word in lista_ex: #Para cada palavra na lista de exceções
                                 if (word in linha): #Se houver uma das palavras permitidas na mesma linha do zero
+                                    print(word)
                                     break #Quebra o loop das palavras indo para a próxima linha
                                 elif word == lista_ex[-1]: #Se varreu tudo e não achou:
                                     err = "cod errado"
+                                    print(f'Achou {linha}')
                                     txt.write(f"{nl}O documento: {arq} apresentou código equivocado na linha: {linha}")
                                     try:
                                         move(path+arq,mv) #Move o arquivo para a pasta dos reprovados
