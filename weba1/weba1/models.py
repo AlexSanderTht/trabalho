@@ -35,6 +35,7 @@ class TbReports(models.Model):
     report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=20)
     
+    
 class TbDocuments(models.Model):
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
     document_ext = models.CharField(max_length=5) #Extensão do documento
@@ -55,7 +56,7 @@ class TbListDoc(models.Model):
     list_doc_gr = models.CharField(max_length = 15) #GR do documento na revisão em questão
     list_doc_rev = models.CharField(max_length = 7) #Revisão cadastrada do documento
     list_doc_disciplina = models.CharField(max_length = 35) #Disciplina cadastrada para o documento (Civil, Mecanica, etc)
-    list_doc_status = models.ForeignKey(TbListDocStatus, on_delete=models.CASCADE) #Número (status) correlacionado com a triagem do documento
+    list_doc_status = models.IntegerField() #Número (status) correlacionado com a triagem do documento
     list_doc_ttime = models.DurationField() #Tempo total do documento
     list_doc_path = models.CharField(max_length = 250)
 
@@ -131,17 +132,26 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
     #Cria o documento.
     report_query = TbReports.objects.get(id=report_id)
     time = timezone.localtime(timezone.now())
-    query = TbDocuments(document_ext = ext, document_name = doc_name,
+    qr = TbDocuments(document_ext = ext, document_name = doc_name,
                         document_file = file, document_os = os,
                         document_status = status, document_reason = reason,
                         document_time=time, report_id = report_query)
-    query.save()
-    document_id = query.id
+    qr.save()
+    document_id = qr.id
     #Cria os erros
-    for x in text_error:
-        query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
-                         error_item = x, document_id=document_id)
+    
+    if type(text_error) == dict: #Se for dicionário veio do RoboDoc, uma vez que um doc pode apresentar 'n' erros
+        for x in text_error: #Cadastra cada um dos erros presentes
+            query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
+                             error_item = x, document_id=qr)
+            query.save()
+
+    elif type(text_error) == tuple: #A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc, mas acontece
+        
+        query = TbErrors(error_desc = text_error[1], error_expected_value=text_error[0],
+                         error_item = text_error[0], document_id=qr)
         query.save()
+
     return document_id
 
 
@@ -161,7 +171,7 @@ def update_report(report_id, ok, error=0, fail=0):
     return
 
 
-def list_doc_cad(dt):
+def list_doc_cad(doc_id,cod_gr,rev_doc,status_listdoc,disciplina,dt,path_lds):
     """
     Realiza os cadastros do list doc
 
@@ -170,8 +180,12 @@ def list_doc_cad(dt):
     None
     
     """
-    query = TbListDoc(list_doc_gr = dt[0], list_doc_rev = dt[1], list_doc_disciplina = dt[2], list_doc_status = dt[3],
-                      list_doc_ttime = dt[4], list_doc_path = dt[5])
+    qr = TbDocuments.objects.get(id=doc_id)
+    #status_rep = qr.id
+    st = TbListDocStatus.objects.get(id=status_listdoc)
+    status_id = st.id
+    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_rev = rev_doc, list_doc_disciplina = disciplina, 
+                      list_doc_status = status_id, list_doc_ttime = dt, list_doc_path = path_lds)
     query.save()
     doc_id = query.id
     return doc_id
@@ -342,6 +356,7 @@ def cad_status_list_doc():
     for status in list_status:
         qr = TbListDocStatus(status_list_doc = status)
         qr.save()
+
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):

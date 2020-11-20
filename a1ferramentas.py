@@ -16,15 +16,6 @@ from a1ferramentas_a1load import ler, Autoriza#, merge
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
 import webbrowser
-#from pandas import ExcelFile
-#from a1ferramentas_ToolTip import CreateToolTip #Permite a criação de tooltips sob os botões, eliminando necessidade de textos fixos
-#getcwd() -> 'U:\\Programas\\Python\\a1ferramentas'
-#askdirectory() -> 'U:/Programas/Python/a1ferramentas'
-
-"""
-https://a1.hom.greendocs.net/api/v2/items?NomeDocumento=C-07-835462-024-C-DRW-0051&TipoItem=30029&Campos={"Cliente_Doc_Externo":"ANDRITZ",
-"Aprovacao_do_Cliente_":"Não"}&RevisaoDocumento=15&AtividadeInicial=Disponivel_para_informacao&ID_Processo=30036
-"""
 
 def a1fer_open():
     startfile(exe_path + "manuais\\manual_a1ferramentas\\manual_a1ferramentas.pptx")

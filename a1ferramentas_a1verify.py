@@ -669,11 +669,14 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
                         if zero in linha: #and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
                             #Verifica uma série de condições na linha, para então reprovar
                             ln = linha
+                            
                             for word in lista_ex: #Para cada palavra na lista de exceções
                                 if (word in linha): #Se houver uma das palavras permitidas na mesma linha do zero
+                                    print(word)
                                     break #Quebra o loop das palavras indo para a próxima linha
                                 elif word == lista_ex[-1]: #Se varreu tudo e não achou:
                                     err = "cod errado"
+                                    print(f'Achou {linha}')
                                     txt.write(f"{nl}O documento: {arq} apresentou código equivocado na linha: {linha}")
                                     try:
                                         move(path+arq,mv) #Move o arquivo para a pasta dos reprovados
