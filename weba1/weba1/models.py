@@ -137,7 +137,7 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
                         document_status = status, document_reason = reason,
                         document_time=time, report_id = report_query)
     qr.save()
-    document_id = qr.id
+    document_id = qr
     #Cria os erros
     
     if type(text_error) == dict: #Se for dicionário veio do RoboDoc, uma vez que um doc pode apresentar 'n' erros
@@ -148,7 +148,7 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
 
     elif type(text_error) == tuple: #A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc, mas acontece
         
-        query = TbErrors(error_desc = text_error[1], error_expected_value=text_error[0],
+        query = TbErrors(error_desc = text_error[1], error_expected_value='',
                          error_item = text_error[0], document_id=qr)
         query.save()
 

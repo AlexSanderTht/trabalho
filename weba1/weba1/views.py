@@ -241,7 +241,7 @@ def a1tip(requests):
 
 def listdoc(requests):
     user_info = verify_user(requests)
-    if True:#user_info[2] in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             ld_files = upload(requests.FILES.getlist('ld_files'))
             rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
