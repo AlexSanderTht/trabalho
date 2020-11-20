@@ -152,7 +152,7 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
                          error_item = text_error[0], document_id=qr)
         query.save()
 
-    return document_id
+    return document_id.id
 
 
 def update_report(report_id, ok, error=0, fail=0):
