@@ -52,7 +52,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.6.0'
+    tool_version = '2.6.4'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -120,7 +120,7 @@ class Robodoc(ProgressTask):
         Returns
         -------
         list_docs : list
-            Lista com contendo a tupla (caminho do arquivo, nome do arquivo, OS).
+            Lista com contendo a tupla (caminho do arquivo, nome do arquivo).
 
         """
         self.new_progress(2)
@@ -157,7 +157,7 @@ class Robodoc(ProgressTask):
             request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             # Faz o download dos arquivos
             self.path = create_path()
-            for request, os_doc in [(request1, os1), (request2, os2)]:
+            for request in [request1, request2]:
                 if request.reason == 'OK':
                     response = request.json()
                     c=0
@@ -168,16 +168,16 @@ class Robodoc(ProgressTask):
                         base_name = ospath.basename(file)
                         #Checa se o arquivo em pendência já não foi verificado na versão atual do robodoc.
                         if verify_doc_version(x['Nome_Documento'], self.tool_version):
-                            list_dir.append((base_name, os_doc))
+                            list_dir.append(base_name)
                         c+=1
                         self.update_progress(c, 'Verificando as pendências.')
         else:
             #Lista todos os documentos dentro da pasta.
             if ospath.isfile(self.path):
-                list_dir = [(ospath.basename(self.path), os1)]
+                list_dir = [ospath.basename(self.path)]
                 self.path = ospath.dirname(self.path)
             elif ospath.isdir(self.path):
-                list_dir = [(x, os1) for x in listdir(self.path)]
+                list_dir = [x for x in listdir(self.path)]
             else:
                 raise Exception('Erro 4: A pasta informada não é um diretório válido.')
         #Prepara a lista de documentos para a etapa de verificação
@@ -187,7 +187,7 @@ class Robodoc(ProgressTask):
         tam = len(list_dir)
         self.new_progress(tam)
         self.update_progress(c, 'Listando os documentos.')
-        for x, os_doc in list_dir:
+        for x in list_dir:
             file = ospath.join(self.path, x)
             nome_doc = ospath.splitext(x)[0]
             ext = ospath.splitext(x)[-1]
@@ -203,15 +203,15 @@ class Robodoc(ProgressTask):
                                 if ext2 in supported_ext and '~$' not in sub_file:
                                     if first:
                                         #First substitui o campo observação pelo nome do arquivo e o status
-                                        list_docs.append((sub_file, nome_doc, os_doc, 'First'))
+                                        list_docs.append((sub_file, nome_doc, 'First'))
                                         first = False
                                     else:
                                         #Last concatena o campo observação com o nome do arquivo e o status
-                                        list_docs.append((sub_file, nome_doc, os_doc, 'Last'))
+                                        list_docs.append((sub_file, nome_doc, 'Last'))
                             zip_file.extractall(self.path)
                 else:
                     #Clear substitui o campo observação
-                    list_docs.append((file, nome_doc, os_doc, ''))
+                    list_docs.append((file, nome_doc,''))
             c += 1
             self.update_progress(c, 'Listando os documentos.')
         return list_docs, auto_check
@@ -238,7 +238,8 @@ class Robodoc(ProgressTask):
             Dicionário contendo as informações do greendocs que serão comparadas com o documento.
         nome_doc : str
             Atualização do nome do documento.
-
+        os_doc : str
+            Número da OS que o documento está cadastrado.
         """
         key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
         if self.tipo_item == 30083:
@@ -251,6 +252,7 @@ class Robodoc(ProgressTask):
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             response_id  = request2.json()
             response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
+            os_doc = response_doc.get('Numero_da_OS', 'not found')
             greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento',
                                       'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor',
                                       'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))
@@ -294,7 +296,8 @@ class Robodoc(ProgressTask):
                     if response_doc.get('NumeroRevisao'):
                         response_doc['Numero_Revisao'] = response_doc.pop('NumeroRevisao')
                     else:
-                        raise Exception('Erro x: Falha ao obter o número da revisão')
+                        response_doc['Numero_Revisao'] = 0
+                        #raise Exception('Erro 7: Falha ao obter o número da revisão')
             else:
                 response_doc = request1.json()
                 if type(response_doc) == list:
@@ -304,10 +307,11 @@ class Robodoc(ProgressTask):
                 response_id  = request2.json()
                 response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
             #Possibilidade de não ter alguma chave.
+            os_doc = response_doc.get('Numero_da_OS', 'not found')
             greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                        'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
             greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
-            if greendocs_data['Numero_do_cliente']:
+            if greendocs_data.get('Numero_do_cliente'):
                 greendocs_data['Arquivos'] = greendocs_data['Numero_do_cliente']
                 number = greendocs_data['Numero_do_cliente']
             else:
@@ -340,7 +344,7 @@ class Robodoc(ProgressTask):
                 greendocs_data[key] = greendocs_data[key].lower()
             else:
                 greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
-        return greendocs_data, nome_doc
+        return greendocs_data, nome_doc, os_doc
 
     def text_from_file(self, file):
         """
@@ -369,7 +373,7 @@ class Robodoc(ProgressTask):
         text_data = ''
         if '.dwg' in file.lower():
             base_name = ospath.splitext(ospath.basename(file))[0]
-            file = copyfile(file, file.replace(file[-4:], 'bk'+file[-4:]))
+            file = copyfile(file,  file.replace(file[-4:], 'bk'+file[-4:]))
             try:
                 dsapp = Dispatch('DraftSight.Application')
             except:
@@ -478,16 +482,13 @@ class Robodoc(ProgressTask):
             dxf_file = file.replace(file[-4:], '.dxf')
             dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
             #Fecha todos os documentos que tem o mesmo nome básico.
-            done_time0 = time()
+            time_close = time()
             while True:
-                done = True
-                dsdoc_list = dsapp.GetDocuments()
-                for dsdoc in dsdoc_list:
-                    path_name = dsdoc.GetPathName()
-                    if base_name in path_name:
-                        dsapp.CloseDocument(path_name, False)
-                        done = False
-                if done or (time()-done_time0) > 20:
+                close_this = dsapp.GetActiveDocument().GetPathName()
+                dtime = time() - time_close
+                if base_name in close_this or dtime > 30:
+                    dsapp.CloseDocument(close_this, False)
+                else:
                     break
             remove(file)
             text_data += '\n\n'
@@ -558,7 +559,7 @@ class Robodoc(ProgressTask):
             pdf_file.close()
             remove(file)
         else:
-            raise Exception('Erro 7: Formato não suportado')
+            raise Exception('Erro 8: Formato não suportado')
         #Deixa todos os textos em caixa baixa.
         text_data = text_data.strip().lower()
         return text_data
@@ -584,7 +585,7 @@ class Robodoc(ProgressTask):
         request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception(f'Erro 8: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 9: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
         response_doc = request1.json()
         key = 'Resumo_da_Critica'
         if self.tipo_item == 30024:
@@ -809,7 +810,7 @@ class Robodoc(ProgressTask):
                f'&TipoItem={self.tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos+'}')
         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception('Erro 9: Falha ao alterar documento, o arquivo não foi alterado.')
+            raise Exception('Erro 10: Falha ao alterar documento, o arquivo não foi alterado.')
         reason = 'Campos do greendocs atualizados'
         if request1.reason == 'OK':
             reason = f'{reason} com sucesso.'
@@ -859,13 +860,17 @@ class Robodoc(ProgressTask):
         Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
         ao final retorna um relatório do que foi revisado.
 
+        Parameters
+        ----------
+        user : tuple
+            Tupla contendo (usuario, Nome usuario, grupo).
+
         Returns
         -------
-        zip_file : str
-            Caminho do arquivo zipado.
+        : str
+            Retorna 'Done'
 
         """
-        self.start_task()
         time0 = time()
         #Cria a lista de documentos
         list_docs, auto_check = self.get_docs()
@@ -881,13 +886,13 @@ class Robodoc(ProgressTask):
                            'e que ainda não foram verificados em um intervalo de 20min\n\n')
             tam = len(list_docs)
             arq = 1
-            for file, nome_doc, os_doc, clear in list_docs:
+            for file, nome_doc, clear in list_docs:
                 print(f'[RoboDoc] Verificação do arquivo {file}')
                 self.new_progress(6)
                 c = 0
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 ext = ospath.splitext(file)[-1].lower()
-                greendocs_data, nome_doc = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
+                greendocs_data, nome_doc, os_doc = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 #Verifica o tipo de arquivo para obter os textos.
                 try:
@@ -941,7 +946,7 @@ class Robodoc(ProgressTask):
             ratio_fail /= tam
         else:
             return 'Done'
-        update_report(report_id, ratio_ok, ratio_error, ratio_fail)
+        update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         #Manda o email para a documentação com o report.
         self.robodoc_emails(report_list, ['documentos@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
@@ -968,28 +973,32 @@ class Robodoc(ProgressTask):
 
         """
         #Verifica se o nome do documento está correto.
-        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}&retornaMetadados=1",
+        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         #Verifica se o nome do documento não está no numero do cliente ou na tag.
         if not request1.ok:
             for key in ('Numero_do_cliente', 'TAG'):
                 campos = f'"{key}":"{nome_doc}"'
                 request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                                "camposPesquisa={" + campos + "}&retornaMetadados=1"),
+                                "camposPesquisa={" + campos + "}"),
                                auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                if request1.json():
+                if request1.json() and request1.ok:
+                    response_doc = request1.json()
+                    if type(response_doc) == list:
+                        response_doc = response_doc[0]
+                    nome_doc = response_doc.get('Nome_Documento')
                     break
-        #Falha na busca
-        if not request1.json():
-            raise Exception('Erro 11: Falha na busca')
+            request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response_doc = request1.json()
-        if type(response_doc) == list:
-            response_doc = response_doc[0]
+        #Falha na busca
+        if not request1.json() or not request1.ok:
+            raise Exception('Erro 11: Falha na busca')
         #Obtem o número da revisão pelo ID.
         request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if not request_id.ok:
-            raise Exception('Erro 10: Falha ao obter o número da revisão.')
+            raise Exception('Erro 12: Falha ao obter o número da revisão.')
         num_rev = int(request_id.json()['Numero_Revisao'])
         if not num_rev:
             num_rev = 0
@@ -1011,7 +1020,7 @@ class Robodoc(ProgressTask):
         report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
                                'Upload de documentos')
         if not self.path:
-            raise Exception('Erro 12: Pasta não foi informada')
+            raise Exception('Erro 13: Pasta não foi informada')
         elif ospath.isfile(self.path):
             list_dir = [self.path]
         else:
@@ -1025,17 +1034,18 @@ class Robodoc(ProgressTask):
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         for file in list_dir:
             nome_doc, ext = ospath.splitext(ospath.basename(file))
-            nome_doc, num_rev, nome_atividade, num_os = self.doc_info(nome_doc)
-            atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
-                          'Finalizado', 'Finalizado EXT')
-            #Verifica se o documento foi encontrado.
-            if nome_atividade in atividades:
-                #Altera o fluxo
-                if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
-                    flx = 'Verificacao_Documentacao_ext'
-                else:
-                    flx = 'Verificacao_Documentacao'
-                try:
+            num_os = 'Não encontrada'
+            try:
+                nome_doc, num_rev, nome_atividade, num_os = self.doc_info(nome_doc)
+                atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
+                              'Finalizado', 'Finalizado EXT')
+                #Verifica se o documento foi encontrado.
+                if nome_atividade in atividades:
+                    #Altera o fluxo
+                    if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
+                        flx = 'Verificacao_Documentacao_ext'
+                    else:
+                        flx = 'Verificacao_Documentacao'
                     status = 'OK'
                     text_error = {}
                     reason = 'com sucesso'
@@ -1043,9 +1053,9 @@ class Robodoc(ProgressTask):
                            f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
                     request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                     if not request1.ok:
-                        raise Exception('Erro 13: Falha ao alterar o fluxo.')
+                        raise Exception('Erro 14: Falha ao alterar o fluxo.')
                     # Verifica se o documento já foi finalizado para subir revisão
-                    campos = f'"Usuario_elaborador":"{user[1]}"'
+                    campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}"'
                     up = {'file': open(file, 'rb')} #Informa arquivo para Upload
                     if nome_atividade in atividades[2:]:
                         #Cria nova revisão.
@@ -1055,7 +1065,7 @@ class Robodoc(ProgressTask):
                                '&campos={'+campos+'}')
                         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                         if not request1.ok:
-                            raise Exception('Erro 14: Falha ao subir revisão')
+                            raise Exception('Erro 15: Falha ao subir revisão')
                         #Insere arquivo na nova revisão.
                         urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                         request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -1065,24 +1075,28 @@ class Robodoc(ProgressTask):
                                f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
                         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                         if not request1.ok:
-                            raise Exception('Erro 15: Falha ao atualizar campo')
+                            raise Exception('Erro 16: Falha ao atualizar campo')
                         #Atualiza o arquivo da revisão atual.
                         urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                         request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                     if not request1.ok:
-                        raise Exception('Erro 16: Falha ao realizar o upload do arquivo.')
+                        raise Exception('Erro 17: Falha ao realizar o upload do arquivo.')
                     ratio_ok += 1
-                except Exception as err:
-                    reason = 'sem sucesso'
-                    status = 'Falhou'
-                    ratio_fail += 1
-                    text_error = {0:(err, '')}
-            else:
-                status = 'Não Conforme'
-                reason = '-'
-                ratio_error += 1
-                text_error = {'1':(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
-                #Documento não conforme
+                    error = False
+                else:
+                    status = 'Não Conforme'
+                    reason = '-'
+                    ratio_error += 1
+                    text_error = {'1':(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
+                    error = True
+            except Exception as err:
+                reason = 'sem sucesso'
+                status = 'Falhou'
+                ratio_fail += 1
+                text_error = {0: (err, '')}
+                error = True
+            if error:
+                # Documento não conforme
                 report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
                                f'Arquivo: {ospath.basename(file)}\nAmbiente: {self.ambiente}\nOS: {num_os}\n'
                                f'\n{"-" * 150}\n\n')
@@ -1094,12 +1108,15 @@ class Robodoc(ProgressTask):
             new_document(report_id, ext, nome_doc, file, num_os, status, reason, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
-            report_list = 'Arquivos listados não estão na atividade Finalizado ou Upload Responsável.\n\n' + report_list
-            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'], '[RoboDoc] Upload de Documentos')
+            report_list = ('Arquivos listados não estão na atividade Finalizado, Upload Responsável'
+                           ' ou Disponível para informação, verifique o tipo de' 
+                           ' documento selecionado.\n\n') + report_list
+            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'],
+                                '[RoboDoc] Upload de Documentos')
             ratio_ok /= tam
             ratio_error /= tam
             ratio_fail /= tam
-            update_report(report_id, ratio_ok, ratio_error, ratio_fail)
+            update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         return 'Done'
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5)
