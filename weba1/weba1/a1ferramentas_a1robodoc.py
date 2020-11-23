@@ -52,7 +52,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.6.4'
+    tool_version = '2.7.3'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -481,15 +481,23 @@ class Robodoc(ProgressTask):
             #Fecha o documentos que está aberto.
             dxf_file = file.replace(file[-4:], '.dxf')
             dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
+            dsapp.CloseDocument(dxf_file, False)
             #Fecha todos os documentos que tem o mesmo nome básico.
             time_close = time()
+            done = False
             while True:
-                close_this = dsapp.GetActiveDocument().GetPathName()
+                doc_list = dsapp.GetDocuments()
                 dtime = time() - time_close
-                if base_name in close_this or dtime > 30:
-                    dsapp.CloseDocument(close_this, False)
-                else:
+                if not doc_list or dtime > 30 or done:
                     break
+                done = True
+                if type(doc_list) != list:
+                    doc_list = [doc_list]
+                for close_this in doc_list:
+                    if close_this:
+                        if base_name in close_this:
+                            dsapp.CloseDocument(close_this, False)
+                            done = False
             remove(file)
             text_data += '\n\n'
             #Recupera os textos pelo dxf
