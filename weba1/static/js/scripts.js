@@ -20,3 +20,7 @@
         $("body").toggleClass("sb-sidenav-toggled");
     });
 })(jQuery);
+
+$('#myCarousel').carousel({
+    interval: 3000,
+ })

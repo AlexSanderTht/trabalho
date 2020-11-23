@@ -126,10 +126,7 @@ def home(requests):
         requests.session['password'] = requests.POST.get('password')
         user_info = verify_user(requests)
         if user_info:
-            user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
-                              'doc':{'robodoc':True}}
-            buttons = user_info_buttons.get(user_info[2], {})
-            return render(requests, 'index.html', buttons)
+            return redirect('app/')
         else:
             messages.error(requests, 'Usuário e/ou senha incorreto')
             return redirect('/')
@@ -140,6 +137,12 @@ def home(requests):
         if requests.session.get('password'):
             del requests.session['password']
     return render(requests, 'login.html')
+
+def app(requests):
+    user_info = verify_user(requests)
+    if user_info:
+        return render(requests, 'index.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def manual(requests):
