@@ -1121,10 +1121,10 @@ class Robodoc(ProgressTask):
                            ' documento selecionado.\n\n') + report_list
             self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'],
                                 '[RoboDoc] Upload de Documentos')
-            ratio_ok /= tam
-            ratio_error /= tam
-            ratio_fail /= tam
-            update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
+        ratio_ok /= tam
+        ratio_error /= tam
+        ratio_fail /= tam
+        update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         return 'Done'
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5)
