@@ -3,12 +3,25 @@
 <html>
 <head>
 	<title>A1Rev</title>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<meta name="description" content="" />
+	<meta name="author" content="" />
+	<title>A1 Ferramentas</title>
+	<script src="{% static 'js/scripts.js' %}"></script>
+	<link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+	<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
 	<script src="{% static 'js/scripts.js' %}"></script>
 	<link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+	<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"  rel="stylesheet" id="bootstrap-css">
+	<link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" id="bootstrap-css">
+	<link href="https://code.jquery.com/jquery-3.3.1.slim.min.js" rel="stylesheet" id="bootstrap-css">
 	<script type="text/javascript" src="{% static 'js/bootstrap-filestyle.min.js' %}"> </script>
 	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -72,159 +85,241 @@
 	</style>
 
 </head>
-<body style="background-color: #f58c32">
-	<body style="background-color: #f58c32">
-		<body class="sb-nav-fixed">
-			 
-			<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-				<a class="navbar-brand" href=""><center><img src="{% static "a1teste.png"%}" alt="logo"></center> </a>
-				<button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
-				<!-- Navbar Search-->
-				<form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
-				   </form>
-				<!-- Navbar-->
-				<ul class="navbar-nav ml-auto ml-md-0">
-					<li class="nav-item dropdown">
-						<a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
-						<div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-							<div class="dropdown-divider"></div>
-							<a class="dropdown-item" href="http://localhost:8000/">Logout</a>
-						</div>
-					</li>
-				</ul>
-			</nav>
-			<div id="layoutSidenav">
-			<div id="layoutSidenav_nav">
-				<nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
-					<div class="sb-sidenav-menu">
-						<div class="nav">
-							<div class="sb-sidenav-menu-heading">Menu</div>
-							<a class="nav-link" href="http://localhost:8000/robodoc/">
-								<div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-								RoboDoc
-							</a>     
-							
-								<a class="nav-link" href="">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									A1Rev
-								</a>
-								<a class="nav-link" href="http://localhost:8000/a1revpdf">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									A1RevPDF
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									A1MatList
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									A1Tip
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									A1Listas
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									ListDoc
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									A1Verify
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									A1Load
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									ConvertDocs
-								</a>
-								<a class="nav-link" href="tables.html">
-									<div class="sb-nav-link-icon"><i class=""></i></div>
-									Portal Documentação
-								</a>
-							</div>
-						</div>
-						<div class="sb-sidenav-footer">
-							<div class="small"></div>
-							
-						</div>
+<body style="background-image: url('static /bgd3.jpg')">
+         
+	<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+		<a class="navbar-brand" href="http://localhost:8000/app/"><left><img src="{% static "a1teste.png"%}" alt="logo" ></left> </a>
+		<button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
+		<!-- Navbar Search-->
+		<form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
+		   </form>
+		<!-- Navbar-->
+		<ul class="navbar-nav ml-auto ml-md-0">
+			<li class="nav-item dropdown">
+				<a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+				<div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+					<div class="dropdown-divider"></div>
+					<a class="dropdown-item" href="http://localhost:8000/">Logout</a>
+				</div>
+			</li>
+		</ul> 
+	</nav>
+	<div id="layoutSidenav">
+	<div id="layoutSidenav_nav">
+		<nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+			<div class="sb-sidenav-menu">
+				<div class="nav">
+				<div class="sb-sidenav-menu-heading">área</div>
+				<a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+					
+					<div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+					Geral
+					<div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+				</a>
+				<div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+					<nav class="sb-sidenav-menu-nested nav">
+						<a class="nav-link" href="http://localhost:8000/app/a1rev/">A1Rev</a>
+						<a class="nav-link" href="http://localhost:8000/app/a1revpdf/">A1RevPDF</a>
+						
 					</nav>
 				</div>
-				<div id="layoutSidenav_content">
-					<main>
-						<div class="container-fluid">
-						 
-						  
-								
-									   
-					</main>
 				
+				<div class="nav">
+					<div class="sb-sidenav-menu-heading"></div>
+					<a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseLayouts">
+						
+						<div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+						Engenharia
+						<div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+					</a>
+					<div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+						<nav class="sb-sidenav-menu-nested nav">
+							<a class="nav-link" href="http://localhost:8000/app/a1list/">A1Listas</a>
+							<a class="nav-link" href="http://localhost:8000/app/a1mat_list/">A1MatList</a>
+							<a class="nav-link" href="http://localhost:8000/app/a1tip/">A1Tip</a>
+							<a class="nav-link" href="http://localhost:8000/app/a1verify/">A1Verify</a>
+							<a class="nav-link" href="http://localhost:8000/app/convertdocs/">ConvertDoc</a>
+							
+						</nav>
+					</div>
+						
+						<div class="nav">
+						<div class="sb-sidenav-menu-heading"></div>
+						<a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseLayouts">
+							
+							<div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+							Documentação
+						<div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+						</a>
+						<div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+							<nav class="sb-sidenav-menu-nested nav">
+								
+								<a class="nav-link" href="http://localhost:8000/app/listdoc/">ListDoc</a>
+								<a class="nav-link" href="http://localhost:8000/app/robodoc/">RoboDoc</a>
+								
+								
+							</a>
 						</div>
-					
-				</div>
+					</div>
+					<div class="sb-sidenav-footer">
+						<div class="small"></div>
+						
+					</div>
+						 </nav>
 			</div>
-	<form action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data">
-		{% csrf_token %}
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
-		    <legend class="reset-this redo-legend legend-style">Arquivos</legend>
-		    <input type="file" id="ant" hidden="hidden"  onchange="selectedFile1(event)" name="file1"/>
-			<button type="button" id="bot-ant" class="custom-button" onclick="clicked('ant')">Escolher</button>
-			<span id="text-ant" class="label-style">Selecione o arquivo da revisão anterior.</span>
-			<br>
-			<br>
-		    <input type="file" id="atu" hidden="hidden"  onchange="selectedFile2(event)" name="file2"/>
-			<button type="button" id="bot-atu" class="custom-button" onclick="clicked('atu')">Escolher</button>
-			<span id="text-atu" class="label-style">Selecione o arquivo da revisão atual.</span>
-		</fieldset>
-		<fieldset class="reset-this redo-fieldset" style="margin-left: 10px; width: 300px; background-color: #cccccc">
-		    <legend class="reset-this redo-legend legend-style" >Opções </legend>
-		    <input type="text" name="key1" placeholder="Chave 1"><br>
-		    <input type="text" name="key2" placeholder="Chave 2"><br>
-            <input type="radio" name="options" value="controladoria"><span class = "label-style">Controladoria</span><br>
-			<input type="radio" name="options" value=""><span class = "label-style">Outra lista</span><br>
-            <input type="checkbox" name="sequence" value="True"><span class = "label-style">Revisar abas por posição</span><br>
-			<button class="custom-button">Revisar</button>
-		</fieldset>
-	</form>
-    <img src="{% static "logo.png" %}" alt="logo" style="margin-left: 10px; margin-top: 5px" class="custom-logo">
+			<div id="layoutSidenav_content">
+				<main>
+					<!--inicio da interface -->
+				   
+					<div class="container py-5">
 
-	<script type="text/javascript">
+						<!-- For demo purpose -->
+						<div class="row mb-4">
+						  <div class="col-lg-8 mx-auto text-center">
+							<h1 class="display-4"></h1>
+							<p class="lead mb-0"></p>
+							<p class="lead"> <a href="https://bootstrapious.com/snippets">Bootstrapious</a></p>
+						  </div>
+						</div>
+						<!-- End -->
+					  
+					  
+						<div class="row">
+						  <div class="col-lg-7 mx-auto">
+							<div class="bg-white rounded-lg shadow-sm p-5">
+							  <!-- Credit card form tabs -->
+							  <ul role="tablist" class="nav bg-light nav-pills rounded-pill nav-fill mb-3">
+								<li class="nav-item">
+								  <a data-toggle="pill" href="#nav-tab-card" class="nav-link active rounded-pill">
+													  <i class="fa fa-credit-card"></i>
+													  Credit Card
+												  </a>
+								</li>
+								<li class="nav-item">
+								  <a data-toggle="pill" href="#nav-tab-paypal" class="nav-link rounded-pill">
+													  <i class="fa fa-paypal"></i>
+													  Paypal
+												  </a>
+								</li>
+								<li class="nav-item">
+								  <a data-toggle="pill" href="#nav-tab-bank" class="nav-link rounded-pill">
+													  <i class="fa fa-university"></i>
+													   Bank Transfer
+												   </a>
+								</li>
+							  </ul>
+							  <!-- End -->
+					  
+					  
+							  <!-- Credit card form content -->
+							  <div class="tab-content">
+					  
+								<!-- credit card info-->
+								<div id="nav-tab-card" class="tab-pane fade show active">
+								  <p class="alert alert-success">Some text success or error</p>
+								  <form role="form">
+									<div class="form-group">
+									  <label for="username">Full name (on the card)</label>
+									  <input type="text" name="username" placeholder="Jason Doe" required class="form-control">
+									</div>
+									<div class="form-group">
+									  <label for="cardNumber">Card number</label>
+									  <div class="input-group">
+										<input type="text" name="cardNumber" placeholder="Your card number" class="form-control" required>
+										<div class="input-group-append">
+										  <span class="input-group-text text-muted">
+																	  <i class="fa fa-cc-visa mx-1"></i>
+																	  <i class="fa fa-cc-amex mx-1"></i>
+																	  <i class="fa fa-cc-mastercard mx-1"></i>
+																  </span>
+										</div>
+									  </div>
+									</div>
+									<div class="row">
+									  <div class="col-sm-8">
+										<div class="form-group">
+										  <label><span class="hidden-xs">Expiration</span></label>
+										  <div class="input-group">
+											<input type="number" placeholder="MM" name="" class="form-control" required>
+											<input type="number" placeholder="YY" name="" class="form-control" required>
+										  </div>
+										</div>
+									  </div>
+									  <div class="col-sm-4">
+										<div class="form-group mb-4">
+										  <label data-toggle="tooltip" title="Three-digits code on the back of your card">CVV
+																	  <i class="fa fa-question-circle"></i>
+																  </label>
+										  <input type="text" required class="form-control">
+										</div>
+									  </div>
+					  
+					  
+					  
+									</div>
+									<button type="button" class="subscribe btn btn-primary btn-block rounded-pill shadow-sm"> Confirm  </button>
+								  </form>
+								</div>
+								<!-- End -->
+					  
+								<!-- Paypal info -->
+								<div id="nav-tab-paypal" class="tab-pane fade">
+								  <p></p>
+								  <p>
+									<button type="button" class="btn btn-primary rounded-pill"><i class="fa fa-paypal mr-2"></i> Log into my Paypal</button>
+								  </p>
+								  <p class="text-muted">
+								  </p>
+								</div>
+								<!-- End -->
+					  
+								<!-- bank transfer info -->
+								<div id="nav-tab-bank" class="tab-pane fade">
+								  <h6>Bank account details</h6>
+								  <dl>
+									<dt>Bank</dt>
+									<dd> THE WORLD BANK</dd>
+								  </dl>
+								  <dl>
+									<dt>Account number</dt>
+									<dd>7775877975</dd>
+								  </dl>
+								  <dl>
+									<dt>IBAN</dt>
+									<dd>CZ7775877975656</dd>
+								  </dl>
+								  <p class="text-muted">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+								  </p>
+								</div>
+								<!-- End -->
+							  </div>
+							  <!-- End -->
+					  
+							</div>
+						  </div>
+						</div>
+					  </div>
 
-		function clicked(name){
-			$(`#${name}`).click();
-			console.log("oi");
-		}
-
-		function selectedFile1(e) {
-		    var theFile = e.target.files;
-		    if (theFile[0]) {
-				$(`#text-ant`).text(theFile[0].name);
-		  	} else {
-		    	$(`#text-ant`).innerHTML = "Revisão anterior.";
-			}
-		}
-
-		function selectedFile2(e) {
-		    var theFile = e.target.files;
-		    if (theFile[0]) {
-				$(`#text-atu`).text(theFile[0].name);
-		  	} else {
-		    	$(`#text-atu`).innerHTML = "Revisão atual.";
-			}
-		}
-
-
-	</script>
-	     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
-		 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-		 <script src="{% static 'js/scripts.js' %}"></script>
-		 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
-		 <script src="assets/demo/chart-area-demo.js"></script>
-		 <script src="assets/demo/chart-bar-demo.js"></script>
-		 <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
-		 <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
-		 <script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
+				</main>
+			
+					  
+			   <center> <a href="https://www.sea.a1.ind.br/">sea</a></p></center>
+				<center><a href="https://www.helpdesk.a1.ind.br/">helpdesk</a></p></center>
+		</div>
+			
+	 </div>
+	<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+	<script src="{% static 'js/scripts.js' %}"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+	<script src="assets/demo/chart-area-demo.js"></script>
+	<script src="assets/demo/chart-bar-demo.js"></script>
+	<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+	<script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+	<script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
+	<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+	<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 </body>
 </html>
+
+
