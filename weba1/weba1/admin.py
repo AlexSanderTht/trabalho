@@ -9,48 +9,31 @@ from .models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors,
 
 class ErrorsAdmin(admin.ModelAdmin):
     model = TbErrors
-    list_display = ('tool_name', 'tool_version', 'report_user', 'report_desc', 'document_name',
-                    'document_os', 'document_file', 'document_ext', 'document_time', 'document_status',
-                    'document_reason', 'error_item', 'error_desc', 'error_expected_value', 'task',
-                    'report_id')
-    list_display_links = ('task',)
-    list_filter = ('document_id__report_id__register_id__tool_id__tool_name',)
-    search_fields = ('document_id__document_name', 'document_id__report_id__register_id__tool_id__tool_version')
+    list_display = ('link_tbdocuments', 'error_item', 'error_desc', 'error_expected_value')
+    list_filter = ('error_item',)
+    search_fields = ('error_item',)
 
-    def task(self, row_error):
-        task_id = row_error.document_id.report_id.task_id
-        url = reverse("admin:django_celery_results_taskresult_change", args=(task_id.id,))  # model name has to be lowercase
-        return format_html('<a href="{}">{}</a>', url, task_id.task_id)
-
-    def report_id(self, row_error):
-        report = row_error.document_id.report_id
-        url = reverse("admin:weba1_tbreports_change", args=(report.id,))  # model name has to be lowercase
-        return format_html('<a href="{}">{}</a>', url, report.id)
-
-    for key in list_display:
-        sequence_id = ''
-        if 'tool' in key:
-            sequence_id = '.report_id.register_id.tool_id'
-        elif 'report' in key:
-            sequence_id = '.report_id'
-        #elif 'task' in key:
-        #    sequence_id = '.report_id.task_id'
-        if 'error' not in key and 'task' not in key and key != 'report_id':
-            func = f"""def {key}(self, this_row):
-            query_row = this_row.document_id{sequence_id}
-            return query_row.{key}
-            """
-            exec(func)
+    def link_tbdocuments(self, row_error):
+        row_id = row_error.document_id.id
+        # url = reverse("admin:weba1_documents", args=(row_id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tbdocuments/?id={row_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
 
 class ReportsAdmin(admin.ModelAdmin):
     model = TbReports
-    list_display = ('tool_name', 'tool_version', 'report_time', 'report_duration', 'report_length', 'report_ratio_ok',
-                    'report_ratio_error', 'report_ratio_fail', 'report_environment', 'report_user', 'report_desc',
+    list_display = ('link_tbdocuments', 'tool_name', 'tool_version', 'report_user', 'report_desc', 'report_time', 'report_duration',
+                    'report_length', 'report_ratio_ok', 'report_ratio_error', 'report_ratio_fail', 'report_environment',
                     'task')
     list_display_links = ('task',)
     list_filter = ('register_id__tool_id__tool_name',)
     search_fields = ('report_user',)
+
+    def link_tbdocuments(self, row_report):
+        row_id = row_report.id
+        #url = reverse("admin:weba1_documents", args=(row_id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tbdocuments/?report_id__id={row_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
     def task(self, row_report):
         task_id = row_report.task_id
@@ -69,29 +52,22 @@ class ReportsAdmin(admin.ModelAdmin):
 
 class DocumentsAdmin(admin.ModelAdmin):
     model = TbDocuments
-    list_display = ('report', 'tool_name', 'tool_version', 'document_name', 'document_file', 'document_status', 'document_reason',
-                    'document_time', 'task')
-    list_filter = ('report_id__register_id__tool_id__tool_name', )
-    search_fields = ('report_id__id',)
-    for key in list_display:
-        sequence_id = ''
-        if 'tool' in key:
-            sequence_id = '.report_id.register_id.tool_id'
-            func = f"""def {key}(self, this_row):
-                        query_row = this_row{sequence_id}
-                        return query_row.{key}
-                        """
-            exec(func)
+    list_display = ('link_tbreports', 'link_tberrors', 'document_name', 'document_file', 'document_status', 'document_reason',
+                    'document_time')
+    list_filter = ('document_status',)
+    search_fields = ('document_name',)
 
-    def report(self, row_document):
-        report_id = row_document.report_id
-        url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
-        return format_html('<a href="{}">{}</a>', url, report_id.id)
+    def link_tbreports(self, row_document):
+        report_id = row_document.report_id.id
+        #url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tbreports/?id={report_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tbreports')
 
-    def task(self, row_report):
-        task_id = row_report.report_id.task_id
-        url = reverse("admin:django_celery_results_taskresult_change", args=(task_id.id,))  # model name has to be lowercase
-        return format_html('<a href="{}">{}</a>', url, task_id.task_id)
+    def link_tberrors(self, row_document):
+        row_id = row_document.id
+        # url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tberrors/?document_id__id={row_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tberrors')
 
 
 class TbListDocAdmin(admin.ModelAdmin):
