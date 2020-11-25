@@ -52,8 +52,8 @@ class ReportsAdmin(admin.ModelAdmin):
 
 class DocumentsAdmin(admin.ModelAdmin):
     model = TbDocuments
-    list_display = ('link_tbreports', 'link_tberrors', 'document_name', 'document_file', 'document_status', 'document_reason',
-                    'document_time')
+    list_display = ('link_tbreports', 'link_tberrors', 'document_name', 'document_file', 'document_status', 
+                    'document_reason', 'document_time')
     list_filter = ('document_status',)
     search_fields = ('document_name',)
 
@@ -72,22 +72,28 @@ class DocumentsAdmin(admin.ModelAdmin):
 
 class TbListDocAdmin(admin.ModelAdmin):
     model = TbListDoc
-    list_display = ('list_doc_id', 'list_doc_gr', 'list_doc_rev', 'list_doc_disciplina', 'list_doc_status',
-                    'list_doc_ttime', 'list_doc_path')
+    list_display = ('list_doc_id', 'link_tbdocuments', 'list_doc_gr', 'list_doc_rev', 'list_doc_disciplina', 
+                    'list_doc_status', 'list_doc_ttime', 'list_doc_path', 'task')
     list_display_links = ('task',)
-    list_filter = ('list_doc_id__',)
-    search_fields = ('list_doc_id__list_doc_gr')#,'document_id__report_id__register_id__tool_id__tool_version')
+    list_filter = ('list_doc_gr','list_doc_id')
+    search_fields = ('list_doc_id__document_id__document_name',)#,'document_id__report_id__register_id__tool_id__tool_version')
 
-    def task(self, row_error):
-        task_id = row_error.document_id.report_id.task_id
-        url = reverse("admin:django_celery_results_taskresult_change", args=(task_id.id,))  # model name has to be lowercase
+    def task(self, linha):
+        task_id = linha.document_id.report_id.task_id
+        url = reverse("admin:django_celery_results_taskresult_change", args=(task_id.id,))
         return format_html('<a href="{}">{}</a>', url, task_id.task_id)
 
+    def link_tbdocuments(self, row_report):
+        row_id = row_report.id
+        url = f'/admin/weba1/tbdocuments/?report_id__id={row_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
+
+    sequence_id = 0
     for key in list_display:
-        sequence_id = ''
+        sequence_id += 1
 
         func = f"""def {key}(self, this_row):
-        query_row = this_row.document_id{sequence_id}
+        query_row = this_row.list_doc_id{sequence_id}
         return query_row.{key}
         """
         exec(func)
@@ -97,8 +103,10 @@ admin.site.register(TbReports, ReportsAdmin)
 admin.site.register(TbErrors, ErrorsAdmin)
 admin.site.register(TbDocuments, DocumentsAdmin)
 admin.site.register(TbTipoItem)
+admin.site.register(TbTools)
+admin.site.register(TbRegisters)
 admin.site.register(TbDisciplina)
 admin.site.register(TbFinalidades)
 admin.site.register(TbChaves)
-admin.site.register(TbListDoc)
+admin.site.register(TbListDoc,TbListDocAdmin)
 admin.site.register(TbListDocStatus)

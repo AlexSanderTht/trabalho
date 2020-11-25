@@ -2,11 +2,23 @@
 """
 Created on Thu Feb 13 14:22:47 2020
 
+
+
 @author: luiz.rocha
 """
 from pandas import ExcelFile
 from pyodbc import connect
 
+
+def material_code():
+    """
+    Se já estiver cadastrado, não muda
+    Se não estiver, cadastra, mas 
+    Returns
+    -------
+    None. Mas realiza cadastros e atualizações de itens no banco de dados
+
+    """
 
 def insert_mat(file,modo_up):
     """
