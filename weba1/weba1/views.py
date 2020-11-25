@@ -93,9 +93,8 @@ def verify_user(requests):
 
 def bar(requests):
     #task = app.tasks['weba1.task_test.sleep'].delay(5,2)
-    task = go_to_sleep.delay(5, 2)
-    requests.session['task_id'] = task.task_id
-    return render(requests, 'bar2.html', {'task_id': task.task_id})
+    task_id = requests.session.get('task_id')
+    return render(requests, 'bar2.html', {'task_id': task_id})
 
 
 def test(requests):
@@ -114,7 +113,9 @@ def download(requests):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
             elif file == 'Done':
-                return HttpResponse('Done')
+                url = requests.GET.get('url')
+                return redirect(f"app/{url}")
+                #return HttpResponse('Done')
     token = f'time: {strftime("%Y-%m-%d %H:%M:%S")} 10:32:43 token: {task_id}'
     return HttpResponse(f'A server error occurred. Please contact the administrator. {token}')
 
@@ -159,21 +160,42 @@ def robodoc(requests):
     if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
-            path = upload(requests.FILES.getlist('path'))
+            path = upload([file for key, file in requests.FILES.items()])
             tipo_item = int(requests.POST.get('tipo_item'))
-            ambiente = requests.POST.get('ambiente', 1)
             button = requests.POST.get('button')
+            """
             if button == 'verify':
-                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
+                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
-                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
+                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
+            """
+            task = go_to_sleep.delay(5, 2)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id' : task.task_id})
         if user_info[2] in ('sea', 'doc'):
             doc = True
         else:
             doc = False
-        return render(requests, 'robodoc.html', {'doc':doc})
+        return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def robodoc_bar(requests):
+    # Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        task_id = requests.session.get('task_id')
+        if task_id:
+            if requests.method == 'POST':
+                file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+                del requests.session['task_id']
+                if file == 'Done':
+                    file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static',
+                                        'tmpbida58ay.zip')
+                    return FileResponse(file, content_type='application/zip')
+                    #return redirect("/app/robodoc")
+            return render(requests, 'robodoc.html', {'task_id': task_id})
+        token = f'time: {strftime("%Y-%m-%d %H:%M:%S")} 10:32:43 token: {task_id}'
+        return HttpResponse(f'A server error occurred. Please contact the administrator. {token}')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 

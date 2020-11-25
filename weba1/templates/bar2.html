@@ -123,17 +123,18 @@
     <script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
     <!-- script barra de processo  -->
     <script type="text/javascript"> 
-      var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
+        {% if task_id %}
+          var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
+          function customResult(resultElement, result) {
+            $( resultElement ).append(
+               $('<p>').text('Sum of all seconds is ' + result)
+            );
+          }
 
-      function customResult(resultElement, result) {
-        $( resultElement ).append(
-           $('<p>').text('Sum of all seconds is ' + result)
-        );
-      }
-
-      CeleryProgressBar.initProgressBar(progressUrl, {
-            onResult: customResult,
-      })
+          CeleryProgressBar.initProgressBar(progressUrl, {
+                onResult: customResult,
+          })
+        {% endif %}
 
     </script>
 </body>
