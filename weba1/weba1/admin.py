@@ -94,6 +94,29 @@ class DocumentsAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">{}</a>', url, task_id.task_id)
 
 
+class TbListDocAdmin(admin.ModelAdmin):
+    model = TbListDoc
+    list_display = ('list_doc_id', 'list_doc_gr', 'list_doc_rev', 'list_doc_disciplina', 'list_doc_status',
+                    'list_doc_ttime', 'list_doc_path')
+    list_display_links = ('task',)
+    list_filter = ('list_doc_id__',)
+    search_fields = ('list_doc_id__list_doc_gr')#,'document_id__report_id__register_id__tool_id__tool_version')
+
+    def task(self, row_error):
+        task_id = row_error.document_id.report_id.task_id
+        url = reverse("admin:django_celery_results_taskresult_change", args=(task_id.id,))  # model name has to be lowercase
+        return format_html('<a href="{}">{}</a>', url, task_id.task_id)
+
+    for key in list_display:
+        sequence_id = ''
+
+        func = f"""def {key}(self, this_row):
+        query_row = this_row.document_id{sequence_id}
+        return query_row.{key}
+        """
+        exec(func)
+
+
 admin.site.register(TbReports, ReportsAdmin)
 admin.site.register(TbErrors, ErrorsAdmin)
 admin.site.register(TbDocuments, DocumentsAdmin)

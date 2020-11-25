@@ -11,7 +11,7 @@ from tkinter.filedialog import askdirectory
 from win32com.shell import shell, shellcon #Para verificar o nome do usuário
 #Blibiotecas da A1
 from a1ferramentas_a1book import new_book
-from a1ferramentas_a1load import ler, Autoriza#, merge
+from a1ferramentas_a1load import ler, Autoriza, merge
 #from a1ferramentas_a1_fluxodoc import A1_FluxoDoc
 from a1ferramentas_a1listdoc import a1_list_doc
 from a1ferramentas_a1verify import a1_verify
@@ -128,8 +128,8 @@ def a1_load_open():
                    "\n6.O download será realizado na pasta escolhida após pressionar o botão LOAD.",bg="#f58c32", justify="left",anchor="nw")
         f7_b2 = Button(f7_lf1, text="Padrão", command=abrir_padrao, bg="green")
         f7_b2.place(width=55, height=15, x=113, y=99)
-        #f7_b3 = Button(f7_lf1, text="Gerar Book", command=merge, bg="#f58c32")
-        #f7_b3.place(width=80, height=40, x=110, y=200)
+        f7_b3 = Button(f7_lf1, text="Gerar Book", command=merge, bg="#f58c32")
+        f7_b3.place(width=80, height=40, x=110, y=200)
         f7_l1.place(x=5,y=5)
         f7_bg.pack()
         frame7.mainloop()

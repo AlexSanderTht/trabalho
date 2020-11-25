@@ -56,7 +56,7 @@ def merge():
             book.addPage(capas.getPage(page))
         
         for pdf in pdfs: # Varre pdf por pdf e insere no book
-            pdf_reader = PdfFileReader(book_path+pdf)
+            pdf_reader = PdfFileReader(book_path+'/'+pdf)
             for page in range(pdf_reader.getNumPages()): #Varre as páginas do pdf em questão
                 book.addPage(pdf_reader.getPage(page))
         
