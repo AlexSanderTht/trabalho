@@ -11,27 +11,32 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 </head>
 <body>
-    <div class='progress-wrapper'>
-        <div id='progress-bar' class='progress-bar' style="background-color: #f58c32; width: 0%;">&nbsp;</div>
+    <div style="width: 530px">
+        <div class='progress-wrapper'>
+            <div id='progress-bar' class='progress-bar' style="background-color: #f58c32; width: 0%;">&nbsp;</div>
+        </div>
+        <div id="progress-bar-message">Waiting for progress to start</div>
     </div>
-    <div id="progress-bar-message">Waiting for progress to start</div>
     <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
 		{% csrf_token %}
 	</form>
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
     <script type="text/javascript">
-      var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
+        {% if not task_id %}
+           console.log(task_id)
+           var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
 
-      function customResult(resultElement, result) {
-        document.getElementById('auto-download').submit();
-        $( resultElement ).append(
-           $('<p>').text('Sum of all seconds is ' + result)
-        );
-      }
+          function customResult(resultElement, result) {
+            document.getElementById('auto-download').submit();
+            $( resultElement ).append(
+               $('<p>').text('Sum of all seconds is ' + result)
+            );
+          }
 
-      CeleryProgressBar.initProgressBar(progressUrl, {
-            onResult: customResult,
-      })
+          CeleryProgressBar.initProgressBar(progressUrl, {
+                onResult: customResult,
+          })
+        {% endif %}
 
     </script>
 </body>
