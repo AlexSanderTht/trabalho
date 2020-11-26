@@ -104,20 +104,24 @@ def test(requests):
 
 
 def download(requests):
-    task_id = requests.session.get('task_id')
-    if requests.method == 'GET':
+    # Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        task_id = requests.session.get('task_id')
+        url = requests.path.split('/')[2]
         if task_id:
-            file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-            del requests.session['task_id']
-            if os.path.isfile(file):
-                report = open(file, 'rb')
-                return FileResponse(report, content_type='application/zip')
-            elif file == 'Done':
-                url = requests.GET.get('url')
-                return redirect(f"app/{url}")
-                #return HttpResponse('Done')
-    token = f'time: {strftime("%Y-%m-%d %H:%M:%S")} 10:32:43 token: {task_id}'
-    return HttpResponse(f'A server error occurred. Please contact the administrator. {token}')
+            if requests.method == 'POST':
+                file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+                del requests.session['task_id']
+                if os.path.isfile(file):
+                    report = open(file, 'rb')
+                    return FileResponse(report, content_type='application/zip')
+                elif file == 'Done':
+                    #Se não tem retorno não precisa do POST bar no html.
+                    task_id = None
+            return render(requests, f'{url}.html', {'task_id': task_id})
+        return HttpResponse('A server error occurred. Please contact the administrator.')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 #Só acessa elementos com o atributo name.
@@ -176,26 +180,6 @@ def robodoc(requests):
         else:
             doc = False
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-
-def robodoc_bar(requests):
-    # Verifica o usuário
-    user_info = verify_user(requests)
-    if user_info:
-        task_id = requests.session.get('task_id')
-        if task_id:
-            if requests.method == 'POST':
-                file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-                del requests.session['task_id']
-                if file == 'Done':
-                    file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static',
-                                        'tmpbida58ay.zip')
-                    return FileResponse(file, content_type='application/zip')
-                    #return redirect("/app/robodoc")
-            return render(requests, 'robodoc.html', {'task_id': task_id})
-        token = f'time: {strftime("%Y-%m-%d %H:%M:%S")} 10:32:43 token: {task_id}'
-        return HttpResponse(f'A server error occurred. Please contact the administrator. {token}')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
