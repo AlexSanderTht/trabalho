@@ -146,24 +146,37 @@
 									<div class="form-group">
 									
 								     <input type="file" id="anterior" hidden="hidden"  onchange="selectedFolder(event)" name="anterior" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
-										<span id = "text/ant"  class= "label-style"> Template/revisão.
-									</span><br><br>
+										<span id = "text/ant"  class= "label-style"></span> Template/revisão:
+								
 									 <button type="button" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')"> Escolher</button><br>
 									<br>
 									<input type="file" id="atual" hidden="hidden"  onchange="selectedFolder(event)" name="atual" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
 
-									<span id = "text/atu"  class= "label-style"> Query do Comos
-									</span><br><br>
+									<span id = "text/atu"  class= "label-style"> Query do Comos:
+									</span>
 									 <button type="button" style="background-color:#ffbe47;" id="bot-atual" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('atual')"> Escolher</button>
 									
 									
 									</div>
 
 									<div class="form-group">
-										<input type="radio" name="options" value="controladoria"><span class = "label-style"> Lista de instrumentos</span><br>
-										<input type="radio" name="options" value=""><span class = "label-style">  Lista de linhas </span><br>
-										<input type="checkbox" name="sequence" value="True"><span class = "label-style"> Lista de válvulas manuais</span><br>
-										<input type="checkbox" name="sequence" value="True"><span class = "label-style"> Lista de compras</span><br>
+										<input type="radio" name="options" value="instrumentos"><span class = "label-style"> Lista de instrumentos</span><br>
+										<input type="radio" name="options" value="linhas"><span class = "label-style">  Lista de linhas </span><br>
+										<input type="radio" name="options" value="valvulas"><span class = "label-style"> Lista de válvulas manuais</span><br>
+										<input type="radio" name="options" value="compras"><span class = "label-style"> Lista de compras</span><br><br>
+										<label for="Rev">Selecione o número da revisão:</label>
+										<select id="rev_value" name="revision">
+											<option value=0>0</option>
+											<option value=1>1</option>
+											<option value=2>2</option>
+											<option value=3>3</option>
+											<option value=4>4</option>
+											<option value=5>5</option>
+											<option value=6>6</option>
+											<option value=7>7</option>
+											<option value=8>8</option>
+											<option value=9>9</option>
+										</select>
 										</div>
 									  </div>
 									</div>
@@ -173,7 +186,7 @@
 					  
 					  
 									</div>
-									<button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Revisar  </button>
+									<button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Gerar  </button>
 								  </form>
 								</div>
 								<!-- End -->
