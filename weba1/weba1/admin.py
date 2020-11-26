@@ -15,7 +15,6 @@ class ErrorsAdmin(admin.ModelAdmin):
 
     def link_tbdocuments(self, row_error):
         row_id = row_error.document_id.id
-        # url = reverse("admin:weba1_documents", args=(row_id,))  # model name has to be lowercase
         url = f'/admin/weba1/tbdocuments/?id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
@@ -23,8 +22,7 @@ class ErrorsAdmin(admin.ModelAdmin):
 class ReportsAdmin(admin.ModelAdmin):
     model = TbReports
     list_display = ('link_tbdocuments', 'tool_name', 'tool_version', 'report_user', 'report_desc', 'report_time', 'report_duration',
-                    'report_length', 'report_ratio_ok', 'report_ratio_error', 'report_ratio_fail', 'report_environment',
-                    'task')
+                    'report_length', 'report_ratio_ok', 'report_ratio_error', 'report_ratio_fail', 'report_environment', 'task')
     list_display_links = ('task',)
     list_filter = ('register_id__tool_id__tool_name',)
     search_fields = ('report_user',)
@@ -52,51 +50,40 @@ class ReportsAdmin(admin.ModelAdmin):
 
 class DocumentsAdmin(admin.ModelAdmin):
     model = TbDocuments
-    list_display = ('link_tbreports', 'link_tberrors', 'document_name', 'document_file', 'document_status', 
+    list_display = ('link_tbreports', 'link_tberrors', 'link_tblistdoc','document_name', 'document_file', 'document_status', 
                     'document_reason', 'document_time')
     list_filter = ('document_status',)
     search_fields = ('document_name',)
 
     def link_tbreports(self, row_document):
         report_id = row_document.report_id.id
-        #url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
         url = f'/admin/weba1/tbreports/?id={report_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbreports')
 
     def link_tberrors(self, row_document):
         row_id = row_document.id
-        # url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
         url = f'/admin/weba1/tberrors/?document_id__id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tberrors')
 
+    def link_tblistdoc(self, row_document):
+        doc_id = row_document.id
+        url = f'/admin/weba1/tblistdoc/?list_doc_id={doc_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tblistdoc')
+
 
 class TbListDocAdmin(admin.ModelAdmin):
+    
     model = TbListDoc
-    list_display = ('list_doc_id', 'link_tbdocuments', 'list_doc_gr', 'list_doc_rev', 'list_doc_disciplina', 
-                    'list_doc_status', 'list_doc_ttime', 'list_doc_path', 'task')
-    list_display_links = ('task',)
-    list_filter = ('list_doc_gr','list_doc_id')
-    search_fields = ('list_doc_id__document_id__document_name',)#,'document_id__report_id__register_id__tool_id__tool_version')
+    list_display = ('link_tbdocuments','list_doc_gr', 'list_doc_rev', 'list_doc_disciplina', 
+                    'list_doc_status', 'list_doc_ttime', 'list_doc_path')
 
-    def task(self, linha):
-        task_id = linha.document_id.report_id.task_id
-        url = reverse("admin:django_celery_results_taskresult_change", args=(task_id.id,))
-        return format_html('<a href="{}">{}</a>', url, task_id.task_id)
+    list_filter = ('list_doc_disciplina','list_doc_gr')
+    search_fields = ('list_doc_id__document_name')#,'document_id__report_id__register_id__tool_id__tool_version')
 
-    def link_tbdocuments(self, row_report):
-        row_id = row_report.id
-        url = f'/admin/weba1/tbdocuments/?report_id__id={row_id}'
+    def link_tbdocuments(self, row_list_doc): #
+        row_id = row_list_doc.list_doc_id.id #Recebe o ID do documento, na tabela listdoc
+        url = f'/admin/weba1/tbdocuments/?id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
-
-    sequence_id = 0
-    for key in list_display:
-        sequence_id += 1
-
-        func = f"""def {key}(self, this_row):
-        query_row = this_row.list_doc_id{sequence_id}
-        return query_row.{key}
-        """
-        exec(func)
 
 
 admin.site.register(TbReports, ReportsAdmin)
