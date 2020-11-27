@@ -100,7 +100,12 @@ class TbChaves(models.Model):
     bomb = models.CharField(max_length=50)
 
 
-def new_report(tool_name, version, environment, rep_path, task_id, user_name, desc):
+def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
+    
+    if rep_path == None:
+        base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+        rep_path = ospath.join(base_dir, 'Temp')
+        
     time = timezone.localtime(timezone.now())
     date = time.date()
     #Verifica se a ferramenta já foi criada se não cria a ferramenta.
