@@ -167,13 +167,10 @@ def robodoc(requests):
             path = upload([file for key, file in requests.FILES.items()])
             tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
-            """
             if button == 'verify':
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
-            """
-            task = go_to_sleep.delay(5, 2)
             requests.session['task_id'] = task.task_id
         if user_info[2] in ('sea', 'doc'):
             doc = True
@@ -188,7 +185,7 @@ def a1mat_list(requests):
     if user_info:
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
-            template = upload(requests.FILES.get('file1'))
+            template = upload(requests.FILES.get('file'))
             options = requests.POST.get('options')
             rev = int(requests.POST.get('revision'))
             eng = requests.POST.get('english')
@@ -203,8 +200,8 @@ def a1mat_list(requests):
             elif options == 'mat_lst':
                 task = mat_lst.delay(path, template, rev, eng=eng)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'a1mat_list.html')
+            return redirect('/app/a1mat_list/bar')
+        return render(requests, 'a1mat_list.html', {'task_id': None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -212,16 +209,16 @@ def a1rev(requests):
     user_info = verify_user(requests)
     if user_info:
         if requests.method == 'POST':
-            arq1 = upload(requests.FILES.get('file1'))
-            arq2 = upload(requests.FILES.get('file2'))
+            arq1 = upload(requests.FILES.get('anterior'))
+            arq2 = upload(requests.FILES.get('atual'))
             key1 = requests.POST.get('key1')
             key2 = requests.POST.get('key2')
             tipo_lista = requests.POST.get('options')
             seq = requests.POST.get('sequence')
             task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Rev.html')
+            return redirect('/app/a1rev/bar')
+        return render(requests, 'a1rev.html', {'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -229,12 +226,12 @@ def a1revpdf(requests):
     user_info = verify_user(requests)
     if user_info:
         if requests.method == 'POST':
-            path1 = upload(requests.FILES.getlist('path1'))
-            path2 = upload(requests.FILES.getlist('path2'))
+            path1 = upload(requests.FILES.getlist('anterior'))
+            path2 = upload(requests.FILES.getlist('atual'))
             task = compare_path.delay(path1, path2)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1RevPDF.html')
+            return redirect('/app/a1revpdf/bar')
+        return render(requests, 'a1revpdf.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -323,8 +320,8 @@ def a1list(requests):
     user_info = verify_user(requests)
     if user_info:
         if requests.method == 'POST':
-            file1 = upload(requests.FILES.get('file1'))
-            file2 = upload(requests.FILES.get('file2'))
+            file1 = upload(requests.FILES.get('template'))
+            file2 = upload(requests.FILES.get('query'))
             tipo_lista = requests.POST.get('options')
             rev = int(requests.POST.get('revision'))
             if tipo_lista != 'Lista de Compras':
@@ -332,8 +329,8 @@ def a1list(requests):
             else:
                 task = verificar_lista_compra.delay(file1, file2)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Listas.html')
+            return redirect('/app/a1list/bar')
+        return render(requests, 'a1list.html', {'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
