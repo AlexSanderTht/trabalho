@@ -11,7 +11,8 @@
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 	<link href='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.css' type='text/css' rel='stylesheet'>
     <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" id="bootstrap-css">
-	<link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+    <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+    <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
     <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
@@ -182,15 +183,12 @@
             <main>
                 <!--inicio da interface -->
                 <div class="container py-5">
-                    <div class="row">
-                        <div class="col-lg-7 mx-auto">
-                            <div class="bg-white rounded-lg shadow-sm p-5">
-                              <div class="tab-content">
+                 
 
                                 <div id="nav-tab-card" class="tab-pane fade show active"><!-- inicio form info-->
 
                                     <div style="width: 525px">
-                                        <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 450px">
+                                        <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style=" height: 450px">
                                             {% csrf_token %}
                                             <div class="fallback">
                                             </div>
