@@ -371,8 +371,8 @@ def convertdocs(requests):
                 task = pdf_merge.delay(path)
             if task:
                 requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id' : task.task_id})
-        return render(requests, 'convertdocs.html')
+                return redirect('/app/convertdocs/bar')
+        return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
