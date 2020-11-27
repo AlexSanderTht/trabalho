@@ -78,7 +78,7 @@ class TbListDocAdmin(admin.ModelAdmin):
                     'list_doc_status', 'list_doc_ttime', 'list_doc_path')
 
     list_filter = ('list_doc_disciplina','list_doc_gr')
-    search_fields = ('list_doc_id__document_name')#,'document_id__report_id__register_id__tool_id__tool_version')
+    search_fields = ('list_doc_id__document_name',)#,'document_id__report_id__register_id__tool_id__tool_version')
 
     def link_tbdocuments(self, row_list_doc): #
         row_id = row_list_doc.list_doc_id.id #Recebe o ID do documento, na tabela listdoc

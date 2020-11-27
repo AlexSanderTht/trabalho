@@ -1,145 +1,221 @@
 <!DOCTYPE html>
 {% load static %}
-<html>
-<head>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-	<meta charset="utf-8">
-	<style type="text/css">
-		.size{
-			height: 40px;
-			width: 100px;
-			margin-left: 8px;
-			margin-right:8px;
-			margin-top: 5px;
-			margin-bottom: 5px;
-			text-align: center;
-			background-color: orange;
-		}
-		.custonBtn{
-			color: black;
-			background-color: white;
-			border: 1px solid #000;
-			border-radius: 5px;
-			cursor: pointer;
-		}
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>A1 Ferramentas</title>
+        <script src="{% static 'js/scripts.js' %}"></script>
+        <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+        <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
 
-		.custonBtn:hover{
-			color: black;
-            font-family: Tahoma;
-			background-color: #f58c32;
-		}
 
-        .custom-logo {
-			padding: 2px;
-			color: black;
-			background-color: white;
-			border: 1px solid #000;
-			border-radius: 5px;
-			height: 45px;
-		}
-	</style>
-	<script type="text/javascript">
-		function setToNormal(){
-			$('#explainText').text('Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade');
-		}
-		function explainText(text){
-			$('#explainText').text(text);
-		}
-		function openPopup(name, width, heigth){
-			var w = window.open(name, name, `left=300,top=200,width=${width},height=${heigth},toolbar=1,scrollbars=0,status=1,menubar=1`);
-		}
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
+    </head>
+    <body style="background-image: url('static /bgd3.jpg')">
 
-	</script>
+        <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+            <a class="navbar-brand" href=""><left><img src="{% static "a1teste.png"%}" alt="logo" ></left> </a>
+            <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
+            <!-- Navbar Search-->
+            <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
+               </form>
+            <!-- Navbar-->
+            <ul class="navbar-nav ml-auto ml-md-0">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="http://localhost:8000/">Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+        <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                    <div class="sb-sidenav-menu-heading">área</div>
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
 
-</head>
-<body style="background-color: black">
-    <fieldset class="reset-this redo-fieldset" style="background-color: #f58c32; height: 250px">
-        <div style="background-color: #cccccc; margin: 5px; border: 1px solid #000; height: 130px">
-            <button type="button" class="custonBtn size" onclick="location.href = ''" onmouseover="explainText('Faz o logout e retorna para a página de login.')"
-                onmouseleave="setToNormal()">Logout</button>
+                        <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                        Geral
+                        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                    </a>
+                    <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                        <nav class="sb-sidenav-menu-nested nav">
+                            <a class="nav-link" href="http://localhost:8000/app/a1rev/">A1Rev</a>
+                            <a class="nav-link" href="http://localhost:8000/app/a1revpdf/">A1RevPDF</a>
 
-            <button type="button" class="custonBtn size" onclick="window.open('manual')" onmouseover="explainText('Abre o manual do A1Ferramentas')"
-                onmouseleave="setToNormal()">A1Manual</button>
+                        </nav>
+                    </div>
 
-            {% if robodoc%}
-                <button type="button" class="custonBtn size" onclick="openPopup('robodoc', 360, 335)" onmouseover="explainText('Verifica se as informações do greendocs estão no documento.')"
-                    onmouseleave="setToNormal()">Robodoc</button>
-            {% endif %}
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading"></div>
+                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseLayouts">
 
-            <button type="button" class="custonBtn size" onclick="openPopup('a1rev', 340, 440)" onmouseover="explainText('Revisa as alterações entre dois arquivos com o mesmo template e faz uma marcação nas mudanças.')"
-                onmouseleave="setToNormal()">A1Rev</button>
+                            <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                            Engenharia
+                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                        </a>
+                        <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                            <nav class="sb-sidenav-menu-nested nav">
+                                <a class="nav-link" href="http://localhost:8000/app/a1list/">A1Listas</a>
+                                <a class="nav-link" href="http://localhost:8000/app/a1mat_list/">A1MatList</a>
+                                <a class="nav-link" href="http://localhost:8000/app/a1tip/">A1Tip</a>
+                                <a class="nav-link" href="http://localhost:8000/app/a1verify/">A1Verify</a>
+                                <a class="nav-link" href="http://localhost:8000/app/convertdocs/">ConvertDoc</a>
 
-            <button type="button" class="custonBtn size" onclick="openPopup('a1revpdf', 380, 290)" onmouseover="explainText('Revisa as alterações entre duas pastas com arquivos pdfs.')"
-                onmouseleave="setToNormal()">A1RevPDF</button>
+                            </nav>
+                        </div>
 
-            <button type="button" class="custonBtn size" onclick="openPopup('a1mat_list', 360, 545)" onmouseover="explainText('Gera as listas de materiais de secundários e lista de secundários.')"
-                onmouseleave="setToNormal()">A1MatList</button>
+                            <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseLayouts">
 
-            <button type="button" class="custonBtn size" onclick="openPopup('a1tip', 360, 395)"
-                onmouseover="explainText('Soma típicos de vários arquivos e gera uma lista de materiais separados por família.')"
-                onmouseleave="setToNormal()">A1Tip</button>
+                                <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                                Documentação
+                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
 
-            <button type="button" class="custonBtn size" onclick="openPopup('a1list', 340, 400)" onmouseover="explainText('Gera a lista de instrumentos, linhas e válvulas manuais.')"
-                onmouseleave="setToNormal()">A1Listas</button>
+                                    <a class="nav-link" href="http://localhost:8000/app/listdoc/">ListDoc</a>
+                                    <a class="nav-link" href="http://localhost:8000/app/robodoc/">RoboDoc</a>
 
-            {% if listdoc%}
-            <button type="button" class="custonBtn size" onclick="openPopup('listdoc', 420, 290)" onmouseover="explainText('Gera listas de documentos e realiza upload no greendocs.')"
-                onmouseleave="setToNormal()">ListDoc</button>
-            {% endif %}
 
-            {% if a1verify%}
-            <button type="button" class="custonBtn size" onclick="openPopup('a1verify', 360, 220)" onmouseover="explainText('Verifica falhas em arquivo PDF.')"
-                onmouseleave="setToNormal()">A1Verify</button>
-            {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="sb-sidenav-footer">
+                            <div class="small"></div>
 
-            {% if a1load%}
-            <button type="button" class="custonBtn size" onclick="openPopup('a1load', 380, 300)" onmouseover="explainText('Realiza download automático de documentos do Greendocs provenientes de uma pasta do Excel.')"
-                onmouseleave="setToNormal()">A1Load</button>
-            {% endif %}
-
-            <button type="button" class="custonBtn size" style="width: 110px"onclick="openPopup('convertdocs', 360, 335)" onmouseover="explainText('Realiza a conversão de documentos DXF, DWG e PDF.')"
-                onmouseleave="setToNormal()">ConvertDocs</button>
-
-            <button type="button" class="custonBtn size" style="width: 150px; height: 50px" onclick="openPopup('portal_doc', 675, 700)" onmouseover="explainText('Abre a janela do portal da documentação, contendo as ferramentas robodoc e listdoc.')"
-                onmouseleave="setToNormal()">Portal Documentação</button>
-           <!--
-            (x, y)
-            <button type="button" class="custonBtn size" onclick="window.open('manual')" onmouseover="explainText('Abre o manual do A1Ferramentas')"
-                onmouseleave="setToNormal()">A1Manual</button>
-
-            <button type="button" class="custonBtn size" onclick="openPopup('listdoc', 360, 230)" onmouseover="explainText('Gera listas de documentos e realiza upload no greendocs.')"
-                onmouseleave="setToNormal()">ListDoc</button>
-
-           <button type="button" class="custonBtn size" onclick="openPopup('a1verify', 360, 160)" onmouseover="explainText('Verifica falhas em arquivo PDF.')"
-                onmouseleave="setToNormal()">A1Verify</button>
-
-           <button type="button" class="custonBtn size" onclick="openPopup('a1load', 380, 250)" onmouseover="explainText('Realiza download automático de documentos do Greendocs provenientes de uma pasta do Excel.')"
-                onmouseleave="setToNormal()">A1Load</button>
-
-            <button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Gera a lista de materiais da planta utilizando o relatório de cabos do A1Cabos.')"
-                onmouseleave="setToNormal()">A1Pro</button>
-
-            <button type="button" class="custonBtn size" onclick="openPopup('a1book', 640, 179)" onmouseover="explainText('Agrupa as planilhas de vários arquivos Excel em um único arquivo.')"
-                onmouseleave="setToNormal()">A1Book</button>
-
-            <button type="button" class="custonBtn size" onclick="" onmouseover="explainText('Realiza o download automático de documentos do Greendocs provenientes de uma pasta do excel')"
-                onmouseleave="setToNormal()">A1Load</button>
-
-            <button type="button" class="custonBtn size" onclick="window.open('flxdoc', 'A1FlxDoc')" onmouseover="explainText('Realiza a revisão entre dois arquivos em formato pdf')"
-                onmouseleave="setToNormal()">A1FlxDoc</button>
-            -->
-        </div>
-        <div style="background-color: #cccccc; margin: 5px; height: 45px; border: 1px solid #000">
-            <div style="height: 42px">
-                <div id="explainText" style="font-size: 13px; font-weight: 600; padding: 1px">
-                    Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
+                        </div>
+                             </nav>
                 </div>
+                <div id="layoutSidenav_content">
+                    <main>
+                        <!--inicio da interface -->
+
+                        <div id="myCarousel" class="carousel slide carousel-fade" data-ride="carousel">
+                            <div class="carousel-inner">
+                              <div class="carousel-item active">
+                                <div class="mask flex-center">
+                                  <div class="container">
+                                    <div class="row align-items-center">
+                                      <div class="col-md-7 col-12 order-md-1 order-2">
+                                        <h4>A1 Ferramentas <br>
+                                          </h4>
+                                          <br>
+                                        <p>Contempla as Ferramentas  desenvolvidas <br>
+                                         para ENGENHARIA e DOCUMENTAÇÃO.</p>
+                                         </div>
+                                      <div class="col-md-5 col-12 order-md-2 order-1"><img src="" class="mx-auto" alt=""></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="carousel-item">
+                                <div class="mask flex-center">
+                                  <div class="container">
+                                    <div class="row align-items-center">
+                                      <div class="col-md-7 col-12 order-md-1 order-2">
+                                        <h4>Desenvolvimento <br>
+                                          da Ferramenta</h4>
+                                        <p>O backend foi desenvolvido em Python  <br>
+                                         Webframework em Django .</p>
+                                         </div>
+                                      <div class="col-md-5 col-12 order-md-2 order-1"><img src="" class="mx-auto" alt=""></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="carousel-item">
+                                <div class="mask flex-center">
+                                  <div class="container">
+                                    <div class="row align-items-center">
+                                      <div class="col-md-7 col-12 order-md-1 order-2">
+                                        <h4>Inovação <br>
+                                          Tecnologica A1  </h4>
+                                        <p>Otimização do tempo de trabalho  <br>
+                                          automação de processos , confiabilidade nos dados gerados.</p>
+                                        </div>
+                                      <div class="col-md-5 col-12 order-md-2 order-1"><img src="" class="mx-auto" alt=""></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <br>
+                            <br>
+                            <a class= ></a></div>
+                            <div class="how-section1">
+                                <div class="row">
+                                    <div class="col-md-6 how-img">
+                                        <img src="{% static "pdf.jpg"%}" class="rounded-circle img-fluid" alt=""/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h4>RoboDoc</h4>
+                                                    <h4 class="subheading">Responsável por verificar  informações contidas nos documentos. </h4>
+                                    <p class="text-muted">Ferramenta  responsável por fazer um análise de informações, verificando se as informações contidas Greendocs condizem com o que está no documento.</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h4>ConvertDoc</h4>
+                                                    <h4 class="subheading">Responsável por realizar conversão de extensão.</h4>
+                                                    <p class="text-muted">Ferramenta é responsável por realizar a conversão de documentos com extensão .DXF, DWG e PDF.</p>
+                                    </div>
+                                    <div class="col-md-6 how-img">
+                                        <img src="{% static "convert.png"%}" class="rounded-circle img-fluid" alt=""/>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 how-img">
+                                         <img src="{% static "lista.png"%}" class="rounded-circle img-fluid" alt=""/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h4>A1MatList</h4>
+                                                    <h4 class="subheading">Gerador de listas de materiais e de listas de secundários </h4>
+                                                    <p class="text-muted">Ferramenta responsável por gerar listas de materiais de secundários e listas de secundários.</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h4>A1Rev</h4>
+                                                    <h4 class="subheading">Revisor de alterações.</h4>
+                                                    <p class="text-muted">Ferramenta responsável por revisar alterações entre dois arquivos com o mesmo template , realizando também a marcação nas mudanças realizadas.</p>
+                                    </div>
+                                    <div class="col-md-6 how-img">
+                                        <img src="{% static "a1rev.png"%}" class="rounded-circle img-fluid" alt=""/>
+                                    </div>
+                                </div>
+                            </div>
+
+                       <!--Fim da Interface-->
+
+                    </main>
+
+
+                   <center> <a href="https://www.sea.a1.ind.br/">sea</a></p></center>
+                    <center><a href="https://www.helpdesk.a1.ind.br/">helpdesk</a></p></center>
             </div>
-        </div>
-        <img src="{% static "logo.png" %}" alt="logo" style="margin-left: 5px; margin-top: 5px" class="custom-logo">
-    </fieldset>
-</body>
+
+         </div>
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="{% static 'js/scripts.js' %}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="assets/demo/chart-area-demo.js"></script>
+        <script src="assets/demo/chart-bar-demo.js"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+        <script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
+        <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+        <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    </body>
 </html>
