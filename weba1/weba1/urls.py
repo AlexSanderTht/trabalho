@@ -38,6 +38,7 @@ urlpatterns = [
     path('app/a1revpdf/', a1revpdf, name='a1revpdf'),
     path('app/a1revpdf/bar', download, name='a1revpdf_bar'),
     path('app/a1tip/', a1tip, name='a1tip'),
+    path('app/a1tip/bar', download, name='a1tip_bar'),
     path('app/listdoc/', listdoc, name='listdoc'),
     path('app/a1verify/', a1verify, name='a1verify'),
     path('app/a1load/', a1load, name='a1load'),

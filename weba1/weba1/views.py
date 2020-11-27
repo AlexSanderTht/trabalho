@@ -246,8 +246,8 @@ def a1tip(requests):
             ext2 = requests.POST.get('ext2')
             task = tip.delay(path, rev, ext1=ext1, ext2=ext2, template=template)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Tip.html')
+            return redirect('/app/a1tip/bar')
+        return render(requests, 'a1tip.html', {'task_id': None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
