@@ -28,7 +28,7 @@ from celery_progress.backend import ProgressRecorder #Permite emular a barra de 
 from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report
 from django.utils import timezone
 from celery import shared_task
-versao = "ListDoc v2.1.0 - WEB"
+versao = "ListDoc v2.0.1 - WEB"
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -639,7 +639,7 @@ class A1FerListDoc(ProgressTask):
             ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
             
             print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
-            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.path_rep,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}')
+            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}')
             
             if 'COMENTADOS' in self.path_lds:
                 status_listdoc = 3 #Status de documentos comentados
@@ -856,6 +856,7 @@ class A1FerListDoc(ProgressTask):
         else: #Senão, deixa só os segundos
             minu = ""
         self.relatorio_tempo.append(f"A GR: {cod_gr} levou {minu}{int(mi%60)} segundos para ser cadastrada") #Escreve essa frase no arquivo selecionado
+
         lista_novos = ""
 
     def gera_ld(self): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
@@ -908,7 +909,7 @@ class A1FerListDoc(ProgressTask):
             
             #Realiza o cadastro geral em questão tool_name, version, environment, task_id, user_name, desc
             print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
-            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.path_rep,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}')
+            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}')
             
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
                 gr_sim = (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13) #Se é uma GR
@@ -1476,6 +1477,7 @@ class A1FerListDoc(ProgressTask):
             self.salva_txt(self.path_rep,self.relatorio_tempo, "Relatorio_Tempo")
 
         try: #Tenta enviar os relatórios por email
+            
             self.mail_reports(self.path_rep)
         except Exception as Ex:
             print(f'A exceção ao enviar os dados foi: {Ex}')
