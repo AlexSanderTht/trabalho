@@ -5,11 +5,13 @@ from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from os import path as ospath
 from time import sleep
+import csv
+import pytz
 from django_celery_results.models import TaskResult
 from pandas import ExcelFile, DataFrame
 from numpy import nan
-from .a1ferramentas_a1rev import create_path
 
+from .a1ferramentas_a1rev import create_path
 
 class TbTools(models.Model):
     tool_name = models.CharField(max_length=10)
@@ -100,12 +102,16 @@ class TbChaves(models.Model):
     bomb = models.CharField(max_length=50)
 
 
+<<<<<<< HEAD
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
     
     if rep_path == None:
         base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
         rep_path = ospath.join(base_dir, 'Temp')
         
+=======
+def new_report(tool_name, version, environment, task_id, user_name, desc):
+>>>>>>> 43ac565c41b6a086395a64b2137d5e8fb90df9c9
     time = timezone.localtime(timezone.now())
     date = time.date()
     #Verifica se a ferramenta já foi criada se não cria a ferramenta.
@@ -126,8 +132,8 @@ def new_report(tool_name, version, environment, task_id, user_name, desc, rep_pa
     register_id = query
     # Cria o report.
     query_task = TaskResult.objects.get(task_id=task_id)
-    query = TbReports(report_time=time, report_environment=environment,register_id=register_id,
-                      report_path = rep_path,task_id=query_task, report_user=user_name, report_desc=desc)
+    query = TbReports(report_time=time, report_environment=environment,
+                      register_id=register_id, task_id=query_task, report_user=user_name, report_desc=desc)
     query.save()
     report_id = query.id
     return report_id
