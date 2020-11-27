@@ -2,16 +2,80 @@
 """
 Created on Thu Feb 13 14:22:47 2020
 
+
+
 @author: luiz.rocha
 """
 from pandas import ExcelFile
 from pyodbc import connect
 
 
+def material_code(plan):
+    """
+    Se já estiver cadastrado, não muda
+    Se não estiver, cadastra, mas 
+    Returns
+    -------
+    None. Mas realiza cadastros e atualizações de itens no banco de dados
+
+    """
+    pd_wb = ExcelFile(plan)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None) #remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
+    #modo_up = True #Seleciona o modo update das informações
+
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+
+    for row in pd_sheet.iterrows():
+        dim = row[1][4] if row[1][5] == '-' else row[1][4]+' X '+row[1][5]
+        
+        cursor.execute(f"SELECT family_id FROM tb_family WHERE family_name = '{row[1][1]}'")
+        family = cursor.fetchone()[0]
+
+        mat = [row[1][0],row[1][2],row[1][3],'PÇ','PÇ',dim,row[1][6],'','',family,row[1][7],'','']
+        
+        cursor.execute(f"SELECT material_code FROM tb_material WHERE material_extra_1 = '{mat[10]}'")
+        sups = cursor.fetchone()
+        
+        if not(sups):
+            try:
+                cursor.execute(f"""INSERT INTO tb_material (material_code,material_long_desc,material_short_desc,material_unit,
+                               material_unit_buy,material_dimension,material_weight,material_manufacturer,material_supplier,family_id,
+                               material_extra_1,material_extra_2,material_extra_3) VALUES ('{mat[0]}','{mat[1]}','{mat[2]}','{mat[3]}','{mat[4]}','{mat[5]}',
+                                                                                           '{mat[6]}','{mat[7]}','{mat[8]}','{mat[9]}','{mat[10]}','{mat[11]}','{mat[12]}')""")
+            except Exception as Ex:
+                print(Ex)
+                print(row)
+        
+        else:
+            try:
+                querry = f"""update tb_material set
+                            material_code = '{mat[0]}',
+                            material_long_desc = '{mat[1]}', 
+                            material_short_desc = '{mat[2]}',
+                            material_unit = '{mat[3]}',
+                            material_unit_buy = '{mat[4]}', 
+                            material_dimension = '{mat[5]}', 
+                            material_weight = {mat[6]},
+                            material_manufacturer = '{mat[7]}',
+                            material_supplier = '{mat[8]}',
+                            family_id = '{mat[9]}',
+                            material_extra_2 = '{mat[11]}',
+                            material_extra_3 = '{mat[12]}'
+                            where material_extra_1 = '{mat[10]}'"""
+                cursor.execute(querry)
+            except:
+                print(querry)
+    
+    con.commit()
+    
+
 def insert_mat(file,modo_up):
     """
     
-
     Parameters
     ----------
     file : STR
