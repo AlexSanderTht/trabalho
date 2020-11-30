@@ -92,9 +92,9 @@ def verify_user(requests):
 
 
 def bar(requests):
-    #task = app.tasks['weba1.task_test.sleep'].delay(5,2)
-    task_id = requests.session.get('task_id')
-    return render(requests, 'bar2.html', {'task_id': task_id})
+    task = go_to_sleep.delay(5,2)
+    requests.session['task_id'] = task.task_id
+    return render(requests, 'bar.html', {'task_id': task.task_id})
 
 
 def test(requests):
@@ -278,9 +278,9 @@ def listdoc(requests):
                 return render(requests, 'bar.html', {'task_id': task.task_id})
             
         #list_unidade, list_os, list_tipo = load_cad()
-        tipos = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os, list_tipo = [2121, 2123, 2140], tipos
-        dict_values = {'os':list_os, 'tipo':list_tipo}
+        #tipos = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
+        list_os, list_tipo = [2121, 2123, 2140], (('Documento de projeto', 30024), ('Documento Externo', 30029))
+        dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 

@@ -16,8 +16,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from .views import (home, app,  manual, bar, download, test, robodoc, a1mat_list, a1rev,
-                    a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro,
-                    completa_tip, convertdocs, portal_doc)
+                    a1revpdf, a1tip, a1list, convertdocs, listdoc,)
 
 
 urlpatterns = [
@@ -26,7 +25,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),
     path('app/bar/', bar, name='bar'),
-    path('app/download/', download, name='download'),
     path('app/test/', test, name='test'),
     path('app/manual/', manual),
     path('app/robodoc/', robodoc, name='robodoc'),
@@ -39,13 +37,9 @@ urlpatterns = [
     path('app/a1revpdf/bar', download, name='a1revpdf_bar'),
     path('app/a1tip/', a1tip, name='a1tip'),
     path('app/a1tip/bar', download, name='a1tip_bar'),
-    path('app/listdoc/', listdoc, name='listdoc'),
-    path('app/a1verify/', a1verify, name='a1verify'),
-    path('app/a1load/', a1load, name='a1load'),
     path('app/a1list/', a1list, name='a1list'),
     path('app/a1list/bar', download, name='a1list_bar'),
-    path('app/a1pro/', a1pro, name='a1pro'),
-    path('app/completa_tip/', completa_tip),
     path('app/convertdocs/', convertdocs, name='convertdocs'),
-    path('app/portal_doc/', portal_doc, name='portal_doc'),
+    path('app/convertdocs/bar', download, name='convertdocs_bar'),
+    path('app/listdoc/', listdoc, name='listdoc'),
 ]
