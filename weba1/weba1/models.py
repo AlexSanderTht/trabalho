@@ -345,7 +345,9 @@ def update_key(conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bom
 
     
 def cadastra_list_doc():
-    ldocs = ExcelFile('P:/APL/SEA/a1_list_doc.xlsx')
+    base_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
+    file = ospath.join(base_dir, 'static', 'a1_list_doc.xlsx')
+    ldocs = ExcelFile(file)
     disp = ldocs.parse(sheet_name=1)
     tipos = ldocs.parse(sheet_name=2)
     fin = ldocs.parse(sheet_name=3)
