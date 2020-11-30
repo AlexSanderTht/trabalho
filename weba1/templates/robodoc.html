@@ -79,6 +79,7 @@
           -moz-user-select: none;
           -ms-user-select: none;
           user-select: none;
+          background-color: white;
         }
 
         .sortable li {
@@ -97,7 +98,7 @@
 	</style>
 
 </head>
-<body>
+<body style="background: #f5f5f5">
 	<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
         <a class="navbar-brand" href="http://localhost:8000/app"><left><img src="{% static "a1teste.png"%}" alt="logo" ></left> </a>
         <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
@@ -106,7 +107,7 @@
            </form>
         <!-- Navbar-->
         <ul class="navbar-nav ml-auto ml-md-0">
-            <li class="nav-item dropdown">
+            <li class="nav-item dropdown"></li>
                 <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
                     <div class="dropdown-divider"></div>
@@ -178,51 +179,62 @@
         </div>
         <div id="layoutSidenav_content">
             <main><!--inicio da interface -->
-               
-                <div class="bg-white rounded-lg shadow-sm p-5">
-                  <div class="tab-content">
-
-                    <div id="nav-tab-card" class="tab-pane fade show active"><!-- inicio form info-->
-
-                        <div style="width: 600px">
-                            <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 250px; border: 1px dashed black">
-                                {% csrf_token %}
-                                <div class="fallback">
-                                </div>
-                            </form>
-                        </div>
-
-                        <div>
-                            <form action="{% url 'robodoc_bar' %}" id="auto-download" method="POST" enctype="multipart/form-data">
-                                {% csrf_token %}
-                            </form>
-                        </div>
-
-                        <form role="form">
-                            <div class="form-group">
-                              <label for="username">Selecione o tipo de documento</label>
-                              <select id="item" name="tipo_item" class="form-control">
-                                <option value=30024>Documento de projeto</option>
-                                <option value=30029>Documento externo</option>
-                              </select>
+              <br>
+              <br>
+                <center>
+                    <div style="width: 1500px">
+                        <form action="{% url 'robodoc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
+                            {% csrf_token %}
+                            <div class="fallback" >
                             </div>
-
-                          <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Gerar LD </button>
-
-                            <button type="button" name="button" value="upload" onclick="clicked(this.value)"
-                            class="subscribe  btn btn-primary btn-block rounded-pill shadow-sm"> Enviar
-                            </button>
                         </form>
-                        <br>
-                        <div style="width: 530px"><!-- barra de progresso -->
-                            <div class='progress-wrapper'>
-                                <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d">&nbsp;</div>
-                            </div>
-                            <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
-                        </div><!-- barra de progresso -->
+                    </div>   
+                </center>
 
-                    </div><!-- fim form info-->
-                  </div>
+                       
+                <div class="container py-5">
+                    
+                                       
+    
+                    <div>
+                        <form action="{% url 'robodoc_bar' %}" id="auto-download" method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                        </form>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-7 mx-auto">
+                            <div class="bg-white rounded-lg shadow-sm p-5">
+                                <div class="tab-content">
+                                    <div id="nav-tab-card" class="tab-pane fade show active">
+
+                    
+                                        <form role="form">
+                                            <div class="form-group">
+                                            <label for="username">Selecione o tipo de documento:</label>
+                                            <select id="item" name="tipo_item" class="form-control">
+                                                <option value=30024>Documento de projeto</option>
+                                                <option value=30029>Documento externo</option>
+                                            </select>
+                                            </div>
+
+                                        <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Gerar LD </button>
+
+                                        <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Gerar LD </button>
+                                            </button>
+                                        </form>
+                                        <br>
+                                        <div style="width: 530px"><!-- barra de progresso -->
+                                            <div class='progress-wrapper'>
+                                                <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d">&nbsp;</div>
+                                            </div>
+                                            <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
+                                        </div><!-- barra de progresso -->
+                                    </div>    
+                                </div>    
+                            </div>
+                        </div>          
+                    </div>
                 </div>
 
             </main><!-- fim da interface -->
@@ -246,9 +258,9 @@
             $('.sortable').sortable();
         });
 
-        let previewTemplate = '<ul >\n' +
+        let previewTemplate = '' +
             '        <div class="preview">\n' +
-            '            <li style="width: 250px; list-style: none">\n' +
+            '            <li style="width: 250px; list-style: none;">\n' +
             '                <div>\n' +
             '                    <div class="dz-preview dz-file-preview">\n' +
             '                      <div class="dz-details">\n' +
@@ -273,7 +285,10 @@
             '                </div>\n' +
             '            </li>\n' +
             '        </div>\n' +
-            '    </ul>'
+            '    '
+
+        let message = `<br><center><b>Arraste arquivos para está área <br> ou <b></center>`+
+         `             <img src="{% static 'icone.png' %}" style="margin-top: 100px; margin-left: 0">`
 
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {
@@ -281,7 +296,7 @@
             parallelUploads: 100,// Number of files process at a time (default 2)//
             maxFiles: 100,
             uploadMultiple: true,
-            dictDefaultMessage: 'Arraste os arquivos aqui.',
+            dictDefaultMessage: message,
             previewTemplate: previewTemplate,
             init: function() {
                 this.on('completemultiple', function (file, json) {
