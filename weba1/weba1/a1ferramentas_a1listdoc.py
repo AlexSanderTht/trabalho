@@ -639,11 +639,7 @@ class A1FerListDoc(ProgressTask):
             ti = datetime.now() #Reeinicia a variável ti do tempo inicial da GR
             
             print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
-<<<<<<< HEAD
             rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}',self.path_rep)
-=======
-            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro da LD {self.path_lds}')
->>>>>>> 43ac565c41b6a086395a64b2137d5e8fb90df9c9
             
             if 'COMENTADOS' in self.path_lds:
                 status_listdoc = 3 #Status de documentos comentados
@@ -913,11 +909,7 @@ class A1FerListDoc(ProgressTask):
             
             #Realiza o cadastro geral em questão tool_name, version, environment, task_id, user_name, desc
             print(['A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}'])
-<<<<<<< HEAD
             rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}',self.path_rep)
-=======
-            rep_id = new_report('A1_List_Doc',versao,self.main_url,self.request.id,self.user_final,f'Cadastro das LDs {self.path_lds}')
->>>>>>> 43ac565c41b6a086395a64b2137d5e8fb90df9c9
             
             for FILE in FILES: #Encontra a GR dentro das GRs da pasta
                 gr_sim = (".xls" in FILE) and (FILE[2]=="-") and (len(FILE) == 13) #Se é uma GR
