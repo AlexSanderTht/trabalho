@@ -6,9 +6,10 @@ Created on Mon Mar  9 16:59:22 2020
 @author: luiz.rocha
 """
 from django.http import HttpResponse, FileResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 import os
 from django.core.files.storage import FileSystemStorage
+from django.contrib import messages
 from ldap3 import Server, Connection
 from pyodbc import connect
 from time import strftime
@@ -90,8 +91,7 @@ def verify_user(requests):
 
 
 def bar(requests):
-    #task = app.tasks['weba1.task_test.sleep'].delay(5,2)
-    task = go_to_sleep.delay(5, 2)
+    task = go_to_sleep.delay(5,2)
     requests.session['task_id'] = task.task_id
     return render(requests, 'bar.html', {'task_id': task.task_id})
 
@@ -111,18 +111,22 @@ def test(requests):
 
 
 def download(requests):
-    task_id = requests.session.get('task_id')
-    if requests.method == 'GET':
-        if task_id:
+    # Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        task_id = requests.session.get('task_id')
+        url = requests.path.split('/')[2]
+        if requests.method == 'POST':
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
             del requests.session['task_id']
             if os.path.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
             elif file == 'Done':
-                return HttpResponse('Done')
-    token = f'time: {strftime("%Y-%m-%d %H:%M:%S")} 10:32:43 token: {task_id}'
-    return HttpResponse(f'A server error occurred. Please contact the administrator. {token}')
+                #Se não tem retorno não precisa do POST bar no html.
+                task_id = None
+        return render(requests, f'{url}.html', {'task_id': task_id})
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 #Só acessa elementos com o atributo name.
@@ -143,6 +147,12 @@ def home(requests):
             del requests.session['password']
     return render(requests, 'login.html')
 
+def app(requests):
+    user_info = verify_user(requests)
+    if user_info:
+        return render(requests, 'index.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 def manual(requests):
     user_info = verify_user(requests)
@@ -158,21 +168,19 @@ def robodoc(requests):
     if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
-            path = upload(requests.FILES.getlist('path'))
+            path = upload([file for key, file in requests.FILES.items()])
             tipo_item = int(requests.POST.get('tipo_item'))
-            ambiente = requests.POST.get('ambiente', 1)
             button = requests.POST.get('button')
             if button == 'verify':
-                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
+                task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
-                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path, greendocs=ambiente)
+                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id' : task.task_id})
         if user_info[2] in ('sea', 'doc'):
             doc = True
         else:
             doc = False
-        return render(requests, 'robodoc.html', {'doc':doc})
+        return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -181,7 +189,7 @@ def a1mat_list(requests):
     if user_info:
         if requests.method == 'POST':
             path = upload(requests.FILES.getlist('path'))
-            template = upload(requests.FILES.get('file1'))
+            template = upload(requests.FILES.get('file'))
             options = requests.POST.get('options')
             rev = int(requests.POST.get('revision'))
             eng = requests.POST.get('english')
@@ -196,8 +204,8 @@ def a1mat_list(requests):
             elif options == 'mat_lst':
                 task = mat_lst.delay(path, template, rev, eng=eng)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'a1mat_list.html')
+            return redirect('/app/a1mat_list/bar')
+        return render(requests, 'a1mat_list.html', {'task_id': None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -205,16 +213,16 @@ def a1rev(requests):
     user_info = verify_user(requests)
     if user_info:
         if requests.method == 'POST':
-            arq1 = upload(requests.FILES.get('file1'))
-            arq2 = upload(requests.FILES.get('file2'))
+            arq1 = upload(requests.FILES.get('anterior'))
+            arq2 = upload(requests.FILES.get('atual'))
             key1 = requests.POST.get('key1')
             key2 = requests.POST.get('key2')
             tipo_lista = requests.POST.get('options')
             seq = requests.POST.get('sequence')
             task = rev_xlsx.delay(arq1, arq2, key1, key2, tipo_lista=tipo_lista, seq=seq)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Rev.html')
+            return redirect('/app/a1rev/bar')
+        return render(requests, 'a1rev.html', {'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -222,12 +230,12 @@ def a1revpdf(requests):
     user_info = verify_user(requests)
     if user_info:
         if requests.method == 'POST':
-            path1 = upload(requests.FILES.getlist('path1'))
-            path2 = upload(requests.FILES.getlist('path2'))
+            path1 = upload(requests.FILES.getlist('anterior'))
+            path2 = upload(requests.FILES.getlist('atual'))
             task = compare_path.delay(path1, path2)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1RevPDF.html')
+            return redirect('/app/a1revpdf/bar')
+        return render(requests, 'a1revpdf.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -242,8 +250,8 @@ def a1tip(requests):
             ext2 = requests.POST.get('ext2')
             task = tip.delay(path, rev, ext1=ext1, ext2=ext2, template=template)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Tip.html')
+            return redirect('/app/a1tip/bar')
+        return render(requests, 'a1tip.html', {'task_id': None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -251,32 +259,24 @@ def listdoc(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
-            ld_files = upload(requests.FILES.getlist('ld_files'))
-            rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
-            comm_files = upload(requests.FILES.getlist('letra_file')) #Apenas arquivo com planilha do excel
-            os = requests.POST.get('os')
-            tipo = requests.POST.get('tipo')
-            ambiente = requests.POST.get('ambiente',1)
-            user = user_info[1]#requests.session.get('username')
-            if ld_files:
-                task = task_gera_ld.delay(os, tipo, ld_files, ambiente, user, 'gera')
-                requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id': task.task_id})
-            
-            elif rev_files:
-                task = task_upload_lds.delay(os, tipo, rev_files, ambiente, user, 'rev')
-                requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id': task.task_id})
-            
-            elif comm_files:
-                task = task_upload_lds.delay(os, tipo, comm_files, ambiente, user, 'comm')
-                requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id': task.task_id})
-            
+            path = upload([file for key, file in requests.FILES.items()])
+            button = requests.POST.get('button')
+            num_os = requests.POST.get('os')
+            tipo = requests.POST.get('tipo_item')
+            user = requests.session.get('username')
+            ambiente = 'greendocs.a1.ind.br'
+            if button == 'gerar_ld':
+                task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
+            elif button == 'upload_letra':
+                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
+            elif button == 'upload_new':
+                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
+            requests.session['task_id'] = task.task_id
+            return redirect('/app/listdoc/bar')
         #list_unidade, list_os, list_tipo = load_cad()
-        tipos = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os, list_tipo = [2121, 2123, 2140, '060-416'], tipos
-        dict_values = {'os':list_os, 'tipo':list_tipo}
+        #tipos = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
+        list_os, list_tipo = [2121, 2123, 2140], (('Documento de projeto', 30024), ('Documento Externo', 30029))
+        dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -318,8 +318,8 @@ def a1list(requests):
     user_info = verify_user(requests)
     if user_info:
         if requests.method == 'POST':
-            file1 = upload(requests.FILES.get('file1'))
-            file2 = upload(requests.FILES.get('file2'))
+            file1 = upload(requests.FILES.get('template'))
+            file2 = upload(requests.FILES.get('query'))
             tipo_lista = requests.POST.get('options')
             rev = int(requests.POST.get('revision'))
             if tipo_lista != 'Lista de Compras':
@@ -327,8 +327,8 @@ def a1list(requests):
             else:
                 task = verificar_lista_compra.delay(file1, file2)
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'A1Listas.html')
+            return redirect('/app/a1list/bar')
+        return render(requests, 'a1list.html', {'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def dash(requests):
@@ -371,8 +371,8 @@ def convertdocs(requests):
                 task = pdf_merge.delay(path)
             if task:
                 requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id' : task.task_id})
-        return render(requests, 'convertdocs.html')
+                return redirect('/app/convertdocs/bar')
+        return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def portal_doc(requests):
