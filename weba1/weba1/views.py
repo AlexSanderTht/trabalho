@@ -162,7 +162,6 @@ def robodoc(requests):
     if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
-            """
             path = upload([file for key, file in requests.FILES.items()])
             tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
@@ -170,8 +169,6 @@ def robodoc(requests):
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
-            """
-            task = go_to_sleep.delay(5,2)
             requests.session['task_id'] = task.task_id
         if user_info[2] in ('sea', 'doc'):
             doc = True
@@ -262,15 +259,12 @@ def listdoc(requests):
             tipo = requests.POST.get('tipo_item')
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
-            """
             if button == 'gerar_ld':
                 task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
             elif button == 'upload_letra':
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
             elif button == 'upload_new':
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
-            """
-            task = go_to_sleep.delay(5, 2)
             requests.session['task_id'] = task.task_id
             return redirect('/app/listdoc/bar')
         #list_unidade, list_os, list_tipo = load_cad()

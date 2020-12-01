@@ -125,7 +125,8 @@
                             <!-- credit card info-->
                             <div id="nav-tab-card" class="tab-pane fade show active">
 
-                              <form role="form">
+                              <form role="form" action="{% url 'convertdocs' %}" method="POST" enctype="multipart/form-data">
+                                {% csrf_token %}
                                 <div class="form-group">
 
                                  <input type="file" id="folder" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
@@ -138,9 +139,9 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <input type="radio" name="options" value="instrumentos"><span class = "label-style"> DXF to DWG</span><br>
-                                    <input type="radio" name="options" value="linhas"><span class = "label-style">  DWG to PDF </span><br>
-                                    <input type="radio" name="options" value="valvulas"><span class = "label-style"> PDF merge</span><br>
+                                    <input type="radio" name="options" value="dxf"><span class = "label-style"> DXF to DWG</span><br>
+                                    <input type="radio" name="options" value="dwg"><span class = "label-style">  DWG to PDF </span><br>
+                                    <input type="radio" name="options" value="pdf"><span class = "label-style"> PDF merge</span><br>
                                 </div>
                                 <div class="row">
                                 </div>
