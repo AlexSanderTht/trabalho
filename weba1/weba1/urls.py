@@ -45,4 +45,5 @@ urlpatterns = [
     path('app/listdoc/', listdoc, name='listdoc'),
     path('app/listdoc/bar', download, name='listdoc_bar'),
     path('app/dashboard', dash, name='dashboards'),
+    path('app/dashboard', download, name='dashboards_bar'),
 ]
