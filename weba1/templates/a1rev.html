@@ -132,16 +132,15 @@
                               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data">
                                 {% csrf_token %}
                                 <div class="form-group">
+                                    <button type="button" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')"> Escolher</button>
                                     <input type="file" id="anterior" hidden="hidden"  onchange="selectedFile(event, 'anterior')" name="anterior"/>
-                                    <span id = "text-anterior"  class= "label-style"> Selecione o arquivo da revisão anterior:
-                                    </span>
-                                    <button type="button" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')"> Escolher</button><br>
+                                    <span id = "text-anterior"  class= "label-style"> Selecione o arquivo da revisão anterior:</span>
                                     <br>
-                                    <input type="file" id="atual" hidden="hidden"  onchange="selectedFile(event, 'atual')" name="atual" />
-
-                                    <span id = "text-atual"  class= "label-style"> Selecione o arquivo da revisão atual:
-                                    </span>
+                                    <br>
                                     <button type="button" style="background-color:#ffbe47;" id="bot-atual" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('atual')"> Escolher</button>
+                                    <input type="file" id="atual" hidden="hidden"  onchange="selectedFile(event, 'atual')" name="atual" />
+                                    <span id = "text-atual"  class= "label-style"> Selecione o arquivo da revisão atual:</span>
+
                                 </div>
 
                                 <div class="form-group">
@@ -176,9 +175,8 @@
                               <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
                                 <div class='progress-wrapper' ></div>
                                     <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
-                                    </div>
                                 <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
-                            </div><!-- barra de progresso -->
+                              </div><!-- barra de progresso -->
                             </div>
                             <!-- End -->
                             <!-- End -->
@@ -189,10 +187,10 @@
                       </div>
                     </div>
                   </div>
-
+            <div style="clear: both"></div>
+            <center><a href="https://sea.a1.ind.br/">sea</a></center>
+            <center><a href="https://helpdesk.a1.ind.br/">helpdesk</a></center>
             </main>
-            <center><a href="https://www.sea.a1.ind.br/">sea</a></center>
-            <center><a href="https://www.helpdesk.a1.ind.br/">helpdesk</a></center>
 		</div>
     </div>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
@@ -206,13 +204,13 @@
     <script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
     <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-	 <script type="text/javascript">
+    <script type="text/javascript">
 
-		function clicked(name){
-		$(`#${name}`).click();
-		}
+        function clicked(name){
+        $(`#${name}`).click();
+        }
 
-		function selectedFile(e, label) {
+        function selectedFile(e, label) {
             var theFile = e.target.files;
             console.log(theFile[0].name);
             if (1) {
@@ -222,7 +220,7 @@
             }
         }
 
-		{% if task_id %}
+        {% if task_id %}
             console.log('task')
             var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
             function customResult(resultElement, result) {

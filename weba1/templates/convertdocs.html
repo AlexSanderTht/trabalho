@@ -151,9 +151,8 @@
                               <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
                                 <div class='progress-wrapper' ></div>
                                     <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
-                                    </div>
                                 <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
-                            </div><!-- barra de progresso -->
+                              </div><!-- barra de progresso -->
                             </div>
                             <!-- End -->
                             <!-- End -->
@@ -164,10 +163,11 @@
                       </div>
                     </div>
                   </div>
+            <div style="clear: both"></div>
+            <center><a href="https://sea.a1.ind.br/">sea</a></center>
+            <center><a href="https://helpdesk.a1.ind.br/">helpdesk</a></center>
 
             </main>
-            <center><a href="https://www.sea.a1.ind.br/">sea</a></center>
-            <center><a href="https://www.helpdesk.a1.ind.br/">helpdesk</a></center>
 			   
 		</div>
 	 </div>
@@ -197,9 +197,9 @@
 		console.log(theFiles);
 		console.log("oi");
 		if (1) {
-			$(`#text-docs`).text(folder[0]);
+			$(`#text-folder`).text('pasta: '+folder[0]);
 		  } else {
-			$(`#text-docs`).innerHTML = "Pasta com os arquivos.";
+			$(`#text-folder`).innerHTML = "Pasta com os arquivos.";
 		}
 	    }
 

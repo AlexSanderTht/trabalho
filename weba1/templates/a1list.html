@@ -136,17 +136,17 @@
                                 {% csrf_token %}
                                 <div class="form-group">
                                 
+                                 <button type="button" style="background-color:#ffbe47;" id="bot-template"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('template')"> Escolher</button>
                                  <input type="file" id="template" hidden="hidden"  onchange="selectedFile(event, this.name)" name="template"/>
                                  <span id = "text-template"  class= "label-style">Template/revisão:</span>
-                                 <button type="button" style="background-color:#ffbe47;" id="bot-template"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('template')"> Escolher</button>
 
                                  <br>
                                  <br>
 
-                                 
+                                 <button type="button" style="background-color:#ffbe47;" id="bot-query" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('query')"> Escolher</button>
                                  <input type="file" id="query" hidden="hidden"  onchange="selectedFile(event, this.name)" name="query"/>
                                  <span id = "text-query"  class= "label-style"> Query do Comos:</span>
-                                 <button type="button" style="background-color:#ffbe47;" id="bot-query" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('query')"> Escolher</button>
+
                                 </div>
 
                                 <div class="form-group">
@@ -177,23 +177,19 @@
                               <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
                                 <div class='progress-wrapper' ></div>
                                     <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
-                                    </div>
                                 <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
-                            </div><!-- barra de progresso -->
+                              </div><!-- barra de progresso -->
                             </div>
                           </div>
                           <!-- End -->
-
                         </div>
                       </div>
                     </div>
                   </div>
-
+            <div style="clear: both"></div>
+            <center><a href="https://sea.a1.ind.br/">sea</a></center>
+            <center><a href="https://helpdesk.a1.ind.br/">helpdesk</a></center>
             </main>
-			
-			<center><a href="https://www.sea.a1.ind.br/">sea</a></center>
-            <center><a href="https://www.helpdesk.a1.ind.br/">helpdesk</a></center>
-			   
 		</div>
 			
 	 </div>
