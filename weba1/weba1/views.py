@@ -257,7 +257,7 @@ def a1tip(requests):
 
 def listdoc(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
+    if True:#user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
             path = upload([file for key, file in requests.FILES.items()])
             button = requests.POST.get('button')

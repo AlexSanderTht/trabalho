@@ -16,7 +16,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,
-                    a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro, dash,
+                    a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro, dash, app,
                     completa_tip, convertdocs, portal_doc)
 
 
@@ -44,4 +44,5 @@ urlpatterns = [
     path('app/convertdocs/bar', download, name='convertdocs_bar'),
     path('app/listdoc/', listdoc, name='listdoc'),
     path('app/listdoc/bar', download, name='listdoc_bar'),
+    path('app/dashboard', dash, name='dashboards'),
 ]
