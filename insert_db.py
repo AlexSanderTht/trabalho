@@ -36,7 +36,7 @@ def material_code(plan):
         family = cursor.fetchone()[0]
 
         mat = [row[1][0],row[1][2],row[1][3],'PÇ','PÇ',dim,row[1][6],'','',family,row[1][7],'','']
-        
+        print(mat)
         cursor.execute(f"SELECT material_code FROM tb_material WHERE material_extra_1 = '{mat[10]}'")
         sups = cursor.fetchone()
         

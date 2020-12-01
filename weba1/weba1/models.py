@@ -5,6 +5,7 @@ from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from os import path as ospath
 from time import sleep
+from datetime import datetime, date, timedelta
 from django_celery_results.models import TaskResult
 from pandas import ExcelFile, DataFrame
 from numpy import nan
@@ -343,7 +344,7 @@ def update_key(conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bom
 
     
 def cadastra_list_doc():
-    ldocs = ExcelFile('P:/APL/SEA/a1_list_doc.xlsx')
+    ldocs = ExcelFile(ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))),'static','a1_list_doc.xlsx'))
     disp = ldocs.parse(sheet_name=1)
     tipos = ldocs.parse(sheet_name=2)
     fin = ldocs.parse(sheet_name=3)
@@ -379,6 +380,68 @@ def cad_status_list_doc():
         qr = TbListDocStatus(status_list_doc = status)
         qr.save()
 
+def list_doc_dash(dt1='2020-11-01',dt2=datetime.strftime(datetime.now(),'%Y-%m-%d'),os='todas'):
+    """
+    Função responsável por fazer as consultas ao banco de dados e retornar valores
+    que alimentam o dashboard 
+
+    Parameters
+    ----------
+    dt1 : STR
+        Ano, Mês e dia de Início da consulta, The default is '2020-11-01', dia do primeiro cadastro.
+    dt2 : STR
+        Ano, Mês e dia de Final da consulta, o padrão é a data de hoje no formato '%Y-%m-%d'.
+    os : STR, optional
+        Os que o usuário deseja consultar. The default is 'todas'.
+
+    Returns
+    -------
+    docs : INT
+        Quantidade de documentos cadastrados no período.
+    erros : INT
+        Quantidade de erros encontrados no período.
+    disciplinas : LIST
+        Lista com todas as quantidades das disciplinas dos documentos em questão.
+
+    """
+    
+    if os == 'todas': #Se forem todas as OS, então não filtra OS
+        qr_docs = TbDocuments.objects.filter(document_time__range = [dt1,dt2])
+    else: #Se for diferente, filtra a OS
+        qr_docs = TbDocuments.objects.filter(document_time__range = [dt1,dt2],document_os = os)
+    
+    #Query dos erros
+    docs = len(qr_docs)
+    erros = 0 #Quantidade inicial de erros
+    disciplinas = [] #Lista de todas as disciplinas encontradas
+    
+    print(qr_docs)
+    for doc in qr_docs: #Para cada documento da lista dos recebidos
+    
+        print(doc.id)
+        qr_err = TbErrors.objects.filter(document_id = doc.id) #Faz consulta pelo ID do doc em questão
+        if qr_err:
+            if qr_err[0].error_item != 0: #Se o item de erro for diferente de 0
+                erros += 1 #Acrescenta um erro
+                
+        qr_disc = TbListDoc.objects.filter(list_doc_id=doc.id)#Consulta da disciplina
+        if qr_disc:
+            disciplinas.append(qr_disc[0].list_doc_disciplina) #Coloca na lista a disciplina em questão
+
+    all_disc = ['A - Automação','M - Mecânica','C - Civil/Estrutura Metálica','E - Elétrica',
+                'I - Instrumentação','M - Tubulação','S - Suprimentos','G - Gerenciamento', 'P - Processo']
+    
+    d = [disciplinas.count(dc) for dc in all_disc]
+    dash_dict = {'qtd_docs':docs,'qtd_err':erros,'dt_disc':d}
+    return dash_dict
+
+def datas_dt(dt1,dt2):
+
+    delta = timedelta(datetime.strptime(dt1) - datetime.strptime(dt2))      # as timedelta
+    days = []    
+    for i in range(delta.days + 1):
+        days.append(datetime.strptime(dt1) + timedelta(days=i))
+    
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):
