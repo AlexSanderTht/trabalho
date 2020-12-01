@@ -28,7 +28,8 @@ from celery_progress.backend import ProgressRecorder #Permite emular a barra de 
 from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report
 from django.utils import timezone
 from celery import shared_task
-versao = "ListDoc v2.0.1 - WEB"
+
+versao = "ListDoc v2.2.0 - WEB"
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -102,7 +103,7 @@ class A1FerListDoc(ProgressTask):
 
     def auth_gd(self): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
         #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e sehha
-        try:
+        try: #open(ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))),'static','greendocs.txt')) 
             with open('P:/APL/SEA/A1Ferramentas/greendocs.txt') as file:
                 gr_auth = file.read()
         except:
@@ -1323,6 +1324,7 @@ class A1FerListDoc(ProgressTask):
                                         self.Relatorio_Erros_LD.append(f"Não foi possível carregar o arquivo: {arq_lin} De cod = {cod}\n{motivo}")
                                         maior_100 = True
                                         err = 'Size'
+                                        r = req_pdate
 
                                     # Lança a disciplina individualmente
                                     disc_campo = '{"Disciplina":"'+str(disciplina)+'"}'

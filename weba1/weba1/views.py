@@ -331,6 +331,8 @@ def a1list(requests):
         return render(requests, 'A1Listas.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+def dash(requests):
+    return render(requests, 'dashboards.html')
 
 def a1pro(requests):
     return render(requests, 'A1Pro.html')
