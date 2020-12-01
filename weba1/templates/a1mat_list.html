@@ -134,14 +134,17 @@
                               <form role="form" action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data">
                                 {% csrf_token %}
                                 <div class="form-group">
-                                    <button type="button" style="background-color:#ffbe47;" id="bot-folder"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('folder')"> Escolher</button>
+                                    
                                     <input type="file" id="folder" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
-                                    <span id = "text-folder"  class= "label-style"> Selecione os materiais.</span><br><br>
-
-                                    <button type="button" style="background-color:#ffbe47;" id="bot-file" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('file')"> Escolher</button>
+                                    <span id = "text-folder"  class= "label-style"> Selecione os materiais:</span>
+                                    <button type="button" style="background-color:#ffbe47;" id="bot-folder"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('folder')"> Escolher</button>
+                                    <br>
+                                    <br>
+									
                                     <input type="file" id="file" hidden="hidden"  onchange="selectedFile(event)" name="file" />
-                                    <span id = "text-file"  class= "label-style"> Selecione o template/revisão.
-                                    </span><br><br>
+                                    <span id = "text-file"  class= "label-style"> Selecione o template/revisão:
+                                    </span>
+                                    <button type="button" style="background-color:#ffbe47;" id="bot-file" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('file')"> Escolher</button>
 
                                 </div>
 
@@ -174,13 +177,13 @@
                                 <button type="submit" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm" > Gerar  </button>
                               </form>
                               <br>
-                              <div style="width: 530px"><!-- barra de progresso -->
-                                  <div class='progress-wrapper'>
-                                      <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d">&nbsp;</div>
-                                  </div>
-                                  <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
-                              </div><!-- barra de progresso -->
-                            </div>
+							  <div style="width: 530px" ><!-- barra de progresso -->
+                                <div class='progress-wrapper'>
+                              <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
+                              </div>
+                              <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
+                                </div><!-- barra de progresso -->
+                            
                             <!-- End -->
                             <!-- End -->
                           </div>

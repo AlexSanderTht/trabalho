@@ -164,6 +164,7 @@ def robodoc(requests):
     if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
+            """
             path = upload([file for key, file in requests.FILES.items()])
             tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
@@ -171,6 +172,8 @@ def robodoc(requests):
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
+            """
+            task = go_to_sleep.delay(5,2)
             requests.session['task_id'] = task.task_id
         if user_info[2] in ('sea', 'doc'):
             doc = True
