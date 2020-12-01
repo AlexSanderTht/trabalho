@@ -42,4 +42,5 @@ urlpatterns = [
     path('app/convertdocs/', convertdocs, name='convertdocs'),
     path('app/convertdocs/bar', download, name='convertdocs_bar'),
     path('app/listdoc/', listdoc, name='listdoc'),
+    path('app/listdoc/bar', download, name='listdoc_bar'),
 ]

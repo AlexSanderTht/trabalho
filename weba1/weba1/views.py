@@ -109,18 +109,16 @@ def download(requests):
     if user_info:
         task_id = requests.session.get('task_id')
         url = requests.path.split('/')[2]
-        if task_id:
-            if requests.method == 'POST':
-                file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-                del requests.session['task_id']
-                if os.path.isfile(file):
-                    report = open(file, 'rb')
-                    return FileResponse(report, content_type='application/zip')
-                elif file == 'Done':
-                    #Se não tem retorno não precisa do POST bar no html.
-                    task_id = None
-            return render(requests, f'{url}.html', {'task_id': task_id})
-        return HttpResponse('A server error occurred. Please contact the administrator.')
+        if requests.method == 'POST':
+            file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+            del requests.session['task_id']
+            if os.path.isfile(file):
+                report = open(file, 'rb')
+                return FileResponse(report, content_type='application/zip')
+            elif file == 'Done':
+                #Se não tem retorno não precisa do POST bar no html.
+                task_id = None
+        return render(requests, f'{url}.html', {'task_id': task_id})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -258,28 +256,23 @@ def listdoc(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
         if requests.method == 'POST':
-            ld_files = upload(requests.FILES.getlist('ld_files'))
-            rev_files = upload(requests.FILES.getlist('new_file')) #Apenas arquivo com planilha do excel
-            comm_files = upload(requests.FILES.getlist('letra_file')) #Apenas arquivo com planilha do excel
-            os = requests.POST.get('os')
-            tipo = requests.POST.get('tipo')
-            ambiente = requests.POST.get('ambiente',1)
+            path = upload([file for key, file in requests.FILES.items()])
+            button = requests.POST.get('button')
+            num_os = requests.POST.get('os')
+            tipo = requests.POST.get('tipo_item')
             user = requests.session.get('username')
-            if ld_files:
-                task = task_gera_ld.delay(os, tipo, ld_files, ambiente, user, 'gera')
-                requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id': task.task_id})
-            
-            elif rev_files:
-                task = task_upload_lds.delay(os, tipo, rev_files, ambiente, user, 'rev')
-                requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id': task.task_id})
-            
-            elif comm_files:
-                task = task_upload_lds.delay(os, tipo, comm_files, ambiente, user, 'comm')
-                requests.session['task_id'] = task.task_id
-                return render(requests, 'bar.html', {'task_id': task.task_id})
-            
+            ambiente = 'greendocs.a1.ind.br'
+            """
+            if button == 'gerar_ld':
+                task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
+            elif button == 'upload_letra':
+                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
+            elif button == 'upload_new':
+                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
+            """
+            task = go_to_sleep.delay(5, 2)
+            requests.session['task_id'] = task.task_id
+            return redirect('/app/listdoc/bar')
         #list_unidade, list_os, list_tipo = load_cad()
         #tipos = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
         list_os, list_tipo = [2121, 2123, 2140], (('Documento de projeto', 30024), ('Documento Externo', 30029))
