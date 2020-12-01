@@ -1,1 +1,3 @@
-A1Ferramentas está sendo desenvolvido em python e atualmente contém as ferramentas A1Tip, A1Pro, A1Listas e A1Rev que são baseadas em programas já existentes que foram programados em VBA. Outras ferramentas como MatExport e SpecGenerator são de uso exclusivo do SEA.
+A1Ferramentas contem as ferramentas desenvolvidas para a engenharia e para a documentação.
+O backend está sendo desenvolvido em python e a webframework utilizada é o django. 
+O frontend está sendo feito com html, css, bootstrap e javascript.

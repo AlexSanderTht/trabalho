@@ -6,7 +6,8 @@
     <link href='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.css' type='text/css' rel='stylesheet'>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
     <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
-	<meta charset="utf-8">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.2/jquery-ui.js"></script>
+    <meta charset="utf-8">
     <style type="text/css">
         .reset-this {
 		all: initial;
@@ -96,6 +97,31 @@
           border-top: none;
           background-color: #cccccc;
         }
+
+        .sortable {
+          padding: 0;
+          -webkit-touch-callout: none;
+          -webkit-user-select: none;
+          -khtml-user-select: none;
+          -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+        }
+        .sortable li {
+            display: flex;
+            float: left;
+            width: 200px;
+            height: 75px;
+            overflow:hidden;
+            border:1px solid black;
+            margin:5px;
+            justify-content: left;
+            align-items: center;
+        }
+        li.sortable-placeholder {
+                border: 1px dashed #CCC;
+                background: none;
+            }
     </style>
     <script type="text/javascript">
 		function setToNormal(){
@@ -111,21 +137,21 @@
     </script>
 </head>
 <body style="background-color: #f58c32">
-    <div style="overflow: scroll">
-        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="dropzone" style="height: 50vh">
+    <div style="overflow: scroll; height: 50vh; min-width: 650px">
+        <form action="{% url 'portal_doc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; min-height: 50vh">
             {% csrf_token %}
             <div class="fallback">
             </div>
         </form>
     </div>
     <br>
-    <table style="background-color: #cccccc; width: 100%">
+    <table style="background-color: #cccccc; margin: auto; width: 500px">
         <tr>
             <td style="width:300px;">
                 <label for="item" class="label-style">Selecione o tipo de documento:</label>
             </td>
             <td>
-                <select name="tipo_item" class="label-style" style="width: 175px">
+                <select name="tipo_item" class="label-style" style="width: 200px">
                     {% for key, value in tipo_item%}
                         <option value={{ key }}>{{ value }}</option>
                     {% endfor %}
@@ -137,7 +163,7 @@
                 <label for="item" class="label-style">Selecione a OS:</label>
             </td>
             <td>
-                <select name="os" class="label-style" style="width: 175px">
+                <select name="os" class="label-style" style="width: 200px">
                     {% for x in os%}
                         <option value={{ x }}>{{ x }}</option>
                     {% endfor %}
@@ -146,13 +172,13 @@
         </tr>
         <tr>
             <td>
-                <div class="tab">
+                <div class="tab" style="width: 100%">
                     <button class="tablinks custom-button" onclick="openTool(event, 'Robodoc')">Robodoc</button>
                     {% if doc %}
                         <button class="tablinks custom-button" onclick="openTool(event, 'Listdoc')">Listdoc</button>
                     {% endif %}
                 </div>
-                <div id="Robodoc" class="tabcontent" style="height: 125px">
+                <div id="Robodoc" class="tabcontent" style="height: 130px">
                     {% if doc %}
                         <input name="button" type="button" class="custom-button" value='Verificar Arquivos' onclick="clicked(this.value)" onmouseover="explainText('Verifica se o contéudo do documento está conforme o cadastro no greendocs.')" onmouseleave="setToNormal()">
                     {% endif %}
@@ -161,7 +187,7 @@
                         Posicione o cursor sobre um botão para visualizar aqui a sua funcionalidade
                     </div>
                 </div>
-                <div id="Listdoc" class="tabcontent" style="height: 125px">
+                <div id="Listdoc" class="tabcontent" style="height: 130px">
                     <input name="button" type="button" class="custom-button" value='Gerar LD' onclick="clicked(this.value)" onmouseover="explainText2('Esse botão descompacta as GRs e faz triagem dos documentos, classificando-os Em: Novos, Cadastrados, Comentados e Revisão menor.')" onmouseleave="setToNormal()">
                     <input name="button" type="button" class="custom-button" value='Upload New' onclick="clicked(this.value)" onmouseover="explainText2('Faz upload das LDs de documentos com revisão menor ou igual a do greendocs, caso desejado pela LD_REV_MENOR_+num_gr.')" onmouseleave="setToNormal()">
                     <input name="button" type="button" class="custom-button" value='Upload Letra' onclick="clicked(this.value)" onmouseover="explainText2('Upload dos arquivos de LD que apresentem revisão comentada no greendocs, linhas de documentos não desejadas para atualização devem ser deletadas.')" onmouseleave="setToNormal()">
@@ -172,19 +198,75 @@
             </td>
         </tr>
         <tr>
-           <td>
+            <td>
                <img src="{% static "logo.png" %}" alt="logo" style="margin-top: 5px" class="custom-logo">
            </td>
         </tr>
     </table>
+
+    <ul>
+        <div class="preview" style="display:none;">
+            <li>
+                <div style="margin-left: -25px; margin-top: -10px">
+                    <div class="dz-preview dz-file-preview">
+                      <div class="dz-details">
+                        <table>
+                            <tr>
+                                <td>
+                                    <div class="dz-filename"><span data-dz-name></span></div>
+                                    <div class="dz-size" data-dz-size></div>
+                                </td>
+                                <td>
+                                    <img style="width: 40px; height: 40px; cursor: pointer" src="{% static "file_delete.png" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />
+                                </td>
+                            </tr>
+                        </table>
+                      </div>
+                      <div class="dz-progress" style="margin-left: 40px; margin-top: 18px; background-color: #f8ae6d"><span class="dz-upload" data-dz-uploadprogress></span></div>
+                      <div class="dz-success-mark"><span></span></div>
+                      <div class="dz-error-mark"><span></span></div>
+                      <div class="dz-error-message"><span data-dz-errormessage></span></div>
+                    </div>
+                </div>
+            </li>
+        </div>
+    </ul>
+
     <script type="text/javascript">
+        $(document).ready(function(){
+            $('.sortable').sortable();
+        });
+
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {
             autoProcessQueue: false,
-            parallelUploads: 10,// Number of files process at a time (default 2)//
+            parallelUploads: 100,// Number of files process at a time (default 2)//
+            maxFiles: 100,
             uploadMultiple: true,
             dictDefaultMessage: 'Arraste os arquivos aqui.',
-            addRemoveLinks: true
+            previewTemplate: $('.preview').html(),
+            init: function() {
+                this.on('completemultiple', function (file, json) {
+                    $('.sortable').sortable('enable');
+                });
+
+                this.on("queuecomplete", function () {
+                    window.location.href = '/render_task/';
+                });
+
+                this.on("addedfile", function(file) {
+                    if (this.files.length) {
+                        var _i, _len;
+                        for (_i = 0, _len = this.files.length; _i < _len - 1; _i++) // -1 to exclude current file
+                        {
+                            if(this.files[_i].name === file.name && this.files[_i].size === file.size && this.files[_i].lastModified.toString() === file.lastModified.toString())
+                            {
+                                this.removeFile(file);
+                            }
+                        }
+                    }
+                })
+            }
         });
 
         function clicked(button){
@@ -193,7 +275,8 @@
             formData.append('os', document.getElementsByName('os')[0].value);
             formData.append('button', button);});
             myDropzone.processQueue();
-        }
+        };
+
         function openTool(evt, Name) {
           // Declare all variables
           var i, tabcontent, tablinks;
@@ -215,6 +298,10 @@
           evt.currentTarget.className += " active";
         }
         openTool(event, 'Robodoc');
+        $(document).ready(function(){
+         $('.sortable').sortable();
+
+        });
     </script>
 </body>
 </html>
