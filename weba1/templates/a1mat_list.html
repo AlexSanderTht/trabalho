@@ -15,6 +15,9 @@
     <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"    rel="stylesheet" id="bootstrap-css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+    <script src="{% static 'js/teste.js' %}"></script>
+
 
 </head>
 <body style="background: #f5f5f5">
@@ -99,6 +102,57 @@
         </div>
         <div id="layoutSidenav_content">
             <main>
+         <!--inicio botão direito-->
+        <div id="style_switcher" class="">
+            <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+             <img src="{% static 'pergunta.png'%}"    width="25px" height="25px"  >
+            </a>
+            <div class="style_items">
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <div>
+                            <form class="form-horizontal">
+                                <div class="form-group">
+                                    <b> <P>CENTRAL DE AJUDA<img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" >  </P></b>
+                                    <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .txt. </h7>
+                                    <br><br>
+                                    <h7>Botão 2 "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
+                                    <br><br>
+                                    <h7>Botão "Materiais secundários" Neste botão você irá gerar somente  listas de instrumentos. </h7>
+                                    <br><br>
+                                    <h7>Botão "Lista de secundários " Neste botão você irá gerar somente lista de linhas. </h7>
+                                    <br><br>
+                                    <h7>Botão "Lista de primários " Neste botão você irá gerar somente lista de válvulas manuais. </h7>
+                                    <br><br>
+                                    <h7>Botão "Lista de isolamento " Neste botão você irá gerar somente Lista de compras. </h7>
+                                    <br><br>
+                                    <h7>Botão "Materiais + Lista de secundários " Neste botão você irá gerar somente Lista de compras. </h7>
+                                    <br><br>
+                                    <h7>Botão "English " Neste botão você irá gerar somente Lista de compras. </h7>
+                                    <br><br>
+                                    <h7> "Número da revisão" Neste campo você irá inserir o número da revisão. </h7>
+                                    <br><br>
+                                    <h7>Botão "Gerar" Neste botão será gerado a lista dos doc. tranformando em extensão .xlsx.</h7>
+                                    <br><br>
+                                    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+                                    <div class="col-sm-10">
+                                        
+                                    </div>
+                                </div>
+                                
+                               
+                              
+                            </form>
+                        </div>
+                    </li>
+                    <li class="list-group-item">
+                        <div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+     <!--fim do botão direito-->
                 <!--inicio da interface    -->
 
                 <div class="container py-5">

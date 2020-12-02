@@ -18,6 +18,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
     <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+    <script src="{% static 'js/teste.js' %}"></script>
     <style type="text/css">
 	
 		.reset-this {
@@ -177,7 +179,50 @@
             </nav>
         </div>
         <div id="layoutSidenav_content">
-            <main><!--inicio da interface -->
+            <main>
+     <!--inicio botão direito-->
+        <div id="style_switcher" class="">
+            <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+             <img src="{% static 'pergunta.png'%}"    width="25px" height="25px"  >
+            </a>
+            <div class="style_items">
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <div>
+                            <form class="form-horizontal">
+                                <div class="form-group">
+                                   <b> <P>CENTRAL DE AJUDA       <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
+                                   <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
+                                   <br><br>
+                                   <h7>Botão "Controladoria" Neste botão você irá revisar somente  listas da controladoria. </h7>
+                                   <br><br>
+                                   <h7>Botão "Outra lista" Neste botão você irá revisar somente outras listas. </h7>
+                                   <br><br>
+                                   <h7>Botão "Revisar abas por posição" Neste botão você irá revisar pelas sequencia numérica das abas. </h7>
+                                   <br><br>
+                                   <h7>"Chave 1" Neste campo você irá inserir a coluna com os sem repetição de valores. </h7>
+                                   <br><br>
+                                   <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+                                   <br><br>
+                                   <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+                                   <br><br>
+                                   <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+                                    <div class="col-sm-10">
+                                        
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </li>
+                    <li class="list-group-item">
+                        <div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+     <!--fim do botão direito-->
+                <!--inicio da interface -->
                <br>
                <center> <h1 class="display-4"><b>RoboDoc</b></h1></center> 
               <br>
