@@ -204,7 +204,7 @@
                                         <form role="form">
                                             <div class="form-group">
                                             <label for="username">Selecione a OS:</label>
-                                            <select name="os" class="form-control">
+                                            <select name="num_os" class="form-control">
                                                 {% for x in os%}
                                                     <option value={{ x }}>{{ x }}</option>
                                                 {% endfor %}
@@ -330,7 +330,7 @@
         function clicked(button){
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('tipo_item', document.getElementsByName('tipo_item')[0].value);
-            formData.append('tipo_item', document.getElementsByName('os')[0].value);
+            formData.append('num_os', document.getElementsByName('num_os')[0].value);
             formData.append('button', button);});
             myDropzone.processQueue();
         }

@@ -61,11 +61,6 @@ class A1FerListDoc(ProgressTask):
         self.progress = ProgressRecorder(self)
         
         print(f'Argumentos recebidos: {args}')
-        if args[3] == 1:
-            main = 'greendocs.a1.ind.br'
-        else:
-            main = 'a1.hom.greendocs.net'
-        
         self.user_final = args[4] #Declara o nome completo do usuário
         self.email = f'{self.user_final.split(" ")[0]}.{self.user_final.split(" ")[-1]}@a1.ind.br'.lower()
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
@@ -73,7 +68,7 @@ class A1FerListDoc(ProgressTask):
         self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
         self.num_os = args[0]
         self.tipo_item = args[1] #Converter para numero
-        self.main_url = main
+        self.main_url = args[3]
         self.Relatorio_Erros_LD = [] #Relatório com todos os erros possíveis
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
