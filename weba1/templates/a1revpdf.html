@@ -15,6 +15,8 @@
     <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"    rel="stylesheet" id="bootstrap-css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+    <script src="{% static 'js/teste.js' %}"></script>
 </head>
 <body style="background: #f5f5f5">
          
@@ -89,15 +91,41 @@
                         </div>
                     </div>
 
-                    <div>
-                        <div class="small"></div>
-                    </div>
 
                 </div>
             </nav>
         </div>
         <div id="layoutSidenav_content">
             <main>
+                <!--inicio botão direito-->
+        <div id="style_switcher" class="">
+            <a class="switcher_toggle" onclick="Colapse_Switcher();">
+               <center> <img src="{% static 'pergunta.png'%}" alt="logo" width="25px" ></center>
+            </a>
+            <div class="style_items">
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <div>
+                            <form class="form-horizontal">
+                                <div class="form-group">
+                                    <label for="inputEmail3" class="col-sm-2 control-label">Email</label>
+                                    <div class="col-sm-10">
+                                        
+                                    </div>
+                                </div>
+                                
+                               
+                              
+                            </form>
+                        </div>
+                    </li>
+                    <li class="list-group-item">
+                        <div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
                 <!--inicio da interface    -->
 
                 <div class="container py-5">
@@ -136,12 +164,12 @@
 
                                     <button type="button" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')"> Escolher</button>
                                     <input type="file" id="anterior" hidden="hidden"  onchange="selectedFolder(event, this.name)" name="anterior" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
-                                    <span id = "text-anterior"  class= "label-style"> Selecione a pasta da revisão anterior (pdf):</span>
+                                    <span id = "text-anterior"  class= "label-style"> Selecione a pasta da revisão anterior:</span>
                                     <br>
                                     <br>
                                     <button type="button" style="background-color:#ffbe47;" id="bot-atual" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('atual')"> Escolher</button>
                                     <input type="file" id="atual" hidden="hidden"  onchange="selectedFolder(event, this.name)" name="atual" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
-                                    <span id = "text-atual"  class= "label-style"> Selecione a pasta da revisão atual (pdf):</span>
+                                    <span id = "text-atual"  class= "label-style"> Selecione a pasta da revisão atual:</span>
                                 </div>
                                 <div class="row">
                                 </div>
@@ -164,8 +192,8 @@
                     </div>
                   </div>
                 <div style="clear: both"></div>
-                <center><p>Dúvidas? Entrar em contato..</p></center>
-                <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                <center><a href="http://sea.a1.ind.br/">sea</a></center>
+                <center><a href="http://helpdesk.a1.ind.br/">helpdesk</a></center>
             </main>
 		</div>
 	</div>
