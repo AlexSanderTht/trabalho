@@ -119,7 +119,7 @@ def download(requests):
         url = requests.path.split('/')[2]
         if requests.method == 'POST':
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-            del requests.session['task_id']
+            del requests.session['context']
             if os.path.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
@@ -268,7 +268,6 @@ def listdoc(requests):
             tipo = requests.POST.get('tipo_item')
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
-            
             if button == 'gerar_ld':
                 task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
             elif button == 'upload_letra':
