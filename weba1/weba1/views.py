@@ -115,7 +115,10 @@ def download(requests):
     user_info = verify_user(requests)
     if user_info:
         context = requests.session.get('context')
-        task_id = context.get('task_id')
+        if context:
+            task_id = context.get('task_id')
+        else:
+            task_id = None
         url = requests.path.split('/')[2]
         if requests.method == 'POST':
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
