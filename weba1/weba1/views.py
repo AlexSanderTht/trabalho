@@ -15,7 +15,6 @@ from pyodbc import connect
 from time import strftime
 from django_celery_results.models import TaskResult
 from celery import shared_task
-
 from .celery_setup import app
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
@@ -97,6 +96,14 @@ def bar(requests):
     return render(requests, 'bar.html', {'task_id': task.task_id})
 
 
+def render_task(requests):
+    #POST com ajax o render não funciona, tem q utilizar window.location.href = '/render_task/' dentro do javascript.
+    task_id = requests.session.get('task_id')
+    if task_id:
+        return render(requests, 'bar.html', {'task_id': task_id})
+    return HttpResponse('Nenhuma tarefa na sessão.')
+
+
 def test(requests):
     if requests.method == 'POST':
         path = upload([file for key, file in requests.FILES.items()])
@@ -129,11 +136,10 @@ def home(requests):
         requests.session['password'] = requests.POST.get('password')
         user_info = verify_user(requests)
         if user_info:
-            return redirect('app/')
-        else:
-            messages.error(requests, 'Usuário e/ou senha incorreto')
-            return redirect('/')
-        
+            user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
+                              'doc':{'robodoc':True, 'listdoc':True}}
+            buttons = user_info_buttons.get(user_info[2], {})
+            return render(requests, 'index.html', buttons)
     else:
         if requests.session.get('username'):
             del requests.session['username']
@@ -274,6 +280,7 @@ def listdoc(requests):
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+
 def a1verify(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
@@ -292,6 +299,7 @@ def a1verify(requests):
                 # return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'a1verify.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 def a1load(requests):
     user_info = verify_user(requests)
@@ -323,6 +331,8 @@ def a1list(requests):
         return render(requests, 'a1list.html', {'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+def dash(requests):
+    return render(requests, 'dashboards.html')
 
 def a1pro(requests):
     return render(requests, 'A1Pro.html')
@@ -365,7 +375,6 @@ def convertdocs(requests):
         return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-
 def portal_doc(requests):
     # Verifica o usuário
     user_info = verify_user(requests)
@@ -376,7 +385,7 @@ def portal_doc(requests):
             doc = False
         if requests.method == 'POST':
             path = upload([file for key, file in requests.FILES.items()])
-            os = int(requests.POST.get('os'))
+            os_doc = int(requests.POST.get('os'))
             tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
             if button == 'Verificar Arquivos':
@@ -384,13 +393,13 @@ def portal_doc(requests):
             elif button == 'Enviar Arquivos':
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
             elif button == 'Gerar LD':
-                task = task_gera_ld.delay(os, tipo_item, path, user_info, 'gera')
+                task = task_gera_ld.delay(os_doc, tipo_item, path, user_info, 'gera')
             elif button == 'Upload New':
-                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'rev')
+                task = task_upload_lds.delay(os_doc, tipo_item, path, user_info, 'rev')
             elif button == 'Upload Letra':
-                task = task_upload_lds.delay(os, tipo_item, path, user_info, 'comm')
+                task = task_upload_lds.delay(os_doc, tipo_item, path, user_info, 'comm')
             requests.session['task_id'] = task.task_id
-            return render(requests, 'bar.html', {'task_id': task.task_id})
+            #return render(requests, 'bar.html', {'task_id': task.task_id})
         context = {'tipo_item':[(30024, 'Documento de Projeto'), (30029, 'Documento Externo')],
                    'os':[2121, 2123, 2140], 'doc':doc}
         return render(requests, 'portal_doc.html', context)

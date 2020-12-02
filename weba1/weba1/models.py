@@ -5,10 +5,10 @@ from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from os import path as ospath
 from time import sleep
-import csv
-import pytz
+from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
+from numpy import nan
 
 from .a1ferramentas_a1rev import create_path
 
@@ -26,23 +26,40 @@ class TbReports(models.Model):
     register_id = models.ForeignKey(TbRegisters, on_delete=models.CASCADE)
     report_time = models.DateTimeField()
     report_duration = models.DurationField(null=True)
-    report_ratio_ok = models.FloatField(null=True)
-    report_ratio_error = models.FloatField(null=True)
-    report_ratio_fail = models.FloatField(null=True)
+    report_length = models.IntegerField(null=True)
+    report_ratio_ok = models.FloatField(null=True)#Documento foi processado com sucesso e não foram encontrados erros
+    report_ratio_error = models.FloatField(null=True)#Documento foi processado com sucesso e erros foram encontrados
+    report_ratio_fail = models.FloatField(null=True)#Documento não foi processado por falha no programa
     report_environment = models.CharField(max_length=30)
+    report_path = models.CharField(max_length = 250,default="C:/Temp",editable=True) #Armazena o caminho completo para a pasta dos relatórios
     task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
-    report_user = models.CharField(max_length=15)
+    report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=20)
-
+    
+    
 class TbDocuments(models.Model):
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
-    document_ext = models.CharField(max_length=5)
-    document_name = models.CharField(max_length=25)
+    document_ext = models.CharField(max_length=5) #Extensão do documento
+    document_name = models.CharField(max_length=25) #Código do documento no greendocs
     document_file = models.CharField(max_length=250)
-    document_os = models.IntegerField()
+    document_os = models.CharField(max_length=10)
     document_status = models.CharField(max_length=15)
     document_reason = models.CharField(max_length=50)
     document_time = models.DateTimeField()
+
+
+class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
+    status_list_doc = models.CharField(max_length = 50)
+
+
+class TbListDoc(models.Model):
+    list_doc_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE) #Recebe ID do documento acima
+    list_doc_gr = models.CharField(max_length = 15) #GR do documento na revisão em questão
+    list_doc_rev = models.CharField(max_length = 7) #Revisão cadastrada do documento
+    list_doc_disciplina = models.CharField(max_length = 35) #Disciplina cadastrada para o documento (Civil, Mecanica, etc)
+    list_doc_status = models.IntegerField() #Número (status) correlacionado com a triagem do documento
+    list_doc_ttime = models.DurationField() #Tempo total do documento
+    list_doc_path = models.CharField(max_length = 250)
 
 class TbErrors(models.Model):
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
@@ -50,12 +67,14 @@ class TbErrors(models.Model):
     error_item = models.IntegerField()
     error_expected_value = models.CharField(max_length=100)
 
+
 class TbTipoItem(models.Model):
     """
     CLasse que cria a tabela dos tipos_item disponíveis
     """
     desc = models.CharField(max_length=50) #Descrição para os comboboxes
     num = models.IntegerField() #Cria os números do tipo item para URL
+
 
 class TbDisciplina(models.Model):
     """
@@ -65,12 +84,14 @@ class TbDisciplina(models.Model):
     disciplina_en = models.CharField(max_length=50)
     aprovador = models.CharField(max_length=50)
 
+
 class TbFinalidades(models.Model):
     """
     Armazena a correspondência entre finalidades da andritz para as da A1
     """
     andritz = models.CharField(max_length=50)
     a1 = models.CharField(max_length=50)
+
 
 class TbChaves(models.Model):
     """
@@ -79,7 +100,13 @@ class TbChaves(models.Model):
     conj = models.CharField(max_length=50)
     bomb = models.CharField(max_length=50)
 
-def new_report(tool_name, version, environment, task_id, user_name, desc):
+
+def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
+
+    if rep_path == None:
+        base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+        rep_path = ospath.join(base_dir, 'Temp')
+
     time = timezone.localtime(timezone.now())
     date = time.date()
     #Verifica se a ferramenta já foi criada se não cria a ferramenta.
@@ -111,20 +138,30 @@ def new_document(report_id, ext, doc_name, file, os, status, reason, text_error)
     #Cria o documento.
     report_query = TbReports.objects.get(id=report_id)
     time = timezone.localtime(timezone.now())
-    query = TbDocuments(document_ext = ext, document_name = doc_name,
+    qr = TbDocuments(document_ext = ext, document_name = doc_name,
                         document_file = file, document_os = os,
                         document_status = status, document_reason = reason,
                         document_time=time, report_id = report_query)
-    query.save()
-    document_id = query
+    qr.save()
+    document_id = qr
     #Cria os erros
-    for x in text_error:
-        query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
-                         error_item = x, document_id=document_id)
-        query.save()
-    return
+    
+    if type(text_error) == dict: #Se for dicionário veio do RoboDoc, uma vez que um doc pode apresentar 'n' erros
+        for x in text_error: #Cadastra cada um dos erros presentes
+            query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
+                             error_item = x, document_id=qr)
+            query.save()
 
-def update_report(report_id, ok, error=0, fail=0):
+    elif type(text_error) == tuple: #A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc, mas acontece
+        
+        query = TbErrors(error_desc = text_error[1], error_expected_value='',
+                         error_item = text_error[0], document_id=qr)
+        query.save()
+
+    return document_id.id
+
+
+def update_report(report_id, total, ok, error=0, fail=0):
     #Busca as informações cadastradas
     query = TbReports.objects.get(id=report_id)
     if not query:
@@ -133,11 +170,32 @@ def update_report(report_id, ok, error=0, fail=0):
     time = timezone.localtime(timezone.now())
     duration = time - query.report_time
     query.report_duration = duration
+    query.report_length = total
     query.report_ratio_ok = ok
     query.report_ratio_error = error
     query.report_ratio_fail = fail
     query.save()
     return
+
+
+def list_doc_cad(doc_id,cod_gr,rev_doc,status_listdoc,disciplina,dt,path_lds):
+    """
+    Realiza os cadastros do list doc
+
+    Returns
+    -------
+    None
+    
+    """
+    qr = TbDocuments.objects.get(id=doc_id)
+    #status_rep = qr.id
+    st = TbListDocStatus.objects.get(id=status_listdoc)
+    status_id = st.id
+    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_rev = rev_doc, list_doc_disciplina = disciplina, 
+                      list_doc_status = status_id, list_doc_ttime = dt, list_doc_path = path_lds)
+    query.save()
+    doc_id = query.id
+    return doc_id
 
 
 def elapsed_time(basename, delay):
@@ -168,35 +226,53 @@ def verify_doc_version(nome_doc, new_tool_version):
     return True
 
 
-def get_tool_db(tool_name):
-    base_dir = create_path()
-    file = ospath.join(base_dir, 'data.csv')
-    query = TbErrors.objects.all()
+def get_tool_db(tool_name, csv=False, full=True):
+    if full:
+        query = TbErrors.objects.filter(document_id__report_id__register_id__tool_id__tool_name=tool_name)
+        keys = ('task_id', 'tool_version', 'report_user', 'report_desc', 'document_name', 'document_os',
+                'document_file', 'document_ext', 'document_time', 'document_status', 'document_reason', 'error_item',
+                'error_desc', 'error_expected_value')
+    else:
+        query = TbReports.objects.filter(register_id__tool_id__tool_name=tool_name)
+        keys = ('tool_version', 'report_time', 'report_duration', 'report_length', 'report_ratio_ok',
+                'report_ratio_error', 'report_ratio_fail', 'report_environment', 'report_user', 'report_desc')
     if query:
-        with open(file, 'w', newline='') as csvfile:
-            spam = csv.writer(csvfile)
-            spam.writerow(['tool_version',
-                           'document_name',
-                           'document_time',
-                           'document_status',
-                           'document_ext',
-                           'error_desc',
-                           'error_item'])
-            for row_error in query:
-                row_document = row_error.document_id
+        df = dict.fromkeys(keys, [nan])
+        df = DataFrame(df)
+        for row in query:
+            if full:
+                row_document = row.document_id
                 row_report = row_document.report_id
                 row_register = row_report.register_id
+                row_task = row_report.task_id
                 row_tool = row_register.tool_id
-                if row_tool.tool_name == tool_name:
-                    spam.writerow([row_tool.tool_version,
-                                   row_document.document_name,
-                                   row_document.document_time,
-                                   row_document.document_status,
-                                   row_document.document_ext,
-                                   row_error.error_desc,
-                                   row_error.error_item])
+                values = ([row_task.task_id], [row_tool.tool_version], [row_report.report_user], [row_report.report_desc],
+                          [row_document.document_name], [row_document.document_os], [row_document.document_file],
+                          [row_document.document_ext], [row_document.document_time], [row_document.document_status],
+                          [row_document.document_reason], [row.error_item], [row.error_desc],
+                          [row.error_expected_value])
+            else:
+                row_register = row.register_id
+                row_tool = row_register.tool_id
+                values = ([row_tool.tool_version], [row.report_time], [row.report_duration],
+                          [row.report_length], [row.report_ratio_ok], [row.report_ratio_error],
+                          [row.report_ratio_fail], [row.report_environment], [row.report_user],
+                          [row.report_desc])
+            mat = dict(zip(keys, values))
+            mat = DataFrame(mat)
+            df = df.append(mat, ignore_index=True)
+        df.dropna(inplace=True)
+    else:
+        return None
+    if csv:
+        base_dir = create_path()
+        file = ospath.join(base_dir, f'{tool_name}_data.csv')
+        df.to_csv(file, index=False)
         return file
+    else:
+        return df
     return None
+
 
 def update_task_worker(task_id, user='default'):
     if task_id:
@@ -207,58 +283,167 @@ def update_task_worker(task_id, user='default'):
             return True
     return False
 
+
 def cons_tipos():
     return TbTipoItem.objects.all()
 
+
 def list_doc_cons(tb,item):
     if tb == 'tipo': #Se for consulta de tipo_item, retorna a correspondência
-        return TbTipoItem.objects.get(desc = item)
+        return TbTipoItem.objects.filter(desc = item)
     elif tb == 'disp':
-        return TbDisciplina.objects.get(disciplina_en = item)
+        return TbDisciplina.objects.filter(disciplina_en = item)
     elif tb == 'fin':
-        return TbFinalidades.objects.get(andritz = item)
+        return TbFinalidades.objects.filter(andritz = item)
     elif tb == 'key':
         return TbChaves.objects.all()
+
+
+def ld_path(doc,rev):
+    """
+    
+
+    Parameters
+    ----------
+    doc : STR
+        Código do documento no greendocs.
+    rev : STR
+        Revisão do documento no greendocs.
+
+    Returns
+    -------
+    O caminho do documento em questão no servidor para realização do upload OU
+    False se não encontrou  caminho do documento na revisão
+    """
+    cons_doc = TbDocuments.objects.filter(doc) #Recebe todas as versões do documento
+    
+    for doc in cons_doc: #Varre todos, até encontrar a revisão em questão
+        qr = TbListDoc.objects.objects.filter(list_doc_id = cons_doc.list_doc_id)
+        if qr.list_doc_rev == rev: #Se a revisão do documento em questão for igual
+            return qr.list_doc_path #Retorna o caminho do item
+    
+    return False #Retorna falso se não encontrou
     
 def update_disp(d_pt,d_en,ap): #Atualiza a tabela 
     qr = TbDisciplina(disciplina_pt = d_pt, disciplina_en = d_en, aprovador = ap)
     qr.save() #Salva a query executada
 
+
 def update_tipo(d,tipo): #Atualiza a tabela de tipos item
     qr = TbTipoItem(desc = d, num = tipo)
     qr.save() #Salva a query executada
+
     
 def update_fin(andr,a): #Atualiza a tabela 
     qr = TbFinalidades(andritz = andr, a1 = a)
     qr.save() #Salva a query executada
+
     
 def update_key(conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bomba
     qr = TbChaves(conj = conjunto, bomb = bomba)
     qr.save() #Salva a query executada
+
     
 def cadastra_list_doc():
-    
-    ldocs = ExcelFile('P:/APL/SEA/a1_list_doc.xlsx')
+
+    ldocs = ExcelFile(ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))),'static','a1_list_doc.xlsx'))
     disp = ldocs.parse(sheet_name=1)
     tipos = ldocs.parse(sheet_name=2)
     fin = ldocs.parse(sheet_name=3)
     chaves = ldocs.parse(sheet_name=6)
 
     for d in disp.iterrows():
-        update_disp(d[1][0],d[1][1],d[1][2])
-        print(d[1][0],d[1][1],d[1][2])
-        
+        if not(TbDisciplina.objects.filter(disciplina_pt = d[1][0], disciplina_en = d[1][1], aprovador = d[1][2])):
+            update_disp(d[1][0],d[1][1],d[1][2])
+            print(d[1][0],d[1][1],d[1][2])
+
     for tipo in tipos.iterrows():
-        update_tipo(tipo[1][0],tipo[1][1])
-        print(tipo[1][0],tipo[1][1])
+        if not(TbTipoItem.objects.filter(desc = tipo[1][0], num = tipo[1][1])): #Senão está cadastrado, cadastra
+            update_tipo(tipo[1][0],tipo[1][1])
+            print(tipo[1][0],tipo[1][1])
 
     for f in fin.iterrows():
-        update_fin(f[1][0],f[1][1])
-        print(f[1][0],f[1][1])
+        if not(TbFinalidades.objects.filter(andritz = f[1][0], a1 = f[1][1])): #Senão está cadastrado, cadastra
+            update_fin(f[1][0],f[1][1])
+            print(f[1][0],f[1][1])
 
     for key in chaves.iterrows():
-        update_key(key[1][0],key[1][1])
-        print(key[1][0],key[1][1])
+        if not(TbChaves.objects.filter(conj = key[1][0], bomb = key[1][1])): #Senão está cadastrado, cadastra
+            update_key(key[1][0],key[1][1])
+            print(key[1][0],key[1][1])
+
+def cad_status_list_doc():
+    """
+    Cadastra os status possíveis das listas geradas
+    """
+    list_status = ['Documento Novo','Documento Cadastrado','Documento Comentado',
+                   'Documento de revisão menor ou igual']
+    for status in list_status:
+        qr = TbListDocStatus(status_list_doc = status)
+        qr.save()
+
+def list_doc_dash(dt1='2020-11-01',dt2=datetime.strftime(datetime.now(),'%Y-%m-%d'),os='todas'):
+    """
+    Função responsável por fazer as consultas ao banco de dados e retornar valores
+    que alimentam o dashboard 
+
+    Parameters
+    ----------
+    dt1 : STR
+        Ano, Mês e dia de Início da consulta, The default is '2020-11-01', dia do primeiro cadastro.
+    dt2 : STR
+        Ano, Mês e dia de Final da consulta, o padrão é a data de hoje no formato '%Y-%m-%d'.
+    os : STR, optional
+        Os que o usuário deseja consultar. The default is 'todas'.
+
+    Returns
+    -------
+    docs : INT
+        Quantidade de documentos cadastrados no período.
+    erros : INT
+        Quantidade de erros encontrados no período.
+    disciplinas : LIST
+        Lista com todas as quantidades das disciplinas dos documentos em questão.
+
+    """
+    
+    if os == 'todas': #Se forem todas as OS, então não filtra OS
+        qr_docs = TbDocuments.objects.filter(document_time__range = [dt1,dt2])
+    else: #Se for diferente, filtra a OS
+        qr_docs = TbDocuments.objects.filter(document_time__range = [dt1,dt2],document_os = os)
+    
+    #Query dos erros
+    docs = len(qr_docs)
+    erros = 0 #Quantidade inicial de erros
+    disciplinas = [] #Lista de todas as disciplinas encontradas
+    
+    print(qr_docs)
+    for doc in qr_docs: #Para cada documento da lista dos recebidos
+    
+        print(doc.id)
+        qr_err = TbErrors.objects.filter(document_id = doc.id) #Faz consulta pelo ID do doc em questão
+        if qr_err:
+            if qr_err[0].error_item != 0: #Se o item de erro for diferente de 0
+                erros += 1 #Acrescenta um erro
+                
+        qr_disc = TbListDoc.objects.filter(list_doc_id=doc.id)#Consulta da disciplina
+        if qr_disc:
+            disciplinas.append(qr_disc[0].list_doc_disciplina) #Coloca na lista a disciplina em questão
+
+    all_disc = ['A - Automação','M - Mecânica','C - Civil/Estrutura Metálica','E - Elétrica',
+                'I - Instrumentação','M - Tubulação','S - Suprimentos','G - Gerenciamento', 'P - Processo']
+    
+    d = [disciplinas.count(dc) for dc in all_disc]
+    dash_dict = {'qtd_docs':docs,'qtd_err':erros,'dt_disc':d}
+    return dash_dict
+
+def datas_dt(dt1,dt2):
+
+    delta = timedelta(datetime.strptime(dt1) - datetime.strptime(dt2))      # as timedelta
+    days = []    
+    for i in range(delta.days + 1):
+        days.append(datetime.strptime(dt1) + timedelta(days=i))
+    
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):
