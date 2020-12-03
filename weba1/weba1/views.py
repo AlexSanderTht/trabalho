@@ -335,7 +335,7 @@ def a1list(requests):
 
 def dash(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
+    if True:#user_info[2] in ('sea', 'doc'):
         #list_tipo = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
         list_os = ['todas',2121, 2123, 2140]
         meses = ['todos','jan','fev','mar','maio','jun','jul','ago','set','out','nov','dez']
