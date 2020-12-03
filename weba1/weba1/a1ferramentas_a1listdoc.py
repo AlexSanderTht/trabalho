@@ -59,7 +59,6 @@ class A1FerListDoc(ProgressTask):
         self.total = kwargs.get('total')
         self.sleep_duration = kwargs.get('duration')
         self.progress = ProgressRecorder(self)
-        
         print(f'Argumentos recebidos: {args}')
         self.user_final = args[4] #Declara o nome completo do usuário
         self.email = f'{self.user_final.split(" ")[0]}.{self.user_final.split(" ")[-1]}@a1.ind.br'.lower()

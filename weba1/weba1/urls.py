@@ -19,7 +19,6 @@ from .views import (home, manual, bar, render_task, download, test, robodoc, a1m
                     a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro, dash, app,
                     completa_tip, convertdocs)
 
-
 urlpatterns = [
     path('', home),
     path('app/', app),
@@ -44,5 +43,5 @@ urlpatterns = [
     path('app/convertdocs/bar', download, name='convertdocs_bar'),
     path('app/listdoc/', listdoc, name='listdoc'),
     path('app/listdoc/bar', download, name='listdoc_bar'),
-    path('app/dashboard', dash, name='dashboards'),
+    path('app/dashboard/', dash, name='dashboards'),
 ]

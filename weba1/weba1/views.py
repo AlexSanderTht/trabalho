@@ -24,7 +24,7 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .models import cons_tipos, update_task_worker
+from .models import cons_tipos, update_task_worker, list_doc_dash
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 
 
@@ -334,6 +334,24 @@ def a1list(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def dash(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+        #list_tipo = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
+        list_os = ['todas',2121, 2123, 2140]
+        meses = ['todos','jan','fev','mar','maio','jun','jul','ago','set','out','nov','dez']
+        anos = ['todos',2020,2021] #Depois podemos mudar para calendário
+        dados = list_doc_dash()
+        if requests.method == 'POST':
+            
+            button = requests.POST.get('button')
+            num_os = requests.POST.get('num_os')
+            tipo = requests.POST.get('tipo_item')
+            #dados = list_doc_dash(datetime.strftime(),datetime.strftime(datetime.now(),'%Y-%m-%d'),os='todas')
+        
+        dict_values = {'os':list_os,'meses':meses,'anos':anos,'task_id':None}
+        return render(requests, 'dashboards.html', dict_values)
+    file1 = upload(requests.FILES.get('template'))
+    list_doc_dash()
     return render(requests, 'dashboards.html')
 
 def a1pro(requests):
