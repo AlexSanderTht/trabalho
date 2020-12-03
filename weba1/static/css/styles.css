@@ -100,7 +100,6 @@ hr {
 h1, h2, h3, h4, h5, h6 {
   margin-top: 0;
   margin-bottom: 0.5rem;
-  font:;
 }
 
 p {
@@ -380,7 +379,7 @@ animation-name: slideInRight;
   font-size: 30px;
 }
 .how-section1 .subheading{
-  color: black
+  color: black;
   font-size: 20px;
 }
 .how-section1 .row
@@ -5653,8 +5652,6 @@ a.close.disabled {
 .modal-dialog-centered::before {
   display: block;
   height: calc(100vh - 1rem);
-  height: -webkit-min-content;
-  height: -moz-min-content;
   height: min-content;
   content: "";
 }

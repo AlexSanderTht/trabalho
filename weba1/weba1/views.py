@@ -265,15 +265,15 @@ def listdoc(requests):
             path = upload([file for key, file in requests.FILES.items()])
             button = requests.POST.get('button')
             num_os = requests.POST.get('num_os')
-            tipo = requests.POST.get('tipo_item')
+            tipo_item = requests.POST.get('tipo_item')
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
             if button == 'gerar_ld':
-                task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
+                task = task_gera_ld.delay(num_os, tipo_item, path, ambiente, user, 'gera')
             elif button == 'upload_letra':
-                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
+                task = task_upload_lds.delay(num_os, tipo_item, path, ambiente, user, 'rev')
             elif button == 'upload_new':
-                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
+                task = task_upload_lds.delay(num_os, tipo_item, path, ambiente, user, 'comm')
             requests.session['context'] = {'task_id':task.task_id,'os':list_os,'tipo':list_tipo}
             return redirect('/app/listdoc/bar')
         dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
