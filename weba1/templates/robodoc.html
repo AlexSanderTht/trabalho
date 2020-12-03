@@ -170,7 +170,15 @@
                              </nav>
                         </div>
                     </div>
+                    
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading"></div>
+                              <a class="nav-link" href="/app/manual/">
+                              <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                  Manual
+                              </a>
 
+                    </div>
                     <div >
                         <div class="small"></div>
                     </div>
@@ -179,48 +187,42 @@
         </div>
         <div id="layoutSidenav_content">
             <main>
-     <!--inicio botão direito-->
-        <div id="style_switcher" class="">
-            <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
-             <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -13px"  >
-            </a>
-            <div class="style_items">
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <div>
-                            <form class="form-horizontal">
-                                <div class="form-group">
-                                   <b> <P>CENTRAL DE AJUDA       <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
-                                   <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
-                                   <br><br>
-                                   <h7>Botão "Controladoria" Neste botão você irá revisar somente  listas da controladoria. </h7>
-                                   <br><br>
-                                   <h7>Botão "Outra lista" Neste botão você irá revisar somente outras listas. </h7>
-                                   <br><br>
-                                   <h7>Botão "Revisar abas por posição" Neste botão você irá revisar pelas sequencia numérica das abas. </h7>
-                                   <br><br>
-                                   <h7>"Chave 1" Neste campo você irá inserir a coluna com os sem repetição de valores. </h7>
-                                   <br><br>
-                                   <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
-                                   <br><br>
-                                   <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
-                                   <br><br>
-                                   <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
-                                    <div class="col-sm-10">
-                                        
-                                    </div>
+                <!--inicio botão direito-->
+                <div id="style_switcher" class="">
+                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+                     <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -13px"  >
+                    </a>
+                    <div class="style_items">
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div>
+                                    <form class="form-horizontal">
+                                        <div class="form-group">
+                                           <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
+                                           <h7>Botão "Selcione os Arquivos" Neste botão você irá selecionar ou arrastar doc. com extensão desejada </h7>
+                                           <br><br>
+                                           <h7>Botão "Selecione O tipo de documento" Neste botão você irá selecionar o tipo de documento. </h7>
+                                           <br><br>
+                                           <h7>Botão "Verificar Documentos" Neste botão você irá verificar as propriedaddes dos docs selecionados. </h7>
+                                           <br><br>
+                                           <h7>Botão "Enviar" Neste botão ele realizará o cadastro do doc. perante verificação de atividade no Greendocs(deve ser finalizado, disponivel para informação ou upload responsável) a extensão  .xlsx, pdf,dwg,zip e docx</h7>
+                                           <br><br>
+                                           <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+                                            <div class="col-sm-10">
+
+                                            </div>
+                                        </div>
+                                    </form>
                                 </div>
-                            </form>
-                        </div>
-                    </li>
-                    <li class="list-group-item">
-                        <div>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </div>
-     <!--fim do botão direito-->
+                            </li>
+                            <li class="list-group-item">
+                                <div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <!--fim do botão direito-->
                 <!--inicio da interface -->
                <br>
                <center> <h1 class="display-4"><b>RoboDoc</b></h1></center> 

@@ -93,7 +93,13 @@
                              </nav>
                         </div>
                     </div>
-
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading"></div>
+                              <a class="nav-link" href="/app/manual/">
+                              <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                  Manual
+                              </a>
+                    </div>
                     <div>
                         <div class="small"></div>
                     </div>
@@ -103,50 +109,56 @@
 			<div id="layoutSidenav_content">
 				<main>
                     <!--inicio botão direito-->
-        <div id="style_switcher" class="">
-            <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
-             <img src="{% static 'pergunta.png'%}"    width="25px" height="25px"  >
-            </a>
-            <div class="style_items">
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <div>
-                            <form class="form-horizontal">
-                                <div class="form-group">
-                                   <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
-                                   <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
-                                   <br><br>
-                                   <h7>Botão "Controladoria" Neste botão você irá revisar somente  listas da controladoria. </h7>
-                                   <br><br>
-                                   <h7>Botão "Outra lista" Neste botão você irá revisar somente outras listas. </h7>
-                                   <br><br>
-                                   <h7>Botão "Revisar abas por posição" Neste botão você irá revisar pelas sequencia numérica das abas. </h7>
-                                   <br><br>
-                                   <h7>"Chave 1" Neste campo você irá inserir a coluna com os sem repetição de valores. </h7>
-                                   <br><br>
-                                   <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
-                                   <br><br>
-                                   <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
-                                   <br><br>
-                                   <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
-                                    <div class="col-sm-10">
-                                        
+                    <div id="style_switcher" class="">
+                        <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+                         <img src="{% static 'pergunta.png'%}"   style="width: 25px; height: 25px; margin-top: -10px"   >
+                        </a>
+                        <div class="style_items">
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <div>
+                                        <form class="form-horizontal">
+                                            <div class="form-group">
+                                               <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
+                                               <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .dwg. </h7>
+                                               <br><br>
+                                               <h7>Botão "Escolher 2 " Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
+                                               <br><br>
+                                               <h7>Opção "Revisão 0 " Nesta opção você irá gerar somente  típico  da Revisão 0. </h7>
+                                               <br><br>
+                                               <h7>Opção "Revisão 1 " Nesta opção você irá gerar somente  típico  da Revisão 1. </h7>
+                                               <br><br>
+                                               <h7>Opção "Revisão 2 " Nesta opção você irá gerar somente  típico  da Revisão 2. </h7>
+                                               <br><br>
+                                               <h7>Opção "Revisão 3 " Nesta opção você irá gerar somente  típico  da Revisão 3. </h7>
+                                               <br><br>
+                                               <h7>Opção "Revisão 4 " Nesta opção você irá gerar somente  típico  da Revisão 4. </h7>
+                                               <br><br>
+                                               <h7>Opção "SAP " Nesta opção você irá gerar doc. com  código do cliente. </h7>
+                                               <br><br>
+                                               <h7>Opção "Referência e fabricante " Nesta opção você irá gerar doc. com  referência e fabricante. </h7>
+                                               <br><br>
+                                               <h7>Botão "Gerar típico" Neste botão ele irá gerar a lista de típico  transformando em extensão .xlsx.</h7>
+                                               <br><br>
+                                               <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+                                                <div class="col-sm-10">
+
+                                                </div>
+                                            </div>
+
+
+
+                                        </form>
                                     </div>
-                                </div>
-                                
-                               
-                              
-                            </form>
+                                </li>
+                                <li class="list-group-item">
+                                    <div>
+                                    </div>
+                                </li>
+                            </ul>
                         </div>
-                    </li>
-                    <li class="list-group-item">
-                        <div>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </div>
-     <!--fim do botão direito-->
+                    </div>
+                 <!--fim do botão direito-->
 
 					<!--inicio da interface    -->
 				
