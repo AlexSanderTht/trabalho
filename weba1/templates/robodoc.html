@@ -240,14 +240,6 @@
                        
                 <div class="container py-5">
                     
-                                       
-    
-                    <div>
-                        <form action="{% url 'robodoc_bar' %}" id="auto-download" method="POST" enctype="multipart/form-data">
-                            {% csrf_token %}
-                        </form>
-                    </div>
-                    
                     <div class="row">
                         <div class="col-lg-7 mx-auto">
                             <div class="bg-white rounded-lg shadow-sm p-5">
@@ -341,7 +333,7 @@
             '    '
 
         let message =` <img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
-                       `<br><center>Arraste e solte os arquivos ou  </center>`+
+                       `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
                       ` <img src="{% static 'pp.png' %}" style="margin-top: 30px; margin-left: 0">`
 
         Dropzone.autoDiscover = false;

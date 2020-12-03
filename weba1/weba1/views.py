@@ -115,9 +115,10 @@ def download(requests):
     user_info = verify_user(requests)
     if user_info:
         context = requests.session.get('context')
-        if not context:
-            context = {'task_id':None}
-        task_id = context.get('task_id')
+        if context:
+            task_id = context.get('task_id')
+        else:
+            task_id = None
         url = requests.path.split('/')[2]
         if requests.method == 'POST':
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
@@ -128,7 +129,10 @@ def download(requests):
             elif file == 'Done':
                 #Se não tem retorno não precisa do POST bar no html.
                 task_id = None
-        return render(requests, f'{url}.html', context)
+        if not context:
+            return redirect(f'/app/{url}')
+        else:
+            return render(requests, f'{url}.html', context)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -166,6 +170,10 @@ def robodoc(requests):
     #Verifica o usuário
     user_info = verify_user(requests)
     if user_info:
+        if user_info[2] in ('sea', 'doc'):
+            doc = True
+        else:
+            doc = False
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             path = upload([file for key, file in requests.FILES.items()])
@@ -175,11 +183,7 @@ def robodoc(requests):
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
-            requests.session['context'] = {'task_id':task.task_id}
-        if user_info[2] in ('sea', 'doc'):
-            doc = True
-        else:
-            doc = False
+            requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
