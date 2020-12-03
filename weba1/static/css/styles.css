@@ -379,7 +379,6 @@ animation-name: slideInRight;
   font-size: 30px;
 }
 .how-section1 .subheading{
-  color: black;
   font-size: 20px;
 }
 .how-section1 .row
@@ -5761,8 +5760,6 @@ a.close.disabled {
   }
   .modal-dialog-centered::before {
     height: calc(100vh - 3.5rem);
-    height: -webkit-min-content;
-    height: -moz-min-content;
     height: min-content;
   }
 
