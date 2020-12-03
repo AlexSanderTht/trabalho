@@ -268,7 +268,6 @@ def listdoc(requests):
             tipo = requests.POST.get('tipo_item')
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
-            
             if button == 'gerar_ld':
                 task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
             elif button == 'upload_letra':
@@ -277,7 +276,6 @@ def listdoc(requests):
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
             requests.session['context'] = {'task_id':task.task_id,'os':list_os,'tipo':list_tipo}
             return redirect('/app/listdoc/bar')
-        
         dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

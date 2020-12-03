@@ -92,11 +92,10 @@
             width: 240px;
             height: 75px;
             overflow:hidden;
-            border:1px solid black;
-            border-radius: 5px;
             margin:5px;
             justify-content: left;
             align-items: center;
+            background: #eeeeee;
         }
 
 	</style>
@@ -310,20 +309,25 @@
 
         let previewTemplate = '' +
             '        <div class="preview">\n' +
-            '            <li style="width: 400px; list-style: none; border: none; background: #eeeeee">\n' +
+            '            <li style="width: 369px; height: 100px; list-style: none;">\n' +
             '                <div>\n' +
             '                    <div class="dz-preview dz-file-preview">\n' +
             '                      <div class="dz-details">\n' +
-            '                          <table>\n' +
+            '                          <table style="margin-top: -25px; align-items: center">\n' +
             '                              <tr>\n' +
             '                                  <td>\n' +
             '                                      <div class="dz-filename"><span data-dz-name></span></div>\n' +
             '                                      <div class="dz-size" data-dz-size></div>\n' +
-            '                                      <br><br>\n' +
-            '                                      <div class="dz-progress" style="background-color: #f8ae6d; margin-left: 20px"><span class="dz-upload" data-dz-uploadprogress></span></div>\n' +
             '                                  </td>\n' +
+            '                              </tr>\n' +
+            '                              <tr>\n' +
             '                                  <td>\n' +
-            '                                      <img style="width: 40px; height: 40px; cursor: pointer; margin-top: -50px; margin-left: 25px" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
+            '                                      <div class="dz-progress" style="background-color: #f8ae6d; margin-top: -20px; margin-left: 50px;"><span class="dz-upload" data-dz-uploadprogress></span></div>\n' +
+            '                                  </td>\n' +
+            '                              </tr>\n' +
+            '                              <tr>\n' +
+            '                                  <td>\n' +
+            '                                      <img style="width: 40px; height: 40px; cursor: pointer;" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
             '                                  </td>\n' +
             '                              </tr>\n' +
             '                          </table>\n' +
