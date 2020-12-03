@@ -137,10 +137,7 @@ def home(requests):
         requests.session['password'] = requests.POST.get('password')
         user_info = verify_user(requests)
         if user_info:
-            user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
-                              'doc':{'robodoc':True, 'listdoc':True}}
-            buttons = user_info_buttons.get(user_info[2], {})
-            return render(requests, 'index.html', buttons)
+            return redirect('/app')
     else:
         if requests.session.get('username'):
             del requests.session['username']
@@ -151,6 +148,9 @@ def home(requests):
 def app(requests):
     user_info = verify_user(requests)
     if user_info:
+        user_info_buttons = {'sea': {'robodoc': True, 'listdoc': True, 'a1verify': True, 'a1load': True},
+                             'doc': {'robodoc': True, 'listdoc': True}}
+        buttons = user_info_buttons.get(user_info[2], {})
         return render(requests, 'index.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -268,7 +268,6 @@ def listdoc(requests):
             tipo = requests.POST.get('tipo_item')
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
-            
             if button == 'gerar_ld':
                 task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
             elif button == 'upload_letra':
@@ -277,7 +276,6 @@ def listdoc(requests):
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
             requests.session['context'] = {'task_id':task.task_id,'os':list_os,'tipo':list_tipo}
             return redirect('/app/listdoc/bar')
-        
         dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
