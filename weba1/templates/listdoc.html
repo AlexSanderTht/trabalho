@@ -18,7 +18,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
     <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+    <script src="{% static 'js/teste.js' %}"></script>
     <style type="text/css">
+    
 	
 		.reset-this {
 		all: initial;
@@ -89,11 +92,10 @@
             width: 240px;
             height: 75px;
             overflow:hidden;
-            border:1px solid black;
-            border-radius: 5px;
             margin:5px;
             justify-content: left;
             align-items: center;
+            background: #eeeeee;
         }
 
 	</style>
@@ -101,7 +103,7 @@
 </head>
 <body style="background: #f5f5f5">
 	<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-        <a class="navbar-brand" href="http://localhost:8000/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
+        <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
         <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
         <!-- Navbar Search-->
         <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
@@ -112,7 +114,7 @@
                 <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="http://localhost:8000/">Logout</a>
+                    <a class="dropdown-item" href="/">Logout</a>
                 </div>
             </li>
         </ul>
@@ -130,8 +132,8 @@
                         </a>
                         <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="http://localhost:8000/app/a1rev/">A1Rev</a>
-                                <a class="nav-link" href="http://localhost:8000/app/a1revpdf/">A1RevPDF</a>
+                                <a class="nav-link" href="/app/a1rev/">A1Rev</a>
+                                <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
                             </nav>
                         </div>
                     </div>
@@ -146,10 +148,10 @@
                         </a>
                         <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="http://localhost:8000/app/a1list/">A1Listas</a>
-                                <a class="nav-link" href="http://localhost:8000/app/a1mat_list/">A1MatList</a>
-                                <a class="nav-link" href="http://localhost:8000/app/a1tip/">A1Tip</a>
-                                <a class="nav-link" href="http://localhost:8000/app/convertdocs/">ConvertDoc</a>
+                                <a class="nav-link" href="/app/a1list/">A1Listas</a>
+                                <a class="nav-link" href="/app/a1mat_list/">A1MatList</a>
+                                <a class="nav-link" href="/app/a1tip/">A1Tip</a>
+                                <a class="nav-link" href="/app/convertdocs/">ConvertDoc</a>
                             </nav>
                         </div>
                     </div>
@@ -164,12 +166,18 @@
                         </a>
                         <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="http://localhost:8000/app/listdoc/">ListDoc</a>
-                                <a class="nav-link" href="http://localhost:8000/app/robodoc/">RoboDoc</a>
+                                <a class="nav-link" href="/app/listdoc/">ListDoc</a>
+                                <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
                              </nav>
                         </div>
                     </div>
-
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading"></div>
+                              <a class="nav-link" href="/app/manual/">
+                              <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                  Manual
+                              </a>
+                    </div>
                     <div >
                         <div class="small"></div>
                     </div>
@@ -177,7 +185,49 @@
             </nav>
         </div>
         <div id="layoutSidenav_content">
-            <main><!--inicio da interface -->
+            <main>
+                <!--inicio botão direito-->
+                <div id="style_switcher" class="">
+                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+                     <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
+                    </a>
+                    <div class="style_items">
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div>
+                                    <form class="form-horizontal">
+                                        <div class="form-group">
+                                           <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
+                                           <h7>Botão "Selcione os Arquivos" Neste botão você irá selecionar ou arrastar doc. com extensão desejada </h7>
+                                           <br><br>
+                                           <h7>Opção "Selcione OS" Nesta opção você irá selecionar a OS. </h7>
+                                           <br><br>
+                                           <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
+                                           <br><br>
+                                           <h7>Botão "Gerar LD" Neste botão você irá realisar upload de todas as GRS selecionadas , doc. com extensão .zip. </h7>
+                                           <br><br>
+                                           <h7>Botão "Upload NEW" Neste botão você irá realisar o cadastro dos documentos de revisão menor que se encontram na LD "REV_MENOR" , doc. com extensão xlsx.</h7>
+                                           <br><br>
+                                           <h7>Botão "Upload Letra" Neste botão você irá realisar o cadastro dos documentos comentados  que se encontram na LD "COMENTADOS" , doc. com extensão xlsx.</h7>
+                                           <br><br>
+                                           <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+                                            <div class="col-sm-10">
+
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+             <!--fim do botão direito-->
+                
+                <!--inicio da interface -->
                <br>
                <center> <h1 class="display-4"><b>ListDoc</b></h1></center>
               <br>
@@ -195,8 +245,8 @@
                 <div class="container py-5">
                     
                     <div class="row">
-                        <div class="col-lg-7 mx-auto">
-                            <div class="bg-white rounded-lg shadow-sm p-5">
+                        <div class="col-lg-7 mx-auto" >
+                            <div class="bg-white rounded-lg shadow-sm p-5" style="height: 320px">
                                 <div class="tab-content">
                                     <div id="nav-tab-card" class="tab-pane fade show active">
 
@@ -240,7 +290,6 @@
                 <div style="clear: both"></div>
                 <center><p>Dúvidas? Entrar em contato..</p></center>
                 <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
-                <br>
             </main><!-- fim da interface -->
            
         </div>
@@ -263,20 +312,25 @@
 
         let previewTemplate = '' +
             '        <div class="preview">\n' +
-            '            <li style="width: 400px; list-style: none; border: none; background: #eeeeee">\n' +
+            '            <li style="width: 369px; height: 100px; list-style: none;">\n' +
             '                <div>\n' +
             '                    <div class="dz-preview dz-file-preview">\n' +
             '                      <div class="dz-details">\n' +
-            '                          <table>\n' +
+            '                          <table style="margin-top: -25px; align-items: center">\n' +
             '                              <tr>\n' +
             '                                  <td>\n' +
             '                                      <div class="dz-filename"><span data-dz-name></span></div>\n' +
             '                                      <div class="dz-size" data-dz-size></div>\n' +
-            '                                      <br><br>\n' +
-            '                                      <div class="dz-progress" style="background-color: #f8ae6d; margin-left: 20px"><span class="dz-upload" data-dz-uploadprogress></span></div>\n' +
             '                                  </td>\n' +
+            '                              </tr>\n' +
+            '                              <tr>\n' +
             '                                  <td>\n' +
-            '                                      <img style="width: 40px; height: 40px; cursor: pointer; margin-top: -50px; margin-left: 25px" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
+            '                                      <div class="dz-progress" style="background-color: #f8ae6d; margin-top: -20px; margin-left: 50px;"><span class="dz-upload" data-dz-uploadprogress></span></div>\n' +
+            '                                  </td>\n' +
+            '                              </tr>\n' +
+            '                              <tr>\n' +
+            '                                  <td>\n' +
+            '                                      <img style="width: 40px; height: 40px; cursor: pointer;" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
             '                                  </td>\n' +
             '                              </tr>\n' +
             '                          </table>\n' +

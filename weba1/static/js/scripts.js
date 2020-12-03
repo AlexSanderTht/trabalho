@@ -28,3 +28,5 @@ $('#myCarousel').carousel({
  $(function() {
     $('[data-toggle="tooltip"]').tooltip()
   })
+
+  

@@ -100,7 +100,6 @@ hr {
 h1, h2, h3, h4, h5, h6 {
   margin-top: 0;
   margin-bottom: 0.5rem;
-  font:;
 }
 
 p {
@@ -281,31 +280,25 @@ transform:translate3d(0, 0, 0)
 
 
 @-webkit-keyframes fadeInLeft {
-from {
-  opacity: 0;
-  -webkit-transform: translate3d(-100%, 0, 0);
-  transform: translate3d(-100%, 0, 0);
+  from {
+    opacity: 0;
+    -webkit-transform: translate3d(-100%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
+  }
 }
 
 to {
   opacity: 1;
   -webkit-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
-}
 }
 
 @keyframes fadeInLeft {
-from {
-  opacity: 0;
-  -webkit-transform: translate3d(-100%, 0, 0);
-  transform: translate3d(-100%, 0, 0);
-}
-
-to {
-  opacity: 1;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
-}
+  from {
+    opacity: 0;
+    -webkit-transform: translate3d(-100%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
+  }
 }
 
 .fadeInLeft {
@@ -386,7 +379,7 @@ animation-name: slideInRight;
   font-size: 30px;
 }
 .how-section1 .subheading{
-  color: black
+  color: black;
   font-size: 20px;
 }
 .how-section1 .row
@@ -5659,8 +5652,6 @@ a.close.disabled {
 .modal-dialog-centered::before {
   display: block;
   height: calc(100vh - 1rem);
-  height: -webkit-min-content;
-  height: -moz-min-content;
   height: min-content;
   content: "";
 }
@@ -6212,6 +6203,11 @@ a.close.disabled {
   padding-bottom: 20px;
   color: #fff;
   text-align: center;
+}
+
+.tool-link{
+  text-decoration: none;
+  color:  #f58c32;
 }
 
 @-webkit-keyframes spinner-border {
@@ -10439,7 +10435,9 @@ body {
 .sb-sidenav-dark .sb-sidenav-menu .nav-link.active .sb-nav-link-icon {
   color: #fff;
 }
-
+.sb-sidenav-dark .sb-sidenav-footer {
+  background-color: #343a40
+  
 }
 
 .sb-sidenav-light {
