@@ -115,9 +115,10 @@ def download(requests):
     user_info = verify_user(requests)
     if user_info:
         context = requests.session.get('context')
-        if not context:
-            context = {'task_id':None}
-        task_id = context.get('task_id')
+        if context:
+            task_id = context.get('task_id')
+        else:
+            task_id = None
         url = requests.path.split('/')[2]
         if requests.method == 'POST':
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
@@ -128,7 +129,10 @@ def download(requests):
             elif file == 'Done':
                 #Se não tem retorno não precisa do POST bar no html.
                 task_id = None
-        return render(requests, f'{url}.html', context)
+        if not context:
+            return redirect(f'/app/{url}')
+        else:
+            return render(requests, f'{url}.html', context)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
