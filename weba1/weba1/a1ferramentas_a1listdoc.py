@@ -479,7 +479,6 @@ class A1FerListDoc(ProgressTask):
         """
         #us =  self.cadastro.parse(sheet_name=8) #Todos os e-mails x disciplina
         emails = [] #Cria lista que irá receber os e-mails selecionados
-    
         #senha = "!Engenhariaa1ind.." # Senha da documentação KKKKKK
         nl = chr(10) #Permite pular linha em 'fstrings'
         
@@ -507,7 +506,6 @@ class A1FerListDoc(ProgressTask):
             
             texto += f"\nE-mail automático enviado pela ferramenta A1_{versao}"
             emails.append("documentos@a1.ind.br")
-            emails.append('tortatoste@gmail.com')
             
             emails.append(self.email)
             self.env_mail(emails,subject,texto) #Envia o e-mail aos destinatários
