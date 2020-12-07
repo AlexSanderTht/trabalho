@@ -6207,6 +6207,12 @@ a.close.disabled {
   color:  #f58c32;
 }
 
+.tool-link:hover {
+  text-decoration: none;
+  color: #ffa500;
+  font-weight: bold;
+}
+
 @-webkit-keyframes spinner-border {
   to {
     transform: rotate(360deg);
