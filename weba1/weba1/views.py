@@ -161,7 +161,8 @@ def app(requests):
 def manual(requests):
     user_info = verify_user(requests)
     if user_info:
-        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'manual a1ferramentas.pdf')
+        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static',
+                            'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
