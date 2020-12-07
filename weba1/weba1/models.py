@@ -439,11 +439,17 @@ def list_doc_dash(dt1='2020-11-01',dt2=datetime.strftime(datetime.now(),'%Y-%m-%
 
 def datas_dt(dt1,dt2):
 
-    delta = timedelta(datetime.strptime(dt1) - datetime.strptime(dt2))      # as timedelta
-    days = []    
+    m1 = (datetime.strptime(dt1,'%Y-%m-%d') - timedelta(days=datetime.strptime(dt1,'%Y-%m-%d').weekday()))
+    m2 = (datetime.strptime(dt2,'%Y-%m-%d') - timedelta(days=datetime.strptime(dt2,'%Y-%m-%d').weekday()))
+
+    w = (m2 - m1).days / 7
+
+    delta = timedelta(datetime.timestamp(datetime.strptime(dt1,'%Y-%m-%d')) - datetime.timestamp(datetime.strptime(dt2,'%Y-%m-%d'))) # as timedelta
+    days = [] #
     for i in range(delta.days + 1):
-        days.append(datetime.strptime(dt1) + timedelta(days=i))
+        days.append(datetime.timestamp(datetime.strptime(dt1,'%Y-%m-%d')) + timedelta(days=i))
     
+    return days
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):

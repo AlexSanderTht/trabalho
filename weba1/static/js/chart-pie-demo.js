@@ -10,7 +10,7 @@ var myPieChart = new Chart(ctx, {
     labels: ["A - Automação", "RM - Mecânica", "'C - Civil/Estrutura Metálica", "E - Elétrica" , "I - Instrumentação" , "M - Tubulação","S - Suprimentos" , "G - Gerenciamento" , "P - Processo"],
     datasets: [{
       data: [12.21, 15.58, 5 , 11.25, 8.32, 3 , 7 , 10 , 8],
-      backgroundColor: ['#7e77a3', '#dc3545', '#3248a8' ,'#a1a377', '#28a745' ,'#e3b8df' , '#ff9900' , '#e6e6f2' , '#779ca3'],
+      backgroundColor: ['#f00', '#0f0', '#00f' ,'#ff0', '#28a745' ,'#0ff' , '#f0f' , '#faab05' , '#779ca3'],
     }],
   },
 });
