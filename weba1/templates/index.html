@@ -50,7 +50,7 @@
                         </a>
                         <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="/app/a1rev/">A1Rev</a>
+                                <a class="nav-link" href="/app/a1rev/">A1RevExcel</a>
                                 <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
                             </nav>
                         </div>
@@ -90,7 +90,14 @@
                              </nav>
                         </div>
                     </div>
-
+                    <div class="nav">
+                      <div class="sb-sidenav-menu-heading"></div>
+                      
+                            <a class="nav-link" href="/app/manual/">
+                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                Manual
+                            </a>
+                    </div>
                     <div>
                         <div class="small"></div>
                     </div>
@@ -109,7 +116,7 @@
                             <div class="row align-items-center">
                               <div class="col-md-7 col-12 order-md-1 order-2">
                                 <h4>A1 Ferramentas <br>
-                                  </h4>
+                                </h4>
                                   <br>
                                 <p>Contempla as Ferramentas  desenvolvidas <br>
                                  para ENGENHARIA e DOCUMENTAÇÃO.</p>
@@ -159,16 +166,16 @@
                                 <img src="{% static "pdf.jpg"%}" class="rounded-circle img-fluid" alt=""/>
                             </div>
                             <div class="col-md-6">
-                                <h4>RoboDoc</h4>
+                                <h4><a href="/app/robodoc" class="tool-link">RoboDoc</a></h4>
                                             <h4 class="subheading">Responsável por verificar  informações contidas nos documentos. </h4>
                             <p class="text-muted">Ferramenta  responsável por fazer um análise de informações, verificando se as informações contidas Greendocs condizem com o que está no documento.</p>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-6">
-                                <h4>ConvertDoc</h4>
-                                            <h4 class="subheading">Responsável por realizar conversão de extensão.</h4>
-                                            <p class="text-muted">Ferramenta é responsável por realizar a conversão de documentos com extensão .DXF, DWG e PDF.</p>
+                                <h4><a href="/app/convertdocs" class="tool-link">ConvertDoc</a></h4>
+                                <h4 class="subheading">Responsável por realizar conversão de extensão.</h4>
+                                <p class="text-muted">Ferramenta é responsável por realizar a conversão de documentos com extensão .DXF, DWG e PDF.</p>
                             </div>
                             <div class="col-md-6 how-img">
                                 <img src="{% static "convert.png"%}" class="rounded-circle img-fluid" alt=""/>
@@ -179,14 +186,14 @@
                                  <img src="{% static "lista.png"%}" class="rounded-circle img-fluid" alt=""/>
                             </div>
                             <div class="col-md-6">
-                                <h4>A1MatList</h4>
+                                <h4><a href="/app/a1mat_list" class="tool-link">A1MatList</a></h4>
                                             <h4 class="subheading">Gerador de listas de materiais e de listas de secundários </h4>
                                             <p class="text-muted">Ferramenta responsável por gerar listas de materiais de secundários e listas de secundários.</p>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-6">
-                                <h4>A1Rev</h4>
+                                <h4><a href="/app/a1rev" class="tool-link">A1RevExcel</a></h4>
                                             <h4 class="subheading">Revisor de alterações.</h4>
                                             <p class="text-muted">Ferramenta responsável por revisar alterações entre dois arquivos com o mesmo template , realizando também a marcação nas mudanças realizadas.</p>
                             </div>

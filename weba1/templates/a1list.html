@@ -15,30 +15,32 @@
     <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"    rel="stylesheet" id="bootstrap-css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+    <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+    <script src="{% static 'js/teste.js' %}"></script>
 
 
 </head>
 <body style="background: #f5f5f5">
          
 	<nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-          <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
-            <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
-            <!-- Navbar Search-->
-            <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
-               </form>
-            <!-- Navbar-->
-            <ul class="navbar-nav ml-auto ml-md-0">
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
-                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="/">Logout</a>
-                    </div>
-                </li>
-            </ul>
-        </nav>
-        <div id="layoutSidenav">
-            <div id="layoutSidenav_nav">
+        <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
+        <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
+        <!-- Navbar Search-->
+        <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
+           </form>
+        <!-- Navbar-->
+        <ul class="navbar-nav ml-auto ml-md-0">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="/">Logout</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+	<div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
             <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                 <div class="sb-sidenav-menu">
                     <div class="nav">
@@ -50,7 +52,7 @@
                         </a>
                         <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="/app/a1rev/">A1Rev</a>
+                                <a class="nav-link" href="/app/a1rev/">A1RevExcel</a>
                                 <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
                             </nav>
                         </div>
@@ -86,12 +88,18 @@
                             <nav class="sb-sidenav-menu-nested nav">
                                 <a class="nav-link" href="/app/listdoc/">ListDoc</a>
                                 <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
-                                <a class="nav-link" href="/app/dashboard/">DashBoards</a>
-                             </nav>
+                            </nav>
                         </div>
                     </div>
-
-                    <div>
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading"></div>
+                        
+                              <a class="nav-link" href="/app/manual/">
+                                  <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                  Manual
+                              </a>
+                    </div>
+                    <div >
                         <div class="small"></div>
                     </div>
                 </div>
@@ -99,6 +107,53 @@
         </div>
         <div id="layoutSidenav_content">
             <main>
+                 <!--inicio botão direito-->
+        <div id="style_switcher" class="">
+            <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+             <img src="{% static 'pergunta.png'%}"   style="width: 25px; height: 25px; margin-top: -10px"  >
+            </a>
+            <div class="style_items">
+                <ul class="list-group">
+                    <li class="list-group-item">
+                        <div>
+                            <form class="form-horizontal">
+                                <div class="form-group">
+                                   <b> <P>CENTRAL DE AJUDA<img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" >  </P></b>
+                                   <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
+                                   <br><br>
+                                   <h7>Botão 2 "Escolher" Neste botão você irá selecionar doc. com extensão .xls. </h7>
+                                   <br><br>
+                                   <h7>Opção "Lista de intrumentos" Nesta opção você irá gerar somente  listas de instrumentos. </h7>
+                                   <br><br>
+                                   <h7>Opção "Lista de linhas " Nesta opção você irá gerar somente lista de linhas. </h7>
+                                   <br><br>
+                                   <h7>Opção "Lista de válvulas manuais " Nesta opção você irá gerar somente lista de válvulas manuais. </h7>
+                                   <br><br>
+                                   <h7>Opção "Lista de compras " Nesta opção você irá gerar somente Lista de compras. </h7>
+                                   <br><br>
+                                   <h7> "Número da revisão" Neste campo você irá inserir o número da revisão. </h7>
+                                   <br><br>
+                                   <h7>Botão "Gerar" Neste botão será gerado a lista dos doc. tranformando em extensão .xlsx.</h7>
+                                   <br><br>
+                                   <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+                                    <div class="col-sm-10">
+                                        
+                                    </div>
+                                </div>
+                                
+                               
+                              
+                            </form>
+                        </div>
+                    </li>
+                    <li class="list-group-item">
+                        <div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+     <!--fim do botão direito-->
                 <!--inicio da interface    -->
 
                 <div class="container py-5">
