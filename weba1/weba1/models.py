@@ -434,7 +434,8 @@ def list_doc_dash(dt1='2020-11-01',dt2=datetime.strftime(datetime.now(),'%Y-%m-%
                 'I - Instrumentação','M - Tubulação','S - Suprimentos','G - Gerenciamento', 'P - Processo']
     
     d = [disciplinas.count(dc) for dc in all_disc]
-    dash_dict = {'qtd_docs':docs,'qtd_err':erros,'dt_disc':d}
+    weeks = ['s1','s2','s3','s4','s5','s6'] #EXEMPLOS DE SEMANAS
+    dash_dict = {'qtd_docs':docs,'qtd_err':erros,'dt_disc':d,'periodo':weeks}
     return dash_dict
 
 def datas_dt(dt1,dt2):
