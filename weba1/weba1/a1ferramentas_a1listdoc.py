@@ -548,7 +548,7 @@ class A1FerListDoc(ProgressTask):
             tx += rem
         
         tx += f"{nl}{self.bar}{nl}E-mail automático enviado pela ferramenta A1_{versao}"
-        self.env_mail(['documentos@a1.ind.br',self.email,'tortatoste@gmail.com'],'ListDoc: Relatório de Geral cadastro',tx,report_path)
+        self.env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path)
         
     def env_mail(self,emails,subject,texto,path=None):
         """
