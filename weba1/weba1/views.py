@@ -24,7 +24,7 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .models import cons_tipos, update_task_worker, list_doc_dash
+from .models import cons_tipos, update_task_worker, list_doc_dash, dashboards_data
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 
 
@@ -115,24 +115,18 @@ def download(requests):
     user_info = verify_user(requests)
     if user_info:
         context = requests.session.get('context')
-        if context:
-            task_id = context.get('task_id')
-        else:
-            task_id = None
+        task_id = context.get('task_id')
         url = requests.path.split('/')[2]
         if requests.method == 'POST':
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-            del requests.session['context']
+            del requests.session['task_id']
             if os.path.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
             elif file == 'Done':
                 #Se não tem retorno não precisa do POST bar no html.
                 task_id = None
-        if not context:
-            return redirect(f'/app/{url}')
-        else:
-            return render(requests, f'{url}.html', context)
+        return render(requests, f'{url}.html', context)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -143,7 +137,10 @@ def home(requests):
         requests.session['password'] = requests.POST.get('password')
         user_info = verify_user(requests)
         if user_info:
-            return redirect('/app')
+            user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
+                              'doc':{'robodoc':True, 'listdoc':True}}
+            buttons = user_info_buttons.get(user_info[2], {})
+            return render(requests, 'index.html', buttons)
     else:
         if requests.session.get('username'):
             del requests.session['username']
@@ -161,8 +158,7 @@ def app(requests):
 def manual(requests):
     user_info = verify_user(requests)
     if user_info:
-        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static',
-                            'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
+        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'manual a1ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -171,10 +167,6 @@ def robodoc(requests):
     #Verifica o usuário
     user_info = verify_user(requests)
     if user_info:
-        if user_info[2] in ('sea', 'doc'):
-            doc = True
-        else:
-            doc = False
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             path = upload([file for key, file in requests.FILES.items()])
@@ -184,7 +176,11 @@ def robodoc(requests):
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
-            requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
+            requests.session['context'] = {'task_id':task.task_id}
+        if user_info[2] in ('sea', 'doc'):
+            doc = True
+        else:
+            doc = False
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -269,17 +265,19 @@ def listdoc(requests):
             path = upload([file for key, file in requests.FILES.items()])
             button = requests.POST.get('button')
             num_os = requests.POST.get('num_os')
-            tipo_item = requests.POST.get('tipo_item')
+            tipo = requests.POST.get('tipo_item')
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
+
             if button == 'gerar_ld':
-                task = task_gera_ld.delay(num_os, tipo_item, path, ambiente, user, 'gera')
+                task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
             elif button == 'upload_letra':
-                task = task_upload_lds.delay(num_os, tipo_item, path, ambiente, user, 'rev')
+                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
             elif button == 'upload_new':
-                task = task_upload_lds.delay(num_os, tipo_item, path, ambiente, user, 'comm')
+                task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
             requests.session['context'] = {'task_id':task.task_id,'os':list_os,'tipo':list_tipo}
             return redirect('/app/listdoc/bar')
+
         dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -355,6 +353,27 @@ def dash(requests):
     file1 = upload(requests.FILES.get('template'))
     list_doc_dash()
     return render(requests, 'dashboards.html')
+
+
+def robodoc_dash(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+        dia_inicial, dia_final, os_doc, user, function = None, None, None, None, None
+        if requests.method == 'POST':
+            dia_inicial = requests.POST.get('dia_inicial')
+            dia_final = requests.POST.get('dia_final')
+            os_doc = requests.POST.get('os')
+            user = requests.POST.get('user')
+            function = requests.POST.get('function')
+        area_data, area_week, err_data, err_week, list_disc = dashboards_data(tool='Robodoc', os_doc=os_doc,
+                                                                              description=function, user=user,
+                                                                              data_inicial=dia_inicial,
+                                                                              data_final=dia_final)
+        dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data),
+                      'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
+        return render(requests, 'robodoc_dashboards.html', dict_values)
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 def a1pro(requests):
     return render(requests, 'A1Pro.html')
