@@ -52,7 +52,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.7.4'
+    tool_version = '2.8.0'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -956,7 +956,7 @@ class Robodoc(ProgressTask):
             return 'Done'
         update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         #Manda o email para a documentação com o report.
-        self.robodoc_emails(report_list, ['documentos@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
+        self.robodoc_emails(report_list, ['documentos@a1.ind.br', 'sivanei.granja@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
 
     def doc_info(self, nome_doc):
@@ -1119,8 +1119,8 @@ class Robodoc(ProgressTask):
             report_list = ('Arquivos listados não estão na atividade Finalizado, Upload Responsável'
                            ' ou Disponível para informação, verifique o tipo de' 
                            ' documento selecionado.\n\n') + report_list
-            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'],
-                                '[RoboDoc] Upload de Documentos')
+            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br', 'sivanei.granja@a1.ind.br'],
+                                '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
         ratio_error /= tam
         ratio_fail /= tam
