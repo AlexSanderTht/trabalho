@@ -1369,7 +1369,7 @@ class A1FerListDoc(ProgressTask):
                                 print(['id_acima',cod_gr,rev_doc,disciplina,status_listdoc,timezone.localtime(timezone.now())-tdi,self.path_lds])
                                 list_doc_cad(nw_id,cod_gr,rev_doc,status_listdoc,disciplina,timezone.localtime(timezone.now())-tdi,self.path_lds)
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
-                                self.Relatorio_Erros_LD.append(f"Não houve correspondência do arquivo ({arq_tx}) de código {cod} na GR = {FILE.strip('.xlsx')}")
+                                self.Relatorio_Erros_LD.append(f"Não houve correspondência do arquivo ({arq_tx}) na GR = {FILE.strip('.xlsx')}")
 
                     try:
                         tf = datetime.now() #Reeinicia a variável tf do tempo final da GR

@@ -2,14 +2,14 @@ from django.db import models
 from celery import shared_task, Task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
-#from django.utils import timezone as tmzdj
+from django.utils import timezone
 from os import path as ospath
 from time import sleep
 from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
 from pandas import ExcelFile, DataFrame
 from numpy import nan
-from pytz import timezone
+from pytz import timezone as tmz
 
 from .a1ferramentas_a1rev import create_path
 
@@ -404,7 +404,7 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
     Returns
     area_data : list, area_week, err_data, err_week, list_disc
     """
-    tz = timezone('America/Sao_Paulo')
+    tz = tmz('America/Sao_Paulo')
     week = timedelta(days=7)
     day = timedelta(days=1)
     #Se o usuário informar a data inicial e final.
