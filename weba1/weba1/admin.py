@@ -52,7 +52,7 @@ class ReportsAdmin(admin.ModelAdmin):
 
 class DocumentsAdmin(admin.ModelAdmin):
     model = TbDocuments
-    list_display = ('link_tbreports', 'link_tberrors', 'document_name', 'document_file', 'document_status', 'document_reason',
+    list_display = ('link_tbreports', 'link_tberrors','link_tblistdoc', 'document_name', 'document_file', 'document_status', 'document_reason',
                     'document_time')
     list_filter = ('document_status',)
     search_fields = ('document_name',)
@@ -69,6 +69,25 @@ class DocumentsAdmin(admin.ModelAdmin):
         url = f'/admin/weba1/tberrors/?document_id__id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tberrors')
 
+    def link_tblistdoc(self, row_document):
+        doc_id = row_document.id
+        url = f'/admin/weba1/tblistdoc/?list_doc_id={doc_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tblistdoc')
+
+
+class TbListDocAdmin(admin.ModelAdmin):
+    
+    model = TbListDoc
+    list_display = ('link_tbdocuments','list_doc_gr', 'list_doc_rev', 'list_doc_disciplina', 
+                    'list_doc_status', 'list_doc_ttime', 'list_doc_path')
+
+    list_filter = ('list_doc_disciplina','list_doc_gr')
+    search_fields = ('list_doc_id__document_name',)#,'document_id__report_id__register_id__tool_id__tool_version')
+
+    def link_tbdocuments(self, row_list_doc): #
+        row_id = row_list_doc.list_doc_id.id #Recebe o ID do documento, na tabela listdoc
+        url = f'/admin/weba1/tbdocuments/?id={row_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
 admin.site.register(TbReports, ReportsAdmin)
 admin.site.register(TbErrors, ErrorsAdmin)
@@ -77,5 +96,5 @@ admin.site.register(TbTipoItem)
 admin.site.register(TbDisciplina)
 admin.site.register(TbFinalidades)
 admin.site.register(TbChaves)
-admin.site.register(TbListDoc)
+admin.site.register(TbListDoc,TbListDocAdmin)
 admin.site.register(TbListDocStatus)

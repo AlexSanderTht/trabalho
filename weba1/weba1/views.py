@@ -24,8 +24,9 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .models import cons_tipos, update_task_worker, list_doc_dash, dashboards_data
+from .models import cons_tipos, update_task_worker, dashboards_data
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
+from datetime import datetime
 
 
 def upload(path):
@@ -338,24 +339,22 @@ def a1list(requests):
 
 def dash(requests):
     user_info = verify_user(requests)
-    if True:#user_info[2] in ('sea', 'doc'):
-        #list_tipo = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os = ['todas',2121, 2123, 2140]
-        meses = ['todos','jan','fev','mar','maio','jun','jul','ago','set','out','nov','dez']
-        anos = ['todos',2020,2021] #Depois podemos mudar para calendário
-        dados = list_doc_dash()
+    if user_info[2] in ('sea', 'doc'):
+
+        dia_inicial, dia_final, os_d, user, function = None, None, None, None, None
         if requests.method == 'POST':
+            dia_inicial = requests.POST.get('dia_inicial')
+            dia_final = requests.POST.get('dia_final')
+            os_d = requests.POST.get('os')
             
-            button = requests.POST.get('button')
-            num_os = requests.POST.get('num_os')
-            tipo = requests.POST.get('tipo_item')
-            #dados = list_doc_dash(datetime.strftime(),datetime.strftime(datetime.now(),'%Y-%m-%d'),os='todas')
+        agr = datetime.strftime(datetime.now(),'%H:%M:%S') #Tempo da atualização
+        area_data, area_week, err_data, err_week, list_disc = dashboards_data(tool='A1_List_Doc', os_doc=os_d,description=function,
+                                                                              user=user,data_inicial=dia_inicial,data_final=dia_final)
         
-        dict_values = {'os':list_os,'meses':meses,'anos':anos,'task_id':None}
+        dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data), 'os':os_d,'time_now':agr,
+                      'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
         return render(requests, 'dashboards.html', dict_values)
-    file1 = upload(requests.FILES.get('template'))
-    list_doc_dash()
-    return render(requests, 'dashboards.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def robodoc_dash(requests):
