@@ -189,25 +189,25 @@
                     {% csrf_token %}
                     <div class="card mb-4" style="background: #f5f5f5; border: none">
                         <div class="row">
-                            <div class="col-6 col-sm-3">
-                                <div class="form-group mb-4" style= "align-items: center; text-align: center;">
+                            <div class="col-6 col-sm-2">
+                                <div class="form-group mb-4" style= "align-items: left; text-align: left;">
                                     <label for="dia-inicial">Data Inicial:</label><br>
-                                    <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 40px">
+                                    <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
                                 </div>
                             </div>
 
-                            <div class="col-6 col-sm-3">
-                                <div class="form-group" style= "align-items: center; text-align: center">
+                            <div class="col-6 col-sm-2">
+                                <div class="form-group" style= "align-items: left; text-align: left">
                                     <label for="dia-final">Data Final:</label><br>
-                                    <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 45px">
+                                    <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
                                 </div>
                             </div>
                             <br>
 
-                            <div class="col-6 col-sm-3">
-                                <div class="form-group"style= "align-items: center; text-align: center;">
-                                    <label for="item">  Selecione a Ordem de Serviço: </label>
-                                    <select id="item" name="os" class="form-control" style="width: 120px; margin-left: 87px ">
+                            <div class="col-6 col-sm-2">
+                                <div class="form-group"style= "align-items: center; text-align: left;">
+                                    <label for="item"> Ordem de Serviço: </label>
+                                    <select id="item" name="os" class="form-control" style="width: 120px; margin-left: 1px ">
                                         <option value="">Todas</option>
                                         <option value="2120">2120</option>
                                         <option value="2121">2121</option>
@@ -216,17 +216,17 @@
                                 </div>
                             </div>
 
-                            <div class="col-6 col-sm-3">
-                                <div class="form-group"style= "align-items: center; text-align: center;">
-                                    <label for="user">  Selecione o colaborador: </label><br>
-                                    <input type="text" id="user" name="user" placeholder="username.lastname">
+                            <div class="col-6 col-sm-2">
+                                <div class="form-group"style= "align-items: left; text-align: left;">
+                                    <label for="user"> Colaborador: </label>
+                                    <input type="text" id="user" name="user" placeholder="username.lastname"; style="width: 170px; margin-left: 1px">
                                 </div>
                             </div>
 
-                            <div class="col-6 col-sm-3">
-                                <div class="form-group"style= "align-items: center; text-align: center;">
-                                    <label for="option">  Selecione a função: </label><br>
-                                    <select id="option" name="function" class="form-control" style="width: 120px; margin-left: 87px ">
+                            <div class="col-6 col-sm-2">
+                                <div class="form-group"style= "align-items: left; text-align: left;">
+                                    <label for="option"> Função: </label><br>
+                                    <select id="option" name="function" class="form-control" style="width: 120px; margin-left: 1px ">
                                         <option value="">Todas</option>
                                         <option value="verify">Verificação</option>
                                         <option value="upload">Envio</option>
@@ -234,7 +234,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-6 col-sm-3">
+                            <div class="col-6 col-sm-2">
                                 <br>
                                 <div class="form-group">
                                     <button type="submit" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
