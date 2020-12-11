@@ -115,17 +115,25 @@ def download(requests):
     user_info = verify_user(requests)
     if user_info:
         context = requests.session.get('context')
-        task_id = context.get('task_id')
+        if context:
+            task_id = context.get('task_id')
+        else:
+            task_id = None
         url = requests.path.split('/')[2]
         if requests.method == 'POST':
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-            del requests.session['task_id']
+            del requests.session['context']
             if os.path.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
             elif file == 'Done':
                 #Se não tem retorno não precisa do POST bar no html.
                 task_id = None
+        if not context:
+            return redirect(f'/app/{url}')
+        else:
+            return render(requests, f'{url}.html', context)
+
         return render(requests, f'{url}.html', context)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -137,10 +145,7 @@ def home(requests):
         requests.session['password'] = requests.POST.get('password')
         user_info = verify_user(requests)
         if user_info:
-            user_info_buttons = {'sea':{'robodoc':True, 'listdoc':True, 'a1verify':True, 'a1load':True},
-                              'doc':{'robodoc':True, 'listdoc':True}}
-            buttons = user_info_buttons.get(user_info[2], {})
-            return render(requests, 'index.html', buttons)
+            return redirect('/app')
     else:
         if requests.session.get('username'):
             del requests.session['username']
@@ -158,7 +163,8 @@ def app(requests):
 def manual(requests):
     user_info = verify_user(requests)
     if user_info:
-        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'manual a1ferramentas.pdf')
+        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static',
+                            'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -167,6 +173,10 @@ def robodoc(requests):
     #Verifica o usuário
     user_info = verify_user(requests)
     if user_info:
+        if user_info[2] in ('sea', 'doc'):
+            doc = True
+        else:
+            doc = False
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             path = upload([file for key, file in requests.FILES.items()])
@@ -176,11 +186,7 @@ def robodoc(requests):
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
                 task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
-            requests.session['context'] = {'task_id':task.task_id}
-        if user_info[2] in ('sea', 'doc'):
-            doc = True
-        else:
-            doc = False
+            requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -268,7 +274,6 @@ def listdoc(requests):
             tipo = requests.POST.get('tipo_item')
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
-
             if button == 'gerar_ld':
                 task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
             elif button == 'upload_letra':
