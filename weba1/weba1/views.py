@@ -120,21 +120,19 @@ def download(requests):
         else:
             task_id = None
         url = requests.path.split('/')[2]
-        if requests.method == 'POST':
+        if requests.method == 'POST' and task_id:
+            #Ao final do progresso fornece o arquivo para download.
             file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
             del requests.session['context']
             if os.path.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
-            elif file == 'Done':
-                #Se não tem retorno não precisa do POST bar no html.
-                task_id = None
         if not context:
+            #Redireciona para a o próprio aplicativo.
             return redirect(f'/app/{url}')
         else:
+            #Renderiza a barra de progresso.
             return render(requests, f'{url}.html', context)
-
-        return render(requests, f'{url}.html', context)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
