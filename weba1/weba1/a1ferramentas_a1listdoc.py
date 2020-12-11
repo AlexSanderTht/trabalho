@@ -102,7 +102,7 @@ class A1FerListDoc(ProgressTask):
                 gr_auth = file.read()
         except:
             self.relatorio.append('Erro 0: Selecione um arquivo válido (NOME = greendocs.txt) com novo login/senha master do GD!')
-            #gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
+            gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
         self.authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
         
     def m_rev(self,rev,rev_gd):
@@ -1201,7 +1201,8 @@ class A1FerListDoc(ProgressTask):
                                     comment = True
                                     self.relatorio.append(f"O código: {cod} apresenta revisão com letra e ainda por cima com finalidade 'Com Comentários'.")
                                     status_listdoc = 3 #Status de documento comentado
-                                    nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,doc_status,doc_reason,'OK')
+                                    err = 'OK'
+                                    nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,doc_status,doc_reason,self.dict_err[err])
                                     print([rep_id,arq_lin.split('.')[-1],cod,rev_doc,arq_lin,self.num_os,doc_status,doc_reason,'OK'])
                                     print(['id_acima',cod_gr,rev_doc,disciplina,status_listdoc,timezone.localtime(timezone.now())-tdi,self.path_lds])
                                     list_doc_cad(nw_id,cod_gr,rev_doc,status_listdoc,disciplina,timezone.localtime(timezone.now())-tdi,self.path_lds)
