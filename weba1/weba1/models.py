@@ -2,13 +2,14 @@ from django.db import models
 from celery import shared_task, Task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
-from django.utils import timezone
+#from django.utils import timezone as tmzdj
 from os import path as ospath
 from time import sleep
 from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
 from pandas import ExcelFile, DataFrame
 from numpy import nan
+from pytz import timezone
 
 from .a1ferramentas_a1rev import create_path
 
@@ -382,75 +383,94 @@ def cad_status_list_doc():
         qr = TbListDocStatus(status_list_doc = status)
         qr.save()
 
-def list_doc_dash(dt1='2020-11-01',dt2=datetime.strftime(datetime.now(),'%Y-%m-%d'),os='todas'):
+
+def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_inicial=None, data_final=None):
     """
-    Função responsável por fazer as consultas ao banco de dados e retornar valores
-    que alimentam o dashboard 
 
     Parameters
-    ----------
-    dt1 : STR
-        Ano, Mês e dia de Início da consulta, The default is '2020-11-01', dia do primeiro cadastro.
-    dt2 : STR
-        Ano, Mês e dia de Final da consulta, o padrão é a data de hoje no formato '%Y-%m-%d'.
-    os : STR, optional
-        Os que o usuário deseja consultar. The default is 'todas'.
+    tool: str
+        Filtro para a ferramenta.
+    os_doc : str
+        Filtro para o número da OS.
+    description : str
+        Filtro para a descrição da tarefa.
+    user: str
+        Filtro para o usuário
+    data_inicial : str
+        Filtro para a data inicial. '12-20-2020'
+    data_final : str
+        Filtro para a data final. '2020-12-9'
 
     Returns
-    -------
-    docs : INT
-        Quantidade de documentos cadastrados no período.
-    erros : INT
-        Quantidade de erros encontrados no período.
-    disciplinas : LIST
-        Lista com todas as quantidades das disciplinas dos documentos em questão.
-
+    area_data : list, area_week, err_data, err_week, list_disc
     """
-    
-    if os == 'todas': #Se forem todas as OS, então não filtra OS
-        qr_docs = TbDocuments.objects.filter(document_time__range = [dt1,dt2])
-    else: #Se for diferente, filtra a OS
-        qr_docs = TbDocuments.objects.filter(document_time__range = [dt1,dt2],document_os = os)
-    
-    #Query dos erros
-    docs = len(qr_docs)
-    erros = 0 #Quantidade inicial de erros
-    disciplinas = [] #Lista de todas as disciplinas encontradas
-    
-    print(qr_docs)
-    for doc in qr_docs: #Para cada documento da lista dos recebidos
-    
-        print(doc.id)
-        qr_err = TbErrors.objects.filter(document_id = doc.id) #Faz consulta pelo ID do doc em questão
-        if qr_err:
-            if qr_err[0].error_item != 0: #Se o item de erro for diferente de 0
-                erros += 1 #Acrescenta um erro
-                
-        qr_disc = TbListDoc.objects.filter(list_doc_id=doc.id)#Consulta da disciplina
+    tz = timezone('America/Sao_Paulo')
+    week = timedelta(days=7)
+    day = timedelta(days=1)
+    #Se o usuário informar a data inicial e final.
+    if data_inicial and data_final:
+        data_inicial = [int(x) for x in data_inicial.split('-')]
+        date_i = datetime(data_inicial[0], data_inicial[1], data_inicial[2], tzinfo=tz)
+        data_final = [int(x) for x in data_final.split('-')]
+        date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
+        date_range = [date_i, date_f]
+        query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
+    else:
+        query = TbDocuments.objects.all().order_by('report_id__report_time')
+    #Filtros adicionais
+    if tool:
+        query = query.filter(report_id__register_id__tool_id__tool_name=tool)
+    if os_doc:
+        query = query.filter(document_os=os_doc)
+    if description:
+        query = query.filter(report_id__report_desc=description)
+    if user:
+        query = query.filter(report_id__report_user=user)
+    if not query:
+        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    #Gráfico de área.
+    date_i = query[0].report_id.report_time
+    date_f = query[len(query) - 1].report_id.report_time
+    date_w = date_i + week
+    area_data = [0]  #Quantidade de documentos por semana.
+    area_week = [[date_i.day, date_i.month]]  #Dias da semana para os documentos.
+    err_data = [] #Quantidade de erros por semana.
+    err_week = [] #Indicação da semana para os erros.
+    if date_w > date_f:
+        date_w = date_f
+    while date_i < date_f:
+        date_range = [date_i, date_w]
+        query_week = query.filter(report_id__report_time__range=date_range)
+        q_date = query_week[len(query_week)-1].report_id.report_time
+        area_data.append(len(query_week))
+        area_week.append([q_date.day, q_date.month])
+        #Gráfico de barra
+        erros = 0
+        for doc in query_week:  # Para cada documento da lista dos recebidos
+            qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
+            if qr_err:
+                for err in qr_err:
+                    if err.error_item != 0:  # Se o item de erro for diferente de 0
+                        erros += 1  # Acrescenta um erro
+        err_data.append(erros)
+        err_week.append([date_i.day, q_date.day, q_date.month])
+        #Próxima semana
+        date_i = date_w + day
+        date_w += week + day
+        if date_w > date_f:
+            date_w = date_f
+    area_data[0] = area_data[1]
+    #Gráfico de pizza
+    disciplinas = []
+    for doc in query:  # Para cada documento da lista dos recebidos
+        qr_disc = TbListDoc.objects.filter(list_doc_id=doc.id)  # Consulta da disciplina
         if qr_disc:
-            disciplinas.append(qr_disc[0].list_doc_disciplina) #Coloca na lista a disciplina em questão
-
-    all_disc = ['A - Automação','M - Mecânica','C - Civil/Estrutura Metálica','E - Elétrica',
-                'I - Instrumentação','M - Tubulação','S - Suprimentos','G - Gerenciamento', 'P - Processo']
-    
-    d = [disciplinas.count(dc) for dc in all_disc]
-    weeks = ['s1','s2','s3','s4','s5','s6'] #EXEMPLOS DE SEMANAS
-    dash_dict = {'qtd_docs':docs,'qtd_err':erros,'dt_disc':d,'periodo':weeks}
-    return dash_dict
-
-def datas_dt(dt1,dt2):
-
-    m1 = (datetime.strptime(dt1,'%Y-%m-%d') - timedelta(days=datetime.strptime(dt1,'%Y-%m-%d').weekday()))
-    m2 = (datetime.strptime(dt2,'%Y-%m-%d') - timedelta(days=datetime.strptime(dt2,'%Y-%m-%d').weekday()))
-
-    w = (m2 - m1).days / 7
-
-    delta = timedelta(datetime.timestamp(datetime.strptime(dt1,'%Y-%m-%d')) - datetime.timestamp(datetime.strptime(dt2,'%Y-%m-%d'))) # as timedelta
-    days = [] #
-    for i in range(delta.days + 1):
-        days.append(datetime.timestamp(datetime.strptime(dt1,'%Y-%m-%d')) + timedelta(days=i))
-    
-    return days
+            print(qr_disc[0])
+            disciplinas.append(qr_disc[0].list_doc_disciplina)  # Coloca na lista a disciplina em questão
+    all_disc = ['A - Automação', 'M - Mecânica', 'C - Civil/Estrutura Metálica', 'E - Elétrica',
+                'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
+    list_disc = [disciplinas.count(dc) for dc in all_disc]
+    return area_data, area_week, err_data, err_week, list_disc
 
 class ProgressTask(Task):
     def __call__(self, *args, **kwargs):

@@ -70,6 +70,46 @@ class DocumentsAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">{}</a>', url, 'tberrors')
 
 
+class DocumentsAdmin(admin.ModelAdmin):
+    model = TbDocuments
+    list_display = ('link_tbreports', 'link_tberrors', 'document_name', 'document_file', 'document_status', 'document_reason',
+                    'document_time')
+    list_filter = ('document_status',)
+    search_fields = ('document_name',)
+
+    def link_tbreports(self, row_document):
+        report_id = row_document.report_id.id
+        #url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tbreports/?id={report_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tbreports')
+
+    def link_tberrors(self, row_document):
+        row_id = row_document.id
+        # url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tberrors/?document_id__id={row_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tberrors')
+
+
+class TbListDocAdmin(admin.ModelAdmin):
+    model = TbDocuments
+    list_display = ('link_tbreports', 'link_tberrors', 'document_name', 'document_file', 'document_status', 'document_reason',
+                    'document_time')
+    list_filter = ('document_status',)
+    search_fields = ('document_name',)
+
+    def link_tbreports(self, row_document):
+        report_id = row_document.report_id.id
+        #url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tbreports/?id={report_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tbreports')
+
+    def link_tberrors(self, row_document):
+        row_id = row_document.id
+        # url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
+        url = f'/admin/weba1/tberrors/?document_id__id={row_id}'
+        return format_html('<a href="{}">{}</a>', url, 'tberrors')
+    
+
 admin.site.register(TbReports, ReportsAdmin)
 admin.site.register(TbErrors, ErrorsAdmin)
 admin.site.register(TbDocuments, DocumentsAdmin)

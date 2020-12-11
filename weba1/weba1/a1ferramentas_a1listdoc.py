@@ -98,7 +98,7 @@ class A1FerListDoc(ProgressTask):
     def auth_gd(self): #ESSA FUNÇÃO REALIZA A AUTENTICAÇÃO DO GREENDOCS
         #RETORNA UM FORMULÁRIO BASICAUTH ou sai da função caso o usuário não selecione corretamente um arquivo TXT com usuário e sehha
         try: #open(ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))),'static','greendocs.txt')) 
-            with open('P:/APL/SEA/A1Ferramentas/greendocs.txt') as file:
+            with open(ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))),'static','greendocs.txt')) as file:
                 gr_auth = file.read()
         except:
             self.relatorio.append('Erro 0: Selecione um arquivo válido (NOME = greendocs.txt) com novo login/senha master do GD!')
