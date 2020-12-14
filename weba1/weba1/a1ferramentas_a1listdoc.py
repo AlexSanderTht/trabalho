@@ -25,7 +25,7 @@ from email.mime.text import MIMEText
 from email import encoders
 from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report
+from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report
 from django.utils import timezone
 from celery import shared_task
 
@@ -61,7 +61,7 @@ class A1FerListDoc(ProgressTask):
         self.progress = ProgressRecorder(self)
         print(f'Argumentos recebidos: {args}')
         self.user_final = args[4] #Declara o nome completo do usuário
-        self.email = f'{self.user_final.split(" ")[0]}.{self.user_final.split(" ")[-1]}@a1.ind.br'.lower()
+        self.email = f'{self.user_final}@a1.ind.br'.lower()
         self.header = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"} #Declara header para enviar acentos à URL
         self.relatorio = [] #Lista dos erros obtidos durante a execução RELATORIO GERAL
         self.auth_gd() #Utiliza a função para retornar a request de autenticação no GD criando a var self.authen
