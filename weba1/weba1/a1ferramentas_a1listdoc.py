@@ -72,7 +72,7 @@ class A1FerListDoc(ProgressTask):
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
         self.report_resume = []
-        self.dir_FILE = args[2].replace('.zip','') #Retira o .zip da extensão
+        self.dir_FILE = args[2]#Retira o .zip da extensão
         self.bar = "------------------------------------------------------------------------------"
         self.fx = args[5]
         self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br','I':'instrumentacao@a1.ind.br','E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
@@ -896,7 +896,7 @@ class A1FerListDoc(ProgressTask):
             except Exception as Ex:
                 print(f'Deu ruim ao criar o diretório dos relatórios {self.path_rep}\n\n{Ex}')
                 mkdir(self.path_rep.split('\\')[0:-2])
-                mkdir(self.path_rep.replace('Reports','List_Doc').split('//')[0:-2])
+                mkdir(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-2])
                 mkdir(self.path_lds.split('\\')[0:-2])
                 self.path_rep = dir_doc
             
@@ -1088,7 +1088,6 @@ class A1FerListDoc(ProgressTask):
                                     rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value).replace("%2B","")
                                 
                                 cons_cod = self.cons_nome(cod,rev_doc); cons_cl1 = self.cons_nome(n_cliente_1,rev_doc); cons_cl2 = self.cons_nome(n_cliente_2,rev_doc)
-                                
                                 #A condição em cascata verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
                                 if (cons_cod == False):
                                     
