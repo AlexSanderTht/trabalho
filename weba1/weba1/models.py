@@ -449,9 +449,13 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
         for doc in query_week:  # Para cada documento da lista dos recebidos
             qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
             if qr_err:
-                for err in qr_err:
-                    if err.error_item != 0:  # Se o item de erro for diferente de 0
-                        erros += 1  # Acrescenta um erro
+                try: #Dá erro se for apenas um erro
+                    for err in qr_err:
+                        if err[0].error_item != 0:  # Se o item de erro for diferente de 0
+                            erros += 1  # Acrescenta um erro
+                except:
+                    if qr_err[0].error_item != 0:
+                        erros += 1
         err_data.append(erros)
         err_week.append([date_i.day, q_date.day, q_date.month])
         #Próxima semana
