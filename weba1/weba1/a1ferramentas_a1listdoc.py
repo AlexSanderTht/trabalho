@@ -72,7 +72,7 @@ class A1FerListDoc(ProgressTask):
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
         self.report_resume = []
-        self.dir_FILE = args[2]
+        self.dir_FILE = args[2].replace('.zip','') #Retira o .zip da extensão
         self.bar = "------------------------------------------------------------------------------"
         self.fx = args[5]
         self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br','I':'instrumentacao@a1.ind.br','E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
@@ -439,7 +439,7 @@ class A1FerListDoc(ProgressTask):
         Verifica os documentos que estão em pendência e assinala os correspondentes da LD em questão (ldq) 
         ao final retorna um relatório do que foi revisado.
         """
-    
+        
         url_cons =f'https://{self.main_url}/api/v2/items?projeto=30020&idTipoItem={self.tipo_item}&camposPesquisa='
         url_cons += "{16:'0|_|Docs. Externos - Aguardando Emissão EXT'}"
         pend = get(url_cons,auth=self.authen)
@@ -579,13 +579,14 @@ class A1FerListDoc(ProgressTask):
             arqs = listdir(path)
             arqs.sort()
             for arq in arqs:
-                arqi = ospath.join(path,arq)
-                part = MIMEBase('application', "octet-stream")
-                with open(arqi, 'rb') as file:
-                    part.set_payload(file.read())
-                encoders.encode_base64(part) #Codifica o arquivo para base 64
-                part.add_header('Content-Disposition',f'attachment; filename={arq}') #Anexa no cabeçalho
-                message.attach(part) #Anexa o documento ao email
+                if 'Lista_Doc_' in arq or '.txt' in arq:
+                    arqi = ospath.join(path,arq)
+                    part = MIMEBase('application', "octet-stream")
+                    with open(arqi, 'rb') as file:
+                        part.set_payload(file.read())
+                    encoders.encode_base64(part) #Codifica o arquivo para base 64
+                    part.add_header('Content-Disposition',f'attachment; filename={arq}') #Anexa no cabeçalho
+                    message.attach(part) #Anexa o documento ao email
             
         #context = ssl.create_default_context()
         corpo = message.as_string()
@@ -888,12 +889,15 @@ class A1FerListDoc(ProgressTask):
                 raise Exception(f"Erro Fatal: Status do Erro = {ex}")
             ld_gerada = False # Força que a variável de controle seja falsa para não afetar as próximas tarefas
             
-            try:
+            try: #
                 mkdir(self.path_rep)
                 mkdir(self.path_rep.replace('Reports','List_Doc'))
                 mkdir(self.path_lds)
-            except:
-                print(f'Deu ruim ao criar o diretório dos relatórios {self.path_rep}')
+            except Exception as Ex:
+                print(f'Deu ruim ao criar o diretório dos relatórios {self.path_rep}\n\n{Ex}')
+                mkdir(self.path_rep.split('\\')[0:-2])
+                mkdir(self.path_rep.replace('Reports','List_Doc').split('//')[0:-2])
+                mkdir(self.path_lds.split('\\')[0:-2])
                 self.path_rep = dir_doc
             
             for FILE in FILES:
