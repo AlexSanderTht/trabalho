@@ -441,23 +441,18 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
     while date_i < date_f:
         date_range = [date_i, date_w]
         query_week = query.filter(report_id__report_time__range=date_range)
-        q_date = query_week[len(query_week)-1].report_id.report_time
         area_data.append(len(query_week))
-        area_week.append([q_date.day, q_date.month])
+        area_week.append([date_w.day, date_w.month])
         #Gráfico de barra
         erros = 0
         for doc in query_week:  # Para cada documento da lista dos recebidos
             qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
             if qr_err:
-                try: #Dá erro se for apenas um erro
-                    for err in qr_err:
-                        if err[0].error_item != 0:  # Se o item de erro for diferente de 0
-                            erros += 1  # Acrescenta um erro
-                except:
-                    if qr_err[0].error_item != 0:
-                        erros += 1
+                for err in qr_err:
+                    if err.error_item != 0:  # Se o item de erro for diferente de 0
+                        erros += 1  # Acrescenta um erro
         err_data.append(erros)
-        err_week.append([date_i.day, q_date.day, q_date.month])
+        err_week.append([date_i.day, date_w.day, date_w.month])
         #Próxima semana
         date_i = date_w + day
         date_w += week + day

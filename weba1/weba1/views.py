@@ -181,10 +181,11 @@ def robodoc(requests):
             path = upload([file for key, file in requests.FILES.items()])
             tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
+            observation = requests.POST.get('obs')
             if button == 'verify':
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
-                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
+                task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, path=path)
             requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

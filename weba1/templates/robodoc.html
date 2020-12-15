@@ -189,7 +189,6 @@
         </div>
         <div id="layoutSidenav_content">
             <main>
-                <br>
                 <b><h5><a style=" margin-right: 70px; float: right; color: #ff9900" href="/app/robodoc/dashboard/">DashBoards </a></h5></b>
                 <!--inicio botão direito-->
                 <div id="style_switcher" class="">
@@ -203,15 +202,15 @@
                                     <form class="form-horizontal">
                                         <div class="form-group">
                                            <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
-                                           <h7>Botão "Selcione os Arquivos" Neste botão você irá selecionar ou arrastar doc. com extensão desejada </h7>
+                                            <h7>Botão <strong>"Selecione os Arquivos"</strong>, você irá selecionar arquivos dentro do diretório do windows ou basta arrastar os documentos para o centro da área pontilhada, todos os arquivos que deseja enviar.</h7>
                                            <br><br>
-                                           <h7>Botão "Selecione O tipo de documento" Neste botão você irá selecionar o tipo de documento. </h7>
+                                            <h7>Botão <strong>"Selecione o tipo de documento"</strong>, você irá selecionar o tipo de documento que está enviando, ex: documento de projeto criado pela engenharia ou documento externo recebido do cliente sendo comentado.</h7>
                                            <br><br>
-                                           <h7>Botão "Verificar Documentos" Neste botão você irá verificar as propriedaddes dos docs selecionados. </h7>
+                                           <h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
                                            <br><br>
-                                           <h7>Botão "Enviar" Neste botão ele realizará o cadastro do doc. perante verificação de atividade no Greendocs(deve ser finalizado, disponivel para informação ou upload responsável) a extensão  .xlsx, pdf,dwg,zip e docx</h7>
+                                            <h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
                                            <br><br>
-                                           <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+                                            <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
                                             <div class="col-sm-10">
 
                                             </div>
@@ -248,7 +247,7 @@
                         <div class="col-lg-7 mx-auto">
                             <div class="bg-white rounded-lg shadow-sm p-5">
                                 <div class="tab-content">
-                                    <div id="nav-tab-card" class="tab-pane fade show active">
+                                    <div id="nav-tab-card" class="tab-pane fade show active" style="height: 220px">
                                         <form role="form">
                                             <div class="form-group">
                                             <label for="username">Selecione o tipo de documento:</label>
@@ -256,6 +255,8 @@
                                                 <option value=30024>Documento de projeto - Interno</option>
                                                 <option value=30029>Documento externo - Comentado</option>
                                             </select>
+                                            <label for="obs"> Observação: </label>
+                                            <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
                                             </div>
 
                                             <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('upload')"> Enviar</button>
@@ -375,6 +376,7 @@
         function clicked(button){
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('tipo_item', document.getElementsByName('tipo_item')[0].value);
+            formData.append('obs', document.getElementsByName('obs')[0].value);
             formData.append('button', button);});
             myDropzone.processQueue();
         }
