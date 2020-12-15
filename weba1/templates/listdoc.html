@@ -20,6 +20,7 @@
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
     <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
     <script src="{% static 'js/teste.js' %}"></script>
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
     <style type="text/css">
     
 	
@@ -270,10 +271,38 @@
 
                                             </div>
 
-                                            <button type="button" name="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('gerar_ld')">Gerar LD</button>
-                                            <button type="button" name="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('upload_new')">Upload NEW</button>
-                                            <button type="button" name="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('upload_letra')">Upload Letra</button>
-                                            </button>
+                                           
+                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'"> Gerar LD</button>
+                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'"> Upload NEW</button>
+                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'"> Upload Letra</button> 
+                                            
+                                            <div id="agua"><!-- agua -->
+                                          
+                                                <div id="agua-modal" class="w3-modal">
+                                                    <div class="w3-modal-content modal-style"
+                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                                                        <div class="w3-container modal-value">
+                                                            <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                                            <table>
+                                                                <tr>
+                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
+                                                                   
+                                                                    <td><label id="agua-percent"></label></td>
+                                                                </tr>
+                                                            </table>
+                                                            
+                                                                <tr>
+                                                                    
+                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('verify')"> SIM </button>
+                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                                                                    <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                                                    
+                                                                </tr>
+                                                          
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div><!-- agua -->
                                         </form>
                                         <br>
                                         <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
