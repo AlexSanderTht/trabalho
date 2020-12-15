@@ -51,7 +51,7 @@ class TbDocuments(models.Model):
     document_act = models.CharField(max_length=50)#Atividade do documento
     document_rev = models.CharField(max_length=7) #Revisão cadastrada do documento
     document_time = models.DateTimeField()
-    document_ttime = models.DurationField() #Tempo total do documento
+    document_dtime = models.DurationField() #Tempo total do documento
 
 
 class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
