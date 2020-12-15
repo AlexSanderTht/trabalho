@@ -135,7 +135,6 @@ def a1_load_open():
         frame7.mainloop()
     else:
         messagebox.showinfo("Aviso", "Você não tem autorização para utilizar esse recurso no momento!")
-        #frame7.destroy()
 
 def a1_ListDoc_open():
     a1_list_doc()
@@ -148,7 +147,7 @@ class Explica(object):
     Explica qual a funcionalidade do botão quando o usuário posiciona o mouse sobre seu respectivo botão, o formato para inclusão de novo botão é:
         
         Variável do botão = Explica(b2, "Revisa as alterações entre dois arquivos com o mesmo template  e faz uma marcação nas mudanças.")
-        ONDE:
+        ONDE:+
             b2 é o botão desejado
             e a string seguinte é o texto que explica o funcionamento do botão
     '''
