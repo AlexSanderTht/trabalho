@@ -223,7 +223,7 @@ def cons_it(pasta,destino,txt,cur,conn):
     verify = list(dict.fromkeys(verifique)) #Lista final para verificação
     ver_doc = []
     for cod in verify:
-            ver_doc.append(docs_gd[cods_gd.index(cod[0])])
+            ver_doc.append(docs_gd[cods_gd.index(cod)])
 
 def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
     """
