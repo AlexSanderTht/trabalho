@@ -44,9 +44,14 @@ class TbDocuments(models.Model):
     document_name = models.CharField(max_length=25) #Código do documento no greendocs
     document_file = models.CharField(max_length=250)
     document_os = models.CharField(max_length=10)
-    document_status = models.CharField(max_length=15)
-    document_reason = models.CharField(max_length=50)
+    document_status = models.CharField(max_length=15)#Status da tarefa
+    document_reason = models.CharField(max_length=50)#Requisição do greendocs
+    document_disciplina =  models.CharField(max_length=35)#disciplina cadastrada no greendocs
+    document_type = models.CharField(max_length=50)#Tipo do documento cadastrado no greendocs
+    document_act = models.CharField(max_length=50)#Atividade do documento
+    document_rev = models.CharField(max_length=7) #Revisão cadastrada do documento
     document_time = models.DateTimeField()
+    document_ttime = models.DurationField() #Tempo total do documento
 
 
 class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
@@ -56,11 +61,11 @@ class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
 class TbListDoc(models.Model):
     list_doc_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE) #Recebe ID do documento acima
     list_doc_gr = models.CharField(max_length = 15) #GR do documento na revisão em questão
-    list_doc_rev = models.CharField(max_length = 7) #Revisão cadastrada do documento
-    list_doc_disciplina = models.CharField(max_length = 35) #Disciplina cadastrada para o documento (Civil, Mecanica, etc)
     list_doc_status = models.IntegerField() #Número (status) correlacionado com a triagem do documento
-    list_doc_ttime = models.DurationField() #Tempo total do documento
-    list_doc_path = models.CharField(max_length = 250)
+    list_doc_path = models.CharField(max_length = 250) #Pasta que não apaga.
+    list_doc_date = models.DateField()#Data da gr
+    list_doc_auth = models.CharField(max_length=50)
+
 
 class TbErrors(models.Model):
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)

@@ -260,10 +260,8 @@
                                             <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
                                             </div>
 
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'"> Enviar</button>
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('verify')"> Verificar Documentos</button>
+                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='block'"> Enviar</button>
                                             <div id="agua"><!-- agua -->
-                                          
                                                 <div id="agua-modal" class="w3-modal">
                                                     <div class="w3-modal-content modal-style"
                                                          style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
@@ -279,7 +277,7 @@
                                                             
                                                                 <tr>
                                                                     
-                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('verify')"> SIM </button>
+                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('upload')"> SIM </button>
                                                                     <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
                                                                     <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                                                                     
@@ -289,6 +287,37 @@
                                                     </div>
                                                 </div>
                                             </div><!-- agua -->
+
+
+                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('agua2-modal').style.display='block'">Verificação</button>
+                                            <div id="agua2"><!-- agua 2 -->
+                                                <div id="agua2-modal" class="w3-modal">
+                                                    <div class="w3-modal-content modal-style"
+                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                                                        <div class="w3-container modal-value">
+                                                            <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                                            <table>
+                                                                <tr>
+                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
+
+                                                                    <td><label id="agua2-percent"></label></td>
+                                                                </tr>
+                                                            </table>
+
+                                                                <tr>
+
+                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('verify')"> SIM </button>
+                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua2-modal').style.display='none'">NÃO</button></center>
+                                                                    <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+
+                                                                </tr>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div><!-- agua 2 -->
+
+
                                         </form>
                                         <br>
                                         <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
