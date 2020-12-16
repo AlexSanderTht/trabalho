@@ -61,7 +61,6 @@ class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
 class TbListDoc(models.Model):
     list_doc_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE) #Recebe ID do documento acima
     list_doc_gr = models.CharField(max_length = 15) #GR do documento na revisão em questão
-    list_doc_status = models.IntegerField() #Número (status) correlacionado com a triagem do documento
     list_doc_path = models.CharField(max_length = 250) #Pasta que não apaga.
     list_doc_date = models.DateField()#Data da gr
     list_doc_auth = models.CharField(max_length=50) #Author do documento
@@ -183,7 +182,7 @@ def update_report(report_id, total, ok, error=0, fail=0):
     return
 
 
-def list_doc_cad(doc_id,cod_gr,status_listdoc,disciplina,path_lds,data,autor):
+def list_doc_cad(doc_id,cod_gr,path_lds,data,autor):
     """
     Realiza os cadastros do list doc
 
@@ -194,9 +193,7 @@ def list_doc_cad(doc_id,cod_gr,status_listdoc,disciplina,path_lds,data,autor):
     """
     qr = TbDocuments.objects.get(id=doc_id)
     #status_rep = qr.id
-    st = TbListDocStatus.objects.get(id=status_listdoc)
-    status_id = st.id
-    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_status = status_id, list_doc_path = path_lds,
+    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_path = path_lds,
                       list_doc_date = data, list_doc_auth = autor)
     query.save()
     doc_id = query.id
@@ -307,7 +304,6 @@ def list_doc_cons(tb,item):
 def ld_path(doc,rev):
     """
     
-
     Parameters
     ----------
     doc : STR
