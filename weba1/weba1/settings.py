@@ -157,8 +157,8 @@ CELERY_BEAT_SCHEDULE = {
         'kwargs': {'tipo_item':30024},
         'options':{'time_limit':960, 'expires':960}
     },
-    'auto-verify-pnc': {
-        'task': 'weba1.a1ferramentas_a1_verify_pnc.task_verify_pnc',
-        'schedule': crontab(minute=59, hour=23),
-    },
+    #'auto-verify-pnc': {
+    #    'task': 'weba1.a1ferramentas_a1_verify_pnc.cad_dia',
+    #    'schedule': crontab(minute=14, hour=10),
+    #},
 }

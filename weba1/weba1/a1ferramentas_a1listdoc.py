@@ -25,7 +25,7 @@ from email.mime.text import MIMEText
 from email import encoders
 from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report
+from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report
 from django.utils import timezone
 from celery import shared_task
 
@@ -1482,7 +1482,7 @@ class A1FerListDoc(ProgressTask):
             
         sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão retornados nas respectivas LDs"
         print([rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up])
-        #update_report(rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up)
+        update_report(rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up)
         self.update_progress(1, sucess) #Atualiza a barra de progresso
         
     def salva_txt(self,dir_F, relatorio, nome_arq): #Essa função salva em um TXT um vetor com os documentos que não constam nas LDs ou constam mas não estão nas pastas
