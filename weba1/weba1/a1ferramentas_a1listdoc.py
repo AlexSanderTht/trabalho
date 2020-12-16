@@ -79,10 +79,10 @@ class A1FerListDoc(ProgressTask):
         self.path_rep = args[2].replace('Temp','Reports')
         self.dict_err = {'OK':(0,'OK'),'Up':(1,'Erro no Upload'),'Cod':(2,'Sem código cadastrado'),'Arq':(3,'Arquivo faltante no Upload'),
                          'Size':(4,'Arquivo maior que o limite de 100Mb'),'OS':(5,'Documento cadastrado em outra OS')}
-        abrv = [a[0] for a in self.user_final.split(' ')] #Lista das iniciais
+        abrv = [a[0] for a in self.user_final.split('.')] #Lista das iniciais
         abr = '' #Abreviatura de quem cadastrou
         for ab in abrv:
-            abr += ab
+            abr += (ab.upper)
         self.ld_name = datetime.strftime(datetime.now(),'%Y_%b_%d_%Hh%Mm%Ss')+'_'+abr #Nome único da LD em questão
         self.path_lds = ospath.join(args[2].replace('Temp','List_Doc'),self.ld_name)
         self.total_docs = 0 #Número total de documentos processados

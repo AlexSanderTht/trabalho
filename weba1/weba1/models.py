@@ -51,7 +51,7 @@ class TbDocuments(models.Model):
     document_act = models.CharField(max_length=50)#Atividade do documento
     document_rev = models.CharField(max_length=7) #Revisão cadastrada do documento
     document_time = models.DateTimeField()
-    document_ttime = models.DurationField() #Tempo total do documento
+    document_dtime = models.DurationField() #Tempo total do documento
 
 
 class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
@@ -64,7 +64,7 @@ class TbListDoc(models.Model):
     list_doc_status = models.IntegerField() #Número (status) correlacionado com a triagem do documento
     list_doc_path = models.CharField(max_length = 250) #Pasta que não apaga.
     list_doc_date = models.DateField()#Data da gr
-    list_doc_auth = models.CharField(max_length=50)
+    list_doc_auth = models.CharField(max_length=50) #Author do documento
 
 
 class TbErrors(models.Model):
@@ -140,14 +140,13 @@ def new_report(tool_name, version, environment, task_id, user_name, desc, rep_pa
     return report_id
 
 
-def new_document(report_id, ext, doc_name, file, os, status, reason, text_error):
+def new_document(report_id, ext, doc_name, file, os, status, reason, disc, tipo, act, rev, time, dtime, text_error):
     #Cria o documento.
     report_query = TbReports.objects.get(id=report_id)
     time = timezone.localtime(timezone.now())
-    qr = TbDocuments(document_ext = ext, document_name = doc_name,
-                        document_file = file, document_os = os,
-                        document_status = status, document_reason = reason,
-                        document_time=time, report_id = report_query)
+    qr = TbDocuments(document_ext = ext, document_name = doc_name, document_file = file, document_os = os, document_status = status,
+                     document_reason = reason, document_disciplina = disc, document_type = tipo, document_act = act, document_rev = rev,
+                     document_time=time, document_dtime = dtime, report_id = report_query)
     qr.save()
     document_id = qr
     #Cria os erros
@@ -184,7 +183,7 @@ def update_report(report_id, total, ok, error=0, fail=0):
     return
 
 
-def list_doc_cad(doc_id,cod_gr,rev_doc,status_listdoc,disciplina,dt,path_lds):
+def list_doc_cad(doc_id,cod_gr,status_listdoc,disciplina,path_lds,data,autor):
     """
     Realiza os cadastros do list doc
 
@@ -197,8 +196,8 @@ def list_doc_cad(doc_id,cod_gr,rev_doc,status_listdoc,disciplina,dt,path_lds):
     #status_rep = qr.id
     st = TbListDocStatus.objects.get(id=status_listdoc)
     status_id = st.id
-    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_rev = rev_doc, list_doc_disciplina = disciplina, 
-                      list_doc_status = status_id, list_doc_ttime = dt, list_doc_path = path_lds)
+    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_status = status_id, list_doc_path = path_lds,
+                      list_doc_date = data, list_doc_auth = autor)
     query.save()
     doc_id = query.id
     return doc_id
