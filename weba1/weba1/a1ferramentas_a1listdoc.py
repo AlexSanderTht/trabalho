@@ -25,11 +25,11 @@ from email.mime.text import MIMEText
 from email import encoders
 from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report
+from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.3.0 - WEB"
+versao = "ListDoc v2.4.2 - WEB"
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -72,7 +72,7 @@ class A1FerListDoc(ProgressTask):
         self.relatorio_verify = [] #Relatório com a verificação que a doc realiza verificação de pendências + dados dos docs
         self.relatorio_tempo = [] #Declara o array com o relatório de tempo de execução
         self.report_resume = []
-        self.dir_FILE = args[2].replace('.zip','') #Retira o .zip da extensão
+        self.dir_FILE = args[2]#Retira o .zip da extensão
         self.bar = "------------------------------------------------------------------------------"
         self.fx = args[5]
         self.dict_mail = {'C':'civil@a1.ind.br','M':'mecanica@a1.ind.br','I':'instrumentacao@a1.ind.br','E':'eletrica@a1.ind.br','G':'gestores@a1.ind.br'}
@@ -896,7 +896,7 @@ class A1FerListDoc(ProgressTask):
             except Exception as Ex:
                 print(f'Deu ruim ao criar o diretório dos relatórios {self.path_rep}\n\n{Ex}')
                 mkdir(self.path_rep.split('\\')[0:-2])
-                mkdir(self.path_rep.replace('Reports','List_Doc').split('//')[0:-2])
+                mkdir(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-2])
                 mkdir(self.path_lds.split('\\')[0:-2])
                 self.path_rep = dir_doc
             
@@ -1088,7 +1088,6 @@ class A1FerListDoc(ProgressTask):
                                     rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value).replace("%2B","")
                                 
                                 cons_cod = self.cons_nome(cod,rev_doc); cons_cl1 = self.cons_nome(n_cliente_1,rev_doc); cons_cl2 = self.cons_nome(n_cliente_2,rev_doc)
-                                
                                 #A condição em cascata verifica se, simultâneamente, nenhum dos três nomes estão cadastrados
                                 if (cons_cod == False):
                                     
@@ -1483,7 +1482,7 @@ class A1FerListDoc(ProgressTask):
             
         sucess = "Todas as LDs foram cadastradas com sucesso! Os documentos que apresentam exceções serão retornados nas respectivas LDs"
         print([rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up])
-        #update_report(rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up)
+        update_report(rep_id,True,len(self.Relatorio_Erros_LD)-1,fail_up)
         self.update_progress(1, sucess) #Atualiza a barra de progresso
         
     def salva_txt(self,dir_F, relatorio, nome_arq): #Essa função salva em um TXT um vetor com os documentos que não constam nas LDs ou constam mas não estão nas pastas

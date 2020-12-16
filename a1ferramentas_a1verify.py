@@ -180,6 +180,51 @@ def verify_cod(**kwargs):
     #Após terminar todos os processos, o pop-up deve ser mostrado
     messagebox.showinfo("Aviso","As Verificações foram Realizadas com Sucesso!")
 
+def cons_it(pasta,destino,txt,cur,conn):
+    tipo_item = "30024" #Tipo item dos isométricos de projeto
+    num_os = "2121" #Os selecionada para os isométricos que se desejam obter
+    campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{num_os}"' #Campos dos isométricos por os
+    url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem="+tipo_item+"&camposPesquisa={"+campos+"}&retornaMetadados=1" 
+    
+    while True:
+        try:
+            r = get(url,auth=auth_gd())
+            list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
+            revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
+            docs_gd = [doc[2] for doc in list_docs] #Nomes do arquivo vindos do greendocs
+            cods_gd = [doc[0] for doc in list_docs]
+            break #Se n deu ruim, é porque deu boa
+        except:
+            pass #Tenta de novo
+
+    cur.execute("SELECT tb_verify_cod_doc,tb_verify_rev,tb_verify_arq,tb_verify_status FROM tb_verify where tb_verify_status = 'cod errado'")
+    errados = cur.fetchall()# Recebe os documentos validados
+    erros = list(dict.fromkeys([(er[0],er[1],er[2],er[3]) for er in errados])) #Lista os verificados com cod e extensão
+    
+    verifique = erros
+    
+    cur.execute("SELECT tb_verify_cod_doc,tb_verify_rev,tb_verify_arq,tb_verify_status FROM tb_verify where tb_verify_status = 'ok'")
+    cad = cur.fetchall()# Recebe os documentos validados
+    verificados = list(dict.fromkeys([(c[0],c[1],c[2],c[3]) for c in cad])) #Lista os verificados com cod e extensão
+    ver_revs = [d[1] for d in verificados] #Revisões dos documentos verificados
+    ver_docs = [d[2] for d in verificados] #Nomes dos documentos verificados
+    ver_cods = [d[0] for d in verificados] #Códigos dos documentos verificados
+    
+    c = 0
+    for cod in cods_gd: #Para cada código do greendocs
+        try: #Tenta achar o código, se não houver é porque o doc é novo, então coloca na verificação
+            if int(revs_gd[cods_gd.index(cod)]) > ver_revs[ver_cods.index(cod)]:
+                verifique.append(cod)
+        except Exception as ex:
+            print(ex)
+            c += 1
+            verifique.append(cod)
+
+    verify = list(dict.fromkeys(verifique)) #Lista final para verificação
+    ver_doc = []
+    for cod in verify:
+            ver_doc.append(docs_gd[cods_gd.index(cod)])
+
 def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
     """
     Essa função faz uma requisição ao greendocs que retorna todos os isométricos do projeto selecionado
@@ -227,16 +272,26 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
             r = get(url,auth=auth_gd())
             list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
             revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
-            docs_gd = [doc[2] for doc in list_docs] #Nosmes do arquivo vindos do greendocs
+            docs_gd = [doc[2] for doc in list_docs] #Nomes do arquivo vindos do greendocs
+            cods_gd = [doc[0] for doc in list_docs]
             break #Se n deu ruim, é porque deu boa
         except:
             pass #Tenta de novo
+
+    cur.execute("SELECT tb_verify_cod_doc,tb_verify_rev,tb_verify_arq,tb_verify_status FROM tb_verify where tb_verify_status = 'cod errado'")
+    errados = cur.fetchall()# Recebe os documentos validados
+    erros = list(dict.fromkeys([(er[0],er[1],er[2],er[3]) for er in errados])) #Lista os verificados com cod e extensão
     
+    verifique = erros
+    #for erro in erros:
+    #    if erro[1] <= int(revs_gd[cods_gd.index(erro[0])]): #Se a revisão for menor ou igual a do greendocs
+    #        verifique.append(erro[0]) #Verifica o documento
+                
     #Cria tuple com os documentos já verificados
     #Se for diferente de 'ok', 
     cur.execute("SELECT tb_verify_cod_doc,tb_verify_rev,tb_verify_arq,tb_verify_status FROM tb_verify where tb_verify_status = 'ok'")
     cad = cur.fetchall()# Recebe os documentos validados
-    verificados = [(c[0],c[1],c[2],c[3]) for c in cad] #Lista os verificados com cod e extensão
+    verificados = list(dict.fromkeys([(c[0],c[1],c[2],c[3]) for c in cad])) #Lista os verificados com cod e extensão
     ver_revs = [d[1] for d in verificados] #Revisões dos documentos verificados
     ver_docs = [d[2] for d in verificados] #Nomes dos documentos verificados
     folhas = [] #Lista das folhas dos documentos que foram verificados e estão no DB
@@ -276,9 +331,7 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
                 verificar.append(list_docs[docs_gd.index(gr_doc)])
         else:
             verificar.append(list_docs[docs_gd.index(gr_doc)])
-    
-    #docs_ok = OrderedDict.fromkeys(docs_ok) #Remove os duplicados
-    
+
     for doc in verificados: #Compara revisão e nome dos arquivos que ainda precisam ser verificados
         if "_F" in doc[2]: #Se o documento for uma folha e a folha estiver na lista para verificar, retira do _F para frente
             arq = doc[2].replace(doc[2][-5:],"")
@@ -289,8 +342,11 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
         except:
             pass
         if rev_gd.isdigit(): #Tenta verificar, se der qualquer erro, insere nos que devem ser verificados      
-            if int(rev_gd) <= int(doc[1]) and doc[2]=="ok": #Se a revisão do greendocs for maior ou igual que a do banco de dados
-                verificar.remove(verificar[docs_gd.index(arq)])
+            if int(rev_gd) >= int(doc[1]) or doc[2]=="ok": #Se a revisão do greendocs for maior ou igual que a do banco de dados
+                try:
+                    verificar.remove(verificar[verificar.index(arq)])
+                except:
+                    pass
     
     verificar_arqs = [row[2] for row in verificar]
     cur.execute("SELECT tb_verify_cod_doc,tb_verify_rev,tb_verify_arq FROM tb_verify where tb_verify_status <> 'ok'")
@@ -305,7 +361,9 @@ def consulta_itens(pasta,destino,txt,cur,conn,**kwargs):
         
             if errado[1] >= int(list_docs[docs_gd.index(arq_e)][1]):#Se a revisão do documento errado por maior ou igual a revisão do gdocs
                 verificar.append(errado) #Insere na lista os docs errados
-            
+    
+    print(f'Vai verificar: {len(verificar)} documentos')
+    
     limpa_pasta(pasta,destino,txt,cur,verificar,conn, label = label, lbl_p = lbl) #Chama a função que irá limpar a pasta e fazer triagem
     
 def limpa_pasta(pasta,destino,txt,cur,verificar,conn,**kwargs):
@@ -744,8 +802,35 @@ def text_img(file): #Função que extrai texto da imagem
     text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
     return text_data
 
-def a1_verify(exe_path):  
-    frame1 = Toplevel() 
+def download(Nome,path,tipo_item): # Realiza o download dos documentos compactados
+    
+    url = f"https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={Nome}&TipoItem={tipo_item}"
+    req = get(url,auth=auth_gd()) # Tenta download do item no greendocs qualidade
+    #print(req.text) #Imprime no console o status
+    
+    if req.status_code == 200 or req.status_code == 204: #Se deu boa, faz download
+        url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem={tipo_item}'
+        request1 = get(url, auth=auth_gd()) #Requisição para consulta do nome do documento
+        
+        if ".zip" in request1.json()['Arquivos'][0]['Nome_Arquivo']:
+            arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']
+        else:
+            arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']+".zip"
+        try:
+            with open(arq, 'wb') as f:
+                f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
+        except:
+            with open(arq.replace(".zip",""), 'wb') as f: 
+                f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
+        print("Nome do arquivo: " + str(arq))
+        return True #Encerra e retorna que deu certo
+    
+    else: #Se não funcionou o download retorna o nome e a função é chamada novamente para tentar com nome diferente
+        print(f"Errado Code: {Nome} e status: {req.status_code}")
+        return Nome
+
+def a1_verify(exe_path):
+    frame1 = Toplevel()
     frame1.resizable(False,False)
     frame1.title("A1_Verify, Olá")
     frame1.focus_set()
