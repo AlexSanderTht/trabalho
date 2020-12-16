@@ -52,8 +52,9 @@ class ReportsAdmin(admin.ModelAdmin):
 
 class DocumentsAdmin(admin.ModelAdmin):
     model = TbDocuments
-    list_display = ('link_tbreports', 'link_tberrors','link_tblistdoc', 'document_name', 'document_file', 'document_status', 'document_reason',
-                    'document_time')
+    list_display = ('link_tbreports', 'link_tberrors','link_tblistdoc', 'document_name', 'document_file', 'document_os',
+                    'document_status', 'document_reason', 'document_disciplina', 'document_type', 'document_act',
+                    'document_rev', 'document_time', 'document_dtime')
     list_filter = ('document_status',)
     search_fields = ('document_name',)
 
@@ -78,10 +79,10 @@ class DocumentsAdmin(admin.ModelAdmin):
 class TbListDocAdmin(admin.ModelAdmin):
     
     model = TbListDoc
-    list_display = ('link_tbdocuments','list_doc_gr', 'list_doc_rev', 'list_doc_disciplina', 
-                    'list_doc_status', 'list_doc_ttime', 'list_doc_path')
+    list_display = ('link_tbdocuments','list_doc_gr', 'list_doc_status', 'list_doc_path', 'list_doc_date',
+                    'list_doc_auth')
 
-    list_filter = ('list_doc_disciplina','list_doc_gr')
+    list_filter = ('list_doc_gr',)
     search_fields = ('list_doc_id__document_name',)#,'document_id__report_id__register_id__tool_id__tool_version')
 
     def link_tbdocuments(self, row_list_doc): #
