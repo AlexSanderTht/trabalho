@@ -388,7 +388,7 @@ def cad_status_list_doc():
         qr.save()
 
 
-def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_inicial=None, data_final=None):
+def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None, data_inicial=None, data_final=None):
     """
 
     Parameters
@@ -396,10 +396,10 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
         Filtro para a ferramenta.
     os_doc : str
         Filtro para o número da OS.
-    description : str
-        Filtro para a descrição da tarefa.
-    user: str
-        Filtro para o usuário
+    disciplina : str
+        Filtro para a disciplina.
+    tipo_doc: str
+        Filtro para o tipo de documento
     data_inicial : str
         Filtro para a data inicial. '12-20-2020'
     data_final : str
@@ -426,18 +426,18 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
         query = query.filter(report_id__register_id__tool_id__tool_name=tool)
     if os_doc:
         query = query.filter(document_os=os_doc)
-    if description:
-        query = query.filter(report_id__report_desc=description)
-    if user:
-        query = query.filter(report_id__report_user=user)
+    if disciplina:
+        query = query.filter(document_disciplina=disciplina)
+    if tipo_doc:
+        query = query.filter(document_type=tipo_doc)
     if not query:
         return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0]
     #Gráfico de área.
     date_i = query[0].report_id.report_time
     date_f = query[len(query) - 1].report_id.report_time
     date_w = date_i + week
-    area_data = [0]  #Quantidade de documentos por semana.
-    area_week = [[date_i.day, date_i.month]]  #Dias da semana para os documentos.
+    area_data = []  #Quantidade de documentos por semana.
+    area_week = []  #Dias da semana para os documentos.
     err_data = [] #Quantidade de erros por semana.
     err_week = [] #Indicação da semana para os erros.
     if date_w > date_f:
@@ -462,13 +462,10 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
         date_w += week + day
         if date_w > date_f:
             date_w = date_f
-    area_data[0] = area_data[1]
     #Gráfico de pizza
     disciplinas = []
     for doc in query:  # Para cada documento da lista dos recebidos
-        qr_disc = TbListDoc.objects.filter(list_doc_id=doc.id)  # Consulta da disciplina
-        if qr_disc:
-            disciplinas.append(qr_disc[0].list_doc_disciplina)  # Coloca na lista a disciplina em questão
+        disciplinas.append(doc.document_disciplina)  # Coloca na lista a disciplina em questão
     all_disc = ['A - Automação', 'M - Mecânica', 'C - Civil/Estrutura Metálica', 'E - Elétrica',
                 'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
     list_disc = [disciplinas.count(dc) for dc in all_disc]

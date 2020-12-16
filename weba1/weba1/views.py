@@ -361,19 +361,28 @@ def dash(requests):
 def robodoc_dash(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        dia_inicial, dia_final, os_doc, user, function = None, None, None, None, None
+        dia_inicial, dia_final, os_doc, doc_disc, tipo_doc = None, None, None, None, None
+        list_os = ('2121', '2023', '2156')
+        list_disc = ('A-Automação' , 'B-Engenharia Básica', 'C-Civil/Estrutura Metálica', 'E-Elétrica',
+                     'F-Fabricação', 'G-Geral Administrativo', 'G-Geral Técnico', 'G-Gerenciamento',
+                     'I-Instrumentação', 'M-Mecânica', 'M-Montagem', 'M-Tubulação', 'P-Processo',
+                     'Q-Qualidade', 'S-Suprimentos')
         if requests.method == 'POST':
             dia_inicial = requests.POST.get('dia_inicial')
             dia_final = requests.POST.get('dia_final')
             os_doc = requests.POST.get('os')
-            user = requests.POST.get('user')
-            function = requests.POST.get('function')
-        area_data, area_week, err_data, err_week, list_disc = dashboards_data(tool='Robodoc', os_doc=os_doc,
-                                                                              description=function, user=user,
+            doc_disc = requests.POST.get('disc')
+            tipo_doc = requests.POST.get('tipo_doc')
+            if doc_disc:
+                doc_disc = doc_disc.split('-')
+                doc_disc = f'{doc_disc[0]} - {doc_disc[1]}'
+        area_data, area_week, err_data, err_week, disciplinas = dashboards_data(tool='Robodoc', os_doc=os_doc,
+                                                                              disciplina=doc_disc, tipo_doc=tipo_doc,
                                                                               data_inicial=dia_inicial,
                                                                               data_final=dia_final)
-        dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data),
-                      'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
+        dict_values = {'list_os':list_os, 'list_disc':list_disc, 'area_week': area_week, 'area_data': area_data,
+                       'max_area': max(area_data), 'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data),
+                       'disc_data':disciplinas}
         return render(requests, 'robodoc_dashboards.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
