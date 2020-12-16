@@ -30,6 +30,7 @@ from win32com.client import Dispatch
 from celery import shared_task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
+from django.utils import timezone
 
 from .a1ferramentas_a1rev import create_path
 from .models import  new_report, new_document, update_report, verify_doc_version, ProgressTask
@@ -1015,12 +1016,12 @@ class Robodoc(ProgressTask):
         num_rev = int(request_id.json()['Numero_Revisao'])
         if not num_rev:
             num_rev = 0
-        nome_doc = response_doc['Nome_Documento']
-        nome_atividade = response_doc['NomeAtividade']
-        num_os = response_doc['Numero_da_OS']
-        disciplina = response_doc['Disciplina']
-        print('disciplina')
-        return nome_doc, num_rev, nome_atividade, num_os, disciplina
+        nome_doc = response_doc.get('Nome_Documento')
+        nome_atividade = response_doc.get('NomeAtividade')
+        num_os = response_doc.get('Numero_da_OS')
+        disciplina = response_doc.get('Disciplina', '-')
+        tipo_doc = response_doc.get('Tipo_de_documento', '-')
+        return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
 
     def upload_files(self, user, observation):
         """
@@ -1052,8 +1053,9 @@ class Robodoc(ProgressTask):
         for file in list_dir:
             nome_doc, ext = ospath.splitext(ospath.basename(file))
             num_os = 'Não encontrada'
+            time0 = timezone.localtime(timezone.now())
             try:
-                nome_doc, num_rev, nome_atividade, num_os, disc_doc = self.doc_info(nome_doc)
+                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc = self.doc_info(nome_doc)
                 atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
                               'Finalizado', 'Finalizado EXT')
                 #Verifica se o documento foi encontrado.
@@ -1112,6 +1114,7 @@ class Robodoc(ProgressTask):
                 ratio_fail += 1
                 text_error = {0: (err, '')}
                 error = True
+                disciplina, tipo_doc, nome_atividade, num_rev = '-', '-', '-', '-'
             if error:
                 # Documento não conforme
                 report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
@@ -1121,8 +1124,9 @@ class Robodoc(ProgressTask):
             c+=1
             self.update_progress(c, 'Carregando arquivos')
             #Insere os dados no banco.
+            dtime = timezone.localtime(timezone.now()) - time0
             reason = f'Campos do greendocs atualizados {reason}'
-            new_document(report_id, ext, nome_doc, file, num_os, status, reason, text_error)
+            new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
             report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
