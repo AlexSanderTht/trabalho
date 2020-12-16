@@ -140,11 +140,11 @@ def new_report(tool_name, version, environment, task_id, user_name, desc, rep_pa
     return report_id
 
 
-def new_document(report_id, ext, doc_name, file, os, status, reason, disc, tipo, act, rev, time, dtime, text_error):
+def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, tipo, act, rev, dtime, text_error):
     #Cria o documento.
     report_query = TbReports.objects.get(id=report_id)
     time = timezone.localtime(timezone.now())
-    qr = TbDocuments(document_ext = ext, document_name = doc_name, document_file = file, document_os = os, document_status = status,
+    qr = TbDocuments(document_ext = ext, document_name = doc_name, document_file = file, document_os = num_os, document_status = status,
                      document_reason = reason, document_disciplina = disc, document_type = tipo, document_act = act, document_rev = rev,
                      document_time=time, document_dtime = dtime, report_id = report_query)
     qr.save()
