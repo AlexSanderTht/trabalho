@@ -24,7 +24,7 @@ def material_code(plan):
     pd_sheet.reset_index(drop=True, inplace=True)
     #modo_up = True #Seleciona o modo update das informações
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
@@ -127,7 +127,7 @@ def update_db_materials(file,db):
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE="+db+";USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE="+db+";USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
     
     for row in pd_sheet.iterrows():

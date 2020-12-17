@@ -30,6 +30,7 @@ from win32com.client import Dispatch
 from celery import shared_task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
+from django.utils import timezone
 
 from .a1ferramentas_a1rev import create_path
 from .models import  new_report, new_document, update_report, verify_doc_version, ProgressTask
@@ -52,7 +53,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.8.0'
+    tool_version = '2.9.0'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -68,6 +69,10 @@ class Robodoc(ProgressTask):
         self.ambiente = self.ambiente_map.get(greendocs, None)
         self.put_info = kwargs.get('put_info', True)
         self.send_email = kwargs.get('send_email', True)
+        if self.tipo_item == 30024:
+            self.tipo_doc = 'projeto'
+        elif self.tipo_item == 30029:
+            self.tipo_doc = 'externo'
         if not self.tipo_item:
             raise Exception(f'Erro 0: o tipo_item {self.tipo_item} não foi mapeado.')
         if not self.ambiente:
@@ -344,7 +349,10 @@ class Robodoc(ProgressTask):
                 greendocs_data[key] = greendocs_data[key].lower()
             else:
                 greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
-        return greendocs_data, nome_doc, os_doc
+        disciplina = response_doc.get('Disciplina', '-')
+        tipo_doc = response_doc.get('Tipo_de_documento', '-')
+        nome_atividade = response_doc.get('NomeAtividade')
+        return greendocs_data, nome_doc, os_doc, disciplina, tipo_doc, nome_atividade
 
     def text_from_file(self, file):
         """
@@ -856,7 +864,7 @@ class Robodoc(ProgressTask):
         message['Precedence'] = 'bulk'
         message['X-A1-App'] = f'Robodoc v{self.tool_version}'
         message['Date'] = strftime("%a, %d %b %Y %H:%M:%S %z")
-        message.attach(MIMEText(message_text, "plain"))  # Anexa a mensagem ao e-mail
+        message.attach(MIMEText(message_text, "html"))  # Anexa a mensagem ao e-mail
         corpo = message.as_string()
         context = ssl.create_default_context()
         with smtplib.SMTP("smtp.a1.ind.br", 25) as server:
@@ -879,7 +887,7 @@ class Robodoc(ProgressTask):
             Retorna 'Done'
 
         """
-        time0 = time()
+        elapsed_time0 = time()
         #Cria a lista de documentos
         list_docs, auto_check = self.get_docs()
         #Faz a verificação se existir documentos.
@@ -887,20 +895,21 @@ class Robodoc(ProgressTask):
         if list_docs:
             # Inicia o relatório no banco de dados.
             report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
-                                   'Verificação de documentos')
+                                   f'verify {self.tipo_doc}')
             # Faz a verificação em cada documento.
             report_list = ('Verificação finalizada dos documentos que estavam na atividade '
                            f'verificação da documentação até {strftime("%H:%M:%S %d/%m/%Y")} '
-                           'e que ainda não foram verificados em um intervalo de 20min\n\n')
+                           'e que ainda não foram verificados em um intervalo de 20min<br><br>')
             tam = len(list_docs)
             arq = 1
             for file, nome_doc, clear in list_docs:
                 print(f'[RoboDoc] Verificação do arquivo {file}')
+                time0 = timezone.localtime(timezone.now())
                 self.new_progress(6)
                 c = 0
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 ext = ospath.splitext(file)[-1].lower()
-                greendocs_data, nome_doc, os_doc = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
+                greendocs_data, nome_doc, os_doc, disciplina, tipo_doc, nome_atividade = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 #Verifica o tipo de arquivo para obter os textos.
                 try:
@@ -929,15 +938,17 @@ class Robodoc(ProgressTask):
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 report_text = ''
                 for x in text_error:
-                    report_text += f'   ● {x}: {text_error[x][0]} referência: {text_error[x][1]}\n'
-                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
-                                f'Nome Documento: {nome_doc}\nArquivo: {ospath.basename(file)}\nAmbiente: {self.ambiente}\nOS: {os_doc}\n\n'
-                                f'{report_text}' f'\nInfo: {reason}\n' f'\n{"-"*150}\n\n')
+                    report_text += f'   ● {x}: {text_error[x][0]} referência: {text_error[x][1]}<br>'
+                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
+                                f'Nome Documento: {nome_doc}<br>Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {os_doc}<br><br>'
+                                f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
                 report_list += report_text
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 arq += 1
                 #Cadastro no banco de dados.
-                new_document(report_id, ext, nome_doc, file, os_doc, status, reason, text_error)
+                dtime = timezone.localtime(timezone.now()) - time0
+                new_document(report_id, ext, nome_doc, file, os_doc, status, reason, disciplina, tipo_doc,
+                             nome_atividade, rev, dtime, text_error)
                 if status == 'Verificação OK':
                     ratio_ok += 1
                 elif status == 'Não Conforme':
@@ -945,8 +956,9 @@ class Robodoc(ProgressTask):
                 else:
                     ratio_fail += 1
                 #Para o processo após 15min de verificação automática.
-                dtime = time() - time0
-                if dtime > 900 and auto_check:
+                elapsed_time = time() - elapsed_time0
+                if elapsed_time > 900 and auto_check:
+                    tam = arq - 1
                     break
             #Atualiza as informações do report.
             ratio_ok /= tam
@@ -1010,12 +1022,14 @@ class Robodoc(ProgressTask):
         num_rev = int(request_id.json()['Numero_Revisao'])
         if not num_rev:
             num_rev = 0
-        nome_doc = response_doc['Nome_Documento']
-        nome_atividade = response_doc['NomeAtividade']
-        num_os = response_doc['Numero_da_OS']
-        return nome_doc, num_rev, nome_atividade, num_os
+        nome_doc = response_doc.get('Nome_Documento')
+        nome_atividade = response_doc.get('NomeAtividade')
+        num_os = response_doc.get('Numero_da_OS')
+        disciplina = response_doc.get('Disciplina', '-')
+        tipo_doc = response_doc.get('Tipo_de_documento', '-')
+        return nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc
 
-    def upload_files(self, user):
+    def upload_files(self, user, observation):
         """
         Aumenta o número da revisão e faz o upload do documento.
 
@@ -1023,10 +1037,12 @@ class Robodoc(ProgressTask):
         ----------
         user : tuple
             Tupla contendo (usuario, Nome Usuario, grupo ao qual pertence).
+        observation: str
+            Observação que será inserida no greendocs.
 
         """
         report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
-                               'Upload de documentos')
+                               f'upload {self.tipo_doc}')
         if not self.path:
             raise Exception('Erro 13: Pasta não foi informada')
         elif ospath.isfile(self.path):
@@ -1043,8 +1059,9 @@ class Robodoc(ProgressTask):
         for file in list_dir:
             nome_doc, ext = ospath.splitext(ospath.basename(file))
             num_os = 'Não encontrada'
+            time0 = timezone.localtime(timezone.now())
             try:
-                nome_doc, num_rev, nome_atividade, num_os = self.doc_info(nome_doc)
+                nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc = self.doc_info(nome_doc)
                 atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
                               'Finalizado', 'Finalizado EXT')
                 #Verifica se o documento foi encontrado.
@@ -1063,13 +1080,12 @@ class Robodoc(ProgressTask):
                     if not request1.ok:
                         raise Exception('Erro 14: Falha ao alterar o fluxo.')
                     # Verifica se o documento já foi finalizado para subir revisão
-                    campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}"'
+                    campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
                     up = {'file': open(file, 'rb')} #Informa arquivo para Upload
                     if nome_atividade in atividades[2:]:
                         #Cria nova revisão.
-                        num_rev += 1
                         url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                               f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}&GerarRevisao=SIM'
+                               f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
                                '&campos={'+campos+'}')
                         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                         if not request1.ok:
@@ -1103,22 +1119,23 @@ class Robodoc(ProgressTask):
                 ratio_fail += 1
                 text_error = {0: (err, '')}
                 error = True
+                disciplina, tipo_doc, nome_atividade, num_rev = '-', '-', '-', '-'
             if error:
                 # Documento não conforme
-                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}\n'
-                               f'Arquivo: {ospath.basename(file)}\nAmbiente: {self.ambiente}\nOS: {num_os}\n'
-                               f'\n{"-" * 150}\n\n')
+                report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
+                               f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
+                               f'<br>{"-" * 150}<br><br>')
                 report_list += report_text
             c+=1
             self.update_progress(c, 'Carregando arquivos')
             #Insere os dados no banco.
+            dtime = timezone.localtime(timezone.now()) - time0
             reason = f'Campos do greendocs atualizados {reason}'
-            new_document(report_id, ext, nome_doc, file, num_os, status, reason, text_error)
+            new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
-            report_list = ('Arquivos listados não estão na atividade Finalizado, Upload Responsável'
-                           ' ou Disponível para informação, verifique o tipo de' 
-                           ' documento selecionado.\n\n') + report_list
+            report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
+                           'favor entrar em contato com a documentação para regularizar.<br><br>') + report_list
             self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br', 'sivanei.granja@a1.ind.br'],
                                 '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
@@ -1132,5 +1149,5 @@ def task_check_files(self, user, *args, **kwargs):
     return self.check_files(user)
 
 @shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5)
-def task_upload_files(self, user, *args, **kwargs):
-    return self.upload_files(user)
+def task_upload_files(self, user, observation, *args, **kwargs):
+    return self.upload_files(user, observation)
