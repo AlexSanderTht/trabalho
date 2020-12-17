@@ -189,7 +189,7 @@
                     {% csrf_token %}
                     <div class="card mb-4" style="background: #f5f5f5; border: none">
                         <div class="row">
-                            <div class="col-6 col-sm-2">
+                            <div class="col-6 col-sm-1">
                                 <div class="form-group mb-4" style= "align-items: left; text-align: left;">
                                     <label for="dia-inicial">Data Inicial:</label><br>
                                     <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
@@ -206,8 +206,8 @@
 
                             <div class="col-6 col-sm-2">
                                 <div class="form-group"style= "align-items: center; text-align: left;">
-                                    <label for="item"> Ordem de Serviço: </label>
-                                    <select id="item" name="os" class="form-control" style="width: 120px; margin-left: 1px ">
+                                    <label for="os"> Ordem de Serviço: </label>
+                                    <select id="os" name="os" class="form-control" style="width: 120px; margin-left: 1px ">
                                         <option value="">Todas</option>
                                         {% for x in list_os %}
                                             <option value={{ x }}>{{ x }}</option>
@@ -216,10 +216,10 @@
                                 </div>
                             </div>
 
-                            <div class="col-6 col-sm-2">
+                            <div class="col-6 col-sm-3">
                                 <div class="form-group"style= "align-items: left; text-align: left;">
-                                    <label for="option"> Disciplina: </label><br>
-                                    <select id="option" name="disc" class="form-control" style="width: 250px; margin-left: 1px ">
+                                    <label for="disc"> Disciplina: </label><br>
+                                    <select id="disc" name="disc" class="form-control" style="width: 250px; margin-left: 1px ">
                                         <option value="">Todas</option>
                                         {% for x in list_disc %}
                                             <option value={{ x }}>{{ x }}</option>
@@ -229,9 +229,22 @@
                             </div>
 
                             <div class="col-6 col-sm-2">
+                                <div class="form-group"style= "align-items: left; text-align: left;">
+                                    <label for="description"> Função: </label><br>
+                                    <select id="description" name="description" class="form-control" style="width: 180px; margin-left: 1px ">
+                                        <option value="">Todas</option>
+                                        <option value="verify externo">Verificação Externo</option>
+                                        <option value="verify projeto">Verificação Projeto</option>
+                                        <option value="upload externo">Envio Externo</option>
+                                        <option value="upload projeto">Envio Projeto</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-sm-2">
                                 <div class="form-group"style= "align-items: left; text-align: left; ">
-                                    <label for="document"> Tipo de documento: </label>
-                                    <input type="text" id="document" name="tipo_doc" placeholder="APL - Arquitetura PLC"; style="width: 170px; margin-left: 1px">
+                                    <label for="tipo_doc"> Tipo de documento: </label>
+                                    <input type="text" id="tipo_doc" name="tipo_doc" placeholder="APL - Arquitetura PLC"; style="width: 170px; margin-left: 1px">
                                 </div>
                             </div>
 

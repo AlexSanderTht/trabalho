@@ -79,8 +79,7 @@ class DocumentsAdmin(admin.ModelAdmin):
 class TbListDocAdmin(admin.ModelAdmin):
     
     model = TbListDoc
-    list_display = ('link_tbdocuments','list_doc_gr', 'list_doc_status', 'list_doc_path', 'list_doc_date',
-                    'list_doc_auth')
+    list_display = ('link_tbdocuments','list_doc_gr', 'list_doc_path', 'list_doc_date', 'list_doc_auth')
 
     list_filter = ('list_doc_gr',)
     search_fields = ('list_doc_id__document_name',)#,'document_id__report_id__register_id__tool_id__tool_version')

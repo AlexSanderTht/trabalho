@@ -384,7 +384,8 @@ def cad_status_list_doc():
         qr.save()
 
 
-def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None, data_inicial=None, data_final=None):
+def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  description=None,
+                    data_inicial=None, data_final=None):
     """
 
     Parameters
@@ -396,6 +397,8 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None, data
         Filtro para a disciplina.
     tipo_doc: str
         Filtro para o tipo de documento
+    description: str
+        Filtro para a descrição do report
     data_inicial : str
         Filtro para a data inicial. '12-20-2020'
     data_final : str
@@ -426,6 +429,8 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None, data
         query = query.filter(document_disciplina=disciplina)
     if tipo_doc:
         query = query.filter(document_type=tipo_doc)
+    if description:
+        query = query.filter(report_id__report_desc = description)
     if not query:
         return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0]
     #Gráfico de área.

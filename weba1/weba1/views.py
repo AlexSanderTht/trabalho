@@ -361,7 +361,7 @@ def dash(requests):
 def robodoc_dash(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        dia_inicial, dia_final, os_doc, doc_disc, tipo_doc = None, None, None, None, None
+        dia_inicial, dia_final, os_doc, doc_disc, tipo_doc, description = None, None, None, None, None, None
         list_os = ('2121', '2023', '2156')
         list_disc = ('A-Automação' , 'B-Engenharia Básica', 'C-Civil/Estrutura Metálica', 'E-Elétrica',
                      'F-Fabricação', 'G-Geral Administrativo', 'G-Geral Técnico', 'G-Gerenciamento',
@@ -373,11 +373,13 @@ def robodoc_dash(requests):
             os_doc = requests.POST.get('os')
             doc_disc = requests.POST.get('disc')
             tipo_doc = requests.POST.get('tipo_doc')
+            description = requests.POST.get('description')
             if doc_disc:
                 doc_disc = doc_disc.split('-')
                 doc_disc = f'{doc_disc[0]} - {doc_disc[1]}'
         area_data, area_week, err_data, err_week, disciplinas = dashboards_data(tool='Robodoc', os_doc=os_doc,
                                                                               disciplina=doc_disc, tipo_doc=tipo_doc,
+                                                                              description = description,
                                                                               data_inicial=dia_inicial,
                                                                               data_final=dia_final)
         dict_values = {'list_os':list_os, 'list_disc':list_disc, 'area_week': area_week, 'area_data': area_data,
