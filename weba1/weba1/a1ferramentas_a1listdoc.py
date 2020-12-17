@@ -1473,7 +1473,6 @@ class A1FerListDoc(ProgressTask):
             self.salva_txt(self.path_rep,self.relatorio_tempo, "Relatorio_Tempo")
 
         try: #Tenta enviar os relatórios por email
-            
             self.mail_reports(self.path_rep)
         except Exception as Ex:
             print(f'A exceção ao enviar os dados foi: {Ex}')
