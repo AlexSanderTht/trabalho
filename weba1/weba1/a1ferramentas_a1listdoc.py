@@ -814,7 +814,7 @@ class A1FerListDoc(ProgressTask):
                     nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,doc_status,doc_reason,err)
                     print([rep_id,arq_lin.split('.')[-1],cod,rev_doc,arq_lin,self.num_os,doc_status,doc_reason,err])
                     print([nw_id,cod_gr,rev_doc,disciplina,status_listdoc,datetime.now()-ti,self.path_lds])
-                    list_doc_cad([nw_id,cod_gr,rev_doc,status_listdoc,disciplina,datetime.now()-ti,self.path_lds])
+                    list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                 
                 #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
                 #ldcad = DataFrame({"COD":[dir_doc+"/"+nome_lista+".xlsx"],"DATA":[hj],"USER":[user_final]})
@@ -1205,7 +1205,7 @@ class A1FerListDoc(ProgressTask):
                                     err = 'OK'
                                     nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
                                                          rev_doc,tdi,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
-                                    list_doc_cad(nw_id,cod_gr,self.path_lds,autor)
+                                    list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                     move(ospath.join(dir_doc,arq_lin),ospath.join(self.path_lds,arq_lin)) #Move o arquivo para outra pasta para uso posterior
                                     continue
                                 
@@ -1227,7 +1227,7 @@ class A1FerListDoc(ProgressTask):
                                                          rev_doc,tdi,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
                                     print([rep_id,arq_lin.split('.')[-1],cod,rev_doc,arq_lin,self.num_os,doc_status,doc_reason,'OK'])
                                     print(['id_acima',cod_gr,rev_doc,disciplina,status_listdoc,timezone.localtime(timezone.now())-tdi,self.path_lds])
-                                    list_doc_cad(nw_id,cod_gr,self.path_lds,autor)
+                                    list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                     move(ospath.join(dir_doc,arq_lin),ospath.join(self.path_lds,arq_lin)) #Move o arquivo para outra pasta para uso posterior
                                     continue #Vai ao próximo item do for e não realiza upload
                                 
@@ -1273,7 +1273,7 @@ class A1FerListDoc(ProgressTask):
                                                         self.act = req_lib.json()['NomeAtividade']
                                                         nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
                                                                                      self.act,rev_doc,tdi,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
-                                                        list_doc_cad(nw_id,cod_gr,self.path_lds,autor)
+                                                        list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                                         continue #Pula ao próximo arquivo sem fazer upload
                                         elif n_cliente_2: # Tenta com o cliente 2 se cliente 1 for vazio
                                             if not(cons_cl2): # Se não estiver cadastrado
@@ -1296,7 +1296,7 @@ class A1FerListDoc(ProgressTask):
                                                                                      self.act,rev_doc,tdi,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
                                             print([rep_id,arq_lin.split('.')[-1],cod,rev_doc,arq_lin,self.num_os,doc_status,doc_reason,self.dict_err[err]])
                                             print(['id_acima',cod_gr,rev_doc,status_listdoc,disciplina,timezone.localtime(timezone.now())-tdi,self.path_lds])
-                                            list_doc_cad(nw_id,cod_gr,self.path_lds,autor)
+                                            list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                             continue #Pula ao próximo arquivo sem fazer upload
                                     else: # Atualiza com metodo put
                                         #Update dos campos do arquivo
@@ -1340,7 +1340,7 @@ class A1FerListDoc(ProgressTask):
                                             err = 'Size'
                                             nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
                                                                  self.act,rev_doc,tdi,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
-                                            list_doc_cad(nw_id,cod_gr,self.path_lds,autor)
+                                            list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                             continue #Pula ao próximo arquivo sem fazer upload
                                         else: #Se n deu erro, coloca codigo e disciplina na lista
                                             if self.main_url == "greendocs.a1.ind.br": # se estiver na produção
@@ -1369,7 +1369,7 @@ class A1FerListDoc(ProgressTask):
                                 
                                 nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
                                                      self.act,rev_doc,tdi,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
-                                list_doc_cad(nw_id,cod_gr,self.path_lds,autor)
+                                list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                             else: #Se o propragama não encontrar correspondência, a linha é pulada para o próximo arquivo
                                 self.Relatorio_Erros_LD.append(f"Não houve correspondência do arquivo ({arq_tx}) na GR = {FILE.strip('.xlsx')}")
 
