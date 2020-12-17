@@ -349,7 +349,10 @@ class Robodoc(ProgressTask):
                 greendocs_data[key] = greendocs_data[key].lower()
             else:
                 greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
-        return greendocs_data, nome_doc, os_doc
+        disciplina = response_doc.get('Disciplina', '-')
+        tipo_doc = response_doc.get('Tipo_de_documento', '-')
+        nome_atividade = response_doc.get('NomeAtividade')
+        return greendocs_data, nome_doc, os_doc, disciplina, tipo_doc, nome_atividade
 
     def text_from_file(self, file):
         """
@@ -884,7 +887,7 @@ class Robodoc(ProgressTask):
             Retorna 'Done'
 
         """
-        time0 = time()
+        elapsed_time0 = time()
         #Cria a lista de documentos
         list_docs, auto_check = self.get_docs()
         #Faz a verificação se existir documentos.
@@ -901,11 +904,12 @@ class Robodoc(ProgressTask):
             arq = 1
             for file, nome_doc, clear in list_docs:
                 print(f'[RoboDoc] Verificação do arquivo {file}')
+                time0 = timezone.localtime(timezone.now())
                 self.new_progress(6)
                 c = 0
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 ext = ospath.splitext(file)[-1].lower()
-                greendocs_data, nome_doc, os_doc = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
+                greendocs_data, nome_doc, os_doc, disciplina, tipo_doc, nome_atividade = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 #Verifica o tipo de arquivo para obter os textos.
                 try:
@@ -942,7 +946,9 @@ class Robodoc(ProgressTask):
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 arq += 1
                 #Cadastro no banco de dados.
-                new_document(report_id, ext, nome_doc, file, os_doc, status, reason, text_error)
+                dtime = timezone.localtime(timezone.now()) - time0
+                new_document(report_id, ext, nome_doc, file, os_doc, status, reason, disciplina, tipo_doc,
+                             nome_atividade, rev, dtime, text_error)
                 if status == 'Verificação OK':
                     ratio_ok += 1
                 elif status == 'Não Conforme':
@@ -950,8 +956,8 @@ class Robodoc(ProgressTask):
                 else:
                     ratio_fail += 1
                 #Para o processo após 15min de verificação automática.
-                dtime = time() - time0
-                if dtime > 900 and auto_check:
+                elapsed_time = time() - elapsed_time0
+                if elapsed_time > 900 and auto_check:
                     tam = arq - 1
                     break
             #Atualiza as informações do report.
@@ -1078,9 +1084,8 @@ class Robodoc(ProgressTask):
                     up = {'file': open(file, 'rb')} #Informa arquivo para Upload
                     if nome_atividade in atividades[2:]:
                         #Cria nova revisão.
-                        num_rev += 1
                         url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                               f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}&GerarRevisao=SIM'
+                               f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
                                '&campos={'+campos+'}')
                         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                         if not request1.ok:
