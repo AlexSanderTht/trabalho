@@ -191,10 +191,11 @@ def list_doc_cad(doc_id,cod_gr,path_lds,data,autor):
     None
     
     """
+    tz = tmz('America/Sao_Paulo')
     qr = TbDocuments.objects.get(id=doc_id)
     #status_rep = qr.id
     query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_path = path_lds,
-                      list_doc_date = data, list_doc_auth = autor)
+                      list_doc_date = datetime(int(data.split('/')[2]), int(data.split('/')[1]), int(data.split('/')[0]), tzinfo=tz), list_doc_auth = autor)
     query.save()
     doc_id = query.id
     return doc_id

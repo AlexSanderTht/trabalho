@@ -82,7 +82,7 @@ class A1FerListDoc(ProgressTask):
         abrv = [a[0] for a in self.user_final.split('.')] #Lista das iniciais
         abr = '' #Abreviatura de quem cadastrou
         for ab in abrv:
-            abr += (ab.upper)
+            abr += (ab.upper())
         self.ld_name = datetime.strftime(datetime.now(),'%Y_%b_%d_%Hh%Mm%Ss')+'_'+abr #Nome único da LD em questão
         self.path_lds = ospath.join(args[2].replace('Temp','List_Doc'),self.ld_name)
         self.total_docs = 0 #Número total de documentos processados
@@ -307,8 +307,7 @@ class A1FerListDoc(ProgressTask):
         
         req_certa = ((not("No document with Name" in req.text) or not("Incorrect Parameters" in req.text)) and not(req.status_code != 200))
         
-        self.act = req.json()['NomeAtividade'] #Recebe atividade atual do documento que é utuilizada no cadastro 'new_document'
-        
+
         if req_certa and not("Com Comentários" in req.text) and not(em_revi): 
             #Se o documento estiver cadastrado e a resputa for 200 (online)
             if ("Finalizadoext" in req.text or "Disponível para informação" in req.text):
@@ -317,6 +316,8 @@ class A1FerListDoc(ProgressTask):
                     os_gd = req.text.split('Numero_da_OS:')[1].split(',')[0]
                 except:
                     os_gd = f'Não foi possível consultar a OS, utiizando a da GR: {self.num_os}'
+                self.act = req.json()['NomeAtividade']  # Recebe atividade atual do documento que é utuilizada no cadastro 'new_document'
+
                 self.relatorio.append(f"A OS cadastrada para esse documento é = {os_gd}")
                 if (str(self.num_os) in req.text): #Resolve o problema com as OS 
                     #Se chegou até aqui, tem tudo pra dar certo, correto? NÃO, TEM MAIS
@@ -893,7 +894,7 @@ class A1FerListDoc(ProgressTask):
                 mkdir(self.path_lds)
             else:
                 mkdir('\\'.join(self.path_rep.split('\\')[0:-1]))
-                mkdir('\\'.join(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-2]))
+                mkdir('\\'.join(self.path_rep.replace('Reports','List_Doc').split('\\')[0:-1]))
                 mkdir('\\'.join(self.path_lds.split('\\')[0:-1]))
                 self.path_rep = dir_doc
             
@@ -1230,7 +1231,7 @@ class A1FerListDoc(ProgressTask):
                                                          rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err]])
                                     print([nw_id,cod_gr,self.path_lds,data_gr,autor])
                                     list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
-                                    move(ospath.join(dir_doc,arq_lin),ospath.join(self.path_lds,arq_lin)) #Move o arquivo para outra pasta para uso posterior
+                                    move(ospath.join(dir_doc,arq_lin),(ospath.join(ospath.dirname(self.path_lds),arq_lin))) #Move o arquivo para outra pasta para uso posterior
                                     continue #Vai ao próximo item do for e não realiza upload
                                 
                                 if ((cadastrado == True) and not(novo_gerado) and not(comment) and not(rev_menor)): #Documentos já cadastrados com revisão maior
