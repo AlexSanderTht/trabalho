@@ -546,7 +546,7 @@ class A1FerListDoc(ProgressTask):
             tx += rem
         
         tx += f"{nl}{self.bar}{nl}E-mail automático enviado pela ferramenta A1_{versao}"
-        self.env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path)
+        self.env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de cadastro Geral.',tx,report_path)
         
     def env_mail(self,emails,subject,texto,path=None):
         """
@@ -819,8 +819,6 @@ class A1FerListDoc(ProgressTask):
                     list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                 
                 #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
-                #ldcad = DataFrame({"COD":[dir_doc+"/"+nome_lista+".xlsx"],"DATA":[hj],"USER":[user_final]})
-                #cadastra_LD(ldcad) # Realiza cadastro da LD em um banco de dados
                 self.ver_pend(ld_new_xlrd,dir_doc) #Assim que termina de varrer a planilha verifica se está em pendência
                 if disc_doc.size > 0: #Seo dataframe não estiver vazio, dispara e-mail
                     try: #Tenta enviar e-mail
