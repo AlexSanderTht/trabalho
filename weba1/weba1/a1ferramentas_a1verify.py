@@ -26,34 +26,37 @@ def converte(dwg):
         path: caminho do arquivo convertido
         '': Erro de conversão
     """
-
+    pdfs = [] #Lista dos PDFS convertidos para o arquivo
     dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
     dsapp.AbortRunningCommand() # Aborta os comandos que estariam ocorrendo
     dsapp.Visible = True #Deixa invisível a aplicação
     pdf = dwg.replace(dwg[-4:], ".pdf")
-
     dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
-    name = dsdoc.GetSheets()[0].Name  # Model
-    dsdoc.GetSheet(name).Activate()
-    # alterar todos os textos para o text_type
-    settings = dsapp.GetPrintManager()
-    settings.SetSheets([name])
-    settings.Printer = 'PDF'
-    settings.Quality = 2  # Normal 300dpi
-    settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
-    settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-    settings.Orientation = 0  # Portrait
-    settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-    # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-    settings.scaleToFit = True
-    settings.PrintOnCenter = True
-    settings.PrintSheetLast = True
-    settings.PrintOut(1, pdf)  # N copies.
-    dsapp.CloseDocument(dsdoc, False) #Fecha o arquivo que foi convertido
-    return pdf
+    name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
+    for name in name_list:
+        name = dsdoc.GetSheets()[0].Name  # Model
+        dsdoc.GetSheet(name).Activate()
+        # alterar todos os textos para o text_type
+        settings = dsapp.GetPrintManager()
+        settings.SetSheets([name])
+        settings.Printer = 'PDF'
+        settings.Quality = 2  # Normal 300dpi
+        settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+        settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+        settings.Orientation = 0  # Portrait
+        settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+        # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+        settings.scaleToFit = True
+        settings.PrintOnCenter = True
+        settings.PrintSheetLast = True
+        settings.PrintOut(1, pdf.replace(pdf[-4:], f"_{name}.pdf"))  # N copies.
+        dsapp.CloseDocument(dsdoc, False) #Fecha o arquivo que foi convertido
+        pdfs.append(pdf.replace(pdf[-4:], f"_{name}.pdf"))
+
+    return pdfs
 
 
-def verifica(arquivo_pdf):
+def verifica(arquivos_pdf):
 
     #Lista das POUCAS exceções
     lista_ex = ["Valvula","Válvula","Valv","valv","válv","Instrumento","Medidor","Placa","handhebel","Handhebel","Manometro","Carretel",
@@ -69,47 +72,48 @@ def verifica(arquivo_pdf):
     lista_z = ["000000000","00000000","0000000","000000","D00000","0D000000","00D00000","0DOD000","0DOOD00","0O00DOO","O00000","00000",
                "OD0000","00000D","D0O0D","OOO0D","DDD0","OD0OD","00O0O","D0D00","00D0D","0OD00","D00OD","00DO0","D00DO","D0D0","O0O00"]
 
-    pages = convert_from_path(arquivo_pdf, poppler_path=poppler_path) #Converte pdf para imagem
-    ln = "Sem Cod. Zero";err = "OK";pg = 0;arq_pgs = [] #lista das páginas do arquivo
-    done = False #Variável de controle para documentos já movidos
-    for page in pages:
-        pg+=1 #Incrementa a página
-        fileimg = f"{arquivo_pdf}-p{pg}.jpg" #Cria a imagem da página 'c'
-        arq_pgs.append(fileimg) #Adiciona página às páginas do arquivo
-        page.save(fileimg, "JPEG")
-        #try: #Tenta ler o texto da imagem
-        try:
-            t = text_img(fileimg) #Recebe o texto total da imagem fornecida
-        except:
-            t = "Erro de conversão do texto 000000000"
+    for arquivo_pdf in arquivos_pdf:
+        pages = convert_from_path(arquivo_pdf, poppler_path=poppler_path) #Converte pdf para imagem
+        ln = "Sem Cod. Zero";err = "OK";pg = 0;arq_pgs = [] #lista das páginas do arquivo
+        done = False #Variável de controle para documentos já movidos
+        for page in pages:
+            pg+=1 #Incrementa a página
+            fileimg = f"{arquivo_pdf}-p{pg}.jpg" #Cria a imagem da página 'c'
+            arq_pgs.append(fileimg) #Adiciona página às páginas do arquivo
+            page.save(fileimg, "JPEG")
+            #try: #Tenta ler o texto da imagem
+            try:
+                t = text_img(fileimg) #Recebe o texto total da imagem fornecida
+            except:
+                t = "Erro de conversão do texto 000000000"
 
-        linhas = t.split("\n")
-        for linha in linhas: #Varre as linhas da legenda
+            linhas = t.split("\n")
+            for linha in linhas: #Varre as linhas da legenda
 
-            for zero in lista_z: #Verifica todos os zeros
-                if zero in linha: #and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
-                    #Verifica uma série de condições na linha, para então reprovar
-                    ln = linha
+                for zero in lista_z: #Verifica todos os zeros
+                    if zero in linha: #and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
+                        #Verifica uma série de condições na linha, para então reprovar
+                        ln = linha
 
-                    for word in lista_ex: #Para cada palavra na lista de exceções
-                        if (word in linha): #Se houver uma das palavras permitidas na mesma linha do zero
-                            break #Quebra o loop das palavras indo para a próxima linha
-                        elif word == lista_ex[-1]: #Se varreu tudo e não achou:
-                            err = f"cod errado na linha {ln}"
-                            try:
-                                remove(arquivo_pdf) #remove o arquivo para a pasta dos reprovados
-                            except Exception as ex:
-                                err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {ex}. Que apresentou erro na linha: {ln}"
-                            return err
+                        for word in lista_ex: #Para cada palavra na lista de exceções
+                            if (word in linha): #Se houver uma das palavras permitidas na mesma linha do zero
+                                break #Quebra o loop das palavras indo para a próxima linha
+                            elif word == lista_ex[-1]: #Se varreu tudo e não achou:
+                                err = f"cod errado na linha {ln}"
+                                try:
+                                    remove(arquivo_pdf) #remove o arquivo para a pasta dos reprovados
+                                except Exception as ex:
+                                    err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {ex}. Que apresentou erro na linha: {ln}"
+                                return err
 
-                        elif linha == "000000000": #Se a linha for zerada, pode ser um falso positivo
-                            err = "cod zerado, possível falso positivo" #Código que será cadastrado no banco de dados
+                            elif linha == "000000000": #Se a linha for zerada, pode ser um falso positivo
+                                err = "cod zerado, possível falso positivo" #Código que será cadastrado no banco de dados
 
-                            try: #Tenta mover para a pasta de possíveis falsos positivos
-                                remove(arquivo_pdf) #Move o arquivo para a pasta dos reprovados
-                            except Exception as Ex:
-                                err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {Ex}. Que apresentou erro na linha: {ln}"
-                            return err
+                                try: #Tenta mover para a pasta de possíveis falsos positivos
+                                    remove(arquivo_pdf) #Move o arquivo para a pasta dos reprovados
+                                except Exception as Ex:
+                                    err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {Ex}. Que apresentou erro na linha: {ln}"
+                                return err
 
 def text_img(file): #Função que extrai texto da imagem 
     img = Image.open(file).convert('L')  # Para converter imagem em PB
@@ -135,9 +139,10 @@ def A1Verify(arq):
     '''
     if '.dwg' in arq: #Se for DWG
         try:
-            pdf = converte(arq)
+            pdfs = converte(arq)
         except Exception as Ex:
             return f'Erro de Conversão: {Ex}'
     else: #Se não for DWG, com certeza é PDF
-        pdf = arq
-    return verifica(arq) #Retorna o resultado da verificação
+        pdfs = [arq]
+
+    return verifica(pdfs) #Retorna o resultado da verificação
