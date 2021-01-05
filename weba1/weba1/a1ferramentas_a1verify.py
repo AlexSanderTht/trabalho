@@ -48,10 +48,8 @@ def converte(dwg):
     settings.scaleToFit = True
     settings.PrintOnCenter = True
     settings.PrintSheetLast = True
-    pdf_file = ospath.join(pdf)
-    settings.PrintOut(1, pdf_file)  # N copies.
+    settings.PrintOut(1, pdf)  # N copies.
     dsapp.CloseDocument(dsdoc, False) #Fecha o arquivo que foi convertido
-
     return pdf
 
 
