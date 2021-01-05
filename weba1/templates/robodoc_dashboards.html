@@ -284,7 +284,6 @@
                                 Número de Documentos por Disciplina
                             </div>
                             <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
-                            <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
                         </div>
                     </div><!-- fim pizza-->
 
@@ -324,7 +323,7 @@
           data: {
             labels: {{ area_week }},
             datasets: [{
-              label: "Sessions",
+              label: "Documentos",
               lineTension: 0.3,
               backgroundColor: "rgba(2,117,216,0.2)",
               borderColor: "rgba(2,117,216,1)",
@@ -342,7 +341,7 @@
             scales: {
               xAxes: [{
                 time: {
-                  unit: 'date'
+                  unit: 'time'
                 },
                 gridLines: {
                   display: false
@@ -381,7 +380,7 @@
           data: {
             labels: {{ err_week }},
             datasets: [{
-              label: "Revenue",
+              label: "Erros",
               backgroundColor: "rgba(2,117,216,1)",
               borderColor: "rgba(2,117,216,1)",
               data: {{ err_data }},

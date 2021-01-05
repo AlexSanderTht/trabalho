@@ -142,7 +142,7 @@ def new_report(tool_name, version, environment, task_id, user_name, desc, rep_pa
 def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, tipo, act, rev, dtime, text_error):
     #Cria o documento.
     report_query = TbReports.objects.get(id=report_id)
-    time = timezone.localtime(timezone.now())
+    time = timezone.localtime(timezone.now())#Hora finalizado
     qr = TbDocuments(document_ext = ext, document_name = doc_name, document_file = file, document_os = num_os, document_status = status,
                      document_reason = reason, document_disciplina = disc, document_type = tipo, document_act = act, document_rev = rev,
                      document_time=time, document_dtime = dtime, report_id = report_query)
@@ -409,7 +409,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     area_data : list, area_week, err_data, err_week, list_disc
     """
     tz = tmz('America/Sao_Paulo')
-    week = timedelta(days=7)
+    week = timedelta(days=6)
     day = timedelta(days=1)
     #Se o usuário informar a data inicial e final.
     if data_inicial and data_final:

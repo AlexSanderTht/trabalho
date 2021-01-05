@@ -53,7 +53,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.9.0'
+    tool_version = '2.10.0'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -944,7 +944,6 @@ class Robodoc(ProgressTask):
                                 f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
                 report_list += report_text
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
-                arq += 1
                 #Cadastro no banco de dados.
                 dtime = timezone.localtime(timezone.now()) - time0
                 new_document(report_id, ext, nome_doc, file, os_doc, status, reason, disciplina, tipo_doc,
@@ -958,8 +957,9 @@ class Robodoc(ProgressTask):
                 #Para o processo após 15min de verificação automática.
                 elapsed_time = time() - elapsed_time0
                 if elapsed_time > 900 and auto_check:
-                    tam = arq - 1
+                    tam = arq
                     break
+                arq += 1
             #Atualiza as informações do report.
             ratio_ok /= tam
             ratio_error /= tam
@@ -1046,17 +1046,22 @@ class Robodoc(ProgressTask):
         if not self.path:
             raise Exception('Erro 13: Pasta não foi informada')
         elif ospath.isfile(self.path):
-            list_dir = [self.path]
+            basename = ospath.splitext(self.path)[0]
+            dict_dir = {basename:[self.path]}
         else:
-            list_dir = [ospath.join(self.path, basename) for basename in listdir(self.path)
-                        if '~' not in basename and ospath.isfile(ospath.join(self.path, basename))]
+            dict_dir = {}
+            for basename in listdir(self.path):
+                basename = ospath.splitext(basename)[0]
+                if basename not in dict_dir.keys():
+                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path)]})
         c=0
-        tam = len(list_dir)
+        tam = len(dict_dir)
         self.new_progress(tam)
         self.update_progress(c, 'Carregando arquivos')
         report_list = ''
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
-        for file in list_dir:
+        for key in dict_dir:
+            file = dict_dir[key][0]#primeiro arquivo
             nome_doc, ext = ospath.splitext(ospath.basename(file))
             num_os = 'Não encontrada'
             time0 = timezone.localtime(timezone.now())
@@ -1081,7 +1086,7 @@ class Robodoc(ProgressTask):
                         raise Exception('Erro 14: Falha ao alterar o fluxo.')
                     # Verifica se o documento já foi finalizado para subir revisão
                     campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
-                    up = {'file': open(file, 'rb')} #Informa arquivo para Upload
+                    up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}#upload de multiplos arquivos
                     if nome_atividade in atividades[2:]:
                         #Cria nova revisão.
                         url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
