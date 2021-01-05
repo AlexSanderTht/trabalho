@@ -5,37 +5,17 @@ Created on Fri Jan 17 08:07:50 2020
 @author: marcelo.filho
 """
 
-import pytesseract as ocr
 from PIL import Image
 from numpy import array
 from pdf2image import convert_from_path
-from os import listdir, path as ospath, mkdir, remove
-from pytesseract import image_to_string
+from os import path as ospath, remove
 from win32com.client import Dispatch
+from pytesseract import image_to_string, pytesseract
+from celery import shared_task
 
-try:
-    ocr.pytesseract.tesseract_cmd = "P:/APL/SEA/Tesseract-OCR/tesseract.exe" #local onde o exe está
-    poppler_path = "P:/APL/SEA/poppler-0.68.0/bin" #
-except:
-    messagebox.showinfo("Aviso","Não há conexão com o P:\APL\SEA, ou você não tem autorização")
-
-def A1Verify(arq):
-    '''
-    Função de verificação dos códigos de materiais em isométricos
-    Input: STR
-        arq: Caminho completo do arquivo que será verificado
-    Returns: STR
-        'OK': Arquivo verificado sem apresentar falhas
-        'FALHA NA LINHA {LINHA}': Foi encontrado código zerado
-    '''
-    if '.dwg' in arq: #
-        try:
-            pdf = converte(arq)
-        except Exception as Ex:
-            return f'Erro de Conversão: {Ex}'
-    else: #Se não for DWG, com certeza é PDF
-        pdf = arq
-    return verifica(arq) #Retorna o resultado da verificação
+base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
+pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
 
 def converte(dwg):
     """
@@ -121,7 +101,7 @@ def verifica(arquivo_pdf):
                             try:
                                 remove(arquivo_pdf) #remove o arquivo para a pasta dos reprovados
                             except Exception as ex:
-                                err += f"Não foi possível remover o documento {arq} pela falha {Ex}. Que apresentou erro na linha: {ln}"
+                                err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {ex}. Que apresentou erro na linha: {ln}"
                             return err
 
                         elif linha == "000000000": #Se a linha for zerada, pode ser um falso positivo
@@ -130,7 +110,7 @@ def verifica(arquivo_pdf):
                             try: #Tenta mover para a pasta de possíveis falsos positivos
                                 remove(arquivo_pdf) #Move o arquivo para a pasta dos reprovados
                             except Exception as Ex:
-                                err += f"Não foi possível remover o documento {arq} pela falha {Ex}. Que apresentou erro na linha: {ln}"
+                                err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {Ex}. Que apresentou erro na linha: {ln}"
                             return err
 
 def text_img(file): #Função que extrai texto da imagem 
@@ -144,3 +124,22 @@ def text_img(file): #Função que extrai texto da imagem
     img = imag[yi:yff, xi:xf]
     text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
     return text_data
+
+@shared_task(bind=True)
+def A1Verify(arq):
+    '''
+    Função de verificação dos códigos de materiais em isométricos
+    Input: STR
+        arq: Caminho completo do arquivo que será verificado
+    Returns: STR
+        'OK': Arquivo verificado sem apresentar falhas
+        'FALHA NA LINHA {LINHA}': Foi encontrado código zerado
+    '''
+    if '.dwg' in arq: #Se for DWG
+        try:
+            pdf = converte(arq)
+        except Exception as Ex:
+            return f'Erro de Conversão: {Ex}'
+    else: #Se não for DWG, com certeza é PDF
+        pdf = arq
+    return verifica(arq) #Retorna o resultado da verificação
