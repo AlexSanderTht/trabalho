@@ -143,6 +143,7 @@ def A1Verify(arq):
         except Exception as Ex:
             return f'Erro de Conversão: {Ex}'
     else: #Se não for DWG, com certeza é PDF
-        pdfs = [arq]
+        pdfs = []
+        pdfs.append(arq)
 
     return verifica(pdfs) #Retorna o resultado da verificação
