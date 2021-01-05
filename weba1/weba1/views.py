@@ -181,10 +181,11 @@ def robodoc(requests):
             path = upload([file for key, file in requests.FILES.items()])
             tipo_item = int(requests.POST.get('tipo_item'))
             button = requests.POST.get('button')
+            observation = requests.POST.get('obs')
             if button == 'verify':
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
-                task = task_upload_files.delay(user_info, tipo_item=tipo_item, path=path)
+                task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, path=path)
             requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -295,14 +296,14 @@ def a1verify(requests):
             path2 = upload(requests.FILES.getlist('cod_files'))
             if path1:
                 pass
-                # task = verify.delay(path1)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
+                #task = verify.delay(path1)
+                #requests.session['task_id'] = task.task_id
+                #return render(requests, 'bar.html', {'task_id': task.task_id})
             elif path2:
                 pass
-                # task = verify_cod.delay(path2)
-                # requests.session['task_id'] = task.task_id
-                # return render(requests, 'bar.html', {'task_id': task.task_id})
+                #task = verify_cod.delay(path2)
+                #requests.session['task_id'] = task.task_id
+                #return render(requests, 'bar.html', {'task_id': task.task_id})
         return render(requests, 'a1verify.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -349,7 +350,7 @@ def dash(requests):
             
         agr = datetime.strftime(datetime.now(),'%H:%M:%S') #Tempo da atualização
         area_data, area_week, err_data, err_week, list_disc = dashboards_data(tool='A1_List_Doc', os_doc=os_d,description=function,
-                                                                              user=None,data_inicial=dia_inicial,data_final=dia_final)
+                                                                              data_inicial=dia_inicial,data_final=dia_final)
         
         dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data), 'os':os_d,'time_now':agr,
                       'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
@@ -360,19 +361,30 @@ def dash(requests):
 def robodoc_dash(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        dia_inicial, dia_final, os_doc, user, function = None, None, None, None, None
+        dia_inicial, dia_final, os_doc, doc_disc, tipo_doc, description = None, None, None, None, None, None
+        list_os = ('2121', '2023', '2156')
+        list_disc = ('A-Automação' , 'B-Engenharia Básica', 'C-Civil/Estrutura Metálica', 'E-Elétrica',
+                     'F-Fabricação', 'G-Geral Administrativo', 'G-Geral Técnico', 'G-Gerenciamento',
+                     'I-Instrumentação', 'M-Mecânica', 'M-Montagem', 'M-Tubulação', 'P-Processo',
+                     'Q-Qualidade', 'S-Suprimentos')
         if requests.method == 'POST':
             dia_inicial = requests.POST.get('dia_inicial')
             dia_final = requests.POST.get('dia_final')
             os_doc = requests.POST.get('os')
-            user = requests.POST.get('user')
-            function = requests.POST.get('function')
-        area_data, area_week, err_data, err_week, list_disc = dashboards_data(tool='Robodoc', os_doc=os_doc,
-                                                                              description=function, user=user,
+            doc_disc = requests.POST.get('disc')
+            tipo_doc = requests.POST.get('tipo_doc')
+            description = requests.POST.get('description')
+            if doc_disc:
+                doc_disc = doc_disc.split('-')
+                doc_disc = f'{doc_disc[0]} - {doc_disc[1]}'
+        area_data, area_week, err_data, err_week, disciplinas = dashboards_data(tool='Robodoc', os_doc=os_doc,
+                                                                              disciplina=doc_disc, tipo_doc=tipo_doc,
+                                                                              description = description,
                                                                               data_inicial=dia_inicial,
                                                                               data_final=dia_final)
-        dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data),
-                      'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
+        dict_values = {'list_os':list_os, 'list_disc':list_disc, 'area_week': area_week, 'area_data': area_data,
+                       'max_area': max(area_data), 'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data),
+                       'disc_data':disciplinas}
         return render(requests, 'robodoc_dashboards.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 

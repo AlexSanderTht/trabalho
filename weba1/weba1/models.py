@@ -44,9 +44,14 @@ class TbDocuments(models.Model):
     document_name = models.CharField(max_length=25) #Código do documento no greendocs
     document_file = models.CharField(max_length=250)
     document_os = models.CharField(max_length=10)
-    document_status = models.CharField(max_length=15)
-    document_reason = models.CharField(max_length=50)
+    document_status = models.CharField(max_length=15)#Status da tarefa
+    document_reason = models.CharField(max_length=50)#Requisição do greendocs
+    document_disciplina =  models.CharField(max_length=35)#disciplina cadastrada no greendocs
+    document_type = models.CharField(max_length=50)#Tipo do documento cadastrado no greendocs
+    document_act = models.CharField(max_length=50)#Atividade do documento
+    document_rev = models.CharField(max_length=7) #Revisão cadastrada do documento
     document_time = models.DateTimeField()
+    document_dtime = models.DurationField() #Tempo total do documento
 
 
 class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
@@ -56,11 +61,10 @@ class TbListDocStatus(models.Model): #Armazena os status possíveis no documento
 class TbListDoc(models.Model):
     list_doc_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE) #Recebe ID do documento acima
     list_doc_gr = models.CharField(max_length = 15) #GR do documento na revisão em questão
-    list_doc_rev = models.CharField(max_length = 7) #Revisão cadastrada do documento
-    list_doc_disciplina = models.CharField(max_length = 35) #Disciplina cadastrada para o documento (Civil, Mecanica, etc)
-    list_doc_status = models.IntegerField() #Número (status) correlacionado com a triagem do documento
-    list_doc_ttime = models.DurationField() #Tempo total do documento
-    list_doc_path = models.CharField(max_length = 250)
+    list_doc_path = models.CharField(max_length = 250) #Pasta que não apaga.
+    list_doc_date = models.DateField()#Data da gr
+    list_doc_auth = models.CharField(max_length=50) #Author do documento
+
 
 class TbErrors(models.Model):
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
@@ -135,14 +139,13 @@ def new_report(tool_name, version, environment, task_id, user_name, desc, rep_pa
     return report_id
 
 
-def new_document(report_id, ext, doc_name, file, os, status, reason, text_error):
+def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, tipo, act, rev, dtime, text_error):
     #Cria o documento.
     report_query = TbReports.objects.get(id=report_id)
     time = timezone.localtime(timezone.now())
-    qr = TbDocuments(document_ext = ext, document_name = doc_name,
-                        document_file = file, document_os = os,
-                        document_status = status, document_reason = reason,
-                        document_time=time, report_id = report_query)
+    qr = TbDocuments(document_ext = ext, document_name = doc_name, document_file = file, document_os = num_os, document_status = status,
+                     document_reason = reason, document_disciplina = disc, document_type = tipo, document_act = act, document_rev = rev,
+                     document_time=time, document_dtime = dtime, report_id = report_query)
     qr.save()
     document_id = qr
     #Cria os erros
@@ -179,7 +182,7 @@ def update_report(report_id, total, ok, error=0, fail=0):
     return
 
 
-def list_doc_cad(doc_id,cod_gr,rev_doc,status_listdoc,disciplina,dt,path_lds):
+def list_doc_cad(doc_id,cod_gr,path_lds,data,autor):
     """
     Realiza os cadastros do list doc
 
@@ -188,12 +191,11 @@ def list_doc_cad(doc_id,cod_gr,rev_doc,status_listdoc,disciplina,dt,path_lds):
     None
     
     """
+    tz = tmz('America/Sao_Paulo')
     qr = TbDocuments.objects.get(id=doc_id)
     #status_rep = qr.id
-    st = TbListDocStatus.objects.get(id=status_listdoc)
-    status_id = st.id
-    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_rev = rev_doc, list_doc_disciplina = disciplina, 
-                      list_doc_status = status_id, list_doc_ttime = dt, list_doc_path = path_lds)
+    query = TbListDoc(list_doc_id = qr,list_doc_gr = cod_gr, list_doc_path = path_lds,
+                      list_doc_date = datetime(int(data.split('/')[2]), int(data.split('/')[1]), int(data.split('/')[0]), tzinfo=tz), list_doc_auth = autor)
     query.save()
     doc_id = query.id
     return doc_id
@@ -303,7 +305,6 @@ def list_doc_cons(tb,item):
 def ld_path(doc,rev):
     """
     
-
     Parameters
     ----------
     doc : STR
@@ -384,7 +385,8 @@ def cad_status_list_doc():
         qr.save()
 
 
-def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_inicial=None, data_final=None):
+def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  description=None,
+                    data_inicial=None, data_final=None):
     """
 
     Parameters
@@ -392,10 +394,12 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
         Filtro para a ferramenta.
     os_doc : str
         Filtro para o número da OS.
-    description : str
-        Filtro para a descrição da tarefa.
-    user: str
-        Filtro para o usuário
+    disciplina : str
+        Filtro para a disciplina.
+    tipo_doc: str
+        Filtro para o tipo de documento
+    description: str
+        Filtro para a descrição do report
     data_inicial : str
         Filtro para a data inicial. '12-20-2020'
     data_final : str
@@ -422,18 +426,20 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
         query = query.filter(report_id__register_id__tool_id__tool_name=tool)
     if os_doc:
         query = query.filter(document_os=os_doc)
+    if disciplina:
+        query = query.filter(document_disciplina=disciplina)
+    if tipo_doc:
+        query = query.filter(document_type=tipo_doc)
     if description:
-        query = query.filter(report_id__report_desc=description)
-    if user:
-        query = query.filter(report_id__report_user=user)
+        query = query.filter(report_id__report_desc = description)
     if not query:
         return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0]
     #Gráfico de área.
     date_i = query[0].report_id.report_time
     date_f = query[len(query) - 1].report_id.report_time
     date_w = date_i + week
-    area_data = [0]  #Quantidade de documentos por semana.
-    area_week = [[date_i.day, date_i.month]]  #Dias da semana para os documentos.
+    area_data = []  #Quantidade de documentos por semana.
+    area_week = []  #Dias da semana para os documentos.
     err_data = [] #Quantidade de erros por semana.
     err_week = [] #Indicação da semana para os erros.
     if date_w > date_f:
@@ -441,35 +447,27 @@ def dashboards_data(tool=None, os_doc=None, description=None, user=None, data_in
     while date_i < date_f:
         date_range = [date_i, date_w]
         query_week = query.filter(report_id__report_time__range=date_range)
-        q_date = query_week[len(query_week)-1].report_id.report_time
         area_data.append(len(query_week))
-        area_week.append([q_date.day, q_date.month])
+        area_week.append([date_w.day, date_w.month])
         #Gráfico de barra
         erros = 0
         for doc in query_week:  # Para cada documento da lista dos recebidos
             qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
             if qr_err:
-                try: #Dá erro se for apenas um erro
-                    for err in qr_err:
-                        if err[0].error_item != 0:  # Se o item de erro for diferente de 0
-                            erros += 1  # Acrescenta um erro
-                except:
-                    if qr_err[0].error_item != 0:
-                        erros += 1
+                for err in qr_err:
+                    if err.error_item != 0:  # Se o item de erro for diferente de 0
+                        erros += 1  # Acrescenta um erro
         err_data.append(erros)
-        err_week.append([date_i.day, q_date.day, q_date.month])
+        err_week.append([date_i.day, date_w.day, date_w.month])
         #Próxima semana
         date_i = date_w + day
         date_w += week + day
         if date_w > date_f:
             date_w = date_f
-    area_data[0] = area_data[1]
     #Gráfico de pizza
     disciplinas = []
     for doc in query:  # Para cada documento da lista dos recebidos
-        qr_disc = TbListDoc.objects.filter(list_doc_id=doc.id)  # Consulta da disciplina
-        if qr_disc:
-            disciplinas.append(qr_disc[0].list_doc_disciplina)  # Coloca na lista a disciplina em questão
+        disciplinas.append(doc.document_disciplina)  # Coloca na lista a disciplina em questão
     all_disc = ['A - Automação', 'M - Mecânica', 'C - Civil/Estrutura Metálica', 'E - Elétrica',
                 'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
     list_disc = [disciplinas.count(dc) for dc in all_disc]
