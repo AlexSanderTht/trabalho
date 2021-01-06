@@ -13,10 +13,11 @@ import xlrd# Permite carregar excel
 import numpy as np
 from pandas import DataFrame, ExcelFile
 from requests import put, get, post #Importa a biblioteca para API´s
-from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o geendocs
+from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 from zipfile import ZipFile
 from datetime import date, timedelta, datetime
 from time import strftime, sleep
+from pytz import timezone as tmz
 import smtplib#ssl #Permite envio automágico de emails
 #from email import encoders
 from email.mime.multipart import MIMEMultipart
@@ -25,11 +26,11 @@ from email.mime.text import MIMEText
 from email import encoders
 from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report
+from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.5.0 - WEB"
+versao = "ListDoc v2.6.0 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -550,13 +551,11 @@ class A1FerListDoc(ProgressTask):
         
     def env_mail(self,emails,subject,texto,path=None):
         """
-        Envia e-mail utilizando os seguintes argumentos, todos em formato de string, exceto 'port':
-        1. env_email: Endereço de E-mail que irá disparar os e-mails aos receptores (emails);
-        2. emails: São os endereços de e-mail dos receptores;
-        3. subject: Assunto do e-mail, string de linha única;
-        4. texto: Texto da mensagem que deseja ser disparada no email;
-        5. smtp_server: Servidor que será utilizado para disparar os e-mails, padrão: smtp.a1.ind.br
-        6. port: Porta do servidor, pode ser int e o padrão é na porta int(25) [25]
+        Envia e-mail utilizando os seguintes argumentos:
+        1. emails: São os endereços de e-mail dos receptores;
+        2. subject: Assunto do e-mail, string de linha única;
+        3. texto: Texto da mensagem que deseja ser disparada no email;
+        4. path: Caminho onde estão os arquivos para upload, o padrão é None.
         Ao final, a função encerra o servidor, sem retornar valores.
         """
         port = 25 #Porta de envio dos emails automágicos
@@ -667,6 +666,8 @@ class A1FerListDoc(ProgressTask):
                         #A disciplina é utilizado no método put dos metadados
                         ext_arq = arq_lin.split(".")[-1]
                         ext = "." + ext_arq
+                        err = 'OK'
+                        tdi = timezone.localtime(timezone.now()) #Tempo em que o documento começou a ser cadastrado
                         
                         nome_ex = "" #Nome existente
                         if ld_new["CÓDIGO"].isin([arq_lin.replace(ext,"")]).any(): #Verifica se o nome principal já não está cadastrado e valida se o doc é cad
@@ -815,7 +816,7 @@ class A1FerListDoc(ProgressTask):
                     nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
                                          rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
                     print([rep_id,arq_lin.split('.')[-1],cod,rev_doc,arq_lin,self.num_os,doc_status,doc_reason,err])
-                    print([nw_id,cod_gr,rev_doc,disciplina,status_listdoc,datetime.now()-ti,self.path_lds])
+                    print([nw_id,cod_gr,rev_doc,disciplina,status_listdoc,datetime.now()-tdi,self.path_lds])
                     list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                 
                 #Cria um dataframe para cadastrar a LD cujo upload foi realizando no GD
@@ -952,7 +953,8 @@ class A1FerListDoc(ProgressTask):
                                 #A disciplina é utilizado no método put dos metadados
                                 displicina = str(lis_doc.cell(rowx=i,colx=4).value) # Pega direto da GR a disciplina em ingles
                                 cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
-                                
+                                err = 'OK' #Se não há erro, talkei
+
                                 # Nova funcionalidade de palavra chave
                                 if displicina == "K - Equipment" or displicina == "T - Tank, Tower, Vessel":
                                     keyword = self.p_chave(str(lis_doc.cell(rowx=i,colx=6).value))
@@ -1509,3 +1511,50 @@ def task_gera_ld(self, *args, **kwargs):
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_docs.upload_lds')
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
+
+@shared_task(bind=True)
+def week_report():
+    """
+    Cria relatórios semanais de quantos documentos chegaram e
+    """
+    tipo_item = "30029"  # Tipo item dos isométricos de projeto
+    num_os = "2121"  # Os selecionada para os isométricos que se desejam obter
+    campos = f'"Numero_da_OS":"{num_os}"'  # Campos dos isométricos por os
+    url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30020&idTipoItem=" + tipo_item + "&camposPesquisa={" + campos + "}&retornaMetadados=1"
+    gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
+    authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),str(gr_auth.split("\n")[1].split(":")[1].strip()))
+    r = get(url,auth=authen) #Recebe todos os documentos
+    tz = tmz('America/Sao_Paulo')  # Declara a timezone
+    date_f = (datetime.strftime(datetime.now(), "%Y-%m-%d")).split('-')  # A data final de consulta é hoje
+    final = datetime(int(date_f[0]), int(date_f[1]), int(date_f[2]), tzinfo=tz)
+    date_i = final - timedelta(days=7)  # A data inicial é uma semana atrás
+    date_range = [date_i, date_f]  # Intervalo entre as datas de início e fim
+    codigos = cons_week_err('A1_List_Doc',date_range);cod = '' #Realiza consulta à TB documents
+    abst = f'Relatório semanal das falhas do ListDoc de {date_i} à {date_f}'; mess = ''
+    ctrl = 0 #Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
+    message = list();
+
+    for cod in codigos: #Para cada um dos códigos encontrados
+        mess = '';ctrl = 0
+        for doc in r.json(): #Para cada documento obtido no Json (leva .7 segundos/código)
+            if doc['Nome_Documento'] == cod.document_name: #Se achou o código no Json
+                disp = (doc['NomeAtividade'] == cod.document_act) #Condição 1: Mesma atividade
+                rev = (doc['NumeroRevisao'] == cod.document_rev) #Condição 2: Mesma revisão nos documentos
+                disc = (doc['Disciplina'] == cod.document_disciplina) #Condição 3, mesma disciplina
+                if not(disp) or not(rev) or not(disc): #Tem algum problema
+                    mess = f'O documento de código {cod} apresentou:\n'#Mensagem sobre o erro em questão
+                    if not(disp):
+                        mess += f'\n- Atividade ("{doc["NomeAtividade"]}") diferente da cadastrada: {cod.document_act}\n'
+                    if not(rev):
+                        mess += f'\n- Revisão ("{doc["NumeroRevisao"]}") diferente da cadastrada: {cod.document_rev}\n'
+                    if not(disc):
+                        mess += f'\n- Disciplina ("{doc["Disciplina"]}") diferente da cadastrada: {cod.document_disciplina}\n'
+                    mess += '\n--------------------------------------------------------------------------------------\n'
+                ctrl = 1 # Vai ao próximo código, não permitindo que haja falso positivo de código não cadastrado
+            if ctrl == 1:
+                break
+            elif not(ctrl) and doc == r.json()[-1]: #Se a var de controle for 0 e o documento for o último no json
+                mess = f'O Documento {cod} não foi efetivamente cadastrado, favor verificar no greendocs'
+        if mess and ctrl == 1:
+            message.append(mess)
+            continue #Vai para o próximo após acrescentar mensagem
