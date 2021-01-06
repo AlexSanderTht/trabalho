@@ -507,7 +507,7 @@ class A1FerListDoc(ProgressTask):
             emails.append("documentos@a1.ind.br")
             
             emails.append(self.email)
-            self.env_mail(emails,subject,texto) #Envia o e-mail aos destinatários
+            env_mail(emails,subject,texto) #Envia o e-mail aos destinatários
     
     def mail_reports(self,report_path):
         """
@@ -547,49 +547,7 @@ class A1FerListDoc(ProgressTask):
             tx += rem
         
         tx += f"{nl}{self.bar}{nl}E-mail automático enviado pela ferramenta A1_{versao}"
-        self.env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path)
-        
-    def env_mail(self,emails,subject,texto,path=None):
-        """
-        Envia e-mail utilizando os seguintes argumentos:
-        1. emails: São os endereços de e-mail dos receptores;
-        2. subject: Assunto do e-mail, string de linha única;
-        3. texto: Texto da mensagem que deseja ser disparada no email;
-        4. path: Caminho onde estão os arquivos para upload, o padrão é None.
-        Ao final, a função encerra o servidor, sem retornar valores.
-        """
-        port = 25 #Porta de envio dos emails automágicos
-        smtp_server = "smtp.a1.ind.br" #Servidor A1
-        # Cria uma mensagem com várias partes, assunto, etc...
-        message = MIMEMultipart()
-        message["From"] = env_email
-        message["To"] = ", ".join(emails) # Cria lista de e-mails separada por vírgulas
-        message["Subject"] = subject
-        message["Organization"] = "A1 Engenharia"
-        message["Auto-Submitted"] = "yes"
-        message["X-Auto-Response-Suppress"] = "OOF, DR, NDR, RN, NRN"
-        message["Procedence"]= "bulk"
-        message["X-A1-App"] = versao
-        message.attach(MIMEText(texto, "plain")) #Anexa a mensagem ao e-mail
-        
-        if path:
-            arqs = listdir(path)
-            arqs.sort()
-            for arq in arqs:
-                if 'Lista_Doc_' in arq or '.txt' in arq:
-                    arqi = ospath.join(path,arq)
-                    part = MIMEBase('application', "octet-stream")
-                    with open(arqi, 'rb') as file:
-                        part.set_payload(file.read())
-                    encoders.encode_base64(part) #Codifica o arquivo para base 64
-                    part.add_header('Content-Disposition',f'attachment; filename={arq}') #Anexa no cabeçalho
-                    message.attach(part) #Anexa o documento ao email
-            
-        #context = ssl.create_default_context()
-        corpo = message.as_string()
-        with smtplib.SMTP(smtp_server, port) as server:
-            server.sendmail(env_email, emails, corpo.encode("utf-8"))
-            #server.quit() #Fecha o servidor após finalizar
+        env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path)
     
     def upload_lds(self): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
         """
@@ -1503,7 +1461,49 @@ class A1FerListDoc(ProgressTask):
         for line in relatorio:
             txt.write(f'\n{line}\n')
         txt.close()
-        
+
+def env_mail(emails, subject, texto, path=None):
+    """
+    Envia e-mail utilizando os seguintes argumentos:
+    1. emails: São os endereços de e-mail dos receptores;
+    2. subject: Assunto do e-mail, string de linha única;
+    3. texto: Texto da mensagem que deseja ser disparada no email;
+    4. path: Caminho onde estão os arquivos para upload, o padrão é None.
+    Ao final, a função encerra o servidor, sem retornar valores.
+    """
+    port = 25  # Porta de envio dos emails automágicos
+    smtp_server = "smtp.a1.ind.br"  # Servidor A1
+    # Cria uma mensagem com várias partes, assunto, etc...
+    message = MIMEMultipart()
+    message["From"] = env_email
+    message["To"] = ", ".join(emails)  # Cria lista de e-mails separada por vírgulas
+    message["Subject"] = subject
+    message["Organization"] = "A1 Engenharia"
+    message["Auto-Submitted"] = "yes"
+    message["X-Auto-Response-Suppress"] = "OOF, DR, NDR, RN, NRN"
+    message["Procedence"] = "bulk"
+    message["X-A1-App"] = versao
+    message.attach(MIMEText(texto, "plain"))  # Anexa a mensagem ao e-mail
+
+    if path:
+        arqs = listdir(path)
+        arqs.sort()
+        for arq in arqs:
+            if 'Lista_Doc_' in arq or '.txt' in arq:
+                arqi = ospath.join(path, arq)
+                part = MIMEBase('application', "octet-stream")
+                with open(arqi, 'rb') as file:
+                    part.set_payload(file.read())
+                encoders.encode_base64(part)  # Codifica o arquivo para base 64
+                part.add_header('Content-Disposition', f'attachment; filename={arq}')  # Anexa no cabeçalho
+                message.attach(part)  # Anexa o documento ao email
+
+    # context = ssl.create_default_context()
+    corpo = message.as_string()
+    with smtplib.SMTP(smtp_server, port) as server:
+        server.sendmail(env_email, emails, corpo.encode("utf-8"))
+        # server.quit() #Fecha o servidor após finalizar
+
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
     return self.gera_ld()
@@ -1530,9 +1530,9 @@ def week_report():
     date_i = final - timedelta(days=7)  # A data inicial é uma semana atrás
     date_range = [date_i, date_f]  # Intervalo entre as datas de início e fim
     codigos = cons_week_err('A1_List_Doc',date_range);cod = '' #Realiza consulta à TB documents
-    abst = f'Relatório semanal das falhas do ListDoc de {date_i} à {date_f}'; mess = ''
-    ctrl = 0 #Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
-    message = list();
+    subject = f'Relatório semanal das falhas do ListDoc de {date_i} à {date_f}'
+    solu = 0 #Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
+    bar = '\n--------------------------------------------------------------------------------------\n'
 
     for cod in codigos: #Para cada um dos códigos encontrados
         mess = '';ctrl = 0
@@ -1542,19 +1542,31 @@ def week_report():
                 rev = (doc['NumeroRevisao'] == cod.document_rev) #Condição 2: Mesma revisão nos documentos
                 disc = (doc['Disciplina'] == cod.document_disciplina) #Condição 3, mesma disciplina
                 if not(disp) or not(rev) or not(disc): #Tem algum problema
-                    mess = f'O documento de código {cod} apresentou:\n'#Mensagem sobre o erro em questão
+                    mess = f'\n{bar}\nO documento de código {cod} apresentou:\n'#Mensagem sobre o erro em questão
                     if not(disp):
                         mess += f'\n- Atividade ("{doc["NomeAtividade"]}") diferente da cadastrada: {cod.document_act}\n'
                     if not(rev):
                         mess += f'\n- Revisão ("{doc["NumeroRevisao"]}") diferente da cadastrada: {cod.document_rev}\n'
                     if not(disc):
                         mess += f'\n- Disciplina ("{doc["Disciplina"]}") diferente da cadastrada: {cod.document_disciplina}\n'
-                    mess += '\n--------------------------------------------------------------------------------------\n'
+                else:
+                    solu += 1
                 ctrl = 1 # Vai ao próximo código, não permitindo que haja falso positivo de código não cadastrado
-            if ctrl == 1:
+            if ctrl == 1: #Se achou o código no json, interrompe o loop e vai ao próximo
                 break
             elif not(ctrl) and doc == r.json()[-1]: #Se a var de controle for 0 e o documento for o último no json
                 mess = f'O Documento {cod} não foi efetivamente cadastrado, favor verificar no greendocs'
         if mess and ctrl == 1:
-            message.append(mess)
             continue #Vai para o próximo após acrescentar mensagem
+
+
+    if not(mess):
+        if len(codigos) > 0 and solu == len(codigos):
+            mess += f'Parabéns! Das {len(codigos)} falhas encontradas, {solu} (todas) foram solucionadas'
+        else:
+            mess += 'Parabéns! Não houve erro essa semana!'
+    elif mess and len(codigos) > solu:
+        mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
+    mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
+
+    env_mail("documentos@a1.ind.br", subject, mess)
