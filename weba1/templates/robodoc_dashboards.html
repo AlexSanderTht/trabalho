@@ -244,7 +244,13 @@
                             <div class="col-6 col-sm-2">
                                 <div class="form-group"style= "align-items: left; text-align: left; ">
                                     <label for="tipo_doc"> Tipo de documento: </label>
-                                    <input type="text" id="tipo_doc" name="tipo_doc" placeholder="APL - Arquitetura PLC"; style="width: 170px; margin-left: 1px">
+                                    <input list="tipo_docs" name="tipo_doc" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
+                                    <datalist id="tipo_docs">
+                                        <option value="">Todas</option>
+                                        {% for x in list_tipo %}
+                                            <option value={{ x }}>{{ x }}</option>
+                                        {% endfor %}
+                                    </datalist>
                                 </div>
                             </div>
 
