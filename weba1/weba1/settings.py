@@ -161,8 +161,12 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'weba1.models.update_history',
         'schedule': crontab(minute=0, hour=19)
     },
-    #'auto-verify-pnc': {
-    #    'task': 'weba1.a1ferramentas_a1_verify_pnc.cad_dia',
-    #    'schedule': crontab(minute=14, hour=10),
-    #},
+    'auto-verify-pnc': {
+        'task': 'weba1.verify_pnc.cad_dia',
+        'schedule': crontab(minute=14, hour=10),
+    },
+    'listdoc-weekly-report':{
+        'task':'a1ferramentas_a1listdoc.week_report',
+        'schedule': crontab(minute=0, hour=7, day_of_week=1),
+    }
 }

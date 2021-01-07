@@ -287,6 +287,6 @@ class Verify_PNC(ProgressTask):
                         self.cur.execute("""INSERT INTO tb_verify_h_mes (tb_verify_h_mes_mes,tb_verify_h_mes_user,
                                          tb_verify_h_mes_horas) VALUES (?,?,?)""",([dado[2].strftime("%b/%Y"),nome,total]))
                         
-@shared_task(bind=True, base=Verify_PNC, name='weba1.a1ferramentas_a1_verify_pnc.cad_dia')
-def task_verify_pnc(self, *args, **kwargs):
+@shared_task(bind=True, base=Verify_PNC, name='weba1.verify_pnc.cad_dia')
+def task_verify_pnc(self):
     return self.cad_dia()
