@@ -24,7 +24,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-275','mic-279']
@@ -156,6 +156,10 @@ CELERY_BEAT_SCHEDULE = {
         'args': (('robodoc', 'A1 teste', 'sea'), ),
         'kwargs': {'tipo_item':30024},
         'options':{'time_limit':960, 'expires':960}
+    },
+    'update-history': {
+        'task': 'weba1.models.update_history',
+        'schedule': crontab(minute=0, hour=19)
     },
     #'auto-verify-pnc': {
     #    'task': 'weba1.a1ferramentas_a1_verify_pnc.cad_dia',

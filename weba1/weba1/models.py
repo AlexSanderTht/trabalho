@@ -10,6 +10,8 @@ from django_celery_results.models import TaskResult
 from pandas import ExcelFile, DataFrame
 from numpy import nan
 from pytz import timezone as tmz
+from requests import get
+from requests.auth import HTTPBasicAuth
 
 from .a1ferramentas_a1rev import create_path
 
@@ -104,6 +106,16 @@ class TbChaves(models.Model):
     """
     conj = models.CharField(max_length=50)
     bomb = models.CharField(max_length=50)
+
+
+class TbHistory(models.Model):
+    """
+    Armazena o histórico de documentos com suas respectivas propriedades.
+    """
+    history_document_name = models.CharField(max_length=25) #Código da A1 para documentos.
+    history_document_act = models.CharField(max_length=50) #Atividade do documento.
+    history_document_rev = models.CharField(max_length=7)  # Revisão cadastrada do documento
+    history_date = models.DateField()
 
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
@@ -472,6 +484,104 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
                 'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
     list_disc = [disciplinas.count(dc) for dc in all_disc]
     return area_data, area_week, err_data, err_week, list_disc
+
+
+def get_history(description=None, data_inicial=None, data_final=None):
+    tz = tmz('America/Sao_Paulo')
+    week = timedelta(days=6)
+    day = timedelta(days=1)
+    # Se o usuário informar a data inicial e final.
+    if data_inicial and data_final:
+        data_inicial = [int(x) for x in data_inicial.split('-')]
+        date_i = datetime(data_inicial[0], data_inicial[1], data_inicial[2], tzinfo=tz)
+        data_final = [int(x) for x in data_final.split('-')]
+        date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
+        date_range = [date_i, date_f]
+        query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
+    else:
+        query = TbHistory.objects.all().order_by('history_date')
+    if description:
+        if 'externo' in description:
+            query = query.filter(history_document_act__contains='EXT')
+        else:
+            query = query.exclude(history_document_act__contains='EXT')
+    if not query:
+        return [0], [0], [0], [0]
+    # Gráfico de barra com o histórico.
+    date_i = query[0].history_date
+    date_f = query[len(query) - 1].history_date
+    date_w = date_i + week
+    bar_data_in = []  #Quantidade de documentos que entraram.
+    bar_data_out = [] #Quantidade de documentos que sairam.
+    bar_data_dif = [] #Diferança entre entrada e saída.
+    bar_week = []  # Dias da semana para os documentos.
+    if date_w > date_f:
+        date_w = date_f
+    while True:
+        date_range = [date_i, date_w]
+        query_week = query.filter(history_date__range=date_range)
+        data_in = len(query_week.filter(history_document_act__contains='Upload'))
+        data_out = len(query_week.filter(history_document_act__contains='Finalizado'))
+        bar_data_in.append(data_in)
+        bar_data_out.append(data_out)
+        bar_data_dif.append(abs(data_in - data_out))
+        bar_week.append([date_i.day, date_w.day, date_w.month])
+        # Próxima semana
+        date_i = date_w + day
+        date_w += week + day
+        if date_w > date_f:
+            date_w = date_f
+        if date_i > date_f:
+            break
+    return bar_data_in, bar_data_out, bar_data_dif, bar_week
+
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def update_history(self, date=None):
+    """
+    Atualiza o histórico de documentos
+    """
+    time = timezone.localtime(timezone.now())
+    today = time.date()
+    if not date:
+        date = today.strftime('%d/%m/%Y')
+    #busca os documentos em cada atividade
+    ambiente = 'greendocs.a1.ind.br'
+    busca = ((30020, 30024, 'Finalizado'), (30020, 30029, 'Finalizado EXT'),
+             (30020, 30024, 'Upload Responsável'), (30020, 30029, 'Upload Responsável EXT'))
+    for projeto, tipo_item, atividade in busca:
+        url = (f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
+                "camposPesquisa={" f"16:'0|_|Docs de Projeto - {atividade}'"
+                f",'Entrega_realizada':'{date}'"
+                "}&retornaMetadados=True")
+        request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response_doc = request1.json()
+        for document in response_doc:
+            if 'EXT' in document['NomeAtividade']:
+                document_type = ' EXT'
+            else:
+                document_type = ''
+            # Verifica se o documento já foi cadastrado.
+            query = TbHistory.objects.filter(history_document_name=document['Nome_Documento'],
+                                             history_document_rev=document['NumeroRevisao'],
+                                             history_document_act=document['NomeAtividade'])
+            if not query:
+                #Cadastra novo documento
+                query = TbHistory(history_document_name=document['Nome_Documento'], history_document_act=document['NomeAtividade'],
+                                  history_document_rev=document['NumeroRevisao'], history_date=today)
+                query.save()
+                if 'Finalizado' in document['NomeAtividade']:
+                    #Verifica se o documento finalizado já foi cadastrado como upload.
+                    atividade_upload = f'Upload Responsável{document_type}'
+                    query = TbHistory.objects.filter(history_document_name=document['Nome_Documento'],
+                                                     history_document_rev=document['NumeroRevisao'],
+                                                     history_document_act=atividade_upload)
+                    if not query:
+                        #Cadastra o upload no mesmo dia do finalizado.
+                        query = TbHistory(history_document_name=document['Nome_Documento'],
+                                          history_document_act=atividade_upload,
+                                          history_document_rev=document['NumeroRevisao'], history_date=today)
+                        query.save()
 
 
 class ProgressTask(Task):

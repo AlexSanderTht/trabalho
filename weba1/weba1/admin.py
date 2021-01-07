@@ -4,7 +4,7 @@ from django.utils.html import format_html
 
 from .models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors, 
                      TbTipoItem, TbDisciplina, TbFinalidades, TbChaves,
-                     TbListDoc, TbListDocStatus)
+                     TbListDoc, TbListDocStatus, TbHistory)
 
 
 class ErrorsAdmin(admin.ModelAdmin):
@@ -89,6 +89,14 @@ class TbListDocAdmin(admin.ModelAdmin):
         url = f'/admin/weba1/tbdocuments/?id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
+
+class HistoryAdmin(admin.ModelAdmin):
+    model = TbListDoc
+    list_display = ('id', 'history_document_name', 'history_document_act', 'history_document_rev', 'history_date')
+    list_filter = ('history_document_act',)
+    search_fields = ('history_document_name',)
+
+
 admin.site.register(TbReports, ReportsAdmin)
 admin.site.register(TbErrors, ErrorsAdmin)
 admin.site.register(TbDocuments, DocumentsAdmin)
@@ -98,3 +106,4 @@ admin.site.register(TbFinalidades)
 admin.site.register(TbChaves)
 admin.site.register(TbListDoc,TbListDocAdmin)
 admin.site.register(TbListDocStatus)
+admin.site.register(TbHistory, HistoryAdmin)
