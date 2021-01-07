@@ -299,7 +299,7 @@ def update_task_worker(task_id, user='default'):
     return False
 
 
-def cons_tipos():
+def cons_tipos(): #Consulta os tipos item
     return TbTipoItem.objects.all()
 
 
@@ -361,10 +361,10 @@ def update_key(conjunto,bomba): #Atualiza a tabela das chaves com conjunto e bom
 def cadastra_list_doc():
 
     ldocs = ExcelFile(ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))),'static','a1_list_doc.xlsx'))
-    disp = ldocs.parse(sheet_name=1)
-    tipos = ldocs.parse(sheet_name=2)
-    fin = ldocs.parse(sheet_name=3)
-    chaves = ldocs.parse(sheet_name=6)
+    disp = ldocs.parse(sheet_name=1) #Carrega as disciplinas
+    tipos = ldocs.parse(sheet_name=2) #Carrega os tipos itens disponíveis
+    fin = ldocs.parse(sheet_name=3) #Associa as disciplinas à variavel fin
+    chaves = ldocs.parse(sheet_name=6) #Carrega as chaves de bombas e equipamentos
 
     for d in disp.iterrows():
         if not(TbDisciplina.objects.filter(disciplina_pt = d[1][0], disciplina_en = d[1][1], aprovador = d[1][2])):
@@ -385,6 +385,7 @@ def cadastra_list_doc():
         if not(TbChaves.objects.filter(conj = key[1][0], bomb = key[1][1])): #Senão está cadastrado, cadastra
             update_key(key[1][0],key[1][1])
             print(key[1][0],key[1][1])
+    cad_status_list_doc() #Cadastra os status do listdoc
 
 def cad_status_list_doc():
     """
@@ -484,6 +485,17 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
                 'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
     list_disc = [disciplinas.count(dc) for dc in all_disc]
     return area_data, area_week, err_data, err_week, list_disc
+
+def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na semana
+    query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
+    query_week = query.filter(report_id__register_id__tool_id__tool_name=tool_name) #Restringe pela ferramenta listdoc
+    for doc in query_week: #Para cada documento na query semanal
+        qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
+        if qr_err: #Se encontrou o erro
+            for err in qr_err: #Para cada erro na query de erros
+                if err.error_item != 0:  # Se o item de erro for diferente de 0
+                    query_week.exclude(document_id=doc.id) #Retira o ID que não apresenta erro da Query
+    return query_week #Ao final do processo retorna a query com os documentos que apresentam erros
 
 
 def get_history(description=None, data_inicial=None, data_final=None):
