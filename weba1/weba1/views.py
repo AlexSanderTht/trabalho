@@ -24,7 +24,7 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .models import cons_tipos, update_task_worker, dashboards_data
+from .models import cons_tipos, update_task_worker, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
 
@@ -382,9 +382,11 @@ def robodoc_dash(requests):
                                                                               description = description,
                                                                               data_inicial=dia_inicial,
                                                                               data_final=dia_final)
+        bar_data_in, bar_data_out, bar_data_dif, bar_week = get_history(description, dia_inicial, dia_final)
         dict_values = {'list_os':list_os, 'list_disc':list_disc, 'area_week': area_week, 'area_data': area_data,
                        'max_area': max(area_data), 'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data),
-                       'disc_data':disciplinas}
+                       'disc_data':disciplinas, 'bar_data_in':bar_data_in, 'bar_data_out':bar_data_out,
+                       'bar_data_dif':bar_data_dif, 'bar_week':bar_week, 'max_bar':max(bar_data_in)}
         return render(requests, 'robodoc_dashboards.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
