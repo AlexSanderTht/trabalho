@@ -54,7 +54,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.10.0'
+    tool_version = '2.11.0'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -1069,7 +1069,7 @@ class Robodoc(ProgressTask):
             #Verifica se o documento não tem erros pelo A1Verify.
             a1verify_status = 'OK'
             for sub_file in dict_dir[key]:
-                if '0' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
+                if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file or '.zip' in sub_file):
                     a1verify_status = A1Verify(sub_file)
             #Obtem os dados do greendocs.
             try:
