@@ -1559,7 +1559,6 @@ def week_report():
         if mess and ctrl == 1:
             continue #Vai para o próximo após acrescentar mensagem
 
-
     if not(mess):
         if len(codigos) > 0 and solu == len(codigos):
             mess += f'Parabéns! Das {len(codigos)} falhas encontradas, {solu} (todas) foram solucionadas'
