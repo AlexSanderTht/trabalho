@@ -261,11 +261,12 @@
                 <div class="card mb-4"><!-- inicio Área-->
                     <div class="card-header">
                         <i class="fas fa-chart-area mr-1"></i>
-                        Documentos Cadastrados Semanalmente
+                        Documentos Processados Semanalmente
                     </div>
 
                     <div class="card-body"><canvas id="myAreaChart" width="100%" height="30"></canvas></div>
                 </div><!-- fim Área-->
+
                 <div class="row">
                     <div class="col-lg-6"><!-- inicio barra-->
                         <div class="card mb-4">
@@ -284,11 +285,19 @@
                                 Número de Documentos por Disciplina
                             </div>
                             <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
-                            <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
                         </div>
                     </div><!-- fim pizza-->
 
                 </div>
+
+                <div class="card mb-4"><!-- inicio barra2-->
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        Histórico de documentos
+                    </div>
+                    <div class="card-body"><canvas id="myBarChart2" width="100%" height="50"></canvas></div>
+                </div><!-- fim barra2-->
+
                 <div>
                     <div style="clear: both"></div>
                     <center><p>Dúvidas? Entrar em contato..</p></center>
@@ -324,7 +333,7 @@
           data: {
             labels: {{ area_week }},
             datasets: [{
-              label: "Sessions",
+              label: "Documentos",
               lineTension: 0.3,
               backgroundColor: "rgba(2,117,216,0.2)",
               borderColor: "rgba(2,117,216,1)",
@@ -342,7 +351,7 @@
             scales: {
               xAxes: [{
                 time: {
-                  unit: 'date'
+                  unit: 'time'
                 },
                 gridLines: {
                   display: false
@@ -381,7 +390,7 @@
           data: {
             labels: {{ err_week }},
             datasets: [{
-              label: "Revenue",
+              label: "Erros",
               backgroundColor: "rgba(2,117,216,1)",
               borderColor: "rgba(2,117,216,1)",
               data: {{ err_data }},
@@ -435,10 +444,66 @@
           },
         });
     </script>
-    <script>
-        window.setInterval(function (){
-            <!-- Obter a hora atual, e atualizar nos gráficos -->
-        }, 100);
+    <script type="text/javascript">
+        // Set new default font family and font color to mimic Bootstrap's default styling
+        Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+        Chart.defaults.global.defaultFontColor = '#292b2c';
+
+        // Bar Chart Example
+        var ctx = document.getElementById("myBarChart2");
+        var myLineChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: {{ bar_week }},
+            datasets: [{
+              label: "Entradas",
+              backgroundColor: '#ff0',
+              borderColor: '#ff0',
+              data: {{ bar_data_in }},
+            },
+            {
+              label: "Saídas",
+              backgroundColor: '#28a745',
+              borderColor: '#28a745',
+              data: {{ bar_data_out }},
+            },
+            {
+              label: "Diferença",
+              backgroundColor: '#f00',
+              borderColor: '#f00',
+              data: {{ bar_data_dif }},
+            }
+            ],
+          },
+          options: {
+            scales: {
+              xAxes: [{
+                time: {
+                  unit: 'month'
+                },
+                gridLines: {
+                  display: false
+                },
+                ticks: {
+                  maxTicksLimit: 6
+                }
+              }],
+              yAxes: [{
+                ticks: {
+                  min: 0,
+                  max: {{ max_bar }},
+                  maxTicksLimit: 5
+                },
+                gridLines: {
+                  display: true
+                }
+              }],
+            },
+            legend: {
+              display: false
+            }
+          }
+        });
     </script>
 </body>
 </html>
