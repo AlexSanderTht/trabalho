@@ -1069,8 +1069,20 @@ class Robodoc(ProgressTask):
             #Verifica se o documento não tem erros pelo A1Verify.
             a1verify_status = 'OK'
             for sub_file in dict_dir[key]:
-                if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file or '.zip' in sub_file):
+                if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
                     a1verify_status = A1Verify(sub_file)
+                elif '.zip' in sub_file: #Se for um arquivo zipado
+                    zip_path = sub_file.replace('.zip','')
+                    mkdir(zip_path)  # Cria um diretório a parte exclusivo para descompactar esse zip
+                    with ZipFile(sub_file) as myzip: #Abre o arquivo .zip
+                        myzip.extractall(zip_path) #Extrai o arquivo no caminho geral
+                    remove(sub_file) #remove o zip depois de criar a pasta
+                    arqs = [x for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
+                    for arq in arqs: #Verifica arquivo por arquivo
+                        a1verify_status = A1Verify(arq) #Chama a função verify
+                        if a1verify_status != 'OK': #Se o status não for OK, reprova o zip INTEIRO
+                            break #Se um arquivo for reprovado, todos são.
+
             #Obtem os dados do greendocs.
             try:
                 nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc = self.doc_info(nome_doc)
