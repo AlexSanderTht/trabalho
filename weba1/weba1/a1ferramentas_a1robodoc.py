@@ -1098,7 +1098,7 @@ class Robodoc(ProgressTask):
                 status = 'Não Conforme'
                 reason = '-'
                 ratio_error += 1
-                text_error = {'2': (a1verify_status, '')}
+                text_error = {2: (a1verify_status, '')}
                 error = True
             #Realiza o upload e a atualização do documento no greendocs.
             if not error:
@@ -1152,7 +1152,7 @@ class Robodoc(ProgressTask):
                         status = 'Não Conforme'
                         reason = '-'
                         ratio_error += 1
-                        text_error = {'1':(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
+                        text_error = {1:(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
                         error = True
                 except Exception as err:
                     reason = 'sem sucesso'
@@ -1162,8 +1162,12 @@ class Robodoc(ProgressTask):
                     error = True
             if error:
                 # Documento não conforme
+                error_desc = ''
+                for key_error in text_error:
+                    error_desc += f'{text_error[key_error]}, '
                 report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
                                f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
+                               f'Erro: {error_desc}<br>'
                                f'<br>{"-" * 150}<br><br>')
                 report_list += report_text
             c+=1
