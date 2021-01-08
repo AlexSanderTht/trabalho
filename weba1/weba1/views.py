@@ -362,11 +362,12 @@ def robodoc_dash(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
         dia_inicial, dia_final, os_doc, doc_disc, tipo_doc, description = None, None, None, None, None, None
-        list_disc = ('A-Automação' , 'B-Engenharia Básica', 'C-Civil/Estrutura Metálica', 'E-Elétrica',
+        list_disc = ('A-Automação', 'B-Engenharia Básica', 'C-Civil/Estrutura Metálica', 'E-Elétrica',
                      'F-Fabricação', 'G-Geral Administrativo', 'G-Geral Técnico', 'G-Gerenciamento',
                      'I-Instrumentação', 'M-Mecânica', 'M-Montagem', 'M-Tubulação', 'P-Processo',
                      'Q-Qualidade', 'S-Suprimentos')
         list_tipo = [tipo.desc.replace(' ', '%') for tipo in cons_tipos()]
+
         if requests.method == 'POST':
             dia_inicial = requests.POST.get('dia_inicial')
             dia_final = requests.POST.get('dia_final')
@@ -374,11 +375,6 @@ def robodoc_dash(requests):
             doc_disc = requests.POST.get('disc')
             tipo_doc = requests.POST.get('tipo_doc')
             description = requests.POST.get('description')
-            if doc_disc:
-                doc_disc = doc_disc.split('-')
-                doc_disc = f'{doc_disc[0]} - {doc_disc[1]}'
-            if tipo_doc:
-                tipo_doc.replace('%', '')
         area_data, area_week, err_data, err_week, disciplinas, list_os = dashboards_data(tool='Robodoc', os_doc=os_doc,
                                                                               disciplina=doc_disc, tipo_doc=tipo_doc,
                                                                               description = description,
