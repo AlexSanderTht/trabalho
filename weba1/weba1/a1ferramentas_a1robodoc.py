@@ -1079,7 +1079,6 @@ class Robodoc(ProgressTask):
                     remove(sub_file) #remove o zip depois de criar a pasta
                     arqs = [ospath.join(zip_path,x) for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
                     for arq in arqs: #Verifica arquivo por arquivo
-                        print(arq)
                         a1verify_status = A1Verify(arq) #Chama a função verify
                         if a1verify_status != 'OK': #Se o status não for OK, reprova o zip INTEIRO
                             break #Se um arquivo for reprovado, todos são.

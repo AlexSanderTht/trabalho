@@ -28,7 +28,6 @@ def converte(dwg):
     """
     pdfs = [] #Lista dos PDFS convertidos para o arquivo
     dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
-    dsapp.Visible = True #Deixa invisível a aplicação
     pdf = dwg.replace(dwg[-4:], ".pdf")
     dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
     name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
@@ -122,6 +121,7 @@ def verifica(arquivos_pdf):
                                 except Exception as Ex:
                                     err += f"Não foi possível remover o documento: {arquivo_pdf} pela falha: {Ex}. Que apresentou erro na linha: {ln}"
                                 return err
+    return 'OK'
 
 def text_img(file): #Função que extrai texto da imagem 
     img = Image.open(file).convert('L')  # Para converter imagem em PB
