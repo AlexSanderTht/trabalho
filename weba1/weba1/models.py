@@ -419,7 +419,18 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         Filtro para a data final. '2020-12-9'
 
     Returns
-    area_data : list, area_week, err_data, err_week, list_disc
+    area_data : list
+        Lista com a quantidade de documentos.
+    area_week : list
+        Lista com as semanas.
+    err_data : list
+        Lista com quantidade de erros.
+    err_week : list
+        Lista com o intervalo de semanas
+    list_disc : list
+        Lista de disciplinas.
+    list_os : list
+        Lista de OS.
     """
     tz = tmz('America/Sao_Paulo')
     week = timedelta(days=6)
@@ -446,8 +457,8 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     if description:
         query = query.filter(report_id__report_desc = description)
     if not query:
-        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0]
-    #Gráfico de área.
+        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], [0]
+    #Inicialização das variáveis.
     date_i = query[0].report_id.report_time
     date_f = query[len(query) - 1].report_id.report_time
     date_w = date_i + week
@@ -455,8 +466,10 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     area_week = []  #Dias da semana para os documentos.
     err_data = [] #Quantidade de erros por semana.
     err_week = [] #Indicação da semana para os erros.
+    list_os = [] #Lista de OS cadastradas.
     if date_w > date_f:
         date_w = date_f
+    # Gráfico de área.
     while date_i < date_f:
         date_range = [date_i, date_w]
         query_week = query.filter(report_id__report_time__range=date_range)
@@ -465,6 +478,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         #Gráfico de barra
         erros = 0
         for doc in query_week:  # Para cada documento da lista dos recebidos
+            list_os.append(doc.document_os)
             qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
             if qr_err:
                 for err in qr_err:
@@ -484,7 +498,8 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     all_disc = ['A - Automação', 'M - Mecânica', 'C - Civil/Estrutura Metálica', 'E - Elétrica',
                 'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
     list_disc = [disciplinas.count(dc) for dc in all_disc]
-    return area_data, area_week, err_data, err_week, list_disc
+    list_os = set(list_os)
+    return area_data, area_week, err_data, err_week, list_disc, list_os
 
 def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na semana
     query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')

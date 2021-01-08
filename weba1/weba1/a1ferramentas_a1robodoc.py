@@ -33,6 +33,7 @@ from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 
 from .a1ferramentas_a1rev import create_path
+from .a1ferramentas_a1verify import A1Verify
 from .models import  new_report, new_document, update_report, verify_doc_version, ProgressTask
 
 #ambiente = 'a1.hom.greendocs.net'
@@ -53,7 +54,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.10.0'
+    tool_version = '2.11.0'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -1063,72 +1064,112 @@ class Robodoc(ProgressTask):
         for key in dict_dir:
             file = dict_dir[key][0]#primeiro arquivo
             nome_doc, ext = ospath.splitext(ospath.basename(file))
-            num_os = 'Não encontrada'
             time0 = timezone.localtime(timezone.now())
+            reason, status, text_error, error = '-', '-', {}, False
+            #Verifica se o documento não tem erros pelo A1Verify.
+            a1verify_status = 'OK'
+            for sub_file in dict_dir[key]:
+                if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
+                    a1verify_status = A1Verify(sub_file)
+                elif '.zip' in sub_file: #Se for um arquivo zipado
+                    zip_path = sub_file.replace('.zip','')
+                    mkdir(zip_path)  # Cria um diretório a parte exclusivo para descompactar esse zip
+                    with ZipFile(sub_file) as myzip: #Abre o arquivo .zip
+                        myzip.extractall(zip_path) #Extrai o arquivo no caminho geral
+                    remove(sub_file) #remove o zip depois de criar a pasta
+                    arqs = [x for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
+                    for arq in arqs: #Verifica arquivo por arquivo
+                        a1verify_status = A1Verify(arq) #Chama a função verify
+                        if a1verify_status != 'OK': #Se o status não for OK, reprova o zip INTEIRO
+                            break #Se um arquivo for reprovado, todos são.
+                if a1verify_status != 'OK':  # Se o status não for OK, reprova o zip INTEIRO
+                    break  # Se um arquivo for reprovado, todos são.
+
+            #Obtem os dados do greendocs.
             try:
                 nome_doc, num_rev, nome_atividade, num_os, disciplina, tipo_doc = self.doc_info(nome_doc)
-                atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
-                              'Finalizado', 'Finalizado EXT')
-                #Verifica se o documento foi encontrado.
-                if nome_atividade in atividades:
-                    #Altera o fluxo
-                    if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
-                        flx = 'Verificacao_Documentacao_ext'
-                    else:
-                        flx = 'Verificacao_Documentacao'
-                    status = 'OK'
-                    text_error = {}
-                    reason = 'com sucesso'
-                    url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-                           f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
-                    request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                    if not request1.ok:
-                        raise Exception('Erro 14: Falha ao alterar o fluxo.')
-                    # Verifica se o documento já foi finalizado para subir revisão
-                    campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
-                    up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}#upload de multiplos arquivos
-                    if nome_atividade in atividades[2:]:
-                        #Cria nova revisão.
-                        url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                               f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
-                               '&campos={'+campos+'}')
-                        request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                        if not request1.ok:
-                            raise Exception('Erro 15: Falha ao subir revisão')
-                        #Insere arquivo na nova revisão.
-                        urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-                        request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                    else:
-                        #Atualiza os campos.
-                        url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
-                               f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
-                        request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                        if not request1.ok:
-                            raise Exception('Erro 16: Falha ao atualizar campo')
-                        #Atualiza o arquivo da revisão atual.
-                        urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-                        request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                    if not request1.ok:
-                        raise Exception('Erro 17: Falha ao realizar o upload do arquivo.')
-                    ratio_ok += 1
-                    error = False
-                else:
-                    status = 'Não Conforme'
-                    reason = '-'
-                    ratio_error += 1
-                    text_error = {'1':(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
-                    error = True
             except Exception as err:
                 reason = 'sem sucesso'
                 status = 'Falhou'
                 ratio_fail += 1
                 text_error = {0: (err, '')}
                 error = True
-                disciplina, tipo_doc, nome_atividade, num_rev = '-', '-', '-', '-'
+                num_rev, nome_atividade, num_os, disciplina, tipo_doc = '-', '-', '-', '-', '-'
+            #Contabiliza o erro encontrado pelo A1Verify se houver.
+            if a1verify_status != 'OK':
+                status = 'Não Conforme'
+                reason = '-'
+                ratio_error += 1
+                text_error = {2: (a1verify_status, '')}
+                error = True
+            #Realiza o upload e a atualização do documento no greendocs.
+            if not error:
+                try:
+                    atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',
+                                  'Finalizado', 'Finalizado EXT')
+                    #Verifica se o documento foi encontrado.
+                    if nome_atividade in atividades:
+                        #Altera o fluxo
+                        if 'EXT' in nome_atividade or nome_atividade == 'Disponível para informação':
+                            flx = 'Verificacao_Documentacao_ext'
+                        else:
+                            flx = 'Verificacao_Documentacao'
+                        status = 'OK'
+                        text_error = {}
+                        reason = 'com sucesso'
+                        url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                               f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
+                        request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                        if not request1.ok:
+                            raise Exception('Erro 14: Falha ao alterar o fluxo.')
+                        # Verifica se o documento já foi finalizado para subir revisão
+                        campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
+                        up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}#upload de multiplos arquivos
+                        if nome_atividade in atividades[2:]:
+                            #Cria nova revisão.
+                            url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
+                                   f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev+1}&GerarRevisao=SIM'
+                                   '&campos={'+campos+'}')
+                            request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                            if not request1.ok:
+                                raise Exception('Erro 15: Falha ao subir revisão')
+                            #Insere arquivo na nova revisão.
+                            urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                            request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                        else:
+                            #Atualiza os campos.
+                            url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
+                                   f'&TipoItem={self.tipo_item}&RevisaoDocumento={num_rev}' '&campos={'+campos+'}')
+                            request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                            if not request1.ok:
+                                raise Exception('Erro 16: Falha ao atualizar campo')
+                            #Atualiza o arquivo da revisão atual.
+                            urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                            request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                        if not request1.ok:
+                            raise Exception('Erro 17: Falha ao realizar o upload do arquivo.')
+                        ratio_ok += 1
+                        error = False
+                    else:
+                        status = 'Não Conforme'
+                        reason = '-'
+                        ratio_error += 1
+                        text_error = {1:(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
+                        error = True
+                except Exception as err:
+                    reason = 'sem sucesso'
+                    status = 'Falhou'
+                    ratio_fail += 1
+                    text_error = {0: (err, '')}
+                    error = True
             if error:
                 # Documento não conforme
+                error_desc = ''
+                for key_error in text_error:
+                    error_desc += f'{text_error[key_error]}, '
                 report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
                                f'Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {num_os}<br>'
+                               f'Erro: {error_desc}<br>'
                                f'<br>{"-" * 150}<br><br>')
                 report_list += report_text
             c+=1

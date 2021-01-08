@@ -128,7 +128,7 @@ def text_img(file): #Função que extrai texto da imagem
     return text_data
 
 @shared_task(bind=True)
-def A1Verify(arq):
+def A1Verify(self, arq):
     '''
     Função de verificação dos códigos de materiais em isométricos
     Input: STR

@@ -18,4 +18,4 @@ pip install celery-progress==0.0.10
 pip install django-celery==3.3.1
 pip install django-celery-beat==2.0.0
 pip install django-celery-results==1.2.1
-pip install django-windows-tools==0.2.1
+pip install mariadb==1.0.5
