@@ -1082,6 +1082,8 @@ class Robodoc(ProgressTask):
                         a1verify_status = A1Verify(arq) #Chama a função verify
                         if a1verify_status != 'OK': #Se o status não for OK, reprova o zip INTEIRO
                             break #Se um arquivo for reprovado, todos são.
+                if a1verify_status != 'OK':  # Se o status não for OK, reprova o zip INTEIRO
+                    break  # Se um arquivo for reprovado, todos são.
 
             #Obtem os dados do greendocs.
             try:
