@@ -368,7 +368,7 @@ def robodoc_dash(requests):
                      'Q-Qualidade', 'S-Suprimentos')
         list_tipo = [tipo.desc.replace(' ', '%') for tipo in cons_tipos()]
 
-    if requests.method == 'POST':
+        if requests.method == 'POST':
             dia_inicial = requests.POST.get('dia_inicial')
             dia_final = requests.POST.get('dia_final')
             os_doc = requests.POST.get('os')
