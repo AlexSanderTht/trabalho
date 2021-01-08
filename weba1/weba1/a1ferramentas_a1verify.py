@@ -34,24 +34,33 @@ def converte(dwg):
     dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
     name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
     for name in name_list:
-        name = dsdoc.GetSheets()[0].Name  # Model
+        # Obtem o texto do layout se existir, se não obtem o texto do modelo.
         dsdoc.GetSheet(name).Activate()
+        text_manager = dsdoc.GetTextStyleManager()
+        # Aplica o estilo em todos os textos
+        for text_type in text_manager.GetTextStyles():
+            text_type.Activate()
+            text_type.Height = 3.5
+            text_type.Spacing = 0.95
+            text_type.Font = 'Arial'
         # alterar todos os textos para o text_type
         settings = dsapp.GetPrintManager()
         settings.SetSheets([name])
         settings.Printer = 'PDF'
         settings.Quality = 2  # Normal 300dpi
         settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
-        settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+        settings.SetPrintMargins(2, 2, 2, 2)  # Pode dar problema na área de impressão
         settings.Orientation = 0  # Portrait
         settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
         # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-        settings.scaleToFit = True
+        settings.ScaleToFit = True
         settings.PrintOnCenter = True
         settings.PrintSheetLast = True
-        settings.PrintOut(1, pdf.replace(pdf[-4:], f"_{name}.pdf"))  # N copies.
-        dsapp.CloseDocument(dsdoc, False) #Fecha o arquivo que foi convertido
+        settings.HideGeometryOnSheet = False
+        pdf_file = dwg.replace(dwg[-4:], f"_{name}.pdf")
+        settings.PrintOut(1, pdf_file)  # N copies.
         pdfs.append(pdf.replace(pdf[-4:], f"_{name}.pdf"))
+    dsapp.CloseDocument(dwg, False)  # Fecha o arquivo que foi convertido
 
     return pdfs
 
@@ -99,11 +108,11 @@ def verifica(arquivos_pdf):
                             if (word in linha): #Se houver uma das palavras permitidas na mesma linha do zero
                                 break #Quebra o loop das palavras indo para a próxima linha
                             elif word == lista_ex[-1]: #Se varreu tudo e não achou:
-                                err = f"cod errado na linha {ln}"
+                                err = f"cod errado na linha: {ln}"
                                 try:
                                     remove(arquivo_pdf) #remove o arquivo para a pasta dos reprovados
                                 except Exception as ex:
-                                    err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {ex}. Que apresentou erro na linha: {ln}"
+                                    err += f"Não foi possível remover o documento: {arquivo_pdf} pela falha: {ex}. Que apresentou erro na linha: {ln}"
                                 return err
 
                             elif linha == "000000000": #Se a linha for zerada, pode ser um falso positivo
@@ -112,7 +121,7 @@ def verifica(arquivos_pdf):
                                 try: #Tenta mover para a pasta de possíveis falsos positivos
                                     remove(arquivo_pdf) #Move o arquivo para a pasta dos reprovados
                                 except Exception as Ex:
-                                    err += f"Não foi possível remover o documento {arquivo_pdf} pela falha {Ex}. Que apresentou erro na linha: {ln}"
+                                    err += f"Não foi possível remover o documento: {arquivo_pdf} pela falha: {Ex}. Que apresentou erro na linha: {ln}"
                                 return err
 
 def text_img(file): #Função que extrai texto da imagem 
