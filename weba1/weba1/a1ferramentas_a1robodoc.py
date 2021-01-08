@@ -487,7 +487,7 @@ class Robodoc(ProgressTask):
                     text_data = ''
                 if text_data:
                     break
-            #Fecha o documentos que está aberto.
+            #Fecha o documento que está aberto.
             dxf_file = file.replace(file[-4:], '.dxf')
             dsdoc.SaveAs2(dxf_file, 25, True)  # R2013_ASCII_DXF
             dsapp.CloseDocument(dxf_file, False)
@@ -1011,10 +1011,10 @@ class Robodoc(ProgressTask):
                     break
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        response_doc = request1.json()
         #Falha na busca
         if not request1.json() or not request1.ok:
             raise Exception('Erro 11: Falha na busca')
+        response_doc = request1.json()
         #Obtem o número da revisão pelo ID.
         request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -1054,7 +1054,7 @@ class Robodoc(ProgressTask):
             for basename in listdir(self.path):
                 basename = ospath.splitext(basename)[0]
                 if basename not in dict_dir.keys():
-                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path)]})
+                    dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename in file]})
         c=0
         tam = len(dict_dir)
         self.new_progress(tam)
@@ -1077,13 +1077,11 @@ class Robodoc(ProgressTask):
                     with ZipFile(sub_file) as myzip: #Abre o arquivo .zip
                         myzip.extractall(zip_path) #Extrai o arquivo no caminho geral
                     remove(sub_file) #remove o zip depois de criar a pasta
-                    arqs = [x for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
+                    arqs = [ospath.join(zip_path,x) for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
                     for arq in arqs: #Verifica arquivo por arquivo
                         a1verify_status = A1Verify(arq) #Chama a função verify
                         if a1verify_status != 'OK': #Se o status não for OK, reprova o zip INTEIRO
                             break #Se um arquivo for reprovado, todos são.
-                if a1verify_status != 'OK':  # Se o status não for OK, reprova o zip INTEIRO
-                    break  # Se um arquivo for reprovado, todos são.
 
             #Obtem os dados do greendocs.
             try:
