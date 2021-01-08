@@ -28,7 +28,6 @@ def converte(dwg):
     """
     pdfs = [] #Lista dos PDFS convertidos para o arquivo
     dsapp = Dispatch('DraftSight.Application') #Abre o Draft Sight
-    dsapp.AbortRunningCommand() # Aborta os comandos que estariam ocorrendo
     dsapp.Visible = True #Deixa invisível a aplicação
     pdf = dwg.replace(dwg[-4:], ".pdf")
     dsdoc = dsapp.OpenDocument2(dwg, 0, 0)  # Default, Default.
