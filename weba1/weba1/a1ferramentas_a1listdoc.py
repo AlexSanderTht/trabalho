@@ -1467,7 +1467,6 @@ def env_mail(emails, subject, texto, path=None):
     2. subject: Assunto do e-mail, string de linha única;
     3. texto: Texto da mensagem que deseja ser disparada no email;
     4. path: Caminho onde estão os arquivos para upload, o padrão é None.
-    Ao final, a função encerra o servidor, sem retornar valores.
     """
     port = 25  # Porta de envio dos emails automágicos
     smtp_server = "smtp.a1.ind.br"  # Servidor A1
@@ -1500,7 +1499,6 @@ def env_mail(emails, subject, texto, path=None):
     corpo = message.as_string()
     with smtplib.SMTP(smtp_server, port) as server:
         server.sendmail(env_email, emails, corpo.encode("utf-8"))
-        # server.quit() #Fecha o servidor após finalizar
 
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
@@ -1510,7 +1508,7 @@ def task_gera_ld(self, *args, **kwargs):
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
 
-@shared_task(bind=True,name='a1ferramentas_a1listdoc.week_report')
+@shared_task(bind=True,name='weba1.a1ferramentas_a1listdoc.week_report')
 def week_report(self):
     """
     Cria relatórios semanais de quantos documentos chegaram e
@@ -1566,4 +1564,4 @@ def week_report(self):
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail("documentos@a1.ind.br", subject, mess)
+    env_mail(["documentos@a1.ind.br",'marcelo.filho@a1.ind.br'], subject, mess)

@@ -14,7 +14,7 @@ from .models import ProgressTask
 from celery import shared_task
 
 class Verify_PNC(ProgressTask):
-    def __call__(self, *args, **kwargs):
+    def __call__(self):
         """Chama a função que verifica o trabalho dos 
         Projetistas Não-Conforme (PNC).
         """
@@ -31,7 +31,7 @@ class Verify_PNC(ProgressTask):
             raise Exception(f"Erro na cenexão com o DB: {e}")
     
         #self.cad_dia() #Chama a função que lê os TXT com os dados dos usuários
-        return self.run(*args, **kwargs)
+        return self.run()
         
     def form_h(self,h):
         return self.ar(h.split(':')[0])+':'+self.ar(h.split(':')[1])
@@ -287,6 +287,6 @@ class Verify_PNC(ProgressTask):
                         self.cur.execute("""INSERT INTO tb_verify_h_mes (tb_verify_h_mes_mes,tb_verify_h_mes_user,
                                          tb_verify_h_mes_horas) VALUES (?,?,?)""",([dado[2].strftime("%b/%Y"),nome,total]))
                         
-@shared_task(bind=True, base=Verify_PNC, name='weba1.verify_pnc.cad_dia')
+@shared_task(bind=True, base=Verify_PNC, name='a1ferramentas_a1_verify_pnc.task_verify_pnc')
 def task_verify_pnc(self):
     return self.cad_dia()
