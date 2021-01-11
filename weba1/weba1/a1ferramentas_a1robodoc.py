@@ -1079,6 +1079,7 @@ class Robodoc(ProgressTask):
                 num_rev, nome_atividade, num_os, disciplina, tipo_doc = '-', '-', '-', '-', '-'
 
             #Verifica se o documento não tem erros pelo A1Verify.
+            """
             a1verify_status = 'OK'
             if num_os == '2121':
                 for sub_file in dict_dir[key]:
@@ -1104,6 +1105,8 @@ class Robodoc(ProgressTask):
                 ratio_error += 1
                 text_error = {2: (a1verify_status, '')}
                 error = True
+            """
+
             #Realiza o upload e a atualização do documento no greendocs.
             if not error:
                 try:
