@@ -91,9 +91,9 @@ def verifica(arquivos_pdf):
             #try: #Tenta ler o texto da imagem
             try:
                 t = text_img(fileimg) #Recebe o texto total da imagem fornecida
-            except:
+            except Exception as err:
                 t = "Erro de conversão do texto 000000000"
-                return 'OK' #Se deu erro de conversão ignora... Eles vão subir mesmo assim, ninguém liga
+                return err
 
             linhas = t.split("\n")
             for linha in linhas: #Varre as linhas da legenda
