@@ -1098,7 +1098,7 @@ class Robodoc(ProgressTask):
                         break  # Se um arquivo for reprovado, todos são.
 
             #Contabiliza o erro encontrado pelo A1Verify se houver.
-            if a1verify_status != 'OK':
+            if a1verify_status != 'OK' and not('Conversão:' in a1verify_status): #Ignora erros de conversão
                 status = 'Não Conforme'
                 reason = '-'
                 ratio_error += 1
