@@ -474,7 +474,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         date_range = [date_i, date_w]
         query_week = query.filter(report_id__report_time__range=date_range)
         area_data.append(len(query_week))
-        area_week.append([date_w.day, date_w.month])
+        area_week.append(date_w.strftime('%d/%m'))
         #Gráfico de barra
         erros = 0
         for doc in query_week:  # Para cada documento da lista dos recebidos
@@ -485,7 +485,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
                     if err.error_item != 0:  # Se o item de erro for diferente de 0
                         erros += 1  # Acrescenta um erro
         err_data.append(erros)
-        err_week.append([date_i.day, date_w.day, date_w.month])
+        err_week.append(date_i.strftime('%d/%m')+' - '+date_w.strftime('%d/%m'))
         #Próxima semana
         date_i = date_w + day
         date_w += week + day
@@ -552,7 +552,7 @@ def get_history(description=None, data_inicial=None, data_final=None):
         bar_data_in.append(data_in)
         bar_data_out.append(data_out)
         bar_data_dif.append(abs(data_in - data_out))
-        bar_week.append([date_i.day, date_w.day, date_w.month])
+        bar_week.append(date_i.strftime('%d/%m')+' - '+date_w.strftime('%d/%m'))
         # Próxima semana
         date_i = date_w + day
         date_w += week + day
