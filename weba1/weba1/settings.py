@@ -166,7 +166,7 @@ CELERY_BEAT_SCHEDULE = {
     #    'schedule': crontab(minute=56, hour=7),
     #},
     'listdoc-weekly-report':{
-        'task':'a1ferramentas_a1_verify_pnc.task_verify_pnc',
-        'schedule': crontab(minute=39, hour=8),
+        'task':'weba1.a1ferramentas_a1listdoc.week_report',
+        'schedule': crontab(minute=49, hour=8),
     }
 }
