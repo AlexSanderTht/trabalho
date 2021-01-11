@@ -222,7 +222,7 @@
                                     <select id="disc" name="disc" class="form-control" style="width: 250px; margin-left: 1px ">
                                         <option value="">Todas</option>
                                         {% for x in list_disc %}
-                                            <option value={{ x }}>{{ x }}</option>
+                                            <option value="{{ x }}">{{ x }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -244,11 +244,11 @@
                             <div class="col-6 col-sm-2">
                                 <div class="form-group"style= "align-items: left; text-align: left; ">
                                     <label for="tipo_doc"> Tipo de documento: </label>
-                                    <input list="tipo_docs" name="tipo_doc" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
+                                    <input type="text" list="tipo_docs" name="tipo_doc" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
                                     <datalist id="tipo_docs">
                                         <option value="">Todas</option>
                                         {% for x in list_tipo %}
-                                            <option value={{ x }}>{{ x }}</option>
+                                            <option value="{{ x }}">{{ x }}</option>
                                         {% endfor %}
                                     </datalist>
                                 </div>
@@ -333,11 +333,17 @@
         Chart.defaults.global.defaultFontColor = '#292b2c';
 
         // Area Chart Example
+
+        var week_list = [];
+        {% for x in area_week %}
+            week_list.push("{{ x }}")
+        {% endfor %}
+
         var ctx = document.getElementById("myAreaChart");
         var myLineChart = new Chart(ctx, {
           type: 'line',
           data: {
-            labels: {{ area_week }},
+            labels: week_list,
             datasets: [{
               label: "Documentos",
               lineTension: 0.3,
@@ -356,9 +362,7 @@
           options: {
             scales: {
               xAxes: [{
-                time: {
-                  unit: 'time'
-                },
+                type: 'category',
                 gridLines: {
                   display: false
                 },
@@ -390,11 +394,16 @@
         Chart.defaults.global.defaultFontColor = '#292b2c';
 
         // Bar Chart Example
+        var week_list = [];
+        {% for x in err_week %}
+            week_list.push("{{ x }}")
+        {% endfor %}
+
         var ctx = document.getElementById("myBarChart");
         var myLineChart = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: {{ err_week }},
+            labels: week_list,
             datasets: [{
               label: "Erros",
               backgroundColor: "rgba(2,117,216,1)",
@@ -456,11 +465,16 @@
         Chart.defaults.global.defaultFontColor = '#292b2c';
 
         // Bar Chart Example
+        var week_list = [];
+        {% for x in err_week %}
+            week_list.push("{{ x }}")
+        {% endfor %}
+
         var ctx = document.getElementById("myBarChart2");
         var myLineChart = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: {{ bar_week }},
+            labels: week_list,
             datasets: [{
               label: "Entradas",
               backgroundColor: '#ff0',
