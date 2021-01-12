@@ -16,6 +16,8 @@ from time import strftime
 from django_celery_results.models import TaskResult
 from celery import shared_task
 from .celery_setup import app
+from datetime import datetime
+
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -26,7 +28,7 @@ from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
-from datetime import datetime
+from .a1pro.query import Query
 
 
 def upload(path):
@@ -430,3 +432,9 @@ def convertdocs(requests):
                 return redirect('/app/convertdocs/bar')
         return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def query_test(requests):
+    if requests.method == 'POST':
+        return HttpResponse('2121')
+    return render(requests, 'query.html')
