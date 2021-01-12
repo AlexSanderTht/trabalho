@@ -165,4 +165,5 @@ CELERY_BEAT_SCHEDULE = {
     #    'task': 'weba1.a1ferramentas_a1_verify_pnc.cad_dia',
     #    'schedule': crontab(minute=4, hour=8),
     #},
+
 }
