@@ -1104,6 +1104,7 @@ class Robodoc(ProgressTask):
                 ratio_error += 1
                 text_error = {2: (a1verify_status, '')}
                 error = True
+
             #Realiza o upload e a atualização do documento no greendocs.
             if not error:
                 try:

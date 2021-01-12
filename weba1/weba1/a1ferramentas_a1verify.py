@@ -60,6 +60,7 @@ def converte(dwg):
         pdfs.append(pdf.replace(pdf[-4:], f"_{name}.pdf"))
     dsapp.CloseDocument(dwg, False)  # Fecha o arquivo que foi convertido
 
+
     return pdfs
 
 
