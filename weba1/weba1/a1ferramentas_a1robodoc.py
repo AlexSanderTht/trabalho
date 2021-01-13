@@ -1103,11 +1103,9 @@ class Robodoc(ProgressTask):
                 reason = '-';
                 ratio_error += 1
                 text_error = a1verify_status
-                print(text_error)
                 if a1verify_status.get(2):  # Caso o erro 2 seja retornado pelo status do verify
                     error = True
-            else:
-                print('passou')
+
 
             #Realiza o upload e a atualização do documento no greendocs.
             if not error:
