@@ -109,9 +109,9 @@ def converte(dwg):
     settings.PrintOnCenter = True
     settings.PrintSheetLast = True
     settings.HideGeometryOnSheet = False
-    pdf_file = dwg.replace(dwg[-4:], f"_{name}.pdf")
+    pdf_file = dwg.replace(dwg[-4:], ".pdf")
     settings.PrintOut(1, pdf_file)  # N copies.
-    pdfs.append(pdf.replace(pdf[-4:], f"_{name}.pdf"))
+    pdfs.append(pdf.replace(pdf[-4:], f".pdf"))
 
     # Fecha todos os documentos que tem o mesmo nome básico.
     time_close = time()
@@ -126,12 +126,17 @@ def converte(dwg):
         if type(doc_list) != list:
             doc_list = [doc_list]
         for close_this in doc_list:
-            print(close_this)
-            if close_this:
-                if ospath.basename(dwg) in close_this:
-                    dsapp.CloseDocument(close_this, False)
-                    done = False
-
+            for c in close_this[::-1]:
+                print(c.GetPathName())
+                if c.GetPathName():
+                    if ospath.basename(dwg) in c.GetPathName():
+                        dsapp.CloseDocument(c.GetPathName(), False)
+                        done = False
+                    elif 'NONAME_0' in c.GetPathName():
+                        done = True
+                        break
+            if done:
+                break
 
     return pdfs
 
