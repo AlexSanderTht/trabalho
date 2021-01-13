@@ -17,6 +17,7 @@ from django_celery_results.models import TaskResult
 from celery import shared_task
 from .celery_setup import app
 from datetime import datetime
+from json import dumps
 
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
@@ -436,5 +437,8 @@ def convertdocs(requests):
 
 def query_test(requests):
     if requests.method == 'POST':
-        return HttpResponse('2121')
+        con = requests.POST.get('con')
+        query = requests.POST.get('query')
+        data = Query(con).select(query)
+        return JsonResponse({x:list(data[x]) for x in range(len(data))})
     return render(requests, 'query.html')
