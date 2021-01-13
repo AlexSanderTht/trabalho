@@ -26,7 +26,7 @@ base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.ab
 poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
 pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
 
-def verify_text(t):
+def verify_text(t,arquivo_pdf):
     """
     Executa a verificação completa no texto recebido da imagem de cada página
     Input: STR
@@ -152,14 +152,14 @@ def verifica(arquivos_pdf):
                 t = text_img(fileimg) #Recebe o texto total da imagem fornecida
             except Exception as err:
                 t = "Erro de conversão do texto 000000000"
-                return err
+                return {0: (f'{t}: {err}', '')}
 
-            status = verify_text(t)
+            status = verify_text(t,arquivo_pdf)
             if status == 'OK':
                 continue #Verifica o próximo
             else: #Senão retorna o erro
-                return status
-    return 'OK'
+                return {2: (f'{t}: {status}', '')}
+    return {} #Retorna dicionário vazio indicando que não há erro
 
 def text_img(file): #Função que extrai texto da imagem 
     img = Image.open(file).convert('L')  # Para converter imagem em PB
