@@ -1523,8 +1523,8 @@ def week_report(self):
     tz = tmz('America/Sao_Paulo')  # Declara a timezone
     date_f = (datetime.strftime(datetime.now(), "%Y-%m-%d")).split('-')  # A data final de consulta é hoje
     final = datetime(int(date_f[0]), int(date_f[1]), int(date_f[2]), tzinfo=tz)
-    date_i = final - timedelta(days=7)  # A data inicial é uma semana atrás
-    date_range = [date_i, date_f]  # Intervalo entre as datas de início e fim
+    date_i = (datetime.strftime(final - timedelta(days=7), "%Y-%m-%d")).split('-')  # A data inicial é uma semana atrás
+    date_range = [datetime(int(date_i[0]), int(date_i[1]), int(date_i[2]), tzinfo=tz), date_f]  # Intervalo entre as datas de início e fim
     codigos = cons_week_err('A1_List_Doc',date_range);cod = '' #Realiza consulta à TB documents
     subject = f'Relatório semanal das falhas do ListDoc de {date_i} à {date_f}'
     solu = 0 #Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
