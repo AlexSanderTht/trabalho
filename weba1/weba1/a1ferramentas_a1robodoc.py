@@ -1079,7 +1079,7 @@ class Robodoc(ProgressTask):
                 num_rev, nome_atividade, num_os, disciplina, tipo_doc = '-', '-', '-', '-', '-'
 
             #Verifica se o documento não tem erros pelo A1Verify.
-            """
+
             a1verify_status = 'OK'
             if num_os == '2121':
                 for sub_file in dict_dir[key]:
@@ -1099,13 +1099,12 @@ class Robodoc(ProgressTask):
                         break  # Se um arquivo for reprovado, todos são.
 
             #Contabiliza o erro encontrado pelo A1Verify se houver.
-            if a1verify_status != 'OK':
-                status = 'Não Conforme'
-                reason = '-'
-                ratio_error += 1
-                text_error = {2: (a1verify_status, '')}
-                error = True
-            """
+            if a1verify_status: #Se o status não for um dicionário vazio
+                status = 'Não Conforme';reason = '-';ratio_error += 1
+                text_error = a1verify_status
+                if a1verify_status.get(2): #Caso o erro 2 seja retornado pelo status do verify
+                    error = True
+
 
             #Realiza o upload e a atualização do documento no greendocs.
             if not error:
