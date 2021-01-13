@@ -1018,7 +1018,7 @@ class Robodoc(ProgressTask):
         #Obtem o número da revisão pelo ID.
         request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        if not request_id.ok:
+        if not request_id.json() or not request_id.ok:
             raise Exception('Erro 12: Falha ao obter o número da revisão.')
         num_rev = int(request_id.json()['Numero_Revisao'])
         if not num_rev:
@@ -1106,7 +1106,6 @@ class Robodoc(ProgressTask):
                 text_error = a1verify_status
                 if a1verify_status.get(2):  # Caso o erro 2 seja retornado pelo status do verify
                     error = True
-
 
             #Realiza o upload e a atualização do documento no greendocs.
             if not error:
