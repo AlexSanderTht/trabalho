@@ -430,3 +430,25 @@ def convertdocs(requests):
                 return redirect('/app/convertdocs/bar')
         return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def a1pro(requests):
+    #Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            pass   
+        return render(requests, 'a1pro/a1pro.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def cadastra_os(requests):
+    #Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            pass   
+        return render(requests, 'a1pro/cadastra_os.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')

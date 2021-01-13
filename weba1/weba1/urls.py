@@ -17,7 +17,7 @@ from django.contrib import admin
 from django.urls import path, include
 from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,
                     a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro, dash, app,
-                    completa_tip, convertdocs, robodoc_dash)
+                    completa_tip, convertdocs, robodoc_dash, a1pro, cadastra_os)
 
 urlpatterns = [
     path('', home),
@@ -45,4 +45,6 @@ urlpatterns = [
     path('app/listdoc/bar', download, name='listdoc_bar'),
     path('app/dashboard/', dash, name='dashboards'),
     path('app/robodoc/dashboard/', robodoc_dash, name='robodoc_dashboards'),
+    path('app/a1pro/', a1pro, name='a1pro'),
+    path('app/a1pro/cadastra_os', cadastra_os, name='cadastra_os'),
 ]
