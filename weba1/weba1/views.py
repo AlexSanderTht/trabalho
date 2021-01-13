@@ -435,6 +435,7 @@ def convertdocs(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
+
 def query_test(requests):
     if requests.method == 'POST':
         con = requests.POST.get('con')
@@ -442,3 +443,25 @@ def query_test(requests):
         data = Query(con).select(query)
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     return render(requests, 'query.html')
+
+def a1pro(requests):
+    #Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            pass   
+        return render(requests, 'a1pro/a1pro.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def cadastra_os(requests):
+    #Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            pass   
+        return render(requests, 'a1pro/cadastra_os.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+

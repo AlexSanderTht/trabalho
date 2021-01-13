@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -24,11 +25,9 @@
     </script>
 </head>
 <body>
-    <label for="b0" id="l0">OS selecionada...</label>
-    <button type="button" id="b0" onclick="select()">Verifica OS</button>
-    <input type="text" id="query" placeholder="SQL query";>
-
-
+    {% include 'query_base.html' %}
+    {% block content %}
+    {% endblock %}
 </body>
 
 </html>
