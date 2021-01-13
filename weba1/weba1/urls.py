@@ -15,9 +15,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,
-                    a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro, dash, app,
-                    completa_tip, convertdocs, robodoc_dash)
+from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,completa_tip,
+                    a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, convertdocs, robodoc_dash)
 
 urlpatterns = [
     path('', home),
