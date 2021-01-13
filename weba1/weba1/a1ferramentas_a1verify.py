@@ -141,7 +141,7 @@ def A1Verify(arq):
         try:
             pdfs = converte(arq)
         except Exception as Ex:
-            return return {0: (f'Erro: {Ex}', '')}
+            return {0: (f'Erro: {Ex}', '')}
     else: #Se não for DWG, com certeza é PDF
         pdfs = []
         pdfs.append(arq)
