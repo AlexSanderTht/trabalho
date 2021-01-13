@@ -157,8 +157,10 @@ def verifica(arquivos_pdf):
             status = verify_text(t,arquivo_pdf)
             if status == 'OK':
                 continue #Verifica o próximo
-            else: #Senão retorna o erro
+            elif 'cod errado na linha:' in status:
                 return {2: (f'{t}: {status}', '')}
+            else: #Senão retorna o erro
+                return {0: (f'{t}: {status}', '')}
     return {} #Retorna dicionário vazio indicando que não há erro
 
 def text_img(file): #Função que extrai texto da imagem 
