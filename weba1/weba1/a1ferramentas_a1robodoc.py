@@ -1080,7 +1080,7 @@ class Robodoc(ProgressTask):
 
             #Verifica se o documento não tem erros pelo A1Verify.
 
-            a1verify_status = 'OK'
+            a1verify_status = {}
             if num_os == '2121':
                 for sub_file in dict_dir[key]:
                     if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
@@ -1093,9 +1093,9 @@ class Robodoc(ProgressTask):
                         arqs = [ospath.join(zip_path,x) for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
                         for arq in arqs: #Verifica arquivo por arquivo
                             a1verify_status = A1Verify(arq) #Chama a função verify
-                            if a1verify_status != 'OK': #Se o status não for OK, reprova o zip INTEIRO
+                            if a1verify_status != {}: #Se o status não for OK, reprova o zip INTEIRO
                                 break #Se um arquivo for reprovado, todos são.
-                    if a1verify_status != 'OK':  # Se o status não for OK, reprova o upload
+                    if a1verify_status != {}:  # Se o status não for OK, reprova o upload
                         break  # Se um arquivo for reprovado, todos são.
 
             #Contabiliza o erro encontrado pelo A1Verify se houver.
