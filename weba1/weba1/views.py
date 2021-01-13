@@ -288,39 +288,6 @@ def listdoc(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
-def a1verify(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
-        if requests.method == 'POST':
-            path1 = upload(requests.FILES.getlist('fail_files'))
-            path2 = upload(requests.FILES.getlist('cod_files'))
-            if path1:
-                pass
-                #task = verify.delay(path1)
-                #requests.session['task_id'] = task.task_id
-                #return render(requests, 'bar.html', {'task_id': task.task_id})
-            elif path2:
-                pass
-                #task = verify_cod.delay(path2)
-                #requests.session['task_id'] = task.task_id
-                #return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'a1verify.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-
-def a1load(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
-        if requests.method == 'POST':
-            file1 = upload(requests.FILES.get('file1'))
-            file2 = upload(requests.FILES.get('file2'))
-            # task = ler.delay(file1, file2)
-            # requests.session['task_id'] = task.task_id
-            # return render(requests, 'bar.html', {'task_id': task.task_id})
-        return render(requests, 'a1load.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-
 def a1list(requests):
     user_info = verify_user(requests)
     if user_info:
@@ -337,6 +304,7 @@ def a1list(requests):
             return redirect('/app/a1list/bar')
         return render(requests, 'a1list.html', {'task_id':None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 def dash(requests):
     user_info = verify_user(requests)

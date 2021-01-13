@@ -50,7 +50,6 @@ def inter_h(entrada, saida):
         hora = str(int(hora) - 1)  # Desconta 1h de almoço
 
     h_dia = ar(hora) + ":" + ar(minu)
-
     return h_dia, int(hora), int(minu)
 
 def cad_dia():
