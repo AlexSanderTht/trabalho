@@ -54,7 +54,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.11.2'
+    tool_version = '2.11.5'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -1079,6 +1079,7 @@ class Robodoc(ProgressTask):
                 num_rev, nome_atividade, num_os, disciplina, tipo_doc = '-', '-', '-', '-', '-'
 
             #Verifica se o documento não tem erros pelo A1Verify.
+
             a1verify_status = 'OK'
             if num_os == '2121':
                 for sub_file in dict_dir[key]:

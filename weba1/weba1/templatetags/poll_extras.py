@@ -9,4 +9,8 @@ def update_bar(value):
 
 @register.filter(name='to_json')
 def to_json(value):
-    return json.dumps([x for x in value])
+    return json.dumps(value)
+
+@register.filter(name='format')
+def format(value):
+    return value.replace(' ', '%')
