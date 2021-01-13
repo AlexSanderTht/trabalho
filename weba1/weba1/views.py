@@ -317,7 +317,7 @@ def dash(requests):
             os_d = requests.POST.get('os')
             
         agr = datetime.strftime(datetime.now(),'%H:%M:%S') #Tempo da atualização
-        area_data, area_week, err_data, err_week, list_disc = dashboards_data(tool='A1_List_Doc', os_doc=os_d,description=function,
+        area_data, area_week, err_data, err_week, list_disc, oss = dashboards_data(tool='A1_List_Doc', os_doc=os_d,description=function,
                                                                               data_inicial=dia_inicial,data_final=dia_final)
         
         dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data), 'os':os_d,'time_now':agr,

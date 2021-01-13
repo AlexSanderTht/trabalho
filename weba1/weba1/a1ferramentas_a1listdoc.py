@@ -26,11 +26,11 @@ from email.mime.text import MIMEText
 from email import encoders
 from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report, cons_week_err
+from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.6.1 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.6.2 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):

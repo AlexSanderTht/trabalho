@@ -294,10 +294,14 @@
 
         // Area Chart Example
         var ctx = document.getElementById("myAreaChart");
+        var week_list = [];
+        {% for x in err_week %}
+            week_list.push("{{ x }}")
+        {% endfor %}
         var myLineChart = new Chart(ctx, {
           type: 'line',
           data: {
-            labels: {{ area_week }},
+            labels: week_list,
             datasets: [{
               label: "Documentos Cadastrados",
               lineTension: 0.5,
@@ -351,10 +355,14 @@
 
         // Bar Chart Example
         var ctx = document.getElementById("myBarChart");
+        var week_list = [];
+        {% for x in err_week %}
+            week_list.push("{{ x }}")
+        {% endfor %}
         var myLineChart = new Chart(ctx, {
           type: 'bar',
           data: {
-            labels: {{ err_week }},
+            labels: week_list,
             datasets: [{
               label: "Erros em documentos",
               backgroundColor: "rgba(2,117,216,1)",
