@@ -26,11 +26,11 @@ from email.mime.text import MIMEText
 from email import encoders
 from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
-from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report, cons_week_err
+from models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.6.0 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.6.1 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -1467,7 +1467,6 @@ def env_mail(emails, subject, texto, path=None):
     2. subject: Assunto do e-mail, string de linha única;
     3. texto: Texto da mensagem que deseja ser disparada no email;
     4. path: Caminho onde estão os arquivos para upload, o padrão é None.
-    Ao final, a função encerra o servidor, sem retornar valores.
     """
     port = 25  # Porta de envio dos emails automágicos
     smtp_server = "smtp.a1.ind.br"  # Servidor A1
@@ -1500,7 +1499,6 @@ def env_mail(emails, subject, texto, path=None):
     corpo = message.as_string()
     with smtplib.SMTP(smtp_server, port) as server:
         server.sendmail(env_email, emails, corpo.encode("utf-8"))
-        # server.quit() #Fecha o servidor após finalizar
 
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
@@ -1510,8 +1508,8 @@ def task_gera_ld(self, *args, **kwargs):
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
 
-@shared_task(bind=True)
-def week_report():
+@shared_task(bind=True,name='weba1.a1ferramentas_a1listdoc.week_report')
+def week_report(self):
     """
     Cria relatórios semanais de quantos documentos chegaram e
     """
@@ -1525,12 +1523,12 @@ def week_report():
     tz = tmz('America/Sao_Paulo')  # Declara a timezone
     date_f = (datetime.strftime(datetime.now(), "%Y-%m-%d")).split('-')  # A data final de consulta é hoje
     final = datetime(int(date_f[0]), int(date_f[1]), int(date_f[2]), tzinfo=tz)
-    date_i = final - timedelta(days=7)  # A data inicial é uma semana atrás
-    date_range = [date_i, date_f]  # Intervalo entre as datas de início e fim
+    date_i = (datetime.strftime(final - timedelta(days=7), "%Y-%m-%d")).split('-')  # A data inicial é uma semana atrás
+    date_range = [datetime(int(date_i[0]), int(date_i[1]), int(date_i[2]), tzinfo=tz), final]  # Intervalo entre as datas de início e fim
     codigos = cons_week_err('A1_List_Doc',date_range);cod = '' #Realiza consulta à TB documents
-    subject = f'Relatório semanal das falhas do ListDoc de {date_i} à {date_f}'
+    subject = f'Relatório semanal das falhas do ListDoc de {"/".join(date_i[::-1])} à {"/".join(date_f[::-1])}'
     solu = 0 #Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
-    bar = '\n--------------------------------------------------------------------------------------\n'
+    bar = '\n--------------------------------------------------------------------------------------\n'; mess = ''
 
     for cod in codigos: #Para cada um dos códigos encontrados
         mess = '';ctrl = 0
@@ -1566,4 +1564,4 @@ def week_report():
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail("documentos@a1.ind.br", subject, mess)
+    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess)
