@@ -414,19 +414,17 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
             if button:
-                task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
+                task = task_gera_ld.delay(path, ambiente, user, 'gera')
             requests.session['context'] = {'task_id': task.task_id, 'image': img_template}
             return redirect('/app/listdoc/bar')
 
-        dict_values = {'os': list_os, 'tipo': list_tipo, 'task_id': None}
-        return render(requests, 'listdoc.html', dict_values)
+        return render(requests, 'listdoc.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def cad_templates(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
         list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-        list_proj = [() for]
         list_os = [2121, 2123, 2140]
         if requests.method == 'POST':
             button = requests.POST.get('Confirmar')
@@ -436,7 +434,7 @@ def cad_templates(requests):
             user = requests.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
             if button:
-                task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
+                task = task_gera_ld.delay(ambiente, user, 'gera')
             requests.session['context'] = {'task_id': task.task_id, 'os': list_os, 'tipo': list_tipo}
             return redirect('/app/listdoc/bar')
 

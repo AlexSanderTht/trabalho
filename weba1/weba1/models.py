@@ -654,14 +654,24 @@ def cad_crop(tem_id,atributo,pos):
     qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_x2=pos[1],crop_y1=pos[2],crop_y2=pos[3])
     qr.save()  # Salva a query executada
 
-
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def cons_template(os,ambiente,nome_template):
     """
     Essa função retorna um dicionário do template selecionado para verificação
     """
     cons_temp = TbTemplates.objects.filter(template_os=os).filter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
+    id = cons_temp[0]
+    cons_crops = TbCrops.objects.filter(crop_id=id) #Filtra os cortes com ID daquele template
+    atributos = [cr[2] for cr in cons_crops] #Cria lista dos atributos do corte em questão
+    coords = list()#Cria lista de coordenadas em que o corte se ajusta
+    for crop in cons_crops:
+        coords.append([crop[3],crop[4],crop[5],crop[6]]) #Incrementa uma lista na lista de posições
 
+    dict_cortes = {};i = 0 #Cria dicionário dos cortes
+    for atrib in atributos:
+        dict_cortes[atrib] = coords[i]; i+=1 #Popula o dicionário e incrementa uma posição na lista das coordenadas
 
+    return dict_cortes #Retorna o dicionário dos cortes
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def update_history(self, date=None):
