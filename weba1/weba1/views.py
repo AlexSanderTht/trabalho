@@ -24,9 +24,11 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
+from .a1ferramentas_a1verify import converte
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
+from PIL import Image
 
 
 def upload(path):
@@ -397,4 +399,35 @@ def convertdocs(requests):
                 requests.session['context'] = {'task_id':task.task_id}
                 return redirect('/app/convertdocs/bar')
         return render(requests, 'convertdocs.html', {'task_id' : None})
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def templates(requests):
+    user_info = verify_user(requests)
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    poppler_path = os.path.join(base_dir, 'poppler-0.68.0', 'bin')
+    if user_info[2] in ('sea', 'doc'):
+        list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
+        list_proj = [() for ]
+        list_os = [2121, 2123, 2140]
+        if requests.method == 'POST':
+            path = upload([file for key, file in requests.FILES.items()])
+            pdf = converte(path) #Converte o dwg enviado para pdf e depois para imagem
+            pages = convert_from_path(arquivo_pdf, poppler_path=poppler_path)  # Converte pdf para imagem
+            fileimg = os.path.basename(pdf).replace(pdf[-4:],'.jpeg')  # Cria a imagem da página 'c'
+            arq_pgs.append(fileimg)  # Adiciona página às páginas do arquivo
+            page.save(fileimg, "JPEG")
+            img_template = Image.open(pdf).convert('L')
+
+            button = requests.POST.get('Confirmar')
+            os_doc = requests.POST.get('os')
+            tipo_item = requests.POST.get('tipo_item')
+            user = requests.session.get('username')
+            ambiente = 'greendocs.a1.ind.br'
+            if button:
+                task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
+            requests.session['context'] = {'task_id': task.task_id, 'os': list_os, 'tipo': list_tipo}
+            return redirect('/app/listdoc/bar')
+
+        dict_values = {'os': list_os, 'tipo': list_tipo, 'task_id': None}
+        return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

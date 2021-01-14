@@ -118,6 +118,31 @@ class TbHistory(models.Model):
     history_date = models.DateField()
 
 
+class TbTemplates(models.Model):
+    """
+    Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
+    """
+    template_ambiente = models.CharField(max_length=50) #Ambiente de cadastro, pode ser nome, depois relaciona
+    template_os = models.CharField(max_length=10) #Os do documento em questão, após migração linkar com ID_OS
+    template_path = models.CharField(max_length=250) #Caminho do template
+    template_nome = models.CharField(max_length=50) #Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
+    template_user = models.CharField(max_length=50) #Usuário que cadastrou aquele template
+    template_tipo_item = models.CharField(max_length=50) #Tipo item daquele cadastro dentro do ambiente
+    template_data = models.DateField() #Data de cadastro
+
+
+class TbCrops(models.Model):
+    """
+    Armazena o corte do template em questão, com as posições e a propriedade
+    """
+    crop_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
+    crop_atributo = models.CharField(max_length=50) #Atributo daquele campo em questão
+    crop_x1 = models.IntegerField() #Posição inicial em X (Horizontal) do corte
+    crop_x2 = models.IntegerField() #Posição final em X (Horizontal) do corte
+    crop_y1 = models.IntegerField() #Posição inicial em Y (Vertical) do corte
+    crop_y2 = models.IntegerField() #Posição final em Y (Vertical) do corte
+
+
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
 
     if rep_path == None:
@@ -561,6 +586,61 @@ def get_history(description=None, data_inicial=None, data_final=None):
         if date_i > date_f:
             break
     return bar_data_in, bar_data_out, bar_data_dif, bar_week
+
+
+def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
+    """
+    Cadastra o template em questão tendo como base os inputs: (Parameters)
+    ----------
+    ambiente: STR
+        Ambiente de projeto selecionado (engenharia, WestRock, etc...)
+    os : STR
+        Código da ordem de serviço escolhido pelo usuário.
+    path : STR
+        Caminho do template cadastrado no servidor.
+    nome: STR
+        Nome do template fornecido pelo usuário
+    user : STR
+        Usuário que cadastrou o documento.
+    tipo_item : STR
+        Código do greendocs para o tpo de item a ser cadastrado, por padrão é documento externo.
+    cortes : DICT
+        Dicionário com os cortes recebidos
+    Returns
+    ---------
+        None.
+    """
+    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
+                     template_tipo_item=tipo_item)
+    qr.save()  # Salva a query executada
+    for corte in cortes.keys(): #Para cada atributo relacionado ao corte
+        cad_crop(qr[0],corte,cortes[corte])
+
+
+def cad_crop(tem_id,atributo,pos):
+    """
+    Cadastra o corte em questão tendo como base os inputs: (Parameters)
+    ----------
+    tem_id: STR
+        Id do template cadastrado relacionado a um dos cortes
+    atributo : STR
+        Código da ordem de serviço escolhido pelo usuário.
+    pos : STR
+        Caminho do template cadastrado no servidor.
+    Returns
+    -------
+    None
+    """
+    qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_x2=pos[1],crop_y1=pos[2],crop_y2=pos[3])
+    qr.save()  # Salva a query executada
+
+
+def cons_template(os,ambiente,nome_template):
+    """
+    Essa função retorna um dicionário do template selecionado para verificação
+    """
+    cons_temp = TbTemplates.objects.filter(template_os=os).fileter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
+
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
