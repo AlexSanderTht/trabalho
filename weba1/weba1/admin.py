@@ -3,8 +3,8 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from .models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors, 
-                     TbTipoItem, TbDisciplina, TbFinalidades, TbChaves,
-                     TbListDoc, TbListDocStatus, TbHistory)
+                     TbTipoItem, TbDisciplina, TbFinalidades, TbChaves, TbTemplates,
+                     TbListDoc, TbListDocStatus, TbHistory, TbCrops, TbProjects)
 
 
 class ErrorsAdmin(admin.ModelAdmin):
@@ -91,10 +91,29 @@ class TbListDocAdmin(admin.ModelAdmin):
 
 
 class HistoryAdmin(admin.ModelAdmin):
-    model = TbListDoc
+    model = TbHistory
     list_display = ('id', 'history_document_name', 'history_document_act', 'history_document_rev', 'history_date')
     list_filter = ('history_document_act',)
     search_fields = ('history_document_name',)
+
+
+class TemplatesAdmin(admin.ModelAdmin):
+    model = TbTemplates
+    list_display = ('id', 'template_ambiente', 'template_os', 'template_path', 'template_nome','template_user',
+                    'template_tipo_item','template_data')
+    list_filter = ('template_ambiente',)
+
+
+class CropsAdmin(admin.ModelAdmin):
+    model = TbCrops
+    list_display = ('id', 'crop_id','crop_atributo', 'crop_x1','crop_x2','crop_y1','crop_y2')
+    list_filter = ('crop_atributo',)
+    search_fields = ('crop_id__template_nome',)
+
+
+class ProjAdmin(admin.ModelAdmin):
+    model = TbCrops
+    list_display = ('projeto_nome','projeto_cod')
 
 
 admin.site.register(TbReports, ReportsAdmin)
@@ -107,3 +126,6 @@ admin.site.register(TbChaves)
 admin.site.register(TbListDoc,TbListDocAdmin)
 admin.site.register(TbListDocStatus)
 admin.site.register(TbHistory, HistoryAdmin)
+admin.site.register(TbTemplates,TemplatesAdmin)
+admin.site.register(TbCrops,CropsAdmin)
+admin.site.register(TbProjects,ProjAdmin)
