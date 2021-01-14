@@ -143,6 +143,14 @@ class TbCrops(models.Model):
     crop_y2 = models.IntegerField() #Posição final em Y (Vertical) do corte
 
 
+class TbProjects(models.Model):
+    """
+    Tabela que armazena os projetos e seus respectivos números
+    """
+    projeto_nome = models.CharField(max_length=50) #Nome do projeto. Ex: WestRock né
+    projeto_cod = models.IntegerField() #Código do projeto. Ex: 30084
+
+
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
 
     if rep_path == None:
@@ -411,6 +419,7 @@ def cadastra_list_doc():
             update_key(key[1][0],key[1][1])
             print(key[1][0],key[1][1])
     cad_status_list_doc() #Cadastra os status do listdoc
+    cad_projects() #Cadastra os projetos conforme mapa
 
 def cad_status_list_doc():
     """
@@ -422,6 +431,17 @@ def cad_status_list_doc():
         qr = TbListDocStatus(status_list_doc = status)
         qr.save()
 
+def cad_projects():
+    """
+    Cadastra o projeto e seu respectivo ambiente
+    ambientes mapeados internos:
+    'A1 Engenharia':30020,'A1GED (SoftExpert)':30022,'A1 Energia':30024,'A1 Financeiro':30025,
+                'A1 Viagens':30026,'A1 Viabilidade':30027,'A1 Recursos Humanos':30028,
+    """
+    projetos = {'A1 Engenharia':30020,'WestRock':30030,'IRANI':30041,'BRACELL':30038,'LENZING':30039,'TANAC':30043}
+    for projeto in projetos.keys():
+        qr = TbProjects(projeto_nome=projeto,projeto_cod=projetos[projeto])
+        qr.save() #Salva a query
 
 def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  description=None,
                     data_inicial=None, data_final=None):
@@ -639,7 +659,7 @@ def cons_template(os,ambiente,nome_template):
     """
     Essa função retorna um dicionário do template selecionado para verificação
     """
-    cons_temp = TbTemplates.objects.filter(template_os=os).fileter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
+    cons_temp = TbTemplates.objects.filter(template_os=os).filter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
 
 
 
