@@ -438,6 +438,16 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     tz = tmz('America/Sao_Paulo')
     week = timedelta(days=6)
     day = timedelta(days=1)
+    # Filtra pela ferramenta
+    if tool:
+        query = TbDocuments.objects.filter(report_id__register_id__tool_id__tool_name=tool)
+    else:
+        query = TbDocuments.objects.all()
+    dict_filter = {}  # Filtros disponíveis no dashboard.
+    dict_filter.update({'list_os': {doc.document_os for doc in query}})
+    dict_filter.update({'list_disc': {doc.document_disciplina for doc in query}})
+    dict_filter.update({'list_func': {doc.report_id.report_desc for doc in query}})
+    dict_filter.update({'list_type': {doc.document_type for doc in query}})
     #Se o usuário informar a data inicial e final.
     if data_inicial and data_final:
         data_inicial = [int(x) for x in data_inicial.split('-')]
@@ -445,17 +455,9 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         data_final = [int(x) for x in data_final.split('-')]
         date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
         date_range = [date_i, date_f]
-        query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
-    else:
-        query = TbDocuments.objects.all().order_by('report_id__report_time')
-    dict_filter = {}  # Filtros disponíveis.
-    dict_filter.update({'list_os': {doc.document_os for doc in query}})
-    dict_filter.update({'list_disc': {doc.document_disciplina for doc in query}})
-    dict_filter.update({'list_func': {doc.report_id.report_desc for doc in query}})
-    dict_filter.update({'list_type': {doc.document_type for doc in query}})
+        query = query.filter(report_id__report_time__range=date_range)
+    query = query.order_by('report_id__report_time')
     #Filtros adicionais
-    if tool:
-        query = query.filter(report_id__register_id__tool_id__tool_name=tool)
     if os_doc:
         query = query.filter(document_os=os_doc)
     if disciplina:
@@ -465,8 +467,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     if description:
         query = query.filter(report_id__report_desc = description)
     if not query:
-        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], {'list_os': [0], 'list_disc': [0], 'list_func': [0],
-                                                                  'list_type': [0]}
+        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], dict_filter
     #Inicialização das variáveis.
     date_i = query[0].report_id.report_time
     date_f = query[len(query) - 1].report_id.report_time
