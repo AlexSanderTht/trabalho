@@ -124,7 +124,7 @@ class TbTemplates(models.Model):
     """
     template_ambiente = models.CharField(max_length=50) #Ambiente de cadastro, pode ser nome, depois relaciona
     template_os = models.CharField(max_length=10) #Os do documento em questão, após migração linkar com ID_OS
-    template_path = models.CharField(max_length=250) #Caminho do template
+    template_path = models.CharField(max_length=250) #Caminho do template em formato JPEG no servidor
     template_nome = models.CharField(max_length=50) #Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
     template_user = models.CharField(max_length=50) #Usuário que cadastrou aquele template
     template_tipo_item = models.CharField(max_length=50) #Tipo item daquele cadastro dentro do ambiente
@@ -546,6 +546,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     list_os = set(list_os)
     return area_data, area_week, err_data, err_week, list_disc, list_os
 
+
 def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na semana
     query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
     query_week = query.filter(report_id__register_id__tool_id__tool_name=tool_name) #Restringe pela ferramenta listdoc
@@ -629,6 +630,10 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
     Returns
     ---------
         None.
+
+    from weba1.models import cad_templates
+
+
     """
     qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
                      template_tipo_item=tipo_item)
