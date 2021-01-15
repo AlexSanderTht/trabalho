@@ -54,7 +54,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.11.5'
+    tool_version = '2.11.9'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -1100,8 +1100,8 @@ class Robodoc(ProgressTask):
 
             #Contabiliza o erro encontrado pelo A1Verify se houver.
             if a1verify_status:  # Se o status não for um dicionário vazio
-                status = 'Não Conforme';
-                reason = '-';
+                status = 'Não Conforme'
+                reason = '-'
                 ratio_error += 1
                 text_error = a1verify_status
                 if a1verify_status.get(2):  # Caso o erro 2 seja retornado pelo status do verify

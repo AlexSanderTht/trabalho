@@ -233,10 +233,9 @@
                                     <label for="description"> Função: </label><br>
                                     <select id="description" name="description" class="form-control" style="width: 180px; margin-left: 1px ">
                                         <option value="">Todas</option>
-                                        <option value="verify externo">Verificação Externo</option>
-                                        <option value="verify projeto">Verificação Projeto</option>
-                                        <option value="upload externo">Envio Externo</option>
-                                        <option value="upload projeto">Envio Projeto</option>
+                                        {% for x in list_func %}
+                                            <option value="{{ x }}">{{ x }}</option>
+                                        {% endfor %}
                                     </select>
                                 </div>
                             </div>
@@ -247,7 +246,7 @@
                                     <input type="text" list="tipo_docs" name="tipo_doc" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
                                     <datalist id="tipo_docs">
                                         <option value="">Todas</option>
-                                        {% for x in list_tipo %}
+                                        {% for x in list_type %}
                                             <option value="{{ x }}">{{ x }}</option>
                                         {% endfor %}
                                     </datalist>
