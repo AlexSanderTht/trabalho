@@ -170,7 +170,7 @@
                                 <a class="nav-link" href="/app/listdoc/">ListDoc</a>
                                 <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
                                 <a class="nav-link" href="/app/dashboard/">DashBoards</a>
-                                <a class="nav-link" href="/app/a1templates_up/">Templates</a>
+                                <a class="nav-link" href="/app/templates_up/">Templates</a>
                              </nav>
                         </div>
                     </div>
@@ -232,11 +232,11 @@
                 
                 <!--inicio da interface -->
                <br>
-               <center> <h1 class="display-4"><b>ListDoc</b></h1></center>
+               <center> <h1 class="display-4"><b>A1 Templates Upload</b></h1></center>
               <br>
                 <center>
                     <div style="width: 80vw">
-                        <form action="{% url 'listdoc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
+                        <form action="{% url 'a1templates_up' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 700px; border: 1px dashed black">
                             {% csrf_token %}
                             <div class="fallback" >
                             </div>
@@ -244,121 +244,6 @@
                     </div>   
                 </center>
 
-                       
-                <div class="container py-5">
-                    
-                    <div class="row">
-                        <div class="col-lg-7 mx-auto" >
-                            <div class="bg-white rounded-lg shadow-sm p-5" style="height: 320px">
-                                <div class="tab-content">
-                                    <div id="nav-tab-card" class="tab-pane fade show active">
-
-                    
-                                        <form role="form">
-
-
-                                           
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'"> Gerar LD</button>
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua2-modal').style.display='block'"> Upload NEW</button>
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua3-modal').style.display='block'"> Upload Letra</button>
-                                            
-                                            <div id="agua"><!-- agua -->
-                                          
-                                                <div id="agua-modal" class="w3-modal">
-                                                    <div class="w3-modal-content modal-style"
-                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                                        <div class="w3-container modal-value">
-                                                            <table>
-                                                                <tr>
-                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-                                                                   
-                                                                    <td><label id="agua-percent"></label></td>
-                                                                </tr>
-                                                            </table>
-                                                            
-                                                                <tr>
-                                                                    
-                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('gerar_ld')"> SIM </button>
-                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
-                                                                    <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                                                    
-                                                                </tr>
-                                                          
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div><!-- agua -->
-
-                                            <div id="agua2"><!-- agua -->
-
-                                                <div id="agua2-modal" class="w3-modal">
-                                                    <div class="w3-modal-content modal-style"
-                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                                        <div class="w3-container modal-value">
-                                                            <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                                            <table>
-                                                                <tr>
-                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
-                                                                    <td><label id="agua2-percent"></label></td>
-                                                                </tr>
-                                                            </table>
-
-                                                                <tr>
-
-                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('upload_new')"> SIM </button>
-                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua2-modal').style.display='none'">NÃO</button></center>
-                                                                    <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
-                                                                </tr>
-
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div><!-- agua -->
-
-                                            <div id="agua3"><!-- agua -->
-
-                                                <div id="agua3-modal" class="w3-modal">
-                                                    <div class="w3-modal-content modal-style"
-                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                                        <div class="w3-container modal-value">
-                                                            <span onclick="document.getElementById('agua3-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                                            <table>
-                                                                <tr>
-                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
-                                                                    <td><label id="agua3-percent"></label></td>
-                                                                </tr>
-                                                            </table>
-
-                                                                <tr>
-
-                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('upload_letra')"> SIM </button>
-                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua3-modal').style.display='none'">NÃO</button></center>
-                                                                    <span onclick="document.getElementById('agua3-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
-                                                                </tr>
-
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div><!-- agua -->
-
-                                        </form>
-                                        <br>
-                                        <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                                            <div class='progress-wrapper' ></div>
-                                                <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
-                                            <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
-                                        </div><!-- barra de progresso -->
-                                   
-                                    </div>    
-                                </div>    
-                            </div>
-                        </div>          
-                    </div>
-                </div>
                 <div style="clear: both"></div>
                 <center><p>Dúvidas? Entrar em contato..</p></center>
                 <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
@@ -377,6 +262,7 @@
     <script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
     <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
     <script type="text/javascript">
         $(document).ready(function(){
             $('.sortable').sortable();
@@ -416,16 +302,16 @@
             '        </div>\n' +
             '    '
 
-        let message =` <img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
+        let message =` <center><img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
                        `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
-                      ` <img src="{% static 'pp.png' %}" style="margin-top: 30px; margin-left: 0">`
+                      ` <img src="{% static 'pp.png' %}" style="margin-top: 30px; margin-left: 0"><center>`
 
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {
             autoProcessQueue: true,//Permite método GET automaticamente ao dropar o arquivo
-            parallelUploads: 100,// Number of files process at a time (default 2)//
-            maxFiles: 100,
-            uploadMultiple: true,
+            parallelUploads: 1,// Number of files process at a time (default 2)//
+            maxFiles: 1, //Permite só um
+            uploadMultiple: false,
             dictDefaultMessage: message,
             previewTemplate: previewTemplate,
             init: function() {
@@ -434,7 +320,7 @@
                 });
 
                  this.on("queuecomplete", function () {
-                    window.location.href = '/app/a1templates/';
+                    window.location.href = '/app/templates/';
                 });
 
 

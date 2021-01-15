@@ -12,7 +12,6 @@ from django.core.files.storage import FileSystemStorage
 from django.contrib import messages
 from ldap3 import Server, Connection
 from pyodbc import connect
-from time import strftime
 from django_celery_results.models import TaskResult
 from celery import shared_task
 from .celery_setup import app
@@ -24,11 +23,10 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .a1ferramentas_a1verify import converte
+from .a1ferramentas_a1templates import cria_template
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history
-from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge, convert_pdf_jpeg
+from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
-from PIL import Image
 
 
 def upload(path):
@@ -404,40 +402,28 @@ def convertdocs(requests):
 def up_template(requests): #Realiza upload do template submetido ao dropzone
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        if requests.method == 'POST':
-            path = upload([file for key, file in requests.FILES.items()])
-            pdf = converte(path) #Converte o dwg enviado para pdf e depois para imagem
-            img_template = convert_pdf_jpeg(pdf) #Converte para arquivo jpeg
-            button = requests.POST.get('Confirmar')
-            os_doc = requests.POST.get('os')
-            tipo_item = requests.POST.get('tipo_item')
-            user = requests.session.get('username')
-            ambiente = 'greendocs.a1.ind.br'
-            if button:
-                task = task_gera_ld.delay(path, ambiente, user, 'gera')
-            requests.session['context'] = {'task_id': task.task_id, 'image': img_template}
-            return redirect('/app/listdoc/bar')
 
-        return render(requests, 'listdoc.html')
+        if requests.method == 'POST':
+
+            path = upload([file for key, file in requests.FILES.items()])
+            task = cria_template.delay(path) #Chama a tarefa que cria o template
+            if task:
+                requests.session['context'] = {'image': task}
+                return redirect('/app/templates/')
+
+        return render(requests, 'a1templates_up.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def cad_templates(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os = [2121, 2123, 2140]
         if requests.method == 'POST':
-            button = requests.POST.get('Confirmar')
+            list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
+            list_os = [2121, 2123, 2140]
             template = requests.session.get('image')
-            os_doc = requests.POST.get('os')
-            tipo_item = requests.POST.get('tipo_item')
-            user = requests.session.get('username')
-            ambiente = 'greendocs.a1.ind.br'
-            if button:
-                task = task_gera_ld.delay(ambiente, user, 'gera')
-            requests.session['context'] = {'task_id': task.task_id, 'os': list_os, 'tipo': list_tipo}
-            return redirect('/app/listdoc/bar')
 
-        dict_values = {'os': list_os, 'tipo': list_tipo, 'task_id': None}
-        return render(requests, 'listdoc.html', dict_values)
+            dict_values = {'image': template}
+            return render(requests, 'a1templates.html', dict_values)
+        print(requests.session.get('context')['image'])
+        return render(requests, 'a1templates.html',{'image':requests.session.get('context')['image']})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

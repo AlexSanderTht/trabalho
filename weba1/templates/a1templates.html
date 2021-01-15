@@ -20,6 +20,8 @@
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
     <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
     <script src="{% static 'js/teste.js' %}"></script>
+    <link rel="stylesheet" href={% static 'css/style_crop.css' %} />
+    <link rel="stylesheet" href={% static 'css/jcrop.css' %} />
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
     <style type="text/css">
     
@@ -170,7 +172,7 @@
                                 <a class="nav-link" href="/app/listdoc/">ListDoc</a>
                                 <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
                                 <a class="nav-link" href="/app/dashboard/">DashBoards</a>
-                                <a class="nav-link" href="/app/a1templates/">Templates</a>
+                                <a class="nav-link" href="/app/templates_up/">Templates</a>
                              </nav>
                         </div>
                     </div>
@@ -232,148 +234,60 @@
                 
                 <!--inicio da interface -->
                <br>
-               <center> <h1 class="display-4"><b>ListDoc</b></h1></center>
+               <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
               <br>
-                <center>
-                    <div style="width: 80vw">
-                        <form action="{% url 'listdoc' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
-                            {% csrf_token %}
-                            <div class="fallback" >
-                            </div>
-                        </form>
-                    </div>   
-                </center>
 
-                       
-                <div class="container py-5">
-                    
-                    <div class="row">
-                        <div class="col-lg-7 mx-auto" >
-                            <div class="bg-white rounded-lg shadow-sm p-5" style="height: 320px">
-                                <div class="tab-content">
-                                    <div id="nav-tab-card" class="tab-pane fade show active">
+                <div style="padding:0 5%;">
 
-                    
-                                        <form role="form">
-                                            <div class="form-group">
-                                            <label for="username">Selecione a OS:</label>
-                                            <select name="num_os" class="form-control">
-                                                {% for x in os%}
-                                                    <option value={{ x }}>{{ x }}</option>
-                                                {% endfor %}
-                                            </select>
+                    <!--Recebe o caminho da imagem no servidor -->
+                    <img id="target" src= basename(__FILE__) alt="imagem">
 
-                                            <label for="username">Selecione o tipo de documento:</label>
-                                            <select name="tipo_item" class="form-control">
-                                                {% for desc, num in tipo%}
-                                                    <option value={{ num }}>{{ desc }}</option>
-                                                {% endfor %}
-                                            </select>
-
-                                            </div>
-
-                                           
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'"> Gerar LD</button>
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua2-modal').style.display='block'"> Upload NEW</button>
-                                            <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua3-modal').style.display='block'"> Upload Letra</button>
-                                            
-                                            <div id="agua"><!-- agua -->
-                                          
-                                                <div id="agua-modal" class="w3-modal">
-                                                    <div class="w3-modal-content modal-style"
-                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                                        <div class="w3-container modal-value">
-                                                            <table>
-                                                                <tr>
-                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-                                                                   
-                                                                    <td><label id="agua-percent"></label></td>
-                                                                </tr>
-                                                            </table>
-                                                            
-                                                                <tr>
-                                                                    
-                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('gerar_ld')"> SIM </button>
-                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
-                                                                    <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                                                    
-                                                                </tr>
-                                                          
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div><!-- agua -->
-
-                                            <div id="agua2"><!-- agua -->
-
-                                                <div id="agua2-modal" class="w3-modal">
-                                                    <div class="w3-modal-content modal-style"
-                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                                        <div class="w3-container modal-value">
-                                                            <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                                            <table>
-                                                                <tr>
-                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
-                                                                    <td><label id="agua2-percent"></label></td>
-                                                                </tr>
-                                                            </table>
-
-                                                                <tr>
-
-                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('upload_new')"> SIM </button>
-                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua2-modal').style.display='none'">NÃO</button></center>
-                                                                    <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
-                                                                </tr>
-
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div><!-- agua -->
-
-                                            <div id="agua3"><!-- agua -->
-
-                                                <div id="agua3-modal" class="w3-modal">
-                                                    <div class="w3-modal-content modal-style"
-                                                         style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                                        <div class="w3-container modal-value">
-                                                            <span onclick="document.getElementById('agua3-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                                            <table>
-                                                                <tr>
-                                                                    <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
-                                                                    <td><label id="agua3-percent"></label></td>
-                                                                </tr>
-                                                            </table>
-
-                                                                <tr>
-
-                                                                    <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('upload_letra')"> SIM </button>
-                                                                    <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua3-modal').style.display='none'">NÃO</button></center>
-                                                                    <span onclick="document.getElementById('agua3-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
-                                                                </tr>
-
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div><!-- agua -->
-
-                                        </form>
-                                        <br>
-                                        <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                                            <div class='progress-wrapper' ></div>
-                                                <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
-                                            <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
-                                        </div><!-- barra de progresso -->
-                                   
-                                    </div>    
-                                </div>    
-                            </div>
-                        </div>          
+                      <select id="animtype">
+                        <option>swing</option>
+                        <option>inQuad</option>
+                        <option>outQuad</option>
+                        <option>inOutQuad</option>
+                        <option>inCubic</option>
+                        <option>outCubic</option>
+                        <option>inOutCubic</option>
+                        <option>inQuart</option>
+                        <option>outQuart</option>
+                        <option>inOutQuart</option>
+                        <option>inQuint</option>
+                        <option>outQuint</option>
+                        <option>inOutQuint</option>
+                        <option>inSine</option>
+                        <option>outSine</option>
+                        <option>inOutSine</option>
+                        <option>inExpo</option>
+                        <option>outExpo</option>
+                        <option selected>inOutExpo</option>
+                        <option>inCirc</option>
+                        <option>outCirc</option>
+                        <option>inOutCirc</option>
+                        <option>inElastic</option>
+                        <option>outElastic</option>
+                        <option>inOutElastic</option>
+                        <option>inBack</option>
+                        <option>outBack</option>
+                        <option>inOutBack</option>
+                        <option>inBounce</option>
+                        <option>outBounce</option>
+                        <option>inOutBounce</option>
+                      </select>
+                      <button onclick="anim()">Animate</button>
                     </div>
+
+                    <div style="margin-top:0.5em;">
+                      <button onclick="setImage('market-750.jpg')">Market</button>
+                      <button onclick="setImage('sierra-750.jpg')">Sierra</button>
+                      <button onclick="setImage('img/sierra.jpg')">Sierra2</button>
+                      <button onclick="setImage('img/lake.jpg')">Lake</button>
+
+                    </div>
+
                 </div>
+
                 <div style="clear: both"></div>
                 <center><p>Dúvidas? Entrar em contato..</p></center>
                 <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
@@ -385,111 +299,65 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="{% static 'js/scripts.js' %}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
-    <script src="{% static "assets/demo/chart-area-demo.js"%}"></script>
-    <script src="{% static "assets/demo/chart-bar-demo.js"%}"></script>
     <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
-    <script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
     <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-    <script type="text/javascript">
-        $(document).ready(function(){
-            $('.sortable').sortable();
-        });
 
-        let previewTemplate = '' +
-            '        <div class="preview">\n' +
-            '            <li style="width: 369px; height: 100px; list-style: none;">\n' +
-            '                <div>\n' +
-            '                    <div class="dz-preview dz-file-preview">\n' +
-            '                      <div class="dz-details">\n' +
-            '                          <table style="margin-top: -25px; align-items: center">\n' +
-            '                              <tr>\n' +
-            '                                  <td>\n' +
-            '                                      <div class="dz-filename"><span data-dz-name></span></div>\n' +
-            '                                      <div class="dz-size" data-dz-size></div>\n' +
-            '                                  </td>\n' +
-            '                              </tr>\n' +
-            '                              <tr>\n' +
-            '                                  <td>\n' +
-            '                                      <div class="dz-progress" style="background-color: #f8ae6d; margin-top: -20px; margin-left: 50px;"><span class="dz-upload" data-dz-uploadprogress></span></div>\n' +
-            '                                  </td>\n' +
-            '                              </tr>\n' +
-            '                              <tr>\n' +
-            '                                  <td>\n' +
-            '                                      <img style="width: 40px; height: 40px; cursor: pointer;" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
-            '                                  </td>\n' +
-            '                              </tr>\n' +
-            '                          </table>\n' +
-            '                      </div>\n' +
-            '                      <div class="dz-success-mark"><span></span></div>\n' +
-            '                      <div class="dz-error-mark"><span></span></div>\n' +
-            '                      <div class="dz-error-message"><span data-dz-errormessage></span></div>\n' +
-            '                    </div>\n' +
-            '                </div>\n' +
-            '            </li>\n' +
-            '        </div>\n' +
-            '    '
+    <script src="{% static 'js/jcrop.js' %}"></script>
+    <script>
+      var jcp;
+      Jcrop.load('target').then(img => {
+        jcp = Jcrop.attach(img,{multi:true});
+        const rect = Jcrop.Rect.sizeOf(jcp.el);
+        jcp.newWidget(rect.scale(.7,.5).center(rect.w,rect.h));
+        jcp.focus();
+      });
 
-        let message =` <img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
-                       `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
-                      ` <img src="{% static 'pp.png' %}" style="margin-top: 30px; margin-left: 0">`
+      function setImage(tag){
+        document.getElementById('target').src =
+          'https://d3o1694hluedf9.cloudfront.net/'+tag;
+      }
 
-        Dropzone.autoDiscover = false;
-        var myDropzone = new Dropzone(".dropzone", {
-            autoProcessQueue: true,//Permite método GET automaticamente ao dropar o arquivo
-            parallelUploads: 100,// Number of files process at a time (default 2)//
-            maxFiles: 100,
-            uploadMultiple: true,
-            dictDefaultMessage: message,
-            previewTemplate: previewTemplate,
-            init: function() {
-                this.on('completemultiple', function (file, json) {
-                    $('.sortable').sortable('enable');
-                });
+      function rcoord() {
+        const w = jcp.el.offsetWidth;
+        const h = jcp.el.offsetHeight;
+        return [Math.round(Math.random()*w), Math.round(Math.random()*h)];
+      }
 
-                 this.on("queuecomplete", function () {
-                    window.location.href = '/app/listdoc/bar';
-                });
+      function rrect() {
+        return Jcrop.Rect.fromCoords(rcoord(),rcoord());
+      }
 
+      function anim(){
+        if (!jcp.active) return false;
+        const animtype = document.getElementById('animtype').value;
+        jcp.active.animate(rrect(),null,animtype);
+        jcp.focus();
+      }
 
-                this.on("addedfile", function(file) {
-                    if (this.files.length) {
-                        var _i, _len;
-                        for (_i = 0, _len = this.files.length; _i < _len - 1; _i++) // -1 to exclude current file
-                        {
-                            if(this.files[_i].name === file.name && this.files[_i].size === file.size && this.files[_i].lastModified.toString() === file.lastModified.toString())
-                            {
-                                this.removeFile(file);
-                            }
-                        }
-                    }
-                })
-            }
-        });
-
-        function clicked(button){
-            myDropzone.on("sending", function (file, xhr, formData) {
-            formData.append('tipo_item', document.getElementsByName('tipo_item')[0].value);
-            formData.append('num_os', document.getElementsByName('num_os')[0].value);
-            formData.append('button', button);});
-            myDropzone.processQueue();
-        }
-
-        {% if task_id %}
-            var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
-            function customResult(resultElement, result) {
-            document.getElementById('auto-download').submit();
-            $( resultElement ).append(
-            $('<p>').text('Sum of all seconds is ' + result)
+      var jcrop_api;
+        function initJcrop(oImg){
+            oImg.Jcrop(
+                {},function(){
+                    // initiate api
+                    jcrop_api = this;
+                 }
             );
-            }
+        };
 
-            CeleryProgressBar.initProgressBar(progressUrl, {
-                onResult: customResult,
-            })
-        {% endif %}
+        $(function($){
+            // initiate jcrop:
+            initJcrop($('#cropbox'));
+            // add button handler - but this can be any function
+            $("#show").click(function () {
+                // get the coordinates.
+                 console.log(jcrop_api.tellSelect());
+            });
+        });
+
     </script>
+
 </body>
 </html>
 
