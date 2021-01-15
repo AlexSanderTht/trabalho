@@ -465,7 +465,8 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     if description:
         query = query.filter(report_id__report_desc = description)
     if not query:
-        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], [0]
+        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], {'list_os': [0], 'list_disc': [0], 'list_func': [0],
+                                                                  'list_type': [0]}
     #Inicialização das variáveis.
     date_i = query[0].report_id.report_time
     date_f = query[len(query) - 1].report_id.report_time
