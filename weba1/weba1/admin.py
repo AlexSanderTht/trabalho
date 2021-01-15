@@ -92,7 +92,8 @@ class TbListDocAdmin(admin.ModelAdmin):
 
 class HistoryAdmin(admin.ModelAdmin):
     model = TbListDoc
-    list_display = ('id', 'history_document_name', 'history_document_act', 'history_document_rev', 'history_date')
+    list_display = ('id', 'history_document_name', 'history_document_act', 'history_document_rev', 'history_document_os',
+                    'history_document_disciplina', 'history_document_type', 'history_date')
     list_filter = ('history_document_act',)
     search_fields = ('history_document_name',)
 
