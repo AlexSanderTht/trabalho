@@ -12,6 +12,7 @@ from os import path as ospath, remove
 from win32com.client import Dispatch
 from pytesseract import image_to_string, pytesseract
 from celery import shared_task
+from time import time
 
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
