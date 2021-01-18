@@ -330,12 +330,6 @@ def robodoc_dash(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
         dia_inicial, dia_final, os_doc, doc_disc, tipo_doc, description = None, None, None, None, None, None
-        list_disc = ('A - Automação', 'B - Engenharia Básica', 'C - Civil/Estrutura Metálica', 'E - Elétrica',
-                     'F - Fabricação', 'G - Geral Administrativo', 'G - Geral Técnico', 'G - Gerenciamento',
-                     'I - Instrumentação', 'M - Mecânica', 'M - Montagem', 'M - Tubulação', 'P - Processo',
-                     'Q - Qualidade', 'S - Suprimentos')
-        list_tipo = [tipo.desc for tipo in cons_tipos()]
-
         if requests.method == 'POST':
             dia_inicial = requests.POST.get('dia_inicial')
             dia_final = requests.POST.get('dia_final')
@@ -343,17 +337,17 @@ def robodoc_dash(requests):
             doc_disc = requests.POST.get('disc')
             tipo_doc = requests.POST.get('tipo_doc')
             description = requests.POST.get('description')
-        area_data, area_week, err_data, err_week, disciplinas, list_os = dashboards_data(tool='Robodoc', os_doc=os_doc,
-                                                                              disciplina=doc_disc, tipo_doc=tipo_doc,
-                                                                              description = description,
-                                                                              data_inicial=dia_inicial,
-                                                                              data_final=dia_final)
-        bar_data_in, bar_data_out, bar_data_dif, bar_week = get_history(description, dia_inicial, dia_final)
-        dict_values = {'list_os':list_os, 'list_disc':list_disc, 'area_week': area_week, 'area_data': area_data,
-                       'max_area': max(area_data), 'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data),
-                       'disc_data':disciplinas, 'bar_data_in':bar_data_in, 'bar_data_out':bar_data_out,
-                       'bar_data_dif':bar_data_dif, 'bar_week':bar_week, 'max_bar':max(bar_data_in),
-                       'list_tipo':list_tipo}
+        area_data, area_week, err_data, err_week, disciplinas, dict_filter = dashboards_data('Robodoc', os_doc, doc_disc,
+                                                                                         tipo_doc, description,
+                                                                                         dia_inicial, dia_final)
+        bar_data_in, bar_data_out, bar_data_dif, bar_week = get_history(os_doc, doc_disc, tipo_doc, description,
+                                                                        dia_inicial, dia_final)
+        dict_values = {'list_os':dict_filter['list_os'], 'list_disc':dict_filter['list_disc'],
+                       'area_week': area_week[-4:], 'area_data': area_data[-4:], 'max_area': max(area_data[-4:]),
+                       'err_week':err_week[-4:], 'err_data':err_data[-4:], 'max_err':max(err_data[-4:]),
+                       'disc_data':disciplinas, 'bar_data_in':bar_data_in[-7:], 'bar_data_out':bar_data_out[-7:],
+                       'bar_data_dif':bar_data_dif[-7:], 'bar_week':bar_week[-7:], 'max_bar':max(bar_data_in[-7:]),
+                       'list_func':dict_filter['list_func'], 'list_type':dict_filter['list_type']}
         return render(requests, 'robodoc_dashboards.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 

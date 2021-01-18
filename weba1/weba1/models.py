@@ -115,6 +115,9 @@ class TbHistory(models.Model):
     history_document_name = models.CharField(max_length=25) #Código da A1 para documentos.
     history_document_act = models.CharField(max_length=50) #Atividade do documento.
     history_document_rev = models.CharField(max_length=7)  # Revisão cadastrada do documento
+    history_document_os = models.CharField(max_length=10)
+    history_document_disciplina = models.CharField(max_length=35)  # disciplina cadastrada no greendocs
+    history_document_type = models.CharField(max_length=50)  # Tipo do documento cadastrado no greendocs
     history_date = models.DateField()
 
 
@@ -480,6 +483,16 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     tz = tmz('America/Sao_Paulo')
     week = timedelta(days=6)
     day = timedelta(days=1)
+    # Filtra pela ferramenta
+    if tool:
+        query = TbDocuments.objects.filter(report_id__register_id__tool_id__tool_name=tool)
+    else:
+        query = TbDocuments.objects.all()
+    dict_filter = {}  # Filtros disponíveis no dashboard.
+    dict_filter.update({'list_os': {doc.document_os for doc in query}})
+    dict_filter.update({'list_disc': {doc.document_disciplina for doc in query}})
+    dict_filter.update({'list_func': {doc.report_id.report_desc for doc in query}})
+    dict_filter.update({'list_type': {doc.document_type for doc in query}})
     #Se o usuário informar a data inicial e final.
     if data_inicial and data_final:
         data_inicial = [int(x) for x in data_inicial.split('-')]
@@ -487,12 +500,9 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         data_final = [int(x) for x in data_final.split('-')]
         date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
         date_range = [date_i, date_f]
-        query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
-    else:
-        query = TbDocuments.objects.all().order_by('report_id__report_time')
+        query = query.filter(report_id__report_time__range=date_range)
+    query = query.order_by('report_id__report_time')
     #Filtros adicionais
-    if tool:
-        query = query.filter(report_id__register_id__tool_id__tool_name=tool)
     if os_doc:
         query = query.filter(document_os=os_doc)
     if disciplina:
@@ -502,7 +512,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     if description:
         query = query.filter(report_id__report_desc = description)
     if not query:
-        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], [0]
+        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], dict_filter
     #Inicialização das variáveis.
     date_i = query[0].report_id.report_time
     date_f = query[len(query) - 1].report_id.report_time
@@ -511,11 +521,12 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     area_week = []  #Dias da semana para os documentos.
     err_data = [] #Quantidade de erros por semana.
     err_week = [] #Indicação da semana para os erros.
-    list_os = [] #Lista de OS cadastradas.
-    if date_w > date_f:
-        date_w = date_f
     # Gráfico de área.
-    while date_i < date_f:
+    while True:
+        if date_w > date_f:
+            date_w = date_f
+        if date_i > date_f:
+            break
         date_range = [date_i, date_w]
         query_week = query.filter(report_id__report_time__range=date_range)
         area_data.append(len(query_week))
@@ -523,7 +534,6 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         #Gráfico de barra
         erros = 0
         for doc in query_week:  # Para cada documento da lista dos recebidos
-            list_os.append(doc.document_os)
             qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
             if qr_err:
                 for err in qr_err:
@@ -534,8 +544,6 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         #Próxima semana
         date_i = date_w + day
         date_w += week + day
-        if date_w > date_f:
-            date_w = date_f
     #Gráfico de pizza
     disciplinas = []
     for doc in query:  # Para cada documento da lista dos recebidos
@@ -543,8 +551,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     all_disc = ['A - Automação', 'M - Mecânica', 'C - Civil/Estrutura Metálica', 'E - Elétrica',
                 'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
     list_disc = [disciplinas.count(dc) for dc in all_disc]
-    list_os = set(list_os)
-    return area_data, area_week, err_data, err_week, list_disc, list_os
+    return area_data, area_week, err_data, err_week, list_disc, dict_filter
 
 
 def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na semana
@@ -559,7 +566,33 @@ def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na sema
     return query_week #Ao final do processo retorna a query com os documentos que apresentam erros
 
 
-def get_history(description=None, data_inicial=None, data_final=None):
+def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
+                    data_inicial=None, data_final=None):
+    """
+    Parameters
+    os_doc : str
+        Filtro para o número da OS.
+    disciplina : str
+        Filtro para a disciplina.
+    tipo_doc: str
+        Filtro para o tipo de documento
+    description: str
+        Filtro para a descrição do report
+    data_inicial : str
+        Filtro para a data inicial. '12-20-2020'
+    data_final : str
+        Filtro para a data final. '2020-12-9'
+
+    Returns
+    bar_data_in : list
+        Lista com a quantidade de documentos na atividade upload.
+    bar_data_out : list
+        Lista com a quantidade de documentos na atividade finalizado.
+    bar_data_dif : list
+        Lista com a diferença da quantidade entre as duas atividades.
+    bar_week : list
+        Lista com o intervalo de semanas.
+    """
     tz = tmz('America/Sao_Paulo')
     week = timedelta(days=6)
     day = timedelta(days=1)
@@ -573,6 +606,12 @@ def get_history(description=None, data_inicial=None, data_final=None):
         query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
     else:
         query = TbHistory.objects.all().order_by('history_date')
+    if os_doc:
+        query = query.filter(history_document_os=os_doc)
+    if disciplina:
+        query = query.filter(history_document_disciplina=disciplina)
+    if tipo_doc:
+        query = query.filter(history_document_type=tipo_doc)
     if description:
         if 'externo' in description:
             query = query.filter(history_document_act__contains='EXT')
@@ -588,9 +627,11 @@ def get_history(description=None, data_inicial=None, data_final=None):
     bar_data_out = [] #Quantidade de documentos que sairam.
     bar_data_dif = [] #Diferança entre entrada e saída.
     bar_week = []  # Dias da semana para os documentos.
-    if date_w > date_f:
-        date_w = date_f
     while True:
+        if date_w > date_f:
+            date_w = date_f
+        if date_i > date_f:
+            break
         date_range = [date_i, date_w]
         query_week = query.filter(history_date__range=date_range)
         data_in = len(query_week.filter(history_document_act__contains='Upload'))
@@ -602,10 +643,6 @@ def get_history(description=None, data_inicial=None, data_final=None):
         # Próxima semana
         date_i = date_w + day
         date_w += week + day
-        if date_w > date_f:
-            date_w = date_f
-        if date_i > date_f:
-            break
     return bar_data_in, bar_data_out, bar_data_dif, bar_week
 
 
@@ -699,30 +736,42 @@ def update_history(self, date=None):
         request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response_doc = request1.json()
         for document in response_doc:
-            if 'EXT' in document['NomeAtividade']:
+            document_name, document_rev, document_act = document['Nome_Documento'], document['NumeroRevisao'], document['NomeAtividade']
+            request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={document_name}&TipoItem={tipo_item}",
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            document = request1.json()
+            document_os, document_disciplina, document_type = document['Numero_da_OS'], document.get('Disciplina', '-'), document.get('Tipo_de_documento', '-')
+            if 'EXT' in atividade:
                 document_type = ' EXT'
             else:
                 document_type = ''
             # Verifica se o documento já foi cadastrado.
-            query = TbHistory.objects.filter(history_document_name=document['Nome_Documento'],
-                                             history_document_rev=document['NumeroRevisao'],
-                                             history_document_act=document['NomeAtividade'])
+            query = TbHistory.objects.filter(history_document_name=document_name,
+                                             history_document_rev=document_rev,
+                                             history_document_act=document_act)
             if not query:
                 #Cadastra novo documento
-                query = TbHistory(history_document_name=document['Nome_Documento'], history_document_act=document['NomeAtividade'],
-                                  history_document_rev=document['NumeroRevisao'], history_date=today)
+                query = TbHistory(history_document_name=document_name, history_document_act=document_act,
+                                  history_document_rev=document_rev, history_document_os=document_os,
+                                  history_document_disciplina=document_disciplina,
+                                  history_document_type=document_type,
+                                  history_date=today)
                 query.save()
-                if 'Finalizado' in document['NomeAtividade']:
+                if 'Finalizado' in document_act:
                     #Verifica se o documento finalizado já foi cadastrado como upload.
                     atividade_upload = f'Upload Responsável{document_type}'
-                    query = TbHistory.objects.filter(history_document_name=document['Nome_Documento'],
-                                                     history_document_rev=document['NumeroRevisao'],
+                    query = TbHistory.objects.filter(history_document_name=document_name,
+                                                     history_document_rev=document_rev,
                                                      history_document_act=atividade_upload)
                     if not query:
                         #Cadastra o upload no mesmo dia do finalizado.
-                        query = TbHistory(history_document_name=document['Nome_Documento'],
+                        query = TbHistory(history_document_name=document_name,
                                           history_document_act=atividade_upload,
-                                          history_document_rev=document['NumeroRevisao'], history_date=today)
+                                          history_document_rev=document_rev,
+                                          history_document_os=document_os,
+                                          history_document_disciplina=document_disciplina,
+                                          history_document_type=document_type,
+                                          history_date=today)
                         query.save()
 
 
