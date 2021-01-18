@@ -407,8 +407,9 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
 
             path = upload([file for key, file in requests.FILES.items()])
             task = cria_template.delay(path) #Chama a tarefa que cria o template
+            print(task.result)
             if task:
-                requests.session['context'] = {'image': task}
+                requests.session['context'] = {'image': task.result}
                 return redirect('/app/templates/')
 
         return render(requests, 'a1templates_up.html')
