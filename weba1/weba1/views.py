@@ -12,7 +12,6 @@ from django.core.files.storage import FileSystemStorage
 from django.contrib import messages
 from ldap3 import Server, Connection
 from pyodbc import connect
-from time import strftime
 from django_celery_results.models import TaskResult
 from celery import shared_task
 from .celery_setup import app
@@ -24,6 +23,7 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
+from .a1ferramentas_a1templates import cria_template
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
@@ -391,4 +391,34 @@ def convertdocs(requests):
                 requests.session['context'] = {'task_id':task.task_id}
                 return redirect('/app/convertdocs/bar')
         return render(requests, 'convertdocs.html', {'task_id' : None})
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def up_template(requests): #Realiza upload do template submetido ao dropzone
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+
+        if requests.method == 'POST':
+
+            path = upload([file for key, file in requests.FILES.items()])
+            task = cria_template.delay(path) #Chama a tarefa que cria o template
+            print(task.result)
+            if task:
+                requests.session['context'] = {'image': task.result}
+                return redirect('/app/templates/')
+
+        return render(requests, 'a1templates_up.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def cad_templates(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+        if requests.method == 'POST':
+            list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
+            list_os = [2121, 2123, 2140]
+            template = requests.session.get('image')
+
+            dict_values = {'image': template}
+            return render(requests, 'a1templates.html', dict_values)
+        print(requests.session.get('context')['image'])
+        return render(requests, 'a1templates.html',{'image':requests.session.get('context')['image']})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

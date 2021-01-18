@@ -121,6 +121,39 @@ class TbHistory(models.Model):
     history_date = models.DateField()
 
 
+class TbTemplates(models.Model):
+    """
+    Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
+    """
+    template_ambiente = models.CharField(max_length=50) #Ambiente de cadastro, pode ser nome, depois relaciona
+    template_os = models.CharField(max_length=10) #Os do documento em questão, após migração linkar com ID_OS
+    template_path = models.CharField(max_length=250) #Caminho do template em formato JPEG no servidor
+    template_nome = models.CharField(max_length=50) #Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
+    template_user = models.CharField(max_length=50) #Usuário que cadastrou aquele template
+    template_tipo_item = models.CharField(max_length=50) #Tipo item daquele cadastro dentro do ambiente
+    template_data = models.DateField() #Data de cadastro
+
+
+class TbCrops(models.Model):
+    """
+    Armazena o corte do template em questão, com as posições e a propriedade
+    """
+    crop_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
+    crop_atributo = models.CharField(max_length=50) #Atributo daquele campo em questão
+    crop_x1 = models.IntegerField() #Posição inicial em X (Horizontal) do corte
+    crop_x2 = models.IntegerField() #Posição final em X (Horizontal) do corte
+    crop_y1 = models.IntegerField() #Posição inicial em Y (Vertical) do corte
+    crop_y2 = models.IntegerField() #Posição final em Y (Vertical) do corte
+
+
+class TbProjects(models.Model):
+    """
+    Tabela que armazena os projetos e seus respectivos números
+    """
+    projeto_nome = models.CharField(max_length=50) #Nome do projeto. Ex: WestRock né
+    projeto_cod = models.IntegerField() #Código do projeto. Ex: 30084
+
+
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
 
     if rep_path == None:
@@ -389,6 +422,7 @@ def cadastra_list_doc():
             update_key(key[1][0],key[1][1])
             print(key[1][0],key[1][1])
     cad_status_list_doc() #Cadastra os status do listdoc
+    cad_projects() #Cadastra os projetos conforme mapa
 
 def cad_status_list_doc():
     """
@@ -400,6 +434,17 @@ def cad_status_list_doc():
         qr = TbListDocStatus(status_list_doc = status)
         qr.save()
 
+def cad_projects():
+    """
+    Cadastra o projeto e seu respectivo ambiente
+    ambientes mapeados internos:
+    'A1 Engenharia':30020,'A1GED (SoftExpert)':30022,'A1 Energia':30024,'A1 Financeiro':30025,
+                'A1 Viagens':30026,'A1 Viabilidade':30027,'A1 Recursos Humanos':30028,
+    """
+    projetos = {'A1 Engenharia':30020,'WestRock':30030,'IRANI':30041,'BRACELL':30038,'LENZING':30039,'TANAC':30043}
+    for projeto in projetos.keys():
+        qr = TbProjects(projeto_nome=projeto,projeto_cod=projetos[projeto])
+        qr.save() #Salva a query
 
 def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  description=None,
                     data_inicial=None, data_final=None):
@@ -508,6 +553,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     list_disc = [disciplinas.count(dc) for dc in all_disc]
     return area_data, area_week, err_data, err_week, list_disc, dict_filter
 
+
 def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na semana
     query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
     query_week = query.filter(report_id__register_id__tool_id__tool_name=tool_name) #Restringe pela ferramenta listdoc
@@ -599,6 +645,75 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         date_w += week + day
     return bar_data_in, bar_data_out, bar_data_dif, bar_week
 
+
+def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
+    """
+    Cadastra o template em questão tendo como base os inputs: (Parameters)
+    ----------
+    ambiente: STR
+        Ambiente de projeto selecionado (engenharia, WestRock, etc...)
+    os : STR
+        Código da ordem de serviço escolhido pelo usuário.
+    path : STR
+        Caminho do template cadastrado no servidor.
+    nome: STR
+        Nome do template fornecido pelo usuário
+    user : STR
+        Usuário que cadastrou o documento.
+    tipo_item : STR
+        Código do greendocs para o tpo de item a ser cadastrado, por padrão é documento externo.
+    cortes : DICT
+        Dicionário com os cortes recebidos
+    Returns
+    ---------
+        None.
+
+    from weba1.models import cad_templates
+
+
+    """
+    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
+                     template_tipo_item=tipo_item)
+    qr.save()  # Salva a query executada
+    for corte in cortes.keys(): #Para cada atributo relacionado ao corte
+        cad_crop(qr[0],corte,cortes[corte])
+
+
+def cad_crop(tem_id,atributo,pos):
+    """
+    Cadastra o corte em questão tendo como base os inputs: (Parameters)
+    ----------
+    tem_id: STR
+        Id do template cadastrado relacionado a um dos cortes
+    atributo : STR
+        Código da ordem de serviço escolhido pelo usuário.
+    pos : STR
+        Caminho do template cadastrado no servidor.
+    Returns
+    -------
+    None
+    """
+    qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_x2=pos[1],crop_y1=pos[2],crop_y2=pos[3])
+    qr.save()  # Salva a query executada
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def cons_template(os,ambiente,nome_template):
+    """
+    Essa função retorna um dicionário do template selecionado para verificação
+    """
+    cons_temp = TbTemplates.objects.filter(template_os=os).filter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
+    id = cons_temp[0]
+    cons_crops = TbCrops.objects.filter(crop_id=id) #Filtra os cortes com ID daquele template
+    atributos = [cr[2] for cr in cons_crops] #Cria lista dos atributos do corte em questão
+    coords = list()#Cria lista de coordenadas em que o corte se ajusta
+    for crop in cons_crops:
+        coords.append([crop[3],crop[4],crop[5],crop[6]]) #Incrementa uma lista na lista de posições
+
+    dict_cortes = {};i = 0 #Cria dicionário dos cortes
+    for atrib in atributos:
+        dict_cortes[atrib] = coords[i]; i+=1 #Popula o dicionário e incrementa uma posição na lista das coordenadas
+
+    return dict_cortes #Retorna o dicionário dos cortes
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def update_history(self, date=None):
