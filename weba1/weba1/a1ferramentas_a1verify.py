@@ -29,7 +29,7 @@ def verify_text(t,arquivo_pdf):
     """
     # Lista das POUCAS exceções
     lista_ex = ["Valvula", "Válvula", "Valv", "valv", "válv", "Instrumento", "Medidor", "Placa", "handhebel",
-                "Handhebel", "Manometro", "Carretel","Klappe", "Schieberventil","Needlevalve", "Alavanca",
+                "Handhebel", "Manometro", "Carretel","Klappe", "Schieberventil","Needlevalve", "Alavanca","Purgador"
                 "tomada", "manômetro", "Manômetro", "instrumento", "amostrador", "Amostrador", "placa", "klapppe",
                 "schieberventil", "medidor", "Sight", "sight", "Indicador", "indicador", "Indicator", "indicator",
                 "Pressure", " Air ", "TE, ", "Sifao", "CERLIC", "sifão", "sifao", "Sifão", "Temperature", "temperature",
