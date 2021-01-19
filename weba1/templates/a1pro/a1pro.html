@@ -9,6 +9,7 @@
         <meta name="author" content="" />
         <title>A1 Ferramentas</title>
         <script src="{% static 'js/scripts.js' %}"></script>
+        <script src="{% static 'js/a1pro.js' %}"></script>
         <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"  rel="stylesheet" id="bootstrap-css">
@@ -17,6 +18,26 @@
         <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
         <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+        <script type=text/javascript>
+        function openTool(evt, Name) {
+          // Declare all variables
+          var i, tabcontent, tablinks;
+          // Get all elements with class="tabcontent" and hide them
+          tabcontent = document.getElementsByClassName("tabcontent");
+          for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+          }
+          // Get all elements with class="tablinks" and remove the class "active"
+          tablinks = document.getElementsByClassName("tablinks");
+          for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+          }
+          // Show the current tab, and add an "active" class to the button that opened the tab
+          document.getElementById(Name).style.display = "block";
+          evt.currentTarget.className += " active";
+        }
+        openTool(event, 'Motores');
+        </script>
         <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
     </head>
     <body style="background: #f5f5f5">
@@ -502,11 +523,13 @@
                                                         
 
                                                         <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:30px; padding-right: 8px; ">
-                                                            <button type="button" class="btn btn-secondary">Motores</button>
-                                                            <button type="button" class="btn btn-secondary">Transformadores</button>
-                                                            <button type="button" class="btn btn-secondary">Painéis</button>
-                                                            <button type="button" class="btn btn-secondary">Cargas Auxiliares</button>
-                                                            <div>
+                                                            <div class="tab">
+                                                            <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Motores')">Motores </button>
+                                                            <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Transformadores')">Transformadores</button>
+                                                            <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Paineis')">Painéis</button>
+                                                            <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Cargas_auxiliares')">Cargas Auxiliares</button>
+                                                            </div>
+                                                            <div id= "Motores" class="tabcontent">
                                                                 
                                                                 <div class="col-sm-12" style="float: left; margin-top: 20px;" >
                                                                     <div class="form-group mb-4">
