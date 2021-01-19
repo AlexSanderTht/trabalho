@@ -1,0 +1,74 @@
+{% block cadastro_cargas %}
+<br>
+<B><h3 class="display-7">Motores e Cargas</h3></B>
+<div class="row"  >
+    <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:30px; padding-right: 8px; ">
+        <div class="tab">
+        <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Motores')">Motores </button>
+        <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Transformadores')">Transformadores</button>
+        <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Paineis')">Painéis</button>
+        <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Cargas_auxiliares')">Cargas Auxiliares</button>
+        </div>
+        <div id= "Motores" class="tabcontent">
+            <div class="col-sm-12" style="float: left; margin-top: 20px;" >
+                <div class="form-group mb-4">
+                    <td  for="tipo_os">
+                            Pesquisa
+                        <input type="text" list="tipo_os" name="tipo_os" id="tipo_doc" class="form-control">
+                        <datalist id="tipo_os">
+                            <option value="2123" >2123</option>
+                            <option value="2020" >2020</option>
+                            <option value="2121" >2121</option>​​​​​​​​
+                            <option value="2020" >2020</option>
+                            <option value="2121" >2121</option>
+                            <option value="2121" >2121</option>​​​​​​​​
+                            <option value="2020" >2020</option>
+                            <option value="2121" >2121</option>
+                            <option value="2020" >2020</option>
+                            <option value="2121" >2121</option>
+                            <option value="2121" >2121</option>​​​​​​​​
+                            <option value="2020" >2020</option>
+                            <option value="2121" >2121</option>
+                        </datalist>
+                    </td>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <div class="form-group">
+
+
+        </div>
+
+        <div class="col-sm-12" style="float: left; margin-top: -25px;" >
+            <div class="form-group mb-4">
+                    <label style= "margin-top: 50px" for="tipo_os"> </label>
+                    <input type="radio" name="options" value="controladoria"><span class = "label-style"> Painél</span>
+                    <input type="radio" name="options" value=""><span class = "label-style">  Transformador</span>
+                    <input type="radio" name="options" value=""><span class = "label-style">  Carga Auxiliar</span>
+                    <input type="radio" name="options" value=""><span class = "label-style">  Todos</span>
+
+            </label>
+
+            </div>
+        </div>
+
+    </div>
+    <br>
+    <br>
+    <div  style=" margin-left:80px; align-items: left;" >
+
+        {% include './block_buttons.html' %}
+        {% block buttons7 %}
+        {% endblock %}
+    </div>
+
+    <div style=" margin-left:190px; align-items: left;" >
+
+        {% include './buttons.html' %}
+        {% block buttons8 %}
+        {% endblock %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% block cadastro_os %}
+<br>
+<B><h3 class="display-7"> Cadastro de OS</h3></B>
+<div class="row"  ><!-- dentro do cadastra_os-->
+    <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:55px; ">
+        <div>
+            <div class="col-sm-7" style="float: left;">
+            <div class="form-group mb-4">
+                <td data-toggle="tooltip" title="Inserir número da os" >Número
+
+                <input type="text" required class="form-control" style="width:80%;">
+            </td>
+            </div>
+            </div>
+
+
+            <div class="col-sm-3" style="float: left;">
+            <div class="form-group ">
+
+                <td placeholder="Digite aqui" data-toggle="tooltip" title="Inserir o Caracter que  separa o TAG do motor"> Separador
+                <i class="fa fa-question-circle"></i>
+                <input type="text" required class="form-control" name="key2"  >
+                </td>
+
+            </div>
+            </div>
+            <div style="clear: both;"></div>
+
+
+        </div>
+
+
+        <div class="col-sm-10">
+            <div class="form-group mb-4">
+
+                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Cliente
+
+                <input type="text"  required class="form-control" name="key4" style="width:100%;" >
+            </td>
+            </div>
+        </div>
+
+
+        <div class="col-sm-10" >
+            <div class="form-group mb-4">
+
+                <td placeholder="Digite aqui" data-toggle=""  title="Inserir o projeto">Projeto
+
+                <input type="text" required class="form-control" name="key2" >
+            </td>
+            </div>
+        </div>
+
+        <div>
+            <div class="col-sm-7" style="float: left;">
+            <div class="form-group mb-4">
+
+                <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">N° Projeto
+
+                <input type="text" required class="form-control" name="key2" >
+            </td>
+            </div>
+            </div>
+
+            <div class="col-sm-3" style="float: left;">
+            <div class="form-group mb-4">
+
+                <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Sigla Cliente
+
+                <input type="text" required class="form-control" name="key2" >
+            </td>
+            </div>
+            </div>
+            <div style="clear: both;"></div>
+        </div>
+
+        <div class="col-sm-10">
+        <div class="form-group mb-4">
+
+            <td placeholder="Digite aqui"   data-toggle="" title="Inserir unidade fabril">Unid. Fabril
+
+            <input type="text" required class="form-control" name="key2" >
+        </td>
+        </div>
+        </div>
+
+
+        <div>
+            <div class="col-sm-10" style="float: left;">
+            <div class="form-group mb-4">
+                <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
+
+                <input type="text" required class="form-control" name="key2" >
+
+                </td>
+            </div>
+            </div>
+
+            <button type="button" style= " background-color:#ffbe47; float: left ; margin-top:25px;"  ; id="bot-anterior" ;  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')  "> ...</button>
+        </div>
+    </div>
+
+    <div>
+        <div class="col-sm-9" style="float: left;">
+            <div class="form-group mb-4">
+                    <label style= "margin-top: 50px" for="tipo_os">Pesquisa OS </label>
+                    <input type="text" list="tipo_os" name="tipo_os" id="tipo_doc" class="form-control" >
+                    <datalist id="tipo_os">
+                        <option value="2123" >2123</option>
+                        <option value="2020" >2020</option>
+                        <option value="2121" >2121</option>​​​​​​​​
+                        <option value="2020" >2020</option>
+                        <option value="2121" >2121</option>
+                        <option value="2121" >2121</option>​​​​​​​​
+                        <option value="2020" >2020</option>
+                        <option value="2121" >2121</option>
+                        <option value="2020" >2020</option>
+                        <option value="2121" >2121</option>
+                        <option value="2121" >2121</option>​​​​​​​​
+                        <option value="2020" >2020</option>
+                        <option value="2121" >2121</option>
+                    </datalist>
+
+            </label>
+
+            </div>
+        </div>
+    </div>
+    <br>
+    <br>
+    <div  style=" margin-left:80px; align-items: left;" >
+
+        {% include './block_buttons.html' %}
+        {% block buttons1 %}
+        {% endblock %}
+    </div>
+
+    <div style=" margin-left:190px; align-items: left;" >
+
+        {% include './buttons.html' %}
+        {% block buttons2 %}
+        {% endblock %}
+    </div>
+</div><!-- dentro do cadastra_os-->
+{% endblock %}
