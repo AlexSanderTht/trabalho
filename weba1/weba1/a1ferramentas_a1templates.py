@@ -25,7 +25,7 @@ def cria_template(self,path):
         img_template = convert_pdf_jpeg(path)  # Converte para arquivo jpeg
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
-    temp_dir = ospath.dirname(img_template.replace('Temp', 'Templates'))  # Local de salvamento do template
+    temp_dir = ospath.dirname(img_template.replace('Temp', 'a1ferramentas/weba1/media/Templates'))  # Local de salvamento do template
     mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
     move(img_template, ospath.join(temp_dir, ospath.basename(img_template)))
     return ospath.join(temp_dir, ospath.basename(img_template)) #Retorna o caminho do template gerado em imagem

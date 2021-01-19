@@ -396,24 +396,22 @@ def convertdocs(requests):
 def up_template(requests): #Realiza upload do template submetido ao dropzone
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-        list_proj = [(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]
+        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1] #Retira os três últimos e inverte a lista
+        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
         con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
         cursor = con.cursor()
         cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
                           AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
-        list_os = [str(os[0]) for os in cursor.fetchall()]
-        list_disc = [disc.disciplina_pt for disc in cons_disc()]
+        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
+        list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
 
         if requests.method == 'POST':
             button = requests.POST.get('button')
-
             path = upload([file for key, file in requests.FILES.items()])
 
             if button: #Enquanto não houver caminho completo
-                task = cria_template(path)  # Chama a tarefa que cria o template
-                print(task)
-                requests.session['context'] = {'image': task,'ambiente': requests.POST.get('projetos'), 'disciplina': requests.POST.get('disc'),
+                imagem = cria_template(path)  # Chama a tarefa que cria o template
+                requests.session['context'] = {'image': imagem,'ambiente': requests.POST.get('projetos'), 'disciplina': requests.POST.get('disc'),
                                                'tipo_it': requests.POST.get('tipo'),'proj_os': requests.POST.get('os')}
                 return redirect('/app/templates/')
 
@@ -424,7 +422,6 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
 def cad_templates(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        print(requests.session('context'))
         if requests.method == 'POST':
             template = requests.session.get('image')
 

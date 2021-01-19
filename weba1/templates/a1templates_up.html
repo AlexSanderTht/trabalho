@@ -201,22 +201,17 @@
                                     <form class="form-horizontal">
                                         <div class="form-group">
                                            <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
-                                           <h7>Botão "Selcione os Arquivos" Neste botão você irá selecionar ou arrastar doc. com extensão desejada </h7>
                                            <br><br>
-                                           <h7>Opção "Selcione OS" Nesta opção você irá selecionar a OS. </h7>
+                                           <h7>Opção "Selcione ambiente" Permite a escolha de qual ambiente do greendocs o documento se encontra. </h7>
                                            <br><br>
-                                           <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
+                                           <h7>Opção "Selecione o Tipo Item" Nessa opção o tipo item do documento é selecionado, facilitando a localização </h7>
                                            <br><br>
-                                           <h7>Botão "Gerar LD" Neste botão você irá realisar upload de todas as GRS selecionadas , doc. com extensão .zip. </h7>
+                                           <h7>Opção "Selcione OS" Nesta opção você irá selecionar a Ordem de Serviço do projeto OS. </h7>
                                            <br><br>
-                                           <h7>Botão "Upload NEW" Neste botão você irá realisar o cadastro dos documentos de revisão menor que se encontram na LD "REV_MENOR" , doc. com extensão xlsx.</h7>
+                                           <h7>Opção "Selecione a disciplina" Nesta opção você irá selecionar a disicplina do documento. </h7>
                                            <br><br>
-                                           <h7>Botão "Upload Letra" Neste botão você irá realisar o cadastro dos documentos comentados  que se encontram na LD "COMENTADOS" , doc. com extensão xlsx.</h7>
+                                           <h7>Botão "Enviar Template" Neste botão você irá enviar ao servidor o arquivo anexado à dropzone</h7>
                                            <br><br>
-                                           <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
-                                            <div class="col-sm-10">
-
-                                            </div>
                                         </div>
                                     </form>
                                 </div>
@@ -311,19 +306,14 @@
                                 <table>
                                     <tr>
                                         <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
                                         <td><label id="agua-percent"></label></td>
                                     </tr>
                                 </table>
-
                                     <tr>
-
                                         <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('template')"> SIM </button>
                                         <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
                                         <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
                                     </tr>
-
                             </div>
                         </div>
                     </div>
@@ -334,7 +324,6 @@
                 <center><p>Dúvidas? Entrar em contato...</p></center>
                 <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
             </main><!-- fim da interface -->
-           
         </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
@@ -403,6 +392,10 @@
             init: function() {
                 this.on('completemultiple', function (file, json) {
                     $('.sortable').sortable('enable');
+                });
+
+                this.on("queuecomplete", function () {
+                    window.location.href = '/app/templates/';
                 });
 
                 this.on("addedfile", function(file) {
