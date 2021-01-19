@@ -338,6 +338,11 @@ def update_task_worker(task_id, user='default'):
 def cons_tipos(): #Consulta os tipos item
     return TbTipoItem.objects.all()
 
+def cons_proj(): #Consulta os projetos cadastrados
+    return TbProjects.objects.all()
+
+def cons_disc():
+    return TbDisciplina.objects.all()
 
 def list_doc_cons(tb,item):
     if tb == 'tipo': #Se for consulta de tipo_item, retorna a correspondência
@@ -431,8 +436,9 @@ def cad_status_list_doc():
     list_status = ['Documento Novo','Documento Cadastrado','Documento Comentado',
                    'Documento de revisão menor ou igual']
     for status in list_status:
-        qr = TbListDocStatus(status_list_doc = status)
-        qr.save()
+        if not (TbProjects.objects.filter(status_list_doc = status)):  # Senão está cadastrado, cadastra
+            qr = TbListDocStatus(status_list_doc = status)
+            qr.save()
 
 def cad_projects():
     """
@@ -443,8 +449,9 @@ def cad_projects():
     """
     projetos = {'A1 Engenharia':30020,'WestRock':30030,'IRANI':30041,'BRACELL':30038,'LENZING':30039,'TANAC':30043}
     for projeto in projetos.keys():
-        qr = TbProjects(projeto_nome=projeto,projeto_cod=projetos[projeto])
-        qr.save() #Salva a query
+        if not (TbProjects.objects.filter(projeto_nome=projeto,projeto_cod=projetos[projeto])):  # Senão está cadastrado, cadastra
+            qr = TbProjects(projeto_nome=projeto,projeto_cod=projetos[projeto])
+            qr.save() #Salva a query
 
 def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  description=None,
                     data_inicial=None, data_final=None):
@@ -695,6 +702,7 @@ def cad_crop(tem_id,atributo,pos):
     """
     qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_x2=pos[1],crop_y1=pos[2],crop_y2=pos[3])
     qr.save()  # Salva a query executada
+
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def cons_template(os,ambiente,nome_template):
