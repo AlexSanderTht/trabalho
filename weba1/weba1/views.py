@@ -396,7 +396,7 @@ def convertdocs(requests):
 def up_template(requests): #Realiza upload do template submetido ao dropzone
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
-        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1] #Retira os três últimos e inverte a lista
+        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
         list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
         con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
         cursor = con.cursor()
@@ -422,11 +422,11 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
 def cad_templates(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'): #
-        template = requests.session.get('image')
-        ambiente = requests.session.get('ambiente')
-        tipo_item = requests.session.get('tipo_it')
+        template = requests.session.get('context')['image']
+        ambiente = requests.session.get('context')['ambiente']
+        tipo_item = requests.session.get('context')['tipo_it']
         atributos = get_campos(template, ambiente, tipo_item)
-
+        print(atributos)
         if requests.method == 'POST':
 
             dict_values = {'image': template}
