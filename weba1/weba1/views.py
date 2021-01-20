@@ -23,7 +23,7 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .a1ferramentas_a1templates import cria_template
+from .a1ferramentas_a1templates import cria_template, get_campos
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
@@ -421,12 +421,17 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
 
 def cad_templates(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
+    if user_info[2] in ('sea', 'doc'): #
+        template = requests.session.get('image')
+        ambiente = requests.session.get('ambiente')
+        tipo_item = requests.session.get('tipo_it')
+        atributos = get_campos(template, ambiente, tipo_item)
+
         if requests.method == 'POST':
-            template = requests.session.get('image')
 
             dict_values = {'image': template}
             return render(requests, 'a1templates.html', dict_values)
         print(requests.session.get('context')['image'])
-        return render(requests, 'a1templates.html',{'image':requests.session.get('context')['image']})
+        dict_values = {'image': template,'campos':atributos}
+        return render(requests, 'a1templates.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

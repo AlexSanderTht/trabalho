@@ -1,4 +1,5 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -231,7 +232,7 @@
                 <div style="padding:0 5%;">
 
                     <!--Recebe o caminho da imagem no servidor -->
-                    <img id="target" src= "/Templates/3120.T.ISO.0038.jpeg" >
+                    <img src="../media/Templates/tmpg77tbu0u/3120.T.ISO.j0016.jpeg">
 
                       <select id="animtype">
                         <option>swing</option>
@@ -267,10 +268,10 @@
                         <option>inOutBounce</option>
                       </select>
                       <button onclick="anim()">Animate</button>
-                    </div>
+                    </img>
 
                     <div style="margin-top:0.5em;">
-                      <button onclick="setImage('market-750.jpg')">Market</button>
+                      <button onclick="setImage({{ image }})">Market</button>
                       <button onclick="setImage('sierra-750.jpg')">Sierra</button>
                       <button onclick="setImage('img/sierra.jpg')">Sierra2</button>
                       <button onclick="setImage('img/lake.jpg')">Lake</button>

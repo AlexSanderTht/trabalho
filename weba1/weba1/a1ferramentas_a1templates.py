@@ -25,7 +25,7 @@ def cria_template(self,path):
         img_template = convert_pdf_jpeg(path)  # Converte para arquivo jpeg
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
-    temp_dir = ospath.dirname(img_template.replace('Temp', 'a1ferramentas/weba1/media/Templates'))  # Local de salvamento do template
+    temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\media\Templates'))  # Local de salvamento do template
     mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
     move(img_template, ospath.join(temp_dir, ospath.basename(img_template)))
     return ospath.join(temp_dir, ospath.basename(img_template)) #Retorna o caminho do template gerado em imagem
@@ -36,21 +36,17 @@ def info_template(self,img_path,ambiente,tipo_item,nome,user,cortes):
     Função que informatiza o template em questão, por meio do caminho recebido
     """
 
-    gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
-    authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),
-                           str(gr_auth.split("\n")[1].split(":")[1].strip()))
-    campo = {'Numero_do_cliente':ospath.basename(img_path).replace('.jpeg','')}
-    #url = f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"+"camposPesquisa={" + campo + "}"
-    #req = get(url,auth=authen)
+
+    cad_templates(ambiente, os, img_path, nome, user, tipo_item, cortes)
 
 
-    #cad_templates(ambiente, os, img_path, nome, user, tipo_item, cortes)
-
-
-def get_campos(img_path,ambiente,tipo_item,nome):
+def get_campos(img_path,ambiente,tipo_item):
     gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
     authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),
                            str(gr_auth.split("\n")[1].split(":")[1].strip()))
     campo = {'Numero_do_cliente': ospath.basename(img_path).replace('.jpeg', '')}
-    url = f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&" + "camposPesquisa={" + campo + "}"
+    url = f"https://greendocs.a1.ind.br/api/v2/items?projeto={ambiente}&idTipoItem={tipo_item}&"+\
+          f"camposPesquisa={campo}&retornaMetadados=True"
     req = get(url, auth=authen)
+    #Retorna os campos cadastrados no greendocs
+    return [key for key in req.json()[0].keys() if not('Metadados' in key)]
