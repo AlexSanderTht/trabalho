@@ -19,6 +19,7 @@ from .a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor,
                                              verificar_valores, create_path, zip_path,
                                              revisar_excel, f_float_string)
 
+version = '2.0.5'
 
 def new_revision(template, rev, tipo_lista):
     """
@@ -1487,7 +1488,7 @@ def lst_iso(self, in_file, template, rev, eng=False):
     tmp = create_path()
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, 1, 'Carregando o arquivo de entrada')
-    df = input_lst_iso(in_file)
+    df = input_lst_iso(ospath.join(in_file,listdir(in_file)[0]))
     progress_recorder.set_progress(1, 1, 'Carregando o arquivo de entrada')
     pyxl_wb, pd_wb, title_list, rev_column = new_revision(template, rev, 'lst_iso')
     tam = len(title_list)
