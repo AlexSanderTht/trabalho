@@ -436,13 +436,17 @@ def convertdocs(requests):
 
 
 
-def query_test(requests):
-    if requests.method == 'POST':
-        con = requests.POST.get('con')
-        query = requests.POST.get('query')
+def a1pro_query(requests):
+    if requests.method == 'GET':
+        con = requests.GET.get('con')
+        query = requests.GET.get('query')
         data = Query(con).select(query)
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
-    return render(requests, 'query.html')
+    elif requests.method == 'POST':
+        con = requests.GET.get('con')
+        query = requests.GET.get('query')
+        data = Query(con).select(query)
+        return JsonResponse({x: list(data[x]) for x in range(len(data))})
 
 def a1pro(requests):
     #Verifica o usuário
