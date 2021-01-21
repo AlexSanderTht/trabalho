@@ -11,3 +11,5 @@ celery
 celerybeat*
 #Ignora logs
 *.log
+#Ignora templates
+weba1/models/templates

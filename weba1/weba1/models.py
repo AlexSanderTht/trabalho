@@ -12,8 +12,10 @@ from numpy import nan
 from pytz import timezone as tmz
 from requests import get
 from requests.auth import HTTPBasicAuth
-
+from django.core.files.storage import FileSystemStorage
 from .a1ferramentas_a1rev import create_path
+
+fs = FileSystemStorage(location='/media/templates')
 
 class TbTools(models.Model):
     tool_name = models.CharField(max_length=10)
@@ -127,7 +129,7 @@ class TbTemplates(models.Model):
     """
     template_ambiente = models.CharField(max_length=50) #Ambiente de cadastro, pode ser nome, depois relaciona
     template_os = models.CharField(max_length=10) #Os do documento em questão, após migração linkar com ID_OS
-    template_path = models.CharField(max_length=250) #Caminho do template em formato JPEG no servidor
+    template_path = models.ImageField(upload_to=fs) #Caminho do template em formato JPEG no servidor
     template_nome = models.CharField(max_length=50) #Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
     template_user = models.CharField(max_length=50) #Usuário que cadastrou aquele template
     template_tipo_item = models.CharField(max_length=50) #Tipo item daquele cadastro dentro do ambiente
@@ -682,9 +684,11 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
     qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
                      template_tipo_item=tipo_item)
     qr.save()  # Salva a query executada
-    for corte in cortes.keys(): #Para cada atributo relacionado ao corte
-        cad_crop(qr[0],corte,cortes[corte])
+    return qr.id
 
+def cad_crops(id,cortes): #Cadastra vários crops usando o ID e os cortes
+    for corte in cortes.keys(): #Para cada atributo relacionado ao corte
+        cad_crop(id,corte,cortes[corte])
 
 def cad_crop(tem_id,atributo,pos):
     """
