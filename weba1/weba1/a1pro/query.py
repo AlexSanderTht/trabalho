@@ -9,19 +9,36 @@ Created on Tue Jan 12 08:37:47 2021
 
 
 
-from pyodbc import connect
+from pyodbc import connect, IntegrityError
 from django.http import HttpResponse
 
 class Query:
     def __init__(self, con):
         self.__con = connect(con)
         self.__cursor = self.__con.cursor()
-    
-    def insert(self, query):
-        self.__cursor.execute(query)
-        key = self.__con.commit()
+
+    def insert(self, table, data):
+        insert_columns = ''
+        insert_values = ''
+        update_values_columns = ''
+        for key, value in data.items():
+            insert_columns += f'{key}, '
+            insert_values += f"'{value}', "
+            if key != list(data.keys())[0]:
+                update_values_columns += f"{key}='{value}', "
+        insert_query = f"INSERT INTO {table} ({insert_columns[:-2]}) VALUES ({insert_values[:-2]})"
+        update_query = f"UPDATE {table} SET {update_values_columns[:-2]} where {list(data.keys())[0]}='{list(data.values())[0]}'"
+        status = 'Falhou'
+        try:
+            self.__cursor.execute(insert_query)
+            self.__con.commit()
+            status = 'Inseriu'
+        except IntegrityError:
+            self.__cursor.execute(update_query)
+            self.__con.commit()
+            status = 'Alterou'
         self.__con.close()
-        return key
+        return status
         
     def select(self, query):
         self.__cursor.execute(query)
@@ -33,7 +50,7 @@ class Query:
 #query = "SELECT * FROM dbo.tb_os_projeto"
 #query="INSERT INTO [dbo].[tb_os_projeto] (dbo.tb_os_num, dbo.tb_os_desc, dbo.tb_os_cliente, dbo.tb_os_uni_fabril, dbo.tb_os_path,"\
 #               " tb_os_caracter_tag, tb_os_cod_cliente)VALUES('2140','Valmet', '','','','','')"
-#query="update INTO [dbo].[tb_os_projeto] set dbo.tb_os_num='2140', dbo.tb_os_desc='Valmet', dbo.tb_os_cliente='',
+#query="update [dbo].[tb_os_projeto] set dbo.tb_os_num='2140', dbo.tb_os_desc='Valmet', dbo.tb_os_cliente='',
 # dbo.tb_os_uni_fabril='', dbo.tb_os_path='', tb_os_caracter_tag='', tb_os_cod_cliente=''"
 #a1pro_q = Query("DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3")
 #a1=a1pro_q.select(query)    

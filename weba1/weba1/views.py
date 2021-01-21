@@ -17,7 +17,7 @@ from django_celery_results.models import TaskResult
 from celery import shared_task
 from .celery_setup import app
 from datetime import datetime
-from json import dumps
+from json import dumps, loads
 
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
@@ -435,7 +435,6 @@ def convertdocs(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
-
 def a1pro_query(requests):
     if requests.method == 'GET':
         con = requests.GET.get('con')
@@ -443,10 +442,12 @@ def a1pro_query(requests):
         data = Query(con).select(query)
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     elif requests.method == 'POST':
-        con = requests.GET.get('con')
-        query = requests.GET.get('query')
-        data = Query(con).select(query)
-        return JsonResponse({x: list(data[x]) for x in range(len(data))})
+        con = requests.POST.get('con')
+        data = loads(requests.POST.get('data'))
+        table = requests.POST.get('table')
+        status = Query(con).insert(table, data)
+        return JsonResponse({'status':status})
+
 
 def a1pro(requests):
     #Verifica o usuário
