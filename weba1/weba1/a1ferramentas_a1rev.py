@@ -441,13 +441,15 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[11] = -1*values[9]
                                 elif title == title_list[1]:
                                     old_value = 0
-                                    for k in range(9, 29):
+                                    #Soma a quantidade até agora.
+                                    for k in range(9, len(values)):
                                         qtd = 0
                                         if not isnull(values[k]):
-                                             qtd = values[k]
+                                             qtd = value[k]
                                         else:
                                             break
                                         old_value += qtd
+                                    #Adiciona o valor na coluna da revisão atual, sabendo que a célula está vazia.
                                     values[k] = -1*old_value
                             elif tipo_lista == 'lst_sec':
                                 if title == title_list[0]:
@@ -457,10 +459,17 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     values[11] = -1
                                 elif title == title_list[1]:
                                     cancel_column = len(values)
-                                    if values[-3] == 1:
-                                        values[-2] = -1
-                                    else:
-                                        values[-2] = 0
+                                    old_value = 0
+                                    # Soma a quantidade até agora.
+                                    for k in range(8, len(values)):
+                                        qtd = 0
+                                        if not isnull(values[k]):
+                                            qtd = values[k]
+                                        else:
+                                            break
+                                        old_value += qtd
+                                    # Adiciona o valor na coluna da revisão atual, sabendo que a célula está vazia.
+                                    values[k] = -1 * old_value
                                 cancel_text = 'CANCELADO'
                             elif tipo_lista == 'mat_lst':
                                 if title == title_list[0]:
