@@ -445,7 +445,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     for k in range(9, len(values)):
                                         qtd = 0
                                         if not isnull(values[k]):
-                                             qtd = value[k]
+                                             qtd = values[k]
                                         else:
                                             break
                                         old_value += qtd
