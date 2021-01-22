@@ -1,4 +1,6 @@
 {% load static %}
+{% with static|add:shop_name|add:{{ image }} as template %}
+{% include template %}
 
 <!DOCTYPE html>
 <html>
@@ -232,7 +234,7 @@
                 <div style="padding:0 5%;">
 
                     <!--Recebe o caminho da imagem no servidor -->
-                    <img src="../media/Templates/tmpg77tbu0u/3120.T.ISO.j0016.jpeg">
+                    <img src={{ image }}>
 
                       <select id="animtype">
                         <option>swing</option>

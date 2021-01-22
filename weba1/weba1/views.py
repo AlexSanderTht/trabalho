@@ -7,7 +7,7 @@ Created on Mon Mar  9 16:59:22 2020
 """
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
-import os
+from os import path as ospath
 from django.core.files.storage import FileSystemStorage
 from django.contrib import messages
 from ldap3 import Server, Connection
@@ -59,7 +59,7 @@ def upload(path):
     for file in path:
         fs.save(file.name, file)
         if is_file:
-            tmp = os.path.join(tmp, file.name)
+            tmp = ospath.join(tmp, file.name)
     return tmp
 
 
@@ -123,9 +123,9 @@ def download(requests):
         url = requests.path.split('/')[2]
         if requests.method == 'POST' and task_id:
             #Ao final do progresso fornece o arquivo para download.
-            file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+            file = ospath.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
             del requests.session['context']
-            if os.path.isfile(file):
+            if ospath.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
         if not context:
@@ -162,7 +162,7 @@ def app(requests):
 def manual(requests):
     user_info = verify_user(requests)
     if user_info:
-        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static',
+        file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -408,27 +408,31 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
         if requests.method == 'POST':
             button = requests.POST.get('button')
             path = upload([file for key, file in requests.FILES.items()])
+            ambiente = requests.POST.get('projetos')
+            disciplina = requests.POST.get('disc')
+            tipo_item = requests.POST.get('tipo')
+            num_os = requests.POST.get('os')
+            nome = ospath.basename(path).replace('.'+ospath.basename(path).split('.')[-1],'') #Nome do arquivo
+            user = requests.session.get('username')
 
             if button: #Enquanto não houver caminho completo
-                imagem = cria_template(path)  # Chama a tarefa que cria o template
-                requests.session['context'] = {'image': imagem,'ambiente': requests.POST.get('projetos'), 'disciplina': requests.POST.get('disc'),
-                                               'tipo_it': requests.POST.get('tipo'),'proj_os': requests.POST.get('os')}
+                imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)  # Chama a tarefa que cria o template
+                requests.session['context'] = {'image': imagem.split('static')[-1],'ambiente': ambiente, 'disciplina': disciplina,
+                                               'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp}
                 return redirect('/app/templates/')
 
-        dict_values = {'projetos': list_proj, 'tipo': list_tipo, 'os': list_os, 'disc':list_disc ,'task_id': None}
+        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc':list_disc ,'task_id': None}
         return render(requests, 'a1templates_up.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def cad_templates(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'): #
+    if user_info[2] in ('sea', 'doc'):
         template = requests.session.get('context')['image']
         ambiente = requests.session.get('context')['ambiente']
         tipo_item = requests.session.get('context')['tipo_it']
         atributos = get_campos(template, ambiente, tipo_item)
-        print(atributos)
         if requests.method == 'POST':
-
             dict_values = {'image': template}
             return render(requests, 'a1templates.html', dict_values)
         print(requests.session.get('context')['image'])

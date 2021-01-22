@@ -14,7 +14,7 @@ from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 
 @shared_task(bind=True)
-def cria_template(self,path):
+def cria_template(self,ambiente, os, path, nome, user, tipo_item,disciplina):
     """
     Função que realiza upload do template
     """
@@ -25,10 +25,13 @@ def cria_template(self,path):
         img_template = convert_pdf_jpeg(path)  # Converte para arquivo jpeg
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
-    temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\media\Templates'))  # Local de salvamento do template
+    temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\static\templates'))  # Local de salvamento do template
     mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
-    move(img_template, ospath.join(temp_dir, ospath.basename(img_template)))
-    return ospath.join(temp_dir, ospath.basename(img_template)) #Retorna o caminho do template gerado em imagem
+    temp_loc = ospath.join(temp_dir, ospath.basename(img_template))
+    move(img_template, temp_loc)
+
+    id = cad_templates(ambiente, os, temp_loc, nome, user, tipo_item, disciplina)
+    return temp_loc,id #Retorna o caminho do template gerado em imagem e o ID para cadasto dos cortes
 
 @shared_task(bind=True)
 def info_template(self,img_path,ambiente,tipo_item,nome,user,cortes):

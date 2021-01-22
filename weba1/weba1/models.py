@@ -3,7 +3,7 @@ from celery import shared_task, Task
 from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
-from os import path as ospath
+from os import path as ospath, mkdir
 from time import sleep
 from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
@@ -14,8 +14,9 @@ from requests import get
 from requests.auth import HTTPBasicAuth
 from django.core.files.storage import FileSystemStorage
 from .a1ferramentas_a1rev import create_path
+from django.conf import settings
 
-fs = FileSystemStorage(location='/media/templates')
+fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL,'/static/templates'))
 
 class TbTools(models.Model):
     tool_name = models.CharField(max_length=10)
@@ -134,6 +135,7 @@ class TbTemplates(models.Model):
     template_user = models.CharField(max_length=50) #Usuário que cadastrou aquele template
     template_tipo_item = models.CharField(max_length=50) #Tipo item daquele cadastro dentro do ambiente
     template_data = models.DateField() #Data de cadastro
+    template_disc = models.CharField(max_length=50)
 
 
 class TbCrops(models.Model):
@@ -438,8 +440,8 @@ def cad_status_list_doc():
     list_status = ['Documento Novo','Documento Cadastrado','Documento Comentado',
                    'Documento de revisão menor ou igual']
     for status in list_status:
-        if not (TbProjects.objects.filter(status_list_doc = status)):  # Senão está cadastrado, cadastra
-            qr = TbListDocStatus(status_list_doc = status)
+        if not (TbListDocStatus.objects.filter(status_list_doc=status)):  # Senão está cadastrado, cadastra
+            qr = TbListDocStatus(status_list_doc=status)
             qr.save()
 
 def cad_projects():
@@ -655,7 +657,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
     return bar_data_in, bar_data_out, bar_data_dif, bar_week
 
 
-def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
+def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
     """
     Cadastra o template em questão tendo como base os inputs: (Parameters)
     ----------
@@ -671,8 +673,9 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
         Usuário que cadastrou o documento.
     tipo_item : STR
         Código do greendocs para o tpo de item a ser cadastrado, por padrão é documento externo.
-    cortes : DICT
-        Dicionário com os cortes recebidos
+    disc : STR
+        Disciplina do documento que será cadastrado, por algum motivo a documentação precisa desse dado
+        ESSA INFORMAÇÃO DEVE SER SERIALIZADA POSTERIORMENTE
     Returns
     ---------
         None.
@@ -682,7 +685,7 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
 
     """
     qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
-                     template_tipo_item=tipo_item)
+                     template_tipo_item=tipo_item,template_data=timezone.localtime(timezone.now()),template_disc=disc)
     qr.save()  # Salva a query executada
     return qr.id
 

@@ -13,8 +13,9 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.contrib import admin
 from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,completa_tip,
                     a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, convertdocs, robodoc_dash,cad_templates,
                     up_template,)
