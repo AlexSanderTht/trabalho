@@ -93,7 +93,7 @@
                                 <a class="nav-link" href="/app/a1list/">A1Listas</a>
                                 <a class="nav-link" href="/app/a1mat_list/">A1MatList</a>
                                 <a class="nav-link" href="/app/a1tip/">A1Tip</a>
-                                <a class="nav-link" href="/app/a1pro/a1pro/">A1Pro</a>
+                                <a class="nav-link" href="/app/a1pro/">A1Pro</a>
                                 <a class="nav-link" href="/app/convertdocs/">ConvertDoc</a>
                             </nav>
                         </div>
@@ -161,7 +161,11 @@
                                     <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('cadastra-modal').style.display='block'">Cadastra OS</button>
                                     <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('area-modal').style.display='block'">Área</button>
                                     <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('cargas-modal').style.display='block'">Cargas</button>
-                                    
+                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('acessorios-modal').style.display='block'">Acessórios do Motor</button>
+                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('sinais-modal').style.display='block'">Sinais de controle do Motor</button>
+                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('motor_status-modal').style.display='block'">Motor Status</button>
+                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('tipo_partida-modal').style.display='block'">Tipo de Partida</button>
+                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('motor_acessorios-modal').style.display='block'">Motor Acessórios</button>
                                 </div>    
                             </div>
                         </div>
@@ -216,6 +220,76 @@
                     </div>
                  </div>
             </div><!-- cargas-->
+
+            <div id="acessorios" ><!-- acessorios-->
+                <div id="acessorios-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                    <div class="w3-modal-content modal-style" style="width: 700px; height: 400px;">
+                        <div class="w3-container modal-value">
+                        {% include './acessorios.html' %}
+                        {% block acessorios %}
+                        {% endblock %}
+                        <span onclick="document.getElementById('acessorios-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                        </div>
+                    </div>
+                 </div>
+            </div><!-- acessorios-->  
+
+
+            <div id="sinais" ><!-- sinais_controle-->
+                <div id="sinais-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                    <div class="w3-modal-content modal-style" style="width: 700px; height: 450px;">
+                        <div class="w3-container modal-value">
+                        {% include './sinais_controle.html' %}
+                        {% block sinais_controle %}
+                        {% endblock %}
+                        <span onclick="document.getElementById('sinais-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                        </div>
+                    </div>
+                 </div>
+            </div><!-- sinais_controle-->
+
+
+            <div id="motor_status" ><!-- motor_status-->
+                <div id="motor_status-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                    <div class="w3-modal-content modal-style" style="width: 650px; height: 350px;">
+                        <div class="w3-container modal-value">
+                        {% include './motor_status.html' %}
+                        {% block motor_status %}
+                        {% endblock %}
+                        <span onclick="document.getElementById('motor_status-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                        </div>
+                    </div>
+                 </div>
+            </div><!-- motor_status-->
+
+            <div id="tipo_partida" ><!-- tipo_partida-->
+                <div id="tipo_partida-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                    <div class="w3-modal-content modal-style" style="width: 650px; height: 400px;">
+                        <div class="w3-container modal-value">
+                        {% include './tipo_partida.html' %}
+                        {% block tipo_partida %}
+                        {% endblock %}
+                        <span onclick="document.getElementById('tipo_partida-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                        </div>
+                    </div>
+                 </div>
+            </div><!-- tipo_partida-->
+
+            <div id="motor_acessorios" ><!-- motor_acessorios-->
+                <div id="motor_acessorios-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                    <div class="w3-modal-content modal-style" style="width: 700px; height: 550px;">
+                        <div class="w3-container modal-value">
+                        {% include './motor_acessorios.html' %}
+                        {% block motor_acessorios %}
+                        {% endblock %}
+                        <span onclick="document.getElementById('motor_acessorios-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                        </div>
+                    </div>
+                 </div>
+            </div><!-- motor_acessorios-->
+
+            
+                
                 
         
         </div>

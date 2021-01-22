@@ -1,0 +1,88 @@
+<B><h3 class="display-7"> Tipo de Partida</h3></B>
+<br>
+ <div class="row"  >
+     <div style="border-right: 2px solid rgb(161, 158, 158); width: 20vw; ">
+
+         <div>
+             <div class="col-sm-5" style="float: left;">
+             <div class="form-group mb-4">
+                 <td data-toggle="tooltip" title="Inserir codigo ">Código
+
+                 <input type="text" required class="form-control" name="key1" >
+                 </td>
+             </div>
+             </div>
+
+
+             <div class="col-sm-12" style="float: left;">
+             <div class="form-group mb-4">
+
+                 <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
+
+                 <input type="text"  required class="form-control" name="key4" >
+                 </td>
+                 <br>
+
+                 <div class="form-group"> Critérios
+                    <i class="fa fa-question-circle"></i>
+                     <BR>
+                     <br>
+                    <input type="radio" name="options" value=""><span class = "label-style">  Direta</span>
+                    <input type="radio" name="options" value=""><span class = "label-style">  Inversor</span>
+                    <input type="radio" name="options" value=""><span class = "label-style">  Soft Starter</span>
+                </div>
+             </div>
+             </div>
+             
+            
+            
+        </div>
+
+       
+     </div>
+
+
+     <div >
+         <div class="col-sm-8" style="float: left;" >
+             <div class="form-group mb-4">
+                <td  for="tipo_os">
+                         Pesquisa
+                     <input type="text" list="tipo_os" name="tipo_os" id="tipo_doc" class="form-control" style="width:240 px;">
+                     <datalist id="tipo_os">
+                         <option value="2123" >2123</option>
+                         <option value="2020" >2020</option>
+                         <option value="2121" >2121</option>​​​​​​​​
+                         <option value="2020" >2020</option>
+                         <option value="2121" >2121</option>
+                         <option value="2121" >2121</option>​​​​​​​​
+                         <option value="2020" >2020</option>
+                         <option value="2121" >2121</option>
+                         <option value="2020" >2020</option>
+                         <option value="2121" >2121</option>
+                         <option value="2121" >2121</option>​​​​​​​​
+                         <option value="2020" >2020</option>
+                         <option value="2121" >2121</option>
+                     </datalist>
+
+                 </td>
+
+             </div>
+         </div>
+     </div>
+
+     <div  style=" margin-left:10px; align-items: left;" >
+
+         {% include './block_buttons.html' %}
+         {% block buttons5 %}
+         {% endblock %}
+     </div>
+
+     <div style=" margin-left:70px; align-items: left;" >
+
+         {% include './buttons.html' %}
+         {% block buttons6 %}
+         {% endblock %}
+     </div>
+     <span onclick="document.getElementById('sub_area-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+
+ </div>
