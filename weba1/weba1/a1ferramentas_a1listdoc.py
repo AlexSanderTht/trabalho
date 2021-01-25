@@ -30,7 +30,7 @@ from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.6.2 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.6.5 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -926,6 +926,7 @@ class A1FerListDoc(ProgressTask):
                                                        cadastrando conforme recebido do cliente e aprovador vazio'''
                                     self.Relatorio_Erros_LD.append(err_disciplina)
                                     aprov = ''
+                                    disciplina = displicina
                                     
                                 fin_gr = str(lis_doc.cell(rowx=i,colx=12).value)
                                 #Traduzindo as finalidades, por meio de querry
