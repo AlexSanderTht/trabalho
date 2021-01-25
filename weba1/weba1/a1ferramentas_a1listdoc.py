@@ -907,17 +907,17 @@ class A1FerListDoc(ProgressTask):
                                     
                             if arq_lin: #Se o arquivo da linha não for vazio
                                 #A disciplina é utilizado no método put dos metadados
-                                displicina = str(lis_doc.cell(rowx=i,colx=4).value) # Pega direto da GR a disciplina em ingles
+                                disciplina = str(lis_doc.cell(rowx=i,colx=4).value) # Pega direto da GR a disciplina em ingles
                                 cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
                                 err = 'OK' #Se não há erro, talkei
 
                                 # Nova funcionalidade de palavra chave
-                                if displicina == "K - Equipment" or displicina == "T - Tank, Tower, Vessel":
+                                if disciplina == "K - Equipment" or disciplina == "T - Tank, Tower, Vessel":
                                     keyword = self.p_chave(str(lis_doc.cell(rowx=i,colx=6).value))
                                 else:
                                     keyword = ""
                                 
-                                discip = list_doc_cons('disp',displicina) #Encontra correspondência entre as colunas
+                                discip = list_doc_cons('disp',disciplina) #Encontra correspondência entre as colunas
                                 if discip:
                                     disciplina = discip[0].disciplina_pt #Recebe a disciplina em PTBR
                                     aprov = discip[0].aprovador #Recebe o aprovador associado
