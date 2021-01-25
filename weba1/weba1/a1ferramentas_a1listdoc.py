@@ -922,7 +922,7 @@ class A1FerListDoc(ProgressTask):
                                     disciplina = discip[0].disciplina_pt #Recebe a disciplina em PTBR
                                     aprov = discip[0].aprovador #Recebe o aprovador associado
                                 else:
-                                    err_disciplina = f'''Durante o cadastro do documento {cod} A Disciplina {disciplina} não foi encontrada no banco,
+                                    err_disciplina = f'''Durante o cadastro do documento {cod} A Disciplina {displicina} não foi encontrada no banco,
                                                        cadastrando conforme recebido do cliente e aprovador vazio'''
                                     self.Relatorio_Erros_LD.append(err_disciplina)
                                     aprov = ''
