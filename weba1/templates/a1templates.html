@@ -24,6 +24,16 @@
     <link rel="stylesheet" href={% static 'css/style_crop.css' %} />
     <link rel="stylesheet" href={% static 'css/jcrop.css' %} />
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+    <link href="https://cdn.datatables.net/1.10.21/css/dataTables.bootstrap4.min.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap-table@1.16.0/dist/bootstrap-table.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap" rel="stylesheet">
+
     <style type="text/css">
     
 	
@@ -191,7 +201,7 @@
             </nav>
         </div>
         <div id="layoutSidenav_content">
-            <main>
+            <div>
                 <!--inicio botão direito-->
                 <div id="style_switcher" class="">
                     <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
@@ -231,13 +241,45 @@
 
                 <div style="padding:0 5%;">
                     <!--Recebe o caminho da imagem no servidor -->
-                    <img id="target" src="/static/templates/tmppcfku7p0/3120.T.ISO.0031.jpeg" width="849" height="600"></img>
-
-                    <div id="container">
-                        <input type="button" id="zoomout" class="button" value="Zoom out">
-                        <input type="button" id="zoomin" class="button" value="Zoom in">
-                    </div>
+                    <img id="target" src="/static/templates/tmpef4ffs4k/3120.T.ISO.0031.jpeg" width="1273.5" height="900"></img>
+                        <div id="container">
+                            <input type="button" id="zoomout" class="button" value="Zoom out">
+                            <input type="button" id="zoomin" class="button" value="Zoom in">
+                        </div>
                 </div>
+
+                <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
+
+                    <thead>
+                      <tr>
+                        <th>Atributo</th>
+                        <th>Área 01</th>
+                        <th>Área 02</th>
+                        <th>Adicionar do Atributo</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          <select id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required>
+                            {% for campo in campos%}
+                                <option value={{ campo }}>{{ campo }}</option>
+                            {% endfor %}
+                          </select>
+                        </td>
+                        <td>
+                          <input id="ex2" type="number">
+                        </td>
+                        <td>
+                          <input id="ex3" type="number">
+                        </td>
+                        <td>
+                          <button class="btn btn-outline-success" id="addrow" class="addnew"> Add </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                </table>
 
                 <div style="clear: both">
                     <center><p>Dúvidas? Entrar em contato..</p></center>
@@ -320,7 +362,7 @@
           y_img_ele = 0;
 
         function zoom(zoomincrement) {
-          img_ele = document.getElementById('drag-img');
+          img_ele = document.getElementById('target');
           var pre_width = img_ele.getBoundingClientRect().width, pre_height = img_ele.getBoundingClientRect().height;
           img_ele.style.width = (pre_width * zoomincrement) + 'px';
           img_ele.style.height = (pre_height * zoomincrement) + 'px';
@@ -336,8 +378,8 @@
 
         function start_drag() {
           img_ele = this;
-          x_img_ele = window.event.clientX - document.getElementById('drag-img').offsetLeft;
-          y_img_ele = window.event.clientY - document.getElementById('drag-img').offsetTop;
+          x_img_ele = window.event.clientX - document.getElementById('target').offsetLeft;
+          y_img_ele = window.event.clientY - document.getElementById('target').offsetTop;
 
         }
 
@@ -361,7 +403,27 @@
         document.getElementById('container').addEventListener('mousemove', while_drag);
         document.getElementById('container').addEventListener('mouseup', stop_drag);
     </script>
+    <script>
+        $(document).ready(function() {
+          //Try to get tbody first with jquery children. works faster!
 
+          var tbody = $('#myTable').children('tbody');
+
+          //Then if no tbody just select your table
+          var table = tbody.length ? tbody : $('#myTable');
+
+          $('#addrow').click(function() {
+            //Add row
+            var atribs = 
+            table.append('<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  >    </select>  </td>  <td >  <input  id="ex2" type="number">  </td> <td ><input  id="ex3" type="number"> </td> <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ');
+          })
+
+          $("#myTable").on('click', '.btnDelete', function() {
+            $(this).closest('tr').remove();
+          });
+
+        });
+    </script>
     <style>
         #drag-img {
           cursor: move;
