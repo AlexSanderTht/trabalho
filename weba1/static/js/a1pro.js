@@ -1,3 +1,14 @@
+function clicked(name){
+    $(`#${name}`).click();
+    }
+
+function selectedFolder(e, name) {
+    var theFiles = e.target.files;
+    var relativePath = theFiles[0].webkitRelativePath;
+    document.getElementById(name).value = relativePath;
+}
+
+
 function select(token) {
         $.ajax({
             type: "POST",
@@ -14,7 +25,7 @@ function select(token) {
 function list_os_projeto() {
     $.ajax({
         type: "GET",
-        url: "query",
+        url: "a1pro_select_insert",
         dataType: 'json',
         data: {
             'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
@@ -26,56 +37,124 @@ function list_os_projeto() {
         {
             options += '<option value='+data[i][0]+'>'+data[i][0]+'</option>';
         }
-        document.getElementById('list_os_projeto').innerHTML = options;
+        document.getElementById('os-num-list').innerHTML = options;
     });
 }
 
 function select_os_projeto(os) {
     $.ajax({
         type: "GET",
-        url: "query",
+        url: "a1pro_select_insert",
         dataType: 'json',
         data: {
             'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
             'query': 'select * from dbo.tb_os_projeto where dbo.tb_os_projeto.tb_os_num ='+os,
         }
     }).done(function( data ) {
-        document.getElementById('os_num').value = data[0][1];
-        document.getElementById('client').value = data[0][2];
-        document.getElementById('project_num').value = data[0][3];
-        document.getElementById('unid_fabril').value = data[0][4];
-        document.getElementById('os_path').value = data[0][5];
-        document.getElementById('sep').value = data[0][6];
-        document.getElementById('client_initials').value = data[0][7];
-        document.getElementById('project').value = data[0][8];
+        document.getElementById('os-num').value = data[0][1];
+        document.getElementById('os-client').value = data[0][2];
+        document.getElementById('os-project-num').value = data[0][3];
+        document.getElementById('os-unid-fabril').value = data[0][4];
+        document.getElementById('os-path').value = data[0][5];
+        document.getElementById('os-sep').value = data[0][6];
+        document.getElementById('os-client-initials').value = data[0][7];
+        document.getElementById('os-project').value = data[0][8];
     });
 }
 
-function insert_os_projeto(token){
-    var data =  JSON.stringify({'tb_os_num':document.getElementById('os_num').value,
-                'tb_os_cliente':document.getElementById('client').value,
-                'tb_os_num_proj':document.getElementById('project_num').value,
-                'tb_os_uni_fabril':document.getElementById('unid_fabril').value,
-                'tb_os_path':document.getElementById('os_path').value,
-                'tb_os_caracter_tag':document.getElementById('sep').value,
-                'tb_os_cod_cliente':document.getElementById('client_initials').value,
-                'tb_os_projeto':document.getElementById('project').value,
-    });
+function import_data(token, owner_id){
+    var data = {};
+    var table = '';
+    if (owner_id == 'left-os') {
+        data = JSON.stringify({
+            'tb_os_num': document.getElementById('os-num').value,
+            'tb_os_cliente': document.getElementById('os-client').value,
+            'tb_os_num_proj': document.getElementById('os-project-num').value,
+            'tb_os_uni_fabril': document.getElementById('os-unid-fabril').value,
+            'tb_os_path': document.getElementById('os-path').value,
+            'tb_os_caracter_tag': document.getElementById('os-sep').value,
+            'tb_os_cod_cliente': document.getElementById('os-client-initials').value,
+            'tb_os_projeto': document.getElementById('os-project').value,
+        });
+        table = '[dbo].[tb_os_projeto]';
+    }
     $.ajax({
         type: "POST",
-        url: "query",
+        url: "a1pro_select_insert",
         dataType: 'json',
         data: {
             'csrfmiddlewaretoken': token,
             'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
             'data': data,
-            'table': '[dbo].[tb_os_projeto]',
+            'table': table,
         }
     }).done(function( data ) {
         console.log(data)
     });
 }
 
-function view_owner(owner){
-    console.log(owner);
+
+function clear_inputs(owner_id) {
+    if (owner_id == 'left-os'){
+        document.getElementById('os-num').value = '';
+        document.getElementById('os-client').value = '';
+        document.getElementById('os-project-num').value = '';
+        document.getElementById('os-unid-fabril').value = '';
+        document.getElementById('os-path').value = '';
+        document.getElementById('os-sep').value = '';
+        document.getElementById('os-client-initials').value = '';
+        document.getElementById('os-project').value = '';
+        document.getElementById('os-project').value = '';
+        document.getElementById('os-type').value = '';
+    }
+}
+
+
+function export_data(owner_id){
+    var query = ''
+    if (owner_id == 'left-os'){
+        query = 'select * from dbo.tb_os_projeto';
+    }
+    $.ajax({
+        type: "GET",
+        url: "a1pro_select_insert",
+        dataType: 'json',
+        data: {
+            'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
+            'query': query,
+        }
+        }).done(function( data ) {
+            console.log(data)
+        });
+}
+
+
+function exclude_selected_data(token, owner_id){
+    var data = {};
+    var table = '';
+    var table_id_column = '';
+    var table_son = '';
+    if (owner_id == 'right-os') {
+        data = JSON.stringify({
+            'tb_os_num': document.getElementById('os-num').value,
+        });
+        table = '[dbo].[tb_os_projeto]';
+        table_id_column = 'tb_os_id';
+        table_son = '[dbo].[tb_area]';
+    }
+    $.ajax({
+        type: "POST",
+        url: "a1pro_export_exclude",
+        dataType: 'json',
+        data: {
+            'csrfmiddlewaretoken': token,
+            'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
+            'data': data,
+            'table': table,
+            'table_id_column': table_id_column,
+            'table_son': table_son,
+        }
+    }).done(function( data ) {
+        console.log(data)
+    });
 }

@@ -435,7 +435,7 @@ def convertdocs(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
-def a1pro_query(requests):
+def a1pro_select_insert(requests):
     if requests.method == 'GET':
         con = requests.GET.get('con')
         query = requests.GET.get('query')
@@ -447,6 +447,21 @@ def a1pro_query(requests):
         table = requests.POST.get('table')
         status = Query(con).insert(table, data)
         return JsonResponse({'status':status})
+
+def a1pro_export_exclude(requests):
+    if requests.method == 'GET':
+        con = requests.GET.get('con')
+        query = requests.GET.get('query')
+        data = Query(con).select(query)
+        return JsonResponse({x: list(data[x]) for x in range(len(data))})
+    elif requests.method == 'POST':
+        con = requests.POST.get('con')
+        data = loads(requests.POST.get('data'))
+        table = requests.POST.get('table')
+        table_id_column = requests.POST.get('table_id_column')
+        table_son = requests.POST.get('table_son')
+        status = Query(con).exclude(table, table_id_column, table_son, data)
+        return JsonResponse({'status': status})
 
 
 def a1pro(requests):
