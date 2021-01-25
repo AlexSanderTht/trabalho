@@ -417,11 +417,11 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
 
             if button: #Enquanto não houver caminho completo
                 imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)  # Chama a tarefa que cria o template
-                requests.session['context'] = {'image': imagem.split('static')[-1],'ambiente': ambiente, 'disciplina': disciplina,
+                requests.session['context'] = {'image': imagem.replace('\\','/'),'ambiente': ambiente, 'disciplina': disciplina,
                                                'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp}
                 return redirect('/app/templates/')
 
-        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc':list_disc ,'task_id': None}
+        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os,'disc':list_disc ,'task_id': None}
         return render(requests, 'a1templates_up.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
