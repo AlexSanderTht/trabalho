@@ -146,32 +146,56 @@
                     <!-- End -->
                    
                                 
-                    <div class="row">
-                        <div class="col-lg-9 mx-auto">
-                        <div class="bg-white rounded-lg shadow-sm p-5">
+                    <div class="row" >
+                        <div>
+                           <h7>N° OS</h7>
+                            <label style="width: 80px;" for="tipo_os">
+                            <input type="text" list="list_os_projeto" name="tipo_os" id="tipo_os" class="form-control" onclick="list_os_projeto()" onselect="select_os_projeto(this.value)">
+                           <datalist id="list_os_projeto">
+                               
+                            </datalist>
+                            
+                             </label>
+                            
+                             <div style= " background-color:#ffbe47" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('cadastra-modal').style.display='block'">...</div><br><br><br>
 
+                             <h7>Área</h7>
+                             <label style="width: 92px;" for="tipo_area">
+                             <input type="text" list="list_area" name="tipo_area" id="tipo_area" class="form-control">
+                             <datalist id= "list_area">
 
-                            <!-- Credit card form content -->
-                            <div class="tab-content">
+                             </datalist>
+                             </label>
+                            
+                            <div style= " background-color:#ffbe47" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('area-modal').style.display='block'">...
+                            </div>   
+                            
+                            <br>
+                            <br>
+                            <br>
 
-                                <!-- credit card info-->
-                                <div id="nav-tab-card" class="tab-pane fade show active">
-
-                                    
-
-                                    
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('cadastra-modal').style.display='block'">Cadastra OS</button>
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('area-modal').style.display='block'">Área</button>
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('cargas-modal').style.display='block'">Cargas</button>
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('acessorios-modal').style.display='block'">Acessórios do Motor</button>
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('sinais-modal').style.display='block'">Sinais de controle do Motor</button>
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('motor_status-modal').style.display='block'">Motor Status</button>
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('tipo_partida-modal').style.display='block'">Tipo de Partida</button>
-                                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('motor_acessorios-modal').style.display='block'">Motor Acessórios</button>
-                                </div>    
-                            </div>
+                                    <div class="btn-group" role="group">
+                                        <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        Motores / Cargas
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                       
+                                        <a class="dropdown-item" onclick="document.getElementById('cargas-modal').style.display='block'">Cargas</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('motor_status-modal').style.display='block'">Motor status</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('motor_status-modal').style.display='block'">Tipo de partida</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('motor_acessorios-modal').style.display='block'">Motor acessórios</a> 
+                                        <a class="dropdown-item" onclick="document.getElementById('acessorios-modal').style.display='block'">Acessórios do motor</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('sinais-modal').style.display='block'">Sinais de controle do motor</a>
+                                        
+                                       
+                                        
+                                        </div>
+                                    </div>
+                                    </div>                    
+                              
                         </div>
-                        </div>
+                        
+                        
                        
     
                     </div>
