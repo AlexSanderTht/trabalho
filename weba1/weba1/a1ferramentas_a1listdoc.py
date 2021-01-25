@@ -926,6 +926,7 @@ class A1FerListDoc(ProgressTask):
                                                        cadastrando conforme recebido do cliente e aprovador vazio'''
                                     self.Relatorio_Erros_LD.append(err_disciplina)
                                     aprov = ''
+                                    disciplina = displicina
                                     
                                 fin_gr = str(lis_doc.cell(rowx=i,colx=12).value)
                                 #Traduzindo as finalidades, por meio de querry
