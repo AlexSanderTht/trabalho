@@ -790,14 +790,20 @@ def ver_zeros(path,txt,cur,verificar,conn,**kwargs):
     lbl.place(width=190)
     lbl.configure(text="Verificações Finalizadas!",anchor="center")
 
-def text_img(file): #Função que extrai texto da imagem 
+def text_img(file,ilha=None): #Função que extrai texto da imagem 
     img = Image.open(file).convert('L')  # Para converter imagem em PB
     xf, yf = img.size
     imag = array(img)
     remove(file)
-    yi = int(0.12*yf)
-    yff = int(0.81*yf)
-    xi = int(0.687*xf)
+    if ilha:
+        yi = 2795#int(0.12*yf)
+        yff = 2845#int(0.81*yf)
+        xi = 1780#int(0.687*xf)
+        xf = 2380
+    else:
+        yi = int(0.12*yf)
+        yff = int(0.81*yf)
+        xi = int(0.687*xf)
     img = imag[yi:yff, xi:xf]
     text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
     return text_data
@@ -828,6 +834,32 @@ def download(Nome,path,tipo_item): # Realiza o download dos documentos compactad
     else: #Se não funcionou o download retorna o nome e a função é chamada novamente para tentar com nome diferente
         print(f"Errado Code: {Nome} e status: {req.status_code}")
         return Nome
+
+def verify_ilha(path,ilha):
+    arqs = [file for file in listdir(path) if ('.pdf' in file) and not('.jpg' in file)] #Recebe apenas PDFS
+    try:
+        mkdir(ospath.join(path,'Reprovados')) #Cria pasta dos reprovados
+    except:
+        pass
+    for arq in arqs: #Varre todos os arquivos
+        try:
+            pages = convert_from_path(ospath.join(path,arq), poppler_path=poppler_path)
+        except:
+            continue
+        
+        pg = 0
+        for page in pages: #Varre as páginas do PDF
+            pg+=1 #Incrementa a página
+            fileimg = f"{ospath.join(path,arq)}-p{pg}.jpg" #Cria a imagem da página 'c'
+            page.save(fileimg, "JPEG")
+            try:
+                t = text_img(fileimg,True)
+            except:
+                t = str(ilha)
+            if str(ilha) in t:
+                move(ospath.join(path,arq),ospath.join(path,"reprovados",arq))
+                break #Quebra o loop das página e vai ao proximo arquivo
+        print(arqs.index(arq)/len(arqs))
 
 def a1_verify(exe_path):
     frame1 = Toplevel()
