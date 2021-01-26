@@ -17,7 +17,8 @@ from django.contrib import admin
 from django.urls import path, include
 from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,
                     a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro, dash, app,
-                    completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_export_exclude, a1pro, cadastra_os)
+                    completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_export_exclude, a1pro,
+                    cadastra_os, a1pro_get_path, a1pro_export_data)
 
 urlpatterns = [
     path('', home),
@@ -49,4 +50,6 @@ urlpatterns = [
     path('app/a1pro/cadastra_os', cadastra_os, name='cadastra_os'),
     path('app/a1pro/a1pro_select_insert', a1pro_select_insert, name='a1pro_select_insert'),
     path('app/a1pro/a1pro_export_exclude', a1pro_export_exclude, name='a1pro_export_exclude'),
+    path('app/a1pro/a1pro_get_path', a1pro_get_path, name='a1pro_get_path'),
+    path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
 ]

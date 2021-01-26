@@ -6,13 +6,13 @@
               <div class="col-sm-7" style="float: left;">
               <div class="form-group mb-4">Acessórios(Geral)
                 
-                  <td><select multiple style="width: 150px" required class="form-control ">
-                    <option>2121</option>
-                    <option>2120</option>
-                    <option>2132</option>
-                    <option>2323</option>
+
+                  <td><select multiple style="width: 150px" required class="form-control " id="acess-list" onclick="select_path(this.value)">
+                    <option value="P:">P:</option>
+                    <option value="Q:">Q:</option>
                   </select>
-              </td>
+                  </td>
+
         
               </div>
               </div>
@@ -40,7 +40,7 @@
 
               <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir">Bandeja do Cabo
 
-              <input type="text"  required class="form-control" name="key4"  >
+              <input type="text"  required class="form-control" id="acess-bandeja-cabo" onkeypress="get_path(this.value)">
             </td>
             <br>
               <button type="button"class="tablinks btn btn-secondary" onclick="openTool(event, 'Motores')">Atualizar </button>

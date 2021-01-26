@@ -18,6 +18,7 @@ from celery import shared_task
 from .celery_setup import app
 from datetime import datetime
 from json import dumps, loads
+from pandas import DataFrame
 
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
@@ -462,6 +463,37 @@ def a1pro_export_exclude(requests):
         table_son = requests.POST.get('table_son')
         status = Query(con).exclude(table, table_id_column, table_son, data)
         return JsonResponse({'status': status})
+
+
+def a1pro_get_path(requests):
+    if requests.method == 'GET':
+        path = requests.GET.get('path')
+        if os.path.isdir(path):
+            data = [x for x in os.listdir(path)]
+        else:
+            data = []
+        return JsonResponse({x: data[x] for x in range(len(data))})
+    elif requests.method == 'POST':
+        con = requests.POST.get('con')
+        data = loads(requests.POST.get('data'))
+        table = requests.POST.get('table')
+        table_id_column = requests.POST.get('table_id_column')
+        table_son = requests.POST.get('table_son')
+        status = Query(con).exclude(table, table_id_column, table_son, data)
+        return JsonResponse({'status': status})
+
+
+def a1pro_export_data(requests):
+    if requests.method == 'GET':
+        con = requests.GET.get('con')
+        query = requests.GET.get('query')
+        data = Query(con).select(query)
+        data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
+        tmp = create_path()
+        file = os.path.join(tmp, 'query.xlsx')
+        data.to_excel(file, index=False, header=False)
+        file = open(file, 'rb')
+        return FileResponse(file)
 
 
 def a1pro(requests):

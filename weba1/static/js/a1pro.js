@@ -117,7 +117,7 @@ function export_data(owner_id){
     }
     $.ajax({
         type: "GET",
-        url: "a1pro_select_insert",
+        url: "a1pro_export_data",
         dataType: 'json',
         data: {
             'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
@@ -158,3 +158,43 @@ function exclude_selected_data(token, owner_id){
         console.log(data)
     });
 }
+
+function get_path(text){
+    console.log(text)
+    $.ajax({
+        type: "GET",
+        url: "a1pro_get_path",
+        dataType: 'json',
+        data: {
+            'path': text,
+        }
+    }).done(function( data ) {
+        var options='';
+        for (i in data)
+        {
+            options += '<option value='+data[i]+'>'+data[i]+'</option>';
+        }
+        document.getElementById('acess-list').innerHTML = options;
+    });
+}
+
+function select_path(text){
+    console.log(text)
+    var new_text = document.getElementById('acess-bandeja-cabo').value + text + '\\';
+    document.getElementById('acess-bandeja-cabo').value = new_text;
+    get_path(new_text);
+}
+
+function clear_path(){
+    document.getElementById('acess-bandeja-cabo').value = '';
+    var options='';
+    for (i in ['P:', 'Q:'])
+    {
+        options += '<option value='+data[i]+'>'+data[i]+'</option>';
+    }
+    if (options){
+        document.getElementById('acess-list').innerHTML = options;
+    }
+}
+
+clear_path();
