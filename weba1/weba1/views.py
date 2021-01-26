@@ -436,6 +436,9 @@ def cad_templates(requests):
         atributos = get_campos(template, ambiente, tipo_item)
         if requests.method == 'POST':
             dict_values = {'image': template}
+            button = requests.POST.get('button')
+            if button: #Cadastra os cortes
+
             return render(requests, 'a1templates.html', dict_values)
         print(requests.session.get('context')['image'])
         dict_values = {'image': template,'campos':atributos}

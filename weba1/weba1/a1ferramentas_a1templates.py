@@ -40,7 +40,7 @@ def info_template(self,img_path,ambiente,tipo_item,nome,user,cortes):
     """
 
 
-    cad_templates(ambiente, os, img_path, nome, user, tipo_item, cortes)
+    cad_crops(ambiente, os, img_path, nome, user, tipo_item, cortes)
 
 
 def get_campos(img_path,ambiente,tipo_item):
