@@ -30,7 +30,7 @@ from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.6.5 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.7.0 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -496,8 +496,8 @@ class A1FerListDoc(ProgressTask):
             tags = self.tuple_lista(dict_disc["tag"]) #Cria lista de todas as tags
             
             # Cria assunto e texto de corpo do e-mail
-            subject = f"DOCUMENTOS EXTERNOS DA OS {self.num_os} E DISCIPLINA {disciplina.split('- ')[1].upper()}, ENCONTRAM-SE CADASTRADOS!"
-            
+            subject = f"OS {self.num_os} - {disciplina.split('- ')[1].upper()} - DOCUMENTOS EXTERNOS CADASTRADOS!"
+
             texto = f"Os documentos externos foram cadastrados por {self.user_final}, cujos códigos são:\n\n"
             for i in range(0,len(cods),1):
                 texto += f"Código do Documento: {cods[i]}{nl}Revisão: {revs[i]}{nl}Título do Documento: {titulos[i]}{nl}"
