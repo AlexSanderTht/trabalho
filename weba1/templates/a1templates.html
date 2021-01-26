@@ -414,8 +414,9 @@
 
           $('#addrow').click(function() {
             //Add row
-            var atribs = 
-            table.append('<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  >    </select>  </td>  <td >  <input  id="ex2" type="number">  </td> <td ><input  id="ex3" type="number"> </td> <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ');
+            table.append('<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  >  ' +
+                            {% for campo in campos%} <option value={{ campo }}>{{ campo }}</option> {% endfor %} +
+                         '  </select>  </td>  <td >  <input  id="ex2" type="number">  </td> <td ><input  id="ex3" type="number"> </td> <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ');
           })
 
           $("#myTable").on('click', '.btnDelete', function() {
