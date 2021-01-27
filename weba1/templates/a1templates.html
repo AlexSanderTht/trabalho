@@ -289,6 +289,33 @@
                     </tbody>
                 </table>
 
+
+                <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
+
+                <div id="agua"><!-- agua -->
+
+                    <div id="agua-modal" class="w3-modal">
+                        <div class="w3-modal-content modal-style"
+                             style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                            <div class="w3-container modal-value">
+                                <table>
+                                    <tr>
+                                        <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
+                                        <td><label id="agua-percent"></label></td>
+                                    </tr>
+                                </table>
+                                    <tr>
+                                        <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('button')"> SIM </button>
+                                        <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                                        <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                    </tr>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- agua -->
+                <br>
+
+
                 <div style="clear: both">
                     <center><p>Dúvidas? Entrar em contato..</p></center>
                     <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
@@ -459,6 +486,10 @@
           });
 
         });
+        
+        function clicked(name){
+            $(`#${name}`).click();
+        }
     </script>
     <style>
         #drag-img {
