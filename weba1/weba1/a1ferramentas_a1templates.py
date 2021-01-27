@@ -9,7 +9,7 @@ from .convertdocs import convert_pdf_jpeg
 from .a1ferramentas_a1verify import converte
 from os import path as ospath, mkdir
 from celery import shared_task
-from .models import cad_templates, cad_crop
+from .models import cad_templates
 from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 
@@ -32,15 +32,6 @@ def cria_template(self,ambiente, os, path, nome, user, tipo_item,disciplina):
 
     id = cad_templates(ambiente, os, temp_loc, nome, user, tipo_item, disciplina)
     return temp_loc,id #Retorna o caminho do template gerado em imagem e o ID para cadasto dos cortes
-
-@shared_task(bind=True)
-def info_template(self,img_path,ambiente,tipo_item,nome,user,cortes):
-    """
-    Função que informatiza o template em questão, por meio do caminho recebido
-    """
-
-
-    cad_crops(ambiente, os, img_path, nome, user, tipo_item, cortes)
 
 
 def get_campos(img_path,ambiente,tipo_item):

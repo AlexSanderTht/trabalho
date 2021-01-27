@@ -24,7 +24,7 @@ from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos
-from .models import cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc
+from .models import cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
 
@@ -433,12 +433,16 @@ def cad_templates(requests):
         template = requests.session.get('context')['image']
         ambiente = requests.session.get('context')['ambiente']
         tipo_item = requests.session.get('context')['tipo_it']
+        id_template = requests.session.get('context')['id']
         atributos = get_campos(template, ambiente, tipo_item)
         if requests.method == 'POST':
             dict_values = {'image': template}
             button = requests.POST.get('button')
             if button: #Cadastra os cortes
-
+                #info_template()
+                cortes = ''
+                cad_crops(id_template,cortes)
+                return render(requests, 'a1templates_up.html')
             return render(requests, 'a1templates.html', dict_values)
         print(requests.session.get('context')['image'])
         dict_values = {'image': template,'campos':atributos}

@@ -253,8 +253,10 @@
                     <thead>
                       <tr>
                         <th>Atributo</th>
-                        <th>Área 01</th>
-                        <th>Área 02</th>
+                        <th>X1</th>
+                        <th>Y1</th>
+                        <th>X2</th>
+                        <th>Y2</th>
                         <th>Adicionar do Atributo</th>
                         <th></th>
                       </tr>
@@ -269,10 +271,16 @@
                           </select>
                         </td>
                         <td>
-                          <input id="ex2" type="number">
+                          <input type="text" id="x" size="4">
                         </td>
                         <td>
-                          <input id="ex3" type="number">
+                          <input type="text" id="y" size="4">
+                        </td>
+                        <td>
+                          <input type="text" id="x2" size="4">
+                        </td>
+                        <td>
+                          <input type="text" id="y2" size="4">
                         </td>
                         <td>
                           <button class="btn btn-outline-success" id="addrow" class="addnew"> Add </button>
@@ -344,12 +352,37 @@
 
         $(function($){
             // initiate jcrop:
-            initJcrop($('#cropbox'));
+            initJcrop($('#target'));
             // add button handler - but this can be any function
-            $("#show").click(function () {
+            $("#target").click(function () {
                 // get the coordinates.
                  console.log(jcrop_api.tellSelect());
             });
+        })
+
+        $(function(){
+            var tarGet = document.getElementById("target");
+            var imgW = tarGet.clientWidth;
+            var imgH = tarGet.clientHeight;
+            var newW = 200;
+            var jcrop_api;
+            $('#target').Jcrop({
+                /*setSelect: [400, 200, 50, 50], */
+                aspectRatio: 16 / 8,
+                onSelect: showCords,
+                onChange: showCords
+            }/*, function(){
+                jcrop_api = this;
+            }*/);
+
+            function showCords(c){
+                console.log(c);
+                $('#x').val(c.x);
+                $('#y').val(c.y);
+                $('#x2').val(c.x2);
+                $('#y2').val(c.y2);
+            }
+
         })
 
     </script>
@@ -414,9 +447,11 @@
 
           $('#addrow').click(function() {
             //Add row
-            table.append('<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  >  ' +
-                            {% for campo in campos%} <option value={{ campo }}>{{ campo }}</option> {% endfor %} +
-                         '  </select>  </td>  <td >  <input  id="ex2" type="number">  </td> <td ><input  id="ex3" type="number"> </td> <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ');
+            table.append('<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  > \n' +
+                    '{% for ds in disc%}\n'+
+                        '<option value={{ ds }}>{{ ds }}</option>\n'+
+                    '{% endfor %}\n'+
+                    '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ');
           })
 
           $("#myTable").on('click', '.btnDelete', function() {
