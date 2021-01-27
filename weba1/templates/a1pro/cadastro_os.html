@@ -1,14 +1,30 @@
 {% block cadastro_os %}
-<br>
 <B><h3 class="display-7"> Cadastro de OS</h3></B>
+
+<div id="os-alert">
+        <div class="alert alert-warning alert-dismissible fade show" role="alert" >
+            <strong>Atenção!</strong> A OS foi Adicionada!
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+</div>   
+
 <div class="row"  ><!-- dentro do cadastra_os-->
-    <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:55px; ">
+    
+    
+
+    <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:25px; ">
+      
         <div>
+
             <div class="col-sm-7" style="float: left;">
             <div class="form-group mb-4">
-                <td data-toggle="tooltip" title="Inserir número da os" >Número
 
-                <input type="text" id="os-num" required class="form-control" style="width:80%;">
+                
+                <td data-toggle="tooltip" title="Inserir número da os"  >Número
+
+                <input type="text" id="os-num" required class="form-control" style="width:80%;" >
             </td>
             </div>
             </div>
@@ -84,26 +100,22 @@
         </div>
         </div>
 
+        <div class="col-sm-11">
+        <div class="form-group mb-4">
+            <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
 
-        <div>
-            <div class="col-sm-10" style="float: left;">
-            <div class="form-group mb-4">
-                <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
+            <input type="text" required class="form-control" id="os-path" >
 
-                <input type="text" required class="form-control" id="os-path" >
-
-                </td>
-            </div>
-            </div>
-
-            <button type="button" style= " background-color:#ffbe47; float: left ; margin-top:25px;"  ; id="bot-anterior" ;  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('os-file')  "> ...</button>
+            </td>
         </div>
+        </div>
+
     </div>
 
     <div>
         <div class="col-sm-9" style="float: left;">
             <div class="form-group mb-4">
-                    <label style= "margin-top: 50px" for="os-type">Pesquisa OS </label>
+                    <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
                     <input type="text" list="os-num-list" name="tipo_os" id="os-type" class="form-control" onclick="list_os_projeto()" onselect="select_os_projeto(this.value)">
                     <datalist id="os-num-list">
                     </datalist>
@@ -128,5 +140,7 @@
         {% block buttons2 %}
         {% endblock %}
     </div>
-</div><!-- dentro do cadastra_os-->
-{% endblock %}
+
+
+ {% endblock %}
+       
