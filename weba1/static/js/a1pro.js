@@ -65,6 +65,7 @@ function select_os_projeto(os) {
 function import_data(token, owner_id){
     var data = {};
     var table = '';
+    var alert_id = '';
     if (owner_id == 'left-os') {
         data = JSON.stringify({
             'tb_os_num': document.getElementById('os-num').value,
@@ -77,6 +78,7 @@ function import_data(token, owner_id){
             'tb_os_projeto': document.getElementById('os-project').value,
         });
         table = '[dbo].[tb_os_projeto]';
+        alert_id = 'os-alert';
     }
     $.ajax({
         type: "POST",
@@ -89,7 +91,17 @@ function import_data(token, owner_id){
             'table': table,
         }
     }).done(function( data ) {
-        console.log(data)
+        console.log(data['status'])
+        var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
+                       '    <strong>Atenção!</strong> A OS '+data['status']+'\n' +
+                       '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
+                       '    <span aria-hidden="true">&times;</span>\n' +
+                       '    </button>\n' +
+                       '</div>';
+        document.getElementById(alert_id).innerHTML = str_html;
+        setTimeout(function () {
+            document.getElementById('alert-button').click();
+        }, 1000)
     });
 }
 
@@ -112,20 +124,16 @@ function clear_inputs(owner_id) {
 
 function export_data(owner_id){
     var query = ''
+    var form_id = ''
     if (owner_id == 'left-os'){
         query = 'select * from dbo.tb_os_projeto';
+        form_id = 'os-form';
     }
-    $.ajax({
-        type: "GET",
-        url: "a1pro_export_data",
-        dataType: 'json',
-        data: {
-            'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
-            'query': query,
-        }
-        }).done(function( data ) {
-            console.log(data)
-        });
+    var con = 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3';
+    var str_html = '<input type="hidden" name="con" value="'+con+'">\n'+
+                   '<input type="hidden" name="query" value="'+query+'">'
+    document.getElementById(form_id).innerHTML = str_html;
+    document.getElementById(form_id).submit();
 }
 
 
@@ -134,6 +142,7 @@ function exclude_selected_data(token, owner_id){
     var table = '';
     var table_id_column = '';
     var table_son = '';
+    var alert_id = '';
     if (owner_id == 'right-os') {
         data = JSON.stringify({
             'tb_os_num': document.getElementById('os-num').value,
@@ -141,6 +150,7 @@ function exclude_selected_data(token, owner_id){
         table = '[dbo].[tb_os_projeto]';
         table_id_column = 'tb_os_id';
         table_son = '[dbo].[tb_area]';
+        alert_id = 'os-alert';
     }
     $.ajax({
         type: "POST",
@@ -155,7 +165,15 @@ function exclude_selected_data(token, owner_id){
             'table_son': table_son,
         }
     }).done(function( data ) {
-        console.log(data)
+        console.log(data['status'])
+        var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
+                       '    <strong>Atenção!</strong> A OS '+data['status']+'\n' +
+                       '    <button type="button" class="close" data-dismiss="alert" id="alert-button" aria-label="Close">\n' +
+                       '    <span aria-hidden="true">&times;</span>\n' +
+                       '    </button>\n' +
+                       '</div>';
+        document.getElementById(alert_id).innerHTML = str_html;
+        console.log(document.getElementById('alert-button')).click();
     });
 }
 
@@ -197,4 +215,3 @@ function clear_path(){
     }
 }
 
-clear_path();

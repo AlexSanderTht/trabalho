@@ -28,15 +28,15 @@ class Query:
                 update_values_columns += f"{key}='{value}', "
         insert_query = f"INSERT INTO {table} ({insert_columns[:-2]}) VALUES ({insert_values[:-2]})"
         update_query = f"UPDATE {table} SET {update_values_columns[:-2]} where {list(data.keys())[0]}='{list(data.values())[0]}'"
-        status = 'Falhou'
+        status = 'falhou'
         try:
             self.__cursor.execute(insert_query)
             self.__con.commit()
-            status = 'Inseriu'
+            status = 'foi inserida'
         except IntegrityError:
             self.__cursor.execute(update_query)
             self.__con.commit()
-            status = 'Alterou'
+            status = 'foi alterada'
         self.__con.close()
         return status
         
@@ -59,9 +59,9 @@ class Query:
             table_query = f'DELETE FROM {table} WHERE {table_id_column} = {table_id}'
             self.__cursor.execute(table_query)
             self.__con.commit()
-            status =  'Excluiu'
+            status =  'foi excluida'
         else:
-            status = 'Não Excluiu'
+            status = 'não foi excluida'
         self.__con.close()
         return status
     

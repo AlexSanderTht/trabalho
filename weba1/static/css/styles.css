@@ -10453,3 +10453,9 @@ body {
 .sb-sidenav-light .sb-sidenav-footer {
   background-color: #e9ecef;
 }
+.time-trans div{
+  transition: 2s;
+}
+.time-trans div.transition{
+  opacity: 0;
+}
