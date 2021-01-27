@@ -14,7 +14,7 @@ from pytesseract import image_to_string, pytesseract
 from celery import shared_task
 from time import time
 
-
+versao = '2.2.1'
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
 pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
@@ -47,7 +47,7 @@ def verify_text(t,arquivo_pdf):
     for linha in linhas:  # Varre as linhas da legenda
 
         for zero in lista_z:  # Verifica todos os zeros
-            if zero in linha:  # and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
+            if zero in linha and linha != zero:  # and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
                 # Verifica uma série de condições na linha, para então reprovar
                 ln = linha
 
