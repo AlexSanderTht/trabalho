@@ -47,7 +47,7 @@ def verify_text(t,arquivo_pdf):
     for linha in linhas:  # Varre as linhas da legenda
 
         for zero in lista_z:  # Verifica todos os zeros
-            if zero in linha and linha != zero:  # and not(zerado): #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
+            if zero in linha and linha != zero and len(linha) > 9:  #Se encontrou zeros na linha em qualquer um dos casos mapeados na lista Z
                 # Verifica uma série de condições na linha, para então reprovar
                 ln = linha
 
