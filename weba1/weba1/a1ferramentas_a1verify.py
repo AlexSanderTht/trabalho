@@ -14,7 +14,7 @@ from pytesseract import image_to_string, pytesseract
 from celery import shared_task
 from time import time
 
-versao = '2.2.1'
+versao = '2.2.2'
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
 pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
@@ -156,9 +156,9 @@ def verifica(arquivos_pdf):
             if status == 'OK':
                 continue #Verifica o próximo
             elif 'cod errado na linha:' in status:
-                return {2: (f'{t}: {status}', '')}
+                return {2: (f'Erro no isométrico {arquivo_pdf}: {status}', '')}
             else: #Senão retorna o erro
-                return {0: (f'{t}: {status}', '')}
+                return {0: (f'Falha na ferramenta: {status}, arquivo emitido', '')}
     return {} #Retorna dicionário vazio indicando que não há erro
 
 def text_img(file): #Função que extrai texto da imagem
@@ -187,7 +187,7 @@ def A1Verify(self, arq):
         try:
             pdfs = converte(arq)
         except Exception as Ex:
-            return f'Erro de Conversão: {Ex}'
+            return {0: (f'erro de conversão: {Ex}', '')}
     else: #Se não for DWG, com certeza é PDF
         pdfs = []
         pdfs.append(arq)
