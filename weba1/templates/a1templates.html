@@ -404,13 +404,13 @@
             $('#target').Jcrop({
                 /*setSelect: [400, 200, 50, 50], */
                 aspectRatio: 16 / 8,
-                onSelect: showCords,
-                onChange: showCords
+                onSelect: updateCoords,
+                onChange: updateCoords
             }/*, function(){
                 jcrop_api = this;
             }*/);
 
-            $(function showCords(c){
+            $(function updateCoords(c){
                 console.log(c);
                 $('#x').val(c.x);
                 $('#y').val(c.y);
@@ -537,13 +537,14 @@
           $('#addrow').click(function() {
             //Add row
             var string =  '<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  > \n';
-            {%for ds in disc%}
-                console.log(ds)
-                string = string + '<option value='+ds+'</option>';
-            {% endfor %}
-            string = string + '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  '
-            console.log(string)
-            table.append(string)
+            var disciplinas = {{ disc }};
+            console.log(disciplinas);
+            for (ds in disciplinas) {
+                string = string + '<option value=' + ds + '</option>';
+            }
+            string = string + '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ';
+            console.log(string);
+            table.append(string);
 
           })
 
@@ -555,7 +556,7 @@
 
         function clicked(name){
             $(`#${name}`).click();
-        }
+        };
     </script>
     <style>
         #drag-img {
