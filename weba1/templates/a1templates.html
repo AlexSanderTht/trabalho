@@ -33,6 +33,11 @@
         <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap" rel="stylesheet">
+        <script src="{% static 'js/jquery.min.js' %}"></script>
+        <script src="{% static 'js/jquery.ui.widget.js' %}"></script>
+        <script src="{% static 'js/jquery.ui.accordion.js' %}"></script>
+        <script src="{% static 'js/jquery.Jcrop.min.js' %}"></script>
+        <script src="{% static 'js/jcrop_main.js' %}"></script>
 
         <style type="text/css">
 
@@ -116,20 +121,6 @@
 
     </head>
     <body style="background: #f5f5f5">
-        <?php
-            if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $targ_w = $targ_h = 200;
-            $jpeg_quality = 90;
-            $src = {{ image }};
-            $img_r = imagecreatefromjpeg($src);
-            $dst_r = ImageCreateTrueColor( $targ_w, $targ_h );
-            imagecopyresampled($dst_r,$img_r,0,0,$_POST['x'],$_POST['y'],
-            $targ_w,$targ_h,$_POST['w'],$_POST['h']);
-            header('Content-type: image/jpeg');
-            imagejpeg($dst_r,null,$jpeg_quality);
-            exit;
-        }
-        ?>
 
         <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
             <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
@@ -420,13 +411,13 @@
                 jcrop_api = this;
             }*/);
 
-            function showCords(c){
+            $(function showCords(c){
                 console.log(c);
                 $('#x').val(c.x);
                 $('#y').val(c.y);
                 $('#x2').val(c.x2);
                 $('#y2').val(c.y2);
-            }
+            })
 
         })
 
@@ -546,11 +537,14 @@
 
           $('#addrow').click(function() {
             //Add row
-            table.append('<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  > \n' +
-                    '{% for ds in disc%}\n'+
-                        '<option value={{ ds }}>{{ ds }}</option>\n'+
-                    '{% endfor %}\n'+
-                    '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ');
+            var string =  '<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  > \n';
+            {% for ds in disc%}
+                string = string + '<option value="{{ ds }}">"{{ ds }}"</option>\n'
+            {% endfor %}
+            string = string + '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  '
+            console.log(string)
+            table.append(string)
+
           })
 
           $("#myTable").on('click', '.btnDelete', function() {
