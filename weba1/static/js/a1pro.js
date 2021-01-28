@@ -2,9 +2,9 @@ function list_options(element_id) {
     //Lista as opções de seleção do banco.
     var query = '';
     var list_id = '';
-    if (element_id == 'os-type'){
+    if (element_id == 'os-type' || element_id == 'pro-os'){
         query = 'select tb_os_num from dbo.tb_os_projeto';
-        list_id = 'os-num-list';
+        list_id = element_id+'-list';
     }
     $.ajax({
         type: "GET",
@@ -89,7 +89,9 @@ function export_data(owner_id){
 
 function import_data(token, owner_id){
     //Insere os dados no banco.
+    console.log(owner_id)
     var data = {};
+    var owner_data = {};//{table:, table_id_column:, table_key:, table_value:}
     var table = '';
     var alert_id = '';
     var alert_desc = '';
@@ -107,6 +109,19 @@ function import_data(token, owner_id){
         table = '[dbo].[tb_os_projeto]';
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
+        owner_data = {};
+    }
+    else if (owner_id == 'left-area'){
+        data = JSON.stringify({
+        'tb_area_nome': document.getElementById('area-cod').value,
+        'tb_area_desc': document.getElementById('area-desc').value,
+        });
+        owner_data = JSON.stringify(
+            {'table':'[dbo].[tb_os_projeto]', 'table_id_column':'tb_os_id',
+             'table_key':'tb_os_num', 'table_value':document.getElementById('pro-os').value})
+        table = '[dbo].[tb_area]';
+        alert_id = 'area-alert';
+        alert_desc = ' A área ';
     }
     $.ajax({
         type: "POST",
@@ -116,6 +131,7 @@ function import_data(token, owner_id){
             'csrfmiddlewaretoken': token,
             'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
             'data': data,
+            'owner_data': owner_data,
             'table': table,
         }
     }).done(function( data ) {
@@ -136,32 +152,33 @@ function import_data(token, owner_id){
 
 function exclude_selected_data(token, owner_id){
     //Exclui do banco o dado selecionado.
-    var data = {};
     var table = '';
     var table_id_column = '';
+    var table_key = '';
+    var table_value = '';
     var table_son = '';
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'right-os') {
-        data = JSON.stringify({
-            'tb_os_num': document.getElementById('os-num').value,
-        });
         table = '[dbo].[tb_os_projeto]';
         table_id_column = 'tb_os_id';
+        table_key = 'tb_os_num';
+        table_value = document.getElementById('os-num').value;
         table_son = '[dbo].[tb_area]';
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
     }
     $.ajax({
         type: "POST",
-        url: "a1pro_export_exclude",
+        url: "a1pro_exclude",
         dataType: 'json',
         data: {
             'csrfmiddlewaretoken': token,
             'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
-            'data': data,
             'table': table,
             'table_id_column': table_id_column,
+            'table_key': table_key,
+            'table_value': table_value,
             'table_son': table_son,
         }
     }).done(function( data ) {
@@ -178,5 +195,7 @@ function exclude_selected_data(token, owner_id){
         }, 1000)
     });
 }
+
+
 
 

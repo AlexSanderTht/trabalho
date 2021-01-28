@@ -136,23 +136,38 @@
                    
                     <div class="row mb-4">
                         <div class="col-lg-8 mx-auto text-center">
-                          
-  
                         </div>
                     </div>
                     
-                   
-                                
+
                     <div class="row" >
-                      <div  class="tab">
-                            <div>
-                              
-                                    <h7>OS N°</h7>
-                                    <label style="width: 90px;" for="tipo_os">
-                                        <input type="text" list="list_os_projeto" name="tipo_os" id="tipo_os" class="form-control" onclick="list_os_projeto()" onselect="select_os_projeto(this.value)">
-                                        <datalist id="list_os_projeto">
-                                        
-                                        </datalist>
+                        <div style="border: 2px solid red ;">
+                           <h7>N° OS</h7>
+                            <label style="width: 80px;" for="tipo_os">
+                            <input type="text" list="pro-os-list" id="pro-os" class="form-control" onclick="list_options(this.id)">
+                            <datalist id="pro-os-list">
+                            </datalist>
+                            
+                             </label>
+
+                            
+                            
+                             <div style= " background-color:#ffbe47" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('cadastra-modal').style.display='block'">...</div><br><br><br>
+
+                             <h7>Área</h7>
+                             <label style="width: 92px;" for="tipo_area">
+                             <input type="text" list="list_area" name="tipo_area" id="tipo_area" class="form-control">
+                             <datalist id= "list_area">
+
+                             </datalist>
+                             </label>
+                            
+                            <div style= " background-color:#ffbe47" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('area-modal').style.display='block'">...
+                        </div>   
+                            
+                            <br>
+                            <br>
+                            <br>
 
                                     </label>
 

@@ -445,41 +445,20 @@ def a1pro_select_insert(requests):
     elif requests.method == 'POST':
         con = requests.POST.get('con')
         data = loads(requests.POST.get('data'))
+        owner_data = loads(requests.POST.get('owner_data'))
         table = requests.POST.get('table')
-        status = Query(con).insert(table, data)
+        status = Query(con).insert(table, data, owner_data)
         return JsonResponse({'status':status})
 
-def a1pro_export_exclude(requests):
-    if requests.method == 'GET':
-        con = requests.GET.get('con')
-        query = requests.GET.get('query')
-        data = Query(con).select(query)
-        return JsonResponse({x: list(data[x]) for x in range(len(data))})
-    elif requests.method == 'POST':
+def a1pro_exclude(requests):
+    if requests.method == 'POST':
         con = requests.POST.get('con')
-        data = loads(requests.POST.get('data'))
+        table_key = requests.POST.get('table_key')
+        table_value = requests.POST.get('table_value')
         table = requests.POST.get('table')
         table_id_column = requests.POST.get('table_id_column')
         table_son = requests.POST.get('table_son')
-        status = Query(con).exclude(table, table_id_column, table_son, data)
-        return JsonResponse({'status': status})
-
-
-def a1pro_get_path(requests):
-    if requests.method == 'GET':
-        path = requests.GET.get('path')
-        if os.path.isdir(path):
-            data = [x for x in os.listdir(path)]
-        else:
-            data = []
-        return JsonResponse({x: data[x] for x in range(len(data))})
-    elif requests.method == 'POST':
-        con = requests.POST.get('con')
-        data = loads(requests.POST.get('data'))
-        table = requests.POST.get('table')
-        table_id_column = requests.POST.get('table_id_column')
-        table_son = requests.POST.get('table_son')
-        status = Query(con).exclude(table, table_id_column, table_son, data)
+        status = Query(con).exclude(table, table_id_column, table_key, table_value, table_son)
         return JsonResponse({'status': status})
 
 
@@ -505,15 +484,3 @@ def a1pro(requests):
             pass   
         return render(requests, 'a1pro/a1pro.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-
-def cadastra_os(requests):
-    #Verifica o usuário
-    user_info = verify_user(requests)
-    if user_info:
-        #Recebe o formulário em forma de um dicionário.
-        if requests.method == 'POST':
-            pass   
-        return render(requests, 'a1pro/cadastra_os.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
