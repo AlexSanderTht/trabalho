@@ -156,9 +156,9 @@ def verifica(arquivos_pdf):
             if status == 'OK':
                 continue #Verifica o próximo
             elif 'cod errado na linha:' in status:
-                return {2: (f'{t}: {status}', '')}
+                return {2: (f'Erro no isométrico {arquivo_pdf}: {status}', '')}
             else: #Senão retorna o erro
-                return {0: (f'{t}: {status}', '')}
+                return {0: (f'Falha na ferramenta: {status}, arquivo emitido', '')}
     return {} #Retorna dicionário vazio indicando que não há erro
 
 def text_img(file): #Função que extrai texto da imagem
