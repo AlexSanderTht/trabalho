@@ -109,7 +109,7 @@ function import_data(token, owner_id){
         table = '[dbo].[tb_os_projeto]';
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
-        owner_data = {};
+        owner_data = JSON.stringify({});
     }
     else if (owner_id == 'left-area'){
         data = JSON.stringify({
