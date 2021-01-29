@@ -348,7 +348,7 @@
 
     <script src="{% static 'js/jcrop.js' %}"></script>
 
-<script>
+    <script>
       var jcp;
 
       Jcrop.load('target').then(img => {
@@ -392,14 +392,6 @@
             });
         })
 
-        $(function updateCoords(c){
-            console.log(c);
-            $('#x').val(c.x);
-            $('#y').val(c.y);
-            $('#x2').val(c.x2);
-            $('#y2').val(c.y2);
-        })
-
         $(function getCrop(){
             var tarGet = document.getElementById("target");
             var imgW = tarGet.clientWidth;
@@ -414,7 +406,13 @@
             }/*, function(){
                 jcrop_api = this;
             }*/);
-
+            $(function updateCoords(c){
+                console.log(c);
+                $('#x').val(c.x);
+                $('#y').val(c.y);
+                $('#x2').val(c.x2);
+                $('#y2').val(c.y2);
+                })
         })
 
         $(function(){
