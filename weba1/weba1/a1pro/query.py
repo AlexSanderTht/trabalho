@@ -17,17 +17,27 @@ class Query:
         self.__con = connect(con)
         self.__cursor = self.__con.cursor()
 
-    def insert(self, table, data):
+    def insert(self, table, data, owner_data={}):
+        if owner_data:
+            fk_id = self.element_id(owner_data['table'], owner_data['table_id_column'],
+                                    owner_data['table_key'], owner_data['table_value'])
+            data.update({owner_data['table_id_column']:fk_id})
         insert_columns = ''
         insert_values = ''
         update_values_columns = ''
+        first_key = list(data.keys())[0]
         for key, value in data.items():
             insert_columns += f'{key}, '
             insert_values += f"'{value}', "
-            if key != list(data.keys())[0]:
+            if key != first_key:
                 update_values_columns += f"{key}='{value}', "
-        insert_query = f"INSERT INTO {table} ({insert_columns[:-2]}) VALUES ({insert_values[:-2]})"
-        update_query = f"UPDATE {table} SET {update_values_columns[:-2]} where {list(data.keys())[0]}='{list(data.values())[0]}'"
+        #Remove a virgua e o espaço que estão sobrando.
+        update_values_columns = update_values_columns[:-2]
+        insert_values = insert_values[:-2]
+        insert_columns = insert_columns[:-2]
+        #Cria as querys.
+        insert_query = f"INSERT INTO {table} ({insert_columns}) VALUES ({insert_values})"
+        update_query = f"UPDATE {table} SET {update_values_columns} where {first_key}='{data[first_key]}'"
         status = 'falhou'
         try:
             self.__cursor.execute(insert_query)
@@ -46,11 +56,16 @@ class Query:
         self.__con.close()
         return key
 
-    def exclude(self, table, table_id_column, table_son, data):
-        #Busca o id do pai
-        table_query = f'SELECT {table_id_column} FROM {table} WHERE {list(data.keys())[0]} = {list(data.values())[0]}'
+    def element_id(self, table, table_id_column, table_key, table_value):
+        # Busca o id do elemento.
+        table_query = f'SELECT {table_id_column} FROM {table} WHERE {table_key} = {table_value}'
         self.__cursor.execute(table_query)
         table_id = self.__cursor.fetchone()[0]
+        return table_id
+
+    def exclude(self, table, table_id_column, table_key, table_value, table_son):
+        #Busca o id do pai
+        table_id = self.element_id(table, table_id_column, table_key, table_value)
         #Verifica quantos filhos tem.
         table_son_query = f'SELECT * FROM {table_son} WHERE {table_id_column} = {table_id}'
         self.__cursor.execute(table_son_query)
