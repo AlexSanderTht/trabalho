@@ -12,6 +12,7 @@
         <script src="{% static 'js/scripts.js' %}"></script>
         <script src="{% static 'js/a1pro.js' %}"></script>
         <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+        <link href="{% static 'css/estilo.css'%}" rel="stylesheet" />
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"  rel="stylesheet" id="bootstrap-css">
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"    rel="stylesheet" id="bootstrap-css">
@@ -42,7 +43,7 @@
     <body style="background: #f5f5f5">
          
         <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-          <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
+          <a class="navbar-brand" href="/app"></a>
             <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
          
             <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
@@ -157,12 +158,8 @@
                                     </label>
 
                                     <button style=" background-color:#ffbe47" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('cadastra-modal').style.display='block'">...</button>
-                                    <div style="float: right; margin-right: 700px ;">PROJETO:  </div>
-                                    
-                                
-                                  
-                                
-                                    
+                                    <div class="test">PROJETO:  </div>
+             
                                     <br>
                                     <br>
                                     <br>
@@ -177,7 +174,7 @@
                                         </label>
                                         
                                         <div style= " background-color:#ffbe47" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('area-modal').style.display='block'">...  </div> 
-                                            <div style="float: right; margin-right: 700px ;">CLIENTE:  </div>
+                                            <div class="test">CLIENTE:  </div>
                                        
                                        
 
@@ -249,7 +246,12 @@
                                             <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Lista de Motores</a>
                                             <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Lista de Cabos</a>
                                             <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Plano de Corte Cabos</a>
-                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Classe de Isolação</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Diagrama de interligação</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Lista de Materiais</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Memorial de Cálculo</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Diagrama Unifilar</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Det.Típicos</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Diagrama Trifilar</a>
 
                                             </div>
                                     </div>
@@ -258,21 +260,39 @@
                                             <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"  aria-expanded="false">
                                            Planta PDMS-CAD
                                             </button>
-                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1"></div>
+                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Listas de Materias </a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Gates</a>
+
+                                        </div>
                                     </div>
 
                                     <div class="btn-group" role="group">
                                             <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"  aria-expanded="false">
                                             Auxiliares
                                             </button>
-                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1"></div>
+                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Templates Interlig.</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Sinais de Contr.</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Transformadores</a>
+                                            <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Cargas Auxiliares</a>
+
+                                        </div>
                                     </div>
 
                                     <div class="btn-group" role="group">
                                             <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"  aria-expanded="false">
                                           Ferramentas Auxiliares
                                             </button>
-                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1"></div>
+                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                          <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Converter Típicos</a>
+                                          <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Dim. de Band.</a>
+                                          <a class="dropdown-item" onclick="document.getElementByID('').style.display'block'"> Ferramentas A1</a>
+                                          <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Renomeia Arq.</a>
+                                          <a class="dropdown-item" onclick="document.getElementById('').style.display'block'">Ferramentas Ferrarin</a>
+                                       
+
+                                        </div>
                                     </div>
                             </div>
                        </div> 
