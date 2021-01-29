@@ -1,8 +1,19 @@
 {% block cadastro_os %}
 <B><h3 class="display-7"> Cadastro de OS</h3></B>
 
+<<<<<<< Updated upstream
 <div id="os-alert" class="time-trans">
 </div>
+=======
+<div id="os-alert">
+        <div class="alert alert-warning alert-dismissible fade show" role="alert" >
+            <strong>Atenção!</strong> A OS foi Adicionada!
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+</div>   
+>>>>>>> Stashed changes
 
 <div class="row"  ><!-- dentro do cadastra_os-->
     
@@ -98,7 +109,23 @@
         <div class="form-group mb-4">
             <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
 
+<<<<<<< Updated upstream
             <input type="text" required class="form-control" id="os-path" >
+=======
+        <div>
+            <div class="col-sm-10" style="float: left;">
+            <div class="form-group mb-4">
+                <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
+
+                <input type="text" required class="form-control" id="os-path" >
+
+                </td>
+            </div>
+            </div>
+
+            <button type="button" style= " background-color:#ffbe47; float: left ; margin-top:25px;"  ; id="bot-anterior" ;  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('sub_cadastro-modal').style.display='block'"> ...</button>
+            <input type="file" id="os-file" hidden="hidden"  onchange="selectedFolder(event, 'os-path')" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
+>>>>>>> Stashed changes
 
             </td>
         </div>
@@ -110,8 +137,13 @@
         <div class="col-sm-9" style="float: left;">
             <div class="form-group mb-4">
                     <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
+<<<<<<< Updated upstream
                     <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
                     <datalist id="os-type-list">
+=======
+                    <input type="text" list="os-num-list" name="tipo_os" id="os-type" class="form-control" onclick="list_os_projeto()" onselect="select_os_projeto(this.value)">
+                    <datalist id="os-num-list">
+>>>>>>> Stashed changes
                     </datalist>
 
             </label>
