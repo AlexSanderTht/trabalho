@@ -107,8 +107,8 @@ def render_task(requests):
 
 def test(requests):
     if requests.method == 'POST':
-        path = upload([file for key, file in requests.FILES.items()])
-    return render(requests, 'test.html')
+        pass
+    return render(requests, 'jcrop_main.html')
 
 
 def download(requests):
