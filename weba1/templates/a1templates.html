@@ -9,7 +9,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta name="description" content="" />
         <meta name="author" content="" />
-        <script src="{% static 'js/scripts.js' %}"></script>
         <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"  rel="stylesheet" id="bootstrap-css">
@@ -20,7 +19,6 @@
         <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
         <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
         <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
-        <script src="{% static 'js/teste.js' %}"></script>
         <link rel="stylesheet" href={% static 'css/style_crop.css' %} />
         <link rel="stylesheet" href={% static 'css/jcrop.css' %} />
         <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
@@ -33,10 +31,14 @@
         <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap" rel="stylesheet">
+        <script src="{% static 'js/teste.js' %}"></script>
+        <script src="{% static 'js/scripts.js' %}"></script>
         <script src="{% static 'js/jquery.min.js' %}"></script>
         <script src="{% static 'js/jquery.ui.widget.js' %}"></script>
         <script src="{% static 'js/jquery.ui.accordion.js' %}"></script>
         <script src="{% static 'js/jquery.Jcrop.min.js' %}"></script>
+        <script src="{% static 'js/jquery.easypiechart.js' %}"></script>
+        <script src="{% static 'jquery.ui.widget.js' %}"></script>
 
         <style type="text/css">
 
@@ -328,6 +330,7 @@
                         <center><p>Dúvidas? Entrar em contato..</p></center>
                         <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
                     </div>
+                </div>
                 </main><!-- fim da interface -->
 
             </div>
@@ -344,82 +347,8 @@
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
     <script src="{% static 'js/jcrop.js' %}"></script>
+
     <script>
-      var jcp;
-      Jcrop.load('target').then(img => {
-        jcp = Jcrop.attach(img,{multi:true});
-        const rect = Jcrop.Rect.sizeOf(jcp.el);
-        jcp.newWidget(rect.scale(.7,.5).center(rect.w,rect.h));
-        jcp.focus();
-      });
-
-      function setImage(tag){
-        document.getElementById('target').src =
-          'https://d3o1694hluedf9.cloudfront.net/'+tag;
-      }
-
-      function rcoord() {
-        const w = jcp.el.offsetWidth;
-        const h = jcp.el.offsetHeight;
-        return [Math.round(Math.random()*w), Math.round(Math.random()*h)];
-      }
-
-      function rrect() {
-        return Jcrop.Rect.fromCoords(rcoord(),rcoord());
-      }
-
-      function anim(){
-        if (!jcp.active) return false;
-        const animtype = document.getElementById('animtype').value;
-        jcp.active.animate(rrect(),null,animtype);
-        jcp.focus();
-      }
-
-      var jcrop_api;
-        function initJcrop(oImg){
-            oImg.Jcrop(
-                {},function(){
-                    // initiate api
-                    jcrop_api = this;
-                 }
-            );
-        };
-
-        $(function($){
-            // initiate jcrop:
-            initJcrop($('#target'));
-            // add button handler - but this can be any function
-            $("#target").click(function getCrop() {
-                // get the coordinates.
-                 console.log(jcrop_api.tellSelect());
-            });
-        })
-
-        $(function getCrop(){
-            var tarGet = document.getElementById("target");
-            var imgW = tarGet.clientWidth;
-            var imgH = tarGet.clientHeight;
-            var newW = 200;
-            var jcrop_api;
-            $('#target').Jcrop({
-                /*setSelect: [400, 200, 50, 50], */
-                aspectRatio: 16 / 8,
-                onSelect: updateCoords,
-                onChange: updateCoords
-            }/*, function(){
-                jcrop_api = this;
-            }*/);
-
-            $(function updateCoords(c){
-                console.log(c);
-                $('#x').val(c.x);
-                $('#y').val(c.y);
-                $('#x2').val(c.x2);
-                $('#y2').val(c.y2);
-            })
-
-        })
-
         $(function(){
             // for sample 1
             $('#target').Jcrop({ // we linking Jcrop to our image with id=cropbox1
@@ -465,7 +394,16 @@
                 minSize: [ 50, 50 ]
             });
         });
+        function updateCoords(c) {
+            $('#x').val(c.x);
+            $('#y').val(c.y);
+            $('#w').val(c.w);
+            $('#h').val(c.h);
+            $('#x2').val(c.x2);
+            $('#y2').val(c.y2);
 
+            });
+        };
         jQuery(window).load(function(){
             $("#accordion").accordion({autoHeight: false,navigation: true});
         });
@@ -475,6 +413,9 @@
             return false;
         };
     </script>
+
+
+
 
     <script>
         var img_ele = null,
@@ -526,6 +467,11 @@
         document.getElementById('container').addEventListener('mouseup', stop_drag);
     </script>
     <script>
+        var campos = [];
+        {% for x in campos %}
+            campos.push("{{ x }}")
+        {% endfor %}
+
         $(document).ready(function() {
           //Try to get tbody first with jquery children. works faster!
 
@@ -537,10 +483,8 @@
           $('#addrow').click(function() {
             //Add row
             var string =  '<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  > \n';
-            var disciplinas = {{ disc }};
-            console.log(disciplinas);
-            for (ds in disciplinas) {
-                string = string + '<option value=' + ds + '</option>';
+            for (campo in campos){
+                string = string + '<option value='+ campos[campo] + '>' + campos[campo] + '</option>';
             }
             string = string + '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ';
             console.log(string);
