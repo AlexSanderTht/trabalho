@@ -348,7 +348,75 @@
 
     <script src="{% static 'js/jcrop.js' %}"></script>
 
-    <script>
+<script>
+      var jcp;
+
+      Jcrop.load('target').then(img => {
+        jcp = Jcrop.attach(img,{multi:true});
+        const rect = Jcrop.Rect.sizeOf(jcp.el);
+        jcp.newWidget(rect.scale(.7,.5).center(rect.w,rect.h));
+        jcp.focus();
+      });
+
+      function setImage(tag){
+        document.getElementById('target').src =
+          'https://d3o1694hluedf9.cloudfront.net/'+tag;
+      }
+
+      function rcoord() {
+        const w = jcp.el.offsetWidth;
+        const h = jcp.el.offsetHeight;
+        return [Math.round(Math.random()*w), Math.round(Math.random()*h)];
+      }
+
+      function rrect() {
+        return Jcrop.Rect.fromCoords(rcoord(),rcoord());
+      }
+
+      function anim(){
+        if (!jcp.active) return false;
+        const animtype = document.getElementById('animtype').value;
+        jcp.active.animate(rrect(),null,animtype);
+        jcp.focus();
+      }
+
+      var jcrop_api;
+
+        $(function($){
+            // initiate jcrop:
+            initJcrop($('#target'));
+            // add button handler - but this can be any function
+            $("#target").click(function getCrop() {
+                // get the coordinates.
+                 console.log(jcrop_api.tellSelect());
+            });
+        })
+
+        $(function updateCoords(c){
+            console.log(c);
+            $('#x').val(c.x);
+            $('#y').val(c.y);
+            $('#x2').val(c.x2);
+            $('#y2').val(c.y2);
+        })
+
+        $(function getCrop(){
+            var tarGet = document.getElementById("target");
+            var imgW = tarGet.clientWidth;
+            var imgH = tarGet.clientHeight;
+            var newW = 200;
+            var jcrop_api;
+            $('#target').Jcrop({
+                /*setSelect: [400, 200, 50, 50], */
+                aspectRatio: 16 / 8,
+                onSelect: updateCoords,
+                onChange: updateCoords
+            }/*, function(){
+                jcrop_api = this;
+            }*/);
+
+        })
+
         $(function(){
             // for sample 1
             $('#target').Jcrop({ // we linking Jcrop to our image with id=cropbox1
@@ -366,6 +434,13 @@
                 e.stopPropagation();
                 e.preventDefault();
                 return false;
+            };
+            function updateCoords(c) {
+                console.log(c);
+                $('#x').val(c.x);
+                $('#y').val(c.y);
+                $('#x2').val(c.x2);
+                $('#y2').val(c.y2);
             };
             // Returns event handler for animation callback
             function anim_handler(ac) {
@@ -394,16 +469,7 @@
                 minSize: [ 50, 50 ]
             });
         });
-        function updateCoords(c) {
-            $('#x').val(c.x);
-            $('#y').val(c.y);
-            $('#w').val(c.w);
-            $('#h').val(c.h);
-            $('#x2').val(c.x2);
-            $('#y2').val(c.y2);
 
-            });
-        };
         jQuery(window).load(function(){
             $("#accordion").accordion({autoHeight: false,navigation: true});
         });
@@ -413,10 +479,6 @@
             return false;
         };
     </script>
-
-
-
-
     <script>
         var img_ele = null,
           x_cursor = 0,
@@ -468,6 +530,7 @@
     </script>
     <script>
         var campos = [];
+        var num_campo = [];
         {% for x in campos %}
             campos.push("{{ x }}")
         {% endfor %}
@@ -484,12 +547,11 @@
             //Add row
             var string =  '<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  > \n';
             for (campo in campos){
-                string = string + '<option value='+ campos[campo] + '>' + campos[campo] + '</option>';
-            }
+                string = string + '<option value=' + campos[campo] + '>' + campos[campo] + '</option>';
+            };
             string = string + '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ';
             console.log(string);
             table.append(string);
-
           })
 
           $("#myTable").on('click', '.btnDelete', function() {
