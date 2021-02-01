@@ -90,8 +90,9 @@ function export_data(owner_id){
 function import_data(token, owner_id){
     //Insere os dados no banco.
     console.log(owner_id)
+    var unique_key = '';
     var data = {};
-    var owner_data = {};//{table:, table_id_column:, table_key:, table_value:}
+    var owner_data = [];//{table:, table_id_column:, table_key:, table_value:}
     var table = '';
     var alert_id = '';
     var alert_desc = '';
@@ -109,7 +110,8 @@ function import_data(token, owner_id){
         table = '[dbo].[tb_os_projeto]';
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
-        owner_data = JSON.stringify({});
+        owner_data = JSON.stringify([]);
+        unique_key = 'tb_os_num';
     }
     else if (owner_id == 'left-area'){
         data = JSON.stringify({
@@ -117,11 +119,12 @@ function import_data(token, owner_id){
         'tb_area_desc': document.getElementById('area-desc').value,
         });
         owner_data = JSON.stringify(
-            {'table':'[dbo].[tb_os_projeto]', 'table_id_column':'tb_os_id',
-             'table_key':'tb_os_num', 'table_value':document.getElementById('pro-os').value})
+            [{'table':'[dbo].[tb_os_projeto]', 'table_id_column':'tb_os_id',
+             'table_key':'tb_os_num', 'table_value':document.getElementById('pro-os').value}])
         table = '[dbo].[tb_area]';
         alert_id = 'area-alert';
         alert_desc = ' A área ';
+        unique_key = 'tb_area_nome';
     }
     $.ajax({
         type: "POST",
@@ -133,6 +136,7 @@ function import_data(token, owner_id){
             'data': data,
             'owner_data': owner_data,
             'table': table,
+            'unique_key': unique_key,
         }
     }).done(function( data ) {
         console.log(data['status'])
@@ -156,7 +160,7 @@ function exclude_selected_data(token, owner_id){
     var table_id_column = '';
     var table_key = '';
     var table_value = '';
-    var table_son = '';
+    var list_table_son = [];
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'right-os') {
@@ -164,7 +168,7 @@ function exclude_selected_data(token, owner_id){
         table_id_column = 'tb_os_id';
         table_key = 'tb_os_num';
         table_value = document.getElementById('os-num').value;
-        table_son = '[dbo].[tb_area]';
+        list_table_son = JSON.stringify(['[dbo].[tb_area]']);
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
     }
@@ -179,7 +183,7 @@ function exclude_selected_data(token, owner_id){
             'table_id_column': table_id_column,
             'table_key': table_key,
             'table_value': table_value,
-            'table_son': table_son,
+            'list_table_son': list_table_son,
         }
     }).done(function( data ) {
         console.log(data['status'])

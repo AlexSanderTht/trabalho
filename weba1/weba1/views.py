@@ -440,14 +440,19 @@ def a1pro_select_insert(requests):
     if requests.method == 'GET':
         con = requests.GET.get('con')
         query = requests.GET.get('query')
-        data = Query(con).select(query)
+        query_con = Query(con)
+        data = query_con.select_all(query)
+        query_con.close()
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     elif requests.method == 'POST':
         con = requests.POST.get('con')
         data = loads(requests.POST.get('data'))
+        unique_key = requests.POST.get('unique_key')
         owner_data = loads(requests.POST.get('owner_data'))
         table = requests.POST.get('table')
-        status = Query(con).insert(table, data, owner_data)
+        query_con = Query(con)
+        status = query_con.create_insert(table, unique_key, data, owner_data)
+        query_con.close()
         return JsonResponse({'status':status})
 
 def a1pro_exclude(requests):
@@ -457,8 +462,10 @@ def a1pro_exclude(requests):
         table_value = requests.POST.get('table_value')
         table = requests.POST.get('table')
         table_id_column = requests.POST.get('table_id_column')
-        table_son = requests.POST.get('table_son')
-        status = Query(con).exclude(table, table_id_column, table_key, table_value, table_son)
+        list_table_son = loads(requests.POST.get('list_table_son'))
+        query_con = Query(con)
+        status = query_con.create_exclude(table, table_id_column, table_key, table_value, list_table_son)
+        query_con.close()
         return JsonResponse({'status': status})
 
 
@@ -466,7 +473,9 @@ def a1pro_export_data(requests):
     if requests.method == 'GET':
         con = requests.GET.get('con')
         query = requests.GET.get('query')
-        data = Query(con).select(query)
+        query_con = Query(con)
+        data = query_con.select_all(query)
+        query_con.close()
         data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
         tmp = create_path()
         file = os.path.join(tmp, 'query.xlsx')
