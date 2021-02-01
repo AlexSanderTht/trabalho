@@ -13,14 +13,11 @@
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"  rel="stylesheet" id="bootstrap-css">
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"    rel="stylesheet" id="bootstrap-css">
-        <link href='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.css' type='text/css' rel='stylesheet'>
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
         <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
         <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
         <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
-        <link rel="stylesheet" href={% static 'css/style_crop.css' %} />
-        <link rel="stylesheet" href={% static 'css/jcrop.css' %} />
         <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,14 +28,24 @@
         <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap" rel="stylesheet">
-        <script src="{% static 'js/teste.js' %}"></script>
+
+
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
         <script src="{% static 'js/scripts.js' %}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+        <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
         <script src="{% static 'js/jquery.min.js' %}"></script>
         <script src="{% static 'js/jquery.ui.widget.js' %}"></script>
         <script src="{% static 'js/jquery.ui.accordion.js' %}"></script>
-        <script src="{% static 'js/jquery.Jcrop.min.js' %}"></script>
-        <script src="{% static 'js/jquery.easypiechart.js' %}"></script>
-        <script src="{% static 'jquery.ui.widget.js' %}"></script>
+        <script src="{% static 'js/jquery.Jcrop.min.js'%}"></script>
+        <script src="{% static 'js/jcrop_main.js' %}"></script>
+        <link rel="stylesheet" href={% static 'css/jquery.ui.theme.css'%}" type="text/css" />
+        <link rel="stylesheet" href="{% static 'css/jquery.ui.accordion.css'%}" type="text/css" />
+        <link rel="stylesheet" href="{% static 'css/jquery.Jcrop.css' %}" type="text/css" />
+        <link rel="stylesheet" href="{% static 'css/jcrop_main.css' %}" type="text/css" />
+
 
         <style type="text/css">
 
@@ -116,6 +123,27 @@
                 justify-content: left;
                 align-items: center;
                 background: #eeeeee;
+            }
+
+            #drag-img {
+              cursor: move;
+              position: relative;
+              width: 500px;
+              height: 500px;
+            }
+
+            #container {
+              overflow: hidden;
+              background: #f5f5f5;
+              height: 50px;
+              width: 250px;
+            }
+
+            .button {
+              width: 100px;
+              height: 30px;
+              background: #ffbe47;
+              color: black;
             }
 
         </style>
@@ -248,13 +276,13 @@
 
                     <div style="padding:0 2%;">
                         <!--Recebe o caminho da imagem no servidor -->
-                        <img id="target" src="{{ image }}" width="1273.5" height="900"></img>
+                        <img id="cropbox1" src="{{ image }}" width="1610" height="1138"></img>
                             <br>
                             <center>
                                 <br><br>
                                 <div id="container">
-                                    <input type="button" id="zoomout" class="button" value="Zoom out">
-                                    <input type="button" id="zoomin" class="button" value="Zoom in">
+                                    <button id="zoomout" class="button" onclick="zoomin()"> Zoom Out </button>
+                                    <button id="zoomin" class="button" onclick="zoomout()"> Zoom in </button>
                                 </div>
                             </center>
                     </div>
@@ -294,7 +322,7 @@
                               <input id="y2" size="4">
                             </td>
                             <td>
-                              <button class="btn btn-outline-success" id="addrow" class="addnew"> Add </button>
+                              <button class="btn btn-outline-success" id="addrow" class="addnew" onclick="clicked()"> Add </button>
                             </td>
                           </tr>
                         </tbody>
@@ -316,7 +344,7 @@
                                         </tr>
                                     </table>
                                         <tr>
-                                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('button')"> SIM </button>
+                                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('button')"> SIM </button>
                                             <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
                                             <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                                         </tr>
@@ -337,253 +365,41 @@
         </div>
     </body>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-    <script src="{% static 'js/scripts.js' %}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
-    <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
-    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
-    <script src="{% static 'js/jcrop.js' %}"></script>
-
-    <script>
-      var jcp;
-
-      Jcrop.load('target').then(img => {
-        jcp = Jcrop.attach(img,{multi:true});
-        const rect = Jcrop.Rect.sizeOf(jcp.el);
-        jcp.newWidget(rect.scale(.7,.5).center(rect.w,rect.h));
-        jcp.focus();
-      });
-
-      function setImage(tag){
-        document.getElementById('target').src =
-          'https://d3o1694hluedf9.cloudfront.net/'+tag;
-      }
-
-      function rcoord() {
-        const w = jcp.el.offsetWidth;
-        const h = jcp.el.offsetHeight;
-        return [Math.round(Math.random()*w), Math.round(Math.random()*h)];
-      }
-
-      function rrect() {
-        return Jcrop.Rect.fromCoords(rcoord(),rcoord());
-      }
-
-      function anim(){
-        if (!jcp.active) return false;
-        const animtype = document.getElementById('animtype').value;
-        jcp.active.animate(rrect(),null,animtype);
-        jcp.focus();
-      }
-
-      var jcrop_api;
-
-        $(function($){
-            // initiate jcrop:
-            initJcrop($('#target'));
-            // add button handler - but this can be any function
-            $("#target").click(function getCrop() {
-                // get the coordinates.
-                 console.log(jcrop_api.tellSelect());
-            });
-        })
-
-        $(function getCrop(){
-            var tarGet = document.getElementById("target");
-            var imgW = tarGet.clientWidth;
-            var imgH = tarGet.clientHeight;
-            var newW = 200;
-            var jcrop_api;
-            $('#target').Jcrop({
-                /*setSelect: [400, 200, 50, 50], */
-                aspectRatio: 16 / 8,
-                onSelect: updateCoords,
-                onChange: updateCoords
-            }/*, function(){
-                jcrop_api = this;
-            }*/);
-            $(function updateCoords(c){
-                console.log(c);
-                $('#x').val(c.x);
-                $('#y').val(c.y);
-                $('#x2').val(c.x2);
-                $('#y2').val(c.y2);
-                })
-        })
-
-        $(function(){
-            // for sample 1
-            $('#target').Jcrop({ // we linking Jcrop to our image with id=cropbox1
-                aspectRatio: 0,
-                onChange: updateCoords,
-                onSelect: updateCoords
-            });
-            // for sample 2
-            var api = $.Jcrop('#target',{ // we linking Jcrop to our image with id=cropbox1
-                setSelect: [ 100, 100, 200, 200 ]
-            });
-            var i, ac;
-            // A handler to kill the action
-            function nothing(e) {
-                e.stopPropagation();
-                e.preventDefault();
-                return false;
-            };
-            function updateCoords(c) {
-                console.log(c);
-                $('#x').val(c.x);
-                $('#y').val(c.y);
-                $('#x2').val(c.x2);
-                $('#y2').val(c.y2);
-            };
-            // Returns event handler for animation callback
-            function anim_handler(ac) {
-                return function(e) {
-                    api.animateTo(ac);
-                    return nothing(e);
-                };
-            };
-            // Setup sample coordinates for animation
-            var ac = {
-                anim1: [0,0,40,600],
-                anim2: [115,100,210,215],
-                anim3: [80,10,760,585],
-                anim4: [105,215,665,575],
-                anim5: [495,150,570,235]
-            };
-            // Attach respective event handlers
-            for(i in ac) jQuery('#'+i).click(anim_handler(ac[i]));
-            // for sample 3
-            $('#target').Jcrop({ // we linking Jcrop to our image with id=cropbox3
-                setSelect: [ 20, 130, 480, 230 ],
-                addClass: 'jcrop_custom',
-                bgColor: 'blue',
-                bgOpacity: .5,
-                sideHandles: false,
-                minSize: [ 50, 50 ]
-            });
-        });
-
-        jQuery(window).load(function(){
-            $("#accordion").accordion({autoHeight: false,navigation: true});
-        });
-        function checkCoords() {
-            if (parseInt($('#w').val())) return true;
-            alert('Please select a crop region then press submit.');
-            return false;
-        };
-    </script>
-    <script>
-        var img_ele = null,
-          x_cursor = 0,
-          y_cursor = 0,
-          x_img_ele = 0,
-          y_img_ele = 0;
-
-        function zoom(zoomincrement) {
-          img_ele = document.getElementById('target');
-          var pre_width = img_ele.getBoundingClientRect().width, pre_height = img_ele.getBoundingClientRect().height;
-          img_ele.style.width = (pre_width * zoomincrement) + 'px';
-          img_ele.style.height = (pre_height * zoomincrement) + 'px';
-          img_ele = null;
-        }
-
-        document.getElementById('zoomout').addEventListener('click', function() {
-          zoom(0.5);
-        });
-        document.getElementById('zoomin').addEventListener('click', function() {
-          zoom(1.5);
-        });
-
-        function start_drag() {
-          img_ele = this;
-          x_img_ele = window.event.clientX - document.getElementById('target').offsetLeft;
-          y_img_ele = window.event.clientY - document.getElementById('target').offsetTop;
-
-        }
-
-        function stop_drag() {
-          img_ele = null;
-        }
-
-        function while_drag() {
-          var x_cursor = window.event.clientX;
-          var y_cursor = window.event.clientY;
-          if (img_ele !== null) {
-            img_ele.style.left = (x_cursor - x_img_ele) + 'px';
-            img_ele.style.top = ( window.event.clientY - y_img_ele) + 'px';
-
-              console.log(img_ele.style.left+' - '+img_ele.style.top);
-
-          }
-        }
-
-        document.getElementById('target').addEventListener('mousedown', start_drag);
-        document.getElementById('container').addEventListener('mousemove', while_drag);
-        document.getElementById('container').addEventListener('mouseup', stop_drag);
-    </script>
     <script>
         var campos = [];
         var num_campo = [];
+        var dict_cords = {};
         {% for x in campos %}
             campos.push("{{ x }}")
         {% endfor %}
 
-        $(document).ready(function() {
-          //Try to get tbody first with jquery children. works faster!
-
-          var tbody = $('#myTable').children('tbody');
-
-          //Then if no tbody just select your table
-          var table = tbody.length ? tbody : $('#myTable');
-
-          $('#addrow').click(function() {
-            //Add row
-            var string =  '<tr><td>  <select  id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required  > \n';
-            for (campo in campos){
-                string = string + '<option value=' + campos[campo] + '>' + campos[campo] + '</option>';
-            };
-            string = string + '</select>  </td>  <td >  <input type="text" id="x" size="4">  </td>  <td >  <input type="text" id="y" size="4">  </td>  <td >  <input type="text" id="x2" size="4">  </td>  <td >  <input type="text" id="y2" size="4">  </td>  <td >  <button   class="btnDelete btn-outline-success"   id="delrow"  >Delete</button>  </td>  </tr>  ';
-            console.log(string);
-            table.append(string);
-          })
-
-          $("#myTable").on('click', '.btnDelete', function() {
-            $(this).closest('tr').remove();
-          });
-
-        });
-
-        function clicked(name){
-            $(`#${name}`).click();
+        function clicked(){
+            dict_cords[$('#ex1').val()] = [$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
+            console.log(dict_cords)
         };
+
+        function envia_temp(button){
+            window.dict_coord = JSON.parse('{{ dict_cords|escapejs }}');
+
+        };
+
+
     </script>
-    <style>
-        #drag-img {
-          cursor: move;
-          position: relative;
-          width: 500px;
-          height: 500px;
+
+    <script>
+        function zoomin() {
+            var GFG = document.getElementById("cropbox1");
+            var currWidth = GFG.clientWidth;
+            GFG.style.width = (currWidth + 100) + "px";
         }
 
-        #container {
-          overflow: hidden;
-          background: #f5f5f5;
-          height: 50px;
-          width: 200px;
+        function zoomout() {
+            var GFG = document.getElementById("cropbox1");
+            var currWidth = GFG.clientWidth;
+            GFG.style.width = (currWidth - 100) + "px";
         }
-
-        .button {
-          width: 80px;
-          height: 30px;
-          background: #ffbe47;
-          color: black;
-        }
-    </style>
+    </script>
 
 </html>
 

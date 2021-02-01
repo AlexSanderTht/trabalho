@@ -440,7 +440,7 @@ def cad_templates(requests):
             button = requests.POST.get('button')
             if button: #Cadastra os cortes
                 #info_template()
-                cortes = ''
+                cortes = requests.POST.get('dict_cords')
                 cad_crops(id_template,cortes)
                 return render(requests, 'a1templates_up.html')
             return render(requests, 'a1templates.html', dict_values)

@@ -690,8 +690,9 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
     return qr.id
 
 def cad_crops(id,cortes): #Cadastra vários crops usando o ID e os cortes
-    for corte in cortes.keys(): #Para cada atributo relacionado ao corte
-        cad_crop(id,corte,cortes[corte])
+    if cortes:
+        for corte in cortes.keys(): #Para cada atributo relacionado ao corte
+            cad_crop(id,corte,cortes[corte])
 
 def cad_crop(tem_id,atributo,pos):
     """

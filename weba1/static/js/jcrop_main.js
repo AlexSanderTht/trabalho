@@ -55,7 +55,6 @@ function updateCoords(c) {
     $('#y').val(c.y);
     $('#w').val(c.w);
     $('#h').val(c.h);
-
     $('#x2').val(c.x2);
     $('#y2').val(c.y2);
 
