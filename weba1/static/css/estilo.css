@@ -58,6 +58,12 @@ body {
 
  }
 
+ .devol{
+ 
+  width: 150px;  
+ 
+}
+
 
 
 .objte {
@@ -72,7 +78,14 @@ width: 110px;
 
 }
 
-.barra {
+.barra{
+border-right: 2px solid rgb(161, 158, 158); 
+width: 20vw;
+float: right: 150px ;
+
+}
+
+.barrahorizontal{
     border-top: 2px solid rgb(161, 158, 158); 
     margin-top:30px; 
     padding-right: 8px;
