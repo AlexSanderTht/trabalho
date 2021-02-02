@@ -17,12 +17,48 @@ body {
     background-repeat: no-repeat;
 }
 
-#sidebarToggle {
+.test{
+  float:left;
+  
+  width: 520px;
+     
+  }
 
-    margin-left: -60px;
+
+  .mold{
+    float: right;
+    margin-top:-65px;
+
+      }
+
+ #pro-projeto{
+ 
+  border:none;
 
 
-}
+ }
+
+ #num-projeto{
+
+  border:none;
+
+ }
+
+
+ #unid-unidade{
+
+  border:none;
+
+ }
+
+ 
+ #cli-cliente{
+
+  border:none;
+
+ }
+
+
 
 .objte {
 
@@ -85,8 +121,3 @@ width: 110px;
 
 
 
-.test{
-float: right;
-margin-right: 700px;
-   
-}
