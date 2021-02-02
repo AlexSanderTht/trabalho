@@ -46,7 +46,6 @@
         <link rel="stylesheet" href="{% static 'css/jquery.Jcrop.css' %}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jcrop_main.css' %}" type="text/css" />
 
-
         <style type="text/css">
 
 
@@ -144,6 +143,16 @@
               height: 30px;
               background: #ffbe47;
               color: black;
+            }
+
+            /* The heart of the matter */
+            .testimonial-group > .row {
+              overflow-x: auto;
+              white-space: nowrap;
+            }
+            .testimonial-group > .row > .col-xs-4 {
+              display: inline-block;
+              float: none;
             }
 
         </style>
@@ -270,22 +279,26 @@
                  <!--fim do botão direito-->
 
                     <!--inicio da interface -->
-                   <br>
-                   <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
-                   <br>
-
-                    <div style="padding:0 2%;">
-                        <!--Recebe o caminho da imagem no servidor -->
-                        <img id="cropbox1" src="{{ image }}" width="1610" height="1138"></img>
-                            <br>
-                            <center>
-                                <br><br>
-                                <div id="container">
-                                    <button id="zoomout" class="button" onclick="zoomin()"> Zoom Out </button>
-                                    <button id="zoomin" class="button" onclick="zoomout()"> Zoom in </button>
-                                </div>
-                            </center>
+                    <br>
+                    <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
+                    <br>
+                    <div class="container testimonial-group">
+                        <div class="row text-center">
+                            <div style="padding:0 2%;">
+                                <!--Recebe o caminho da imagem no servidor -->
+                                <img id="cropbox1" src="{{ image }}"></img>
+                            </div>
+                        </div>
                     </div>
+
+                    <br>
+                    <center>
+                        <br><br>
+                        <div id="container">
+                            <button id="zoomout" class="button" onclick="zoomin()"> Zoom Out </button>
+                            <button id="zoomin" class="button" onclick="zoomout()"> Zoom in </button>
+                        </div>
+                    </center>
                     <br>
                     <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
 
@@ -339,7 +352,7 @@
                                     <br>
                                     <table>
                                         <tr>
-                                            <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
+                                            <td><br><h6>Tem certeza que deseja enviar os cortes realizados?</h6></td>
                                             <td><label id="agua-percent"></label></td>
                                         </tr>
                                     </table>
@@ -352,6 +365,8 @@
                             </div>
                         </div>
                     </div><!-- agua -->
+                    <br>
+                    <br>
                     <br>
 
                     <div style="clear: both">
@@ -380,14 +395,13 @@
         };
 
         function envia_temp(button){
-            window.dict_coord = JSON.parse('{{ dict_cords|escapejs }}');
-
+            $.ajax({
+                    url: "a1templates.html",
+                    type: "POST",
+                    data:{'dict_cords':dict_cords,'button':button}
+                  });
         };
 
-
-    </script>
-
-    <script>
         function zoomin() {
             var GFG = document.getElementById("cropbox1");
             var currWidth = GFG.clientWidth;
