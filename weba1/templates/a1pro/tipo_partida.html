@@ -8,7 +8,7 @@
              <div class="form-group mb-4">
                  <td data-toggle="tooltip" title="Inserir codigo ">Código
 
-                 <input type="text" required class="form-control" name="key1" >
+                 <input type="text" required class="form-control" id="tipo-partida-cod">
                  </td>
              </div>
              </div>
@@ -19,7 +19,7 @@
 
                  <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
 
-                 <input type="text"  required class="form-control" name="key4" >
+                 <input type="text"  required class="form-control" id="tipo-partida-desc">
                  </td>
                  <br>
 
@@ -47,21 +47,8 @@
              <div class="form-group mb-4">
                 <td  for="tipo_os">
                          Pesquisa
-                     <input type="text" list="tipo_os" name="tipo_os" id="tipo_doc" class="form-control" style="width:240 px;">
-                     <datalist id="tipo_os">
-                         <option value="2123" >2123</option>
-                         <option value="2020" >2020</option>
-                         <option value="2121" >2121</option>​​​​​​​​
-                         <option value="2020" >2020</option>
-                         <option value="2121" >2121</option>
-                         <option value="2121" >2121</option>​​​​​​​​
-                         <option value="2020" >2020</option>
-                         <option value="2121" >2121</option>
-                         <option value="2020" >2020</option>
-                         <option value="2121" >2121</option>
-                         <option value="2121" >2121</option>​​​​​​​​
-                         <option value="2020" >2020</option>
-                         <option value="2121" >2121</option>
+                     <input type="text" list="tipo-partida-type-list" name="tipo_os" id="tipo-partida-type" class="form-control" style="width:240 px;">
+                     <datalist id="tipo-partida-type-list">
                      </datalist>
 
                  </td>
@@ -70,17 +57,17 @@
          </div>
      </div>
 
-     <div  style=" margin-left:10px; align-items: left;" >
+     <div  style=" margin-left:10px; align-items: left;" id="left-tipo-partida">
 
          {% include './left_buttons.html' %}
-         {% block buttons5 %}
+         {% block buttons9 %}
          {% endblock %}
      </div>
 
-     <div style=" margin-left:70px; align-items: left;" >
+     <div style=" margin-left:70px; align-items: left;" id="right-tipo-partida">
 
          {% include './right_buttons.html' %}
-         {% block buttons6 %}
+         {% block buttons10 %}
          {% endblock %}
      </div>
      <span onclick="document.getElementById('sub_area-modal').style.display='none'" class="w3-button w3-display-topright">x</span>

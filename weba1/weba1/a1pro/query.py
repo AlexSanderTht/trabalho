@@ -92,7 +92,7 @@ class Query:
             self.execute(table_query)
             status =  'foi excluida'
         else:
-            status = 'não foi excluida'
+            status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'
         return status
     
 #a1pro_db = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3"

@@ -11,7 +11,7 @@
                 <div class="col-4">
                     <div class="form-group mb-4">
                         <td data-toggle="tooltip" title="Inserir codigo ">Código
-                            <input type="text" required class="form-control" name="key1" >
+                            <input type="text" required class="form-control" id="motor-acess-cod" >
                         </td>
                     </div>
                 </div>
@@ -27,7 +27,7 @@
 
                 <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
 
-                <input type="text"  required class="form-control" name="key4" >
+                <input type="text"  required class="form-control" id="motor-acess-desc" >
                 </td>
             </div>
         </div>
@@ -37,30 +37,17 @@
 
                 <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Tensão
 
-                <input type="text"  required class="form-control" name="key4" >
+                <input type="text"  required class="form-control" id="motor-acess-tensao" >
                 </td>
             </div>
         </div>
 
         <div class="col-sm-11" style="float: left;">
             <div class="form-group mb-4">
-                    <td  for="tipo_os">
+                    <td  for="motor-acess-cable-type">
                         Tipo de Cabo
-                            <input type="text" list="tipo_os" name="tipo_os" id="tipo_doc" class="form-control" style="width:250 px;   ">
-                            <datalist id="tipo_os">
-                                <option value="2123" >2123</option>
-                                <option value="2020" >2020</option>
-                                <option value="2121" >2121</option>​​​​​​​​
-                                <option value="2020" >2020</option>
-                                <option value="2121" >2121</option>
-                                <option value="2121" >2121</option>​​​​​​​​
-                                <option value="2020" >2020</option>
-                                <option value="2121" >2121</option>
-                                <option value="2020" >2020</option>
-                                <option value="2121" >2121</option>
-                                <option value="2121" >2121</option>​​​​​​​​
-                                <option value="2020" >2020</option>
-                                <option value="2121" >2121</option>
+                            <input type="text" list="motor-acess-cable-type-list" id="motor-acess-cable-type" class="form-control" style="width:250 px;   ">
+                            <datalist id="motor-acess-cable-type-list">
                             </datalist>
 
                         </td>
@@ -75,21 +62,8 @@
             <div class="form-group mb-4">
                     <td  for="tipo_os">
                         Pesquisa
-                    <input type="text" list="tipo_os" name="tipo_os" id="tipo_doc" class="form-control" style="width:250 px;   ">
-                    <datalist id="tipo_os">
-                        <option value="2123" >2123</option>
-                        <option value="2020" >2020</option>
-                        <option value="2121" >2121</option>​​​​​​​​
-                        <option value="2020" >2020</option>
-                        <option value="2121" >2121</option>
-                        <option value="2121" >2121</option>​​​​​​​​
-                        <option value="2020" >2020</option>
-                        <option value="2121" >2121</option>
-                        <option value="2020" >2020</option>
-                        <option value="2121" >2121</option>
-                        <option value="2121" >2121</option>​​​​​​​​
-                        <option value="2020" >2020</option>
-                        <option value="2121" >2121</option>
+                    <input type="text" list="motor-acess-type-list" id="motor-acess-type" class="form-control" style="width:250 px;   ">
+                    <datalist id="motor-acess-type-list">
                     </datalist>
 
                 </td>
@@ -97,17 +71,17 @@
             </div>
         </div>
     </div>
-    <div  style=" margin-left:20px; align-items: left;" >
+    <div  style=" margin-left:20px; align-items: left;" id="left-motor-acess">
 
         {% include './left_buttons.html' %}
-        {% block buttons3 %}
+        {% block buttons11 %}
         {% endblock %}
     </div>
 
-    <div style=" margin-left:80px; align-items: left;" >
+    <div style=" margin-left:80px; align-items: left;" id="right-motor-acess">
 
         {% include './right_buttons.html' %}
-        {% block buttons4 %}
+        {% block buttons12 %}
         {% endblock %}
     </div>
 </div>
