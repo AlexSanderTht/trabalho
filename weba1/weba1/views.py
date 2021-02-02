@@ -15,6 +15,10 @@ from pyodbc import connect
 from django_celery_results.models import TaskResult
 from celery import shared_task
 from .celery_setup import app
+from datetime import datetime
+from json import dumps, loads
+from pandas import DataFrame
+
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -26,7 +30,7 @@ from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a cl
 from .a1ferramentas_a1templates import cria_template
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
-from datetime import datetime
+from .a1pro.query import Query
 
 
 def upload(path):
@@ -397,32 +401,61 @@ def convertdocs(requests):
         return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-def up_template(requests): #Realiza upload do template submetido ao dropzone
+
+def a1pro_select_insert(requests):
+    if requests.method == 'GET':
+        con = requests.GET.get('con')
+        query = requests.GET.get('query')
+        query_con = Query(con)
+        data = query_con.select_all(query)
+        query_con.close()
+        return JsonResponse({x:list(data[x]) for x in range(len(data))})
+    elif requests.method == 'POST':
+        con = requests.POST.get('con')
+        data = loads(requests.POST.get('data'))
+        unique_key = requests.POST.get('unique_key')
+        owner_data = loads(requests.POST.get('owner_data'))
+        table = requests.POST.get('table')
+        query_con = Query(con)
+        status = query_con.create_insert(table, unique_key, data, owner_data)
+        query_con.close()
+        return JsonResponse({'status':status})
+
+def a1pro_exclude(requests):
+    if requests.method == 'POST':
+        con = requests.POST.get('con')
+        table_key = requests.POST.get('table_key')
+        table_value = requests.POST.get('table_value')
+        table = requests.POST.get('table')
+        table_id_column = requests.POST.get('table_id_column')
+        list_table_son = loads(requests.POST.get('list_table_son'))
+        query_con = Query(con)
+        status = query_con.create_exclude(table, table_id_column, table_key, table_value, list_table_son)
+        query_con.close()
+        return JsonResponse({'status': status})
+
+
+def a1pro_export_data(requests):
+    if requests.method == 'GET':
+        con = requests.GET.get('con')
+        query = requests.GET.get('query')
+        query_con = Query(con)
+        data = query_con.select_all(query)
+        query_con.close()
+        data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
+        tmp = create_path()
+        file = os.path.join(tmp, 'query.xlsx')
+        data.to_excel(file, index=False, header=False)
+        file = open(file, 'rb')
+        return FileResponse(file)
+
+
+def a1pro(requests):
+    #Verifica o usuário
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
-
+    if user_info:
+        #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
-
-            path = upload([file for key, file in requests.FILES.items()])
-            task = cria_template.delay(path) #Chama a tarefa que cria o template
-            print(task.result)
-            if task:
-                requests.session['context'] = {'image': task.result}
-                return redirect('/app/templates/')
-
-        return render(requests, 'a1templates_up.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-def cad_templates(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
-        if requests.method == 'POST':
-            list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-            list_os = [2121, 2123, 2140]
-            template = requests.session.get('image')
-
-            dict_values = {'image': template}
-            return render(requests, 'a1templates.html', dict_values)
-        print(requests.session.get('context')['image'])
-        return render(requests, 'a1templates.html',{'image':requests.session.get('context')['image']})
+            pass   
+        return render(requests, 'a1pro/a1pro.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

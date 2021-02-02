@@ -1,70 +1,55 @@
 {% load static %}
 <!DOCTYPE html>
+<!DOCTYPE html>
 <html>
-<head>
-	<title>Test</title>
-    <link href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-    <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.0/js/bootstrap.min.js"></script>
-    <script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
-    <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
-    <script src="{% static 'js/teste.js' %}"></script>
-</head>
-<body style="background-color: #f58c32">
-
-
-<div class="container">
-    <div class="container">
- 
-
-        <div id="style_switcher" class="">
-            <a class="switcher_toggle" onclick="Colapse_Switcher();">
-                <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
-            </a>
-            <div class="style_items">
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <div>
-                            <form class="form-horizontal">
-                                <div class="form-group">
-                                    <label for="inputEmail3" class="col-sm-2 control-label">Email</label>
-                                    <div class="col-sm-10">
-                                        <input type="email" class="form-control" id="inputEmail3" placeholder="Email">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="inputPassword3" class="col-sm-2 control-label">Password</label>
-                                    <div class="col-sm-10">
-                                        <input type="password" class="form-control" id="inputPassword3" placeholder="Password">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <div class="col-sm-offset-2 col-sm-10">
-                                        <div class="checkbox">
-                                            <label>
-                                                <input type="checkbox">
-                                                Remember me
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <div class="col-sm-offset-2 col-sm-10">
-                                        <button type="submit" class="btn btn-default">Sign in</button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </li>
-                    <li class="list-group-item">
-                        <div>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </div>
+  <head>
+    <meta charset="utf-8">
+    <title></title>
+  <style media="screen">
+      button[name="drop"]{
+        border: none;
+        cursor: pointer;
+        background-color: #FF7F40;
+        padding: 10px;
+        font-size: 15px;
+        color: white;
+      }
+      .menu-drop{
+        display: inline-block;
+        position: relative;
+      }
+      .drop-content{
+        display: none;
+        background-color: #E4A87A;
+        position: absolute;
+        z-index: 1;
+      }
+      .drop-content a{
+        color: white;
+        padding: 8px 10px;
+        text-decoration: none;
+        display: block;
+      }
+      .drop-content a:hover{
+        background-color: #C9936F;
+      }
+      .menu-drop:hover .drop-content{
+        display: block;
+      }
+      .menu-drop:hover button[name="drop"]{
+        background-color: #E2703D
+      }
+    </style>
+  </head>
+  <body>
+    <div class="menu-drop">
+      <button type="button" name="drop">MOSTRAR!</button>
+      <div class="drop-content">
+        <a href="#">Link1</a>
+        <a href="#">Link2</a>
+        <a href="#">Link3</a>
+      </div>
     </div>
-</body>
+
+  </body>
 </html>
-
-
-

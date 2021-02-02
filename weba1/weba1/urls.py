@@ -15,9 +15,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,completa_tip,
-                    a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, convertdocs, robodoc_dash,cad_templates,
-                    up_template,)
+from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,
+                    a1revpdf, a1tip, listdoc, a1verify, a1load, a1list, a1pro, dash, app,
+                    completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_exclude, a1pro,
+                    a1pro_export_data)
 
 urlpatterns = [
     path('', home),
@@ -45,6 +46,8 @@ urlpatterns = [
     path('app/listdoc/bar', download, name='listdoc_bar'),
     path('app/dashboard/', dash, name='dashboards'),
     path('app/robodoc/dashboard/', robodoc_dash, name='robodoc_dashboards'),
-    path('app/templates_up/', up_template, name='a1templates_up'),
-    path('app/templates/', cad_templates, name='a1templates')
+    path('app/a1pro/', a1pro, name='a1pro'),
+    path('app/a1pro/a1pro_select_insert', a1pro_select_insert, name='a1pro_select_insert'),
+    path('app/a1pro/a1pro_exclude', a1pro_exclude, name='a1pro_exclude'),
+    path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
 ]
