@@ -171,6 +171,7 @@
                                 <a class="nav-link" href="/app/listdoc/">ListDoc</a>
                                 <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
                                 <a class="nav-link" href="/app/dashboard/">DashBoards</a>
+                                <a class="nav-link" href="/app/templates_up/">Templates</a>
                              </nav>
                         </div>
                     </div>
@@ -193,8 +194,8 @@
             <main>
                 <b><h5><a style=" margin-left: 70px; float: left; color: #ff9900" href="/app/robodoc/dashboard/">DashBoards </a></h5></b>
                 <!--inicio botão direito-->
-                <div id="style_switcher" class="">
-                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+                <div id="style_switcher" style="margin-top: -30px">
+                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px;">
                      <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
                     </a>
                     <div class="style_items">
@@ -213,6 +214,8 @@
                                             <h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
                                            <br><br>
                                             <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
+                                            <br><br>
+                                            <h7>O upload é limitado a no <strong>máximo 100 arquivos</strong>, sendo no <strong>máximo 512MB por arquivo</strong>.</h7>
                                             <div class="col-sm-10">
 
                                             </div>
@@ -401,6 +404,7 @@
             autoProcessQueue: false,
             parallelUploads: 100,// Number of files process at a time (default 2)//
             maxFiles: 100,
+            maxFilesize : 512, //MB
             uploadMultiple: true,
             dictDefaultMessage: message,
             previewTemplate: previewTemplate,

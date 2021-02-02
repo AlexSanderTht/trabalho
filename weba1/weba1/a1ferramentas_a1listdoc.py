@@ -30,7 +30,7 @@ from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.6.0 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.7.0 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -496,8 +496,8 @@ class A1FerListDoc(ProgressTask):
             tags = self.tuple_lista(dict_disc["tag"]) #Cria lista de todas as tags
             
             # Cria assunto e texto de corpo do e-mail
-            subject = f"DOCUMENTOS EXTERNOS DA OS {self.num_os} E DISCIPLINA {disciplina.split('- ')[1].upper()}, ENCONTRAM-SE CADASTRADOS!"
-            
+            subject = f"OS {self.num_os} - {disciplina.split('- ')[1].upper()} - DOCUMENTOS EXTERNOS CADASTRADOS!"
+
             texto = f"Os documentos externos foram cadastrados por {self.user_final}, cujos códigos são:\n\n"
             for i in range(0,len(cods),1):
                 texto += f"Código do Documento: {cods[i]}{nl}Revisão: {revs[i]}{nl}Título do Documento: {titulos[i]}{nl}"
@@ -907,25 +907,26 @@ class A1FerListDoc(ProgressTask):
                                     
                             if arq_lin: #Se o arquivo da linha não for vazio
                                 #A disciplina é utilizado no método put dos metadados
-                                displicina = str(lis_doc.cell(rowx=i,colx=4).value) # Pega direto da GR a disciplina em ingles
+                                disciplina = str(lis_doc.cell(rowx=i,colx=4).value) # Pega direto da GR a disciplina em ingles
                                 cod = lis_doc.cell(rowx=i,colx=3).value #Recebe o código do cliente
                                 err = 'OK' #Se não há erro, talkei
 
                                 # Nova funcionalidade de palavra chave
-                                if displicina == "K - Equipment" or displicina == "T - Tank, Tower, Vessel":
+                                if disciplina == "K - Equipment" or disciplina == "T - Tank, Tower, Vessel":
                                     keyword = self.p_chave(str(lis_doc.cell(rowx=i,colx=6).value))
                                 else:
                                     keyword = ""
                                 
-                                discip = list_doc_cons('disp',displicina) #Encontra correspondência entre as colunas
+                                discip = list_doc_cons('disp',disciplina) #Encontra correspondência entre as colunas
                                 if discip:
                                     disciplina = discip[0].disciplina_pt #Recebe a disciplina em PTBR
                                     aprov = discip[0].aprovador #Recebe o aprovador associado
                                 else:
-                                    err_disciplina = f'''Durante o cadastro do documento {cod} A Disciplina {disciplina} não foi encontrada no banco,
+                                    err_disciplina = f'''Durante o cadastro do documento {cod} A Disciplina {displicina} não foi encontrada no banco,
                                                        cadastrando conforme recebido do cliente e aprovador vazio'''
                                     self.Relatorio_Erros_LD.append(err_disciplina)
                                     aprov = ''
+                                    disciplina = displicina
                                     
                                 fin_gr = str(lis_doc.cell(rowx=i,colx=12).value)
                                 #Traduzindo as finalidades, por meio de querry
@@ -1467,7 +1468,6 @@ def env_mail(emails, subject, texto, path=None):
     2. subject: Assunto do e-mail, string de linha única;
     3. texto: Texto da mensagem que deseja ser disparada no email;
     4. path: Caminho onde estão os arquivos para upload, o padrão é None.
-    Ao final, a função encerra o servidor, sem retornar valores.
     """
     port = 25  # Porta de envio dos emails automágicos
     smtp_server = "smtp.a1.ind.br"  # Servidor A1
@@ -1500,7 +1500,6 @@ def env_mail(emails, subject, texto, path=None):
     corpo = message.as_string()
     with smtplib.SMTP(smtp_server, port) as server:
         server.sendmail(env_email, emails, corpo.encode("utf-8"))
-        # server.quit() #Fecha o servidor após finalizar
 
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
@@ -1510,8 +1509,8 @@ def task_gera_ld(self, *args, **kwargs):
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
 
-@shared_task(bind=True)
-def week_report():
+@shared_task(bind=True,name='weba1.a1ferramentas_a1listdoc.week_report')
+def week_report(self):
     """
     Cria relatórios semanais de quantos documentos chegaram e
     """
@@ -1525,12 +1524,12 @@ def week_report():
     tz = tmz('America/Sao_Paulo')  # Declara a timezone
     date_f = (datetime.strftime(datetime.now(), "%Y-%m-%d")).split('-')  # A data final de consulta é hoje
     final = datetime(int(date_f[0]), int(date_f[1]), int(date_f[2]), tzinfo=tz)
-    date_i = final - timedelta(days=7)  # A data inicial é uma semana atrás
-    date_range = [date_i, date_f]  # Intervalo entre as datas de início e fim
+    date_i = (datetime.strftime(final - timedelta(days=7), "%Y-%m-%d")).split('-')  # A data inicial é uma semana atrás
+    date_range = [datetime(int(date_i[0]), int(date_i[1]), int(date_i[2]), tzinfo=tz), final]  # Intervalo entre as datas de início e fim
     codigos = cons_week_err('A1_List_Doc',date_range);cod = '' #Realiza consulta à TB documents
-    subject = f'Relatório semanal das falhas do ListDoc de {date_i} à {date_f}'
+    subject = f'Relatório semanal das falhas do ListDoc de {"/".join(date_i[::-1])} à {"/".join(date_f[::-1])}'
     solu = 0 #Variável de controle, o documento não foi cadastrado até que se prove que ele está cadastrado
-    bar = '\n--------------------------------------------------------------------------------------\n'
+    bar = '\n--------------------------------------------------------------------------------------\n'; mess = ''
 
     for cod in codigos: #Para cada um dos códigos encontrados
         mess = '';ctrl = 0
@@ -1566,4 +1565,4 @@ def week_report():
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail("documentos@a1.ind.br", subject, mess)
+    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess)

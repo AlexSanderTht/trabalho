@@ -115,7 +115,43 @@ class TbHistory(models.Model):
     history_document_name = models.CharField(max_length=25) #Código da A1 para documentos.
     history_document_act = models.CharField(max_length=50) #Atividade do documento.
     history_document_rev = models.CharField(max_length=7)  # Revisão cadastrada do documento
+    history_document_os = models.CharField(max_length=10)
+    history_document_disciplina = models.CharField(max_length=35)  # disciplina cadastrada no greendocs
+    history_document_type = models.CharField(max_length=50)  # Tipo do documento cadastrado no greendocs
     history_date = models.DateField()
+
+
+class TbTemplates(models.Model):
+    """
+    Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
+    """
+    template_ambiente = models.CharField(max_length=50) #Ambiente de cadastro, pode ser nome, depois relaciona
+    template_os = models.CharField(max_length=10) #Os do documento em questão, após migração linkar com ID_OS
+    template_path = models.CharField(max_length=250) #Caminho do template em formato JPEG no servidor
+    template_nome = models.CharField(max_length=50) #Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
+    template_user = models.CharField(max_length=50) #Usuário que cadastrou aquele template
+    template_tipo_item = models.CharField(max_length=50) #Tipo item daquele cadastro dentro do ambiente
+    template_data = models.DateField() #Data de cadastro
+
+
+class TbCrops(models.Model):
+    """
+    Armazena o corte do template em questão, com as posições e a propriedade
+    """
+    crop_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
+    crop_atributo = models.CharField(max_length=50) #Atributo daquele campo em questão
+    crop_x1 = models.IntegerField() #Posição inicial em X (Horizontal) do corte
+    crop_x2 = models.IntegerField() #Posição final em X (Horizontal) do corte
+    crop_y1 = models.IntegerField() #Posição inicial em Y (Vertical) do corte
+    crop_y2 = models.IntegerField() #Posição final em Y (Vertical) do corte
+
+
+class TbProjects(models.Model):
+    """
+    Tabela que armazena os projetos e seus respectivos números
+    """
+    projeto_nome = models.CharField(max_length=50) #Nome do projeto. Ex: WestRock né
+    projeto_cod = models.IntegerField() #Código do projeto. Ex: 30084
 
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path = None):
@@ -386,6 +422,7 @@ def cadastra_list_doc():
             update_key(key[1][0],key[1][1])
             print(key[1][0],key[1][1])
     cad_status_list_doc() #Cadastra os status do listdoc
+    cad_projects() #Cadastra os projetos conforme mapa
 
 def cad_status_list_doc():
     """
@@ -397,6 +434,17 @@ def cad_status_list_doc():
         qr = TbListDocStatus(status_list_doc = status)
         qr.save()
 
+def cad_projects():
+    """
+    Cadastra o projeto e seu respectivo ambiente
+    ambientes mapeados internos:
+    'A1 Engenharia':30020,'A1GED (SoftExpert)':30022,'A1 Energia':30024,'A1 Financeiro':30025,
+                'A1 Viagens':30026,'A1 Viabilidade':30027,'A1 Recursos Humanos':30028,
+    """
+    projetos = {'A1 Engenharia':30020,'WestRock':30030,'IRANI':30041,'BRACELL':30038,'LENZING':30039,'TANAC':30043}
+    for projeto in projetos.keys():
+        qr = TbProjects(projeto_nome=projeto,projeto_cod=projetos[projeto])
+        qr.save() #Salva a query
 
 def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  description=None,
                     data_inicial=None, data_final=None):
@@ -435,6 +483,16 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     tz = tmz('America/Sao_Paulo')
     week = timedelta(days=6)
     day = timedelta(days=1)
+    # Filtra pela ferramenta
+    if tool:
+        query = TbDocuments.objects.filter(report_id__register_id__tool_id__tool_name=tool)
+    else:
+        query = TbDocuments.objects.all()
+    dict_filter = {}  # Filtros disponíveis no dashboard.
+    dict_filter.update({'list_os': {doc.document_os for doc in query}})
+    dict_filter.update({'list_disc': {doc.document_disciplina for doc in query}})
+    dict_filter.update({'list_func': {doc.report_id.report_desc for doc in query}})
+    dict_filter.update({'list_type': {doc.document_type for doc in query}})
     #Se o usuário informar a data inicial e final.
     if data_inicial and data_final:
         data_inicial = [int(x) for x in data_inicial.split('-')]
@@ -442,12 +500,9 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         data_final = [int(x) for x in data_final.split('-')]
         date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
         date_range = [date_i, date_f]
-        query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
-    else:
-        query = TbDocuments.objects.all().order_by('report_id__report_time')
+        query = query.filter(report_id__report_time__range=date_range)
+    query = query.order_by('report_id__report_time')
     #Filtros adicionais
-    if tool:
-        query = query.filter(report_id__register_id__tool_id__tool_name=tool)
     if os_doc:
         query = query.filter(document_os=os_doc)
     if disciplina:
@@ -457,7 +512,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     if description:
         query = query.filter(report_id__report_desc = description)
     if not query:
-        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], [0]
+        return [0], [0], [0], [0],  [0, 0, 0, 0, 0, 0, 0, 0, 0], dict_filter
     #Inicialização das variáveis.
     date_i = query[0].report_id.report_time
     date_f = query[len(query) - 1].report_id.report_time
@@ -466,11 +521,12 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     area_week = []  #Dias da semana para os documentos.
     err_data = [] #Quantidade de erros por semana.
     err_week = [] #Indicação da semana para os erros.
-    list_os = [] #Lista de OS cadastradas.
-    if date_w > date_f:
-        date_w = date_f
     # Gráfico de área.
-    while date_i < date_f:
+    while True:
+        if date_w > date_f:
+            date_w = date_f
+        if date_i > date_f:
+            break
         date_range = [date_i, date_w]
         query_week = query.filter(report_id__report_time__range=date_range)
         area_data.append(len(query_week))
@@ -478,7 +534,6 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         #Gráfico de barra
         erros = 0
         for doc in query_week:  # Para cada documento da lista dos recebidos
-            list_os.append(doc.document_os)
             qr_err = TbErrors.objects.filter(document_id=doc.id)  # Faz consulta pelo ID do doc em questão
             if qr_err:
                 for err in qr_err:
@@ -489,8 +544,6 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         #Próxima semana
         date_i = date_w + day
         date_w += week + day
-        if date_w > date_f:
-            date_w = date_f
     #Gráfico de pizza
     disciplinas = []
     for doc in query:  # Para cada documento da lista dos recebidos
@@ -498,8 +551,8 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
     all_disc = ['A - Automação', 'M - Mecânica', 'C - Civil/Estrutura Metálica', 'E - Elétrica',
                 'I - Instrumentação', 'M - Tubulação', 'S - Suprimentos', 'G - Gerenciamento', 'P - Processo']
     list_disc = [disciplinas.count(dc) for dc in all_disc]
-    list_os = set(list_os)
-    return area_data, area_week, err_data, err_week, list_disc, list_os
+    return area_data, area_week, err_data, err_week, list_disc, dict_filter
+
 
 def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na semana
     query = TbDocuments.objects.filter(report_id__report_time__range=date_range).order_by('report_id__report_time')
@@ -513,7 +566,33 @@ def cons_week_err(tool_name, date_range): #Consulta os erros do list doc na sema
     return query_week #Ao final do processo retorna a query com os documentos que apresentam erros
 
 
-def get_history(description=None, data_inicial=None, data_final=None):
+def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
+                    data_inicial=None, data_final=None):
+    """
+    Parameters
+    os_doc : str
+        Filtro para o número da OS.
+    disciplina : str
+        Filtro para a disciplina.
+    tipo_doc: str
+        Filtro para o tipo de documento
+    description: str
+        Filtro para a descrição do report
+    data_inicial : str
+        Filtro para a data inicial. '12-20-2020'
+    data_final : str
+        Filtro para a data final. '2020-12-9'
+
+    Returns
+    bar_data_in : list
+        Lista com a quantidade de documentos na atividade upload.
+    bar_data_out : list
+        Lista com a quantidade de documentos na atividade finalizado.
+    bar_data_dif : list
+        Lista com a diferença da quantidade entre as duas atividades.
+    bar_week : list
+        Lista com o intervalo de semanas.
+    """
     tz = tmz('America/Sao_Paulo')
     week = timedelta(days=6)
     day = timedelta(days=1)
@@ -527,6 +606,12 @@ def get_history(description=None, data_inicial=None, data_final=None):
         query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
     else:
         query = TbHistory.objects.all().order_by('history_date')
+    if os_doc:
+        query = query.filter(history_document_os=os_doc)
+    if disciplina:
+        query = query.filter(history_document_disciplina=disciplina)
+    if tipo_doc:
+        query = query.filter(history_document_type=tipo_doc)
     if description:
         if 'externo' in description:
             query = query.filter(history_document_act__contains='EXT')
@@ -542,9 +627,11 @@ def get_history(description=None, data_inicial=None, data_final=None):
     bar_data_out = [] #Quantidade de documentos que sairam.
     bar_data_dif = [] #Diferança entre entrada e saída.
     bar_week = []  # Dias da semana para os documentos.
-    if date_w > date_f:
-        date_w = date_f
     while True:
+        if date_w > date_f:
+            date_w = date_f
+        if date_i > date_f:
+            break
         date_range = [date_i, date_w]
         query_week = query.filter(history_date__range=date_range)
         data_in = len(query_week.filter(history_document_act__contains='Upload'))
@@ -556,12 +643,77 @@ def get_history(description=None, data_inicial=None, data_final=None):
         # Próxima semana
         date_i = date_w + day
         date_w += week + day
-        if date_w > date_f:
-            date_w = date_f
-        if date_i > date_f:
-            break
     return bar_data_in, bar_data_out, bar_data_dif, bar_week
 
+
+def cad_templates(ambiente,os,path,nome,user,tipo_item,cortes):
+    """
+    Cadastra o template em questão tendo como base os inputs: (Parameters)
+    ----------
+    ambiente: STR
+        Ambiente de projeto selecionado (engenharia, WestRock, etc...)
+    os : STR
+        Código da ordem de serviço escolhido pelo usuário.
+    path : STR
+        Caminho do template cadastrado no servidor.
+    nome: STR
+        Nome do template fornecido pelo usuário
+    user : STR
+        Usuário que cadastrou o documento.
+    tipo_item : STR
+        Código do greendocs para o tpo de item a ser cadastrado, por padrão é documento externo.
+    cortes : DICT
+        Dicionário com os cortes recebidos
+    Returns
+    ---------
+        None.
+
+    from weba1.models import cad_templates
+
+
+    """
+    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
+                     template_tipo_item=tipo_item)
+    qr.save()  # Salva a query executada
+    for corte in cortes.keys(): #Para cada atributo relacionado ao corte
+        cad_crop(qr[0],corte,cortes[corte])
+
+
+def cad_crop(tem_id,atributo,pos):
+    """
+    Cadastra o corte em questão tendo como base os inputs: (Parameters)
+    ----------
+    tem_id: STR
+        Id do template cadastrado relacionado a um dos cortes
+    atributo : STR
+        Código da ordem de serviço escolhido pelo usuário.
+    pos : STR
+        Caminho do template cadastrado no servidor.
+    Returns
+    -------
+    None
+    """
+    qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_x2=pos[1],crop_y1=pos[2],crop_y2=pos[3])
+    qr.save()  # Salva a query executada
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def cons_template(os,ambiente,nome_template):
+    """
+    Essa função retorna um dicionário do template selecionado para verificação
+    """
+    cons_temp = TbTemplates.objects.filter(template_os=os).filter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
+    id = cons_temp[0]
+    cons_crops = TbCrops.objects.filter(crop_id=id) #Filtra os cortes com ID daquele template
+    atributos = [cr[2] for cr in cons_crops] #Cria lista dos atributos do corte em questão
+    coords = list()#Cria lista de coordenadas em que o corte se ajusta
+    for crop in cons_crops:
+        coords.append([crop[3],crop[4],crop[5],crop[6]]) #Incrementa uma lista na lista de posições
+
+    dict_cortes = {};i = 0 #Cria dicionário dos cortes
+    for atrib in atributos:
+        dict_cortes[atrib] = coords[i]; i+=1 #Popula o dicionário e incrementa uma posição na lista das coordenadas
+
+    return dict_cortes #Retorna o dicionário dos cortes
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def update_history(self, date=None):
@@ -584,30 +736,42 @@ def update_history(self, date=None):
         request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response_doc = request1.json()
         for document in response_doc:
-            if 'EXT' in document['NomeAtividade']:
+            document_name, document_rev, document_act = document['Nome_Documento'], document['NumeroRevisao'], document['NomeAtividade']
+            request1 = get(f"https://{ambiente}/api/v2/items?NomeDocumento={document_name}&TipoItem={tipo_item}",
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            document = request1.json()
+            document_os, document_disciplina, document_type = document['Numero_da_OS'], document.get('Disciplina', '-'), document.get('Tipo_de_documento', '-')
+            if 'EXT' in atividade:
                 document_type = ' EXT'
             else:
                 document_type = ''
             # Verifica se o documento já foi cadastrado.
-            query = TbHistory.objects.filter(history_document_name=document['Nome_Documento'],
-                                             history_document_rev=document['NumeroRevisao'],
-                                             history_document_act=document['NomeAtividade'])
+            query = TbHistory.objects.filter(history_document_name=document_name,
+                                             history_document_rev=document_rev,
+                                             history_document_act=document_act)
             if not query:
                 #Cadastra novo documento
-                query = TbHistory(history_document_name=document['Nome_Documento'], history_document_act=document['NomeAtividade'],
-                                  history_document_rev=document['NumeroRevisao'], history_date=today)
+                query = TbHistory(history_document_name=document_name, history_document_act=document_act,
+                                  history_document_rev=document_rev, history_document_os=document_os,
+                                  history_document_disciplina=document_disciplina,
+                                  history_document_type=document_type,
+                                  history_date=today)
                 query.save()
-                if 'Finalizado' in document['NomeAtividade']:
+                if 'Finalizado' in document_act:
                     #Verifica se o documento finalizado já foi cadastrado como upload.
                     atividade_upload = f'Upload Responsável{document_type}'
-                    query = TbHistory.objects.filter(history_document_name=document['Nome_Documento'],
-                                                     history_document_rev=document['NumeroRevisao'],
+                    query = TbHistory.objects.filter(history_document_name=document_name,
+                                                     history_document_rev=document_rev,
                                                      history_document_act=atividade_upload)
                     if not query:
                         #Cadastra o upload no mesmo dia do finalizado.
-                        query = TbHistory(history_document_name=document['Nome_Documento'],
+                        query = TbHistory(history_document_name=document_name,
                                           history_document_act=atividade_upload,
-                                          history_document_rev=document['NumeroRevisao'], history_date=today)
+                                          history_document_rev=document_rev,
+                                          history_document_os=document_os,
+                                          history_document_disciplina=document_disciplina,
+                                          history_document_type=document_type,
+                                          history_date=today)
                         query.save()
 
 

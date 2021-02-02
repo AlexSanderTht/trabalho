@@ -4,7 +4,10 @@ from PyPDF2 import PdfFileWriter, PdfFileReader
 from celery import shared_task
 from .a1ferramentas_a1rev import create_path, zip_path
 from celery_progress.backend import ProgressRecorder
+from pdf2image import convert_from_path
 
+base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
 
 def path_format(path):
     """
@@ -110,3 +113,25 @@ def pdf_merge(self, path):
     zip_file = zip_path(tmp)
     progress_recorder.set_progress(1, 1, 'Salvando arquivo')
     return zip_file
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def convert_pdf_jpeg(self, pdf, modo=None):
+    """
+    Recebe um pdf e retorna o caminho do arquivo convertido em imagem (JPEG)
+    """
+
+    pages = convert_from_path(pdf, poppler_path=poppler_path)  # Converte pdf para imagem
+    ln = "Sem Cod. Zero";
+    err = "OK";
+    pg = 0;
+    arq_pgs = []  # lista das páginas do arquivo
+    done = False  # Variável de controle para documentos já movidos
+    for page in pages:
+        pg += 1  # Incrementa a página
+        fileimg = pdf.replace(pdf[-4:],'.jpeg')  # Cria a imagem da página 'c'
+        arq_pgs.append(fileimg)  # Adiciona página às páginas do arquivo
+        page.save(fileimg, "JPEG")
+        if modo: #Se o modo for ativado, retorna só a primeira página do arquivo
+            return fileimg #Faz só a primeira página
+
+    return ospath.abspath(pdf) #Retorna o caminho completo
