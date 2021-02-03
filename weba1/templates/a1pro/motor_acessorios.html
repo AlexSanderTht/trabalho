@@ -1,68 +1,82 @@
-
+{% block acessorios %}
+<B><h3 > Motor Acessórios</h3></B>
 <br>
-<B><h3 class="display-7"> Motor Acessórios</h3></B>
-<br>
+<!--Inicio da Interface -->
 <div class="row"  >
-
-    <div style="border-right: 2px solid rgb(161, 158, 158);  padding-left: 5px; width: 330px;">
+  
+    <!--Inicio da barra central -->
+    <div class="barra">
 
         <div class="container">
             <div class="row justify-content-start">
-                <div class="col-4">
+
+                <!-- Inicio do campo Código-->
+                <div class="col-sm-4">
                     <div class="form-group mb-4">
                         <td data-toggle="tooltip" title="Inserir codigo ">Código
                             <input type="text" required class="form-control" id="motor-acess-cod" >
                         </td>
                     </div>
                 </div>
-                <div class="col-4">
-                    <button type="button" style="background-color:#ffbe47; margin-top: 17px;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('sub_area-modal').style.display='block'">Acessórios por OS</button>
-                </div>
+                 <!-- Fim do campo Código-->
 
+                 <!--Inicio do botão Acessórios por OS-->
+                    <div class="col-4">
+                        <button name="bot" type="button" class="subscribe btn  rounded-pill shadow-sm"onclick="document.getElementById('sub_area-modal').style.display='block'">Acessórios por OS</button>
+                    </div>
+                 <!--Fim do botão Acessórios por OS-->
             </div>
+        
         </div>
-
-        <div class="col-sm-11" style="float: left; ">
+            
+        <!--Inicio do campo Descrição-->
+        <div class="col-sm-11">
             <div class="form-group mb-4">
 
                 <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
 
-                <input type="text"  required class="form-control" id="motor-acess-desc" >
+                    <input type="text"  required class="form-control" id="motor-acess-desc" >
                 </td>
             </div>
         </div>
+       <!--Fim do campo Descrição-->
 
-        <div class="col-sm-11" style="float: left;">
+        <!-- Inicio do campo Tensão-->
+        <div class="col-sm-11" >
             <div class="form-group mb-4">
 
-                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Tensão
+                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a tensão">Tensão
 
-                <input type="text"  required class="form-control" id="motor-acess-tensao" >
+                    <input type="text"  required class="form-control" id="motor-acess-tensao" >
                 </td>
             </div>
         </div>
+        <!-- Fim do campo Tensão-->
 
-        <div class="col-sm-11" style="float: left;">
+        <!--Inicio do campo Tipo de Cabo-->
+        <div class="col-sm-11">
             <div class="form-group mb-4">
-                    <td  for="motor-acess-cable-type">
-                        Tipo de Cabo
-                            <input type="text" list="motor-acess-cable-type-list" id="motor-acess-cable-type" class="form-control" style="width:250 px;   ">
+                       <td  for="motor-acess-cable-type">
+                                Tipo de Cabo
+                            <input type="text" list="motor-acess-cable-type-list" id="motor-acess-cable-type" class="form-control">
                             <datalist id="motor-acess-cable-type-list">
                             </datalist>
 
                         </td>
 
-                    </div>
             </div>
+        </div>
+            
     </div>
+     <!--Fim da barra central -->
 
-
+     <!-- Inicio do campo Pesquisa -->
     <div >
-        <div class="col-sm-9" style="float: left;">
+        <div class="col-sm-9" >
             <div class="form-group mb-4">
                     <td  for="tipo_os">
                         Pesquisa
-                    <input type="text" list="motor-acess-type-list" id="motor-acess-type" class="form-control" style="width:250 px;   ">
+                    <input type="text" list="motor-acess-type-list" id="motor-acess-type" class="form-control" >
                     <datalist id="motor-acess-type-list">
                     </datalist>
 
@@ -71,17 +85,25 @@
             </div>
         </div>
     </div>
-    <div  style=" margin-left:20px; align-items: left;" id="left-motor-acess">
+  
+     <!--Fim do campo Pesquisa-->
+    
+
+    <!-- Inicio dos botões  -->
+    <div class="buty" id="left-motor-acess">
 
         {% include './left_buttons.html' %}
         {% block buttons11 %}
         {% endblock %}
     </div>
 
-    <div style=" margin-left:80px; align-items: left;" id="right-motor-acess">
+    <div class="buty1" id="right-motor-acess">
 
         {% include './right_buttons.html' %}
         {% block buttons12 %}
         {% endblock %}
     </div>
+    <!--Fim dos botões -->
 </div>
+<!--Fim da Interface -->
+{% endblock %}

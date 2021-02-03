@@ -1,8 +1,8 @@
 <B><h3 class="display-7"> Sinais de controle do Motor</h3></B>
 <div class="row"  >
-     <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:55px; float: left;">
-            <div style="width: 190px;">
-              <div class="col-sm-7" style="float: left;">
+     <div class="barra1">
+            <div >
+              <div class="col-sm-7" >
               <div class="form-group mb-4">Sinais(Geral)
                 
                   <td><select multiple style="width: 150px"; required class="form-control">
@@ -20,11 +20,11 @@
             
       </div>
                              
-      <div style="float: left; width: 500px">
+      <div class="staic">
         
-        <div class="col-sm-5" style="float: left;">
+        <div class="col-sm-5" >
           <div class="form-group mb-4">
-            <div style="margin-top: 55px; ">Sinais(Motor)
+            <div >Sinais(Motor)
               <td >
                 <textarea required class="form-control"> </textarea>
               
@@ -33,7 +33,7 @@
           </div>
         </div>
 
-        <div class="col-sm-2" style="float:left; margin-top:55px">
+        <div class="col-sm-2">
           <div class="form-group mb-4">
 
               <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">TAG
@@ -45,7 +45,7 @@
         </div>
     
         
-          <div class="col-sm-4" style="float: left; margin-top: 55px;">
+          <div class="col-sm-4">
             <div class="form-group mb-4">
   
                 <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Alterar TAG para:
@@ -71,12 +71,19 @@
 
 
 
-      </div>                         
-      
- <div>
-  <button type="button" style= " background-color:#ffbe47;   margin-top:25px; "  ; id="bot-anterior" ;  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')  "> Adicionar</button>
-  <button type="button" style= " background-color:#ffbe47;  margin-top:25px; margin-right: 50px;"  ; id="bot-anterior" ;  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')  "> Remover</button>
-  
-  <button type="button" style= " background-color:#ffbe47;  margin-top:25px ;"  ; id="bot-anterior" ;  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')  "> ok</button>
-  <button type="button" style= " background-color:#ffbe47;  margin-top:25px;"  ; id="bot-anterior" ;  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')  "> Fechar</button>
+    </div>                         
 </div>
+ 
+      <div class="buty" id="left-acess">
+
+        {% include './left_buttons.html' %}
+        {% block buttons11 %}
+        {% endblock %}
+     </div>
+
+      <div class="buty1" id="right-acess">
+
+          {% include './right_buttons.html' %}
+          {% block buttons12 %}
+          {% endblock %}
+      </div>

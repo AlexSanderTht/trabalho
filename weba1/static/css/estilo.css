@@ -85,6 +85,14 @@ float: right: 150px ;
 
 }
 
+.barra1{
+  border-right: 2px solid rgb(153, 153, 153); 
+  margin-top:55px; 
+  float: left;
+  }
+
+
+
 .barrahorizontal{
     border-top: 2px solid rgb(161, 158, 158); 
     margin-top:30px; 
@@ -92,6 +100,13 @@ float: right: 150px ;
 
 
 }
+ button[name="bot"]{
+  
+  background-color:#ffbe47; 
+  margin-top: 17px;
+
+ }
+
 
  button[name="drop"]{
         border: none;
@@ -132,5 +147,51 @@ float: right: 150px ;
         
       }
 
+ <!-- Botões do Motor_acessorios -- >
+.buty{
 
+  margin-left:20px; 
+  align-items: left;
+
+}
+
+.buty1{
+
+  margin-left:60px; 
+  align-items: left;
+
+}
+
+.staic{
+
+float: left; 
+width: 500px;
+
+}
+<!-- botões do Motor_acessorios -->
+
+.accs{
+  float: left; 
+  width: 500px;
+}
+
+.accs1{
+  margin-top: 55px;
+}
+
+ <!-- Botões do acessorios -- >
+.buty2{
+
+   
+  margin-top:25px;
+
+}
+
+.buty1{
+
+  margin-left:60px; 
+  align-items: left;
+
+}
+<!-- botões do acessorios -->
 

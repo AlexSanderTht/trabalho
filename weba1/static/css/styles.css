@@ -1075,6 +1075,8 @@ pre code {
   }
 
   .col-sm-2 {
+    float:left;
+    margin-top:55px;
     flex: 0 0 16.6666666667%;
     max-width: 16.6666666667%;
   }
@@ -1085,11 +1087,15 @@ pre code {
   }
 
   .col-sm-4 {
+    float: left; 
+    margin-top: 55px;
     flex: 0 0 33.3333333333%;
     max-width: 33.3333333333%;
   }
 
   .col-sm-5 {
+    margin-top:55px;
+    float: left;
     flex: 0 0 41.6666666667%;
     max-width: 41.6666666667%;
   }
@@ -1100,6 +1106,7 @@ pre code {
   }
 
   .col-sm-7 {
+    float: left;
     flex: 0 0 58.3333333333%;
     max-width: 58.3333333333%;
   }
@@ -1110,6 +1117,7 @@ pre code {
   }
 
   .col-sm-9 {
+    float: left;
     flex: 0 0 100%;
     max-width: 100%;
   }
@@ -1120,8 +1128,10 @@ pre code {
   }
 
   .col-sm-11 {
+    float: left;
     flex: 0 0 91.6666666667%;
     max-width: 91.6666666667%;
+    
   }
 
   .col-sm-12 {
@@ -2185,7 +2195,7 @@ pre code {
 
 .form-control{
   display:block;
-  width:100%;
+  width:250 px;
   height:34px;
   padding:6px 12px;
   font-size:14px;
