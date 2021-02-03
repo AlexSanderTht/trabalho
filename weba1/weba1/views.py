@@ -27,6 +27,7 @@ from .a1ferramentas_a1templates import cria_template, get_campos
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
+from json import loads
 
 
 def upload(path):
@@ -437,12 +438,12 @@ def cad_templates(requests):
         atributos = get_campos(template, ambiente, tipo_item)
         if requests.method == 'POST':
             dict_values = {'image': template}
-            button = requests.POST.get('button')
+            button = loads(requests.POST.get('dict_coord'))
+            print(button)
             if button: #Cadastra os cortes
                 #info_template()
-                cortes = requests.POST.get('dict_cords')
-                cad_crops(id_template,cortes)
-                return render(requests, 'a1templates_up.html')
+                #cad_crops(id_template,cortes)
+                return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates.html', dict_values)
         print(requests.session.get('context')['image'])
         dict_values = {'image': template,'campos':atributos}

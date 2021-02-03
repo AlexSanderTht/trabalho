@@ -29,7 +29,6 @@
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap" rel="stylesheet">
 
-
         <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
         <script src="{% static 'js/scripts.js' %}"></script>
@@ -41,7 +40,7 @@
         <script src="{% static 'js/jquery.ui.accordion.js' %}"></script>
         <script src="{% static 'js/jquery.Jcrop.min.js'%}"></script>
         <script src="{% static 'js/jcrop_main.js' %}"></script>
-        <link rel="stylesheet" href={% static 'css/jquery.ui.theme.css'%}" type="text/css" />
+        <link rel="stylesheet" href="{% static 'css/jquery.ui.theme.css'%}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jquery.ui.accordion.css'%}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jquery.Jcrop.css' %}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jcrop_main.css' %}" type="text/css" />
@@ -283,7 +282,7 @@
                     <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
                     <br>
                     <div class="container testimonial-group">
-                        <div class="row text-center">
+                        <div class="row text-center" id="zoom_area">
                             <div style="padding:0 2%;">
                                 <!--Recebe o caminho da imagem no servidor -->
                                 <img id="cropbox1" src="{{ image }}"></img>
@@ -357,7 +356,7 @@
                                         </tr>
                                     </table>
                                         <tr>
-                                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('button')"> SIM </button>
+                                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('{{ csrf_token }}')"> SIM </button>
                                             <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
                                             <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                                         </tr>
@@ -380,7 +379,6 @@
         </div>
     </body>
 
-
     <script>
         var campos = [];
         var num_campo = [];
@@ -394,25 +392,56 @@
             console.log(dict_cords)
         };
 
-        function envia_temp(button){
+
+        $(function(){
+            // for sample 1
+            $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
+                aspectRatio: 0,
+                onChange: updateCoords,
+                onSelect: updateCoords
+            });
+
+        });
+        
+        function updateCoords(c) {
+            $('#x').val(c.x);
+            $('#y').val(c.y);
+            $('#w').val(c.w);
+            $('#h').val(c.h);
+            $('#x2').val(c.x2);
+            $('#y2').val(c.y2);
+
+        };
+
+
+        function envia_temp(token){
+            document.getElementById('agua-modal').style.display='none';
             $.ajax({
-                    url: "a1templates.html",
                     type: "POST",
-                    data:{'dict_cords':dict_cords,'button':button}
-                  });
+                    url: "",
+                    dataType: 'json',
+                    data: {'dict_coord':JSON.stringify({'dict_cords':dict_cords}),
+                           'csrfmiddlewaretoken': token}
+                });
+            window.location.href = '/app/templates_up/';
+            console.log('FOI');
         };
 
         function zoomin() {
-            var GFG = document.getElementById("cropbox1");
+            var GFG = document.getElementById("zoom_area");
             var currWidth = GFG.clientWidth;
+            var currLen = GFG.clientHeight;
+            GFG.style.height = (currLen + 100) + "px";
             GFG.style.width = (currWidth + 100) + "px";
-        }
+        };
 
         function zoomout() {
-            var GFG = document.getElementById("cropbox1");
+            var GFG = document.getElementById("zoom_area");
             var currWidth = GFG.clientWidth;
+            var currLen = GFG.clientHeight;
+            GFG.style.height = (currLen - 100) + "px";
             GFG.style.width = (currWidth - 100) + "px";
-        }
+        };
     </script>
 
 </html>

@@ -18,21 +18,24 @@ def material_code(plan):
 
     """
     pd_wb = ExcelFile(plan)
-    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None) #remove a header
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None) #remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
     #modo_up = True #Seleciona o modo update das informações
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
         dim = row[1][4] if row[1][5] == '-' else row[1][4]+' X '+row[1][5]
         
-        cursor.execute(f"SELECT family_id FROM tb_family WHERE family_name = '{row[1][1]}'")
-        family = cursor.fetchone()[0]
-
+        #cursor.execute(f"SELECT family_id FROM tb_family WHERE family_name = '{row[1][1]}'")
+        
+        #if cursor.fetchone():
+        #    family = cursor.fetchone()
+        #else:
+        family = row[1][1]
         mat = [row[1][0],row[1][2],row[1][3],'PÇ','PÇ',dim,row[1][6],'','',family,row[1][7],'','']
         print(mat)
         cursor.execute(f"SELECT material_code FROM tb_material WHERE material_extra_1 = '{mat[10]}'")
