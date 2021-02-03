@@ -13,7 +13,10 @@ function list_options(element_id) {
     }
     else if(element_id == 'sub-area-type')
     {
-        query = 'select tb_sub_area_nome from dbo.tb_sub_area';
+        query = query.concat('select dbo.tb_sub_area.tb_sub_area_nome from dbo.tb_sub_area inner join dbo.tb_area ',
+                             'on dbo.tb_sub_area.tb_area_id = dbo.tb_area.tb_area_id ',
+                              "where dbo.tb_area.tb_area_nome = ",
+                              `'${document.getElementById('area-cod').value}'`);
     }
     list_id = element_id+'-list';
     $.ajax({
@@ -43,6 +46,9 @@ function selected_option(element_id, option_value) {
     else if (element_id == 'area-type'){
         query = "select * from dbo.tb_area where dbo.tb_area.tb_area_nome = "+"'"+option_value+"'";
     }
+    else if (element_id == 'sub-area-type'){
+        query = "select * from dbo.tb_sub_area where dbo.tb_sub_area.tb_sub_area_nome = "+"'"+option_value+"'";
+    }
     $.ajax({
         type: "GET",
         url: "a1pro_select_insert",
@@ -65,6 +71,10 @@ function selected_option(element_id, option_value) {
         else if(element_id == 'area-type'){
             document.getElementById('area-desc').value = data[0][2];
             document.getElementById('area-cod').value = data[0][3];
+        }
+        else if(element_id == 'sub-area-type'){
+            document.getElementById('sub-area-desc').value = data[0][2];
+            document.getElementById('sub-area-cod').value = data[0][3];
         }
     });
 }
@@ -89,6 +99,11 @@ function clear_inputs(owner_id) {
         document.getElementById('area-desc').value = '';
         document.getElementById('area-type').value = '';
     }
+    else if (owner_id == 'left-sub-area'){
+        document.getElementById('sub-area-cod').value = '';
+        document.getElementById('sub-area-desc').value = '';
+        document.getElementById('sub-area-type').value = '';
+    }
 }
 
 
@@ -103,6 +118,10 @@ function export_data(owner_id){
     else if (owner_id == 'left-area'){
         query = 'select * from dbo.tb_area';
         form_id = 'area-form';
+    }
+    else if (owner_id == 'left-sub-area'){
+        query = 'select * from dbo.tb_sub_area';
+        form_id = 'sub-area-form';
     }
     var con = 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3';
     var str_html = '<input type="hidden" name="con" value="'+con+'">\n'+
@@ -151,6 +170,19 @@ function import_data(token, owner_id){
         alert_desc = ' A área ';
         unique_key = 'tb_area_nome';
     }
+    else if (owner_id == 'left-sub-area'){
+        data = JSON.stringify({
+        'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
+        'tb_sub_area_desc': document.getElementById('sub-area-desc').value,
+        });
+        owner_data = JSON.stringify(
+            [{'table':'[dbo].[tb_area]', 'table_id_column':'tb_area_id',
+             'table_key':'tb_area_nome', 'table_value':"'"+document.getElementById('area-cod').value+"'"}])
+        table = '[dbo].[tb_sub_area]';
+        alert_id = 'sub-area-alert';
+        alert_desc = ' A sub-área ';
+        unique_key = 'tb_sub_area_nome';
+    }
     $.ajax({
         type: "POST",
         url: "a1pro_select_insert",
@@ -197,7 +229,7 @@ function exclude_selected_data(token, owner_id){
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
     }
-    if (owner_id == 'right-area'){
+    else if (owner_id == 'right-area'){
         table = '[dbo].[tb_area]';
         table_id_column = 'tb_area_id';
         table_key = 'tb_area_nome';
@@ -205,6 +237,15 @@ function exclude_selected_data(token, owner_id){
         list_table_son = JSON.stringify(['[dbo].[tb_sub_area]']);
         alert_id = 'area-alert';
         alert_desc = ' A area ';
+    }
+    else if (owner_id == 'right-sub-area'){
+        table = '[dbo].[tb_sub_area]';
+        table_id_column = 'tb_sub_area_id';
+        table_key = 'tb_sub_area_nome';
+        table_value = "'"+document.getElementById('sub-area-type').value+"'";
+        list_table_son = JSON.stringify([]);
+        alert_id = 'sub-area-alert';
+        alert_desc = ' A sub-area ';
     }
     $.ajax({
         type: "POST",

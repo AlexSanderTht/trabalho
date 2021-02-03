@@ -81,6 +81,8 @@
                <br>
                <B><h3 class="display-7"> Sub-Área</h3></B>
                <br>
+                <div id="sub-area-alert" class="time-trans">
+                </div>
                 <div class="row"  ><!-- dentro do sub_area-->
 
                     <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;padding-right: 0px;">
@@ -114,15 +116,18 @@
                             <div class="form-group mb-4">
                                <td  for="area-type">
                                         Sub-áreas Cadastradas
-                                    <input type="text" list="subarea-type-list" id="sub-area-type" class="form-control" style="width:240 px;" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
+                                    <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control" style="width:240 px;" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
                                     <datalist id="sub-area-type-list">
                                     </datalist>
-
                                 </td>
 
                             </div>
                         </div>
                     </div>
+
+                    <form action="{% url 'a1pro_export_data' %}" method="GET" id="sub-area-form" enctype="multipart/form-data">
+                        {% csrf_token %}
+                    </form>
 
                     <div  style=" margin-left:10px; align-items: left;" id="left-sub-area">
 
