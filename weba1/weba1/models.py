@@ -687,7 +687,7 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
     qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
                      template_tipo_item=tipo_item,template_data=timezone.localtime(timezone.now()),template_disc=disc)
     qr.save()  # Salva a query executada
-    return qr.id
+    return qr.id #Retorna o ID
 
 def cad_crops(id,cortes): #Cadastra vários crops usando o ID e os cortes
     if cortes:
@@ -708,7 +708,7 @@ def cad_crop(tem_id,atributo,pos):
     -------
     None
     """
-    qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_x2=pos[1],crop_y1=pos[2],crop_y2=pos[3])
+    qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_y1=pos[1],crop_x2=pos[2],crop_y2=pos[3])
     qr.save()  # Salva a query executada
 
 
@@ -718,12 +718,13 @@ def cons_template(os,ambiente,nome_template):
     Essa função retorna um dicionário do template selecionado para verificação
     """
     cons_temp = TbTemplates.objects.filter(template_os=os).filter(template_ambiente=ambiente).filter(template_nome__contains=nome_template)
-    id = cons_temp[0]
+    id = cons_temp[len(cons_temp)-1] #Recebe o cadastro mais atual do item (não aceita índice negativo)
     cons_crops = TbCrops.objects.filter(crop_id=id) #Filtra os cortes com ID daquele template
-    atributos = [cr[2] for cr in cons_crops] #Cria lista dos atributos do corte em questão
+    atributos = list() #Cria lista dos atributos do corte em questão
     coords = list()#Cria lista de coordenadas em que o corte se ajusta
     for crop in cons_crops:
-        coords.append([crop[3],crop[4],crop[5],crop[6]]) #Incrementa uma lista na lista de posições
+        atributos.append(crop.crop_atributo)
+        coords.append([crop.crop_x1,crop.crop_y1,crop.crop_x2,crop.crop_y2]) #Incrementa uma lista na lista de posições
 
     dict_cortes = {};i = 0 #Cria dicionário dos cortes
     for atrib in atributos:

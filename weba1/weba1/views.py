@@ -24,7 +24,8 @@ from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos
-from .models import cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops
+from .models import (cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops,
+                     TbTemplates)
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
 from json import loads
@@ -436,16 +437,14 @@ def cad_templates(requests):
         tipo_item = requests.session.get('context')['tipo_it']
         id_template = requests.session.get('context')['id']
         atributos = get_campos(template, ambiente, tipo_item)
+        dict_values = {'image': template, 'campos': atributos}
         if requests.method == 'POST':
-            dict_values = {'image': template}
-            button = loads(requests.POST.get('dict_coord'))
-            print(button)
-            if button: #Cadastra os cortes
-                #info_template()
-                #cad_crops(id_template,cortes)
+            cortes = loads(requests.POST.get('dict_coord'))
+            print(cortes)
+            if cortes: #Cadastra os cortes
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0],cortes['dict_cords'])
                 return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates.html', dict_values)
         print(requests.session.get('context')['image'])
-        dict_values = {'image': template,'campos':atributos}
         return render(requests, 'a1templates.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

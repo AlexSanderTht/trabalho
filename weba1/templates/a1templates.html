@@ -39,7 +39,6 @@
         <script src="{% static 'js/jquery.ui.widget.js' %}"></script>
         <script src="{% static 'js/jquery.ui.accordion.js' %}"></script>
         <script src="{% static 'js/jquery.Jcrop.min.js'%}"></script>
-        <script src="{% static 'js/jcrop_main.js' %}"></script>
         <link rel="stylesheet" href="{% static 'css/jquery.ui.theme.css'%}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jquery.ui.accordion.css'%}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jquery.Jcrop.css' %}" type="text/css" />
@@ -383,12 +382,13 @@
         var campos = [];
         var num_campo = [];
         var dict_cords = {};
+        var coords = []; /* Variável em lista que armazena as coordenadas */
         {% for x in campos %}
             campos.push("{{ x }}")
         {% endfor %}
 
         function clicked(){
-            dict_cords[$('#ex1').val()] = [$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
+            dict_cords[$('#ex1').val()] = coords;//[$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
             console.log(dict_cords)
         };
 
@@ -402,7 +402,7 @@
             });
 
         });
-        
+
         function updateCoords(c) {
             $('#x').val(c.x);
             $('#y').val(c.y);
@@ -410,7 +410,7 @@
             $('#h').val(c.h);
             $('#x2').val(c.x2);
             $('#y2').val(c.y2);
-
+            coords = [c.x,c.y,c.x2,c.y2]; // Alimenta a lista de coordenadas
         };
 
 
@@ -423,7 +423,7 @@
                     data: {'dict_coord':JSON.stringify({'dict_cords':dict_cords}),
                            'csrfmiddlewaretoken': token}
                 });
-            window.location.href = '/app/templates_up/';
+            //window.location.href = '/app/templates_up/';
             console.log('FOI');
         };
 
