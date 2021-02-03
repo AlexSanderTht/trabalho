@@ -7,7 +7,13 @@ function list_options(element_id) {
     }
     else if(element_id == 'area-type')
     {
-        query = 'select tb_area_nome from dbo.tb_area';
+        query = 'select dbo.tb_area.tb_area_nome from dbo.tb_area inner join dbo.tb_os_projeto '+
+                'on dbo.tb_area.tb_os_id = dbo.tb_os_projeto.tb_os_id where dbo.tb_os_projeto.tb_os_num = '+
+                document.getElementById('pro-os').value;
+    }
+    else if(element_id == 'sub-area-type')
+    {
+        query = 'select tb_sub_area_nome from dbo.tb_sub_area';
     }
     list_id = element_id+'-list';
     $.ajax({
@@ -84,7 +90,6 @@ function clear_inputs(owner_id) {
         document.getElementById('area-type').value = '';
     }
 }
-
 
 
 function export_data(owner_id){
