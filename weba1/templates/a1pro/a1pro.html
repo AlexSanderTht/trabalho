@@ -136,7 +136,7 @@
         <!-- Fim barra de seleção esquerda-->
         
         <div id="layoutSidenav_content">
-         <main>
+        <main>
                 <!-- Inicio Interface  -->
                 <div class="container py-5">
                     <div class="row mb-4">
@@ -154,10 +154,9 @@
                                    <div class="test">
                                         <h7>N° OS</h7>
                                         <label class=objte for="tipo_os">
-                                        <input type="text" list="pro-os-list" id="pro-os" class="form-control" onclick="list_options(this.id)">
+                                        <input type="text" list="pro-os-list" id="pro-os" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
                                         <datalist id="pro-os-list">
                                         </datalist>
-                                        
                                         </label>
 
                                  <!--Fim campo n_os-->
@@ -169,9 +168,8 @@
                                  <!--Inicio campo area-->
                                         <h7>Área</h7>
                                             <label class=objte1  for="tipo_area">
-                                            <input type="text" list="list_area" name="tipo_area" id="tipo_area" class="form-control">
-                                            <datalist id= "list_area">
-
+                                            <input type="text" list="pro-area-list" id="pro-area" class="form-control" onclick="list_options(this.id)">
+                                            <datalist id= "pro-area-list">
                                             </datalist>
                                             </label>
 
@@ -184,18 +182,17 @@
                                 
                                    <!--Incio area de descrição Principal-->
                                    <div class="mold"  >
-                                        <label for='pro-projeto'>PROJETO:  </label>
-                                        <input id='pro-projeto' type='text' placeholder="" readonly></input>
+                                        <label for='pro-os-project'>PROJETO:  </label>
+                                        <input id='pro-os-project' type='text' placeholder="" readonly>
                                         <br>
-                                        <label for='num-projeto'>N° PROJETO:  </label>
-                                        <input id='num-projeto' type='text' placeholder="" readonly></input>
+                                        <label for='pro-os-project-num'>N° PROJETO:  </label>
+                                        <input id='pro-os-project-num' type='text' placeholder="" readonly>
                                         <br>
-                                        <label for='unid-unidade'>UNIDADE: </label>
-                                        <input id='unid-unidade' type='text' placeholder="" readonly></input>
+                                        <label for='pro-os-unid-fabril'>UNIDADE: </label>
+                                        <input id='pro-os-unid-fabril' type='text' placeholder="" readonly>
                                         <br>
-                                        <label for='cli-cliente'>CLIENTE:  </label>
-                                        <input id='cli-cliente' type='text' placeholder="" readonly></input>
-                                        
+                                        <label for='pro-os-client'>CLIENTE:  </label>
+                                        <input id='pro-os-client' type='text' placeholder="" readonly>
                                     </div>
                                     <!--Fim de area de descrição Principal -->      
                                 </div>   
@@ -319,7 +316,7 @@
                                              <!--Fim botão Ferramentas Auxiliares-->
                                         
                 </div>    <!--Fim campo de botão de extensão --> 
-            </main>                   
+        </main>
      
                     <div id="cadastra_os" ><!-- Inicio cadastra_os -->
                         <div id="cadastra-modal" style="margin-left: 7vw;"  class="w3-modal" >
