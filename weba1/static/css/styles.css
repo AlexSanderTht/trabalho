@@ -1076,7 +1076,7 @@ pre code {
 
   .col-sm-2 {
     float:left;
-    margin-top:55px;
+    
     flex: 0 0 16.6666666667%;
     max-width: 16.6666666667%;
   }
@@ -1088,18 +1088,22 @@ pre code {
 
   .col-sm-4 {
     float: left; 
-    margin-top: 55px;
     flex: 0 0 33.3333333333%;
     max-width: 33.3333333333%;
   }
 
   .col-sm-5 {
-    margin-top:55px;
+    
     float: left;
     flex: 0 0 41.6666666667%;
     max-width: 41.6666666667%;
   }
 
+  .col-sm-5-1 {
+    float: left;
+    flex: 0 0 41.6666666667%;
+    max-width: 41.6666666667%;
+  }
   .col-sm-6 {
     flex: 0 0 50%;
     max-width: 50%;
@@ -1135,6 +1139,7 @@ pre code {
   }
 
   .col-sm-12 {
+    
     flex: 0 0 100%;
     max-width: 100%;
   }

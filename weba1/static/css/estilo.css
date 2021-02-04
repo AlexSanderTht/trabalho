@@ -86,10 +86,17 @@ float: right: 150px ;
 }
 
 .barra1{
-  border-right: 2px solid rgb(153, 153, 153); 
-  margin-top:55px; 
-  float: left;
+  border-right: 2px solid rgb(153, 153, 153);
+  width: 10vw; 
+
   }
+
+  .barra2{
+    border-right: 2px solid rgb(161, 158, 158); 
+    float: left;
+    width: 20vw;
+    
+    }
 
 
 
@@ -162,6 +169,12 @@ float: right: 150px ;
 
 }
 
+.buty2{
+
+  margin-left:80px; 
+  align-items: right;
+
+}
 .staic{
 
 float: left; 
