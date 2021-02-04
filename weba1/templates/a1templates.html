@@ -303,11 +303,8 @@
                         <thead>
                           <tr>
                             <th>Atributo</th>
-                            <th>X1</th>
-                            <th>Y1</th>
-                            <th>X2</th>
-                            <th>Y2</th>
-                            <th>Adicionar do Atributo</th>
+                            <th>Corte Atual</th>
+                            <th>Adicionar Atributo</th>
                             <th></th>
                           </tr>
                         </thead>
@@ -321,16 +318,9 @@
                               </select>
                             </td>
                             <td>
-                              <input name="x" id="x" size="4">
-                            </td>
-                            <td>
-                              <input id="y" size="4">
-                            </td>
-                            <td>
-                              <input id="x2" size="4">
-                            </td>
-                            <td>
-                              <input id="y2" size="4">
+                              <div id = "prev" style="overflow: hidden; width: 200px; height: 200px;">
+                                <img id="preview" src="{{ image }}">
+                              </div>
                             </td>
                             <td>
                               <button class="btn btn-outline-success" id="addrow" class="addnew" onclick="clicked()"> Add </button>
@@ -384,6 +374,7 @@
         var num_campo = [];
         var dict_cords = {};
         var coords = []; /* Variável em lista que armazena as coordenadas */
+        //var size = []; // Tamanho do crop atual
         {% for x in campos %}
             campos.push("{{ x }}")
         {% endfor %}
@@ -412,6 +403,24 @@
             $('#x2').val(c.x2);
             $('#y2').val(c.y2);
             coords = [c.x,c.y,c.x2,c.y2]; // Alimenta a lista de coordenadas
+
+
+            var img = document.getElementById('cropbox1');
+            var wd = 3309;//img.clientWidth;
+            var ht = 2339;//img.clientHeight;
+            var rx = wd / c.w; // 200 - preview box size
+            var ry = ht / c.h;
+            $('#prev').width(c.w);
+            $('#prev').height(c.h);
+            var rx = 1;//200 / c.w; // 200 - preview box size
+            var ry = 1;//200 / c.h;
+            $('#preview').css({
+                width: Math.round(rx * 3309) + 'px',
+                height: Math.round(ry * 2339) + 'px',
+                marginLeft: '-' + Math.round(rx * c.x) + 'px',
+                marginTop: '-' + Math.round(ry * c.y) + 'px'
+            });
+
         };
 
 

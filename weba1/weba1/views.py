@@ -414,13 +414,13 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
             disciplina = requests.POST.get('disc')
             tipo_item = requests.POST.get('tipo')
             num_os = requests.POST.get('os')
-            nome = ospath.basename(path).replace('.'+ospath.basename(path).split('.')[-1],'') #Nome do arquivo
+            nome = requests.POST.get('nome')
+            #nome = ospath.basename(path).replace('.'+ospath.basename(path).split('.')[-1],'') #Nome do arquivo
             user = requests.session.get('username')
 
             if button: #Enquanto não houver caminho completo
                 imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)  # Chama a tarefa que cria o template
                 img_path = imagem.replace('\\', '/').split('weba1')[1]
-                print('Template:' + str(img_path))
                 requests.session['context'] = {'image': img_path,'ambiente': ambiente, 'disciplina': disciplina,
                                                'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp}
                 return redirect('/app/templates/')

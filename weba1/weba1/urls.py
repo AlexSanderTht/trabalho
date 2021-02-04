@@ -16,6 +16,7 @@ Including another URLconf
 from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
+from django.conf.urls.static import static
 from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,completa_tip,
                     a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, convertdocs, robodoc_dash,cad_templates,
                     up_template)
@@ -49,3 +50,7 @@ urlpatterns = [
     path('app/templates_up/', up_template, name='a1templates_up'),
     path('app/templates/', cad_templates, name='a1templates'),
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
