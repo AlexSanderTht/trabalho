@@ -412,13 +412,12 @@
             var ry = ht / c.h;
             $('#prev').width(c.w);
             $('#prev').height(c.h);
-            var rx = 1;//200 / c.w; // 200 - preview box size
-            var ry = 1;//200 / c.h;
+
             $('#preview').css({
-                width: Math.round(rx * 3309) + 'px',
-                height: Math.round(ry * 2339) + 'px',
-                marginLeft: '-' + Math.round(rx * c.x) + 'px',
-                marginTop: '-' + Math.round(ry * c.y) + 'px'
+                width: Math.round(3309) + 'px',
+                height: Math.round(2339) + 'px',
+                marginLeft: '-' + Math.round(c.x) + 'px',
+                marginTop: '-' + Math.round(c.y) + 'px'
             });
 
         };
