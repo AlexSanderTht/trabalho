@@ -5,7 +5,7 @@ function list_options(element_id) {
     if (element_id == 'os-type' || element_id == 'pro-os'){
         query = 'select tb_os_num from dbo.tb_os_projeto';
     }
-    else if(element_id == 'area-type')
+    else if(element_id == 'area-type' || element_id == 'pro-area')
     {
         query = 'select dbo.tb_area.tb_area_nome from dbo.tb_area inner join dbo.tb_os_projeto '+
                 'on dbo.tb_area.tb_os_id = dbo.tb_os_projeto.tb_os_id where dbo.tb_os_projeto.tb_os_num = '+
@@ -40,7 +40,7 @@ function list_options(element_id) {
 function selected_option(element_id, option_value) {
     //Apresenta os dados cadastrados conforme seleção.
     var query = '';
-    if (element_id == 'os-type'){
+    if (element_id == 'os-type' || element_id == 'pro-os'){
         query = 'select * from dbo.tb_os_projeto where dbo.tb_os_projeto.tb_os_num = '+option_value;
     }
     else if (element_id == 'area-type'){
@@ -75,6 +75,12 @@ function selected_option(element_id, option_value) {
         else if(element_id == 'sub-area-type'){
             document.getElementById('sub-area-desc').value = data[0][2];
             document.getElementById('sub-area-cod').value = data[0][3];
+        }
+        else if(element_id == 'pro-os'){
+            document.getElementById('pro-os-client').value = data[0][2];
+            document.getElementById('pro-os-project-num').value = data[0][3];
+            document.getElementById('pro-os-unid-fabril').value = data[0][4];
+            document.getElementById('pro-os-project').value = data[0][8];
         }
     });
 }
@@ -177,7 +183,7 @@ function import_data(token, owner_id){
         });
         owner_data = JSON.stringify(
             [{'table':'[dbo].[tb_area]', 'table_id_column':'tb_area_id',
-             'table_key':'tb_area_nome', 'table_value':"'"+document.getElementById('area-cod').value+"'"}])
+             'table_key':'tb_area_nome', 'table_value':"'"+document.getElementById('area-type').value+"'"}])
         table = '[dbo].[tb_sub_area]';
         alert_id = 'sub-area-alert';
         alert_desc = ' A sub-área ';
