@@ -26,33 +26,34 @@ body {
 
 
   .mold{
+    border:none;
     float: right;
     margin-top:-65px;
 
       }
 
- #pro-projeto{
+ #pro-os-project{
  
   border:none;
 
 
  }
 
- #num-projeto{
+ #pro-os-project-num{
 
   border:none;
 
  }
 
 
- #unid-unidade{
+ #pro-os-unid-fabril{
 
   border:none;
 
  }
 
  
- #cli-cliente{
+ #pro-os-client{
 
   border:none;
 
@@ -111,6 +112,12 @@ float: right: 150px ;
   
   background-color:#ffbe47; 
   margin-top: 17px;
+
+ }
+
+ #but {
+   
+  background-color:#ffbe47; 
 
  }
 
