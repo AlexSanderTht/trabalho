@@ -135,7 +135,7 @@ class TbTemplates(models.Model):
     template_user = models.CharField(max_length=50) #Usuário que cadastrou aquele template
     template_tipo_item = models.CharField(max_length=50) #Tipo item daquele cadastro dentro do ambiente
     template_data = models.DateField() #Data de cadastro
-    template_disc = models.CharField(max_length=50)
+    template_disc = models.CharField(max_length=50) #Disciplina do template cadastrado
 
 
 class TbCrops(models.Model):

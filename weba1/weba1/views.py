@@ -444,7 +444,7 @@ def cad_templates(requests):
             if cortes: #Cadastra os cortes
                 cad_crops(TbTemplates.objects.filter(id=id_template)[0],cortes['dict_cords'])
                 return HttpResponse('Cortes enviados e cadastrados!')
-            return render(requests, 'a1templates.html', dict_values)
+            return render(requests, 'a1templates_up.html', dict_values)
         print(requests.session.get('context')['image'])
         return render(requests, 'a1templates.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
