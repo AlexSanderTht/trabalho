@@ -406,18 +406,16 @@
 
 
             var img = document.getElementById('cropbox1');
-            var wd = 3309;//img.clientWidth;
-            var ht = 2339;//img.clientHeight;
-            var rx = wd / c.w; // 200 - preview box size
-            var ry = ht / c.h;
+            var wd = $("#cropbox1").width();//3309;
+            var ht = $("#cropbox1").height();//2339;
             $('#prev').width(c.w);
             $('#prev').height(c.h);
 
             $('#preview').css({
-                width: Math.round(3309) + 'px',
-                height: Math.round(2339) + 'px',
-                marginLeft: '-' + Math.round(c.x) + 'px',
-                marginTop: '-' + Math.round(c.y) + 'px'
+                width: wd + 'px',
+                height: ht + 'px',
+                marginLeft: '-' + c.x + 'px',
+                marginTop: '-' + c.y + 'px'
             });
 
         };
@@ -437,17 +435,17 @@
         };
 
         function zoomin() {
-            var GFG = document.getElementById("zoom_area");
-            var currWidth = GFG.clientWidth;
-            var currLen = GFG.clientHeight;
+            var GFG = document.getElementById("cropbox1");
+            var currWidth = $('#prev').height(c.h);
+            var currLen = $('#prev').height(c.h);
             GFG.style.height = (currLen + 100) + "px";
             GFG.style.width = (currWidth + 100) + "px";
         };
 
         function zoomout() {
-            var GFG = document.getElementById("zoom_area");
-            var currWidth = GFG.clientWidth;
-            var currLen = GFG.clientHeight;
+            var GFG = document.getElementById("cropbox1");
+            var currWidth = $('#prev').height(c.h);
+            var currLen = $('#prev').height(c.h);
             GFG.style.height = (currLen - 100) + "px";
             GFG.style.width = (currWidth - 100) + "px";
         };
