@@ -398,7 +398,7 @@
                 scalex = scalex + 0.05;
                 scaley = scaley + 0.05;
                 myJcrop = $.Jcrop('#cropbox1', {
-                    aspectRatio: 1,
+                    aspectRatio: scalex,
                     onChange: updateCoords,
                     onSelect: updateCoords,
                     boxWidth: scalex,
@@ -410,7 +410,7 @@
                 scalex = scalex - 0.05;
                 scaley = scaley - 0.05;
                 myJcrop = $.Jcrop('#cropbox1', {
-                    aspectRatio: 1,
+                    aspectRatio: scalex,
                     onChange: updateCoords,
                     onSelect: updateCoords,
                     boxWidth: scalex,
