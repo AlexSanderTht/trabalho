@@ -594,7 +594,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         Lista com o intervalo de semanas.
     """
     tz = tmz('America/Sao_Paulo')
-    week = timedelta(days=6)
+    week = timedelta(days=7)
     day = timedelta(days=1)
     # Se o usuário informar a data inicial e final.
     if data_inicial and data_final:
@@ -622,7 +622,12 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
     # Gráfico de barra com o histórico.
     date_i = query[0].history_date
     date_f = query[len(query) - 1].history_date
-    date_w = date_i + week
+    #date_w sempre deve ser uma sexta feira. (4, Friday)
+    days = 4 - date_i.weekday()
+    if days < 0:
+        #Caso a quantidade de dias seja um valor negativo.
+        days = 7 + days
+    date_w = date_i + timedelta(days=days)
     bar_data_in = []  #Quantidade de documentos que entraram.
     bar_data_out = [] #Quantidade de documentos que sairam.
     bar_data_dif = [] #Diferança entre entrada e saída.
@@ -640,9 +645,9 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         bar_data_out.append(data_out)
         bar_data_dif.append(abs(data_in - data_out))
         bar_week.append(date_i.strftime('%d/%m')+' - '+date_w.strftime('%d/%m'))
-        # Próxima semana
+        # Próxima semana, date_i será sábado.
         date_i = date_w + day
-        date_w += week + day
+        date_w += week
     return bar_data_in, bar_data_out, bar_data_dif, bar_week
 
 
