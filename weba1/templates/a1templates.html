@@ -291,8 +291,8 @@
                 <center>
                     <br><br>
                     <div id="container">
-                        <button id="zoomout" class="button" onclick="zoomin()"> Zoom Out </button>
-                        <button id="zoomin" class="button" onclick="zoomout()"> Zoom in </button>
+                        <button id="zoomout" class="button"> Zoom Out </button>
+                        <button id="zoomin" class="button"> Zoom in </button>
                     </div>
                 </center>
                 <br>
@@ -372,6 +372,8 @@
         var num_campo = [];
         var dict_cords = {};
         var coords = []; /* Variável em lista que armazena as coordenadas */
+        scalex = 1;
+        scaley = 1;
         //var size = []; // Tamanho do crop atual
         {% for x in campos %}
             campos.push("{{ x }}")
@@ -379,18 +381,43 @@
 
         function clicked(){
             dict_cords[$('#ex1').val()] = coords;//[$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
-            console.log(dict_cords)
+            console.log(dict_cords);
         };
 
 
         $(function(){
             // for sample 1
-            $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
-                aspectRatio: 0,
-                onChange: updateCoords,
-                onSelect: updateCoords
-            });
+            myJcrop = $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
+                        aspectRatio: 0,
+                        onChange: updateCoords,
+                        onSelect: updateCoords
+                    });
 
+            $('#zoomin').click(function() {
+                myJcrop.destroy();
+                scalex = scalex + 0.05;
+                scaley = scaley + 0.05;
+                myJcrop = $.Jcrop('#cropbox1', {
+                    aspectRatio: 1,
+                    onChange: updateCoords,
+                    onSelect: updateCoords,
+                    boxWidth: scalex,
+                    boxHeight: scaley
+                });
+                console.log([scalex,scaley]);
+            });
+            $('#zoomout').click(function() {
+                scalex = scalex - 0.05;
+                scaley = scaley - 0.05;
+                myJcrop = $.Jcrop('#cropbox1', {
+                    aspectRatio: 1,
+                    onChange: updateCoords,
+                    onSelect: updateCoords,
+                    boxWidth: scalex,
+                    boxHeight: scaley
+                });
+                console.log([scalex,scaley]);
+            });
         });
 
         function updateCoords(c) {
@@ -402,8 +429,6 @@
             $('#y2').val(c.y2);
             coords = [c.x,c.y,c.x2,c.y2]; // Alimenta a lista de coordenadas
 
-
-            var img = document.getElementById('cropbox1');
             var wd = $("#cropbox1").width();//3309;
             var ht = $("#cropbox1").height();//2339;
             $('#prev').width(c.w);
@@ -432,25 +457,7 @@
             console.log('FOI');
         };
 
-        function zoomin() {
-            var GFG = document.getElementById("cropbox1");
-            var currWidth = $('#cropbox1').height();
-            var currLen = $('#cropbox1').height();
-            $('#cropbox1').width(currLen - 100)
-            $('#cropbox1').height(currWidth - 100)
-            //GFG.style.height = (currLen + 100) + "px";
-            //GFG.style.width = (currWidth + 100) + "px";
-        };
 
-        function zoomout() {
-            var GFG = document.getElementById("cropbox1");
-            var currWidth = $('#cropbox1').width();
-            var currLen = $('#cropbox1').height();
-            $('#cropbox1').width(currLen - 100)
-            $('#cropbox1').height(currWidth - 100)
-            //GFG.style.height = (currLen - 100) + "px";
-            //GFG.style.width = (currWidth - 100) + "px";
-        };
     </script>
 
 </html>
