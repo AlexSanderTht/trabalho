@@ -436,8 +436,10 @@
             var GFG = document.getElementById("cropbox1");
             var currWidth = $('#cropbox1').height();
             var currLen = $('#cropbox1').height();
-            GFG.style.height = (currLen + 100) + "px";
-            GFG.style.width = (currWidth + 100) + "px";
+            $('#cropbox1').width(currLen - 100)
+            $('#cropbox1').height(currWidth - 100)
+            //GFG.style.height = (currLen + 100) + "px";
+            //GFG.style.width = (currWidth + 100) + "px";
         };
 
         function zoomout() {
