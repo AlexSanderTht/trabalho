@@ -649,7 +649,7 @@ def fluxo_principal(gerado_mes):
                 """
 
                 result = mysql_conn.select(query)
-                result
+
                 if not result:
                     continue
                 else:
@@ -689,7 +689,7 @@ def fluxo_principal(gerado_mes):
         if pessoas.is_mes_aniv is True:
             #cria-se uma lista de pessoas que fazem aniversário naquele mês
             list_aniversario_mes.append(pessoas)
-            list_aniversario_mes.sort(key = lambda Pessoa: Pessoa.data_aniver_str)
+            list_aniversario_mes.sort(key= lambda Pessoa: Pessoa.data_aniver_str)
             if pessoas.is_dia_aniv is True:
                 #cria-se uma lista de pessoas que fazer aniversário no dia
                 pessoa_list.append(gera_imagem_pessoa(pessoas))
@@ -714,12 +714,10 @@ def fluxo_principal(gerado_mes):
         #envia o email para a pessoa
         email_sender(path, [email], subject_pessoa)
 
-@shared_task(bind=True)
+@shared_task(bind=True, name='weba1.aniver')
+
 def main(self):
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")))
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
-
-
-
 
