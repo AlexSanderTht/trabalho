@@ -143,7 +143,7 @@ CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas
 CELERY_BEAT_SCHEDULE = {
     'aniversario_rh': {
         'task': 'weba1.aniver',
-        'schedule': crontab(minute=00, hour=6)
+        'schedule': crontab(minute=0, hour=6)
     },
     'test-auto-bar': {
         'task': 'weba1.task_test.go_to_sleep',
