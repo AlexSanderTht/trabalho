@@ -243,128 +243,126 @@
                 </nav>
             </div>
             <div id="layoutSidenav_content">
-                <div>
-                    <!--inicio botão direito-->
-                    <div id="style_switcher" class="">
-                        <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
-                         <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
-                        </a>
-                        <div class="style_items">
-                            <ul class="list-group">
-                                <li class="list-group-item">
-                                    <div>
-                                        <form class="form-horizontal">
-                                            <div class="form-group">
-                                               <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
-                                               <h7>Botão "Zoom Out" aumenta o detalhamento da imagem na tela</h7>
-                                               <br><br>
-                                               <h7>Botão "Zoom Out" diminui o detalhamento da imagem na tela </h7>
-                                               <br><br>
-                                               <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
-                                               <br><br>
+                <!--inicio botão direito-->
+                <div id="style_switcher" class="">
+                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+                     <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
+                    </a>
+                    <div class="style_items">
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div>
+                                    <form class="form-horizontal">
+                                        <div class="form-group">
+                                           <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
+                                           <h7>Botão "Zoom Out" aumenta o detalhamento da imagem na tela</h7>
+                                           <br><br>
+                                           <h7>Botão "Zoom Out" diminui o detalhamento da imagem na tela </h7>
+                                           <br><br>
+                                           <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
+                                           <br><br>
 
-                                            </div>
-                                        </form>
-                                    </div>
-                                </li>
-                                <li class="list-group-item">
-                                    <div>
-                                    </div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                 <!--fim do botão direito-->
-
-                    <!--inicio da interface -->
-                    <br>
-                    <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
-                    <br>
-                    <div class="container testimonial-group">
-                        <div class="row text-center" id="zoom_area">
-                            <div style="padding:0 2%;">
-                                <!--Recebe o caminho da imagem no servidor -->
-                                <img id="cropbox1" src="{{ image }}"></img>
-                            </div>
-                        </div>
-                    </div>
-
-                    <br>
-                    <center>
-                        <br><br>
-                        <div id="container">
-                            <button id="zoomout" class="button" onclick="zoomin()"> Zoom Out </button>
-                            <button id="zoomin" class="button" onclick="zoomout()"> Zoom in </button>
-                        </div>
-                    </center>
-                    <br>
-                    <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
-
-                        <thead>
-                          <tr>
-                            <th>Atributo</th>
-                            <th>Corte Atual</th>
-                            <th>Adicionar Atributo</th>
-                            <th></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>
-                              <select id="ex1" name="campos" class="form-control" style="width: 250px; alignment: center" required>
-                                {% for campo in campos%}
-                                    <option value={{ campo }}>{{ campo }}</option>
-                                {% endfor %}
-                              </select>
-                            </td>
-                            <td>
-                              <div id = "prev" style="overflow: hidden; width: 200px; height: 200px;">
-                                <img id="preview" src="{{ image }}">
-                              </div>
-                            </td>
-                            <td>
-                              <button class="btn btn-outline-success" id="addrow" class="addnew" onclick="clicked()"> Add </button>
-                            </td>
-                          </tr>
-                        </tbody>
-                    </table>
-                    <br>
-                    <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
-                    <br>
-                    <div id="agua"><!-- agua -->
-
-                        <div id="agua-modal" class="w3-modal">
-                            <div class="w3-modal-content modal-style"
-                                 style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                <div class="w3-container modal-value">
-                                    <br>
-                                    <table>
-                                        <tr>
-                                            <td><br><h6>Tem certeza que deseja enviar os cortes realizados?</h6></td>
-                                            <td><label id="agua-percent"></label></td>
-                                        </tr>
-                                    </table>
-                                        <tr>
-                                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('{{ csrf_token }}')"> SIM </button>
-                                            <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                            <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
-                                            <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                        </tr>
+                                        </div>
+                                    </form>
                                 </div>
-                            </div>
-                        </div>
-                    </div><!-- agua -->
-                    <br>
-                    <br>
-                    <br>
-
-                    <div style="clear: both">
-                        <center><p>Dúvidas? Entrar em contato..</p></center>
-                        <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                            </li>
+                            <li class="list-group-item">
+                                <div>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
-                </main><!-- fim da interface -->
+                <!--fim do botão direito-->
 
+                <!--inicio da interface -->
+                <br>
+                <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
+                <br>
+                <div class="container testimonial-group" style="margin-left: 2px; margin-right: 10px">
+                    <div class="row" id="zoom_area" style="width:87vw; height: 80vh; alignment: center">
+                        <div style="padding:10px;">
+                            <!--Recebe o caminho da imagem no servidor -->
+                            <img id="cropbox1" src="{{ image }}"></img>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <center>
+                    <br><br>
+                    <div id="container">
+                        <button id="zoomout" class="button" onclick="zoomin()"> Zoom Out </button>
+                        <button id="zoomin" class="button" onclick="zoomout()"> Zoom in </button>
+                    </div>
+                </center>
+                <br>
+                <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
+
+                    <thead>
+                      <tr>
+                        <th>Atributo</th>
+                        <th>Corte Atual</th>
+                        <th>Adicionar Atributo</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          <select id="ex1" name="campos" class="form-control" style="width: 200px; alignment: center" required>
+                            {% for campo in campos%}
+                                <option value={{ campo }}>{{ campo }}</option>
+                            {% endfor %}
+                          </select>
+                        </td>
+                        <td>
+                          <div id = "prev" style="overflow: hidden; width: 200px; height: 200px;">
+                            <img id="preview" src="{{ image }}">
+                          </div>
+                        </td>
+                        <td>
+                          <button class="btn btn-outline-success" id="addrow" class="addnew" onclick="clicked()" style="width: 120px"> Add </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                </table>
+                <br>
+                <br>
+                <br>
+                <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
+                <br>
+                <div id="agua"><!-- agua -->
+
+                    <div id="agua-modal" class="w3-modal">
+                        <div class="w3-modal-content modal-style"
+                             style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                            <div class="w3-container modal-value">
+                                <br>
+                                <table>
+                                    <tr>
+                                        <td><br><h6>Tem certeza que deseja enviar os cortes realizados?</h6></td>
+                                        <td><label id="agua-percent"></label></td>
+                                    </tr>
+                                </table>
+                                    <tr>
+                                        <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('{{ csrf_token }}')"> SIM </button>
+                                        <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                        <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                                        <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                    </tr>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- agua -->
+
+                <div style="clear: both">
+                    <br>
+                    <br>
+                    <center><p>Dúvidas? Entrar em contato..</p></center>
+                    <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                    <br>
+                    <br>
+                </div>
             </div>
         </div>
     </body>
@@ -436,18 +434,20 @@
 
         function zoomin() {
             var GFG = document.getElementById("cropbox1");
-            var currWidth = $('#prev').height(c.h);
-            var currLen = $('#prev').height(c.h);
+            var currWidth = $('#cropbox1').height();
+            var currLen = $('#cropbox1').height();
             GFG.style.height = (currLen + 100) + "px";
             GFG.style.width = (currWidth + 100) + "px";
         };
 
         function zoomout() {
             var GFG = document.getElementById("cropbox1");
-            var currWidth = $('#prev').height(c.h);
-            var currLen = $('#prev').height(c.h);
-            GFG.style.height = (currLen - 100) + "px";
-            GFG.style.width = (currWidth - 100) + "px";
+            var currWidth = $('#cropbox1').width();
+            var currLen = $('#cropbox1').height();
+            $('#cropbox1').width(currLen - 100)
+            $('#cropbox1').height(currWidth - 100)
+            //GFG.style.height = (currLen - 100) + "px";
+            //GFG.style.width = (currWidth - 100) + "px";
         };
     </script>
 
