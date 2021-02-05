@@ -83,7 +83,7 @@ def verify_user(requests):
                 if conn.search(
                     search_base='DC=ad,DC=a1,DC=ind,DC=br',
                     search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
-                    attributes=['cn', 'displayName', 'memberOf']
+                    attributes=['cn', 'displayName', 'memberOf','initials']
                 ):
                     break
             display_name = conn.entries[0].entry_attributes_as_dict['displayName'][0]
@@ -422,10 +422,10 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
                 imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)  # Chama a tarefa que cria o template
                 img_path = imagem.replace('\\', '/').split('weba1')[1]
                 requests.session['context'] = {'image': img_path,'ambiente': ambiente, 'disciplina': disciplina,
-                                               'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp}
+                                               'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp,'nome_doc': nome}
                 return redirect('/app/templates/')
 
-        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os,'disc':list_disc ,'task_id': None}
+        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os,'disc':list_disc,'task_id': None}
         return render(requests, 'a1templates_up.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -436,7 +436,8 @@ def cad_templates(requests):
         ambiente = requests.session.get('context')['ambiente']
         tipo_item = requests.session.get('context')['tipo_it']
         id_template = requests.session.get('context')['id']
-        atributos = get_campos(template, ambiente, tipo_item)
+        cod_green = requests.session.get('context')['nome_doc']
+        atributos = get_campos(cod_green, tipo_item)
         dict_values = {'image': template, 'campos': atributos}
         if requests.method == 'POST':
             cortes = loads(requests.POST.get('dict_coord'))

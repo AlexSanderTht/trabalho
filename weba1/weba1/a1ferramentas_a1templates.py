@@ -12,6 +12,7 @@ from celery import shared_task
 from .models import cad_templates
 from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
+from ldap3 import Server, Connection
 
 @shared_task(bind=True)
 def cria_template(self,ambiente, os, path, nome, user, tipo_item,disciplina):
@@ -34,13 +35,23 @@ def cria_template(self,ambiente, os, path, nome, user, tipo_item,disciplina):
     return temp_loc,id #Retorna o caminho do template gerado em imagem e o ID para cadasto dos cortes
 
 
-def get_campos(img_path,ambiente,tipo_item):
+def get_campos(nome,tipo_item):
     gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
     authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),
                            str(gr_auth.split("\n")[1].split(":")[1].strip()))
-    campo = {'Numero_do_cliente': ospath.basename(img_path).replace('.jpeg', '')}
-    url = f"https://greendocs.a1.ind.br/api/v2/items?projeto={ambiente}&idTipoItem={tipo_item}&"+\
-          f"camposPesquisa={campo}&retornaMetadados=True"
+    url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome}&TipoItem={tipo_item}'
     req = get(url, auth=authen)
     #Retorna os campos cadastrados no greendocs
-    return [key for key in req.json()[0].keys() if not('Metadados' in key)]
+    return [key for key in req.json().keys() if not('Metadados' in key)]
+
+def verify_initials(initial):
+    """
+    Função que verifica as iniciais do usuário
+    """
+    server = Server('ad.a1.ind.br', 3268)
+    conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Jo2e5jhnzbgMzKSzN4rw')
+    conn.bind()
+    return conn.search(
+        search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
+        search_filter=f'(&(initials={initial}))'
+    )
