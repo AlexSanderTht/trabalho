@@ -63,7 +63,7 @@ def material_code(plan):
                 cursor.execute(f"""INSERT INTO tb_material (material_code,material_long_desc,material_short_desc,material_unit,
                                material_unit_buy,material_dimension,material_weight,material_manufacturer,material_supplier,family_id,
                                material_extra_1,material_extra_2,material_extra_3) VALUES ('{mat[0]}','{mat[1]}','{mat[2]}','{mat[3]}','{mat[4]}','{mat[5]}',
-                                                                                           '{mat[6]}','{mat[7]}','{mat[8]}','{mat[9]}','{mat[10]}','{mat[11]}','{mat[12]}')""")
+                                                                                          '{mat[6]}','{mat[7]}','{mat[8]}','{mat[9]}','{mat[10]}','{mat[11]}','{mat[12]}')""")
             except Exception as Ex:
                 print(Ex)
                 print(row)
