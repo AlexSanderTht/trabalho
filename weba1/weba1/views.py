@@ -107,12 +107,6 @@ def render_task(requests):
     return HttpResponse('Nenhuma tarefa na sessão.')
 
 
-def test(requests):
-    if requests.method == 'POST':
-        pass
-    return render(requests, 'jcrop_main.html')
-
-
 def download(requests):
     # Verifica o usuário
     user_info = verify_user(requests)

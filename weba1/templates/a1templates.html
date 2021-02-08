@@ -28,6 +28,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500&display=swap" rel="stylesheet">
+        <link href="{% static 'css/imageviewer.css'  %}"  rel="stylesheet" type="text/css" />
 
         <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
@@ -39,10 +40,11 @@
         <script src="{% static 'js/jquery.ui.widget.js' %}"></script>
         <script src="{% static 'js/jquery.ui.accordion.js' %}"></script>
         <script src="{% static 'js/jquery.Jcrop.min.js'%}"></script>
+        <script src="{% static 'js/imageviewer.js' %}"></script>
+
         <link rel="stylesheet" href="{% static 'css/jquery.ui.theme.css'%}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jquery.ui.accordion.css'%}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jquery.Jcrop.css' %}" type="text/css" />
-        <link rel="stylesheet" href="{% static 'css/jcrop_main.css' %}" type="text/css" />
 
         <style type="text/css">
 
@@ -151,6 +153,45 @@
             .testimonial-group > .row > .col-xs-4 {
               display: inline-block;
               float: none;
+            }
+            #image-gallery {
+              width: 100%;
+              position: relative;
+              height: 650px;
+              background: #000;
+            }
+            #image-gallery .image-container {
+              position: absolute;
+              top: 0;
+              left: 0;
+              right: 0;
+              bottom: 50px;
+            }
+            #image-gallery .prev,
+            #image-gallery .next {
+              position: absolute;
+              height: 32px;
+              margin-top: -66px;
+              top: 50%;
+            }
+            #image-gallery .prev {
+              left: 20px;
+            }
+            #image-gallery .next {
+              right: 20px;
+              cursor: pointer;
+            }
+            #image-gallery .footer-info {
+              position: absolute;
+              height: 50px;
+              width: 100%;
+              left: 0;
+              bottom: 0;
+              line-height: 50px;
+              font-size: 24px;
+              text-align: center;
+              color: white;
+              border-top: 1px solid #FFF;
             }
 
         </style>
@@ -283,7 +324,10 @@
                     <div class="row" id="zoom_area" style="width:87vw; height: 80vh; alignment: center">
                         <div style="padding:10px;">
                             <!--Recebe o caminho da imagem no servidor -->
-                            <img id="cropbox1" src="{{ image }}"></img>
+                            <div id="image-gallery">
+                                <div class="image-container"></div>
+                                    <img id="cropbox1" src="{{ image }}"></img>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -459,6 +503,8 @@
 
 
     </script>
+
+
 
 </html>
 

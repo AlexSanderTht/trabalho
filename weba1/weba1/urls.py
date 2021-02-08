@@ -17,7 +17,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
-from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,completa_tip,
+from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,completa_tip,
                     a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, convertdocs, robodoc_dash,cad_templates,
                     up_template)
 
@@ -27,7 +27,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),
     path('app/bar/', bar, name='bar'),
-    path('app/test/', test, name='test'),
     path('app/manual/', manual),
     path('app/robodoc/', robodoc, name='robodoc'),
     path('app/robodoc/bar', download, name='robodoc_bar'),
