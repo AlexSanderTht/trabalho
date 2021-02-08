@@ -8,6 +8,24 @@ from pandas import ExcelFile
 from pyodbc import connect
 
 
+def consulta_verify():
+    pd_wb = ExcelFile(plan)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None) #remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
+    #modo_up = True #Seleciona o modo update das informações
+
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+
+    for row in pd_sheet.iterrows():
+        cursor.execute(f"SELECT * FROM db_materials_andritz.tb_material where material_code = '{row[1][0]}';")
+        print(cursor.fetchone())
+        querry = f"update tb_material set material_extra_1 = '{row[1][7]}' where material_code = '{row[1][0]}'"
+        cursor.execute(querry)
+    con.commit()
+
 def material_code(plan):
     """
     Se já estiver cadastrado, não muda
@@ -31,7 +49,6 @@ def material_code(plan):
         dim = row[1][4] if row[1][5] == '-' else row[1][4]+' X '+row[1][5]
         
         #cursor.execute(f"SELECT family_id FROM tb_family WHERE family_name = '{row[1][1]}'")
-        
         #if cursor.fetchone():
         #    family = cursor.fetchone()
         #else:
@@ -41,7 +58,7 @@ def material_code(plan):
         cursor.execute(f"SELECT material_code FROM tb_material WHERE material_extra_1 = '{mat[10]}'")
         sups = cursor.fetchone()
         
-        if not(sups):
+        if len(sups) < 3:
             try:
                 cursor.execute(f"""INSERT INTO tb_material (material_code,material_long_desc,material_short_desc,material_unit,
                                material_unit_buy,material_dimension,material_weight,material_manufacturer,material_supplier,family_id,
