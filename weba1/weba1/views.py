@@ -7,7 +7,7 @@ Created on Mon Mar  9 16:59:22 2020
 """
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
-import os
+from os import path as ospath
 from django.core.files.storage import FileSystemStorage
 from django.contrib import messages
 from ldap3 import Server, Connection
@@ -23,10 +23,12 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .a1ferramentas_a1templates import cria_template
-from .models import cons_tipos, update_task_worker, dashboards_data, get_history
+from .a1ferramentas_a1templates import cria_template, get_campos
+from .models import (cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops,
+                     TbTemplates)
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
+from json import loads
 
 
 def upload(path):
@@ -59,7 +61,7 @@ def upload(path):
     for file in path:
         fs.save(file.name, file)
         if is_file:
-            tmp = os.path.join(tmp, file.name)
+            tmp = ospath.join(tmp, file.name)
     return tmp
 
 
@@ -82,7 +84,7 @@ def verify_user(requests):
                 if conn.search(
                     search_base='DC=ad,DC=a1,DC=ind,DC=br',
                     search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
-                    attributes=['cn', 'displayName', 'memberOf']
+                    attributes=['cn', 'displayName', 'memberOf','initials']
                 ):
                     break
             #Obtém as informações da pessoa.
@@ -109,12 +111,6 @@ def render_task(requests):
     return HttpResponse('Nenhuma tarefa na sessão.')
 
 
-def test(requests):
-    if requests.method == 'POST':
-        path = upload([file for key, file in requests.FILES.items()])
-    return render(requests, 'test.html')
-
-
 def download(requests):
     # Verifica o usuário
     user_info = verify_user(requests)
@@ -127,9 +123,9 @@ def download(requests):
         url = requests.path.split('/')[2]
         if requests.method == 'POST' and task_id:
             #Ao final do progresso fornece o arquivo para download.
-            file = os.path.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+            file = ospath.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
             del requests.session['context']
-            if os.path.isfile(file):
+            if ospath.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
         if not context:
@@ -166,7 +162,7 @@ def app(requests):
 def manual(requests):
     user_info = verify_user(requests)
     if user_info:
-        file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static',
+        file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
@@ -400,29 +396,52 @@ def convertdocs(requests):
 def up_template(requests): #Realiza upload do template submetido ao dropzone
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
+        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
+        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
+        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+        cursor = con.cursor()
+        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
+                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
+        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
+        list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
 
         if requests.method == 'POST':
-
+            button = requests.POST.get('button')
             path = upload([file for key, file in requests.FILES.items()])
-            task = cria_template.delay(path) #Chama a tarefa que cria o template
-            print(task.result)
-            if task:
-                requests.session['context'] = {'image': task.result}
+            ambiente = requests.POST.get('projetos')
+            disciplina = requests.POST.get('disc')
+            tipo_item = requests.POST.get('tipo')
+            num_os = requests.POST.get('os')
+            nome = requests.POST.get('nome')
+            #nome = ospath.basename(path).replace('.'+ospath.basename(path).split('.')[-1],'') #Nome do arquivo
+            user = requests.session.get('username')
+
+            if button: #Enquanto não houver caminho completo
+                imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)  # Chama a tarefa que cria o template
+                img_path = imagem.replace('\\', '/').split('weba1')[1]
+                requests.session['context'] = {'image': img_path,'ambiente': ambiente, 'disciplina': disciplina,
+                                               'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp,'nome_doc': nome}
                 return redirect('/app/templates/')
 
-        return render(requests, 'a1templates_up.html')
+        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os,'disc':list_disc,'task_id': None}
+        return render(requests, 'a1templates_up.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def cad_templates(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
+        template = requests.session.get('context')['image']
+        ambiente = requests.session.get('context')['ambiente']
+        tipo_item = requests.session.get('context')['tipo_it']
+        id_template = requests.session.get('context')['id']
+        cod_green = requests.session.get('context')['nome_doc']
+        atributos = get_campos(cod_green, tipo_item)
+        dict_values = {'image': template, 'campos': atributos}
         if requests.method == 'POST':
-            list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
-            list_os = [2121, 2123, 2140]
-            template = requests.session.get('image')
-
-            dict_values = {'image': template}
-            return render(requests, 'a1templates.html', dict_values)
-        print(requests.session.get('context')['image'])
-        return render(requests, 'a1templates.html',{'image':requests.session.get('context')['image']})
+            cortes = loads(requests.POST.get('dict_coord'))
+            if cortes: #Cadastra os cortes
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0],cortes['dict_cords'])
+                return HttpResponse('Cortes enviados e cadastrados!')
+            return render(requests, 'a1templates_up.html', dict_values)
+        return render(requests, 'a1templates.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

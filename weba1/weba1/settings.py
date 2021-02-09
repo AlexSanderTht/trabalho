@@ -24,7 +24,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-359','mic-279']
@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'celery_progress',
     'django_celery_beat',
     'django_windows_tools',
+    'media',
 ]
 
 MIDDLEWARE = [
@@ -130,7 +131,6 @@ STATICFILES_DIRS = (
 )
 
 MEDIA_URL = '/media/'
-
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 CELERY_BROKER_URL = 'redis://localhost:6379'
