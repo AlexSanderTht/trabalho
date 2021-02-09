@@ -11,5 +11,6 @@ celery
 celerybeat*
 #Ignora logs
 *.log
-#Ignora os templates em media
+#Ignora templates
+weba1/media/templates/
 weba1/static/Templates/

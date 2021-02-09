@@ -13,11 +13,13 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path, include
-from .views import (home, manual, bar, render_task, download, test, robodoc, a1mat_list, a1rev,completa_tip,
+from django.conf import settings
+from django.contrib import admin
+from django.conf.urls.static import static
+from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,completa_tip,
                     a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, convertdocs, robodoc_dash,cad_templates,
-                    up_template,)
+                    up_template)
 
 urlpatterns = [
     path('', home),
@@ -25,7 +27,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),
     path('app/bar/', bar, name='bar'),
-    path('app/test/', test, name='test'),
     path('app/manual/', manual),
     path('app/robodoc/', robodoc, name='robodoc'),
     path('app/robodoc/bar', download, name='robodoc_bar'),
@@ -46,5 +47,9 @@ urlpatterns = [
     path('app/dashboard/', dash, name='dashboards'),
     path('app/robodoc/dashboard/', robodoc_dash, name='robodoc_dashboards'),
     path('app/templates_up/', up_template, name='a1templates_up'),
-    path('app/templates/', cad_templates, name='a1templates')
+    path('app/templates/', cad_templates, name='a1templates'),
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
