@@ -71,7 +71,7 @@ def material_code(plan):
     con.commit()
     
 
-def insert_mat(file,modo_up):
+def insert_mat(file):
     """
     
 
@@ -88,7 +88,7 @@ def insert_mat(file,modo_up):
 
     """
     pd_wb = ExcelFile(file)
-    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
@@ -108,6 +108,7 @@ def insert_mat(file,modo_up):
                 cursor.execute(f"""INSERT INTO tb_primary_suports (tb_psup_code,tb_psup_pt_desc,tb_psup_eng_desc,tb_psup_h,tb_psup_l,tb_psup_weight,
                                tb_psup_dimension) VALUES ('{suporte[0]}','{suporte[1]}','{suporte[2]}','{suporte[3]}','{suporte[4]}',
                                                          '{suporte[5]}','{suporte[6]}')""")
+                
             except Exception as Ex:
                 print(Ex)
     con.commit()
