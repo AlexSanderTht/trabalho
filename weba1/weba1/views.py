@@ -79,6 +79,7 @@ def verify_user(requests):
             #user:a1ferramentas
             conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Jo2e5jhnzbgMzKSzN4rw')
             conn.bind()
+            #Verifica qual o grupo do usuário.
             for group in ('sea', 'doc', 'geral'):
                 if conn.search(
                     search_base='DC=ad,DC=a1,DC=ind,DC=br',
@@ -86,6 +87,9 @@ def verify_user(requests):
                     attributes=['cn', 'displayName', 'memberOf','initials']
                 ):
                     break
+            #Obtém as informações da pessoa.
+            conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
+                        attributes=['cn', 'displayName'])
             display_name = conn.entries[0].entry_attributes_as_dict['displayName'][0]
             user_info = (username, display_name, group)
             conn.unbind()

@@ -195,7 +195,7 @@
                                 <div class="form-group">
                                     
                                     <button type="button" style="background-color:#ffbe47;" id="bot-folder"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('folder')"> Escolher</button>
-                                    <input type="file" id="folder" hidden="hidden"  onchange="selectedFolder(event)" name="path" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
+                                    <input type="file" id="folder" hidden="hidden"  onchange="selectedFolder(event)" name="path" multiple />
                                     <span id = "text-folder"  class= "label-style"> Selecione os materiais:</span>
                                     <br>
                                     <br>
@@ -277,11 +277,26 @@
 
         function selectedFolder(e) {
         var theFiles = e.target.files;
-        var relativePath = theFiles[0].webkitRelativePath;
-        var folder = relativePath.split("/");
-        console.log(theFiles);
+        var files = '';
+        for (var i=0; i < theFiles.length; i++)
+            {
+                if (i > 3)
+                {
+                    files += 'e mais '+(theFiles.length-4).toString()+' arquivos';
+                    break;
+                }
+                else if (i == theFiles.length-1)
+                {
+                    files += i+theFiles[i].name;
+                }
+
+                else
+                {
+                    files += theFiles[i].name+', ';
+                }
+            }
         if (1) {
-            $(`#text-folder`).text("pasta de materiais: " + folder[0]);
+            $(`#text-folder`).text("pasta de materiais: " + files);
           } else {
             $(`#text-folder`).innerHTML = "Selecione os materiais.";
         }
