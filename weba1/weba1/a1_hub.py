@@ -2,14 +2,14 @@ from pyodbc import connect
 from pandas import DataFrame
 from datetime import datetime
 
-def rel_contrato(gestor):
+def rel_contrato(gestor=None):
     #Query de consulta ao ID do colaborador, amarrado com seu gestor e dada de fim de contrato
     con = connect(
         "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei")  # Login master ODBC connector
     cursor = con.cursor() #Cria cursor de comunicação com o banco acima
     cursor.execute('SELECT tb_cg_c_id_cg, tb_cg_c_id_cg_gestor, tb_cg_c_data_fim FROM db_intranet.tb_cg_contrato WHERE tb_cg_c_status <> 2') # Executa a query declarada acima
     cons = cursor.fetchall() #Recebe os dados após execução da query
-    list_p = [{g: [(p[0],p[2]) for p in cons if p[1] == g]} for g in list(dict.fromkeys([p[1] for p in cons])) if g==gestor] #Lista das pessoas por gestor
+    list_p = [{g: [(p[0],p[2]) for p in cons if p[1] == g]} for g in list(dict.fromkeys([p[1] for p in cons]))] #Lista das pessoas por gestor
     cursor.execute("SELECT tb_cg_nome,tb_cg_id FROM db_intranet.tb_cadastro_geral WHERE tb_cg_exibir = 'sim'")
     list_nomes = cursor.fetchall() #Recebe todos os nomes e ids da tb_cadastro_geral
     dict_nomes = dict() #Dicionário com nomes no valor e id na chave
