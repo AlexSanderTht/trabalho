@@ -36,11 +36,11 @@ def cons_ft(list_gestores,cur,dict_proj,dict_pessoas):
             for user in gestor[g]: #Para cada usuário do gestor 'g'
                 #Selecionar as horas e a OS do banco de dados (tb_ficha_tempo) onde o usuário deter aquele ID e a data for do mês atual
                 qr_ft = f"SELECT tb_ft_horas,tb_ft_id_os,tb_ft_data FROM tb_ficha_tempo WHERE tb_ft_id_cg = '{user[0]}' AND tb_ft_data >= '{nw}'"
+
                 cur.execute(qr_ft) #Executar a query acima
                 fichas_tempo = cur.fetchall() #Receber valores de data e ID_os
                 for ficha in fichas_tempo: #Para cada ficha tempo
                     list_subs.append([dict_pessoas[user[0]],dict_proj[ficha[1]],str(ficha[2]),str(ficha[0])])
-
             dict_total[g] = DataFrame(list_subs,columns=['Colaborador','OS','Data','Horas Apontadas'])
 
     return dict_total
