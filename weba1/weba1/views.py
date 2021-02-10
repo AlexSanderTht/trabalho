@@ -349,10 +349,13 @@ def robodoc_dash(requests):
                        'area_week': tool_data['area_week'], 'area_data': tool_data['area_data'],
                        'max_area': max(tool_data['area_data']), 'err_week':tool_data['err_week'],
                        'err_data':tool_data['err_data'], 'max_err':max(tool_data['err_data']),
-                       'disc_data':tool_data['list_disc'], 'bar_data_in':history_data['bar_data_in'], 'bar_data_out':history_data['bar_data_out'],
-                       'bar_data_dif':history_data['bar_data_dif'], 'bar_week':history_data['bar_week'], 'max_bar':max(history_data['bar_data_in']),
+                       'disc_data':tool_data['list_disc'], 'bar_data_in':history_data['bar_data_in'],
+                       'bar_data_out':history_data['bar_data_out'], 'bar_data_dif':history_data['bar_data_dif'],
+                       'bar_week':history_data['bar_week'],
+                       'max_bar':max(history_data['bar_data_in']+history_data['bar_data_out']),
                        'week_data_in': history_data['week_data_in'], 'week_data_out': history_data['week_data_out'],
-                       'week_data_dif': history_data['week_data_dif'], 'days': history_data['days'], 'max_week': max(history_data['week_data_in']),
+                       'week_data_dif': history_data['week_data_dif'], 'days': history_data['days'],
+                       'max_week': max(history_data['week_data_in']+history_data['week_data_out']),
                        'list_func':tool_data['list_func'], 'list_type':tool_data['list_type']}
         return render(requests, 'robodoc_dashboards.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

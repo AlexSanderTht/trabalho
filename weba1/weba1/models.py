@@ -800,10 +800,7 @@ def update_history(self, date=None):
             document = request1.json()
             document_os, document_disciplina, document_type = document['Numero_da_OS'], document.get('Disciplina', '-'), document.get('Tipo_de_documento', '-')
             entrega_realizada = document.get('Entrega_realizada')
-            if entrega_realizada:
-                history_date = datetime.strptime(entrega_realizada, '%d/%m/%Y %H:%M:%S').date()
-            else:
-                history_date = today
+            history_date = datetime.strptime(entrega_realizada, '%d/%m/%Y %H:%M:%S').date()
             # Verifica se o documento já foi cadastrado.
             query = TbHistory.objects.filter(history_document_name=document_name,
                                              history_document_rev=document_rev,
@@ -846,10 +843,10 @@ def update_history(self, date=None):
                 query.history_date = history_date
                 query.save()
 
-def fix_history():
+def fix_history(days):
     time = timezone.localtime(timezone.now())
     date_f = time.date()
-    date_i = date_f - timedelta(days=7)
+    date_i = date_f - timedelta(days=days)
     date_range = [date_i, date_f]
     query = TbHistory.objects.filter(history_date__range=date_range)
     ambiente = 'greendocs.a1.ind.br'
@@ -866,11 +863,7 @@ def fix_history():
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         document = request1.json()
         document_type = document.get('Tipo_de_documento', '-')
-        entrega_realizada = document.get('Entrega_realizada')
         row.history_document_type = document_type
-        if 'Upload' in atividade:
-            history_date = datetime.strptime(entrega_realizada, '%d/%m/%Y %H:%M:%S').date()
-            row.history_date = history_date
         row.save()
         c+=1
         print(f'{c} de {total}')
