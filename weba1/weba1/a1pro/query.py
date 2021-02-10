@@ -12,7 +12,7 @@ Created on Tue Jan 12 08:37:47 2021
 from pyodbc import connect, IntegrityError
 
 class Query:
-    def __init__(self, con, table='', primary_key='', unique_keys=[], data={}, table_son={}):
+    def __init__(self, con, table='', primary_key='', unique_keys=[], data={}, default_keys=[], table_son={}):
         """
         Cria o objeto com os dados para manipulação do banco de dados.
 
@@ -37,7 +37,8 @@ class Query:
         self.table = table
         self.primary_key = primary_key
         self.unique_keys = unique_keys
-        self.data = data
+        self.default_keys = default_keys
+        self.data = self.check_keys(data)
         self.table_son = table_son
         self.id = self.get_element_id()
 
@@ -69,6 +70,20 @@ class Query:
         Encerra a conexão com o banco.
         """
         self.con.close()
+
+    def check_keys(self, data):
+        """
+        Verifica se todas as chaves estão corretas, se não retorna erro.
+        """
+        wrong_keys = []
+        for key in data:
+            if key not in self.default_keys:
+                wrong_keys.append(key)
+        if wrong_keys:
+            raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela: {wrong_keys},'
+                             f' o padrão da tabela é {self.default_keys}'))
+        else:
+            return data
 
     def get_element_id(self):
         """
@@ -106,6 +121,7 @@ class Query:
         if self.id == None:
             insert_query = f"INSERT INTO {self.table} ({insert_columns}) VALUES ({insert_values})"
             self.execute(insert_query)
+            self.id = self.get_element_id()
             status = 'foi inserida'
         else:
             update_query = f"UPDATE {self.table} SET {update_values_columns} where {self.primary_key}={self.id}"
@@ -127,6 +143,7 @@ class Query:
         if not table_son_len:
             table_query = f'DELETE FROM {self.table} WHERE {self.primary_key} = {self.id}'
             self.execute(table_query)
+            self.id = None
             status =  'foi excluida'
         else:
             status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'

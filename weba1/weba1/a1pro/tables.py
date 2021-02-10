@@ -35,10 +35,8 @@ class TbOsProjeto(Query):
         self.primary_key = 'tb_os_p_id'
         self.unique_keys = ['tb_os_p_id_os']
         self.table = 'tb_os_projeto'
-        self.data = data#{'tb_os_p_num':data['os-num'],'tb_os_p_cliente':data['os-client'],
-                         #  'tb_os_p_num_proj':data['os-project-num'], 'tb_os_uni_fabril':data['os-unid-fabril'],
-                        #   'tb_os_p_path':data['os-path'], 'tb_os_p_caracter_tag':data['os-sep'],
-                         #  'tb_os_p_cod_cliente':data['os-client-initial'], 'tb_os_p_projeto': data['os-project']
-                        #   } 
+        self.default_keys = ['tb_os_p_id', 'tb_os_p_id_os', 'tb_os_p_desc', 'tb_os_p_projeto', 'tb_os_p_cliente',
+                             'tb_os_p_uni_fabril', 'tb_os_p_path', 'tb_os_p_caracter_tag', 'tb_os_p_cod_cliente']
+        self.data = self.check_keys(data)
         self.table_son = {'tb_area':'tb_area_id_os_p'}
         self.id = self.get_element_id()
