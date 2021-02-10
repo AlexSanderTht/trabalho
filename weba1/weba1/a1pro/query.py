@@ -32,45 +32,45 @@ class Query:
             Dicionário contendo como chave o nome da tabela filha e respectiva chave estrangeira. {'tb_login':'tb_cd_id'}
 
         """
-        self.__con = connect(con)
-        self.__cursor = self.__con.cursor()
+        self.con = connect(con)
+        self.cursor = self.con.cursor()
         self.table = table
         self.primary_key = primary_key
         self.unique_keys = unique_keys
         self.data = data
         self.table_son = table_son
-        self.id = self.__get_element_id()
+        self.id = self.get_element_id()
 
     def execute(self, query):
         """
         Executa a query fornecida.
         """
-        self.__cursor.execute(query)
-        self.__con.commit()
+        self.cursor.execute(query)
+        self.con.commit()
 
     def select_one(self, query):
         """
         Retorna uma linha do dado encontrado.
         """
-        self.__cursor.execute(query)
-        data = self.__cursor.fetchone()
+        self.cursor.execute(query)
+        data = self.cursor.fetchone()
         return data
 
     def select_all(self, query):
         """
         Retorna todas as linhas do dado encontrado.
         """
-        self.__cursor.execute(query)
-        data = self.__cursor.fetchall()
+        self.cursor.execute(query)
+        data = self.cursor.fetchall()
         return data
 
     def close(self):
         """
         Encerra a conexão com o banco.
         """
-        self.__con.close()
+        self.con.close()
 
-    def __get_element_id(self):
+    def get_element_id(self):
         """
         Busca o id do elemento criado
         """
@@ -120,8 +120,8 @@ class Query:
         table_son_len = 0
         for table_son_name, foreign_key in self.table_son.items():
             table_son_query = f'SELECT * FROM {table_son_name} WHERE {foreign_key} = {self.id}'
-            self.__cursor.execute(table_son_query)
-            table_son_len = len(self.__cursor.fetchall())
+            self.cursor.execute(table_son_query)
+            table_son_len = len(self.cursor.fetchall())
             if table_son_len:
                 break
         if not table_son_len:
