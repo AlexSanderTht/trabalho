@@ -7,7 +7,15 @@ Created on Thu Feb 13 14:22:47 2020
 from pandas import ExcelFile
 from pyodbc import connect
 
-
+def material_weight(path): #Recebe códigos egera planilha no caminho fornecido
+    conn = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
+    cur = conn.cursor()
+    cur.execute("SELECT material_code,material_weight,material_extra_1 FROM tb_material")
+    codes = cur.fetchall()
+    codigos = [[code[2],code[1]] if (code[2] != '-' and code[2] != None) else [code[0],code[1]] for code in codes] #list Comprehension
+    df = DataFrame(codigos,columns=['material_code','material_weight'])
+    df.to_excel(path,index=False)
+    
 def material_code(plan):
     """
     Se já estiver cadastrado, não muda
