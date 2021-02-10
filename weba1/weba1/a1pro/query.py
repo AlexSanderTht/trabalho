@@ -26,6 +26,8 @@ class Query:
             Chave primária da tabela. 'tb_cd_id'
         unique_keys : list, optional
             Lista contendo strings com as colunas que são valores unicos na tabela. ['tb_cd_col1', 'tb_cd_col2']
+        default_keys : list, optional
+            Lista de colunas da tabela.
         data : dict, optional
             Dicionário contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':2, 'tb_cd_col2':'abc'}
         table_son : dict, optional
