@@ -31,6 +31,7 @@ from .a1ferramentas_a1templates import cria_template
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from .a1pro.query import Query
+from .a1pro.tables import TbOsProjeto
 
 
 def upload(path):
@@ -406,9 +407,13 @@ def a1pro_select_insert(requests):
     if requests.method == 'GET':
         con = requests.GET.get('con')
         query = requests.GET.get('query')
-        query_con = Query(con)
-        data = query_con.select_all(query)
-        query_con.close()
+        search = requests.GET.get('search')
+        if search:
+            search = loads(search)
+        #query_con = Query(con)
+        #data = query_con.select_all(query)
+        #query_con.close()
+        data = TbOsProjeto({}).create_select(search)
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     elif requests.method == 'POST':
         con = requests.POST.get('con')

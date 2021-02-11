@@ -28,10 +28,11 @@ function list_options(element_id) {
             'query': query,
         }
     }).done(function( data ) {
+        console.log(data)
         var options='';
         for (i in data)
         {
-            options += '<option value='+data[i][0]+'>'+data[i][0]+'</option>';
+            options += '<option value='+data[i][1]+'>'+data[i][1]+'</option>';
         }
         document.getElementById(list_id).innerHTML = options;
     });
@@ -41,7 +42,7 @@ function selected_option(element_id, option_value) {
     //Apresenta os dados cadastrados conforme seleção.
     var query = '';
     if (element_id == 'os-type' || element_id == 'pro-os'){
-        query = 'select * from dbo.tb_os_projeto where dbo.tb_os_projeto.tb_os_num = '+option_value;
+        query = JSON.stringify({'tb_os_projeto.tb_os_p_id_os':option_value});
     }
     else if (element_id == 'area-type'){
         query = "select * from dbo.tb_area where dbo.tb_area.tb_area_nome = "+"'"+option_value+"'";
@@ -55,7 +56,7 @@ function selected_option(element_id, option_value) {
         dataType: 'json',
         data: {
             'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
-            'query': query,
+            'search': query,
         }
     }).done(function( data ) {
         if (element_id == 'os-type'){

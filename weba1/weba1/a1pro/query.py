@@ -13,7 +13,7 @@ from pyodbc import connect, IntegrityError
 
 class Query:
     def __init__(self, con, table='', primary_key='', unique_keys=[], data={}, default_keys=[], table_son={},
-                 inner_tables='', search_where={}):
+                 inner_tables=''):
         """
         Cria o objeto com os dados para manipulação do banco de dados.
 
@@ -27,16 +27,14 @@ class Query:
             Chave primária da tabela. 'tb_cd_id'
         unique_keys : list, optional
             Lista contendo strings com as colunas que são valores unicos na tabela. ['tb_cd_col1', 'tb_cd_col2']
-        default_keys : list, optional
-            Lista de colunas da tabela.
         data : dict, optional
             Dicionário contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':2, 'tb_cd_col2':'abc'}
+        default_keys : list, optional
+            Lista de colunas da tabela.
         table_son : dict, optional
             Dicionário contendo como chave o nome da tabela filha e respectiva chave estrangeira. {'tb_login':'tb_cd_id'}
         inner_tables : str, optional
             String contendo a as tabelas conectadas.
-        search_where : dict, optional
-            Dicionário contendo como chave a tabela e coluna de busca e o valor buscado. {'tb_cadastro.tb_cd_col1':3}
 
         """
         self.con = connect(con)
@@ -48,7 +46,6 @@ class Query:
         self.data = self.check_keys(data)
         self.table_son = table_son
         self.inner_tables = inner_tables
-        self.search_where = search_where
         self.id = self.get_element_id()
 
     def execute(self, query):
@@ -100,7 +97,7 @@ class Query:
         """
         where_string = ''
         for unique_key in self.unique_keys:
-            where_string += f"{unique_key} = '{self.data[unique_key]}' AND "
+            where_string += f"{unique_key} = '{self.data.get(unique_key, '')}' AND "
         where_string = where_string[:-5]
         element_query = f'SELECT {self.primary_key} FROM {self.table} WHERE {where_string}'
         data = self.select_one(element_query)
@@ -158,14 +155,28 @@ class Query:
             status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'
         return status
 
-    def create_select(self):
+    def create_select(self, search_where={}):
         """
         Cria a query de select all.
+
+        Parameters
+        ----------
+        search_where : dict, optional
+            Dicionário contendo como chave a tabela e coluna de busca e o valor buscado. {'tb_cadastro.tb_cd_col1':3}
+
         """
         where_string = ''
-        for table, value in self.search_where.items():
-            where_string += f"{table} = '{value}' AND "
-        where_string = where_string[:-5]
+        if search_where:
+            wrong_tables = []
+            for table_column, value in search_where.items():
+                where_string += f"{table_column} = '{value}' AND "
+                #Verifica se a tabela está no inner join
+                table = table_column.split('.')[0]
+                if table not in self.inner_tables:
+                    wrong_tables.append(table_column)
+            where_string = f'where {where_string[:-5]}'
+            if wrong_tables:
+                raise Exception(f'As seguintes tabelas não foram encontradas {wrong_tables}')
         select_query = f'select * from {self.inner_tables} {where_string}'
         data = self.select_all(select_query)
         return data
