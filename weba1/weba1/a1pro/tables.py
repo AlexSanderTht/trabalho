@@ -18,6 +18,7 @@ class TbArea(Query):
         self.default_keys = ['tb_area_id','tb_area_id_os_p', 'tb_area_desc', 'tb_area_nome']
         self.table_son = {'tb_sub_area':'tb_sub_area_id_area'}
         self.id = self.get_element_id()
+        self.inner_tables = 
         
 class TbSubArea(Query):
     def __init__(self, data):
@@ -42,6 +43,7 @@ class TbOsProjeto(Query):
         self.data = self.check_keys(data)
         self.table_son = {'tb_area':'tb_area_id_os_p'}
         self.id = self.get_element_id()
+        self.inner_tables = 'tb_os_projeto'
         
 class TbStatus(Query):
     def __init__(self, data):
