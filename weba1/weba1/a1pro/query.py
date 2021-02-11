@@ -12,7 +12,8 @@ Created on Tue Jan 12 08:37:47 2021
 from pyodbc import connect, IntegrityError
 
 class Query:
-    def __init__(self, con, table='', primary_key='', unique_keys=[], data={}, default_keys=[], table_son={}):
+    def __init__(self, con, table='', primary_key='', unique_keys=[], data={}, default_keys=[], table_son={},
+                 inner_tables='', search_where={}):
         """
         Cria o objeto com os dados para manipulação do banco de dados.
 
@@ -32,6 +33,10 @@ class Query:
             Dicionário contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':2, 'tb_cd_col2':'abc'}
         table_son : dict, optional
             Dicionário contendo como chave o nome da tabela filha e respectiva chave estrangeira. {'tb_login':'tb_cd_id'}
+        inner_tables : str, optional
+            String contendo a as tabelas conectadas.
+        search_where : dict, optional
+            Dicionário contendo como chave a tabela e coluna de busca e o valor buscado. {'tb_cadastro.tb_cd_col1':3}
 
         """
         self.con = connect(con)
@@ -42,6 +47,8 @@ class Query:
         self.default_keys = default_keys
         self.data = self.check_keys(data)
         self.table_son = table_son
+        self.inner_tables = inner_tables
+        self.search_where = search_where
         self.id = self.get_element_id()
 
     def execute(self, query):
@@ -150,6 +157,18 @@ class Query:
         else:
             status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'
         return status
+
+    def create_select(self):
+        """
+        Cria a query de select all.
+        """
+        where_string = ''
+        for table, value in self.search_where.items():
+            where_string += f"{table} = '{value}' AND "
+        where_string = where_string[:-5]
+        select_query = f'select * from {self.inner_tables} {where_string}'
+        data = self.select_all(select_query)
+        return data
     
 #a1pro_db = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3"
 #query = "SELECT * FROM dbo.tb_os_projeto"
