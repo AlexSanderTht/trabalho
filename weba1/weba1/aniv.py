@@ -12,21 +12,21 @@ from celery import shared_task
 from PIL import Image, ImageDraw, ImageFont
 from ldap3 import Server, Connection
 from pyodbc import connect
-
-
+from os import listdir, mkdir, remove, path as ospath
 
 time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
+base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+dir = ospath.join(base_dir, 'rhdevel')
 
-dir_template_all_names =  r'P:\SEA\rh_devel\template_all_names.png'
-dir_template_only_name =  r'P:\SEA\rh_devel\template_only_name.png'
-dir_template_all_day = r'P:\SEA\rh_devel\template_all_day.png'
+dir_template_all_names =  ospath.join(dir, 'template_all_names.png')
+dir_template_only_name =  ospath.join(dir, 'template_only_name.png')
+dir_template_all_day =  ospath.join(dir,'template_all_day.png')
 Email_sender = "rh@a1.ind.br"
-path_templates = r"P:\SEA\rh_devel"
-path_mes = path_templates+r"\mensal"
-path_dia = path_templates+r"\diario"
-path_pessoa = path_templates + r"\pessoal"
-dir_db = path_templates + r"\data_db.txt"
+path_mes =  ospath.join(dir, "mensal")
+path_dia =  ospath.join(dir, "diario")
+path_pessoa =  ospath.join(dir, "pessoal")
+dir_db =  ospath.join(dir, "data_db.txt")
 email_geral = [] #, "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
                     #"claudemir.martinelli@a1.ind.br", "montagem@a1.ind.br"]
 
