@@ -70,6 +70,7 @@ BEGIN
 		tb_tc_id INT PRIMARY KEY IDENTITY(1,1),
 		tb_tc_nome VARCHAR(5),
 		tb_tc_desc VARCHAR(200)
+		CONSTRAINT ak_tb_tipo_cabo UNIQUE(tb_tc_nome)   
 	)
 END
 GO
