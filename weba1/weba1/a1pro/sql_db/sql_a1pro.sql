@@ -107,8 +107,8 @@ BEGIN
 	CREATE TABLE tb_alimentador(
 		tb_ali_id INT PRIMARY KEY IDENTITY(1,1),
 		tb_ali_id_sub_area INT NOT NULL,
-		tb_ali_id_fos INT NOT NULL,
-		tb_ali_id_stt INT NOT NULL,
+		tb_ali_id_fos INT,
+		tb_ali_id_stt INT,
 		tb_ali_tipo VARCHAR(10) CHECK(tb_ali_tipo IN('trafo', 'painel')),
 		tb_ali_nome VARCHAR(10) NOT NULL,
 		tb_ali_desc VARCHAR(100) NOT NULL,
@@ -165,15 +165,18 @@ IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='tb_carga' and xtype='U')
 BEGIN
 	CREATE TABLE tb_carga(
 		tb_carga_id INT PRIMARY KEY IDENTITY(1,1),
-		tb_carga_id_fos INT NOT NULL,
+		tb_carga_id_fos INT ,
+		tb_carga_id_sub_area INT NOT NULL,
+		tb_carga_id_stt INT,
 		tb_carga_potencia FLOAT NOT NULL,
 		tb_carga_tensao FLOAT NOT NULL,
 		tb_carga_corrente FLOAT NOT NULL,
 		tb_carga_nome VARCHAR(10) NOT NULL,
 		tb_carga_fabricante VARCHAR(20) NOT NULL,
 		tb_carga_rev VARCHAR(5) NOT NULL,
-		CONSTRAINT fk_fos_carga FOREIGN KEY (tb_carga_id_fos) REFERENCES tb_funcao_os(tb_fos_id)
-
+		CONSTRAINT fk_fos_carga FOREIGN KEY (tb_carga_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
+		CONSTRAINT fk_sa_carga FOREIGN KEY (tb_carga_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id),
+		CONSTRAINT fk_stt_carga FOREIGN KEY (tb_carga_id_stt) REFERENCES tb_status(tb_stt_id)
 	)
 END
 GO
