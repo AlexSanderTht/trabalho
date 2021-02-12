@@ -33,12 +33,12 @@ class Query:
             Lista de colunas da tabela.
         table_son : dict, optional
             Dicionário contendo como chave o nome da tabela filha e respectiva chave estrangeira. {'tb_login':'tb_cd_id'}
+            Se a tabela tiver files o elemento não é deletado
         inner_tables : str, optional
             String contendo a as tabelas conectadas.
 
         """
-        self.con = connect(con)
-        self.cursor = self.con.cursor()
+        self.connector = con
         self.table = table
         self.primary_key = primary_key
         self.unique_keys = unique_keys
@@ -52,30 +52,33 @@ class Query:
         """
         Executa a query fornecida.
         """
-        self.cursor.execute(query)
-        self.con.commit()
+        con = connect(self.connector)
+        cursor = con.cursor()
+        cursor.execute(query)
+        con.commit()#
+        con.close()
 
     def select_one(self, query):
         """
         Retorna uma linha do dado encontrado.
         """
-        self.cursor.execute(query)
-        data = self.cursor.fetchone()
+        con = connect(self.connector)
+        cursor = con.cursor()
+        cursor.execute(query)
+        data = cursor.fetchone()#
+        con.close()
         return data
 
     def select_all(self, query):
         """
         Retorna todas as linhas do dado encontrado.
         """
-        self.cursor.execute(query)
-        data = self.cursor.fetchall()
+        con = connect(self.connector)
+        cursor = con.cursor()
+        cursor.execute(query)
+        data = cursor.fetchall()#
+        con.close()
         return data
-
-    def close(self):
-        """
-        Encerra a conexão com o banco.
-        """
-        self.con.close()
 
     def check_keys(self, data):
         """
@@ -142,8 +145,7 @@ class Query:
         table_son_len = 0
         for table_son_name, foreign_key in self.table_son.items():
             table_son_query = f'SELECT * FROM {table_son_name} WHERE {foreign_key} = {self.id}'
-            self.cursor.execute(table_son_query)
-            table_son_len = len(self.cursor.fetchall())
+            table_son_len = len(self.select_all(table_son_query))
             if table_son_len:
                 break
         if not table_son_len:
@@ -155,12 +157,14 @@ class Query:
             status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'
         return status
 
-    def create_select(self, search_where={}):
+    def create_select(self, columns=[], search_where={}):
         """
         Cria a query de select all.
 
         Parameters
         ----------
+        columns : list, optional
+            Colunas que serão selecionadas. ['tb_cadastro.tb_cd_name']
         search_where : dict, optional
             Dicionário contendo como chave a tabela e coluna de busca e o valor buscado. {'tb_cadastro.tb_cd_col1':3}
 
@@ -177,7 +181,14 @@ class Query:
             where_string = f'where {where_string[:-5]}'
             if wrong_tables:
                 raise Exception(f'As seguintes tabelas não foram encontradas {wrong_tables}')
-        select_query = f'select * from {self.inner_tables} {where_string}'
+        select_string = ''
+        if columns:
+            for column in columns:
+                select_string += f'{column}, '
+            select_string = select_string[:-2]
+        else:
+            select_string = '*'
+        select_query = f'select {select_string} from {self.inner_tables} {where_string}'
         data = self.select_all(select_query)
         return data
     

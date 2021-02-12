@@ -1,9 +1,12 @@
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
-    var query = '';
-    var list_id = '';
+    var search = '';
+    var table = '';
+    var columns = '';
     if (element_id == 'os-type' || element_id == 'pro-os'){
-        query = 'select tb_os_num from dbo.tb_os_projeto';
+        search = JSON.stringify({});
+        table = 'TbOsProjeto';
+        columns = JSON.stringify(['tb_os_projeto.tb_os_p_num'])
     }
     else if(element_id == 'area-type' || element_id == 'pro-area')
     {
@@ -24,15 +27,16 @@ function list_options(element_id) {
         url: "a1pro_select_insert",
         dataType: 'json',
         data: {
-            'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
-            'query': query,
+            'search': search,
+            'table': table,
+            'columns': columns,
         }
     }).done(function( data ) {
         console.log(data)
         var options='';
         for (i in data)
         {
-            options += '<option value='+data[i][1]+'>'+data[i][1]+'</option>';
+            options += '<option value='+data[i][0]+'>'+data[i][0]+'</option>';
         }
         document.getElementById(list_id).innerHTML = options;
     });
@@ -40,9 +44,13 @@ function list_options(element_id) {
 
 function selected_option(element_id, option_value) {
     //Apresenta os dados cadastrados conforme seleção.
-    var query = '';
+    var search = '';
+    var table = '';
+    var columns = '';
     if (element_id == 'os-type' || element_id == 'pro-os'){
-        query = JSON.stringify({'tb_os_projeto.tb_os_p_id_os':option_value});
+        search = JSON.stringify({'tb_os_projeto.tb_os_p_num':option_value});
+        table = 'TbOsProjeto';
+        columns = JSON.stringify([])
     }
     else if (element_id == 'area-type'){
         query = "select * from dbo.tb_area where dbo.tb_area.tb_area_nome = "+"'"+option_value+"'";
@@ -55,10 +63,12 @@ function selected_option(element_id, option_value) {
         url: "a1pro_select_insert",
         dataType: 'json',
         data: {
-            'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
-            'search': query,
+            'search': search,
+            'table': table,
+            'columns': columns,
         }
     }).done(function( data ) {
+        console.log(data)
         if (element_id == 'os-type'){
             document.getElementById('os-num').value = data[0][1];
             document.getElementById('os-client').value = data[0][2];
