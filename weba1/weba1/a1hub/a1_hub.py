@@ -1,7 +1,7 @@
 from pyodbc import connect
 from pandas import DataFrame
 from datetime import datetime
-from weba1.weba1.a1ferramentas_a1_verify_pnc import ar
+from weba1.a1ferramentas_a1_verify_pnc import ar
 from celery import shared_task
 
 class A1Hub():
@@ -30,7 +30,6 @@ class A1Hub():
         self.cursor = self.con_intra.cursor()  # Cria cursor de comunicação com o banco acima
         self.rel_contrato()
         dados_hora = self.cons_ft()
-        print(dados_hora)
         return dados_hora
 
     def query_intra(self,qr,one=None):
@@ -58,12 +57,13 @@ class A1Hub():
 
 
     def cons_ft(self):
+        qr = f"SELECT tb_os_num_os FROM tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_trab_concluido = 'n' AND tb_os_exibir = 'sim'"
+        list_os_gestor = [os[0] for os in self.query_intra(qr)] #Lista de todas as OS ativas não concluidas
         nw = datetime(datetime.today().year, datetime.today().month, 1)  # Recebe a data do primeiro dia do mês atual
         dict_total = dict(); dict_work = dict()
         for gestor in self.list_rel: #Para cada elemento da lista de gestores
             for g in gestor: #Para cada gestor no dicionário de gestores
                 list_subs = []; list_work = [] # Lista de subordinados deve conter pessoa, os, dia e horas do dia
-                list_os_gestor = [os[0] for os in self.query_intra(f"SELECT tb_os_num_os FROM tb_os WHERE tb_os_id_cadastro_geral = {g} AND tb_os_status LIKE '%Ativo'")]
                 for user in gestor[g]: #Para cada usuário do gestor 'g'
                     #Selecionar as horas e a OS do banco de dados (tb_ficha_tempo) onde o usuário deter aquele ID e a data for do mês atual. Recebendo valores de data, horas e ID_os
                     fichas_tempo =  self.query_intra(f"SELECT tb_ft_horas,tb_ft_id_os,tb_ft_data FROM tb_ficha_tempo WHERE tb_ft_id_cg = '{user[0]}' AND tb_ft_data >= '{nw}'")
@@ -79,6 +79,6 @@ class A1Hub():
                     list_work.append([self.dict_nomes[user[0]],user[1],horas])
 
                 dict_total[g] = DataFrame(list_subs,columns=['Colaborador','OS','Data','Horas Contrato','Horas Apontadas']) #Usado para relatório mensal
-                dict_work[g] = [DataFrame(list_work,columns=['Colaborador','Data_Fim','Horas Contrato']),list_os_gestor] #Usado para workload
+                dict_work[g] = DataFrame(list_work,columns=['Colaborador','Data_Fim','Horas Contrato']) #Usado para workload
 
-        return dict_total,dict_work
+        return dict_total,dict_work,list_os_gestor

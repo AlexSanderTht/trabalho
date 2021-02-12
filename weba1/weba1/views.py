@@ -26,6 +26,7 @@ from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a cl
 from .a1ferramentas_a1templates import cria_template
 from .models import cons_tipos, update_task_worker, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
+from .a1hub.a1_hub import A1Hub
 from datetime import datetime
 
 
@@ -425,4 +426,18 @@ def cad_templates(requests):
             return render(requests, 'a1templates.html', dict_values)
         print(requests.session.get('context')['image'])
         return render(requests, 'a1templates.html',{'image':requests.session.get('context')['image']})
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def a1_hub_worload(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+        dt,dados,list_os_gestor = A1Hub.__call__(A1Hub())
+        return render(requests, 'a1hub_workload.html',{'pessoas':dados,'os':list_os_gestor})
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def a1_hub_dash(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+        dt,dados,list_os_gestor = A1Hub.__call__(A1Hub())
+        return render(requests, 'a1hub_workload.html',{'pessoas':dados,'os':list_os_gestor})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
