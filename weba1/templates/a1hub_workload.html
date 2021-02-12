@@ -236,11 +236,12 @@
                         <tbody>
                             <tr>
                                 <td><input type="time" ></td>
-                                <td><datalist id="tipo_docs">
-                                        {% for x in list_type %}
-                                            <option value="{{ x }}">{{ x }}</option>
-                                        {% endfor %}
+                                <td><datalist id="list_os" name="os">
+                                    {% for x in all_os %}
+                                        <option value="{{ x }}">{{ x }}</option>
+                                    {% endfor %}
                                 </datalist></td>
+                                <td><button type="submit" style="background-color:#ffbe47;" id="lanc" class="subscribe btn btn-warning  rounded-pill shadow-sm"></button>Lançar</td>
                             </tr>
                         </tbody>
 
@@ -263,6 +264,8 @@
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
         <script type="text/javascript">
+            var all_os = {{ os }};
+
             $(document).ready(function() {
             var table = $('#example');
 
