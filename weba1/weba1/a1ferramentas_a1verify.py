@@ -28,17 +28,19 @@ def verify_text(t,arquivo_pdf):
         Status da verificação
     """
     # Lista das POUCAS exceções
-    lista_ex = ["Valvula", "Válvula", "Valv", "valv", "válv", "Instrumento", "Medidor", "Placa", "handhebel",
+    lista_ex = ["Valvula", "Válvula", "Valv", "valv", "válv", "Instrumento", "Medidor", "Placa", "handhebel","Vélvula",
                 "Handhebel", "Manometro", "Carretel","Klappe", "Schieberventil","Needlevalve", "Alavanca","Purgador",
                 "tomada", "manômetro", "Manômetro", "instrumento", "amostrador", "Amostrador", "placa", "klapppe",
                 "schieberventil", "medidor", "Sight", "sight", "Indicador", "indicador", "Indicator", "indicator",
                 "Pressure", " Air ", "TE, ", "Sifao", "CERLIC", "sifão", "sifao", "Sifão", "Temperature", "temperature",
                 "Sampling,BTG", "Conexão", "140BW", "conexao", "conexão", "Conexão", "Amostrador,BTG", "Purgador,T",
-                "Air_valve,FL,", "Purgador,FL,", "purgador,", "Filtro", "filtro", "Strainer,FL", "Strainer,T",
+                "Air_valve,FL,", "Purgador,FL,", "purgador,", "Filtro", "filtro", "Strainer,FL", "Strainer,T","vélvula",
                 "strainer", "Dreiwegventil","HandhebeL", "Venda","Purgador,W", "Tomada","Sampling,NOVE", "Vvula",
                 "Handratt,GS", "handrat", "dreiwegventil", "Vohuda", "Vélyula", "Véivula", "Vando", "Volvo", "Vhuda",
                 "Dreiwegventil", "Vanda", "Vinda", "Wivula", "Votuda", "Vohnda", "Véhuda", " Retenção ", "Vobvula",
-                "Vélvula", "Vólvula", "Volvda","Retenção", "Esfera", "Borboleta", "Alavanca", "vélvula", "Vólvua"]
+                "Vélvula", "Vólvula", "Volvda","Retenção", "Esfera", "Borboleta", "Alavanca", "vélvula", "Vólvua",
+                "vélvulo","Vélvulo","Válvulo","válvulo","Vólvulo","volvulo","vélyulo","Vélyulo","Vályulo","vályulo",
+                "Vólyulo","volyulo"]
     # Lista dos possiveis códigos zerados
     lista_z = ["000000000", "00000000", "0000000", "000000", "D00000", "0D000000", "00D00000", "0DOD000", "0DOOD00",
                "0O00DOO", "O00000", "00000","OD0000", "00000D", "D0O0D", "OOO0D", "DDD0", "OD0OD", "00O0O", "D0D00",
