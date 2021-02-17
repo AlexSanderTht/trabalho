@@ -4,8 +4,7 @@ Created on Wed Feb 10 08:59:58 2021
 
 @author: doglas.anjos
 """
-from .query import Query
-from pyodbc import conect, IntegrityError
+from query import Query
 
 
 class Table:
@@ -61,6 +60,12 @@ class Table:
         else:
             return ValueError("Valor de table_name inválido")
         
+tb_area_dict = {'tb_area_id_os_p':'NULL', 'tb_area_desc':'NULL', 'tb_area_nome':'NULL'}
+tb_os_projeto_dict = {'tb_os_p_num':'NULL', 'tb_os_p_id_os':'NULL', 'tb_os_p_num_proj':'NULL',
+                      'tb_os_p_desc_proj':'NULL', 'tb_os_p_cliente':'NULL', 'tb_os_p_uni_fabril':'NULL',
+                      'tb_os_p_path':'NULL', 'tb_os_p_caracter_tag':'NULL', 'tb_os_p_cod_cliente':'NULL'}
+
+
 class TbArea(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -68,7 +73,7 @@ class TbArea(Query):
         self.unique_keys = ['tb_area_id_os_p','tb_area_nome']
         self.table = 'tb_area'
         self.data = data 
-        self.default_keys = ['tb_area_id','tb_area_id_os_p', 'tb_area_desc', 'tb_area_nome']
+        self.default_keys = ['tb_area_id_os_p', 'tb_area_desc', 'tb_area_nome']
         self.table_son = {'tb_sub_area':'tb_sub_area_id_area'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_area INNER JOIN tb_os_projeto ON tb_area.tb_area_id_os_p = tb_os_projeto.tb_os_p_id'
@@ -91,7 +96,7 @@ class TbOsProjeto(Query):
         self.primary_key = 'tb_os_p_id'
         self.unique_keys = ['tb_os_p_id_os']
         self.table = 'tb_os_projeto'
-        self.default_keys = ['tb_os_p_id', 'tb_os_p_num', 'tb_os_p_id_os', 'tb_os_p_desc', 'tb_os_p_projeto', 'tb_os_p_cliente',
+        self.default_keys = ['tb_os_p_num', 'tb_os_p_id_os', 'tb_os_p_num_proj', 'tb_os_p_projeto', 'tb_os_p_cliente', 'tb_os_p_desc_proj',
                              'tb_os_p_uni_fabril', 'tb_os_p_path', 'tb_os_p_caracter_tag', 'tb_os_p_cod_cliente']
         self.data = self.check_keys(data)
         self.table_son = {'tb_area':'tb_area_id_os_p'}
