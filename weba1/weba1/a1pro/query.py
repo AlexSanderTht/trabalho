@@ -98,6 +98,8 @@ class Query:
         """
         Busca o id do elemento criado
         """
+        if not self.primary_key or not self.table:
+            return None
         where_string = ''
         for unique_key in self.unique_keys:
             where_string += f"{unique_key} = '{self.data.get(unique_key, '')}' AND "
