@@ -355,10 +355,6 @@ def robodoc_dash(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
-def a1pro(requests):
-    return render(requests, 'A1Pro.html')
-
-
 def completa_tip(requests):
     """
     Recebe uma string com o típico incompleto e retorna as próximas opções de letras
