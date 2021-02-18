@@ -5,23 +5,34 @@ Created on Tue Jan 12 10:14:23 2021
 @author: doglas.anjos
 """
 DB_SQL_SERVER ="DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3"
-DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=maria.a1.ind.br;DATABASE=db_a1_pro_migrate;USER=root;PASSWORD=lembrei"
+DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=maria.a1.ind.br;DATABASE=db_a1_pro_export;USER=root;PASSWORD=lembrei"
+DB_MYSQL_INTRA = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=maria.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
 import pyodbc
 import query as q
+from tables import Table
+import tables as t
 
 
-'''
 def Importacao_os():
     my_sql_con = q.Query(DB_MYSQL)
+    my_sql_con_intra = q.Query(DB_MYSQL_INTRA)
     sql_server_con = q.Query(DB_SQL_SERVER)
     
-    query_my_sql = "USE db_a1_pro_export"
-    my_sql_con.insert(query_my_sql)
-    query_my_sql = "SELECT os_numero AS numero, os_projeto AS nome, os_cliente AS cliente, os_unid_fabril AS fabr, os_cod_cliente AS cod,"\
-    "os_caracter_tag AS tag, os_caminho AS caminho FROM j_os ORDER BY numero"
-    list_os = my_sql_con.select(query_my_sql)
     
-    for os_numero, projeto, cliente, fabrica, cod_cliente, tag, caminho in list_os:
+    query_my_sql = "SELECT os_numero AS numero, os_projeto AS nome, os_numero_projeto as num_proj, os_cliente AS cliente, os_unid_fabril AS fabr, os_cod_cliente AS cod,"\
+    "os_caracter_tag AS tag, os_caminho AS caminho FROM j_os ORDER BY numero"
+    list_os = my_sql_con.select_all(query_my_sql)
+    #list_os = [['NULL',os[1],os[2],os[3],os[4],os[5],os[6],os[7]] if not(os[0]) else [os[0],os[1],os[2],os[3],os[4],os[5],os[6],os[7]] for os in list_os]
+    
+    for os_numero, projeto, num_proj, cliente, fabrica, cod_cliente, tag, caminho in list_os:
+        query_my_sql = f"SELECT tb_os_id FROM tb_os WHERE tb_os_num_os = {os_numero}"
+        
+        id_tb_os = my_sql_con_intra.select_one(query_my_sql)
+        if id_tb_os:
+            id_tb_os = id_tb_os[0]
+        else:
+            id_tb_os = 0
+        '''
         query = "USE [db_a1pro]"
         sql_server_con.insert(query)
         try: 
@@ -33,6 +44,23 @@ def Importacao_os():
                 f" tb_os_caracter_tag = '{tag}', tb_os_path = '{caminho}' WHERE tb_os_num = {os_numero}"
             sql_server_con.insert(query)
         '''
+        if os_numero==2123:
+            print('oi')
+            
+        os_dict = Table.create_table({},'TbOsProjeto').create_dict()
+        os_dict['tb_os_p_num'] = os_numero
+        os_dict['tb_os_p_id_os'] = id_tb_os
+        os_dict['tb_os_p_num_proj'] = num_proj
+        os_dict['tb_os_p_desc_proj'] = projeto
+        os_dict['tb_os_p_cliente'] = cliente
+        os_dict['tb_os_p_uni_fabril'] = fabrica
+        os_dict['tb_os_p_path'] = caminho
+        os_dict['tb_os_p_caracter_tag'] = tag
+        os_dict['tb_os_p_cod_cliente'] = cod_cliente 
+        table_os = Table.create_table(os_dict,'TbOsProjeto')
+        table_os.create_insert()
+
+
 def Importacao_area_sub():
     my_sql_con = q.Query(DB_MYSQL)
     sql_server_con = q.Query(DB_SQL_SERVER)

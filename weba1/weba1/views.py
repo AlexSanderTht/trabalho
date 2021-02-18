@@ -9,14 +9,11 @@ from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
 import os
 from django.core.files.storage import FileSystemStorage
-from django.contrib import messages
 from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
-from celery import shared_task
-from .celery_setup import app
 from datetime import datetime
-from json import dumps, loads
+from json import loads
 from pandas import DataFrame
 
 from .task_test import go_to_sleep
@@ -27,10 +24,9 @@ from .a1ferramentas_a1rev_pdf import compare_path
 from .a1ferramentas_a1tip import tip
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a classe do list_doc
-from .a1ferramentas_a1templates import cria_template
-from .models import cons_tipos, update_task_worker, dashboards_data, get_history
+from .models import cons_tipos, dashboards_data, get_history
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
-from .a1pro.query import Query
+from .a1pro.tables import Table
 
 
 def upload(path):
@@ -404,44 +400,32 @@ def convertdocs(requests):
 
 def a1pro_select_insert(requests):
     if requests.method == 'GET':
-        con = requests.GET.get('con')
-        query = requests.GET.get('query')
-        query_con = Query(con)
-        data = query_con.select_all(query)
-        query_con.close()
+        search = loads(requests.GET.get('search'))
+        columns = loads(requests.GET.get('columns'))
+        table = requests.GET.get('table')
+        data = Table.create_table({}, table).create_select(columns, search)
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     elif requests.method == 'POST':
-        con = requests.POST.get('con')
         data = loads(requests.POST.get('data'))
-        unique_key = requests.POST.get('unique_key')
-        owner_data = loads(requests.POST.get('owner_data'))
         table = requests.POST.get('table')
-        query_con = Query(con)
-        status = query_con.create_insert(table, unique_key, data, owner_data)
-        query_con.close()
+        status = Table.create_table(data, table).create_insert()
         return JsonResponse({'status':status})
 
 def a1pro_exclude(requests):
     if requests.method == 'POST':
-        con = requests.POST.get('con')
-        table_key = requests.POST.get('table_key')
-        table_value = requests.POST.get('table_value')
         table = requests.POST.get('table')
-        table_id_column = requests.POST.get('table_id_column')
-        list_table_son = loads(requests.POST.get('list_table_son'))
-        query_con = Query(con)
-        status = query_con.create_exclude(table, table_id_column, table_key, table_value, list_table_son)
-        query_con.close()
+        data = loads(requests.POST.get('data'))
+        status = Table.create_table(data, table).create_delete()
         return JsonResponse({'status': status})
 
 
 def a1pro_export_data(requests):
     if requests.method == 'GET':
-        con = requests.GET.get('con')
-        query = requests.GET.get('query')
-        query_con = Query(con)
-        data = query_con.select_all(query)
-        query_con.close()
+        table = requests.GET.get('table')
+        search = requests.GET.get('search', {})
+        if search:
+            search = loads(search)
+        data = Table.create_table({}, table).create_select(search)
         data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
         tmp = create_path()
         file = os.path.join(tmp, 'query.xlsx')
