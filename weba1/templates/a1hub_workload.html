@@ -11,13 +11,11 @@
         <script src="{% static 'js/scripts.js' %}"></script>
         <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-        <link href='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.css' type='text/css' rel='stylesheet'>
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
-        <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
         <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
         <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-        <link rel="stylesheet" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css">
         <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
         <script src="{% static 'js/teste.js' %}"></script>
         <style type="text/css">
@@ -39,8 +37,11 @@
                 left:0;
                 right:0;
                 bottom:0;
+                top:0;
                 width:250px;
-                height:100px;
+                height:150px;
+                margin: 0px;
+                padding: 0;
             }
 
             #semana_0 {
@@ -50,7 +51,6 @@
                 left:0;
                 bottom:0;
                 height: 100%;
-                z-index:-1
             }
 
 
@@ -79,6 +79,25 @@
                 height: 100%;
                 width: 100%;
                 background-color: green;
+            }
+
+            table {
+                font-family: arial, sans-serif;
+                border-collapse: collapse;
+                width: 100%;
+            }
+
+            td, th {
+                border: 1px solid #dd00dd;
+                text-align: left;
+                padding: 8px;
+                cursor: pointer;
+                background-color: #fff;
+            }
+
+            .highlight {
+                background-color: #0cc !important;
+                border: #0cc;
             }
 
         </style>
@@ -230,22 +249,31 @@
                     <br>
 
                     <center><table class="table table-bordered" id="example" style=""></table></center>
-
-                    <table class="table">
-
-                        <tbody>
-                            <tr>
-                                <td><input type="time" ></td>
-                                <td><datalist id="list_os" name="os">
-                                    {% for x in all_os %}
-                                        <option value="{{ x }}">{{ x }}</option>
-                                    {% endfor %}
-                                </datalist></td>
-                                <td><button type="submit" style="background-color:#ffbe47;" id="lanc" class="subscribe btn btn-warning  rounded-pill shadow-sm"></button>Lançar</td>
-                            </tr>
-                        </tbody>
-
-                    </table>
+                    <br>
+                    <center>
+                        <div class="card mb-4" style="background: #f5f5f5; border: none">
+                            {% csrf_token %}
+                            <div class="row" style="alignment: center">
+                                <div class="col-6 col-sm" style="alignment: center">
+                                    <label for="description">Horas Semanais</label><br>
+                                    <input type="time" style="text-align: center;">
+                                </div>
+                                <div class="col-6 col-sm" style="alignment: center">
+                                    <label for="description">Ordem de Serviço (OS)</label><br>
+                                    <input type="text" list="lista_os" name="list_os" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
+                                    <datalist id="lista_os">
+                                        {% for x in list_os %}
+                                            <option value="{{ x }}">{{ x }}</option>
+                                        {% endfor %}
+                                    </datalist>
+                                </div>
+                                <div class="col-6 col-sm" style="alignment: center">
+                                    <label for="description"> Adicionar Horas </label><br>
+                                    <button type="submit" text="Lançar" style="background-color:#ffbe47;height: 40px;width: 50px" id="lanc" class="subscribe btn btn-warning  rounded-pill shadow-sm">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </center>
 
                     <div style="clear: both"></div>
                         <center><p>Dúvidas? Entrar em contato..</p></center>
@@ -264,26 +292,37 @@
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
         <script type="text/javascript">
-            var all_os = {{ os }};
 
-            $(document).ready(function() {
-            var table = $('#example');
+            $(document).ready(function () {
+                var isMouseDown = false;
+                var lastTr = -1;
 
+                $('body').mousedown(function() {
+                    isMouseDown = true;
+                    $('td').removeClass('.highlight');
+                })
+                .mouseup(function() {
+                    isMouseDown = false;
+                });
 
-            $('#example tbody').on( 'click', 'tr', function () {
-                if ( $(this).hasClass('selected') ) {
-                    $(this).removeClass('selected');
-                }
-                else {
-                    table.$('tr.selected').removeClass('selected');
-                    $(this).addClass('selected');
-                }
-            } );
+                $(table).hover(function(){
+                    var ctr = $(this).closest('tr').index();
+                    lastTr = lastTr === -1 ? ctr : lastTr;
 
-            $('#button').click( function () {
-                table.row('.selected').remove().draw( false );
-                } );
-            } );
+                    if (isMouseDown)
+                        if (lastTr !== ctr)
+                            $('td').removeClass('.highlight');
+                        else
+                            $(this).addClass(".highlight");
+
+                    lastTr = $(this).closest('tr').index();
+                });
+
+                $(table).click(function(){
+                    $(this).toggleClass('.highlight');
+                });
+            });
+
 
             var header = `
                          <thead>
@@ -300,8 +339,21 @@
 
             var table = document.getElementById("example");
             table.insertAdjacentHTML('afterbegin',header);
+            //Variáveis dos dados das pessoas
+            var colab = []; //Lista dos nomes dos colaboradores
+            {% for pessoa in pessoas %}
+                colab.push("{{ pessoa }}") //Popula a lista com os dados do back-end
+            {% endfor %}
+            var data_fim = []; //Cria lista da data de fim de contrato de cada subordinado
+            {% for fim in datas_fim %}
+                data_fim.push("{{ fim }}") //Popula a lista com os dados do back-end
+            {% endfor %}
+            var h_dia = []; //Cria lista de horas diárias por pessoa
+            {% for horas in h_dia %}
+                h_dia.push("{{ horas }}") //Popula a lista com os dados do back-end
+            {% endfor %}
 
-            function myCreateFunction(percent) {
+            function myCreateFunction(percent,pessoa,fim,horas) {
                 var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
                 var cell1 = row.insertCell(0);
                 var cell2 = row.insertCell(1);
@@ -309,13 +361,14 @@
                 var cell4 = row.insertCell(3);
                 var cell5 = row.insertCell(4);
                 var cell6 = row.insertCell(5);
+
                 cell1.innerHTML = `
-                                 <div class="progress" style="width: 150px">
+                                 <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center">
                                     <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: `+percent+`%; position: center" aria-valuenow="`+ percent +`" aria-valuemin="0" aria-valuemax="100">`+percent+`%</div>
                                 </div>
                 `;
                 cell1.style.verticalAlign="center";
-                cell2.innerHTML = "<div> <center><label style='width: 150px;vertical-align: center'>NEW CELL2</label></center></div>";
+                cell2.innerHTML = "<div> <center><label style='width: 150px;vertical-align: center;horiz-align: center'>"+pessoa+"<br><strong>"+fim+"</strong><br>"+horas+"</label></center></div>";
                 cell2.style.verticalAlign="center";
                 cell3.innerHTML = `
                                 <div id='container'>
@@ -351,8 +404,8 @@
                 document.getElementById("example").deleteRow(0);
             }
 
-            for (var i = 1; i < 4; i++) {
-                myCreateFunction(i*30);
+            for (var i = 1; i < colab.length+1; i++) {
+                myCreateFunction(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1]);
             }
 
         </script>

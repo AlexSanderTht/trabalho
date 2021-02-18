@@ -7,6 +7,7 @@ Created on Thu Feb 13 14:22:47 2020
 from pandas import ExcelFile
 from pyodbc import connect
 
+    
 def material_weight(path): #Recebe códigos egera planilha no caminho fornecido
     conn = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
     cur = conn.cursor()
@@ -175,6 +176,7 @@ def update_db_materials(file,db):
                 print(Ex)
         
     con.commit()
+    con.close()
         
 def insert_db_materials(file):
     pd_wb = ExcelFile(file)
