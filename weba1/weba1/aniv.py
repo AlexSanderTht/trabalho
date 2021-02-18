@@ -649,7 +649,6 @@ def fluxo_principal(gerado_mes):
                 """
 
                 result = mysql_conn.select(query)
-
                 if not result:
                     continue
                 else:
@@ -715,9 +714,7 @@ def fluxo_principal(gerado_mes):
         email_sender(path, [email], subject_pessoa)
 
 @shared_task(bind=True, name='weba1.aniver')
-
 def main(self):
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")))
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
-

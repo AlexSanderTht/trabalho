@@ -9,12 +9,13 @@ from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
 from os import path as ospath
 from django.core.files.storage import FileSystemStorage
-from django.contrib import messages
 from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
-from celery import shared_task
-from .celery_setup import app
+from datetime import datetime
+from json import loads
+from pandas import DataFrame
+
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -29,6 +30,7 @@ from .models import (cons_tipos, update_task_worker, dashboards_data, get_histor
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from datetime import datetime
 from json import loads
+from .a1pro.tables import Table
 
 
 def upload(path):
@@ -393,6 +395,7 @@ def convertdocs(requests):
         return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+
 def up_template(requests): #Realiza upload do template submetido ao dropzone
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
@@ -427,6 +430,7 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
         return render(requests, 'a1templates_up.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+
 def cad_templates(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
@@ -444,4 +448,51 @@ def cad_templates(requests):
                 return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates_up.html', dict_values)
         return render(requests, 'a1templates.html',dict_values)
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def a1pro_select_insert(requests):
+    if requests.method == 'GET':
+        search = loads(requests.GET.get('search'))
+        columns = loads(requests.GET.get('columns'))
+        table = requests.GET.get('table')
+        data = Table.create_table({}, table).create_select(columns, search)
+        return JsonResponse({x:list(data[x]) for x in range(len(data))})
+    elif requests.method == 'POST':
+        data = loads(requests.POST.get('data'))
+        table = requests.POST.get('table')
+        status = Table.create_table(data, table).create_insert()
+        return JsonResponse({'status':status})
+
+def a1pro_exclude(requests):
+    if requests.method == 'POST':
+        table = requests.POST.get('table')
+        data = loads(requests.POST.get('data'))
+        status = Table.create_table(data, table).create_delete()
+        return JsonResponse({'status': status})
+
+
+def a1pro_export_data(requests):
+    if requests.method == 'GET':
+        table = requests.GET.get('table')
+        search = requests.GET.get('search', {})
+        if search:
+            search = loads(search)
+        data = Table.create_table({}, table).create_select(search)
+        data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
+        tmp = create_path()
+        file = ospath.join(tmp, 'query.xlsx')
+        data.to_excel(file, index=False, header=False)
+        file = open(file, 'rb')
+        return FileResponse(file)
+
+
+def a1pro(requests):
+    #Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            pass   
+        return render(requests, 'a1pro/a1pro.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
