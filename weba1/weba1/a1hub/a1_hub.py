@@ -179,7 +179,7 @@ class A1Hub():
 
         """
 
-        #id_cg = 2691
+        #id_cg = 2691 aaa
         all_os = {row[1] for i, row in dt[id_cg].iterrows()}
         pessoas = {row[0] for i, row in dt[id_cg].iterrows()}
         list_wl_dash = list() #Cria dicionário do workload
@@ -200,7 +200,7 @@ class A1Hub():
 
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
 
-"""
+
 @shared_task(bind=True, base=A1Hub, name='A1Hub.cons_ft')
 def task_consulta_dados(self, *args, **kwargs):
     return self.cons_ft()
@@ -212,4 +212,3 @@ def task_wl_dask_os(self,id_cg,dt, *args, **kwargs):
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_pessoa_dash_ft')
 def task_wl_dash_p(self, id_cg,dt, *args, **kwargs):
     return self.horas_pessoa_dash_ft(id_cg,dt)
-"""
