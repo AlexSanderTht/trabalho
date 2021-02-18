@@ -12,7 +12,7 @@ class Table:
     def create_table(data, table_name):
         conn = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3"
         if table_name == 'TbArea':
-            return TbArea(data,conn )
+            return TbArea(data,conn)
         elif table_name == 'TbSubArea':
             return TbSubArea(data, conn)
         elif table_name == "TbOsProjeto":
@@ -60,13 +60,10 @@ class Table:
         else:
             return ValueError("Valor de table_name inválido")
         
-tb_area_dict = {'tb_area_id_os_p':'NULL', 'tb_area_desc':'NULL', 'tb_area_nome':'NULL'}
-tb_os_projeto_dict = {'tb_os_p_num':'NULL', 'tb_os_p_id_os':'NULL', 'tb_os_p_num_proj':'NULL',
-                      'tb_os_p_desc_proj':'NULL', 'tb_os_p_cliente':'NULL', 'tb_os_p_uni_fabril':'NULL',
-                      'tb_os_p_path':'NULL', 'tb_os_p_caracter_tag':'NULL', 'tb_os_p_cod_cliente':'NULL'}
-
 
 class TbArea(Query):
+    default_keys = ['tb_area_id_os_p', 'tb_area_desc', 'tb_area_nome']
+       
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_area_id'
@@ -76,7 +73,13 @@ class TbArea(Query):
         self.default_keys = ['tb_area_id_os_p', 'tb_area_desc', 'tb_area_nome']
         self.table_son = {'tb_sub_area':'tb_sub_area_id_area'}
         self.id = self.get_element_id()
+        self.default_keys = ['tb_area_id_os_p', 'tb_area_desc', 'tb_area_nome']
         self.inner_tables = 'tb_area INNER JOIN tb_os_projeto ON tb_area.tb_area_id_os_p = tb_os_projeto.tb_os_p_id'
+
+    @staticmethod
+    def create_dict():
+        return {'tb_area_id_os_p':'NULL', 'tb_area_desc':'NULL', 'tb_area_nome':'NULL'}
+        
         
 class TbSubArea(Query):
     def __init__(self, data, conn):
@@ -89,12 +92,17 @@ class TbSubArea(Query):
         self.data = data
         self.id = self.get_element_id()
         self.inner_tables = 'tb_sub_area INNER JOIN tb_area ON tb_area.tb_area_id = tb_sub_area.tb_sub_area_id_area'
-        
+    
+    @staticmethod
+    def create_dict():
+        return {'tb_sub_area_id':'NULL', 'tb_sub_area_id_area':'NULL', 'tb_sub_area_desc': 'NULL', 'tb_sub_area_nome':'NULL'}
+        pass
+    
 class TbOsProjeto(Query):
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_os_p_id'
-        self.unique_keys = ['tb_os_p_id_os']
+        self.unique_keys = ['tb_os_p_num']
         self.table = 'tb_os_projeto'
         self.default_keys = ['tb_os_p_num', 'tb_os_p_id_os', 'tb_os_p_num_proj', 'tb_os_p_projeto', 'tb_os_p_cliente', 'tb_os_p_desc_proj',
                              'tb_os_p_uni_fabril', 'tb_os_p_path', 'tb_os_p_caracter_tag', 'tb_os_p_cod_cliente']
@@ -102,7 +110,13 @@ class TbOsProjeto(Query):
         self.table_son = {'tb_area':'tb_area_id_os_p'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_os_projeto'
-        
+    
+    @staticmethod
+    def create_dict():
+        return {'tb_os_p_num':'NULL', 'tb_os_p_id_os':'NULL', 'tb_os_p_num_proj':'NULL',
+                      'tb_os_p_desc_proj':'NULL', 'tb_os_p_cliente':'NULL', 'tb_os_p_uni_fabril':'NULL',
+                      'tb_os_p_path':'NULL', 'tb_os_p_caracter_tag':'NULL', 'tb_os_p_cod_cliente':'NULL'}
+
 class TbStatus(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -114,6 +128,10 @@ class TbStatus(Query):
         self.table_son = {'tb_alimentador':'tb_alis_id_stt'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_status'
+        
+    @staticmethod
+    def create_dict():
+        return  {'tb_stt_id':'NULL','tb_stt_desc_pt':'NULL', 'tb_stt_desc_en':'NULL', 'tb_stt_nome':'NULL'}
     
 class TbTipoCabo(Query):
     def __init__(self, data, conn):
@@ -126,8 +144,13 @@ class TbTipoCabo(Query):
         self.table_son = {'tb_funcao_geral':'tb_fg_id_tc'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_tipo_cabo'
-        
+    
+    @staticmethod
+    def create_dict():
+        return {'tb_tc_id':'NULL', 'tb_tc_nome':'NULL', 'tb_tc_desc':'NULL'}
+    
 class TbFuncaoGeral(Query):
+    
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_fg_id'
@@ -138,7 +161,11 @@ class TbFuncaoGeral(Query):
         self.table_son = {'tb_funcao_os':'tb_fos_id_fg'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_funcao_geral INNER JOIN tb_tipo_cabo ON tb_funcao_geral.tb_fg_id_tc = tb_tipo_cabo.tb_tc_id'
-
+    
+    @staticmethod
+    def create_dict():
+        return  {'tb_fg_id':'NULL', 'tb_fg_id_tc':'NULL', 'tb_fg_desc':'NULL', 'tb_fg_nome':'NULL'}
+    
 class TbFuncaoOs(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -151,7 +178,10 @@ class TbFuncaoOs(Query):
         self.id = self.get_element_id()
         self.inner_tables = 'tb_funcao_os INNER JOIN tb_funcao_geral ON tb_funcao_geral.tb_fg_id = tb_fos_id_fg'\
                                          'INNER JOIN tb_os_projeto ON tb_fos_id_os_p = tb_os_p_id'    
-                                          
+    @staticmethod
+    def create_dict():
+        return {'tb_fos_id_fg':'NULL', 'tb_fos_id_os_p':'NULL', 'tb_fos_nome':'NULL','tb_fos_id':'NULL', 'tb_fos_desc':'NULL'}
+
 class TbAlimentador(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -166,8 +196,12 @@ class TbAlimentador(Query):
         self.inner_tables = 'tb_alimentador INNER JOIN tb_funcao_os ON tb_funcao_os.tb_fos_id = tb_alimentador.tb_ali_id_fos '\
                                            'INNER JOIN tb_sub_area ON tb_alimentador.tb_ali_id_sub_area = tb_sub_area.tb_sub_area_id'\
                                            'INNER JOIN tb_status on tb_status.tb_stt_id = tb_alimentador.tb_ali_id_stt'
-                                           
-
+    @staticmethod
+    def create_dict():                                  
+        return {'tb_ali_id':'NULL',' tb_ali_id_sub_area':'NULL', 'tb_ali_id_fos':'NULL',' tb_ali_id_stt':'NULL', 'tb_ali_tipo':'NULL',
+                'tb_ali_nome':'NULL' , 'tb_ali_desc':'NULL' , 'tb_ali_fabricante':'NULL', 'tb_ali_local_planta':'NULL' , 'tb_ali_rev':'NULL' ,
+                ' tb_ali_potencia':'NULL' , 'tb_ali_corrente':'NULL' ,' tb_ali_tensao':'NULL' , 'tb_ali_grau_protecao':'NULL'}
+    
 class TbRelAlimentador(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -181,6 +215,10 @@ class TbRelAlimentador(Query):
         self.inner_tables = 'tb_rel_alimentador INNER JOIN tb_rel_alimentador.tb_rela_id_ali = tb_alimentador.tb_ali_id '\
                                                'INNER JOIN tb_rel_alimentador.tb_rela_id_gav = tb_gav.tb_gav_id'
 
+    @staticmethod
+    def create_dict():
+        return {'tb_rela_id_ali':'NULL', 'tb_rela_id_gav':'NULL', 'tb_rela_id':'NULL'}
+    
 class TbCub(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -193,6 +231,10 @@ class TbCub(Query):
         self.id = self.get_element_id()
         self.inner_tables = 'tb_cub INNER JOIN tb_gav ON tb_gav.tb_gav_id_cub = tb_cub.tb_cub_id'
 
+    @staticmethod
+    def create_dict():
+        return {'tb_cub_id':'NULL', 'tb_cub_id_ali':'NULL', 'tb_cub_nome':'NULL'}
+    
 class TbGav(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -204,6 +246,10 @@ class TbGav(Query):
         self.table_son = {'tb_rel_alimentador': 'tb_rela_id_gav', 'tb_rel_motor_acess':'tb_rca_id_gav_destino', 'tb_rel_carga_acess': 'tb_rca_os_id_gav_destino', 'tb_rel_carga_sinais':'tb_rcs_id_gav_destino'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_gav INNER JOIN tb_cub ON tb_cub.tb_cub_id = tb_gav.tb_gav_id_cub'
+
+    @staticmethod
+    def create_dict():
+        return {'tb_gav_id':'NULL', 'tb_gav_id_cub':'NULL', 'tb_gav_nome':'NULL'}
 
 class TbRelCarga(Query):
     def __init__(self, data, conn):
@@ -217,7 +263,11 @@ class TbRelCarga(Query):
         self.id = self.get_element_id()
         self.inner_tables = 'tb_rel_carga INNER JOIN tb_carga ON tb_rel_carga.tb_relc_id_carga = tb_carga.tb_carga_id'\
                                          'INNER JOIN tb_gav ON tb_rel_carga.tb_relc_id_gav = tb_gav.tb_gav_id'
-               
+    
+    @staticmethod
+    def create_dict():               
+        return {'tb_relc_id':'NULL', 'tb_relc_id_carga':'NULL', 'tb_relc_id_gav':'NULL'}
+
 class TbCarga(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -234,6 +284,12 @@ class TbCarga(Query):
                                            'INNER JOIN tb_sub_area ON tb_carga.tb_carga_id_sub_area = tb_sub_area.tb_sub_area_id'\
                                            'INNER JOIN tb_status ON tb_status.tb_stt_id = tb_carga.tb_carga_id_stt'
 
+    @staticmethod
+    def create_dict():
+        return {'tb_carga_id':'NULL', 'tb_carga_id_fos':'NULL', 'tb_carga_id_sub_area':'NULL', 'tb_carga_id_stt':'NULL',
+                'tb_carga_id_stt':'NULL', 'tb_carga_potencia':'NULL', 'tb_carga_tensao':'NULL','tb_carga_corrente':'NULL',
+                'tb_carga_nome':'NULL', 'tb_carga_fabricante':'NULL', 'tb_carga_rev':'NULL'}
+    
 class TbCargaAuxiliar(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -245,7 +301,11 @@ class TbCargaAuxiliar(Query):
         self.table_son = {'tb_carga':'tb_ca_id_carga'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_carga_auxiliar INNER JOIN tb_carga_auxiliar ON tb_carga_auxiliar.tb_ca_id_carga = tb_carga.tb_carga_id'    
-   
+    
+    @staticmethod
+    def create_dict():
+        return {'tb_ca_id':'NULL', 'tb_ca_id_carga':'NULL', 'tb_ca_desc':'NULL'}
+    
 class TbMotor(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -261,7 +321,13 @@ class TbMotor(Query):
         self.inner_tables = 'tb_motor INNER JOIN tb_carga ON tb_carga.tb_carga_id = tb_motor.tb_motor_id_carga'\
                                      'INNER JOIN tb_cargaca ON tb_carcaca.tb_carcaca_id = tb_motor.tb_motor_id_carcaca'\
                                      'INNER JOIN tb_tipo_partida ON tb_tipo_partida.tb_tp_id = tb_motor.tb_motor_id_tp'
-                                 
+    @staticmethod
+    def create_dict():
+        return {'tb_motor_id':'NULL', 'tb_motor_id_carga':'NULL', 'tb_motor_id_carcaca':'NULL', 'tb_motor_npolos':'NULL',
+                'tb_motor_rotacao':'NULL', 'tb_motor_id_tp':'NULL', 'tb_motor_partida':'NULL', 'tb_motor_ip':'NULL', 
+                'tb_motor_tipo_rotor':'NULL', 'tb_motor_construcao':'NULL', 'tb_motor_obs':'NULL', 'tb_motor_numero':'NULL',
+                'tb_motor_desc_pt':'NULL', 'tb_motor_desc_en':'NULL', 'tb_motor_flux_n':'NULL'}
+    
 class TbTipoPartida(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -273,7 +339,11 @@ class TbTipoPartida(Query):
         self.table_son = {'tb_motor':'tb_motor_id_tp'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_tipo_partida'
-
+        
+    @staticmethod
+    def create_dict():
+        return {'tb_tp_id':'NULL', 'tb_tp_nome':'NULL', 'tb_tp_desc':'NULL'}
+    
 class TbCarcaca(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -285,6 +355,10 @@ class TbCarcaca(Query):
         self.table_son = {'tb_motor':'tb_motor_id_carcaca'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_carcaca'    
+        
+    @staticmethod
+    def create_dict():
+        return {'tb_carcaca_id':'NULL','tb_carcaca_desc_bsp':'NULL', 'tb_carcaca_desc_metrica':'NULL'}
     
 class TbAcessorios(Query):
     def __init__(self, data, conn):
@@ -297,7 +371,11 @@ class TbAcessorios(Query):
         self.table_son = {'tb_acessorios_os':'tb_acess_os_id_acess'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_acessorios'    
-
+        
+    @staticmethod
+    def create_dict():
+        return {'tb_acess_id':'NULL', 'tb_acess_nome':'NULL', 'tb_acess_desc':'NULL', 'tb_acess_tensao':'NULL'}
+    
 class TbAcessoriosOs(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -310,7 +388,10 @@ class TbAcessoriosOs(Query):
         self.id = self.get_element_id()
         self.inner_tables = 'tb_acessorios_os INNER JOIN tb_acessorios ON tb_acessorios.tb_acess_id = tb_acessorios_os.tb_acess_os_id_acess'\
                                              'INNER JOIN tb_os_projeto ON tb_os_projeto.tb_os_p_id = tb_acessorio_os.tb_acess_os_id_os_p'
-
+    @staticmethod
+    def create_dict():
+        return {'tb_acess_os_id_os_p':'NULL', 'tb_acess_os_id_acess':'NULL', 'tb_acess_os_id':'NULL'}
+    
 class TbRelCargaAcess(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -325,6 +406,10 @@ class TbRelCargaAcess(Query):
                                                'INNER JOIN tb_acessorios_os ON tb_acessorios_os.tb_acess_os_id = tb_rel_carga_acess.tb_rca_id_acess_os'\
                                                'LEFT  JOIN tb_gav ON tb_gav.tb_gav_id = tb_rel_carga_acess.tb_rca_id_gav_destino'
                                                    
+    @staticmethod
+    def create_dict():
+        return {'tb_rca_id':'NULL', 'tb_rca_id_acess_os':'NULL', 'tb_rca_id_carga':'NULL', 'tb_rca_id_gav_destino':'NULL'}
+    
 class TbSinais(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -336,6 +421,10 @@ class TbSinais(Query):
         self.table_son = {'tb_sinais_os':'tb_sos_id_sinais'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_sinais'    
+    
+    @staticmethod
+    def create_dict():
+        return {'tb_sinais_desc':'NULL', 'tb_sinais_nome':'NULL', 'tb_sinais_tesao':'NULL'}
 
 class TbSinaisOs(Query):
     def __init__(self, data, conn):
@@ -350,6 +439,10 @@ class TbSinaisOs(Query):
         self.inner_tables = 'tb_sinais_os INNER JOIN tb_sinais ON tb_sinais.tb_sinais_id = tb_sinais_os.tb_sos_id_sinais'\
                                          'INNER JOIN tb_os_projeto ON tb_os_projeto.tb_os_p_id = tb_sinais_os.tb_sos_id_os_p'
 
+    @staticmethod
+    def create_dict():
+        return {'tb_sos_id':'NULL', 'tb_sos_id_sinais':'NULL', 'tb_sos_id_os_p':'NULL'}
+
 class TbRelCargaSinais(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -363,4 +456,8 @@ class TbRelCargaSinais(Query):
         self.inner_tables = 'tb_rel_carga_sinais INNER JOIN tb_carga ON tb_carga.tb_carga_id = tb_rel_carga_sinais.tb_rcs_id_sos'\
                                                 'INNER JOIN tb_sinais_os ON tb_sinais_os.tb_sos_id = tb_rel_carga_sinais.tb_rcs_id_acess_os'\
                                                 'LEFT  JOIN tb_gav ON tb_gav.tb_gav_id = tb_rel_carga_sinais.tb_rcs_id_gav_destino'   
+    
+    @staticmethod
+    def create_dict():
+        return {'tb_rcs_id_sos':'NULL', 'tb_rcs_id_carga':'NULL', 'tb_rcs_id_gav_destino':'NULL'}
     

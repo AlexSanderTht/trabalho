@@ -47,7 +47,7 @@ def Importacao_os():
         if os_numero==2123:
             print('oi')
             
-        os_dict = t.tb_os_projeto_dict.copy()
+        os_dict = Table.create_table({},'TbOsProjeto').create_dict()
         os_dict['tb_os_p_num'] = os_numero
         os_dict['tb_os_p_id_os'] = id_tb_os
         os_dict['tb_os_p_num_proj'] = num_proj
