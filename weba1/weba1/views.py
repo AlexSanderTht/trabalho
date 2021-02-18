@@ -87,14 +87,14 @@ def verify_user(requests):
                 if conn.search(
                     search_base='DC=ad,DC=a1,DC=ind,DC=br',
                     search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
-                    attributes=['cn', 'displayName', 'memberOf','initials','UidNumber']
+                    attributes=['cn', 'displayName', 'memberOf']
                 ):
                     break
             #Obtém as informações da pessoa.
             conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
-                        attributes=['cn', 'displayName', 'memberOf', 'UidNumber'])
-            display_name = conn.entries[0].entry_attributes_as_dict['displayName'][0]
-            user_info = (username, display_name, group)
+                        attributes=['cn', 'displayName', 'memberOf','initials','uidNumber'])
+            dict_ldap = conn.entries[0].entry_attributes_as_dict
+            user_info = (username, dict_ldap['displayName'][0], group,dict_ldap['initials'][0],dict_ldap['uidNumber'][0])
             conn.unbind()
             return user_info
     return ''
@@ -494,8 +494,8 @@ def a1pro(requests):
     if user_info:
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
-            pass   
-
+            pass
+        return render(requests, 'a1pro/a1pro.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1_hub_worload(requests):
@@ -503,7 +503,7 @@ def a1_hub_worload(requests):
     if user_info[2] in ('sea', 'doc'): #Autoriza por grupo
         dt,dados,list_os_gestor,rel_uid = A1Hub.__call__(A1Hub())
         try:
-            id_cg = rel_uid[user_info[3]]
+            id_cg = rel_uid[user_info[4]]
         except:
             #id_cg = 2691#2449
             return HttpResponse(
@@ -522,7 +522,7 @@ def a1_hub_dash(requests):
     if user_info[2] in ('sea'):
         dt, dados, list_os_gestor, rel_uid = A1Hub.__call__(A1Hub())
         try:
-            id_cg = rel_uid[user_info[3]]
+            id_cg = rel_uid[user_info[4]]
         except:
             id_cg = 2691
             #return HttpResponse(
