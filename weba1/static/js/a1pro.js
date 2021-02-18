@@ -20,7 +20,7 @@ function list_options(element_id) {
         table = 'TbSubArea';
         columns = JSON.stringify(['tb_sub_area.tb_sub_area_nome']);
     }
-    list_id = element_id+'-list';
+    var list_id = element_id+'-list';
     $.ajax({
         type: "GET",
         url: "a1pro_select_insert",
@@ -73,14 +73,15 @@ function selected_option(element_id, option_value) {
     }).done(function( data ) {
         console.log(data)
         if (element_id == 'os-type'){
-            document.getElementById('os-num').value = data[0][1];
-            document.getElementById('os-client').value = data[0][2];
+            document.getElementById('os-num').value = data[0][2];
             document.getElementById('os-project-num').value = data[0][3];
-            document.getElementById('os-unid-fabril').value = data[0][4];
-            document.getElementById('os-path').value = data[0][5];
-            document.getElementById('os-sep').value = data[0][6];
-            document.getElementById('os-client-initials').value = data[0][7];
-            document.getElementById('os-project').value = data[0][8];
+            document.getElementById('os-project').value = data[0][4];
+            document.getElementById('os-client').value = data[0][5];
+            document.getElementById('os-unid-fabril').value = data[0][6];
+            document.getElementById('os-path').value = data[0][7];
+            document.getElementById('os-sep').value = data[0][8];
+            document.getElementById('os-client-initials').value = data[0][9];
+
         }
         else if(element_id == 'area-type'){
             document.getElementById('area-desc').value = data[0][2];
@@ -99,6 +100,23 @@ function selected_option(element_id, option_value) {
     });
 }
 
+function return_id(columns, table, search){
+    var data_id = '';
+    $.ajax({
+        type: "GET",
+        url: "a1pro_select_insert",
+        dataType: 'json',
+        data: {
+            'columns': columns,
+            'table': table,
+            'search': search,
+        }
+    }).done(function( data ) {
+        data_id = data[0][0];
+        }
+    );
+    return data_id;
+}
 
 function clear_inputs(owner_id) {
     //Limpa as informações da tela.
@@ -129,29 +147,26 @@ function clear_inputs(owner_id) {
 
 function export_data(owner_id){
     //Faz download do arquivo com os dados do banco.
-    var search = '';
     var table = '';
-    var columns = '';
+    var search = '';
+    var form_id = '';
     if (owner_id == 'left-os'){
-        search = JSON.stringify({});
         table = 'TbOsProjeto';
-        columns = JSON.stringify([]);
+        search = JSON.stringify({});
         form_id = 'os-form';
     }
     else if (owner_id == 'left-area'){
         search = JSON.stringify({});
         table = 'TbArea';
-        columns = JSON.stringify([])
         form_id = 'area-form';
     }
     else if (owner_id == 'left-sub-area'){
         search = JSON.stringify({});
         table = 'TbSubArea';
-        columns = JSON.stringify([]);
     }
     // Corrigir.
-    var str_html = '<input type="hidden" name="search" value="'+con+'">\n'+
-                   '<input type="hidden" name="query" value="'+query+'">'
+    var str_html = `<input type="hidden" name="table" value=${table}>\n
+                    <input type="hidden" name="search" value=${search}>`
     document.getElementById(form_id).innerHTML = str_html;
     document.getElementById(form_id).submit();
 }
@@ -161,51 +176,47 @@ function import_data(token, owner_id){
     //Insere os dados no banco.
     console.log(owner_id)
     var data = {};
-    var owner_data = [];//{table:, table_id_column:, table_key:, table_value:}
     var table = '';
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'left-os') {
         data = JSON.stringify({
-            'tb_os_num': document.getElementById('os-num').value,
-            'tb_os_cliente': document.getElementById('os-client').value,
-            'tb_os_num_proj': document.getElementById('os-project-num').value,
-            'tb_os_uni_fabril': document.getElementById('os-unid-fabril').value,
-            'tb_os_path': document.getElementById('os-path').value,
-            'tb_os_caracter_tag': document.getElementById('os-sep').value,
-            'tb_os_cod_cliente': document.getElementById('os-client-initials').value,
-            'tb_os_projeto': document.getElementById('os-project').value,
+            'tb_os_p_num': document.getElementById('os-num').value,
+            'tb_os_p_num_proj': document.getElementById('os-project-num').value,
+            'tb_os_p_desc_proj': document.getElementById('os-project').value,
+            'tb_os_p_cliente': document.getElementById('os-client').value,
+            'tb_os_p_uni_fabril': document.getElementById('os-unid-fabril').value,
+            'tb_os_p_path': document.getElementById('os-path').value,
+            'tb_os_p_caracter_tag': document.getElementById('os-sep').value,
+            'tb_os_p_cod_cliente': document.getElementById('os-client-initials').value,
         });
-        table = 'tb_os_projeto';
+        table = 'TbOsProjeto';
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
-        owner_data = JSON.stringify({});
     }
     else if (owner_id == 'left-area'){
+        var data_id = return_id(JSON.stringify(['tb_os_p_id']),
+            'TbOsProjeto',
+            JSON.stringify({'tb_os_projeto.tb_os_p_num':document.getElementById('pro-os').value}));
+        console.log(data_id);
         data = JSON.stringify({
         'tb_area_nome': document.getElementById('area-cod').value,
         'tb_area_desc': document.getElementById('area-desc').value,
+        'tb_area_id_os_p': data_id,
         });
-        owner_data = JSON.stringify(
-            [{'table':'[dbo].[tb_os_projeto]', 'table_id_column':'tb_os_id',
-             'table_key':'tb_os_num', 'table_value':document.getElementById('pro-os').value}])
-        table = '[dbo].[tb_area]';
+        table = 'TbArea';
         alert_id = 'area-alert';
         alert_desc = ' A área ';
-        unique_key = 'tb_area_nome';
     }
     else if (owner_id == 'left-sub-area'){
         data = JSON.stringify({
         'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
         'tb_sub_area_desc': document.getElementById('sub-area-desc').value,
+        'tb_area_id': `'${document.getElementById('area-type').value}'`,
         });
-        owner_data = JSON.stringify(
-            [{'table':'[dbo].[tb_area]', 'table_id_column':'tb_area_id',
-             'table_key':'tb_area_nome', 'table_value':"'"+document.getElementById('area-type').value+"'"}])
-        table = '[dbo].[tb_sub_area]';
+        table = 'TbSubArea';
         alert_id = 'sub-area-alert';
         alert_desc = ' A sub-área ';
-        unique_key = 'tb_sub_area_nome';
     }
     $.ajax({
         type: "POST",
@@ -213,11 +224,8 @@ function import_data(token, owner_id){
         dataType: 'json',
         data: {
             'csrfmiddlewaretoken': token,
-            'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
             'data': data,
-            'owner_data': owner_data,
             'table': table,
-            'unique_key': unique_key,
         }
     }).done(function( data ) {
         console.log(data['status'])
@@ -238,36 +246,24 @@ function import_data(token, owner_id){
 function exclude_selected_data(token, owner_id){
     //Exclui do banco o dado selecionado.
     var table = '';
-    var table_id_column = '';
-    var table_key = '';
-    var table_value = '';
-    var list_table_son = [];
+    var data = ''
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'right-os') {
-        table = '[dbo].[tb_os_projeto]';
-        table_id_column = 'tb_os_id';
-        table_key = 'tb_os_num';
-        table_value = document.getElementById('os-type').value;
-        list_table_son = JSON.stringify(['[dbo].[tb_area]']);
+        table = 'TbOsProjeto';
+        data = JSON.stringify({'tb_os_p_num':document.getElementById('os-type').value});
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
     }
     else if (owner_id == 'right-area'){
-        table = '[dbo].[tb_area]';
-        table_id_column = 'tb_area_id';
-        table_key = 'tb_area_nome';
-        table_value = "'"+document.getElementById('area-type').value+"'";
-        list_table_son = JSON.stringify(['[dbo].[tb_sub_area]']);
+        table = 'TbArea]';
+        data = JSON.stringify({'tb_area.tb_area_nome':`'${document.getElementById('area-type').value}'`});
         alert_id = 'area-alert';
         alert_desc = ' A area ';
     }
     else if (owner_id == 'right-sub-area'){
-        table = '[dbo].[tb_sub_area]';
-        table_id_column = 'tb_sub_area_id';
-        table_key = 'tb_sub_area_nome';
-        table_value = "'"+document.getElementById('sub-area-type').value+"'";
-        list_table_son = JSON.stringify([]);
+        table = 'TbSubArea';
+        data = JSON.stringify({'tb_sub_area.tb_sub_area_nome':`'${document.getElementById('sub-area-type').value}'`});
         alert_id = 'sub-area-alert';
         alert_desc = ' A sub-area ';
     }
@@ -277,12 +273,8 @@ function exclude_selected_data(token, owner_id){
         dataType: 'json',
         data: {
             'csrfmiddlewaretoken': token,
-            'con': 'DRIVER={SQL Server};SERVER=MIC-246\\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3',
             'table': table,
-            'table_id_column': table_id_column,
-            'table_key': table_key,
-            'table_value': table_value,
-            'list_table_son': list_table_son,
+            'data':data,
         }
     }).done(function( data ) {
         console.log(data['status'])
