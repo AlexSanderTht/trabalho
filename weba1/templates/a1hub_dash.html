@@ -185,6 +185,48 @@
                     <center> <h1 class="display-4"><b>Visualizar Workload</b></h1></center>
                     <br>
 
+
+                    {% csrf_token %}
+                    <div class="card mb-4" style="background: #f5f5f5; border: none">
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group mb-4" style= "align-items: left; text-align: left;">
+                                    <label for="dia-inicial">Data Inicial:</label><br>
+                                    <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+                                </div>
+                            </div>
+
+                            <div class="col">
+                                <div class="form-group" style= "align-items: left; text-align: left">
+                                    <label for="dia-final">Data Final:</label><br>
+                                    <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
+                                </div>
+                            </div>
+                            <br>
+
+                            <div class="col">
+                                <div class="form-group"style= "align-items: center; text-align: left;">
+                                    <label for="os"> Ordem de Serviço: </label>
+                                    <select id="os" name="list_os" class="form-control" style="width: 120px; margin-left: 1px ">
+                                        <option value="">Todas</option>
+                                        {% for x in list_os %}
+                                            <option value={{ x }}>{{ x }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col">
+                                <br>
+                                <div class="form-group">
+                                    <button type="submit" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
                     <div id="Grafico"></div>
                     <br><br>
                     <div style="clear: both"></div>

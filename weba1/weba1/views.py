@@ -529,7 +529,8 @@ def a1_hub_dash(requests):
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:
             dict_dash = task_wl_dash_p(id_cg,dt)
+            print(list_os_gestor)
             return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pessoas'],
-                                                                'all_os':dict_dash['os_trab']})
+                                                                'all_os':dict_dash['os_trab'],'list_os':list_os_gestor['gestores_os']})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
