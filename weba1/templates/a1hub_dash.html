@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Lançamento de Workloads</title>
+        <title>Acompanhar Workloads</title>
         <meta charset="utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -186,7 +186,7 @@
                     <br>
 
                     <div id="Grafico"></div>
-
+                    <br><br>
                     <div style="clear: both"></div>
                         <center><p>Dúvidas? Entrar em contato..</p></center>
                         <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
@@ -204,28 +204,13 @@
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
         <script type="text/javascript">
-            var dados = JSON.parse({{ wl_dash }});
+
 
             var options = {
-              series: [{
-              name: 'Marine Sprite',
-              data: [44, 55, 41, 37, 22, 43, 21]
-            }, {
-              name: 'Striking Calf',
-              data: [53, 32, 33, 52, 13, 43, 32]
-            }, {
-              name: 'Tank Picture',
-              data: [12, 17, 11, 9, 15, 11, 20]
-            }, {
-              name: 'Bucket Slope',
-              data: [9, 7, 5, 8, 6, 9, 4]
-            }, {
-              name: 'Reborn Kid',
-              data: [25, 12, 19, 32, 25, 24, 10]
-            }],
+              series: {{ serie|safe }},
               chart: {
               type: 'bar',
-              height: 350,
+              height: 650,
               stacked: true,
               //stackType: '100%',
             },
@@ -243,10 +228,10 @@
               text: 'Lançamento de Fichas Tempo da equipe por OS'
             },
             xaxis: {
-              categories: [2008, 2009, 2010, 2011, 2012, 2013, 2014], // Lista com todas as OS
+              categories: {{ pessoas|safe }}, // Lista com todas as OS
               labels: {
                 formatter: function (val) {
-                  return val + "Horas"
+                  return val + " Horas"
                 }
               }
             },
@@ -258,7 +243,7 @@
             tooltip: {
               y: {
                 formatter: function (val) {
-                  return val + "Horas"
+                  return val + " Horas"
                 }
               }
             },

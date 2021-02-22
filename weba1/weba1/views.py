@@ -13,7 +13,6 @@ from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
 from datetime import datetime
-from json import loads
 from pandas import DataFrame
 
 from .task_test import go_to_sleep
@@ -27,8 +26,9 @@ from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a cl
 from .a1ferramentas_a1templates import cria_template, get_campos
 from .models import (cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops,
                      TbTemplates)
+
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
-from .a1hub.a1_hub import A1Hub
+from .a1hub.a1_hub import task_wl_dash_p, task_wl_dash_os, task_consulta_dados
 from datetime import datetime
 from json import loads
 from .a1pro.tables import Table
@@ -501,13 +501,13 @@ def a1pro(requests):
 def a1_hub_worload(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'): #Autoriza por grupo
-        dt,dados,list_os_gestor,rel_uid = A1Hub.__call__(A1Hub())
+        dt,dados,list_os_gestor,rel_uid = task_consulta_dados()
         try:
             id_cg = rel_uid[user_info[4]]
         except:
-            #id_cg = 2691#2449
-            return HttpResponse(
-                'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
+            id_cg = 2691#2449
+            #return HttpResponse(
+            #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:
             colabs = {'col':[p for p in dados[id_cg]['Colaborador']]} # Lista de colaboradores daquele gestor
             datas = {'fim':[d if d!=None else 'Fim de Contrato Indefinido' for d in dados[id_cg]['Data_Fim']]}  # Lista datas fim
@@ -520,7 +520,7 @@ def a1_hub_worload(requests):
 def a1_hub_dash(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea'):
-        dt, dados, list_os_gestor, rel_uid = A1Hub.__call__(A1Hub())
+        dt, dados, list_os_gestor, rel_uid = task_consulta_dados()
         try:
             id_cg = rel_uid[user_info[4]]
         except:
@@ -528,12 +528,8 @@ def a1_hub_dash(requests):
             #return HttpResponse(
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:
+            dict_dash = task_wl_dash_p(id_cg,dt)
+            return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pessoas'],
+                                                                'all_os':dict_dash['os_trab']})
 
-            colabs = [p for p in dados[id_cg]['Colaborador']] # Lista de colaboradores daquele gestor
-            list_os = list(dict.fromkeys([os for os in dados[id_cg]['OS']])) #Cria lista d eOS removendo duplicadas
-            list_os_pessoas = list() #Lista de listas de pessoas
-            for p in colabs:
-                os_colab = list(dict.fromkeys([dt[4] for dt in dados[id_cg] if dt[0]==p])) #Os do colaborador em uestão
-
-        return render(requests, 'a1hub_dash.html',{'pessoas':colabs,'list_os':list_os})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

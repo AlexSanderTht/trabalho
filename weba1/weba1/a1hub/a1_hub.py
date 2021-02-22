@@ -3,9 +3,9 @@ from pandas import DataFrame
 from datetime import datetime,timedelta
 from ..a1ferramentas_a1_verify_pnc import ar
 from json import dumps
-from celery import shared_task
+from celery import shared_task, Task
 
-class A1Hub():
+class A1Hub(Task):
 
     def __call__(self,*args, **kwargs):
         """
@@ -147,8 +147,8 @@ class A1Hub():
         """
 
         #id_cg = 2691
-        all_os = {row[1] for i, row in dt[id_cg].iterrows()}
-        pessoas = {row[0] for i, row in dt[id_cg].iterrows()}
+        all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort()
+        pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort()
         list_wl_dash = list() #Cria dicionário do workload
         for pessoa in pessoas:  # Varre todas as pessoas
             df_p = dt[id_cg].query(f'Colaborador=="{pessoa}"')  # Dataframe filtrado por pessoa
@@ -163,7 +163,7 @@ class A1Hub():
                     horas_os.append(0) #Recebe zero se não há horas na os em questão
 
             #Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
-            list_wl_dash.append(dumps({'name':pessoa,'data':horas_os}, indent=4))
+            list_wl_dash.append({'name':pessoa,'data':horas_os})
 
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
 
@@ -180,12 +180,12 @@ class A1Hub():
         """
 
         #id_cg = 2691 aaa
-        all_os = {row[1] for i, row in dt[id_cg].iterrows()}
-        pessoas = {row[0] for i, row in dt[id_cg].iterrows()}
+        all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort()
+        pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort()
         list_wl_dash = list() #Cria dicionário do workload
         for os in all_os:  # Varre todas as pessoas
             df_os = dt[id_cg].query(f'OS=="{os}"')  # Dataframe filtrado por OS
-            pessoas_os = {row[0] for i, row in df_os.iterrows()}
+            pessoas_os = list({row[0] for i, row in df_os.iterrows()});pessoas_os.sort() #Cria e organiza analfabetamente KKKKK
             rel_pessoas_p = list(zip(all_os, [os if os in pessoas_os else 0 for os in pessoas])) #Cria relação entre todas as os
             horas_pessoa = []  # Lista de horas trabalhadas pela pessoa em cada OS
             for pessoa_a, pessoa_t in rel_pessoas_p:  # Para cada os trabalhada
@@ -196,7 +196,7 @@ class A1Hub():
                     horas_pessoa.append(0) #Recebe zero se não há horas na os em questão
 
             #Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
-            list_wl_dash.append(dumps({'name':os,'data':horas_pessoa}, indent=4))
+            list_wl_dash.append({'name':os,'data':horas_pessoa})
 
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
 
@@ -206,7 +206,7 @@ def task_consulta_dados(self, *args, **kwargs):
     return self.cons_ft()
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_os_dash_ft')
-def task_wl_dask_os(self,id_cg,dt, *args, **kwargs):
+def task_wl_dash_os(self,id_cg,dt, *args, **kwargs):
     return self.horas_os_dash_ft(id_cg,dt)
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_pessoa_dash_ft')
