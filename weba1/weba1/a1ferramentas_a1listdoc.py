@@ -30,7 +30,7 @@ from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.8.0 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.8.1 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -111,6 +111,8 @@ class A1FerListDoc(ProgressTask):
         Retorna:
         rev_maior - Variável bool que diz se a revisão é maior ou não
         """
+        if self.rev_and: #Se a revisão não for maior e for da andritz
+            return True #Força ser 'maior' e cadastrar com o mesmo número de revisão para posterior correção manual
 
         rev_maior = False #Variável de controle, até que se prove o contrário
         rev_char = False # Controla se é char ou não
@@ -953,11 +955,10 @@ class A1FerListDoc(ProgressTask):
                                 #Comentário na revisão que indica se é ou não comentado
                                 comentado = (("Com" in rev_doc) or ("com" in rev_doc) or ("COMM" in rev_doc) or
                                              ("Comm" in rev_doc) or ("*" in rev_doc) or ("CMM" in rev_doc))
-                                rev_and = ("_CMM" in rev_doc or "_APP" in rev_doc or "_CE_H" in rev_doc or "CE_A" in rev_doc)# Revisao com comentário da Andritz
-                                if ("_" in rev_doc) and not(comentado):
-                                    self.rev_and = True
+                                self.rev_and = ("_CMM" in rev_doc or "_APP" in rev_doc or "_CE_H" in rev_doc or "CE_A" in rev_doc)# Revisao com comentário da Andritz
+                                if ("_" in rev_doc) and not(comentado) and not(self.rev_and):
                                     rev_doc = rev_doc.split("_")[0] #Pega o número ou letra e continua normalmente
-                                    
+
                                 elif (not("_" in rev_doc) and comentado): #Se não tiver _ e for comentado 
                                     rev_doc = f'{rev_doc[0]}'+"*"
                                     finalidade_final = "Com Comentários"
@@ -1050,7 +1051,7 @@ class A1FerListDoc(ProgressTask):
                                     rev_doc1 = rev_doc
                                     rev_doc2 = rev_doc
                                 
-                                if rev_and: #Se a revisão veio da Andritz, rev do cliente 1 vira a que veio da GR
+                                if self.rev_and: #Se a revisão veio da Andritz, rev do cliente 1 vira a que veio da GR
                                     rev_doc1 = str(lis_doc.cell(rowx=i,colx=10).value).replace("%2B","")
                                 
                                 cons_cod = self.cons_nome(cod,rev_doc); cons_cl1 = self.cons_nome(n_cliente_1,rev_doc); cons_cl2 = self.cons_nome(n_cliente_2,rev_doc)
