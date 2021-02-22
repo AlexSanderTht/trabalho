@@ -50,12 +50,12 @@ urlpatterns = [
     path('app/robodoc/dashboard/', robodoc_dash, name='robodoc_dashboards'),
     path('app/templates_up/', up_template, name='a1templates_up'),
     path('app/templates/', cad_templates, name='a1templates'),
-    path('app/a1pro/', a1pro, name='a1pro'),
-    path('app/a1pro/a1pro_select_insert', a1pro_select_insert, name='a1pro_select_insert'),
-    path('app/a1pro/a1pro_exclude', a1pro_exclude, name='a1pro_exclude'),
-    path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
-    path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
-    path('app/hub_dash/', a1_hub_dash, name='a1hub_dash')
+    #path('app/a1pro/', a1pro, name='a1pro'),
+    #path('app/a1pro/a1pro_select_insert', a1pro_select_insert, name='a1pro_select_insert'),
+    #path('app/a1pro/a1pro_exclude', a1pro_exclude, name='a1pro_exclude'),
+    #path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
+    #path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
+    #path('app/hub_dash/', a1_hub_dash, name='a1hub_dash')
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
