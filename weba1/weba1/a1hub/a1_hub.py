@@ -89,7 +89,7 @@ class A1Hub(Task):
         """
         qr = f"SELECT tb_os_num_os FROM tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_trab_concluido <> 'y' AND tb_os_exibir = 'sim' ORDER BY tb_os_num_os"
         list_os_gestor = {'gestores_os':{os[0] for os in self.query_intra(qr)}} #Lista de todas as OS ativas não concluidas
-        nw = datetime(datetime.today().year, datetime.today().month, 1) # Recebe a data do primeiro dia do mês atual
+        nw = datetime(datetime.today().year, 1, 1) # Recebe a data do primeiro dia do mês atual
         dict_total = dict(); dict_work = dict()
         for gestor in self.list_rel: #Para cada elemento da lista de gestores
             for g in gestor: #Para cada gestor no dicionário de gestores
