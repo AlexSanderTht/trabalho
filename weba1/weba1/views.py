@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-☻
 Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
@@ -458,14 +457,19 @@ def a1pro_select_insert(requests):
     elif requests.method == 'POST':
         data = loads(requests.POST.get('data'))
         table = requests.POST.get('table')
-        status = Table.create_table(data, table).create_insert()
-        return JsonResponse({'status':status})
+        tb_data = Table.create_table(data, table)
+        status = tb_data.create_insert()
+        tb_data_id = tb_data.id
+        return JsonResponse({'status':status, 'id':tb_data_id})
+
 
 def a1pro_exclude(requests):
     if requests.method == 'POST':
+        tb_data_id = int(requests.POST.get('id'))
         table = requests.POST.get('table')
-        data = loads(requests.POST.get('data'))
-        status = Table.create_table(data, table).create_delete()
+        tb_data = Table.create_table({}, table)
+        tb_data.id = tb_data_id
+        status = tb_data.create_delete()
         return JsonResponse({'status': status})
 
 

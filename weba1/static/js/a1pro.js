@@ -1,24 +1,30 @@
+var ids = {};
+
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
     var search = '';
     var table = '';
     var columns = '';
+    var key = '';
     if (element_id == 'os-type' || element_id == 'pro-os'){
         search = JSON.stringify({});
         table = 'TbOsProjeto';
-        columns = JSON.stringify(['tb_os_projeto.tb_os_p_num']);
+        columns = JSON.stringify(['tb_os_projeto.tb_os_p_id', 'tb_os_projeto.tb_os_p_num']);
+        key = 'os';
     }
     else if(element_id == 'area-type' || element_id == 'pro-area')
     {
-        search = JSON.stringify({'tb_os_projeto.tb_os_p_num':document.getElementById('pro-os').value});
+        search = JSON.stringify({'tb_area.tb_area_id_os_p':ids['os']});
         table = 'TbArea';
-        columns = JSON.stringify(['tb_area.tb_area_nome']);
+        columns = JSON.stringify(['tb_area.tb_area_id', 'tb_area.tb_area_nome']);
+        key = 'area';
     }
     else if(element_id == 'sub-area-type')
     {
-        search = JSON.stringify({'tb_area.tb_area_nome':`'${document.getElementById('area-cod').value}'`});
+        search = JSON.stringify({'tb_sub_area.tb_sub_area_id_area':ids['area']});
         table = 'TbSubArea';
-        columns = JSON.stringify(['tb_sub_area.tb_sub_area_nome']);
+        columns = JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']);
+        key = 'subarea';
     }
     var list_id = element_id+'-list';
     $.ajax({
@@ -33,11 +39,14 @@ function list_options(element_id) {
     }).done(function( data ) {
         console.log(data)
         var options='';
+        ids[key] = {};
         for (i in data)
         {
-            options += '<option value='+data[i][0]+'>'+data[i][0]+'</option>';
+            options += `<option value=${data[i][1]}>${data[i][1]}</option>`;
+            ids[key][data[i][1]] = data[i][0];
         }
         document.getElementById(list_id).innerHTML = options;
+        console.log(ids);
     });
 }
 
@@ -46,18 +55,22 @@ function selected_option(element_id, option_value) {
     var search = '';
     var table = '';
     var columns = '';
+    var key = '';
     if (element_id == 'os-type' || element_id == 'pro-os'){
-        search = JSON.stringify({'tb_os_projeto.tb_os_p_num':option_value});
+        key = 'os';
+        search = JSON.stringify({'tb_os_projeto.tb_os_p_id':ids[key][option_value]});
         table = 'TbOsProjeto';
         columns = JSON.stringify([]);
     }
-    else if (element_id == 'area-type'){
-        search = JSON.stringify({'tb_area.tb_area_nome':`'${option_value}'`});
+    else if (element_id == 'area-type' || element_id == 'pro-area'){
+        key = 'area';
+        search = JSON.stringify({'tb_area.tb_area_id':ids[key][option_value]});
         table = 'TbArea';
         columns = JSON.stringify([]);
     }
     else if (element_id == 'sub-area-type'){
-        search = JSON.stringify({'tb_sub_area.tb_sub_area':`'${option_value}'`});
+        key = 'subarea';
+        search = JSON.stringify({'tb_sub_area.tb_sub_area_id':ids[key][option_value]});
         table = 'TbSubArea';
         columns = JSON.stringify([]);
     }
@@ -81,7 +94,6 @@ function selected_option(element_id, option_value) {
             document.getElementById('os-path').value = data[0][7];
             document.getElementById('os-sep').value = data[0][8];
             document.getElementById('os-client-initials').value = data[0][9];
-
         }
         else if(element_id == 'area-type'){
             document.getElementById('area-desc').value = data[0][2];
@@ -92,31 +104,24 @@ function selected_option(element_id, option_value) {
             document.getElementById('sub-area-cod').value = data[0][3];
         }
         else if(element_id == 'pro-os'){
-            document.getElementById('pro-os-client').value = data[0][2];
             document.getElementById('pro-os-project-num').value = data[0][3];
-            document.getElementById('pro-os-unid-fabril').value = data[0][4];
-            document.getElementById('pro-os-project').value = data[0][8];
+            document.getElementById('pro-os-project').value = data[0][4];
+            document.getElementById('pro-os-client').value = data[0][5];
+            document.getElementById('pro-os-unid-fabril').value = data[0][6];
         }
+        ids[key] = data[0][0];
+        console.log(ids);
     });
 }
 
-function return_id(columns, table, search){
-    var data_id = '';
-    $.ajax({
-        type: "GET",
-        url: "a1pro_select_insert",
-        dataType: 'json',
-        data: {
-            'columns': columns,
-            'table': table,
-            'search': search,
-        }
-    }).done(function( data ) {
-        data_id = data[0][0];
-        }
-    );
-    return data_id;
-}
+/*
+function find_id(columns, table, search){
+   var request = new XMLHttpRequest();
+   request.open('GET', `a1pro_select_insert?columns=${columns}&table=${table}&search=${search}`, false);
+   request.send();
+   data = JSON.parse(request.responseText);
+   return data[0][0]
+}*/
 
 function clear_inputs(owner_id) {
     //Limpa as informações da tela.
@@ -179,6 +184,7 @@ function import_data(token, owner_id){
     var table = '';
     var alert_id = '';
     var alert_desc = '';
+    var key = '';
     if (owner_id == 'left-os') {
         data = JSON.stringify({
             'tb_os_p_num': document.getElementById('os-num').value,
@@ -193,30 +199,29 @@ function import_data(token, owner_id){
         table = 'TbOsProjeto';
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
+        key = 'os';
     }
     else if (owner_id == 'left-area'){
-        var data_id = return_id(JSON.stringify(['tb_os_p_id']),
-            'TbOsProjeto',
-            JSON.stringify({'tb_os_projeto.tb_os_p_num':document.getElementById('pro-os').value}));
-        console.log(data_id);
         data = JSON.stringify({
         'tb_area_nome': document.getElementById('area-cod').value,
         'tb_area_desc': document.getElementById('area-desc').value,
-        'tb_area_id_os_p': data_id,
+        'tb_area_id_os_p': ids['os'],
         });
         table = 'TbArea';
         alert_id = 'area-alert';
         alert_desc = ' A área ';
+        key = 'area';
     }
     else if (owner_id == 'left-sub-area'){
         data = JSON.stringify({
         'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
         'tb_sub_area_desc': document.getElementById('sub-area-desc').value,
-        'tb_area_id': `'${document.getElementById('area-type').value}'`,
+        'tb_sub_area_id_area': ids['area'],
         });
         table = 'TbSubArea';
         alert_id = 'sub-area-alert';
         alert_desc = ' A sub-área ';
+        key = 'subarea';
     }
     $.ajax({
         type: "POST",
@@ -228,7 +233,7 @@ function import_data(token, owner_id){
             'table': table,
         }
     }).done(function( data ) {
-        console.log(data['status'])
+        console.log(data);
         var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
                        '    <strong>Atenção!</strong>'+alert_desc+data['status']+'\n' +
                        '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
@@ -239,6 +244,8 @@ function import_data(token, owner_id){
         setTimeout(function () {
             document.getElementById('alert-button').click();
         }, 1000)
+        ids[key] = data['id'];
+        console.log(ids);
     });
 }
 
@@ -246,26 +253,29 @@ function import_data(token, owner_id){
 function exclude_selected_data(token, owner_id){
     //Exclui do banco o dado selecionado.
     var table = '';
-    var data = ''
+    var data_id = ''
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'right-os') {
         table = 'TbOsProjeto';
-        data = JSON.stringify({'tb_os_p_num':document.getElementById('os-type').value});
+        data_id = ids['os'];
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
+        delete ids['os'];
     }
     else if (owner_id == 'right-area'){
-        table = 'TbArea]';
-        data = JSON.stringify({'tb_area.tb_area_nome':`'${document.getElementById('area-type').value}'`});
+        table = 'TbArea';
+        data_id = ids['area'];
         alert_id = 'area-alert';
         alert_desc = ' A area ';
+        delete ids['area'];
     }
     else if (owner_id == 'right-sub-area'){
         table = 'TbSubArea';
-        data = JSON.stringify({'tb_sub_area.tb_sub_area_nome':`'${document.getElementById('sub-area-type').value}'`});
+        data_id = ids['subarea'];
         alert_id = 'sub-area-alert';
         alert_desc = ' A sub-area ';
+        delete ids['subarea'];
     }
     $.ajax({
         type: "POST",
@@ -274,10 +284,10 @@ function exclude_selected_data(token, owner_id){
         data: {
             'csrfmiddlewaretoken': token,
             'table': table,
-            'data':data,
+            'id': data_id,
         }
     }).done(function( data ) {
-        console.log(data['status'])
+        console.log(data)
         var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
                        '    <strong>Atenção!</strong>'+alert_desc+data['status']+'\n' +
                        '    <button type="button" class="close" data-dismiss="alert" id="alert-button" aria-label="Close">\n' +
@@ -288,6 +298,7 @@ function exclude_selected_data(token, owner_id){
         setTimeout(function () {
             document.getElementById('alert-button').click();
         }, 1000)
+        console.log(ids);
     });
 }
 
