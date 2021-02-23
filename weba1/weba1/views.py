@@ -421,7 +421,7 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
             user = requests.session.get('username')
 
             if button: #Enquanto não houver caminho completo
-                imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)  # Chama a tarefa que cria o template
+                imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina) # Chama a tarefa que cria o template
                 img_path = imagem.replace('\\', '/').split('weba1')[1]
                 requests.session['context'] = {'image': img_path,'ambiente': ambiente, 'disciplina': disciplina,
                                                'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp,'nome_doc': nome}
@@ -501,11 +501,11 @@ def a1pro(requests):
 def a1_hub_worload(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'): #Autoriza por grupo
-        dt,dados,list_os_gestor,rel_uid = task_consulta_dados()
+        dt,dados,list_os_gestor,rel_uid,rel_sub = task_consulta_dados()
         try:
             id_cg = rel_uid[user_info[4]]
         except:
-            id_cg = 2691#2449
+            id_cg = 2691#2430#2691#2449
             #return HttpResponse(
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:
@@ -520,17 +520,21 @@ def a1_hub_worload(requests):
 def a1_hub_dash(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea'):
-        dt, dados, list_os_gestor, rel_uid = task_consulta_dados()
+        dt, dados, list_os_gestor, rel_uid, rel_sub = task_consulta_dados()
         try:
             id_cg = rel_uid[user_info[4]]
         except:
-            id_cg = 23#2186#2691
+            id_cg = 2691#2430#23#2691#10#23#2186#2691
             #return HttpResponse(
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:
+            if requests.method == 'POST':
+                dia_inicial = requests.POST.get('dia_inicial')
+                dia_final = requests.POST.get('dia_final')
+                dt, dados, list_os_gestor, rel_uid, rel_sub = task_consulta_dados(dia_inicial,dia_final)
+
             dict_dash = task_wl_dash_p(id_cg,dt)
-            print(list_os_gestor)
             return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pessoas'],
-                                                                'all_os':dict_dash['os_trab'],'list_os':list_os_gestor['gestores_os']})
+                                                                'all_os':dict_dash['os_trab']})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

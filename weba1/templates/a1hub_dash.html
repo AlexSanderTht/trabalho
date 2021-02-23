@@ -20,6 +20,7 @@
         <script src="{% static 'js/teste.js' %}"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
         <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
         <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
@@ -153,17 +154,12 @@
                                     <form class="form-horizontal">
                                         <div class="form-group">
                                            <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
-                                            <h7>Botão <strong>"Selecione os Arquivos"</strong>, você irá selecionar arquivos dentro do diretório do windows ou basta arrastar os documentos para o centro da área pontilhada, todos os arquivos que deseja enviar.</h7>
+                                            <h7>Essa ferramenta permite visualizar as fichas-tempo lançadas pelos seus suboordinados e o comparativo entre esses dados e os workloads definidos nesses períodos</h7>
                                            <br><br>
-                                            <h7>Botão <strong>"Selecione o tipo de documento"</strong>, você irá selecionar o tipo de documento que está enviando, ex: documento de projeto criado pela engenharia ou documento externo recebido do cliente sendo comentado.</h7>
+                                            <h7>Botão <strong>"Consultar"</strong>, Realiza consulta ao banco de dados e retorna a relação de horas apontadas pelos subordinados no primeiro gráfico, os workloads no segundo e o comparativo em horas realizadas com as previstas no último gráfico</h7>
                                            <br><br>
-                                           <h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
+                                            <h7>Se sentir falta de algum subordinado no gráfico, pode significar que: <br>1. Ele(a) não lançou horas no período selecionado; <br>2. O cadastro não está correto no RH; <br>3. A pessoa em questão não está cadastrada ou não está com o contrato ativo, favor consultar o setor de RH. </h7>
                                            <br><br>
-                                            <h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
-                                           <br><br>
-                                            <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
-                                            <br><br>
-                                            <h7>O upload é limitado a no <strong>máximo 100 arquivos</strong>, sendo no <strong>máximo 512MB por arquivo</strong>.</h7>
                                             <div class="col-sm-10">
 
                                             </div>
@@ -186,46 +182,38 @@
                     <br>
 
 
-                    {% csrf_token %}
-                    <div class="card mb-4" style="background: #f5f5f5; border: none">
-                        <div class="row">
-                            <div class="col">
-                                <div class="form-group mb-4" style= "align-items: left; text-align: left;">
-                                    <label for="dia-inicial">Data Inicial:</label><br>
-                                    <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+                    <form action="{% url 'a1hub_dash' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="card mb-4" style="background: #f5f5f5; alignment: center; border: none">
+                            <div class="row">
+                                <div class="col" style="alignment: center">
+                                    <div class="form-group mb-4" style= "align-items: center; text-align: center;">
+                                        <label for="dia-inicial">Data Inicial:</label><br>
+                                        <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="col">
-                                <div class="form-group" style= "align-items: left; text-align: left">
-                                    <label for="dia-final">Data Final:</label><br>
-                                    <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
+                                <div class="col">
+                                    <div class="form-group" style= "align-items: center; text-align: center">
+                                        <label for="dia-final">Data Final:</label><br>
+                                        <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
+                                    </div>
                                 </div>
-                            </div>
-                            <br>
-
-                            <div class="col">
-                                <div class="form-group"style= "align-items: center; text-align: left;">
-                                    <label for="os"> Ordem de Serviço: </label>
-                                    <select id="os" name="list_os" class="form-control" style="width: 120px; margin-left: 1px ">
-                                        <option value="">Todas</option>
-                                        {% for x in list_os %}
-                                            <option value={{ x }}>{{ x }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="col">
                                 <br>
-                                <div class="form-group">
-                                    <button type="submit" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+
+
+                                <div class="col">
+                                    <br>
+                                    <div class="form-group" style="alignment: center">
+                                        <center>
+                                            <button type="submit" style="background-color:#ffbe47; alignment: center" id="bot-anterior" class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+                                        </center>
+                                    </div>
                                 </div>
+
                             </div>
-
                         </div>
-                    </div>
-
+                    </form>
 
                     <div id="Grafico"></div>
                     <br><br>
@@ -247,9 +235,11 @@
 
         <script type="text/javascript">
 
+            var serie_dt = {{ serie|safe }};
+            var categoria = {{ pessoas|safe }};
 
             var options = {
-              series: {{ serie|safe }},
+              series: serie_dt,
               chart: {
               type: 'bar',
               height: 650,
@@ -267,10 +257,11 @@
               colors: ['#fff']
             },
             title: {
-              text: 'Lançamento de Fichas Tempo da equipe por OS'
+              text: 'Lançamento de Fichas Tempo da equipe por OS',
+              position: 'Center',
             },
             xaxis: {
-              categories: {{ pessoas|safe }}, // Lista com todas as OS
+              categories: categoria, // Lista com todas as OS
               labels: {
                 formatter: function (val) {
                   return val + " Horas"
@@ -301,6 +292,7 @@
 
             var chart = new ApexCharts(document.querySelector("#Grafico"), options);
             chart.render();
+
 
         </script>
     </body>

@@ -4,7 +4,7 @@ Created on Thu Feb 13 14:22:47 2020
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
 from pyodbc import connect
 
 
@@ -27,7 +27,7 @@ def consulta_verify():
     con.commit()
 
     
-def material_weight(path): #Recebe códigos egera planilha no caminho fornecido
+def material_weight(path): #Recebe códigos e gera planilha no caminho fornecido
     conn = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
     cur = conn.cursor()
     cur.execute("SELECT material_code,material_weight,material_extra_1 FROM tb_material")

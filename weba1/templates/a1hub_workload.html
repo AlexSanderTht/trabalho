@@ -39,7 +39,7 @@
                 bottom:0;
                 top:0;
                 width:250px;
-                height:150px;
+                height:130px;
                 margin: 0px;
                 padding: 0;
             }
@@ -244,18 +244,21 @@
                 <!--fim do botão direito-->
 
                 <!--inicio da interface -->
-                <div class="container" style="max-width: 1540px;padding-right: 100px;padding-left: 100px;">
+                <div class="container" style="max-width: 1540px;padding-right: 70px;padding-left: 70px;">
                     <center> <h1 class="display-4"><b>Lançar Workload</b></h1></center>
-                    <br>
-
-                    <center><table class="table table-bordered" id="example" style=""></table></center>
+                    <div style="height: 67vh; overflow-y: scroll;">
+                        <div style="padding:10px;">
+                            <center><table class="table table-bordered" id="example" style=""></table></center>
+                        </div>
+                    </div>
                     <br>
                     <center>
+                    <form action="{% url 'a1hub_workload' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
                         <div class="card mb-4" style="background: #f5f5f5; border: none">
-                            {% csrf_token %}
                             <div class="row" style="alignment: center">
                                 <div class="col-6 col-sm" style="alignment: center">
-                                    <label for="description">Horas Semanais</label><br>
+                                    <label for="description">Horas Diárias</label><br>
                                     <input type="time" style="text-align: center;">
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
@@ -273,6 +276,7 @@
                                 </div>
                             </div>
                         </div>
+                    </form>
                     </center>
 
                     <div style="clear: both"></div>
@@ -292,6 +296,8 @@
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
         <script type="text/javascript">
+
+            var index = HTMLTableRowElement.rowIndex;
 
             $(document).ready(function () {
                 var isMouseDown = false;
@@ -408,8 +414,11 @@
                 myCreateFunction(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1]);
             }
 
+            var x = document.getElementById("example").selectedIndex;
+            var y = document.getElementById("example").options;
+            alert("Index: " + y[x].index + " is " + y[x].text);
+
+
         </script>
     </body>
 </html>
-
-
