@@ -97,7 +97,7 @@ class A1Hub(Task):
             nw = datetime(data_inicial[0], data_inicial[1], data_inicial[2])
             data_final = [int(x) for x in df.split('-')]
             date_f = datetime(data_final[0], data_final[1], data_final[2])
-            dtf = f' AND tb_ft_data <= {date_f}'
+            dtf = f" AND tb_ft_data <= '{date_f}'"
         elif di and not(df):
             data_inicial = [int(x) for x in di.split('-')]
             nw = datetime(data_inicial[0], data_inicial[1], data_inicial[2])
@@ -111,7 +111,7 @@ class A1Hub(Task):
                 list_subs = []; list_work = [] # Lista de subordinados deve conter pessoa, os, dia e horas do dia
                 for user in gestor[g]: #Para cada usuário do gestor 'g'
                     #Selecionar as horas e a OS do banco de dados (tb_ficha_tempo) onde o usuário deter aquele ID e a data for do mês atual. Recebendo valores de data, horas e ID_os
-                    fichas_tempo =  self.query_intra(f"SELECT tb_ft_horas,tb_ft_id_os,tb_ft_data FROM tb_ficha_tempo WHERE tb_ft_id_cg = '{user[0]}' AND tb_ft_data >= '{nw}{dtf}'")
+                    fichas_tempo =  self.query_intra(f"SELECT tb_ft_horas,tb_ft_id_os,tb_ft_data FROM tb_ficha_tempo WHERE tb_ft_id_cg = '{user[0]}' AND tb_ft_data >= '{nw}'{dtf}")
                     h = self.query_intra(f"""SELECT tb_horario_det_h1,tb_horario_det_h2,tb_horario_det_h3,tb_horario_det_h4 FROM tb_horario_det INNER JOIN tb_horario
                                              ON tb_horario_det.tb_horario_det_id_horario = tb_horario.tb_horario_id INNER JOIN tb_ficha_tempo_mes ON
                                              tb_ficha_tempo_mes.tb_ft_mes_id_cg = {user[0]} GROUP BY tb_horario_det.tb_horario_det_id = tb_ficha_tempo_mes.tb_ft_mes_id_horario""",True)

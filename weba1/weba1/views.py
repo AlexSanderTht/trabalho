@@ -500,7 +500,7 @@ def a1pro(requests):
 
 def a1_hub_worload(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'): #Autoriza por grupo
+    if user_info[2] in ('sea', 'doc','gestores'): #Autoriza por grupo
         dt,dados,list_os_gestor,rel_uid,rel_sub = task_consulta_dados()
         try:
             id_cg = rel_uid[user_info[4]]
@@ -519,12 +519,12 @@ def a1_hub_worload(requests):
 
 def a1_hub_dash(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea'):
+    if user_info[2] in ('sea','doc','gestores'):
         dt, dados, list_os_gestor, rel_uid, rel_sub = task_consulta_dados()
         try:
             id_cg = rel_uid[user_info[4]]
         except:
-            id_cg = 2691#2430#23#2691#10#23#2186#2691
+            id_cg = 10#2691#2430#23#2691#10#23#2186#2691
             #return HttpResponse(
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:
