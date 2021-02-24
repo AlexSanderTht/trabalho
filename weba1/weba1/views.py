@@ -500,6 +500,7 @@ def a1pro_select_insert(requests):
         tb_data = Table.create_table(data, table)
         status = tb_data.create_insert()
         a1pro_dict[key] = tb_data.id
+        requests.session['a1pro'] = a1pro_dict
         return JsonResponse({'status':status})
 
 
