@@ -447,29 +447,67 @@ def cad_templates(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
-def a1pro_select_insert(requests):
+def a1pro_list_options(requests):
     if requests.method == 'GET':
-        search = loads(requests.GET.get('search'))
+        a1pro_dict = requests.session['a1pro']
         columns = loads(requests.GET.get('columns'))
         table = requests.GET.get('table')
+        key = requests.GET.get('key')
+        search = loads(requests.GET.get('search'))
+        if search:
+            # Busca o id na sessão.
+            for search_key, value in search.items():
+                new_value = a1pro_dict.get(value)
+                if new_value:
+                    search.update({search_key: new_value})
         data = Table.create_table({}, table).create_select(columns, search)
+        a1pro_dict[key] = {x[1]: x[0] for x in data}
+        requests.session['a1pro'] = a1pro_dict
+        return JsonResponse({x: list(data[x]) for x in range(len(data))})
+
+
+def a1pro_select_insert(requests):
+    a1pro_dict = requests.session['a1pro']
+    if requests.method == 'GET':
+        columns = loads(requests.GET.get('columns'))
+        table = requests.GET.get('table')
+        key = requests.GET.get('key')
+        search = loads(requests.GET.get('search'))
+        if search:
+            # Busca o id na sessão.
+            for search_key, value in search.items():
+                new_value = a1pro_dict[key][value]
+                search.update({search_key : new_value})
+                a1pro_dict[key] = new_value
+        data = Table.create_table({}, table).create_select(columns, search)
+        requests.session['a1pro'] = a1pro_dict
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     elif requests.method == 'POST':
         data = loads(requests.POST.get('data'))
+        for data_key, value in data.items():
+            # Obter o id que está na sessão.
+            new_value = a1pro_dict.get(value)
+            if new_value:
+                data.update({data_key : new_value})
+        key = requests.POST.get('key')
         table = requests.POST.get('table')
         tb_data = Table.create_table(data, table)
         status = tb_data.create_insert()
-        tb_data_id = tb_data.id
-        return JsonResponse({'status':status, 'id':tb_data_id})
+        a1pro_dict[key] = tb_data.id
+        return JsonResponse({'status':status})
 
 
 def a1pro_exclude(requests):
     if requests.method == 'POST':
-        tb_data_id = int(requests.POST.get('id'))
+        a1pro_dict = requests.session['a1pro']
+        key = requests.POST.get('key')
         table = requests.POST.get('table')
         tb_data = Table.create_table({}, table)
-        tb_data.id = tb_data_id
+        tb_data.id = a1pro_dict[key]
         status = tb_data.create_delete()
+        if status == 'foi excluida':
+            del a1pro_dict[key]
+        requests.session['a1pro'] = a1pro_dict
         return JsonResponse({'status': status})
 
 
@@ -495,6 +533,7 @@ def a1pro(requests):
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             pass
+        requests.session['a1pro'] = {}
         return render(requests, 'a1pro/a1pro.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 

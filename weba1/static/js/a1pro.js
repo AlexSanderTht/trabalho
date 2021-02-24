@@ -1,5 +1,3 @@
-var ids = {};
-
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
     var search = '';
@@ -14,14 +12,14 @@ function list_options(element_id) {
     }
     else if(element_id == 'area-type' || element_id == 'pro-area')
     {
-        search = JSON.stringify({'tb_area.tb_area_id_os_p':ids['os']});
+        search = JSON.stringify({'tb_area.tb_area_id_os_p':'os'});
         table = 'TbArea';
         columns = JSON.stringify(['tb_area.tb_area_id', 'tb_area.tb_area_nome']);
         key = 'area';
     }
     else if(element_id == 'sub-area-type')
     {
-        search = JSON.stringify({'tb_sub_area.tb_sub_area_id_area':ids['area']});
+        search = JSON.stringify({'tb_sub_area.tb_sub_area_id_area':'area'});
         table = 'TbSubArea';
         columns = JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']);
         key = 'subarea';
@@ -29,24 +27,22 @@ function list_options(element_id) {
     var list_id = element_id+'-list';
     $.ajax({
         type: "GET",
-        url: "a1pro_select_insert",
+        url: "a1pro_list_options",
         dataType: 'json',
         data: {
             'search': search,
             'table': table,
             'columns': columns,
+            'key': key,
         }
     }).done(function( data ) {
         console.log(data)
         var options='';
-        ids[key] = {};
         for (i in data)
         {
             options += `<option value=${data[i][1]}>${data[i][1]}</option>`;
-            ids[key][data[i][1]] = data[i][0];
         }
         document.getElementById(list_id).innerHTML = options;
-        console.log(ids);
     });
 }
 
@@ -58,19 +54,19 @@ function selected_option(element_id, option_value) {
     var key = '';
     if (element_id == 'os-type' || element_id == 'pro-os'){
         key = 'os';
-        search = JSON.stringify({'tb_os_projeto.tb_os_p_id':ids[key][option_value]});
+        search = JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value});
         table = 'TbOsProjeto';
         columns = JSON.stringify([]);
     }
     else if (element_id == 'area-type' || element_id == 'pro-area'){
         key = 'area';
-        search = JSON.stringify({'tb_area.tb_area_id':ids[key][option_value]});
+        search = JSON.stringify({'tb_area.tb_area_id':option_value});
         table = 'TbArea';
         columns = JSON.stringify([]);
     }
     else if (element_id == 'sub-area-type'){
         key = 'subarea';
-        search = JSON.stringify({'tb_sub_area.tb_sub_area_id':ids[key][option_value]});
+        search = JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value});
         table = 'TbSubArea';
         columns = JSON.stringify([]);
     }
@@ -82,6 +78,7 @@ function selected_option(element_id, option_value) {
             'search': search,
             'table': table,
             'columns': columns,
+            'key': key,
         }
     }).done(function( data ) {
         console.log(data)
@@ -109,8 +106,9 @@ function selected_option(element_id, option_value) {
             document.getElementById('pro-os-client').value = data[0][5];
             document.getElementById('pro-os-unid-fabril').value = data[0][6];
         }
-        ids[key] = data[0][0];
-        console.log(ids);
+        else if(element_id == 'pro-area'){
+            document.getElementById('pro-area-desc').value = data[0][2];
+        }
     });
 }
 
@@ -205,7 +203,7 @@ function import_data(token, owner_id){
         data = JSON.stringify({
         'tb_area_nome': document.getElementById('area-cod').value,
         'tb_area_desc': document.getElementById('area-desc').value,
-        'tb_area_id_os_p': ids['os'],
+        'tb_area_id_os_p': 'os',
         });
         table = 'TbArea';
         alert_id = 'area-alert';
@@ -216,7 +214,7 @@ function import_data(token, owner_id){
         data = JSON.stringify({
         'tb_sub_area_nome': document.getElementById('sub-area-cod').value,
         'tb_sub_area_desc': document.getElementById('sub-area-desc').value,
-        'tb_sub_area_id_area': ids['area'],
+        'tb_sub_area_id_area': 'area',
         });
         table = 'TbSubArea';
         alert_id = 'sub-area-alert';
@@ -231,6 +229,7 @@ function import_data(token, owner_id){
             'csrfmiddlewaretoken': token,
             'data': data,
             'table': table,
+            'key': key,
         }
     }).done(function( data ) {
         console.log(data);
@@ -244,8 +243,6 @@ function import_data(token, owner_id){
         setTimeout(function () {
             document.getElementById('alert-button').click();
         }, 1000)
-        ids[key] = data['id'];
-        console.log(ids);
     });
 }
 
@@ -253,29 +250,26 @@ function import_data(token, owner_id){
 function exclude_selected_data(token, owner_id){
     //Exclui do banco o dado selecionado.
     var table = '';
-    var data_id = ''
+    var key = ''
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'right-os') {
         table = 'TbOsProjeto';
-        data_id = ids['os'];
+        key = 'os';
         alert_id = 'os-alert';
         alert_desc = ' A OS ';
-        delete ids['os'];
     }
     else if (owner_id == 'right-area'){
         table = 'TbArea';
-        data_id = ids['area'];
+        key = 'area';
         alert_id = 'area-alert';
         alert_desc = ' A area ';
-        delete ids['area'];
     }
     else if (owner_id == 'right-sub-area'){
         table = 'TbSubArea';
-        data_id = ids['subarea'];
+        key = 'subarea';
         alert_id = 'sub-area-alert';
         alert_desc = ' A sub-area ';
-        delete ids['subarea'];
     }
     $.ajax({
         type: "POST",
@@ -284,7 +278,7 @@ function exclude_selected_data(token, owner_id){
         data: {
             'csrfmiddlewaretoken': token,
             'table': table,
-            'id': data_id,
+            'key': key,
         }
     }).done(function( data ) {
         console.log(data)
@@ -298,7 +292,6 @@ function exclude_selected_data(token, owner_id){
         setTimeout(function () {
             document.getElementById('alert-button').click();
         }, 1000)
-        console.log(ids);
     });
 }
 
