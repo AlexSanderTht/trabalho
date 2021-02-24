@@ -448,6 +448,9 @@ def cad_templates(requests):
 
 
 def a1pro_list_options(requests):
+    """
+    Lista as opções.
+    """
     if requests.method == 'GET':
         a1pro_dict = requests.session['a1pro']
         columns = loads(requests.GET.get('columns'))
@@ -467,6 +470,9 @@ def a1pro_list_options(requests):
 
 
 def a1pro_select_insert(requests):
+    """
+    Obtém os dados da opção selecionada ou insere dados no banco.
+    """
     a1pro_dict = requests.session['a1pro']
     if requests.method == 'GET':
         columns = loads(requests.GET.get('columns'))
@@ -498,6 +504,9 @@ def a1pro_select_insert(requests):
 
 
 def a1pro_exclude(requests):
+    """
+    Exclui o id selecionado.
+    """
     if requests.method == 'POST':
         a1pro_dict = requests.session['a1pro']
         key = requests.POST.get('key')
@@ -512,6 +521,9 @@ def a1pro_exclude(requests):
 
 
 def a1pro_export_data(requests):
+    """
+    Obtém um arquivo com os dados do banco
+    """
     if requests.method == 'GET':
         table = requests.GET.get('table')
         search = requests.GET.get('search', {})
