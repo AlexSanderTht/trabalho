@@ -1,0 +1,189 @@
+from ..query import Query
+
+class Table:
+    @staticmethod
+    def create_table(data, table_name):
+        conn = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1hub2;USER=sa;PASSWORD=Tecnomm3"
+        conn_intra ="DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+
+        if table_name == 'TbPipeMain':
+            return TbPipeMain(data, conn)
+        elif table_name == 'TbListPipe':
+            return TbListPipe(data, conn)
+        elif table_name == 'TbPipePart':
+            return TbPipePart(data, conn)
+        elif table_name == 'TbPipePartTime':
+            return TbPipePartTime(data, conn)
+        elif table_name == 'TbStatus':
+            return TbStatus(data, conn)
+        elif table_name == 'TbNameArc':
+            return TbNameArc(data, conn)
+        elif table_name == 'TbOsIntranet':
+            return TbOsIntranet(data, conn_intra)
+        else:
+            return None
+
+    pass
+
+class TbListPipe(Query):
+
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_lp_id'
+        self.unique_keys = ['tb_lp_pid_no','tb_lp_tag_pipe', 'tb_lp_id_os']
+        self.table = 'tb_list_pipe'
+        self.default_keys = ['tb_lp_id_os', 'tb_lp_pid_no', 'tb_lp_tag_pipe', 'tb_lp_material', 'tb_lp_temperature_oper',
+                            'tb_lp_pressure_oper', 'tb_lp_temperature_design', 'tb_lp_pressure_design', 'tb_lp_type',
+                            'tb_lp_rev', 'tb_lp_pipe_hack', 'tb_lp_sub_div_1', 'tb_lp_sub_div_2', 'tb_lp_sub_div_3']
+        self.table_son = {}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_list_pipe'
+
+    @staticmethod
+    def create_dict(tb_lp_id_os, tb_lp_pid_no, tb_lp_tag_pipe, tb_lp_material, tb_lp_temperature_oper,
+                            tb_lp_pressure_oper, tb_lp_temperature_design, tb_lp_pressure_design, tb_lp_type,
+                            tb_lp_rev, tb_lp_pipe_hack, tb_lp_sub_div_1, tb_lp_sub_div_2, tb_lp_sub_div_3):
+
+        return {'tb_lp_id_os':tb_lp_id_os, 'tb_lp_pid_no': tb_lp_pid_no, 'tb_lp_tab_pipe': tb_lp_tag_pipe,
+                'tb_lp_material':tb_lp_material, 'tb_lp_temperature_oper':tb_lp_temperature_oper,
+                    'tb_lp_pressure_oper': tb_lp_pressure_oper, 'tb_lp_temperature_design':tb_lp_temperature_design,
+                    'tb_lp_pressure_design':tb_lp_pressure_design, 'tb_lp_type':tb_lp_type,
+                    'tb_lp_rev': tb_lp_rev, 'tb_lp_pipe_hack': tb_lp_pipe_hack, 'tb_lp_sub_div_1': tb_lp_sub_div_1,
+                    'tb_lp_sub_div_2': tb_lp_sub_div_2, 'tb_lp_sub_div_3': tb_lp_sub_div_3}
+
+class TbPipeMain(Query):
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_pm_id_lp'
+        self.unique_keys = ['tb_pm_area','tb_pm_fluid','tb_pm_sequential','tb_pm_type']
+        self.table = 'tb_pipe_main'
+        self.default_keys = ['tb_pm_area','tb_pm_fluid','tb_pm_sequential','tb_pm_type', 'tb_pm_id_lp', 'tb_pm_id_os']
+        self.table_son = {'tb_pipe_part':'tb_pp_id_pm'}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_pipe_main LEFT JOIN tb_list_pipe ON tb_pipe_main.tb_pm_id_lp = tb_list_pipe.tb_lp_id'
+
+    @staticmethod
+    def create_dict():
+        return {'tb_pm_area':'NULL','tb_pm_fluid':'NULL','tb_pm_sequential':'NULL','tb_pm_type':'NULL', 'tb_pm_id_lp':'NULL'}
+
+class TbPipePart(Query):
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_pp_id'
+        self.unique_keys = ['tb_pp_id_pm','tb_pp_diameter','tb_pp_spec','tb_pp_suffix']
+        self.table = 'tb_pipe_part'
+        self.default_keys = ['tb_pp_id_pm','tb_pp_diameter','tb_pp_spec','tb_pp_suffix','tb_pp_ref', 'tb_pp_status', 'tb_pp_doc_numb']
+        self.table_son = {'tb_pipe_part_time': 'tb_ppt_id_pp', 'tb_pipe_flex':'tb_pf_id_pp', 'tb_lmt': 'tb_lmt_id_pp', 'tb_greendocs':'tb_gd_id_pp'}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_pipe_part INNER JOIN tb_pipe_main ON tb_pipe_main.tb_pm_id = tb_pipe_part_tb_pp_id_pm'
+
+    @staticmethod
+    def create_dict():
+        return {'tb_pp_id_pm':'NULL','tb_pp_diameter':'NULL','tb_pp_spec':'NULL','tb_pp_suffix':'NULL','tb_pp_ref':'NULL',
+                'tb_pp_status':'NULL', 'tb_pp_doc_numb':'NULL'}
+
+class TbPipePartTime(Query):
+
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_ppt_id'
+        self.unique_keys = ['tb_ppt_id_pp', 'tb_ppt_time_update']
+        self.table = 'tb_list_pipe'
+        self.default_keys = ['tb_ppt_id_pp', 'tb_ppt_time_update', 'tb_ppt_id_st', 'tb_ppt_name']
+        self.table_son = {}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_pipe_part_time INNER JOIN tb_pipe_part ON tb_pipe_part.tb_pp_id = tb_pipe_part_time.tb_ppt_id_pp'\
+                                              'INNER JOIN tb_status ON tb_status.tb_st_id = tb_pipe_part_time.tb_ppt_id_st'
+
+    @staticmethod
+    def create_dict():
+        return {'tb_ppt_id_pp':'NULL', 'tb_ppt_time_update':'NULL', 'tb_ppt_id_st':'NULL', 'tb_ppt_name':'NULL'}
+
+class TbStatus(Query):
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_st_id'
+        self.unique_keys = ['tb_st_tipe_of_ctrl', 'tb_st_discipline', 'tb_st_work_status']
+        self.table = 'tb_status'
+        self.default_keys = ['tb_st_tipe_of_ctrl', 'tb_st_discipline', 'tb_st_work_status', 'tb_st_description', 'tb_st_percentual_advance', 'tb_st_weitgh']
+        self.table_son = {'tb_pipe_part_time':'tb_ppt_id_st'}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_status'
+
+    @staticmethod
+    def create_dict():
+        return {'tb_st_tipe_of_ctrl':'NULL', 'tb_st_discipline':'NULL', 'tb_st_work_status':'NULL', 'tb_st_description':'NULL',
+                'tb_st_percentual_advance':'NULL', 'tb_st_weitgh':'NULL'}
+
+class TbNameArc(Query):
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_na_id'
+        self.unique_keys = ['tb_na_id_os', 'tb_na_name']
+        self.table = 'tb_name_arc'
+        self.default_keys = ['tb_na_id_os', 'tb_na_name']
+        self.table_son = {}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_name_arc'
+
+    @staticmethod
+    def create_dict():
+        return {'tb_na_id_os':'NULL', 'tb_na_name':'NULL'}
+
+
+class TbEncode(Query):
+    pass
+
+class TbTipeOfCtrl(Query):
+    pass
+
+class TbGreendocs(Query):
+    pass
+
+class TbLmt(Query):
+    pass
+
+class TbPipeFlex(Query):
+    pass
+
+class TbSystemFlex(Query):
+    pass
+
+class TbSystemFlexTime(Query):
+    pass
+
+class TbWorkSystemFlex(Query):
+    pass
+
+class TbPendency(Query):
+    pass
+
+class TbAccess(Query):
+    pass
+
+class TbPeriod(Query):
+    pass
+
+class TbHourPerson(Query):
+    pass
+
+class TbOsIntranet(Query):
+
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_os_id'
+        self.unique_keys = ['tb_os_num_os']
+        self.table = 'tb_os'
+        self.default_keys = []
+        self.table_son = {}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_os'
+
+

@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 from datetime import datetime
 from datetime import date
-import mysql.connector
 from requests import get
 from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
 from pytz import timezone as tmz
@@ -516,8 +515,7 @@ def line_2_tag(TAG_STR, Name, arc, status, date):
         TAG['timestamp'] = date
         TAG['name'] = Name
 
-        if (
-                status != None):  # se a primeira letra for P eu pego os 2 primeiros caracteres, caso o contrário eu pego a string inteira
+        if (status != None):  # se a primeira letra for P eu pego os 2 primeiros caracteres, caso o contrário eu pego a string inteira
             if (status[0:1] == 'P'):
                 TAG['status'] = status[0:2]
             else:

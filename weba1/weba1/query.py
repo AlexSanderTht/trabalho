@@ -84,6 +84,8 @@ class Query:
         """
         Verifica se todas as chaves estão corretas, se não retorna erro.
         """
+        if not data:
+            return None
         wrong_keys = []
         for key in data:
             if key not in self.default_keys:
@@ -98,7 +100,7 @@ class Query:
         """
         Busca o id do elemento criado
         """
-        if not self.primary_key or not self.table:
+        if not self.data:
             return None
         where_string = ''
         for unique_key in self.unique_keys:
