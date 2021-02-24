@@ -24,6 +24,13 @@ function list_options(element_id) {
         columns = JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']);
         key = 'subarea';
     }
+    else if(element_id == 'motor-status-type')
+    {
+        search = JSON.stringify({});
+        table = 'TbStatus';
+        columns = JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']);
+        key = 'status';
+    }
     var list_id = element_id+'-list';
     $.ajax({
         type: "GET",
@@ -70,6 +77,13 @@ function selected_option(element_id, option_value) {
         table = 'TbSubArea';
         columns = JSON.stringify([]);
     }
+    else if(element_id == 'motor-status-type')
+    {
+        search = JSON.stringify({'tb_status.tb_stt_id':option_value});
+        table = 'TbStatus';
+        columns = JSON.stringify([]);
+        key = 'status';
+    }
     $.ajax({
         type: "GET",
         url: "a1pro_select_insert",
@@ -109,6 +123,11 @@ function selected_option(element_id, option_value) {
         else if(element_id == 'pro-area'){
             document.getElementById('pro-area-desc').value = data[0][2];
         }
+        else if(element_id == 'motor-status-type')
+        {
+            document.getElementById('motor-status-desc').value = data[0][1];
+            document.getElementById('motor-status-cod').value = data[0][3];
+        }
     });
 }
 
@@ -145,6 +164,11 @@ function clear_inputs(owner_id) {
         document.getElementById('sub-area-desc').value = '';
         document.getElementById('sub-area-type').value = '';
     }
+    else if(element_id == 'motor-status-type')
+    {
+        document.getElementById('motor-status-desc').value = '';
+        document.getElementById('motor-status-cod').value = '';
+    }
 }
 
 
@@ -166,6 +190,12 @@ function export_data(owner_id){
     else if (owner_id == 'left-sub-area'){
         search = JSON.stringify({});
         table = 'TbSubArea';
+        form_id = 'sub-area-form';
+    }
+    else if(element_id == 'motor-status-type')
+    {
+        search = JSON.stringify({});
+        table = 'TbStatus';
     }
     // Corrigir.
     var str_html = `<input type="hidden" name="table" value=${table}>\n
