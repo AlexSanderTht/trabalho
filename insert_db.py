@@ -201,7 +201,7 @@ def update_db_materials(file,db):
         
 def insert_db_materials(file):
     pd_wb = ExcelFile(file)
-    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)

@@ -509,11 +509,21 @@ def a1_hub_worload(requests):
             #return HttpResponse(
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:
-            colabs = {'col':[p for p in dados[id_cg]['Colaborador']]} # Lista de colaboradores daquele gestor
-            datas = {'fim':[d if d!=None else 'Fim de Contrato Indefinido' for d in dados[id_cg]['Data_Fim']]}  # Lista datas fim
-            horas_dia = {'horas':[h for h in dados[id_cg]['Horas Contrato']]}
+            colabs = {'col':[(row["Colaborador"],row["Data_Fim"],row["Horas Contrato"]) if row["Data_Fim"]
+                             else (row["Colaborador"],'Fim de Contrato Indefinido',row["Horas Contrato"])
+                             for i,row in dados[id_cg].iterrows()]} # Lista de colaboradores daquele gestor
+            #datas = {'fim':[d if d!=None else 'Fim de Contrato Indefinido' for d in dados[id_cg]['Data_Fim']]}  # Lista datas fim
+            #horas_dia = {'horas':[h for h in dados[id_cg]['Horas Contrato']]} #Cria dicionário com as horas_dia
+            id_colabs = {k:v for x in rel_sub for k,v in x.items()}
+
+            if requests.method == 'POST':
+                ids_colab = requests.POST.get('dia_inicial')
+
+                horas_wl = requests.POST.get('dia_final')
+                print('leite')
+
             return render(requests, 'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
-                                                           'datas_fim':datas['fim'],'h_dia':horas_dia['horas']})
+                                                           'ids':id_colabs[id_cg]})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -524,7 +534,7 @@ def a1_hub_dash(requests):
         try:
             id_cg = rel_uid[user_info[4]]
         except:
-            id_cg = 10#2691#2430#23#2691#10#23#2186#2691
+            id_cg = 2691#2430#23#2691#10#23#2186#2691
             #return HttpResponse(
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:

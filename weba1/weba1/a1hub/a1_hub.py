@@ -89,8 +89,8 @@ class A1Hub(Task):
             self.rel_uid: List
                 Relação entre id da tb_cadastro_geral e o ID do LDAP (login)
         """
-        qr = f"SELECT tb_os_num_os FROM tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_trab_concluido <> 'y' AND tb_os_exibir = 'sim' ORDER BY tb_os_num_os"
-        list_os_gestor = {'gestores_os':{os[0] for os in self.query_intra(qr)}} #Lista de todas as OS ativas não concluidas
+        qr = f"SELECT tb_os_id,tb_os_num_os FROM tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_trab_concluido <> 'y' AND tb_os_exibir = 'sim' ORDER BY tb_os_num_os"
+        list_os_gestor = {'gestores_os':{(os[0],os[1]) for os in self.query_intra(qr)}} #Lista de todas as OS ativas não concluidas
         dtf = '' #Data final zerada para consulta no banco
         if di and df: #Se foi passado parâmetro de data inicial e data final
             data_inicial = [int(x) for x in di.split('-')]
@@ -102,7 +102,7 @@ class A1Hub(Task):
             data_inicial = [int(x) for x in di.split('-')]
             nw = datetime(data_inicial[0], data_inicial[1], data_inicial[2])
             date_f = datetime(datetime.today().year, datetime.today().month, datetime.today().day)
-            dtf = f' AND tb_ft_data <= {date_f}'
+            dtf = f" AND tb_ft_data <= '{date_f}'"
         else: #Se não foi passado parâmetro
             nw = datetime(datetime.today().year, datetime.today().month, 1) # Recebe a data do primeiro dia do mês atual
         dict_total = dict(); dict_work = dict()
@@ -126,6 +126,7 @@ class A1Hub(Task):
                 dict_total[g] = DataFrame(list_subs,columns=['Colaborador','OS','Data','Horas Contrato','Horas Apontadas']) #Usado para relatório mensal
                 dict_work[g] = DataFrame(list_work,columns=['Colaborador','Data_Fim','Horas Contrato']) #Usado para workload
 
+        self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
         return dict_total,dict_work,list_os_gestor,self.rel_uid,self.list_rel
 
     def soma_h(self,list_h):
@@ -180,6 +181,7 @@ class A1Hub(Task):
             #Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
             list_wl_dash.append({'name':pessoa,'data':horas_os})
 
+        self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
 
     def horas_pessoa_dash_ft(self,id_cg,dt):
@@ -213,6 +215,7 @@ class A1Hub(Task):
             #Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
             list_wl_dash.append({'name':os,'data':horas_pessoa})
 
+        self.con_intra.close() #Fecha as conexões com a intranet antes de retornar
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
 
 
@@ -227,3 +230,4 @@ def task_wl_dash_os(self,id_cg,dt, *args, **kwargs):
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_pessoa_dash_ft')
 def task_wl_dash_p(self, id_cg,dt, *args, **kwargs):
     return self.horas_pessoa_dash_ft(id_cg,dt)
+

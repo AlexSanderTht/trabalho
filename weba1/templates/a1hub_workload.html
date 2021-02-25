@@ -216,9 +216,9 @@
                                     <form class="form-horizontal">
                                         <div class="form-group">
                                            <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
-                                            <h7>Botão <strong>"Selecione os Arquivos"</strong>, você irá selecionar arquivos dentro do diretório do windows ou basta arrastar os documentos para o centro da área pontilhada, todos os arquivos que deseja enviar.</h7>
+                                            <h7>Botão <strong>"+"</strong>, Adiciona as horas diárias na os escolhida às semanas selecionadas na tabela com status Zero (Para aprovação, permite edição).</h7>
                                            <br><br>
-                                            <h7>Botão <strong>"Selecione o tipo de documento"</strong>, você irá selecionar o tipo de documento que está enviando, ex: documento de projeto criado pela engenharia ou documento externo recebido do cliente sendo comentado.</h7>
+                                            <h7>Botão <strong>"Lançar WorkLoad"</strong>, Confirma o status do presente workload como aprovado, nesse passo não há como editar horas já lançadas.</h7>
                                            <br><br>
                                            <h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
                                            <br><br>
@@ -265,8 +265,8 @@
                                     <label for="description">Ordem de Serviço (OS)</label><br>
                                     <input type="text" list="lista_os" name="list_os" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
                                     <datalist id="lista_os">
-                                        {% for x in list_os %}
-                                            <option value="{{ x }}">{{ x }}</option>
+                                        {% for id_os,os in list_os %}
+                                            <option value="{{ id_os }}">{{ os }}</option>
                                         {% endfor %}
                                     </datalist>
                                 </div>
@@ -294,11 +294,13 @@
         <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
         <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <script src="https://requirejs.org/docs/release/2.3.6/minified/require.js"></script>
 
         <script type="text/javascript">
 
             var index = HTMLTableRowElement.rowIndex;
 
+            /*
             $(document).ready(function () {
                 var isMouseDown = false;
                 var lastTr = -1;
@@ -328,7 +330,7 @@
                     $(this).toggleClass('.highlight');
                 });
             });
-
+            */
 
             var header = `
                          <thead>
@@ -347,19 +349,20 @@
             table.insertAdjacentHTML('afterbegin',header);
             //Variáveis dos dados das pessoas
             var colab = []; //Lista dos nomes dos colaboradores
-            {% for pessoa in pessoas %}
-                colab.push("{{ pessoa }}") //Popula a lista com os dados do back-end
-            {% endfor %}
-            var data_fim = []; //Cria lista da data de fim de contrato de cada subordinado
-            {% for fim in datas_fim %}
-                data_fim.push("{{ fim }}") //Popula a lista com os dados do back-end
-            {% endfor %}
             var h_dia = []; //Cria lista de horas diárias por pessoa
-            {% for horas in h_dia %}
-                h_dia.push("{{ horas }}") //Popula a lista com os dados do back-end
+            var data_fim = []; //Cria lista da data de fim de contrato de cada subordinado
+            {% for pessoa,fim,horas in pessoas %}
+                colab.push("{{ pessoa }}"); //Popula a lista com os dados do back-end
+                data_fim.push("{{ fim }}");//Popula a lista com os dados do back-end
+                h_dia.push("{{ horas }}");//Popula a lista com os dados do back-end
+            {% endfor %}
+            var ids_colabs = []; //Cria lista de horas diárias por pessoa
+            {% for id,dt in ids %}
+                ids_colabs.push("{{ id }}") //Popula a lista com os dados de id das pessoas em ordem respectiva em que foram contratadas
             {% endfor %}
 
-            function myCreateFunction(percent,pessoa,fim,horas) {
+
+            function myCreateFunction(percent,pessoa,fim,horas,id_p) {
                 var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
                 var cell1 = row.insertCell(0);
                 var cell2 = row.insertCell(1);
@@ -369,18 +372,24 @@
                 var cell6 = row.insertCell(5);
 
                 cell1.innerHTML = `
-                                 <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center">
+                                 <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center;">
                                     <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: `+percent+`%; position: center" aria-valuenow="`+ percent +`" aria-valuemin="0" aria-valuemax="100">`+percent+`%</div>
                                 </div>
                 `;
+                cell1.id = "bar_"+id_p;
                 cell1.style.verticalAlign="center";
+                cell1.onclick = function() {console.log('Leite');}
+                //cell1.onselectionchange(test2()); //Chama função que retira do json a célula em questão
                 cell2.innerHTML = "<div> <center><label style='width: 150px;vertical-align: center;horiz-align: center'>"+pessoa+"<br><strong>"+fim+"</strong><br>"+horas+"</label></center></div>";
+                cell2.id = id_p;
+                cell2.onclick = function() {console.log('Leite');$('w1_'+id_p).children('container')}
                 cell2.style.verticalAlign="center";
                 cell3.innerHTML = `
                                 <div id='container'>
                                     <div id='semana_0' style='height: `+percent+`%'></div>
                                 </div>
                                     `;
+                cell3.id = "w1_"+id_p;
                 cell3.style.padding="0";
                 cell3.style.bottom="0";
                 cell4.innerHTML = `
@@ -388,6 +397,7 @@
                                     <div id='semana_50' style='height: `+percent+`%'></div>
                                 </div>
                                     `;
+                cell4.id = "w2_"+id_p;
                 cell4.style.padding="0";
                 cell4.style.bottom="0";
                 cell5.innerHTML = `
@@ -395,6 +405,7 @@
                                     <div id='semana_70' style='height: `+percent+`%'></div>
                                 </div>
                                     `;
+                cell5.id = "w3_"+id_p;
                 cell5.style.padding="0";
                 cell5.style.bottom="0";
                 cell6.innerHTML = `
@@ -402,21 +413,23 @@
                                     <div id='semana_100' style='height: `+percent+`%'></div>
                                 </div>
                                     `;
+                cell6.id = "w4_"+id_p;
                 cell6.style.padding="0";
                 cell6.style.bottom="0";
             }
 
-            function myDeleteFunction() {
-                document.getElementById("example").deleteRow(0);
-            }
-
             for (var i = 1; i < colab.length+1; i++) {
-                myCreateFunction(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1]);
+                myCreateFunction(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1],ids_colabs[i-1]);
             }
 
-            var x = document.getElementById("example").selectedIndex;
-            var y = document.getElementById("example").options;
-            alert("Index: " + y[x].index + " is " + y[x].text);
+            var itter_table = table.children[0].children; //Recebe m iterável para a tabela e seus 'filhos'
+
+            for (ch in itter_table) { //Varre o iterável da tabel
+                var itter_row = itter_table[ch]; //Cria uma variável auxiliar para varrer as linhas da tabela
+                for (week in itter_row.children) { //Varre cada célula (semana) na tabela
+                    console.log(itter_row.children[week]);
+                    }
+                }
 
 
         </script>
