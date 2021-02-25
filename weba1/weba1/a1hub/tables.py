@@ -20,6 +20,10 @@ class Table:
             return TbNameArc(data, conn)
         elif table_name == 'TbOsIntranet':
             return TbOsIntranet(data, conn_intra)
+        elif table_name == 'TbPeriod':
+            return TbPeriod(data, conn)
+        elif table_name == 'TbWorkload':
+            return TbWorkload(data, conn)
         else:
             return None
 
@@ -45,7 +49,7 @@ class TbListPipe(Query):
                             tb_lp_pressure_oper, tb_lp_temperature_design, tb_lp_pressure_design, tb_lp_type,
                             tb_lp_rev, tb_lp_pipe_hack, tb_lp_sub_div_1, tb_lp_sub_div_2, tb_lp_sub_div_3):
 
-        return {'tb_lp_id_os':tb_lp_id_os, 'tb_lp_pid_no': tb_lp_pid_no, 'tb_lp_tab_pipe': tb_lp_tag_pipe,
+        return {'tb_lp_id_os':tb_lp_id_os, 'tb_lp_pid_no': tb_lp_pid_no, 'tb_lp_tag_pipe': tb_lp_tag_pipe,
                 'tb_lp_material':tb_lp_material, 'tb_lp_temperature_oper':tb_lp_temperature_oper,
                     'tb_lp_pressure_oper': tb_lp_pressure_oper, 'tb_lp_temperature_design':tb_lp_temperature_design,
                     'tb_lp_pressure_design':tb_lp_pressure_design, 'tb_lp_type':tb_lp_type,
@@ -168,10 +172,37 @@ class TbAccess(Query):
     pass
 
 class TbPeriod(Query):
-    pass
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_per_id'
+        self.unique_keys = ['tb_per_week', 'tb_per_year']
+        self.table = 'tb_period'
+        self.default_keys = ['tb_per_week', 'tb_per_year']
+        self.table_son = {}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_period'
 
-class TbHourPerson(Query):
-    pass
+    @staticmethod
+    def create_dict(tb_per_week, tb_per_year):
+        return {'tb_per_week': tb_per_week, 'tb_per_year': tb_per_year}
+
+class TbWorkload(Query):
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_wl_id'
+        self.unique_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_hour']
+        self.table = 'tb_workload'
+        self.default_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_hour']
+        self.table_son = {}
+        self.data = data
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_workload INNER JOIN tb_period ON tb_period.tb_per_id = tb_workload.tb_wl_id_per'
+
+    @staticmethod
+    def create_dict(tb_wl_id_os, tb_wl_id_cg, tb_wl_id_per, tb_wl_hour):
+        return {'tb_wl_id_os': tb_wl_id_os, 'tb_wl_id_cg': tb_wl_id_cg, 'tb_wl_id_per': tb_wl_id_per,
+                'tb_wl_hour': tb_wl_hour}
 
 class TbOsIntranet(Query):
 
@@ -185,5 +216,6 @@ class TbOsIntranet(Query):
         self.data = data
         self.id = self.get_element_id()
         self.inner_tables = 'tb_os'
+
 
 
