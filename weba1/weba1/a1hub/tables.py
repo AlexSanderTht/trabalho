@@ -45,7 +45,7 @@ class TbListPipe(Query):
                             tb_lp_pressure_oper, tb_lp_temperature_design, tb_lp_pressure_design, tb_lp_type,
                             tb_lp_rev, tb_lp_pipe_hack, tb_lp_sub_div_1, tb_lp_sub_div_2, tb_lp_sub_div_3):
 
-        return {'tb_lp_id_os':tb_lp_id_os, 'tb_lp_pid_no': tb_lp_pid_no, 'tb_lp_tab_pipe': tb_lp_tag_pipe,
+        return {'tb_lp_id_os':tb_lp_id_os, 'tb_lp_pid_no': tb_lp_pid_no, 'tb_lp_tag_pipe': tb_lp_tag_pipe,
                 'tb_lp_material':tb_lp_material, 'tb_lp_temperature_oper':tb_lp_temperature_oper,
                     'tb_lp_pressure_oper': tb_lp_pressure_oper, 'tb_lp_temperature_design':tb_lp_temperature_design,
                     'tb_lp_pressure_design':tb_lp_pressure_design, 'tb_lp_type':tb_lp_type,

@@ -8,9 +8,9 @@ DB_SQL_SERVER ="DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;
 DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=maria.a1.ind.br;DATABASE=db_a1_pro_export;USER=root;PASSWORD=lembrei"
 DB_MYSQL_INTRA = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=maria.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
 import pyodbc
-import query as q
-from tables import Table
-import tables as t
+import weba1.weba1.query as q
+from weba1.weba1.a1pro.tables import Table
+import weba1.weba1.a1pro.tables as t
 
 
 def Importacao_os():

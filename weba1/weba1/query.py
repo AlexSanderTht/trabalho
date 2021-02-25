@@ -123,9 +123,15 @@ class Query:
         update_values_columns = ''
         for key, value in self.data.items():
             insert_columns += f'{key}, '
-            insert_values += f"'{value}', "
+            if value == 'NULL':
+                insert_values += f"{value}, "
+            else:
+                insert_values += f"'{value}', "
             if key not in self.unique_keys:
-                update_values_columns += f"{key}='{value}', "
+                if value == 'NULL':
+                    update_values_columns += f"{key}={value}, "
+                else:
+                    update_values_columns += f"{key}='{value}', "
         # Remove a virgua e o espaço que estão sobrando.
         update_values_columns = update_values_columns[:-2]
         insert_values = insert_values[:-2]
