@@ -245,21 +245,24 @@
 
                 <!--inicio da interface -->
                 <div class="container" style="max-width: 1540px;padding-right: 70px;padding-left: 70px;">
-                    <center> <h1 class="display-4"><b>Lançar Workload</b></h1></center>
-                    <div style="height: 67vh; overflow-y: scroll;">
-                        <div style="padding:10px;">
-                            <center><table class="table table-bordered" id="example" style=""></table></center>
-                        </div>
-                    </div>
-                    <br>
-                    <center>
+
                     <form action="{% url 'a1hub_workload' %}" method="POST" enctype="multipart/form-data">
                         {% csrf_token %}
+
+                        <center> <h1 class="display-4"><b>Lançar Workload</b></h1></center>
+                            <div style="height: 67vh; overflow-y: scroll;">
+                                <div style="padding:10px;">
+                                    <center><table class="table table-bordered" id="example" style=""></table></center>
+                                </div>
+                            </div>
+                            <br>
+                        <center>
+
                         <div class="card mb-4" style="background: #f5f5f5; border: none">
                             <div class="row" style="alignment: center">
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description">Horas Diárias</label><br>
-                                    <input type="time" style="text-align: center;">
+                                    <input type="time" style="text-align: center;" name="horas_wl">
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description">Ordem de Serviço (OS)</label><br>
@@ -273,6 +276,10 @@
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description"> Adicionar Horas </label><br>
                                     <button type="submit" text="Lançar" style="background-color:#ffbe47;height: 40px;width: 50px" id="lanc" class="subscribe btn btn-warning  rounded-pill shadow-sm">+</button>
+                                </div>
+                                <div class="col-6 col-sm" style="alignment: center">
+                                    <label for="description"> Limpar Selecionados </label><br>
+                                    <button type="submit" text="Limpar" style="background-color:#ffbe47;height: 40px;width: 50px" id="limp" class="subscribe btn btn-warning  rounded-pill shadow-sm">-</button>
                                 </div>
                             </div>
                         </div>
@@ -299,6 +306,7 @@
         <script type="text/javascript">
 
             var index = HTMLTableRowElement.rowIndex;
+            var var_test = [];
 
             /*
             $(document).ready(function () {
@@ -378,11 +386,11 @@
                 `;
                 cell1.id = "bar_"+id_p;
                 cell1.style.verticalAlign="center";
-                cell1.onclick = function() {console.log('Leite');}
+                cell1.onselectstart = function() {console.log('Leite');console.log(var_test)};
                 //cell1.onselectionchange(test2()); //Chama função que retira do json a célula em questão
                 cell2.innerHTML = "<div> <center><label style='width: 150px;vertical-align: center;horiz-align: center'>"+pessoa+"<br><strong>"+fim+"</strong><br>"+horas+"</label></center></div>";
                 cell2.id = id_p;
-                cell2.onclick = function() {console.log('Leite');$('w1_'+id_p).children('container')}
+                cell2.onclick = function() {console.log('Leite');var_test.push[id_p]};
                 cell2.style.verticalAlign="center";
                 cell3.innerHTML = `
                                 <div id='container'>

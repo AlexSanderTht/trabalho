@@ -231,3 +231,5 @@ def task_wl_dash_os(self,id_cg,dt, *args, **kwargs):
 def task_wl_dash_p(self, id_cg,dt, *args, **kwargs):
     return self.horas_pessoa_dash_ft(id_cg,dt)
 
+
+

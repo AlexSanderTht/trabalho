@@ -518,7 +518,6 @@ def a1_hub_worload(requests):
 
             if requests.method == 'POST':
                 ids_colab = requests.POST.get('dia_inicial')
-
                 horas_wl = requests.POST.get('dia_final')
                 print('leite')
 
