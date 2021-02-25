@@ -121,9 +121,9 @@ class TbStatus(Query):
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_stt_id'
-        self.unique_keys = ['tb_tc_nome']
+        self.unique_keys = ['tb_stt_nome']
         self.table = 'tb_status'
-        self.default_keys = ['tb_stt_id','tb_stt_desc_pt', 'tb_stt_desc_en', 'tb_stt_nome']
+        self.default_keys = ['tb_stt_id','tb_stt_desc', 'tb_stt_nome']
         self.data = self.check_keys(data)
         self.table_son = {'tb_alimentador':'tb_alis_id_stt'}
         self.id = self.get_element_id()
@@ -131,7 +131,7 @@ class TbStatus(Query):
         
     @staticmethod
     def create_dict():
-        return  {'tb_stt_id':'NULL','tb_stt_desc_pt':'NULL', 'tb_stt_desc_en':'NULL', 'tb_stt_nome':'NULL'}
+        return {'tb_stt_id':'NULL','tb_stt_desc':'NULL', 'tb_stt_nome':'NULL'}
     
 class TbTipoCabo(Query):
     def __init__(self, data, conn):
