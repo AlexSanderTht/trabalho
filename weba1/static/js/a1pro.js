@@ -22,14 +22,14 @@ function list_options(element_id) {
         search = JSON.stringify({'tb_sub_area.tb_sub_area_id_area':'area'});
         table = 'TbSubArea';
         columns = JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']);
-        key = 'subarea';
+        key = 'sub_area';
     }
     else if(element_id == 'motor-status-type')
     {
         search = JSON.stringify({});
         table = 'TbStatus';
         columns = JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']);
-        key = 'status';
+        key = 'motor_status';
     }
     var list_id = element_id+'-list';
     $.ajax({
@@ -72,7 +72,7 @@ function selected_option(element_id, option_value) {
         columns = JSON.stringify([]);
     }
     else if (element_id == 'sub-area-type'){
-        key = 'subarea';
+        key = 'sub_area';
         search = JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value});
         table = 'TbSubArea';
         columns = JSON.stringify([]);
@@ -82,7 +82,7 @@ function selected_option(element_id, option_value) {
         search = JSON.stringify({'tb_status.tb_stt_id':option_value});
         table = 'TbStatus';
         columns = JSON.stringify([]);
-        key = 'status';
+        key = 'motor_status';
     }
     $.ajax({
         type: "GET",
@@ -126,19 +126,11 @@ function selected_option(element_id, option_value) {
         else if(element_id == 'motor-status-type')
         {
             document.getElementById('motor-status-desc').value = data[0][1];
-            document.getElementById('motor-status-cod').value = data[0][3];
+            document.getElementById('motor-status-cod').value = data[0][2];
         }
     });
 }
 
-/*
-function find_id(columns, table, search){
-   var request = new XMLHttpRequest();
-   request.open('GET', `a1pro_select_insert?columns=${columns}&table=${table}&search=${search}`, false);
-   request.send();
-   data = JSON.parse(request.responseText);
-   return data[0][0]
-}*/
 
 function clear_inputs(owner_id) {
     //Limpa as informações da tela.
@@ -164,10 +156,11 @@ function clear_inputs(owner_id) {
         document.getElementById('sub-area-desc').value = '';
         document.getElementById('sub-area-type').value = '';
     }
-    else if(element_id == 'motor-status-type')
+    else if(owner_id == 'left-motor-status')
     {
         document.getElementById('motor-status-desc').value = '';
         document.getElementById('motor-status-cod').value = '';
+        document.getElementById('motor-status-type').value = '';
     }
 }
 
@@ -196,12 +189,32 @@ function export_data(owner_id){
     {
         search = JSON.stringify({});
         table = 'TbStatus';
+        form_id = 'motor-status-form';
     }
     // Corrigir.
+    /*var myForm = document.getElementById(form_id);
+    var formData = new FormData(myForm);
+    formData.append('table', table);
+    formData.append('search', search);
+    myForm.submit();*/
     var str_html = `<input type="hidden" name="table" value=${table}>\n
                     <input type="hidden" name="search" value=${search}>`
     document.getElementById(form_id).innerHTML = str_html;
     document.getElementById(form_id).submit();
+}
+
+
+function display_alert(alert_desc, alert_status, alert_id){
+    var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
+                       '    <strong>Atenção!</strong> A informação'+alert_desc+alert_status+'\n' +
+                       '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
+                       '    <span aria-hidden="true">&times;</span>\n' +
+                       '    </button>\n' +
+                       '</div>';
+    document.getElementById(alert_id).innerHTML = str_html;
+    setTimeout(function () {
+        document.getElementById('alert-button').click();
+    }, 1000);
 }
 
 
@@ -226,7 +239,7 @@ function import_data(token, owner_id){
         });
         table = 'TbOsProjeto';
         alert_id = 'os-alert';
-        alert_desc = ' A OS ';
+        alert_desc = 'da OS ';
         key = 'os';
     }
     else if (owner_id == 'left-area'){
@@ -237,7 +250,7 @@ function import_data(token, owner_id){
         });
         table = 'TbArea';
         alert_id = 'area-alert';
-        alert_desc = ' A área ';
+        alert_desc = 'da área ';
         key = 'area';
     }
     else if (owner_id == 'left-sub-area'){
@@ -248,9 +261,20 @@ function import_data(token, owner_id){
         });
         table = 'TbSubArea';
         alert_id = 'sub-area-alert';
-        alert_desc = ' A sub-área ';
-        key = 'subarea';
+        alert_desc = 'da sub-área ';
+        key = 'sub_area';
     }
+    else if (owner_id == 'left-motor-status'){
+        data = JSON.stringify({
+        'tb_stt_desc': document.getElementById('motor-status-desc').value,
+        'tb_stt_nome': document.getElementById('motor-status-cod').value,
+        });
+        table = 'TbStatus';
+        alert_id = 'motor-status-alert';
+        alert_desc = ' do status do motor ';
+        key = 'motor_status';
+    }
+
     $.ajax({
         type: "POST",
         url: "a1pro_select_insert",
@@ -263,16 +287,7 @@ function import_data(token, owner_id){
         }
     }).done(function( data ) {
         console.log(data);
-        var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
-                       '    <strong>Atenção!</strong>'+alert_desc+data['status']+'\n' +
-                       '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
-                       '    <span aria-hidden="true">&times;</span>\n' +
-                       '    </button>\n' +
-                       '</div>';
-        document.getElementById(alert_id).innerHTML = str_html;
-        setTimeout(function () {
-            document.getElementById('alert-button').click();
-        }, 1000)
+        display_alert(alert_desc, data['status'], alert_id);
     });
 }
 
@@ -287,19 +302,25 @@ function exclude_selected_data(token, owner_id){
         table = 'TbOsProjeto';
         key = 'os';
         alert_id = 'os-alert';
-        alert_desc = ' A OS ';
+        alert_desc = 'da OS ';
     }
     else if (owner_id == 'right-area'){
         table = 'TbArea';
         key = 'area';
         alert_id = 'area-alert';
-        alert_desc = ' A area ';
+        alert_desc = 'da area ';
     }
     else if (owner_id == 'right-sub-area'){
         table = 'TbSubArea';
-        key = 'subarea';
+        key = 'sub_area';
         alert_id = 'sub-area-alert';
-        alert_desc = ' A sub-area ';
+        alert_desc = 'da sub-area ';
+    }
+    else if (owner_id == 'right-motor-status'){
+        table = 'TbStatus';
+        key = 'motor_status';
+        alert_id = 'motor-status-alert';
+        alert_desc = ' do status do motor ';
     }
     $.ajax({
         type: "POST",
@@ -311,17 +332,8 @@ function exclude_selected_data(token, owner_id){
             'key': key,
         }
     }).done(function( data ) {
-        console.log(data)
-        var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
-                       '    <strong>Atenção!</strong>'+alert_desc+data['status']+'\n' +
-                       '    <button type="button" class="close" data-dismiss="alert" id="alert-button" aria-label="Close">\n' +
-                       '    <span aria-hidden="true">&times;</span>\n' +
-                       '    </button>\n' +
-                       '</div>';
-        document.getElementById(alert_id).innerHTML = str_html;
-        setTimeout(function () {
-            document.getElementById('alert-button').click();
-        }, 1000)
+        console.log(data);
+        display_alert(alert_desc, data['status'], alert_id);
     });
 }
 

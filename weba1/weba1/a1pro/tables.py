@@ -125,7 +125,7 @@ class TbStatus(Query):
         self.table = 'tb_status'
         self.default_keys = ['tb_stt_id','tb_stt_desc', 'tb_stt_nome']
         self.data = self.check_keys(data)
-        self.table_son = {'tb_alimentador':'tb_alis_id_stt'}
+        self.table_son = {'tb_alimentador':'tb_ali_id_stt'}
         self.id = self.get_element_id()
         self.inner_tables = 'tb_status'
         
@@ -134,7 +134,8 @@ class TbStatus(Query):
         return {'tb_stt_id':'NULL','tb_stt_desc':'NULL', 'tb_stt_nome':'NULL'}
     
 class TbTipoCabo(Query):
-    def __init__(self, data, conn):
+    def __init__(self, data, conn, con):
+        super().__init__(con, data)
         self.connector = conn
         self.primary_key = 'tb_tc_id'
         self.unique_keys = ['tb_tc_nome']

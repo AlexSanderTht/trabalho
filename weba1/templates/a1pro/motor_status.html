@@ -1,4 +1,6 @@
 <B><h3 class="display-7"> Motor status</h3></B>
+<div id="motor-status-alert" class="time-trans">
+</div>
 <br>
  <div class="row"  >
 
@@ -33,7 +35,7 @@
              <div class="form-group mb-4">
                 <td  for="tipo_os">
                          Pesquisa
-                     <input type="text" list="motor-status-type-list" id="motor-status-type" class="form-control">
+                     <input type="text" list="motor-status-type-list" id="motor-status-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
                      <datalist id="motor-status-type-list">
                      </datalist>
 
@@ -43,15 +45,17 @@
          </div>
      </div>
 
-     <div  style=" margin-left:10px; align-items: left;" id="left-motor-status">
+     <form action="{% url 'a1pro_export_data' %}" method="GET" id="motor-status-form" enctype="multipart/form-data">
+        {% csrf_token %}
+     </form>
 
+     <div  style=" margin-left:10px; align-items: left;" id="left-motor-status">
          {% include './left_buttons.html' %}
          {% block buttons7 %}
          {% endblock %}
      </div>
 
      <div style=" margin-left:20px; align-items: left;" id="right-motor-status">
-
          {% include './right_buttons.html' %}
          {% block buttons8 %}
          {% endblock %}
