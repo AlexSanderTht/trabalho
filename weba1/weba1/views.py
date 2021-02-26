@@ -533,7 +533,7 @@ def a1_hub_dash(requests):
         try:
             id_cg = rel_uid[user_info[4]]
         except:
-            id_cg = 2691#2430#23#2691#10#23#2186#2691
+            id_cg = 23#2430#2691#2430#23#2691#10#23#2186#2691
             #return HttpResponse(
             #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
         if id_cg:

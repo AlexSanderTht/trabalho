@@ -4,7 +4,7 @@ Created on Wed Feb 10 08:59:58 2021
 
 @author: doglas.anjos
 """
-from weba1.weba1.query import Query
+from ..query import Query
 
 
 class Table:

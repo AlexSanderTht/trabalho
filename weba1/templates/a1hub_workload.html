@@ -307,6 +307,9 @@
 
             var index = HTMLTableRowElement.rowIndex;
             var var_test = [];
+            var sell_bord = '2px solid black';
+            var def_bord = '1.5px solid #dddddd';
+            var dict_bord = {}; //Dicionário de bool das bordas
 
             /*
             $(document).ready(function () {
@@ -343,12 +346,12 @@
             var header = `
                          <thead>
                               <tr>
-                                    <th><center>Carga Lançada</center></th>
-                                    <th><center>Colaborador</center></th>
-                                    <th><center>SEMANA 1</center></th>
-                                    <th><center>SEMANA 2</center></th>
-                                    <th><center>SEMANA 3</center></th>
-                                    <th><center>SEMANA 4</center></th>
+                                    <th style='border: 1.5px solid #dddddd'><center>Carga Lançada</center></th>
+                                    <th style='border: 1.5px solid #dddddd'><center>Colaborador</center></th>
+                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 1</center></th>
+                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 2</center></th>
+                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 3</center></th>
+                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 4</center></th>
                               </tr>
                         </thead>
                         `;
@@ -366,7 +369,8 @@
             {% endfor %}
             var ids_colabs = []; //Cria lista de horas diárias por pessoa
             {% for id,dt in ids %}
-                ids_colabs.push("{{ id }}") //Popula a lista com os dados de id das pessoas em ordem respectiva em que foram contratadas
+                ids_colabs.push("{{ id }}");//Popula a lista com os dados de id das pessoas em ordem respectiva em que foram contratadas
+                dict_bord["{{ id }}"] = [false,false,false,false];
             {% endfor %}
 
 
@@ -385,45 +389,152 @@
                                 </div>
                 `;
                 cell1.id = "bar_"+id_p;
+                cell2.style.border = sell_bord;
+                cell2.style.border = def_bord;
+                cell1.onclick = function() {
+                                            if (dict_bord[id_p][0]){
+                                                $("#w1_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][0] = false;
+                                            }
+                                            else {
+                                                $("#w1_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][0] = true;
+                                            }
+                                            if (dict_bord[id_p][1]){
+                                                $("#w2_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][1] = false;
+                                            }
+                                            else {
+                                                $("#w2_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][1] = true;
+                                            }
+                                            if (dict_bord[id_p][2]){
+                                                $("#w3_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][2] = false;
+                                            }
+                                            else {
+                                                $("#w3_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][2] = true;
+                                            }
+                                            if (dict_bord[id_p][3]){
+                                                $("#w4_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][3] = false;
+                                            }
+                                            else {
+                                                $("#w4_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][3] = true;
+                                            }
+                                            };
                 cell1.style.verticalAlign="center";
                 cell1.onselectstart = function() {console.log('Leite');console.log(var_test)};
                 //cell1.onselectionchange(test2()); //Chama função que retira do json a célula em questão
                 cell2.innerHTML = "<div> <center><label style='width: 150px;vertical-align: center;horiz-align: center'>"+pessoa+"<br><strong>"+fim+"</strong><br>"+horas+"</label></center></div>";
                 cell2.id = id_p;
-                cell2.onclick = function() {console.log('Leite');var_test.push[id_p]};
+                cell2.style.border = sell_bord;
+                cell2.style.border = def_bord;
+                cell2.onclick = function() {
+                                            if (dict_bord[id_p][0]){
+                                                $("#w1_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][0] = false;
+                                            }
+                                            else {
+                                                $("#w1_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][0] = true;
+                                            }
+                                            if (dict_bord[id_p][1]){
+                                                $("#w2_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][1] = false;
+                                            }
+                                            else {
+                                                $("#w2_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][1] = true;
+                                            }
+                                            if (dict_bord[id_p][2]){
+                                                $("#w3_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][2] = false;
+                                            }
+                                            else {
+                                                $("#w3_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][2] = true;
+                                            }
+                                            if (dict_bord[id_p][3]){
+                                                $("#w4_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][3] = false;
+                                            }
+                                            else {
+                                                $("#w4_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][3] = true;
+                                            }
+                                            };
                 cell2.style.verticalAlign="center";
-                cell3.innerHTML = `
-                                <div id='container'>
-                                    <div id='semana_0' style='height: `+percent+`%'></div>
-                                </div>
-                                    `;
+
                 cell3.id = "w1_"+id_p;
                 cell3.style.padding="0";
                 cell3.style.bottom="0";
-                cell4.innerHTML = `
-                                <div id='container'>
-                                    <div id='semana_50' style='height: `+percent+`%'></div>
-                                </div>
-                                    `;
+                cell3.style.border = sell_bord;
+                cell3.style.border = def_bord;
+                cell3.onclick = function() {
+                                            if (dict_bord[id_p][0]){
+                                                $("#w1_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][0] = false;
+                                            }
+                                            else {
+                                                $("#w1_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][0] = true;
+                                            }
+                                           };
+
                 cell4.id = "w2_"+id_p;
                 cell4.style.padding="0";
                 cell4.style.bottom="0";
-                cell5.innerHTML = `
-                                <div id='container'>
-                                    <div id='semana_70' style='height: `+percent+`%'></div>
-                                </div>
-                                    `;
+                cell4.style.border = sell_bord;
+                cell4.style.border = def_bord;
+                cell4.onclick = function() {
+                                            if (dict_bord[id_p][1]){
+                                                $("#w2_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][1] = false;
+                                            }
+                                            else {
+                                                $("#w2_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][1] = true;
+                                            }
+                                           };
+
                 cell5.id = "w3_"+id_p;
                 cell5.style.padding="0";
                 cell5.style.bottom="0";
-                cell6.innerHTML = `
-                                <div id='container'>
-                                    <div id='semana_100' style='height: `+percent+`%'></div>
-                                </div>
-                                    `;
+                cell5.style.border = sell_bord;
+                cell5.style.border = def_bord;
+                cell5.onclick = function() {
+                                            if (dict_bord[id_p][2]){
+                                                $("#w3_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][2] = false;
+                                            }
+                                            else {
+                                                $("#w3_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][2] = true;
+                                            }
+                                           };
+
                 cell6.id = "w4_"+id_p;
                 cell6.style.padding="0";
                 cell6.style.bottom="0";
+                cell6.style.border = sell_bord;
+                cell6.style.border = def_bord;
+                cell6.onclick = function() {
+                                            if (dict_bord[id_p][3]){
+                                                $("#w4_"+id_p).css('border', def_bord);
+                                                dict_bord[id_p][3] = false;
+                                            }
+                                            else {
+                                                $("#w4_"+id_p).css('border', sell_bord);
+                                                dict_bord[id_p][3] = true;
+                                            }
+                                           };
+                cell6.onmouseover = function() {
+
+                };
+
             }
 
             for (var i = 1; i < colab.length+1; i++) {
