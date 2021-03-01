@@ -324,6 +324,17 @@
                 }
             }
 
+
+            function mouseover_hour(cell_id, e) {
+                let this_id = `#${cell_id}`;
+                $(this_id).html(`<p>teste</p>`);
+            }
+            function mouseout_hour(cell_id, e) {
+                let this_id = `#${cell_id}`;
+                $(this_id).html(``);
+            }
+
+
             var header = `
                          <thead>
                               <tr>
@@ -379,7 +390,7 @@
                                 </div>
                 `;
                 cell1.id = "bar_"+id_p;
-                cell1.width = '180px';
+                cell1.width = '150px';
                 cell1.style.border = sell_bord;
                 cell1.style.border = def_bord;
                 cell1.onclick = function() {prog_row(id_p,"w1_");prog_row(id_p,"w2_");prog_row(id_p,"w3_");prog_row(id_p,"w4_"); };
@@ -401,6 +412,8 @@
                 cell3.style.border = sell_bord;
                 cell3.style.border = def_bord;
                 cell3.onclick = function() { prog_row(id_p,"w1_"); };
+                cell3.onmouseover = function() {mouseover_hour(cell3.id)};
+                cell3.onmouseleave = function() {mouseout_hour(cell3.id)};
 
                 cell4.id = "w2_"+id_p;
                 cell4.style.padding="0";
@@ -409,6 +422,8 @@
                 cell4.style.border = sell_bord;
                 cell4.style.border = def_bord;
                 cell4.onclick = function() { prog_row(id_p,"w2_"); };
+                cell4.onmouseover = function() {mouseover_hour(cell4.id)};
+                cell4.onmouseleave = function() {mouseout_hour(cell4.id)};
 
                 cell5.id = "w3_"+id_p;
                 cell5.style.padding="0";
