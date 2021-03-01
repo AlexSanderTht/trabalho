@@ -40,7 +40,7 @@ def verify_text(t,arquivo_pdf):
                 "Dreiwegventil", "Vanda", "Vinda", "Wivula", "Votuda", "Vohnda", "Véhuda", " Retenção ", "Vobvula",
                 "Vélvula", "Vólvula", "Volvda","Retenção", "Esfera", "Borboleta", "Alavanca", "vélvula", "Vólvua",
                 "vélvulo","Vélvulo","Válvulo","válvulo","Vólvulo","volvulo","vélyulo","Vélyulo","Vályulo","vályulo",
-                "Vólyulo","volyulo","Strainer","trainer","StrainerT"]
+                "Vólyulo","volyulo","Strainer","trainer","StrainerT","élv","elvu","alvu","álvu","ólvu","olvu"]
     # Lista dos possiveis códigos zerados
     lista_z = ["000000000", "00000000", "0000000", "000000", "D00000", "0D000000", "00D00000", "0DOD000", "0DOOD00",
                "0O00DOO", "O00000", "00000","OD0000", "00000D", "D0O0D", "OOO0D"]
