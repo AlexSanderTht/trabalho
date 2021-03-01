@@ -523,9 +523,8 @@ def a1_hub_worload(requests):
             colabs = {'col':[(row["Colaborador"],row["Data_Fim"],row["Horas Contrato"]) if row["Data_Fim"]
                              else (row["Colaborador"],'Fim de Contrato Indefinido',row["Horas Contrato"])
                              for i,row in dados[id_cg].iterrows()]} # Lista de colaboradores daquele gestor
-            #datas = {'fim':[d if d!=None else 'Fim de Contrato Indefinido' for d in dados[id_cg]['Data_Fim']]}  # Lista datas fim
-            #horas_dia = {'horas':[h for h in dados[id_cg]['Horas Contrato']]} #Cria dicionário com as horas_dia
             id_colabs = {k:v for x in rel_sub for k,v in x.items()}
+            lanc = Workload.consulta_horas() #Faz a primeira consulta para o mês presente por padrão
 
             return render(requests, 'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
                                                            'ids':id_colabs[id_cg]})

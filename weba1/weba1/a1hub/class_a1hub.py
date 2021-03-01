@@ -227,20 +227,12 @@ class Workload:
             tb_workload.create_insert()
 
     @staticmethod
-    def consulta_horas(id_num_os, id_cadastro_geral, horas, ano, semana):
-
-
-        tb_period_data = (Table.create_table({}, 'TbPeriod')).create_dict(semana, ano)
-        tb_period = Table.create_table(tb_period_data, 'TbPeriod')
-
-        tb_workload_data = (Table.create_table({}, 'TbWorkload')).create_dict(id_num_os, id_cadastro_geral, tb_period.id, horas)
-        tb_workload = Table.create_table(tb_workload_data, 'TbWorkload')
-        print(tb_workload.id)
-        return tb_workload.create_select()
+    def consulta_horas():
+        return (Table.create_table({}, 'TbWorkload')).create_select()
 
 if __name__ == '__main__':
 
-    print(Workload.consulta_horas(1, 1, 8.0, 2021, 16))
+    print(Workload.consulta_horas(1, 8, 8.0, 2021, 16))
     #tub = Tubulacao()
     #tub.import_reports(2121,r"\\192.168.1.249\eng\SEA\Reports\OS-2121")
     #tub.import_list(2121,r"E:\importacao\")
