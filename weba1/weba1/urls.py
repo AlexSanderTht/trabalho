@@ -18,7 +18,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
 from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,
-                    a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app,
+                    a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app,a1_hub_worload_wl,up_template_env,
                     completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_exclude, a1pro,
                     a1pro_export_data, cad_templates, up_template,a1_hub_worload,a1_hub_dash)
 
@@ -49,12 +49,14 @@ urlpatterns = [
     path('app/dashboard/', dash, name='dashboards'),
     path('app/robodoc/dashboard/', robodoc_dash, name='robodoc_dashboards'),
     path('app/templates_up/', up_template, name='a1templates_up'),
+    path('app/templates_up/env', up_template_env, name='a1templates_up_env'),
     path('app/templates/', cad_templates, name='a1templates'),
     path('app/a1pro/', a1pro, name='a1pro'),
     path('app/a1pro/a1pro_select_insert', a1pro_select_insert, name='a1pro_select_insert'),
     path('app/a1pro/a1pro_exclude', a1pro_exclude, name='a1pro_exclude'),
     path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
     path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
+    path('app/hub_worload/wl', a1_hub_worload_wl, name='a1hub_workload_wl'),
     path('app/hub_dash/', a1_hub_dash, name='a1hub_dash')
 ]
 

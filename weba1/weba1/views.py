@@ -29,6 +29,7 @@ from .models import (cons_tipos, update_task_worker, dashboards_data, get_histor
 
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from .a1hub.a1_hub import task_wl_dash_p, task_wl_dash_os, task_consulta_dados
+from .a1hub.class_a1hub import Workload
 from datetime import datetime
 from json import loads
 from .a1pro.tables import Table
@@ -452,6 +453,16 @@ def cad_templates(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
+def up_template_env(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+        cortes = loads(requests.POST.get('dict_coord'))
+        if cortes:  # Cadastra os cortes
+            id_template = requests.session.get('context')['id']
+            cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
+            return HttpResponse('Cortes enviados e cadastrados!')
+
+
 def a1pro_select_insert(requests):
     if requests.method == 'GET':
         search = loads(requests.GET.get('search'))
@@ -500,7 +511,7 @@ def a1pro(requests):
 
 def a1_hub_worload(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc','gestores'): #Autoriza por grupo
+    if user_info[2] in ('sea', 'doc', 'gestores'): #Autoriza por grupo
         dt,dados,list_os_gestor,rel_uid,rel_sub = task_consulta_dados()
         try:
             id_cg = rel_uid[user_info[4]]
@@ -516,15 +527,22 @@ def a1_hub_worload(requests):
             #horas_dia = {'horas':[h for h in dados[id_cg]['Horas Contrato']]} #Cria dicionário com as horas_dia
             id_colabs = {k:v for x in rel_sub for k,v in x.items()}
 
-            if requests.method == 'POST':
-                ids_colab = requests.POST.get('dia_inicial')
-                horas_wl = requests.POST.get('dia_final')
-                print('leite')
-
             return render(requests, 'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
                                                            'ids':id_colabs[id_cg]})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def a1_hub_worload_wl(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc', 'gestores'):  # Autoriza por grupo
+        if requests.method == 'POST':
+            dados = loads(requests.POST.get('dict_wl'))['id_cg'] #
+            nw = datetime.now() #Recebe o momento atual
+            semana = datetime.date(nw).strftime("%V")+str(int(dados[1][1])-1) #Calcula a semana daquele lançamento
+            Workload.insere_horas(dados[3],dados[0],dados[2],nw.year,semana) #Cadastra no banco de workloads
+        else: #Recebe evento mousehouver
+            pass
+    return render(requests, 'a1hub_workload.html')
 
 def a1_hub_dash(requests):
     user_info = verify_user(requests)

@@ -44,43 +44,6 @@
                 padding: 0;
             }
 
-            #semana_0 {
-                position: absolute;
-                background-color: red;
-                width: 100%;
-                left:0;
-                bottom:0;
-                height: 100%;
-            }
-
-
-            #semana_50 {
-                position: absolute;
-                left:0;
-                bottom:0;
-                height: 100%;
-                width: 100%;
-                background-color: #f58c32;
-            }
-
-            #semana_70 {
-                position: absolute;
-                left:0;
-                bottom:0;
-                height: 100%;
-                width: 100%;
-                background-color: yellow;
-            }
-
-            #semana_100 {
-                position: absolute;
-                left:0;
-                bottom:0;
-                height: 100%;
-                width: 100%;
-                background-color: green;
-            }
-
             table {
                 font-family: arial, sans-serif;
                 border-collapse: collapse;
@@ -262,7 +225,7 @@
                             <div class="row" style="alignment: center">
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description">Horas Diárias</label><br>
-                                    <input type="time" style="text-align: center;" name="horas_wl">
+                                    <input id ="horas" type="time" style="text-align: center;" name="horas_wl">
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description">Ordem de Serviço (OS)</label><br>
@@ -272,10 +235,6 @@
                                             <option value="{{ id_os }}">{{ os }}</option>
                                         {% endfor %}
                                     </datalist>
-                                </div>
-                                <div class="col-6 col-sm" style="alignment: center">
-                                    <label for="description"> Adicionar Horas </label><br>
-                                    <button type="submit" text="Lançar" style="background-color:#ffbe47;height: 40px;width: 50px" id="lanc" class="subscribe btn btn-warning  rounded-pill shadow-sm">+</button>
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description"> Limpar Selecionados </label><br>
@@ -310,38 +269,60 @@
             var sell_bord = '2px solid black';
             var def_bord = '1.5px solid #dddddd';
             var dict_bord = {}; //Dicionário de bool das bordas
+            var dict_wl = {}; // Cria dicionário dos workloads
 
-            /*
-            $(document).ready(function () {
-                var isMouseDown = false;
-                var lastTr = -1;
+            function def_color(fill) {
+                if (fill < 30){
+                    return '#c10303';
+                }
+                if (fill >= 30 && fill < 50){
+                    return '#f58c32';
+                }
+                if (fill >= 50 && fill < 70){
+                    return '#ffbe47';
+                }
+                if (fill >= 70 && fill < 90){
+                    return '#1ee2b0';
+                }
+                if (fill >= 90 && fill < 100){
+                    return '#1ec7e2';
+                }
+                if (fill >= 100){
+                    return '#27e21e';
+                }
+            }
 
-                $('body').mousedown(function() {
-                    isMouseDown = true;
-                    $('td').removeClass('.highlight');
-                })
-                .mouseup(function() {
-                    isMouseDown = false;
-                });
+            function prog_row(id_row, e) {prog_cell(id_row,'w1_'+id_row);prog_cell(id_row,'w2_'+id_row);prog_cell(id_row,'w3_'+id_row);prog_cell(id_row,'w4_'+id_row)}
 
-                $(table).hover(function(){
-                    var ctr = $(this).closest('tr').index();
-                    lastTr = lastTr === -1 ? ctr : lastTr;
+            function prog_cell(id_p,semana, e) {
+                var horas_w = document.getElementById('horas').value;
+                var sel_os = document.getElementById('tipo_doc').value;
+                console.log(semana);
+                console.log(semana[1]);
+                if (dict_bord[id_p][semana[1]]) {
+                    $('#'+semana).css('border', def_bord);
+                    dict_bord[id_p][semana[1]] = false;
+                } else {
+                    $('#'+semana).css('border', sell_bord);
 
-                    if (isMouseDown)
-                        if (lastTr !== ctr)
-                            $('td').removeClass('.highlight');
-                        else
-                            $(this).addClass(".highlight");
+                    var fill = 100 * ((horas_w.split(':')[0] / 8) + (horas_w.split(':')[1] / (60*8)));
 
-                    lastTr = $(this).closest('tr').index();
-                });
+                    if (horas_w && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
+                        $('#'+semana).css('background-image', `linear-gradient(0deg, ${def_color(fill)} ${fill}%, white ${fill}%`);
+                        envia_wl(id_p,.4 * fill, sel_os,semana); // Depois de mudar a cor no fron-end, envia dados por Ajax
+                    }
+                    dict_bord[id_p][semana[1]] = true;
+                }
+            }
 
-                $(table).click(function(){
-                    $(this).toggleClass('.highlight');
-                });
-            });
-            */
+            function mouseover_hour(cell_id, e) {
+                let this_id = `#${cell_id}`;
+                $(this_id).html(`<p>teste</p>`);
+            }
+            function mouseout_hour(cell_id, e) {
+                let this_id = `#${cell_id}`;
+                $(this_id).html(``);
+            }
 
             var header = `
                          <thead>
@@ -374,182 +355,52 @@
             {% endfor %}
 
 
+
+            function envia_wl(id_cg,semana,h_week,os){
+                $.ajax({
+                        type: "POST",
+                        url: "wl",
+                        dataType: 'json',
+                        data: {'dict_wl':JSON.stringify({id_cg:[id_cg,semana,h_week,os]}),
+                               'csrfmiddlewaretoken': '{{ csrf_token }}'}
+                    });
+            }
+
             function myCreateFunction(percent,pessoa,fim,horas,id_p) {
                 var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
-                var cell1 = row.insertCell(0);
-                var cell2 = row.insertCell(1);
-                var cell3 = row.insertCell(2);
-                var cell4 = row.insertCell(3);
-                var cell5 = row.insertCell(4);
-                var cell6 = row.insertCell(5);
-
-                cell1.innerHTML = `
+                row.id = id_p;
+                for (var i = 0; i < 6; i++) {
+                    var cell_i = row.insertCell(i);
+                    if (i == 0) {
+                        cell_i.innerHTML = `
                                  <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center;">
-                                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: `+percent+`%; position: center" aria-valuenow="`+ percent +`" aria-valuemin="0" aria-valuemax="100">`+percent+`%</div>
+                                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: ` + percent + `%; position: center" aria-valuenow="` + percent + `" aria-valuemin="0" aria-valuemax="100">` + percent + `%</div>
                                 </div>
-                `;
-                cell1.id = "bar_"+id_p;
-                cell2.style.border = sell_bord;
-                cell2.style.border = def_bord;
-                cell1.onclick = function() {
-                                            if (dict_bord[id_p][0]){
-                                                $("#w1_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][0] = false;
-                                            }
-                                            else {
-                                                $("#w1_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][0] = true;
-                                            }
-                                            if (dict_bord[id_p][1]){
-                                                $("#w2_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][1] = false;
-                                            }
-                                            else {
-                                                $("#w2_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][1] = true;
-                                            }
-                                            if (dict_bord[id_p][2]){
-                                                $("#w3_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][2] = false;
-                                            }
-                                            else {
-                                                $("#w3_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][2] = true;
-                                            }
-                                            if (dict_bord[id_p][3]){
-                                                $("#w4_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][3] = false;
-                                            }
-                                            else {
-                                                $("#w4_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][3] = true;
-                                            }
-                                            };
-                cell1.style.verticalAlign="center";
-                cell1.onselectstart = function() {console.log('Leite');console.log(var_test)};
-                //cell1.onselectionchange(test2()); //Chama função que retira do json a célula em questão
-                cell2.innerHTML = "<div> <center><label style='width: 150px;vertical-align: center;horiz-align: center'>"+pessoa+"<br><strong>"+fim+"</strong><br>"+horas+"</label></center></div>";
-                cell2.id = id_p;
-                cell2.style.border = sell_bord;
-                cell2.style.border = def_bord;
-                cell2.onclick = function() {
-                                            if (dict_bord[id_p][0]){
-                                                $("#w1_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][0] = false;
-                                            }
-                                            else {
-                                                $("#w1_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][0] = true;
-                                            }
-                                            if (dict_bord[id_p][1]){
-                                                $("#w2_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][1] = false;
-                                            }
-                                            else {
-                                                $("#w2_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][1] = true;
-                                            }
-                                            if (dict_bord[id_p][2]){
-                                                $("#w3_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][2] = false;
-                                            }
-                                            else {
-                                                $("#w3_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][2] = true;
-                                            }
-                                            if (dict_bord[id_p][3]){
-                                                $("#w4_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][3] = false;
-                                            }
-                                            else {
-                                                $("#w4_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][3] = true;
-                                            }
-                                            };
-                cell2.style.verticalAlign="center";
-
-                cell3.id = "w1_"+id_p;
-                cell3.style.padding="0";
-                cell3.style.bottom="0";
-                cell3.style.border = sell_bord;
-                cell3.style.border = def_bord;
-                cell3.onclick = function() {
-                                            if (dict_bord[id_p][0]){
-                                                $("#w1_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][0] = false;
-                                            }
-                                            else {
-                                                $("#w1_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][0] = true;
-                                            }
-                                           };
-
-                cell4.id = "w2_"+id_p;
-                cell4.style.padding="0";
-                cell4.style.bottom="0";
-                cell4.style.border = sell_bord;
-                cell4.style.border = def_bord;
-                cell4.onclick = function() {
-                                            if (dict_bord[id_p][1]){
-                                                $("#w2_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][1] = false;
-                                            }
-                                            else {
-                                                $("#w2_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][1] = true;
-                                            }
-                                           };
-
-                cell5.id = "w3_"+id_p;
-                cell5.style.padding="0";
-                cell5.style.bottom="0";
-                cell5.style.border = sell_bord;
-                cell5.style.border = def_bord;
-                cell5.onclick = function() {
-                                            if (dict_bord[id_p][2]){
-                                                $("#w3_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][2] = false;
-                                            }
-                                            else {
-                                                $("#w3_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][2] = true;
-                                            }
-                                           };
-
-                cell6.id = "w4_"+id_p;
-                cell6.style.padding="0";
-                cell6.style.bottom="0";
-                cell6.style.border = sell_bord;
-                cell6.style.border = def_bord;
-                cell6.onclick = function() {
-                                            if (dict_bord[id_p][3]){
-                                                $("#w4_"+id_p).css('border', def_bord);
-                                                dict_bord[id_p][3] = false;
-                                            }
-                                            else {
-                                                $("#w4_"+id_p).css('border', sell_bord);
-                                                dict_bord[id_p][3] = true;
-                                            }
-                                           };
-                cell6.onmouseover = function() {
-
-                };
-
+                                `;
+                        cell_i.id = "bar_" + id_p;
+                        cell_i.style.width = '150px';
+                        cell_i.addEventListener('click', prog_row.bind(this, id_p, cell_i.id), false);
+                    } else if (i == 1) {
+                        cell_i.innerHTML = "<div> <center><label style='vertical-align: center;horiz-align: center'>" + pessoa + "<br><strong>" + fim + "</strong><br>" + horas + "</label></center></div>";
+                        cell_i.id = id_p;
+                        cell_i.style.width = '300px';
+                        cell_i.addEventListener('click', prog_row.bind(this, id_p, cell_i.id), false);
+                    } else {
+                        cell_i.id = `w${i - 1}_${id_p}`;
+                        cell_i.style.width = '200px';
+                        cell_i.addEventListener('click', prog_cell.bind(this, id_p, cell_i.id), false);
+                        cell_i.addEventListener('mouseover', mouseover_hour.bind(this, cell_i.id), false);
+                        cell_i.addEventListener('mouseout', mouseout_hour.bind(this, cell_i.id), false);
+                    }
+                    cell_i.style.verticalAlign = "center";
+                    cell_i.style.border = sell_bord;
+                    cell_i.style.border = def_bord;
+                }
             }
 
             for (var i = 1; i < colab.length+1; i++) {
                 myCreateFunction(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1],ids_colabs[i-1]);
             }
-
-            var itter_table = table.children[0].children; //Recebe m iterável para a tabela e seus 'filhos'
-
-            for (ch in itter_table) { //Varre o iterável da tabel
-                var itter_row = itter_table[ch]; //Cria uma variável auxiliar para varrer as linhas da tabela
-                for (week in itter_row.children) { //Varre cada célula (semana) na tabela
-                    console.log(itter_row.children[week]);
-                    }
-                }
-
 
         </script>
     </body>

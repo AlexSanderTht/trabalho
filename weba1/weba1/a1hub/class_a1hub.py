@@ -1,4 +1,7 @@
-from weba1.weba1.a1hub.tables import Table
+from ..a1hub.tables import Table
+import numpy as np
+import os
+
 import pandas as pd
 import os as os_lib
 import csv
@@ -225,6 +228,7 @@ class Workload:
 
     @staticmethod
     def consulta_horas(id_num_os, id_cadastro_geral, horas, ano, semana):
+
 
         tb_period_data = (Table.create_table({}, 'TbPeriod')).create_dict(semana, ano)
         tb_period = Table.create_table(tb_period_data, 'TbPeriod')
