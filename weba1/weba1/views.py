@@ -537,8 +537,8 @@ def a1_hub_worload_wl(requests):
     if user_info[2] in ('sea', 'doc', 'gestores'):  # Autoriza por grupo
         if requests.method == 'POST':
             dados = loads(requests.POST.get('dict_wl'))['id_cg']
-            dados[1][1]
-            Workload.insere_horas(dados[3],dados[0],dados[2])
+            nw = datetime.now
+            Workload.insere_horas(dados[3],dados[0],dados[2],nw.year)
         else: #Recebe evento mousehouver
             pass
     return render(requests, 'a1hub_workload.html')

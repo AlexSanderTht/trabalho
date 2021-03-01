@@ -310,19 +310,15 @@
             function prog_row(id_p,semana) {
                 var horas_w = document.getElementById('horas').value;
                 var sel_os = document.getElementById('tipo_doc').value;
-                console.log(horas_w);
                 if (dict_bord[id_p][semana[1]]) {
                     $('#'+semana + id_p).css('border', def_bord);
                     dict_bord[id_p][semana[1]] = false;
                 } else {
                     $('#'+semana + id_p).css('border', sell_bord);
-                    console.log(horas_w && sel_os);
-                    if (horas_w && sel_os) {
-                        var fill = 100 * (horas_w.split(':')[0] / 8 + horas_w.split(':')[1] / 60);
-                        console.log(fill);
-                        $('#'+semana + id_p).css('background-image', `linear-gradient(0deg, red ${fill}%, white ${fill}%`);
-                        // Depois de mudar a cor no fron-end, envia dados por Ajax
-                        envia_wl(id_p,.4 * fill, sel_os,semana);
+                    var fill = 100 * (horas_w.split(':')[0] / 8 + horas_w.split(':')[1] / 60);
+                    if (horas_w && sel_os && fill > 0) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
+                        $('#'+semana + id_p).css('background-image', `linear-gradient(0deg, #f58c32 ${fill}%, white ${fill}%`);
+                        envia_wl(id_p,.4 * fill, sel_os,semana); // Depois de mudar a cor no fron-end, envia dados por Ajax
                     }
                     dict_bord[id_p][semana[1]] = true;
                 }
@@ -386,12 +382,7 @@
                 cell1.width = '180px';
                 cell1.style.border = sell_bord;
                 cell1.style.border = def_bord;
-                cell1.onclick = function() {
-                                            prog_row(id_p,"w1_");
-                                            prog_row(id_p,"w2_");
-                                            prog_row(id_p,"w3_");
-                                            prog_row(id_p,"w4_");
-                                            };
+                cell1.onclick = function() {prog_row(id_p,"w1_");prog_row(id_p,"w2_");prog_row(id_p,"w3_");prog_row(id_p,"w4_"); };
                 cell1.style.verticalAlign="center";
 
                 //cell1.onselectionchange(test2()); //Chama função que retira do json a célula em questão

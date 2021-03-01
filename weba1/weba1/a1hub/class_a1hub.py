@@ -1,4 +1,4 @@
-from weba1.weba1.a1hub.tables import Table
+from ..a1hub.tables import Table
 import numpy as np
 import os
 import pandas as pd
