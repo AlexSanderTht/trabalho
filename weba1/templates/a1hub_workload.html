@@ -1,0 +1,415 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Lançamento de Workloads</title>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <script src="{% static 'js/scripts.js' %}"></script>
+        <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+        <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+        <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+        <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+        <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+        <script src="{% static 'js/teste.js' %}"></script>
+        <style type="text/css">
+
+            .sortable li {
+                display: flex;
+                float: left;
+                width: 240px;
+                height: 75px;
+                overflow:hidden;
+                margin:5px;
+                justify-content: left;
+                align-items: center;
+                background: #eeeeee;
+            }
+
+            #container {
+                position: relative;
+                left:0;
+                right:0;
+                bottom:0;
+                top:0;
+                width:250px;
+                height:150px;
+                margin: 0px;
+                padding: 0;
+            }
+
+            #semana_0 {
+                position: absolute;
+                background-color: red;
+                width: 100%;
+                left:0;
+                bottom:0;
+                height: 100%;
+            }
+
+
+            #semana_50 {
+                position: absolute;
+                left:0;
+                bottom:0;
+                height: 100%;
+                width: 100%;
+                background-color: #f58c32;
+            }
+
+            #semana_70 {
+                position: absolute;
+                left:0;
+                bottom:0;
+                height: 100%;
+                width: 100%;
+                background-color: yellow;
+            }
+
+            #semana_100 {
+                position: absolute;
+                left:0;
+                bottom:0;
+                height: 100%;
+                width: 100%;
+                background-color: green;
+            }
+
+            table {
+                font-family: arial, sans-serif;
+                border-collapse: collapse;
+                width: 100%;
+            }
+
+            td, th {
+                border: 1px solid #dd00dd;
+                text-align: left;
+                padding: 8px;
+                cursor: pointer;
+                background-color: #fff;
+            }
+
+            .highlight {
+                background-color: #0cc !important;
+                border: #0cc;
+            }
+
+        </style>
+
+    </head>
+    <body style="background: #f5f5f5">
+        <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+            <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
+            <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
+            <!-- Navbar Search-->
+            <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
+               </form>
+            <!-- Navbar-->
+            <ul class="navbar-nav ml-auto ml-md-0">
+                <li class="nav-item dropdown"></li>
+                    <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="/">Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+        <div id="layoutSidenav">
+            <div id="layoutSidenav_nav">
+                <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                    <div class="sb-sidenav-menu">
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading">área</div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                                Geral
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/a1rev/">A1RevExcel</a>
+                                    <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseEngenharia">
+
+                                <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                                Engenharia
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/a1list/">A1Listas</a>
+                                    <a class="nav-link" href="/app/a1mat_list/">A1MatList</a>
+                                    <a class="nav-link" href="/app/a1tip/">A1Tip</a>
+                                    <a class="nav-link" href="/app/convertdocs/">ConvertDoc</a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseDocumentacao">
+
+                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                Documentação
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/listdoc/">ListDoc</a>
+                                    <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
+                                    <a class="nav-link" href="/app/dashboard/">DashBoards</a>
+                                    <a class="nav-link" href="/app/templates_up/">Templates</a>
+                                 </nav>
+                            </div>
+                        </div>
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsehub" aria-expanded="false" aria-controls="collapsehub">
+                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                A1Hub
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapsehub" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/hub_worload/">Lançar Workload</a>
+                                    <a class="nav-link" href="/app/hub_dash/">Dashboard Workload</a>
+                                 </nav>
+                            </div>
+                        </div>
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+
+                                <a class="nav-link" href="/app/manual/">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                    Manual
+                                </a>
+                        </div>
+                        <div >
+                            <div class="small"></div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            <div id="layoutSidenav_content">
+                <!--inicio botão direito-->
+                <div id="style_switcher" style="margin-top: -30px">
+                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px;">
+                        <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
+                    </a>
+                    <div class="style_items">
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div>
+                                    <form class="form-horizontal">
+                                        <div class="form-group">
+                                           <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
+                                            <h7>Botão <strong>"Selecione os Arquivos"</strong>, você irá selecionar arquivos dentro do diretório do windows ou basta arrastar os documentos para o centro da área pontilhada, todos os arquivos que deseja enviar.</h7>
+                                           <br><br>
+                                            <h7>Botão <strong>"Selecione o tipo de documento"</strong>, você irá selecionar o tipo de documento que está enviando, ex: documento de projeto criado pela engenharia ou documento externo recebido do cliente sendo comentado.</h7>
+                                           <br><br>
+                                           <h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
+                                           <br><br>
+                                            <h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
+                                           <br><br>
+                                            <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
+                                            <br><br>
+                                            <h7>O upload é limitado a no <strong>máximo 100 arquivos</strong>, sendo no <strong>máximo 512MB por arquivo</strong>.</h7>
+                                            <div class="col-sm-10">
+
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <!--fim do botão direito-->
+
+                <!--inicio da interface -->
+                <div class="container" style="max-width: 1540px;padding-right: 100px;padding-left: 100px;">
+                    <center> <h1 class="display-4"><b>Lançar Workload</b></h1></center>
+                    <br>
+
+                    <center><table class="table table-bordered" id="example" style=""></table></center>
+                    <br>
+                    <center>
+                        <div class="card mb-4" style="background: #f5f5f5; border: none">
+                            {% csrf_token %}
+                            <div class="row" style="alignment: center">
+                                <div class="col-6 col-sm" style="alignment: center">
+                                    <label for="description">Horas Semanais</label><br>
+                                    <input type="time" style="text-align: center;">
+                                </div>
+                                <div class="col-6 col-sm" style="alignment: center">
+                                    <label for="description">Ordem de Serviço (OS)</label><br>
+                                    <input type="text" list="lista_os" name="list_os" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
+                                    <datalist id="lista_os">
+                                        {% for x in list_os %}
+                                            <option value="{{ x }}">{{ x }}</option>
+                                        {% endfor %}
+                                    </datalist>
+                                </div>
+                                <div class="col-6 col-sm" style="alignment: center">
+                                    <label for="description"> Adicionar Horas </label><br>
+                                    <button type="submit" text="Lançar" style="background-color:#ffbe47;height: 40px;width: 50px" id="lanc" class="subscribe btn btn-warning  rounded-pill shadow-sm">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </center>
+
+                    <div style="clear: both"></div>
+                        <center><p>Dúvidas? Entrar em contato..</p></center>
+                        <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                </div>
+
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+        <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+        <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+        <script type="text/javascript">
+
+            $(document).ready(function () {
+                var isMouseDown = false;
+                var lastTr = -1;
+
+                $('body').mousedown(function() {
+                    isMouseDown = true;
+                    $('td').removeClass('.highlight');
+                })
+                .mouseup(function() {
+                    isMouseDown = false;
+                });
+
+                $(table).hover(function(){
+                    var ctr = $(this).closest('tr').index();
+                    lastTr = lastTr === -1 ? ctr : lastTr;
+
+                    if (isMouseDown)
+                        if (lastTr !== ctr)
+                            $('td').removeClass('.highlight');
+                        else
+                            $(this).addClass(".highlight");
+
+                    lastTr = $(this).closest('tr').index();
+                });
+
+                $(table).click(function(){
+                    $(this).toggleClass('.highlight');
+                });
+            });
+
+
+            var header = `
+                         <thead>
+                              <tr>
+                                    <th><center>Carga Lançada</center></th>
+                                    <th><center>Colaborador</center></th>
+                                    <th><center>SEMANA 1</center></th>
+                                    <th><center>SEMANA 2</center></th>
+                                    <th><center>SEMANA 3</center></th>
+                                    <th><center>SEMANA 4</center></th>
+                              </tr>
+                        </thead>
+                        `;
+
+            var table = document.getElementById("example");
+            table.insertAdjacentHTML('afterbegin',header);
+            //Variáveis dos dados das pessoas
+            var colab = []; //Lista dos nomes dos colaboradores
+            {% for pessoa in pessoas %}
+                colab.push("{{ pessoa }}") //Popula a lista com os dados do back-end
+            {% endfor %}
+            var data_fim = []; //Cria lista da data de fim de contrato de cada subordinado
+            {% for fim in datas_fim %}
+                data_fim.push("{{ fim }}") //Popula a lista com os dados do back-end
+            {% endfor %}
+            var h_dia = []; //Cria lista de horas diárias por pessoa
+            {% for horas in h_dia %}
+                h_dia.push("{{ horas }}") //Popula a lista com os dados do back-end
+            {% endfor %}
+
+            function myCreateFunction(percent,pessoa,fim,horas) {
+                var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
+                var cell1 = row.insertCell(0);
+                var cell2 = row.insertCell(1);
+                var cell3 = row.insertCell(2);
+                var cell4 = row.insertCell(3);
+                var cell5 = row.insertCell(4);
+                var cell6 = row.insertCell(5);
+
+                cell1.innerHTML = `
+                                 <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center">
+                                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: `+percent+`%; position: center" aria-valuenow="`+ percent +`" aria-valuemin="0" aria-valuemax="100">`+percent+`%</div>
+                                </div>
+                `;
+                cell1.style.verticalAlign="center";
+                cell2.innerHTML = "<div> <center><label style='width: 150px;vertical-align: center;horiz-align: center'>"+pessoa+"<br><strong>"+fim+"</strong><br>"+horas+"</label></center></div>";
+                cell2.style.verticalAlign="center";
+                cell3.innerHTML = `
+                                <div id='container'>
+                                    <div id='semana_0' style='height: `+percent+`%'></div>
+                                </div>
+                                    `;
+                cell3.style.padding="0";
+                cell3.style.bottom="0";
+                cell4.innerHTML = `
+                                <div id='container'>
+                                    <div id='semana_50' style='height: `+percent+`%'></div>
+                                </div>
+                                    `;
+                cell4.style.padding="0";
+                cell4.style.bottom="0";
+                cell5.innerHTML = `
+                                <div id='container'>
+                                    <div id='semana_70' style='height: `+percent+`%'></div>
+                                </div>
+                                    `;
+                cell5.style.padding="0";
+                cell5.style.bottom="0";
+                cell6.innerHTML = `
+                                <div id='container'>
+                                    <div id='semana_100' style='height: `+percent+`%'></div>
+                                </div>
+                                    `;
+                cell6.style.padding="0";
+                cell6.style.bottom="0";
+            }
+
+            function myDeleteFunction() {
+                document.getElementById("example").deleteRow(0);
+            }
+
+            for (var i = 1; i < colab.length+1; i++) {
+                myCreateFunction(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1]);
+            }
+
+        </script>
+    </body>
+</html>
+
+

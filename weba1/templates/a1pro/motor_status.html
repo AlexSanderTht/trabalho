@@ -1,0 +1,61 @@
+<B><h3 class="display-7"> Motor status</h3></B>
+<br>
+ <div class="row"  >
+
+     <div class="barra2" >
+
+         <div >
+             <div class="col-sm-5" style="float: left;">
+             <div class="form-group mb-4">
+                 <td data-toggle="tooltip" title="Inserir codigo ">Código
+
+                 <input type="text" required class="form-control" id="motor-status-cod" >
+                 </td>
+             </div>
+             </div>
+
+
+             <div class="col-sm-9" style="float: left;">
+             <div class="form-group mb-4">
+
+                 <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
+
+                 <input type="text"  required class="form-control" id="motor-status-desc">
+                 </td>
+             </div>
+             </div>
+        </div>
+     </div>
+
+
+     <div  >
+         <div class="col-sm-8" style="float: left;" >
+             <div class="form-group mb-4">
+                <td  for="tipo_os">
+                         Pesquisa
+                     <input type="text" list="motor-status-type-list" id="motor-status-type" class="form-control">
+                     <datalist id="motor-status-type-list">
+                     </datalist>
+
+                 </td>
+
+             </div>
+         </div>
+     </div>
+
+     <div  style=" margin-left:10px; align-items: left;" id="left-motor-status">
+
+         {% include './left_buttons.html' %}
+         {% block buttons7 %}
+         {% endblock %}
+     </div>
+
+     <div style=" margin-left:20px; align-items: left;" id="right-motor-status">
+
+         {% include './right_buttons.html' %}
+         {% block buttons8 %}
+         {% endblock %}
+     </div>
+     <span onclick="document.getElementById('sub_area-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+
+ </div>

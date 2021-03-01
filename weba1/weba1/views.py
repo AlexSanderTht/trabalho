@@ -9,12 +9,13 @@ from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
 from os import path as ospath
 from django.core.files.storage import FileSystemStorage
-from django.contrib import messages
 from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
-from celery import shared_task
-from .celery_setup import app
+from datetime import datetime
+from json import loads
+from pandas import DataFrame
+
 from .task_test import go_to_sleep
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
@@ -27,8 +28,10 @@ from .a1ferramentas_a1templates import cria_template, get_campos
 from .models import (cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops,
                      TbTemplates)
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
+from .a1hub.a1_hub import A1Hub
 from datetime import datetime
 from json import loads
+from .a1pro.tables import Table
 
 
 def upload(path):
@@ -84,14 +87,14 @@ def verify_user(requests):
                 if conn.search(
                     search_base='DC=ad,DC=a1,DC=ind,DC=br',
                     search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
-                    attributes=['cn', 'displayName', 'memberOf','initials']
+                    attributes=['cn', 'displayName', 'memberOf']
                 ):
                     break
             #Obtém as informações da pessoa.
             conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
-                        attributes=['cn', 'displayName'])
-            display_name = conn.entries[0].entry_attributes_as_dict['displayName'][0]
-            user_info = (username, display_name, group)
+                        attributes=['cn', 'displayName', 'memberOf','initials','uidNumber'])
+            dict_ldap = conn.entries[0].entry_attributes_as_dict
+            user_info = (username, dict_ldap['displayName'][0], group,dict_ldap['initials'][0],dict_ldap['uidNumber'][0])
             conn.unbind()
             return user_info
     return ''
@@ -393,6 +396,7 @@ def convertdocs(requests):
         return render(requests, 'convertdocs.html', {'task_id' : None})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+
 def up_template(requests): #Realiza upload do template submetido ao dropzone
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
@@ -427,6 +431,7 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
         return render(requests, 'a1templates_up.html',dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+
 def cad_templates(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc'):
@@ -444,4 +449,91 @@ def cad_templates(requests):
                 return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates_up.html', dict_values)
         return render(requests, 'a1templates.html',dict_values)
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+def a1pro_select_insert(requests):
+    if requests.method == 'GET':
+        search = loads(requests.GET.get('search'))
+        columns = loads(requests.GET.get('columns'))
+        table = requests.GET.get('table')
+        data = Table.create_table({}, table).create_select(columns, search)
+        return JsonResponse({x:list(data[x]) for x in range(len(data))})
+    elif requests.method == 'POST':
+        data = loads(requests.POST.get('data'))
+        table = requests.POST.get('table')
+        status = Table.create_table(data, table).create_insert()
+        return JsonResponse({'status':status})
+
+def a1pro_exclude(requests):
+    if requests.method == 'POST':
+        table = requests.POST.get('table')
+        data = loads(requests.POST.get('data'))
+        status = Table.create_table(data, table).create_delete()
+        return JsonResponse({'status': status})
+
+
+def a1pro_export_data(requests):
+    if requests.method == 'GET':
+        table = requests.GET.get('table')
+        search = requests.GET.get('search', {})
+        if search:
+            search = loads(search)
+        data = Table.create_table({}, table).create_select(search)
+        data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
+        tmp = create_path()
+        file = ospath.join(tmp, 'query.xlsx')
+        data.to_excel(file, index=False, header=False)
+        file = open(file, 'rb')
+        return FileResponse(file)
+
+
+def a1pro(requests):
+    #Verifica o usuário
+    user_info = verify_user(requests)
+    if user_info:
+        #Recebe o formulário em forma de um dicionário.
+        if requests.method == 'POST':
+            pass
+        return render(requests, 'a1pro/a1pro.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def a1_hub_worload(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'): #Autoriza por grupo
+        dt,dados,list_os_gestor,rel_uid = A1Hub.__call__(A1Hub())
+        try:
+            id_cg = rel_uid[user_info[4]]
+        except:
+            #id_cg = 2691#2449
+            return HttpResponse(
+                'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
+        if id_cg:
+            colabs = {'col':[p for p in dados[id_cg]['Colaborador']]} # Lista de colaboradores daquele gestor
+            datas = {'fim':[d if d!=None else 'Fim de Contrato Indefinido' for d in dados[id_cg]['Data_Fim']]}  # Lista datas fim
+            horas_dia = {'horas':[h for h in dados[id_cg]['Horas Contrato']]}
+            return render(requests, 'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
+                                                           'datas_fim':datas['fim'],'h_dia':horas_dia['horas']})
+
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def a1_hub_dash(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea'):
+        dt, dados, list_os_gestor, rel_uid = A1Hub.__call__(A1Hub())
+        try:
+            id_cg = rel_uid[user_info[4]]
+        except:
+            id_cg = 2691
+            #return HttpResponse(
+            #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
+        if id_cg:
+
+            colabs = [p for p in dados[id_cg]['Colaborador']] # Lista de colaboradores daquele gestor
+            list_os = list(dict.fromkeys([os for os in dados[id_cg]['OS']])) #Cria lista d eOS removendo duplicadas
+            list_os_pessoas = list() #Lista de listas de pessoas
+            for p in colabs:
+                os_colab = list(dict.fromkeys([dt[4] for dt in dados[id_cg] if dt[0]==p])) #Os do colaborador em uestão
+
+        return render(requests, 'a1hub_dash.html',{'pessoas':colabs,'list_os':list_os})
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

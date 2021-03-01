@@ -1,0 +1,281 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Lançamento de Workloads</title>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+
+        <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+        <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+        <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+        <link src="{% static 'css/apexcharts.css' %}">
+
+        <script src="{% static 'js/scripts.js' %}"></script>
+        <script src="{% static 'js/teste.js' %}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+        <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+        <style type="text/css">
+
+            .sortable li {
+                display: flex;
+                float: left;
+                width: 240px;
+                height: 75px;
+                overflow:hidden;
+                margin:5px;
+                justify-content: left;
+                align-items: center;
+                background: #eeeeee;
+            }
+
+        </style>
+
+    </head>
+    <body style="background: #f5f5f5">
+        <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+            <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
+            <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
+            <!-- Navbar Search-->
+            <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
+               </form>
+            <!-- Navbar-->
+            <ul class="navbar-nav ml-auto ml-md-0">
+                <li class="nav-item dropdown"></li>
+                    <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="/">Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+        <div id="layoutSidenav">
+            <div id="layoutSidenav_nav">
+                <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                    <div class="sb-sidenav-menu">
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading">área</div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                                Geral
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/a1rev/">A1RevExcel</a>
+                                    <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseEngenharia">
+
+                                <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                                Engenharia
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/a1list/">A1Listas</a>
+                                    <a class="nav-link" href="/app/a1mat_list/">A1MatList</a>
+                                    <a class="nav-link" href="/app/a1tip/">A1Tip</a>
+                                    <a class="nav-link" href="/app/convertdocs/">ConvertDoc</a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseDocumentacao">
+
+                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                Documentação
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/listdoc/">ListDoc</a>
+                                    <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
+                                    <a class="nav-link" href="/app/dashboard/">DashBoards</a>
+                                    <a class="nav-link" href="/app/templates_up/">Templates</a>
+                                 </nav>
+                            </div>
+                        </div>
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsehub" aria-expanded="false" aria-controls="collapsehub">
+                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                A1Hub
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapsehub" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/hub_worload/">Lançar Workload</a>
+                                    <a class="nav-link" href="/app/hub_dash/">Dashboard Workload</a>
+                                 </nav>
+                            </div>
+                        </div>
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+
+                                <a class="nav-link" href="/app/manual/">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                    Manual
+                                </a>
+                        </div>
+                        <div >
+                            <div class="small"></div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            <div id="layoutSidenav_content">
+                <!--inicio botão direito-->
+                <div id="style_switcher" style="margin-top: -30px">
+                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px;">
+                        <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
+                    </a>
+                    <div class="style_items">
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div>
+                                    <form class="form-horizontal">
+                                        <div class="form-group">
+                                           <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
+                                            <h7>Botão <strong>"Selecione os Arquivos"</strong>, você irá selecionar arquivos dentro do diretório do windows ou basta arrastar os documentos para o centro da área pontilhada, todos os arquivos que deseja enviar.</h7>
+                                           <br><br>
+                                            <h7>Botão <strong>"Selecione o tipo de documento"</strong>, você irá selecionar o tipo de documento que está enviando, ex: documento de projeto criado pela engenharia ou documento externo recebido do cliente sendo comentado.</h7>
+                                           <br><br>
+                                           <h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
+                                           <br><br>
+                                            <h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
+                                           <br><br>
+                                            <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
+                                            <br><br>
+                                            <h7>O upload é limitado a no <strong>máximo 100 arquivos</strong>, sendo no <strong>máximo 512MB por arquivo</strong>.</h7>
+                                            <div class="col-sm-10">
+
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <!--fim do botão direito-->
+
+                <!--inicio da interface -->
+                <div class="container" style="max-width: 1540px;padding-right: 100px;padding-left: 100px;">
+                    <center> <h1 class="display-4"><b>Visualizar Workload</b></h1></center>
+                    <br>
+
+                    <div id="Grafico"></div>
+
+                    <div style="clear: both"></div>
+                        <center><p>Dúvidas? Entrar em contato..</p></center>
+                        <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                </div>
+
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+        <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+        <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+        <script type="text/javascript">
+            var dados = JSON.parse({{ wl_dash }});
+
+            var options = {
+              series: [{
+              name: 'Marine Sprite',
+              data: [44, 55, 41, 37, 22, 43, 21]
+            }, {
+              name: 'Striking Calf',
+              data: [53, 32, 33, 52, 13, 43, 32]
+            }, {
+              name: 'Tank Picture',
+              data: [12, 17, 11, 9, 15, 11, 20]
+            }, {
+              name: 'Bucket Slope',
+              data: [9, 7, 5, 8, 6, 9, 4]
+            }, {
+              name: 'Reborn Kid',
+              data: [25, 12, 19, 32, 25, 24, 10]
+            }],
+              chart: {
+              type: 'bar',
+              height: 350,
+              stacked: true,
+              //stackType: '100%',
+            },
+            plotOptions: {
+              bar: {
+                borderRadius: 8,
+                horizontal: true,
+              },
+            },
+            stroke: {
+              width: 1,
+              colors: ['#fff']
+            },
+            title: {
+              text: 'Lançamento de Fichas Tempo da equipe por OS'
+            },
+            xaxis: {
+              categories: [2008, 2009, 2010, 2011, 2012, 2013, 2014], // Lista com todas as OS
+              labels: {
+                formatter: function (val) {
+                  return val + "Horas"
+                }
+              }
+            },
+            yaxis: {
+              title: {
+                text: undefined
+              },
+            },
+            tooltip: {
+              y: {
+                formatter: function (val) {
+                  return val + "Horas"
+                }
+              }
+            },
+            fill: {
+              opacity: 1
+            },
+            legend: {
+              position: 'top',
+              horizontalAlign: 'left',
+              offsetX: 40
+            }
+            };
+
+            var chart = new ApexCharts(document.querySelector("#Grafico"), options);
+            chart.render();
+
+        </script>
+    </body>
+</html>
+
