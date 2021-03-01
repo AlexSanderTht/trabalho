@@ -56,6 +56,7 @@ class TbListPipe(Query):
                     'tb_lp_rev': tb_lp_rev, 'tb_lp_pipe_hack': tb_lp_pipe_hack, 'tb_lp_sub_div_1': tb_lp_sub_div_1,
                     'tb_lp_sub_div_2': tb_lp_sub_div_2, 'tb_lp_sub_div_3': tb_lp_sub_div_3}
 
+
 class TbPipeMain(Query):
     def __init__(self, data, conn):
         self.connector = conn
@@ -82,12 +83,19 @@ class TbPipePart(Query):
         self.table_son = {'tb_pipe_part_time': 'tb_ppt_id_pp', 'tb_pipe_flex':'tb_pf_id_pp', 'tb_lmt': 'tb_lmt_id_pp', 'tb_greendocs':'tb_gd_id_pp'}
         self.data = data
         self.id = self.get_element_id()
-        self.inner_tables = 'tb_pipe_part INNER JOIN tb_pipe_main ON tb_pipe_main.tb_pm_id = tb_pipe_part_tb_pp_id_pm'
+        self.inner_tables = 'tb_pipe_part INNER JOIN tb_pipe_main ON tb_pipe_main.tb_pm_id = tb_pipe_part.tb_pp_id_pm'
 
     @staticmethod
     def create_dict():
         return {'tb_pp_id_pm':'NULL','tb_pp_diameter':'NULL','tb_pp_spec':'NULL','tb_pp_suffix':'NULL','tb_pp_ref':'NULL',
                 'tb_pp_status':'NULL', 'tb_pp_doc_numb':'NULL'}
+
+
+    def update_status_pipe_zero(self,os_id):
+        query_1 = self.inner_tables+f' WHERE tb_pipe_main.tb_pm_id_os = {os_id}'
+        query = f"UPDATE tb_pipe_part SET tb_pipe_part.tb_pp_status= 0 FROM {query_1}"
+        self.execute(query)
+
 
 class TbPipePartTime(Query):
 
@@ -137,8 +145,8 @@ class TbNameArc(Query):
         self.inner_tables = 'tb_name_arc'
 
     @staticmethod
-    def create_dict():
-        return {'tb_na_id_os':'NULL', 'tb_na_name':'NULL'}
+    def create_dict(tb_na_id_os, tb_na_name):
+        return {'tb_na_id_os': tb_na_id_os, 'tb_na_name': tb_na_name}
 
 
 class TbEncode(Query):
@@ -191,7 +199,7 @@ class TbWorkload(Query):
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_wl_id'
-        self.unique_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_hour']
+        self.unique_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per']
         self.table = 'tb_workload'
         self.default_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_hour']
         self.table_son = {}

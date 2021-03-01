@@ -8,7 +8,6 @@ Created on Tue Jan 12 08:37:47 2021
 #Arquivo contendo todas as querys
 
 
-
 from pyodbc import connect, IntegrityError
 
 class Query:
