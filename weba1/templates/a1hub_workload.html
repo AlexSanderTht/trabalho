@@ -44,43 +44,6 @@
                 padding: 0;
             }
 
-            #semana_0 {
-                position: absolute;
-                background-color: red;
-                width: 100%;
-                left:0;
-                bottom:0;
-                height: 100%;
-            }
-
-
-            #semana_50 {
-                position: absolute;
-                left:0;
-                bottom:0;
-                height: 100%;
-                width: 100%;
-                background-color: #f58c32;
-            }
-
-            #semana_70 {
-                position: absolute;
-                left:0;
-                bottom:0;
-                height: 100%;
-                width: 100%;
-                background-color: yellow;
-            }
-
-            #semana_100 {
-                position: absolute;
-                left:0;
-                bottom:0;
-                height: 100%;
-                width: 100%;
-                background-color: green;
-            }
-
             table {
                 font-family: arial, sans-serif;
                 border-collapse: collapse;
@@ -306,24 +269,51 @@
             var sell_bord = '2px solid black';
             var def_bord = '1.5px solid #dddddd';
             var dict_bord = {}; //Dicionário de bool das bordas
+            var dict_wl = {}; // Cria dicionário dos workloads
 
-            function prog_row(id_p,semana) {
+            function def_color(fill) {
+                if (fill < 30){
+                    return '#c10303';
+                }
+                if (fill >= 30 && fill < 50){
+                    return '#f58c32';
+                }
+                if (fill >= 50 && fill < 70){
+                    return '#ffbe47';
+                }
+                if (fill >= 70 && fill < 90){
+                    return '#1ee2b0';
+                }
+                if (fill >= 90 && fill < 100){
+                    return '#1ec7e2';
+                }
+                if (fill >= 100){
+                    return '#27e21e';
+                }
+            }
+
+            function prog_row(id_row, e) {prog_cell(id_row,'w1_'+id_row);prog_cell(id_row,'w2_'+id_row);prog_cell(id_row,'w3_'+id_row);prog_cell(id_row,'w4_'+id_row)}
+
+            function prog_cell(id_p,semana, e) {
                 var horas_w = document.getElementById('horas').value;
                 var sel_os = document.getElementById('tipo_doc').value;
+                console.log(semana);
+                console.log(semana[1]);
                 if (dict_bord[id_p][semana[1]]) {
-                    $('#'+semana + id_p).css('border', def_bord);
+                    $('#'+semana).css('border', def_bord);
                     dict_bord[id_p][semana[1]] = false;
                 } else {
-                    $('#'+semana + id_p).css('border', sell_bord);
-                    var fill = 100 * (horas_w.split(':')[0] / 8 + horas_w.split(':')[1] / 60);
-                    if (horas_w && sel_os && fill > 0) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
-                        $('#'+semana + id_p).css('background-image', `linear-gradient(0deg, #f58c32 ${fill}%, white ${fill}%`);
+                    $('#'+semana).css('border', sell_bord);
+
+                    var fill = 100 * ((horas_w.split(':')[0] / 8) + (horas_w.split(':')[1] / (60*8)));
+
+                    if (horas_w && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
+                        $('#'+semana).css('background-image', `linear-gradient(0deg, ${def_color(fill)} ${fill}%, white ${fill}%`);
                         envia_wl(id_p,.4 * fill, sel_os,semana); // Depois de mudar a cor no fron-end, envia dados por Ajax
                     }
                     dict_bord[id_p][semana[1]] = true;
                 }
             }
-
 
             function mouseover_hour(cell_id, e) {
                 let this_id = `#${cell_id}`;
@@ -333,7 +323,6 @@
                 let this_id = `#${cell_id}`;
                 $(this_id).html(``);
             }
-
 
             var header = `
                          <thead>
@@ -365,6 +354,8 @@
                 dict_bord["{{ id }}"] = [false,false,false,false];
             {% endfor %}
 
+
+
             function envia_wl(id_cg,semana,h_week,os){
                 $.ajax({
                         type: "POST",
@@ -373,76 +364,38 @@
                         data: {'dict_wl':JSON.stringify({id_cg:[id_cg,semana,h_week,os]}),
                                'csrfmiddlewaretoken': '{{ csrf_token }}'}
                     });
-            };
+            }
 
             function myCreateFunction(percent,pessoa,fim,horas,id_p) {
                 var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
-                var cell1 = row.insertCell(0);
-                var cell2 = row.insertCell(1);
-                var cell3 = row.insertCell(2);
-                var cell4 = row.insertCell(3);
-                var cell5 = row.insertCell(4);
-                var cell6 = row.insertCell(5);
-
-                cell1.innerHTML = `
-                                 <div class="progress" style="vertical-align: center;horiz-align: center;">
-                                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: `+percent+`%; position: center" aria-valuenow="`+ percent +`" aria-valuemin="0" aria-valuemax="100">`+percent+`%</div>
+                row.id = id_p;
+                for (var i = 0; i < 6; i++) {
+                    var cell_i = row.insertCell(i);
+                    if (i == 0) {
+                        cell_i.innerHTML = `
+                                 <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center;">
+                                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: ` + percent + `%; position: center" aria-valuenow="` + percent + `" aria-valuemin="0" aria-valuemax="100">` + percent + `%</div>
                                 </div>
-                `;
-                cell1.id = "bar_"+id_p;
-                cell1.width = '150px';
-                cell1.style.border = sell_bord;
-                cell1.style.border = def_bord;
-                cell1.onclick = function() {prog_row(id_p,"w1_");prog_row(id_p,"w2_");prog_row(id_p,"w3_");prog_row(id_p,"w4_"); };
-                cell1.style.verticalAlign="center";
-
-                //cell1.onselectionchange(test2()); //Chama função que retira do json a célula em questão
-                cell2.innerHTML = "<div> <center><label style='vertical-align: center;horiz-align: center'>"+pessoa+"<br><strong>"+fim+"</strong><br>"+horas+"</label></center></div>";
-                cell2.id = id_p;
-                cell2.style.border = sell_bord;
-                cell2.style.border = def_bord;
-                cell2.width = '300px';
-                cell2.onclick = function() {prog_row(id_p,"w1_"); prog_row(id_p,"w2_"); prog_row(id_p,"w3_"); prog_row(id_p,"w4_"); };
-                cell2.style.verticalAlign="center";
-
-                cell3.id = "w1_"+id_p;
-                cell3.style.padding="0";
-                cell3.style.bottom="0";
-                cell3.width = '250px';
-                cell3.style.border = sell_bord;
-                cell3.style.border = def_bord;
-                cell3.onclick = function() { prog_row(id_p,"w1_"); };
-                cell3.onmouseover = function() {mouseover_hour(cell3.id)};
-                cell3.onmouseleave = function() {mouseout_hour(cell3.id)};
-
-                cell4.id = "w2_"+id_p;
-                cell4.style.padding="0";
-                cell4.width = '250px';
-                cell4.style.bottom="0";
-                cell4.style.border = sell_bord;
-                cell4.style.border = def_bord;
-                cell4.onclick = function() { prog_row(id_p,"w2_"); };
-                cell4.onmouseover = function() {mouseover_hour(cell4.id)};
-                cell4.onmouseleave = function() {mouseout_hour(cell4.id)};
-
-                cell5.id = "w3_"+id_p;
-                cell5.style.padding="0";
-                cell5.style.bottom="0";
-                cell5.width = '250px';
-                cell5.style.border = sell_bord;
-                cell5.style.border = def_bord;
-                cell5.onclick = function() { prog_row(id_p,"w3_"); };
-
-                cell6.id = "w4_"+id_p;
-                cell6.style.padding="0";
-                cell6.style.bottom="0";
-                cell6.width = '250px';
-                cell6.style.border = sell_bord;
-                cell6.style.border = def_bord;
-                cell6.onclick = function() { prog_row(id_p,"w4_"); };
-                cell6.onmouseover = function() {
-
-                };
+                                `;
+                        cell_i.id = "bar_" + id_p;
+                        cell_i.style.width = '150px';
+                        cell_i.addEventListener('click', prog_row.bind(this, id_p, cell_i.id), false);
+                    } else if (i == 1) {
+                        cell_i.innerHTML = "<div> <center><label style='vertical-align: center;horiz-align: center'>" + pessoa + "<br><strong>" + fim + "</strong><br>" + horas + "</label></center></div>";
+                        cell_i.id = id_p;
+                        cell_i.style.width = '300px';
+                        cell_i.addEventListener('click', prog_row.bind(this, id_p, cell_i.id), false);
+                    } else {
+                        cell_i.id = `w${i - 1}_${id_p}`;
+                        cell_i.style.width = '200px';
+                        cell_i.addEventListener('click', prog_cell.bind(this, id_p, cell_i.id), false);
+                        cell_i.addEventListener('mouseover', mouseover_hour.bind(this, cell_i.id), false);
+                        cell_i.addEventListener('mouseout', mouseout_hour.bind(this, cell_i.id), false);
+                    }
+                    cell_i.style.verticalAlign = "center";
+                    cell_i.style.border = sell_bord;
+                    cell_i.style.border = def_bord;
+                }
             }
 
             for (var i = 1; i < colab.length+1; i++) {

@@ -536,9 +536,10 @@ def a1_hub_worload_wl(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc', 'gestores'):  # Autoriza por grupo
         if requests.method == 'POST':
-            dados = loads(requests.POST.get('dict_wl'))['id_cg']
-            nw = datetime.now
-            Workload.insere_horas(dados[3],dados[0],dados[2],nw.year)
+            dados = loads(requests.POST.get('dict_wl'))['id_cg'] #
+            nw = datetime.now() #Recebe o momento atual
+            semana = datetime.date(nw).strftime("%V")+str(int(dados[1][1])-1) #Calcula a semana daquele lançamento
+            Workload.insere_horas(dados[3],dados[0],dados[2],nw.year,semana) #Cadastra no banco de workloads
         else: #Recebe evento mousehouver
             pass
     return render(requests, 'a1hub_workload.html')
