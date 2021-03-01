@@ -42,7 +42,7 @@ def verify_text(t,arquivo_pdf):
                 "vélvulo","Vélvulo","Válvulo","válvulo","Vólvulo","volvulo","vélyulo","Vélyulo","Vályulo","vályulo",
                 "Vólyulo","volyulo","Strainer","trainer","StrainerT","élv","elvu","alvu","álvu","ólvu","olvu"]
     try:
-        with open(r'P:\APL\SEA\virtualenv\Marcelo\a1_verify_palavras.txt', 'r') as permitidos:
+        with open(r'P:\APL\SEA\virtualenv\a1_verify_palavras.txt', 'r') as permitidos:
             for line in permitidos.readlines():
                 if len(line) > 3:
                     lista_ex.append(line.replace('\n', ''))
