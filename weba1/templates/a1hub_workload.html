@@ -272,8 +272,11 @@
             var dict_wl = {}; // Cria dicionário dos workloads
 
             function def_color(fill) {
-                if (fill < 30){
+                if (fill < 15){
                     return '#c10303';
+                }
+                if (fill >= 15 && fill < 30){
+                    return '#e2501e';
                 }
                 if (fill >= 30 && fill < 50){
                     return '#f58c32';
@@ -282,13 +285,16 @@
                     return '#ffbe47';
                 }
                 if (fill >= 70 && fill < 90){
-                    return '#1ee2b0';
+                    return '#fff300';
                 }
                 if (fill >= 90 && fill < 100){
-                    return '#1ec7e2';
+                    return '#DAF7A6';
                 }
-                if (fill >= 100){
-                    return '#27e21e';
+                if (fill == 100){
+                    return '#80ff00';
+                }
+                if (fill > 100){
+                    return '#00ff00';
                 }
             }
 
@@ -308,7 +314,7 @@
                     var fill = 100 * ((horas_w.split(':')[0] / 8) + (horas_w.split(':')[1] / (60*8)));
 
                     if (horas_w && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
-                        $('#'+semana).css('background-image', `linear-gradient(0deg, ${def_color(fill)} ${fill}%, white ${fill}%`);
+                        $('#'+semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill}%, white ${fill}%`); //${def_color(fill)}
                         envia_wl(id_p,.4 * fill, sel_os,semana); // Depois de mudar a cor no fron-end, envia dados por Ajax
                     }
                     dict_bord[id_p][semana[1]] = true;
@@ -317,7 +323,7 @@
 
             function mouseover_hour(cell_id, e) {
                 let this_id = `#${cell_id}`;
-                $(this_id).html(`<p>teste</p>`);
+                $(this_id).html(`<p>Lorem Ipsum</p>`);
             }
             function mouseout_hour(cell_id, e) {
                 let this_id = `#${cell_id}`;
