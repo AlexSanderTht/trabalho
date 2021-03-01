@@ -69,10 +69,6 @@ class Workload:
         if not tb_workload.id:
             tb_workload.create_insert()
 
-    @staticmethod
-    def consulta_horas(id_num_os, id_cadastro_geral, horas, ano, semana):
-
-
 if __name__ == '__main__':
     Workload.insere_horas(1, 1, 8.0, 2021, 16)
     tub = Tubulacao()
