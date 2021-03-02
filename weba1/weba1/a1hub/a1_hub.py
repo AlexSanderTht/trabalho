@@ -2,7 +2,6 @@ from pyodbc import connect
 from pandas import DataFrame
 from datetime import datetime,timedelta
 from ..a1ferramentas_a1_verify_pnc import ar
-from json import dumps
 from celery import shared_task, Task
 
 class A1Hub(Task):
