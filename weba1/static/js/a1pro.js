@@ -1,5 +1,6 @@
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
+    console.log(element_id);
     var search = '';
     var table = '';
     var columns = '';
@@ -31,6 +32,12 @@ function list_options(element_id) {
         columns = JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']);
         key = 'motor_status';
     }
+    else if(element_id == 'tipo-partida-type'){
+        search = JSON.stringify({});
+        table = 'TbTipoPartida';
+        columns = JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']);
+        key = 'tipo_partida';
+    }
     var list_id = element_id+'-list';
     $.ajax({
         type: "GET",
@@ -54,6 +61,7 @@ function list_options(element_id) {
 }
 
 function selected_option(element_id, option_value) {
+    console.log(element_id);
     //Apresenta os dados cadastrados conforme seleção.
     var search = '';
     var table = '';
@@ -83,6 +91,12 @@ function selected_option(element_id, option_value) {
         table = 'TbStatus';
         columns = JSON.stringify([]);
         key = 'motor_status';
+    }
+    else if(element_id == 'tipo-partida-type'){
+        search = JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value});
+        table = 'TbTipoPartida';
+        columns = JSON.stringify([]);
+        key = 'tipo_partida';
     }
     $.ajax({
         type: "GET",
@@ -128,11 +142,40 @@ function selected_option(element_id, option_value) {
             document.getElementById('motor-status-desc').value = data[0][1];
             document.getElementById('motor-status-cod').value = data[0][2];
         }
+        else if(element_id == 'tipo-partida-type'){
+            document.getElementById('tipo-partida-cod').value = data[0][1];
+            document.getElementById('tipo-partida-desc').value = data[0][2];
+            set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
+        }
     });
+}
+
+function clear_radio(element) {
+    for (var i=0; i < element.length; i++){
+        element[i].checked = false;
+    }
+}
+
+function get_radio_value(element) {
+    for (var i=0; i < element.length; i++){
+        if (element[i].checked){
+            return element[i].value;
+        };
+    }
+    return null;
+}
+
+function set_radio_value(element, value) {
+    for (var i=0; i < element.length; i++){
+        if (element[i].value == value){
+            element[i].checked = true;
+        };
+    }
 }
 
 
 function clear_inputs(owner_id) {
+    console.log(owner_id);
     //Limpa as informações da tela.
     if (owner_id == 'left-os'){
         document.getElementById('os-num').value = '';
@@ -162,10 +205,17 @@ function clear_inputs(owner_id) {
         document.getElementById('motor-status-cod').value = '';
         document.getElementById('motor-status-type').value = '';
     }
+    else if(owner_id == 'left-tipo-partida'){
+        document.getElementById('tipo-partida-type').value = '';
+        document.getElementById('tipo-partida-cod').value = '';
+        document.getElementById('tipo-partida-desc').value = '';
+        clear_radio(document.getElementsByName('tipo-partida-options'));
+    }
 }
 
 
 function export_data(owner_id){
+    console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
     var table = '';
     var search = '';
@@ -185,10 +235,15 @@ function export_data(owner_id){
         table = 'TbSubArea';
         form_id = 'sub-area-form';
     }
-    else if(element_id == 'motor-status-type')
+    else if(owner_id == 'left-motor-status')
     {
         search = JSON.stringify({});
         table = 'TbStatus';
+        form_id = 'motor-status-form';
+    }
+    else if(owner_id == 'left-tipo-partida'){
+        search = JSON.stringify({});
+        table = 'TbTipoPartida';
         form_id = 'motor-status-form';
     }
     // Corrigir.
@@ -274,7 +329,21 @@ function import_data(token, owner_id){
         alert_desc = ' do status do motor ';
         key = 'motor_status';
     }
-
+    else if (owner_id == 'left-tipo-partida'){
+        var tipo = get_radio_value(document.getElementsByName('tipo-partida-options'));
+        if (tipo == null){
+            tipo = 'Não usado';
+        }
+        data = JSON.stringify({
+        'tb_tp_nome': document.getElementById('tipo-partida-cod').value,
+        'tb_tp_desc': document.getElementById('tipo-partida-desc').value,
+        'tb_tp_tipo': tipo,
+        });
+        table = 'TbTipoPartida';
+        alert_id = 'tipo-partida-alert';
+        alert_desc = ' do tipo de partida ';
+        key = 'tipo_partida';
+    }
     $.ajax({
         type: "POST",
         url: "a1pro_select_insert",
@@ -293,6 +362,7 @@ function import_data(token, owner_id){
 
 
 function exclude_selected_data(token, owner_id){
+    console.log(owner_id);
     //Exclui do banco o dado selecionado.
     var table = '';
     var key = ''
@@ -321,6 +391,12 @@ function exclude_selected_data(token, owner_id){
         key = 'motor_status';
         alert_id = 'motor-status-alert';
         alert_desc = ' do status do motor ';
+    }
+    else if (owner_id == 'right-tipo-partida'){
+        table = 'TbTipoPartida';
+        key = 'tipo_partida';
+        alert_id = 'tipo-partida-alert';
+        alert_desc = ' do tipo de partida ';
     }
     $.ajax({
         type: "POST",

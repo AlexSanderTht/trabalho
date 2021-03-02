@@ -335,7 +335,7 @@ class TbTipoPartida(Query):
         self.primary_key = 'tb_tp_id'
         self.unique_keys = ["tb_tp_nome"]
         self.table = 'tb_tipo_partida'
-        self.default_keys = ['tb_tp_id', 'tb_tp_nome', 'tb_tp_desc']
+        self.default_keys = ['tb_tp_id', 'tb_tp_nome', 'tb_tp_desc', 'tb_tp_tipo']
         self.data = self.check_keys(data)
         self.table_son = {'tb_motor':'tb_motor_id_tp'}
         self.id = self.get_element_id()
