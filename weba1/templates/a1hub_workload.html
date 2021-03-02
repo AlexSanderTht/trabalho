@@ -315,7 +315,7 @@
 
                     if (horas_w && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
                         $('#'+semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill}%, white ${fill}%`); //${def_color(fill)}
-                        envia_wl(id_p,.4 * fill, sel_os,semana); // Depois de mudar a cor no fron-end, envia dados por Ajax
+                        envia_wl(id_p,semana,.4 * fill, sel_os); // Depois de mudar a cor no fron-end, envia dados por Ajax
                     }
                     dict_bord[id_p][semana[1]] = true;
                 }
@@ -323,7 +323,11 @@
 
             function mouseover_hour(cell_id, e) {
                 let this_id = `#${cell_id}`;
-                $(this_id).html(`<p>Lorem Ipsum</p>`);
+                var var_html = "";
+                for (os in dict_wl[this_id.split('_')[1]]) {
+                    var_html += "<p>OS: "+os[0]+os[1]+" Horas</p>";
+                }
+                $(this_id).html(var_html);
             }
             function mouseout_hour(cell_id, e) {
                 let this_id = `#${cell_id}`;
@@ -345,7 +349,7 @@
 
             var table = document.getElementById("example");
             table.insertAdjacentHTML('afterbegin',header);
-            //Variáveis dos dados das pessoas
+            //Variáveis dos dados das fichas tempo das pessoas
             var colab = []; //Lista dos nomes dos colaboradores
             var h_dia = []; //Cria lista de horas diárias por pessoa
             var data_fim = []; //Cria lista da data de fim de contrato de cada subordinado
@@ -358,8 +362,10 @@
             {% for id,dt in ids %}
                 ids_colabs.push("{{ id }}");//Popula a lista com os dados de id das pessoas em ordem respectiva em que foram contratadas
                 dict_bord["{{ id }}"] = [false,false,false,false];
+                dict_wl[{{ id }}] = [(2121,45),(2094,321)]; // Cria dicionário de dicionários vazio
             {% endfor %}
 
+            //Variáveis já lançadas nos workloads dos funcionários em questão
 
 
             function envia_wl(id_cg,semana,h_week,os){
