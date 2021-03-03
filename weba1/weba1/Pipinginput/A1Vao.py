@@ -135,7 +135,7 @@ class A1Vao:
 
 
 #  INPUTS DO USUÁRIO - INÍCIO
-lista_materiais = ['ASME B36.10', 'ASME B36.19', 'ABL 50# - FIBRIA', 'ABL 100# - FIBRIA', 'ABL 150# - FIBRIA', 'ABL 300# - FIBRIA']
+lista_materiais = ['A53 B', 'A106 B', 'API 5L B', 'A312 TP 304L', 'A358 304L', 'A312 TP 316L', 'A358 316L']
 # Temperaturas: {chave: valor} => chave = temperatura em °c | valor = temperatura em F
 temperaturas = {38: 100,
                 93: 200,
@@ -175,6 +175,11 @@ densidade_isolamento = 60       # Teste, posteriormente vai ter uma lista com as
 espessura_corrosao = 0          # Teste, posteriormente vai ser input do usuário
 espessura_isolamento = 100      # Teste, posteriormente vai ser input do usuário
 criterio_flecha = 12.7          # Teste, posteriormente vai ter uma lista com as opções e input do usuário
+
+print(f'Lista de materiais: {lista_materiais}')
+material = lista_materiais[int(input('Selecione um material [0-5]:'))]
+print(material)
+
 #  INPUTS DO USUÁRIO - FIM
 
 obj = A1Vao(temperatura, densidade_fluido, material, espessura_corrosao, densidade_isolamento, espessura_isolamento, criterio_flecha, nps, sch)
