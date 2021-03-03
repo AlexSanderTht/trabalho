@@ -40,7 +40,8 @@ def month_string_to_number(string):
         raise ValueError('Not a month')
 
 class Pipe:
-    def __innit__(self,tag_str):
+
+    def __init__(self, tag_str, Nome=None, Status=None, Date=None):
 
         if type(tag_str) == str:
             self.__list = tag_str.split('-')  # aqui splita a linha
@@ -65,7 +66,7 @@ class Pipe:
             self.__position_diameter = 3
             self.__position_spec = 4
 
-        if (not tag_str[self.__position_area][1:].isdigit()) | (not tag_str[self.__position_sequential]):
+        if (not tag_str[self.__position_area].isdigit()) | (not tag_str[self.__position_sequential].isdigit()):
             #arc_error_report(arc.split('.')[0], TAG_STR + "/ TAG inválido")
             return None
         if (len(tag_str[self.__position_fluid]) > 3):  # se o fluido não tiver um tamanho de até 3 caracteres então o tag não é válido
@@ -74,11 +75,27 @@ class Pipe:
         if (len(tag_str[self.__position_spec]) > 10):  # se a spec for maior do que 10 caracteres então a tag é inválida
             #arc_error_report(arc.split('.')[0], TAG_STR + "/ Spec Inválida")
             return None
+        self.area = tag_str[self.__position_area]
+        self.fluid = tag_str[self.__position_fluid]
+        self.sequential = tag_str[self.__position_sequential]
+        self.diameter = tag_str[self.__position_diameter]
+        self.spec = tag_str[self.__position_spec]
+
+        self.__list_suffix = list()
+        index = self.__position_spec + 1
+
+        while index < len(self.tag):
+            self.__list_suffix.append(self.tag[index])
+
+        self.suffix = '-'.join(self.__list_suffix)
+
+        if Nome:
+            pass
 
 
 
-
-    def is_tag_valid(self, tag_str):
+    @staticmethod
+    def line_to_tag(tag_str):
 
         pass
 
