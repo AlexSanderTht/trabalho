@@ -13,8 +13,10 @@ from PIL import Image, ImageDraw, ImageFont
 from ldap3 import Server, Connection
 from pyodbc import connect
 from os import listdir, mkdir, remove, path as ospath
+from django.utils import timezone
+time_now = timezone.localtime(timezone.now())
 
-time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
+#time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 dir = ospath.join(base_dir, 'rhdevel')
