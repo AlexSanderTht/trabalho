@@ -30,34 +30,64 @@ class A1Vao:
             charset='utf8',
             cursorclass=pymysql.cursors.DictCursor)
 
-    def carrega_propriedades_dados(self, conn):
-        # Método para pegar as propriedades (tabela ASME B31.3) de um dado material a uma dada temperatura e;
-        # para pegar os dados à tubulação recebida via dados de entrada do usuário
+    def carrega_dados(self, conn):
+        # Método para pegar os dados à tubulação recebida via dados de entrada do usuário
         try:
             with conn.cursor() as cursor:
-                sql = 'Select TensaoAdmissivel, ModuloElasticidade, Densidade FROM propriedades_asme_b31_3 WHERE ' \
-                      'Temperatura =  %s and SpecGrade = %s'
-                cursor.execute(sql, (self.temperatura, self.material))
-                propriedades = cursor.fetchall()
-
-                sql = 'Select NormaDimensional, NPS, DN, OD, SCH, Wall, Wpe FROM `dados_normas_guias_catalogos` WHERE ' \
+                sql = 'Select NormaDimensional, NPS, DN, OD, SCH, Wall, Wpe FROM dados_normas_guias_catalogos WHERE ' \
                       'NPS = %s and SCH = %s'
                 cursor.execute(sql, (self.nps, self.sch))
                 dados = cursor.fetchall()
 
                 # Compreensão de lista das propriedades e dos dados, para retornar uma lista com os valores.
-                propriedades_dados = [n for n in propriedades[0].values()] + [n for n in dados[0].values()]
-                return propriedades_dados
+                dados = [n for n in dados[0].values()]
+                return dados
 
         except ValueError as erro:
             print('Erro ao conectar ao banco de dados: ', erro)
         finally:
             conn.close()
 
-    #############################################################################
+    def carrega_propriedades_metalicos(self, conn):
+        # Método para pegar as propriedades (tabela ASME B31.3) de um dado material a uma dada temperatura.
+        try:
+            with conn.cursor() as cursor:
+                sql = 'Select TensaoAdmissivel, ModuloElasticidade, Densidade FROM propriedades_asme_b31_3 WHERE ' \
+                      'Temperatura =  %s and SpecGrade = %s'
+                cursor.execute(sql, (self.temperatura, self.material))
+                propriedades = cursor.fetchall()
+                propriedades = [n for n in propriedades[0].values()]
+                return propriedades
+
+        except ValueError as erro:
+            print('Erro ao conectar ao banco de dados: ', erro)
+        finally:
+            conn.close()
+
+    def carrega_propriedades_frp(self, conn):
+        # Método para pegar as propriedades do FRP
+        try:
+            with conn.cursor() as cursor:
+                sql = 'Select Densidade, Moduloelasticidade, TensaoRuptura FROM propriedades_frp WHERE ' \
+                      'Material LIKE "%Manta%"'
+                cursor.execute(sql)
+                manta = cursor.fetchall()
+
+                sql = 'Select Densidade, Moduloelasticidade, TensaoRuptura FROM propriedades_frp WHERE ' \
+                      'Material LIKE "%Tecido%"'
+                cursor.execute(sql)
+                tecido = cursor.fetchall()
+                propriedades = [n for n in manta[0].values()] + [n for n in tecido[0].values()]
+
+                return propriedades
+        except ValueError as erro:
+            print('Erro ao conectar ao banco de dados: ', erro)
+        finally:
+            conn.close()
+
     def calcula_espessura(self, wall):
         #  calcula a espessura corroída [mm]
-        resultado = wall - (wall * (self.tolerancia_fabricacao / 100)) - self.espessura_corrosao
+        resultado = (wall - 4.5) if material == 'FRP' else wall - (wall * (self.tolerancia_fabricacao / 100)) - self.espessura_corrosao
         return resultado
 
     def calcula_area_vazia(self, espess, od):
@@ -80,9 +110,33 @@ class A1Vao:
         resultado = momento_inercia / ((od / 2) / 10)
         return resultado
 
-    def calcula_tensao_adm_vao(self, norma_dimen, tensao_adm):
-        # Aplica o coeficiente de segurança na tensão adm. Se for FPR o coeficiente de seg. é multipicado por 10
-        resultado = tensao_adm / self.coeficiente_seguranca if 'ASME' in norma_dimen else tensao_adm / (self.coeficiente_seguranca * 10)
+    def calcula_quant_total_laminas_estruturais(self, espess):
+        resultado = round(espess) if not (espess - int(espess) == 0.5) else math.ceil(espess)
+        return resultado
+
+    def calcula_quant_laminas_tecido(self, quant_total_laminas):
+        resultado = (quant_total_laminas - 3) / 2 if not quant_total_laminas % 2 == 0 else (quant_total_laminas - 2) / 2
+        return resultado
+
+    def calcula_quant_laminas_manta(self, quant_total_laminas):
+        resultado = (quant_total_laminas + 3) / 2 if not quant_total_laminas % 2 == 0 else (quant_total_laminas + 2) / 2
+        return resultado
+
+    def calcula_densidade_frp(self, quanti_laminas_tecido, densi_lamina_tecido, quanti_laminas_manta, densi_lamina_manta):
+        resultado = (quanti_laminas_tecido * densi_lamina_tecido + quanti_laminas_manta * densi_lamina_manta) / (quanti_laminas_tecido + quanti_laminas_manta)
+        return resultado
+
+    def calcula_modulo_elasticidade_frp(self, quanti_laminas_tecido, modulo_elast_tecido, quanti_laminas_manta, modulo_elast_manta):
+        resultado = 0.0980665 * ((quanti_laminas_tecido * modulo_elast_tecido + quanti_laminas_manta * modulo_elast_manta) / (quanti_laminas_tecido + quanti_laminas_manta))
+        return resultado
+
+    def calula_tensao_adm_frp(self, quanti_laminas_tecido, tensao_rup_tecido, quanti_laminas_manta, tensao_rup_manta):
+        resultado = 0.0980665 * ((quanti_laminas_tecido * tensao_rup_tecido + quanti_laminas_manta * tensao_rup_manta) / (quanti_laminas_tecido + quanti_laminas_manta))
+        return resultado
+
+    def calcula_tensao_adm_vao(self, tensao_adm):
+        # Aplica o coeficiente de segurança na tensão adm. Se for FRP o coeficiente de seg. é multipicado por 10
+        resultado = tensao_adm / (self.coeficiente_seguranca * 10) if self.material == 'FRP' else tensao_adm / self.coeficiente_seguranca
         return resultado
 
     def calcula_area_secao_isolamento(self, od):
@@ -121,11 +175,21 @@ class A1Vao:
         resultado = math.pow(((((384 / 3) * crit_flecha * mod_elast * momento_inercia) / 100000) / (peso_total_com_isol * 10)), 0.25)
         return resultado
 
+    def calcula_vao_maximo(self, vao_crit_tensao, vao_crit_flecha):
+        if self.material == 'FRP':
+            if vao_crit_tensao < 9 and vao_crit_flecha < 9:
+                resultado = vao_crit_flecha if vao_crit_tensao > vao_crit_flecha else vao_crit_tensao
+            else:
+                resultado = 9
+        else:
+            resultado = vao_crit_flecha if vao_crit_tensao > vao_crit_flecha else vao_crit_tensao
+        return resultado
+
     def calcula_flecha_meio_vao(self, vao_max, peso_total_com_isol, mod_elast, momento_inercia):
         resultado = (pow(vao_max, 4) * peso_total_com_isol * 10) / ((128 * mod_elast * momento_inercia) / 100000)
         return resultado
 
-    def calcula_carga_cada_apoio(self, vao_max, peso_total_com_isol ):
+    def calcula_carga_cada_apoio(self, vao_max, peso_total_com_isol):
         resultado = peso_total_com_isol * vao_max
         return resultado
 
@@ -157,21 +221,22 @@ fluidos = {'líquido': 1000,
 densidades_isolamento = {'Lã de rocha - 60': 60,
                          'Lã de rocha - 120': 120,
                          'Sem isolamento': 0,
-                         'Usuário': 'Digite o valor desejado'
+                         'usuário': 'Digite o valor desejado'
                          }
-criterios_flecha = {'DN  1/2"': 3.75, 'DN  3/4"': 5, 'DN  1"': 6.25, 'DN  1.1/2"': 10, 'DN ≥ 2"': 12.7, 'Usuário': 'Digite o valor desejado'}
+criterios_flecha = {'DN  1/2"': 3.75, 'DN  3/4"': 5, 'DN  1"': 6.25, 'DN  1.1/2"': 10, 'DN ≥ 2"': 12.7, 'usuário': 'Digite o valor desejado'}
 
 
-material = 'A312 TP 304L'       # Teste, posteriormente vai ter uma lista com os materiais disponíveis
+material = 'FRP'       # Teste, posteriormente vai ter uma lista com os materiais disponíveis
 temperatura = 100               # Teste, posteriormente vai ser input do usuário
 nps = 10                        # Teste, posteriormente vai ser input do usuário
-sch = '5S'                      # Teste, posteriormente vai ser input do usuário
+sch = '50#'                      # Teste, posteriormente vai ser input do usuário
 densidade_fluido = 1000         # Teste, posteriormente poderá ser input do usuário ou água (1000) ou gás (0)
 densidade_isolamento = 60       # Teste, posteriormente vai ter uma lista com as opções e input do usuário
 espessura_corrosao = 0          # Teste, posteriormente vai ser input do usuário
 espessura_isolamento = 100      # Teste, posteriormente vai ser input do usuário
 criterio_flecha = 12.7          # Teste, posteriormente vai ter uma lista com as opções e input do usuário
 
+"""
 print(f'Lista de materiais: {lista_materiais}')
 material = lista_materiais[int(input(f'Selecione um material [0-{len(lista_materiais) - 1}]: '))]
 print(material)
@@ -184,12 +249,25 @@ nps = lista_nps[int(input(f'Selecione um diâmetro [0-{len(lista_nps) - 1}]: '))
 print(nps)
 
 print(f'Lista de SCH: {lista_sch}')
-sch = lista_nps[int(input(f'Selecione um diâmetro [0-{len(lista_sch) - 1}]: '))]
+sch = lista_sch[int(input(f'Selecione um diâmetro [0-{len(lista_sch) - 1}]: '))]
 print(sch)
 
 fluido = fluidos[input('Lista de fluidos: líquido, gás, usuário: ')]
 print(fluido)
+if fluido == 'Digite o valor desejado':
+    densidade_fluido = float(input('informe a densidade do fluido: '))
+else:
+    densidade_fluido = fluido
 
+isolamento = densidades_isolamento[input('Lista de isolamento: Lã de rocha - 60, Lã de rocha - 120, Sem isolamento, usuário: ')]
+if isolamento == 'Digite o valor desejado':
+    densidade_isolamento = float(input('informe a densidade do isolamento: '))
+else:
+    densidade_isolamento = isolamento
+
+espessura_corrosao = float(input('Espessura de corrosão em mm: '))
+espessura_isolamento = float(input('Espessura do isolamento em mm: '))
+"""
 
 #  TESTE INPUTS DO USUÁRIO - FIM
 
@@ -199,8 +277,16 @@ print(fluido)
 obj = A1Vao(temperatura, densidade_fluido, material, espessura_corrosao, densidade_isolamento, espessura_isolamento, criterio_flecha, nps, sch)
 conexao = obj.conexao_banco()
 
-# Carrega as propriedades e dados do banco de dados
-tensao_adm, modulo_elasticidade, densidade, norma_dimensional, nps, dn, od, sch, wall, wpe = obj.carrega_propriedades_dados(conexao)
+# Carrega dados da tubulação do banco de dados
+norma_dimensional, nps, dn, od, sch, wall, wpe = obj.carrega_dados(conexao)
+
+# Carrega as propriedades do banco de dados
+if material == 'FRP':
+    conexao = obj.conexao_banco()
+    densidade_manta, modulo_elasticidade_manta, tensao_ruptura_manta, densidade_tecido, modulo_elasticidade_tecido, tensao_ruptura_tecido = obj.carrega_propriedades_frp(conexao)
+else:
+    conexao = obj.conexao_banco()
+    tensao_adm, modulo_elasticidade, densidade = obj.carrega_propriedades_metalicos(conexao)
 
 # PROPRIEDADES GEOMÉTRICAS - ESPESSURA NOMINAL
 espessura_n = wall
@@ -217,17 +303,25 @@ momento_inercia = obj.calcula_momento_inercia(espessura, od)
 momento_resistente = obj.calcula_momento_resistente(momento_inercia, od)
 
 # PROPRIEDADES MECÂNICAS - LÂMINAS FRP
-######################################################
-# IMPLEMENTAR
-######################################################
+if material == 'FRP':
+    quant_total_laminas_estruturais = obj.calcula_quant_total_laminas_estruturais(espessura)
+    quant_laminas_tecido = obj.calcula_quant_laminas_tecido(quant_total_laminas_estruturais)
+    quant_laminas_manta = obj.calcula_quant_laminas_manta(quant_total_laminas_estruturais)
 
 # PROPRIEDADES MECÂNICAS
-# converte módulo de elasticidade de psi * 10^6 para MPa
-modulo_elasticidade = modulo_elasticidade * 6.894757 * 1000
-# converte a tensão admissível de ksi para MPa
-tensao_adm = tensao_adm * 6.894757
-tensao_adm_vao = obj.calcula_tensao_adm_vao(norma_dimensional, tensao_adm)
-
+if material == 'FRP':
+    densidade = obj.calcula_densidade_frp(quant_laminas_tecido, densidade_tecido, quant_laminas_manta, densidade_manta)
+    # calcula e converte o módulo de elasticidade de kgf / cm2 para MPa
+    modulo_elasticidade = obj.calcula_modulo_elasticidade_frp(quant_laminas_tecido, modulo_elasticidade_tecido, quant_laminas_manta, modulo_elasticidade_manta)
+    # calcula e converte a tensão admissível de kgf / cm2 para MPa
+    tensao_adm = obj.calula_tensao_adm_frp(quant_laminas_tecido, tensao_ruptura_tecido, quant_laminas_manta, tensao_ruptura_manta)
+    tensao_adm_vao = obj.calcula_tensao_adm_vao(tensao_adm)
+else:
+    # converte módulo de elasticidade de psi * 10^6 para MPa
+    modulo_elasticidade = modulo_elasticidade * 6.894757 * 1000
+    # converte a tensão admissível de ksi para MPa
+    tensao_adm = tensao_adm * 6.894757
+    tensao_adm_vao = obj.calcula_tensao_adm_vao(tensao_adm)
 
 # ISOLAMENTO
 area_secao_isolamento = obj.calcula_area_secao_isolamento(od)
@@ -243,12 +337,10 @@ relacao_od_wall = obj.calcula_relacao_od_wall(od, wall)
 vao_max_criterio_tensao = obj.calcula_vao_criterio_tensao(momento_resistente, tensao_adm_vao, peso_total_com_isolamento)
 vao_max_criterio_flecha = obj.calcula_vao_criterio_flecha(criterio_flecha, modulo_elasticidade, momento_inercia, peso_total_com_isolamento)
 
-
 # VÃO, FLECHA E CARGAS NOS APOIOS - VALORES MÁXIMOS
-vao_maximo = vao_max_criterio_flecha if vao_max_criterio_tensao > vao_max_criterio_flecha else vao_max_criterio_tensao
+vao_maximo = obj.calcula_vao_maximo(vao_max_criterio_tensao, vao_max_criterio_flecha)
 flecha_meio_vao = obj.calcula_flecha_meio_vao(vao_maximo, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
 carga_cada_apoio = obj.calcula_carga_cada_apoio(vao_maximo, peso_total_com_isolamento)
-
 
 # VÃO, FLECHA E CARGAS NOS APOIOS - VALORES USUÁRIO
 # vao_usuario = float(input('Digite um valor para o vão que seja inferior ao vão máximo: '))
