@@ -75,11 +75,6 @@ class Pipe:
             #arc_error_report(arc.split('.')[0], TAG_STR + "/ Spec Inválida")
             return None
 
-
-
-
-
-
     def is_tag_valid(self, tag_str):
 
         pass

@@ -24,6 +24,8 @@ class Table:
             return TbPeriod(data, conn)
         elif table_name == 'TbWorkload':
             return TbWorkload(data, conn)
+        elif table_name == 'TbGreenDocs':
+            return TbGreenDocs(data, conn)
         else:
             return None
 
@@ -155,8 +157,28 @@ class TbEncode(Query):
 class TbTipeOfCtrl(Query):
     pass
 
-class TbGreendocs(Query):
-    pass
+class TbGreenDocs(Query):
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_gd_id'
+        self.unique_keys = ['tb_gd_id_os', 'tb_gd_doc_num']
+        self.table = 'tb_greendocs'
+        self.default_keys = ['tb_gd_id_pp', 'tb_gd_id_os', 'tb_gd_rev', 'tb_gd_doc_num',
+                            'tb_gd_tag', 'tb_gd_cod', 'tb_gd_status', 'tb_gd_acti', 'tb_gd_time']
+        self.table_son = {}
+        self.data = self.check_keys(data)
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_greendocs'
+
+    @staticmethod
+    def create_dict(id_pp='NULL', id_os='NULL', rev='NULL', doc_num='NULL', tag='NULL', cod='NULL', status='NULL', acti='NULL', time='NULL', **kwargs):
+        if kwargs.get('columns'):
+            values = kwargs['columns']
+        else:
+            values = (id_pp, id_os, rev, doc_num, tag, cod, status, acti, time)
+        keys = ['tb_gd_id_pp', 'tb_gd_id_os', 'tb_gd_rev', 'tb_gd_doc_num', 'tb_gd_tag', 'tb_gd_cod', 'tb_gd_status', 'tb_gd_acti', 'tb_gd_time']
+        dict_data = dict(zip(keys,values))
+        return dict_data
 
 class TbLmt(Query):
     pass
