@@ -223,8 +223,7 @@ class Workload:
             tb_period.create_insert()
         tb_workload_data = (Table.create_table({},'TbWorkload')).create_dict(id_num_os, id_cadastro_geral, tb_period.id, horas)
         tb_workload = Table.create_table(tb_workload_data, 'TbWorkload')
-        if not tb_workload.id:
-            tb_workload.create_insert()
+        tb_workload.create_insert()
 
     @staticmethod
     def consulta_horas():
