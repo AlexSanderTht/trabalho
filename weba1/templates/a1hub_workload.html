@@ -379,24 +379,26 @@
                             }
                         }
                         if (ordem && all_os_week.includes(ordem)) { //Se a OS está na lista de os daquela semana
-                            fill2 += parseInt(dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1]); //Incremente preenchimento
                             if (ordem && fill2 > 0) { //Permite visualização dos dados sem nova requisição com o back-end
                                 if (dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] != parseInt(perc)) { // verifica se a quantidade é diferente
                                     dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] = parseInt(perc); //Atualiza o valor
-                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${perc}%, white ${perc}%`); //${def_color(fill)}
+                                    let total = 0;
+                                    for (os in dict_wl_done[id_p][semana]) {total += dict_wl_done[id_p][semana][os][1]} //Computa o preenchimento total da célula
+                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${total}%, white ${total}%`); //${def_color(fill)}
                                 }
                             }
                         } else { // A os ainda não foi cadastrada naquela semana para aquele usuário
                             if (all_os_week.length == 0) { // Se for vazia a lista de semanas
                                 if (ordem && fill2 > 0) {
                                     dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
-                                    
-                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${perc}%, white ${perc}%`); //${def_color(fill)}
                                 }
                             } else { // Se já foi preenchido, acrescenta
                                 if (ordem && fill2 > 0) {
                                     dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]); //Acrescenta aquele registro
-                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                                    let total = 0;
+                                    for (os in dict_wl_done[id_p][semana]) {total += dict_wl_done[id_p][semana][os][1]} //Computa o preenchimento total da célula
+                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${total}%, white ${total}%`); //${def_color(fill)}
                                 }
                             }
                         }
