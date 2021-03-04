@@ -14,6 +14,8 @@ from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a au
 from pytz import timezone as tmz
 from datetime import datetime, timedelta
 
+from ..tables import Table
+
 from pyodbc import connect
 import pyodbc
 
@@ -41,7 +43,7 @@ def month_string_to_number(string):
 
 class Pipe:
 
-    def __init__(self, tag_str, Nome=None, Status=None, Date=None):
+    def __init__(self, tag_str, id_person=None, Status=None, Date=None):
 
         if type(tag_str) == str:
             self.__list = tag_str.split('-')  # aqui splita a linha
@@ -89,18 +91,13 @@ class Pipe:
 
         self.suffix = '-'.join(self.__list_suffix)
 
-        if Nome:
-            pass
-
-
-
-    @staticmethod
-    def line_to_tag(tag_str):
-
-        pass
+        if id_person:
+            self.id_person = id_person
+            self.status = Status
+            self.Date = Date
 
 class Tubulacao:
-    def __init__(self):
+    def __init__(self, num_os):
 
         # nome cabeçalho da lista de linhas que é recebida pelo cliente, essa lista de linha é recebida e convertida em um template que o programa vai ler
         # esse template tem esses 5 campos abaixo.
@@ -126,7 +123,7 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"
-
+        self.num_os = num_os
     def import_list(self, os_num, diretorio):
 
         list_dir = os_lib.listdir(diretorio)
@@ -218,3 +215,4 @@ class Tubulacao:
                         #TAG = line_2_tag(row[LINE], initials_To_name(row[PERSON], row[LAST_USER]), arc, status, date)
 
         #Select_id_from_os(2121)
+
