@@ -527,11 +527,13 @@ def a1_hub_worload(requests):
             id_colabs = {k:v for x in rel_sub for k,v in x.items()}
             lanc = Workload.consulta_horas() #Faz a primeira consulta para o mês presente por padrão
             #Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
-            dict_wl_lanc = {'Workload':{wl[2]:{f'w{os[7]}_{os[2]}':[[os[1],wk[4]] for wk in lanc if wk[1] == os[1] and wk[2] == os[2]]
-                                        for os in lanc if wl[2]==os[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
+            dict_wl_lanc = {'Workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
+                                        for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
+            week_init = {'wk':int(datetime.date(datetime.now()).strftime("%V"))}
             return render(requests,'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
-                                                          'ids':id_colabs[id_cg],'workload':dumps(dict_wl_lanc['Workload'])})
+                                                          'ids':id_colabs[id_cg],'workload':dumps(dict_wl_lanc['Workload']),
+                                                          'ini_wk':week_init['wk']})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -543,10 +545,8 @@ def a1_hub_worload_wl(requests):
             if requests.POST.get('limpa'):
                 print("Lorem Ipsum")
             else:
-                dados = loads(requests.POST.get('dict_wl'))['id_cg'] #
-                nw = datetime.now(); #Recebe o momento atual
-                semana = int(datetime.date(nw).strftime("%V"))+(int(dados[1][1])-1) #Calcula a semana daquele lançamento
-                Workload.insere_horas(dados[3],dados[0],dados[2],nw.year,semana) #Cadastra no banco de workloads
+                dados = loads(requests.POST.get('dict_wl'))['id_cg'] #decodifica o json recebido em dict_wl
+                Workload.insere_horas(dados[3],dados[0],dados[2],datetime.now().year,dados[1]) #Cadastra no banco de workloads
         else: #Recebe evento mousehouver
             pass
     return render(requests, 'a1hub_workload.html')

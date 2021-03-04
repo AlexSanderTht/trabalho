@@ -201,7 +201,7 @@ class TbWorkload(Query):
         self.primary_key = 'tb_wl_id'
         self.unique_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per']
         self.table = 'tb_workload'
-        self.default_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_hour']
+        self.default_keys = ['tb_wl_id_os', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_percent']
         self.table_son = {}
         self.data = data
         self.id = self.get_element_id()
@@ -210,7 +210,7 @@ class TbWorkload(Query):
     @staticmethod
     def create_dict(tb_wl_id_os, tb_wl_id_cg, tb_wl_id_per, tb_wl_hour):
         return {'tb_wl_id_os': tb_wl_id_os, 'tb_wl_id_cg': tb_wl_id_cg, 'tb_wl_id_per': tb_wl_id_per,
-                'tb_wl_hour': tb_wl_hour}
+                'tb_wl_percent': tb_wl_hour}
 
 class TbOsIntranet(Query):
 

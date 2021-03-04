@@ -63,6 +63,11 @@
                 border: #0cc;
             }
 
+            h6 {
+                font-size: 10px;
+                text-align-last: center;
+              }
+
         </style>
 
     </head>
@@ -220,8 +225,8 @@
                         <div class="card mb-4" style="background: #f5f5f5; border: none">
                             <div class="row" style="alignment: center">
                                 <div class="col-6 col-sm" style="alignment: center">
-                                    <label for="description">Horas Diárias</label><br>
-                                    <input id ="horas" type="time" style="text-align: center;" name="horas_wl">
+                                    <label for="description">Percentual Semanal</label><br>
+                                    <input type="number" min="0" max="120" step="5" id="week_percent"/>
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description">Ordem de Serviço (OS)</label><br>
@@ -259,25 +264,37 @@
         <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
         <script src="https://requirejs.org/docs/release/2.3.6/minified/require.js"></script>
-
         <script type="text/javascript">
 
             var index = HTMLTableRowElement.rowIndex;
+            var week_init = {{ ini_wk|safe }}; //Semana inicial do workload
             var var_test = [];
             var sell_bord = '2px solid black';
             var def_bord = '1.5px solid #dddddd';
             var dict_bord = {}; //Dicionário de bool das bordas
             var dict_wl = {}; // Cria dicionário dos workloads
             var dict_wl_done = {{ workload|safe }};
-            console.log(dict_wl_done);
+            var keys_wl = Object.keys(dict_wl_done);
             var ids_colabs = []; //Cria lista de horas diárias por pessoa
             var table = document.getElementById("example");
-            table.insertAdjacentHTML('afterbegin',header);
             //Variáveis dos dados das fichas tempo das pessoas
             var colab = []; //Lista dos nomes dos colaboradores
             var h_dia = []; //Cria lista de horas diárias por pessoa
             var data_fim = []; //Cria lista da data de fim de contrato de cada subordinado
+            var header = `
+             <thead>
+                  <tr>
+                        <th style='border: 1.5px solid #dddddd'><center>Carga Lançada</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>Colaborador</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+week_init+`</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+1)+`</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+2)+`</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+3)+`</center></th>
+                  </tr>
+            </thead>
+            `;
 
+            table.insertAdjacentHTML('afterbegin',header);
             {% for pessoa,fim,horas in pessoas %}
                 colab.push("{{ pessoa }}"); //Popula a lista com os dados do back-end
                 data_fim.push("{{ fim }}");//Popula a lista com os dados do back-end
@@ -289,59 +306,45 @@
                 dict_bord["{{ id }}"] = [false,false,false,false];
             {% endfor %}
 
-            for (id_wl in dict_wl_done) {
-                console.log(dict_wl_done[id_wl]);
-            }
-
-            function prog_row(id_row, e) {prog_cell(id_row,'w1_'+id_row);prog_cell(id_row,'w2_'+id_row);prog_cell(id_row,'w3_'+id_row);prog_cell(id_row,'w4_'+id_row)}
-
             function prog_cell(id_p,semana, e) {
-                var horas_w = document.getElementById('horas').value;
                 var sel_os = document.getElementById('tipo_doc').value;
-                console.log(semana);
-                console.log(semana[1]);
-                if (dict_bord[id_p][semana[1]]) {
+                var wk = semana.replace('w','').split('_')[0];
+                if (dict_bord[id_p][wk]) { // Se for verdadeiro, já foi preenchido
                     $('#'+semana).css('border', def_bord);
-                    dict_bord[id_p][semana[1]] = false;
+                    dict_bord[id_p][wk] = false;
                 } else {
                     $('#'+semana).css('border', sell_bord);
-                    var fill = 100 * ((horas_w.split(':')[0] / 8) + (horas_w.split(':')[1] / (60*8)));
-                    if (horas_w && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
-                        $('#'+semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill}%, white ${fill}%`); //${def_color(fill)}
-                        envia_wl(id_p,semana,.4 * fill, sel_os); // Depois de mudar a cor no fron-end, envia dados por Ajax
+                    var fill = document.getElementById('week_percent').value;//100 * ((horas_w.split(':')[0] / 8) + (horas_w.split(':')[1] / (60*8))); (Era em horas, percentual é mais fácil
+                    if (fill && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
+                        fill_cells(id_p, semana, fill); //Preenche a célula em questão
+                        envia_wl(id_p, wk, fill, sel_os); // Depois de mudar a cor no fron-end, envia dados por Ajax
                     }
-                    dict_bord[id_p][semana[1]] = true;
+                    dict_bord[id_p][wk] = true;
                 }
             }
 
-            function mouseover_hour(cell_id, e) {
-                let this_id = `#${cell_id}`;
-                var var_html = "";
-                for (os in dict_wl[this_id.split('_')[1]]) {
-                    var_html += "<p>OS: "+os+" Horas</p>";
+            function mouseover_hour(id_sub,cell_id, e) {
+                if (keys_wl.includes(id_sub)) { // Evita erros relacionados a não encontrar objeto, continua se o id do subordinado estiver nas chaves do dicionário
+                    let this_id = `#${cell_id}`;
+                    var cell_html = ""; //Cria variável onde será armazenado o HTML da célula
+                    for (seman in dict_wl_done[id_sub]) { //varre as semanas assoziadas àquele ID
+                        if (seman == this_id.replace('#','')) { //Se a semana for igual ao ID da célula em questão
+                            for (os in dict_wl_done[id_sub][seman]) { //Para cada os lançada no workload em qesuestão
+                                cell_html += "<h6> OS "+ dict_wl_done[id_sub][seman][os][0] + " : " + dict_wl_done[id_sub][seman][os][1]/2.5 + " Horas</h6>"; //Incrementa ao HTML da célula
+                            }
+                        }
+                    }
+                    $(this_id).html(cell_html); //Exibe no HTML da célula em questão
                 }
-                $(this_id).html(var_html);
             }
+
             function mouseout_hour(cell_id, e) {
                 let this_id = `#${cell_id}`;
                 $(this_id).html(``);
             }
 
-            var header = `
-                         <thead>
-                              <tr>
-                                    <th style='border: 1.5px solid #dddddd'><center>Carga Lançada</center></th>
-                                    <th style='border: 1.5px solid #dddddd'><center>Colaborador</center></th>
-                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 1</center></th>
-                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 2</center></th>
-                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 3</center></th>
-                                    <th style='border: 1.5px solid #dddddd'><center>SEMANA 4</center></th>
-                              </tr>
-                        </thead>
-                        `;
-
             //Variáveis já lançadas nos workloads dos funcionários em questão
-            function envia_wl(id_cg,semana,h_week,os){
+            function envia_wl(id_cg, semana, h_week, os){
                 $.ajax({
                         type: "POST",
                         url: "wl",
@@ -350,6 +353,40 @@
                                'csrfmiddlewaretoken': '{{ csrf_token }}'}
                     });
             }
+
+            function fill_cells(id_p, semana, perc) {
+                var fill2 = 0; //Cria variável de preenchimento
+                fill2 += parseInt(perc);
+                let ordem = document.getElementById('tipo_doc').value;
+                if (keys_wl.includes(id_p)) { //Se o workload foi lançado para aquele subordinado
+                    if (Object.keys(dict_wl_done[id_p]).includes(semana)) { //Se a semana em questão está nos workloads
+                        for (os in dict_wl_done[id_p][semana]) {
+                            fill2 += parseInt(dict_wl_done[id_p][semana][os][1]); //Incremente preenchimento
+                            if (ordem && fill2 > 0) { //Permite visualização dos dados sem nova requisição com o back-end
+                                if (Object.values(dict_wl_done[id_p][semana]).includes([ordem, parseInt(perc)])) {
+                                    dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]);
+                                }
+                                $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                            }
+                            else { //Se não tem ordem de serviço (os), mas apresenta preenchimento
+                                if (fill2 > 0) {
+                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                                }
+                            }
+                        }
+                    }
+                    else{ // Se a semana selecionada não estiver na lista das semanas daquele colaborador
+                        console.log(fill2 > 0 && ordem)
+                        if (fill2 > 0 && ordem) {
+                            $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                            dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]);
+                        }
+                    }
+                }
+            }
+
+            function prog_row(id_row, e) {prog_cell(id_row,`w${week_init+1}_${id_row}`); prog_cell(id_row,`w${week_init+2}_${id_row}`);
+                                          prog_cell(id_row,`w${week_init+3}_${id_row}`); prog_cell(id_row,`w${week_init+4}_${id_row}`)}
 
             function cria_tabela(percent,pessoa,fim,horas,id_p) {
                 var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
@@ -364,18 +401,19 @@
                                 `;
                         cell_i.id = "bar_" + id_p;
                         cell_i.style.width = '150px';
-                        cell_i.addEventListener('click', prog_row.bind(this, id_p, cell_i.id), false);
+                        cell_i.addEventListener('click', prog_row.bind(this, id_p), false);
                     } else if (i == 1) {
                         cell_i.innerHTML = "<div> <center><label style='vertical-align: center;horiz-align: center'>" + pessoa + "<br><strong>" + fim + "</strong><br>" + horas + "</label></center></div>";
                         cell_i.id = id_p;
                         cell_i.style.width = '300px';
-                        cell_i.addEventListener('click', prog_row.bind(this, id_p, cell_i.id), false);
+                        cell_i.addEventListener('click', prog_row.bind(this, id_p), false);
                     } else {
-                        cell_i.id = `w${i - 1}_${id_p}`;
+                        cell_i.id = `w${i - 2 + week_init}_${id_p}`;
                         cell_i.style.width = '200px';
                         cell_i.addEventListener('click', prog_cell.bind(this, id_p, cell_i.id), false);
-                        cell_i.addEventListener('mouseover', mouseover_hour.bind(this, cell_i.id), false);
+                        cell_i.addEventListener('mouseover', mouseover_hour.bind(this, id_p, cell_i.id), false);
                         cell_i.addEventListener('mouseout', mouseout_hour.bind(this, cell_i.id), false);
+                        fill_cells(id_p,cell_i.id,0); //Preenche a célula
                     }
                     cell_i.style.verticalAlign = "center";
                     cell_i.style.border = sell_bord;
@@ -386,6 +424,8 @@
             for (var i = 1; i < colab.length+1; i++) {
                 cria_tabela(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1],ids_colabs[i-1]);
             }
+
+            //table.insertAdjacentHTML('beforeend',header); //Coloca footer na tabela
 
         </script>
     </body>
