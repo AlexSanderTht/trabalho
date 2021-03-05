@@ -42,43 +42,112 @@ class CalculadoraCilindrica:
         gama = (self.shell_diameter / 2) / self.shell_thickness
         return gama
 
-    def calcular_coeficientea0(self, alpha):
+    def calcular_coeficiente_a0(self, alpha):
         a0 = 0.591545078366948 + 0.0814007128862499 * alpha + 0.000107130341847395 * math.pow(alpha, 2) - 0.0000153232979849677 * math.pow(alpha, 3)
         return a0
 
-    def calcular_coeficientea8(self, alpha):
+    def calcular_coeficiente_a8(self, alpha):
         a8 = 0.360289729950409 + 0.18188036075297 * alpha - 0.00270106048725349 * math.pow(alpha, 2) + 0.0000269713439891017 * math.pow(alpha, 3)
         return a8
 
-    def calcular_coeficientea4(self, alpha):
+    def calcular_coeficiente_a4(self, alpha):
         a4 = 0.225792715291959 + 0.171387322892699 * alpha - 0.00293871584350036 * math.pow(alpha, 2) + 0.000026692136599199 * math.pow(alpha, 3)
         return a4
 
-    def stiffnessa0(self, gama, coeficientea0):
-        stiffa0 = self.elasticity_modulus * 0.5 * self.shell_diameter / (coeficientea0 * math.pow(gama, 2.22))
+    def stiffness_a0(self, gama, coeficiente_a0):
+        stiffa0 = self.elasticity_modulus * 0.5 * self.shell_diameter / (coeficiente_a0 * math.pow(gama, 2.22))
         return stiffa0
 
-    def stiffnessa8(self, gama, coeficientea8):
-        stiffa8 = self.elasticity_modulus * 0.5 * self.shell_diameter / (coeficientea8 * math.pow(gama, 2.125))
+    def stiffness_a8(self, gama, coeficiente_a8):
+        stiffa8 = self.elasticity_modulus * 0.5 * self.shell_diameter / (coeficiente_a8 * math.pow(gama, 2.125))
         return stiffa8
 
-    def stiffnessa4(self, gama, coeficientea4):
-        stiffa4 = self.elasticity_modulus * 0.5 * self.shell_diameter / (coeficientea4 * math.pow(gama, 2.1))
+    def stiffness_a4(self, gama, coeficiente_a4):
+        stiffa4 = self.elasticity_modulus * 0.5 * self.shell_diameter / (coeficiente_a4 * math.pow(gama, 2.1))
         return stiffa4
 
-    def longitudinal(self, kbl, momentoinercia):
-        stifflong = (1 / kbl) * (self.elasticity_modulus * momentoinercia / self.nozzle_diameter) * (math.pi / 180000)
+    def longitudinal(self, kbl, momento_inercia):
+        stifflong = (1 / kbl) * (self.elasticity_modulus * momento_inercia / self.nozzle_diameter) * (math.pi / 180000)
         return stifflong
 
-    def circunferential(self, kbc, momentoinercia):
-        stiffcirc = (1 / kbc) * (self.elasticity_modulus * momentoinercia / self.nozzle_diameter) * (math.pi / 180000)
+    def circunferential(self, kbc, momento_inercia):
+        stiffcirc = (1 / kbc) * (self.elasticity_modulus * momento_inercia / self.nozzle_diameter) * (math.pi / 180000)
         return stiffcirc
 
-    def axialstiffness1(self, stiffa0, stiffa8, stiffa4, beta):
-        axialstiffness = (stiffa0 + (stiffa8 - stiffa0) * (beta - 0) / (0.125 - 0) + (
+    def axial_stiffness1(self, stiffa0, stiffa8, stiffa4, beta):
+        axial_stiffness = (stiffa0 + (stiffa8 - stiffa0) * (beta - 0) / (0.125 - 0) + (
                     ((stiffa4 - stiffa8) / (0.25 - .125) - (stiffa8 - stiffa0) / (0.125 - 0)) / (0.25 - 0)) * (
                                       beta - 0) * (beta - 0.125))
-        return axialstiffness
+        return axial_stiffness
+
+    def rodar_calulo_cilindrico(self):
+        momento_inercia = self.calculo_momento()
+        kbl = self.fator_longitudinal()
+        kbc = self.fator_circunferencial()
+        menor_distancia = min(self.dist_head, self.dist_opp)
+        distancia_equiv = self.distancia_equivalente()
+        alpha = self.alpha_cilindrico(distancia_equiv)
+        beta = self.beta_cilindrico()
+        gama = self.gama_cilindrico()
+        coeficiente_a0 = self.calcular_coeficiente_a0(alpha)
+        coeficiente_a8 = self.calcular_coeficiente_a8(alpha)
+        coeficiente_a4 = self.calcular_coeficiente_a4(alpha)
+        stiffness_a0 = self.stiffness_a0(gama, coeficiente_a0)
+        stiffness_a8 = self.stiffness_a8(gama, coeficiente_a8)
+        stiffness_a4 = self.stiffness_a4(gama, coeficiente_a4)
+        longitudinal = self.longitudinal(kbl, momento_inercia)
+        circunferential = self.circunferential(kbc, momento_inercia)
+        axial_stiffness = self.axial_stiffness1(stiffness_a0, stiffness_a8, stiffness_a4, beta)
+
+        ##print para ver se os cálculos estão certos
+        print('O momento de inércia é:', momento_inercia, 'mm4')
+        print('O fator de flexibilidade longitudinal é:', kbl)
+        print('O fator de flexibilidade circunferencial é:', kbc)
+        print('Menor distancia:', menor_distancia)
+        print('A distância equivalente é:', distancia_equiv, 'mm')
+        print('O fator alpha é:', alpha)
+        print('O fator beta é:', beta)
+        print('O fator gama é:', gama)
+        print('O coeficiente A0 é:', coeficiente_a0)
+        print('O coeficiente A8 é:', coeficiente_a8)
+        print('O coeficiente A4 é:', coeficiente_a4)
+        print('A rigidez à flexão longitudinal é:', longitudinal, 'N.m/deg')
+        print('A rigidez à flexão circunferencial é:', circunferential, ' N.m/deg')
+        print('A rigidez axial é:', axial_stiffness, 'N/mm')
+
+        #arredondar as variaveis aqui
+        longitudinal = round(longitudinal, 2)
+        circunferential = round(circunferential, 2)
+        axial_stiffness = round(axial_stiffness, 2)
+        momento_inercia = round(momento_inercia, 2)
+        kbl = round(kbl, 3)
+        kbc = round(kbc, 3)
+        coeficiente_a0 = round(coeficiente_a0, 3)
+        coeficiente_a8 = round(coeficiente_a8, 3)
+        coeficiente_a4 = round(coeficiente_a4, 3)
+        distancia_equiv = round(distancia_equiv)
+        alpha = round(alpha, 3)
+        beta = round(beta, 3)
+        gama = round(gama, 3)
+
+        ## Dicionario com o retorno de todas as variaveis com seus nomes
+        return {
+            'Rigidez longitudinal (Kz)': longitudinal,
+            'Rigidez circunferencial (Kx)': circunferential,
+            'Rigidez axial (Ky)': axial_stiffness,
+            'Momento de Inércia': momento_inercia,
+            'Fator de Flexibilidade longitudinal': kbl,
+            'Fator de Flexibilidade circunferencial': kbc,
+            'Menor Distância até o Reforço': menor_distancia,
+            'Distância Equivalente': distancia_equiv,
+            'Alpha': alpha,
+            'Beta': beta,
+            'Gama': gama,
+            'Coeficiente A0': coeficiente_a0,
+            'Coeficiente A8': coeficiente_a8,
+            'Coeficiente A4': coeficiente_a4
+            }
+
 
 
 class CalculadoraEsferica:
@@ -90,17 +159,21 @@ class CalculadoraEsferica:
         self.pad_thickness = pad_thickness
         self.pad_diameter = pad_diameter
 
-    def effectiveradius(self):
+    def effective_radius(self):
         effective_radius = 2 * (math.pow((self.crown_radius * (self.head_thickness + self.pad_thickness)), 0.5))
+        return effective_radius
+
+    def equiv_thickness(self, effective_radius):
         if self.pad_diameter / 2 >= effective_radius:
             thickness = self.head_thickness + self.pad_thickness
         else:
             thickness = self.head_thickness
         return thickness
 
-    def headparameter(self, thickness):
-        headparameter = 1.82 * (self.nozzle_diameter / 2) / math.sqrt(self.crown_radius * thickness)
-        return headparameter
+
+    def head_parameter(self, thickness):
+        head_parameter = 1.82 * (self.nozzle_diameter / 2) / math.sqrt(self.crown_radius * thickness)
+        return head_parameter
 
     def alpha_esferico(self, headparameter):
 
@@ -134,83 +207,53 @@ class CalculadoraEsferica:
                                                                                          2) + 0.777271363169362 * headparameter + 0.0466054699424744
             return beta
 
-    def axialstiffness2(self, thickness, alpha):
-        axialstiffness = (self.elasticity_modulus * math.pow(thickness, 2) / self.crown_radius) / alpha
-        return axialstiffness
+    def axial_stiffness2(self, thickness, alpha):
+        axial_stiffness = (self.elasticity_modulus * math.pow(thickness, 2) / self.crown_radius) / alpha
+        return axial_stiffness
 
-    def bendingstiffness(self, thickness, beta):
+    def bending_stiffness(self, thickness, beta):
         bendingstiff = math.pi / 180 * (self.nozzle_diameter / 2 * self.elasticity_modulus * math.pow(thickness, 2) / math.sqrt(
             self.crown_radius / thickness) / beta / 1000)
         return bendingstiff
 
+    def rodar_calculo_esferico(self):
+        raio_efetivo = self.effective_radius()
+        thickness = self.equiv_thickness(raio_efetivo)
+        u = self.head_parameter(thickness)
+        alpha = self.alpha_esferico(u)
+        beta = self.beta_esferico(u)
+        axial_stiffness = self.axial_stiffness2(thickness, alpha)
+        bending_stiffness = self.bending_stiffness(thickness, beta)
 
-print('Escolha o tipo de bocal\n')
-Analise = float((input('Digite 1 para análise circunferencial, ou 2 para análise de tampo esférico')))
+        ## Print para ver se os cálculos estão certos
+        print('O Raio efetivo do Pad', raio_efetivo)
+        print('A espessura equivalente', thickness)
+        print('O parâmetro da cabeça é', u)
+        print('O parâmetro alpha ', alpha)
+        print('O parâmetro beta é', beta)
+        print('A rigidez axial é', axial_stiffness)
+        print('A rigidez à flexão circunferencial e longitudinal são', bending_stiffness)
 
-if Analise == 1:
+        ## Arredondar as variaveis aqui
+        bending_stiffness = round(bending_stiffness, 2)
+        axial_stiffness = round(axial_stiffness, 2)
+        raio_efetivo = round(raio_efetivo, 2)
+        thickness = round(thickness, 2)
+        u = round(u, 2)
+        alpha = round(alpha, 3)
+        beta = round(beta, 3)
 
-    Obj = CalculadoraCilindrica(600, 10, 298.5, 9.53, 400, 600, 200000)
+        ## Dicionario com o retorno de todas as variaveis com seus nomes
+        return {
+            'Rigidez Rotacional (Kx e Ky)': bending_stiffness,
+            'Rigidez Axil (Kz)': axial_stiffness,
+            'Raio Efetivo do Pad': raio_efetivo,
+            'Espessura equivalente': thickness,
+            'Parâmetro da Cabeça': u,
+            'Fator Alpha': alpha,
+            'Fator Beta': beta
+            }
 
-    MomentoInercia = Obj.calculo_momento()
-    MomentoInercia = round(MomentoInercia, 2)
-    print('O momento de inércia é: {:.2f} mm4'.format(MomentoInercia))
-    
-    Kbl = Obj.fator_longitudinal()
-    print('O fator de flexibilidade longitudinal é: {:.3f}'.format(Kbl))
-    
-    Kbc = Obj.fator_circunferencial()
-    print('O fator de flexibilidade circunferencial é: {:.3f}'.format(Kbc))
-    
-    DistanciaEquiv = Obj.distancia_equivalente()
-    print('A distância equivalente é: {:.2f} mm'.format(DistanciaEquiv))
 
-    Alpha = Obj.alpha_cilindrico(DistanciaEquiv)
-    print('O fator alpha é: {:.3f}'.format(Alpha))
-    
-    Beta = Obj.beta_cilindrico()
-    print('O fator beta é: {:.3f}'.format(Beta))
-    
-    Gama = Obj.gama_cilindrico()
-    print('O fator gama é: {:.3f}'.format(Gama))
-    
-    CoeficienteA0 = Obj.calcular_coeficientea0(Alpha)
-    CoeficienteA8 = Obj.calcular_coeficientea8(Alpha)
-    CoeficienteA4 = Obj.calcular_coeficientea4(Alpha)
-    print('O coeficiente A0 é: {:.3f}'.format(CoeficienteA0))
-    print('O coeficiente A8 é: {:.3f}'.format(CoeficienteA8))
-    print('O coeficiente A4 é: {:.3f}'.format(CoeficienteA4))
-    
-    StiffnessA0 = Obj.stiffnessa0(Gama, CoeficienteA0)
-    StiffnessA8 = Obj.stiffnessa8(Gama, CoeficienteA8)
-    StiffnessA4 = Obj.stiffnessa4(Gama, CoeficienteA4)
-    
-    Longitudinal = Obj.longitudinal(Kbl, MomentoInercia)
-    print('A rigidez à flexão longitudinal é: {:.2f} N.m/deg'.format(Longitudinal))
-    
-    Circunferential = Obj.circunferential(Kbc, MomentoInercia)
-    print('A rigidez à flexão circunferencial é: {:.2f} N.m/deg'.format(Circunferential))
-    
-    AxialStiffness = Obj.axialstiffness1(StiffnessA0, StiffnessA8, StiffnessA4, Beta)
-    print('A rigidez axial é: {:.2f} N/mm'.format(AxialStiffness))
-
-if Analise == 2:
-    
-    Obj = CalculadoraEsferica(3254, 15.88, 609.6, 200000, 25.4, 849.6)
-
-    Thickness = Obj.effectiveradius()
-    print('A espessura equivalente: {:.2f} mm'.format(Thickness))
-
-    U = Obj.headparameter(Thickness)
-    print('O parâmetro da cabeça é: {:.2f}'.format(U))
-
-    Alpha = Obj.alpha_esferico(U)
-    print('O parâmetro Alpha é: {:.6f}'.format(Alpha))
-
-    Beta = Obj.beta_esferico(U)
-    print('O parâmetro Beta é: {:.6f}'.format(Beta))
-
-    AxialStiffness = Obj.axialstiffness2(Thickness, Alpha)
-    print('A rigidez axial é: {:.2f} N/mm'.format(AxialStiffness))
-
-    BendingStiffness = Obj.bendingstiffness(Thickness, Beta)
-    print('A rigidez à flexão circunferencial e longitudinal são: {:.2f} N.mm/deg'.format(BendingStiffness))
+CalculadoraCilindrica(400, 10, 273, 9.53, 400, 400, 200000).rodar_calulo_cilindrico()
+CalculadoraEsferica(600, 11.57, 273, 200000, 3, 600).rodar_calculo_esferico()
