@@ -12,7 +12,6 @@ from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
-from datetime import datetime
 from pandas import DataFrame
 
 from .task_test import go_to_sleep
@@ -29,8 +28,8 @@ from .models import (cons_tipos, update_task_worker, dashboards_data, get_histor
 
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from .a1hub.a1_hub import task_wl_dash_p, task_wl_dash_os, task_consulta_dados
-from .a1hub.class_a1hub import Workload
-from datetime import datetime
+from .a1hub.class_a1hub.class_work import Workload
+from datetime import datetime, timedelta
 from json import loads,dumps
 from .a1pro.tables import Table
 
@@ -525,15 +524,24 @@ def a1_hub_worload(requests):
                              else (row["Colaborador"],'Fim de Contrato Indefinido',row["Horas Contrato"])
                              for i,row in dados[id_cg].iterrows()]} # Lista de colaboradores daquele gestor
             id_colabs = {k:v for x in rel_sub for k,v in x.items()}
-            lanc = Workload.consulta_horas() #Faz a primeira consulta para o mês presente por padrão
-            #Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
+            lanc = Workload.consulta_horas() # Faz a primeira consulta para o mês presente por padrão
+            # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
             dict_wl_lanc = {'Workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
                                         for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
-            week_init = {'wk':int(datetime.date(datetime.now()).strftime("%V"))}
+            nw = datetime.now()
+            if not(requests.GET.get('semana_ini')): # Se não houver registro da semana inicial
+                week_init = {'wk':int(datetime.date(nw).strftime("%V"))}
+            else: #Caso haja
+                week_init = requests.GET.get('semana_ini') # Recebe a semana inicial gravada na sessão
+
+            # Cria lista dos próximos sete domingos
+            doming = datetime.strptime(f"{nw.year}-W{week_init['wk']}-1", "%Y-W%W-%w")
+            domings = {'dom':[datetime.strftime(doming+timedelta(d),'%d/%m/%Y') for d in [0,7,14,21]]}
+
             return render(requests,'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
                                                           'ids':id_colabs[id_cg],'workload':dumps(dict_wl_lanc['Workload']),
-                                                          'ini_wk':week_init['wk']})
+                                                          'ini_wk':week_init['wk'],'domingos':domings['dom']})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -542,13 +550,18 @@ def a1_hub_worload_wl(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc', 'gestores'):  # Autoriza por grupo
         if requests.method == 'POST':
-            if requests.POST.get('limpa'):
-                print("Lorem Ipsum")
-            else:
-                dados = loads(requests.POST.get('dict_wl'))['id_cg'] #decodifica o json recebido em dict_wl
-                Workload.insere_horas(dados[3],dados[0],dados[2],datetime.now().year,dados[1]) #Cadastra no banco de workloads
-        else: #Recebe evento mousehouver
-            pass
+            if requests.POST.getlist('limpar'): # Se na lista do post temos o atribulo 'limpar', continua
+                dados = loads(requests.POST.get('limpar'))['remover'] # Recebe os dados
+
+            elif requests.POST.getlist('init'):
+                dts = requests.POST.getlist('init')[0].split('-')
+                week_sel = {'wk': int(datetime.date(datetime(int(dts[0]), int(dts[1]), int(dts[2]))).strftime("%V"))}
+                requests.session['context'] = {'semana_ini':week_sel} # Grava na sessão a semana inicial selecionada
+
+            elif requests.POST.get('dict_wl'):
+                dados = loads(requests.POST.get('dict_wl'))['id_cg'] # decodifica o json recebido em dict_wl
+                Workload.insere_horas(dados[3],dados[0],dados[2],datetime.now().year,dados[1]) # Cadastra no banco de workloads
+
     return render(requests, 'a1hub_workload.html')
 
 

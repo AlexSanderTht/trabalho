@@ -19,18 +19,14 @@ class Workload:
             tb_period.create_insert()
         tb_workload_data = (Table.create_table({},'TbWorkload')).create_dict(id_num_os, id_cadastro_geral, tb_period.id, horas)
         tb_workload = Table.create_table(tb_workload_data, 'TbWorkload')
-        if not tb_workload.id:
-            tb_workload.create_insert()
+        tb_workload.create_insert()
 
     @staticmethod
-    def consulta_horas(id_num_os, id_cadastro_geral, horas, ano, semana):
+    def consulta_horas():
+        return (Table.create_table({}, 'TbWorkload')).create_select()
 
-
-        tb_period_data = (Table.create_table({}, 'TbPeriod')).create_dict(semana, ano)
-        tb_period = Table.create_table(tb_period_data, 'TbPeriod')
-
-        tb_workload_data = (Table.create_table({}, 'TbWorkload')).create_dict(id_num_os, id_cadastro_geral, tb_period.id, horas)
-        tb_workload = Table.create_table(tb_workload_data, 'TbWorkload')
-        print(tb_workload.id)
-        return tb_workload.create_select()
+    @staticmethod
+    def limpa_horas(ano, semana):
+        return (Table.create_table({},'TbPeriod')).create_select(semana, ano)
+        #return (Table.create_table({}, 'TbWorkload')).create_delete()
 

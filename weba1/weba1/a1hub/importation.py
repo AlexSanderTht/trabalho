@@ -1087,7 +1087,7 @@ def Import_list_greendocs():
             Update_greendocs_in_bank(id_pipe_son, rev, nome_doc, tag, cod_gr, status, atividade)
 
 
-if (__name__ == "__main__"):
+#if (__name__ == "__main__"):
     #Importation_list()
     #import_report()
     #Import_lmt()
@@ -1095,4 +1095,4 @@ if (__name__ == "__main__"):
     #Import_list_greendocs()
     #Export_list()
     #query = "SELECT TOP(1) tb_ssf_advance FROM dbo.tb_status_system_flex WHERE tb_ssf_id = (SELECT top(1) tb_ssf_id FROM dbo.tb_system_flex_time WHERE tb_sf_id =5 ORDER BY tb_sft_time_update DESC)"
-    pass
+#    pass

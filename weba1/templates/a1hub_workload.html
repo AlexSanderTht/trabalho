@@ -40,8 +40,7 @@
                 top:0;
                 width:250px;
                 height:130px;
-                margin: 0px;
-                padding: 0;
+
             }
 
             table {
@@ -225,8 +224,11 @@
                         <div class="card mb-4" style="background: #f5f5f5; border: none">
                             <div class="row" style="alignment: center">
                                 <div class="col-6 col-sm" style="alignment: center">
-                                    <label for="dia-inicial">Data Inicial:</label><br>
-                                    <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+                                    <form action="{% url 'a1hub_workload' %}" method="POST" name="data" enctype="multipart/form-data">
+                                        {% csrf_token %}
+                                        <label for="dia-inicial">Data Inicial:</label><br>
+                                        <input type="date" id="dia-inicial" name="dia_inicial" onkeypress="muda_semana()" style="width: 120px; margin-left: 1px">
+                                    </form>
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
                                     <label for="description">Percentual Semanal</label><br>
@@ -237,16 +239,13 @@
                                     <input type="text" list="lista_os" name="list_os" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
                                     <datalist id="lista_os">
                                         {% for id_os,os in list_os %}
-                                            <option value="{{ id_os }}">{{ os }}</option>
+                                            <option value="{{ os }}"></option>
                                         {% endfor %}
                                     </datalist>
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
-                                    <form action="{% url 'a1hub_workload' %}" method="POST" enctype="multipart/form-data">
-                                        {% csrf_token %}
-                                        <label for="description"> Limpar Selecionados </label><br>
-                                        <button type="submit" text="Limpar" name = "limpa" style="background-color:#ffbe47;height: 40px;width: 50px" id="limp" class="subscribe btn btn-warning  rounded-pill shadow-sm">-</button>
-                                    </form>
+                                    <label for="description"> Limpar Selecionados </label><br>
+                                    <button type="button" text="Limpar" name="limpa" onclick="document.getElementById('agua-modal').style.display='block'" style="background-color:#ffbe47;height: 40px;width: 50px" id="limp" class="subscribe btn btn-warning  rounded-pill shadow-sm">-</button>
                                 </div>
                             </div>
                         </div>
@@ -256,6 +255,27 @@
                         <center><p>Dúvidas? Entrar em contato..</p></center>
                         <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
                 </div>
+
+                <div id="agua"><!-- agua -->
+                    <div id="agua-modal" class="w3-modal">
+                        <div class="w3-modal-content modal-style" style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                            <div class="w3-container modal-value">
+                                <table>
+                                    <tr>
+                                        <td style="border: unset"><br><h5>Tem certeza que deseja eliminar os dados selecionados?</h5></td>
+                                        <td style="border: unset"><label id="agua-percent"></label></td>
+                                    </tr>
+                                </table>
+                                    <tr>
+                                        <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="limpar()"> SIM </button>
+                                        <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                                        <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                    </tr>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- agua -->
+
 
             </div>
         </div>
@@ -285,20 +305,10 @@
             var colab = []; //Lista dos nomes dos colaboradores
             var h_dia = []; //Cria lista de horas diárias por pessoa
             var data_fim = []; //Cria lista da data de fim de contrato de cada subordinado
-            var header = `
-             <thead>
-                  <tr>
-                        <th style='border: 1.5px solid #dddddd'><center>Carga Lançada</center></th>
-                        <th style='border: 1.5px solid #dddddd'><center>Colaborador</center></th>
-                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+week_init+`</center></th>
-                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+1)+`</center></th>
-                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+2)+`</center></th>
-                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+3)+`</center></th>
-                  </tr>
-            </thead>
-            `;
+            var dict_os = {};
+            var dict_os_id = {};
+            var list_dom = []; // Lista de domingos
 
-            table.insertAdjacentHTML('afterbegin',header);
             {% for pessoa,fim,horas in pessoas %}
                 colab.push("{{ pessoa }}"); //Popula a lista com os dados do back-end
                 data_fim.push("{{ fim }}");//Popula a lista com os dados do back-end
@@ -310,38 +320,63 @@
                 dict_bord["{{ id }}"] = [false,false,false,false];
             {% endfor %}
 
+            {% for id_os,num_os in list_os %}
+                dict_os["{{ num_os }}"] = {{ id_os }};
+                dict_os_id[{{ id_os }}] = "{{ num_os }}";
+            {% endfor %}
+
+            {% for dom in domingos %}
+                list_dom.push("{{ dom }}")
+            {% endfor %}
+
             function prog_cell(id_p,semana, e) {
-                let sel_os = document.getElementById('tipo_doc').value;
-                let wk = semana.replace('w','').split('_')[0];
-                if (dict_bord[id_p][wk]) { // Se for verdadeiro, já foi preenchido
+                let sel_os = dict_os[document.getElementById('tipo_doc').value];
+                let wk = parseInt(semana.replace('w','').split('_')[0]);
+                if (dict_bord[id_p][wk-week_init]) { // Se for verdadeiro, já foi preenchido
                     $('#'+semana).css('border', def_bord);
-                    dict_bord[id_p][wk] = false;
+                    dict_bord[id_p][wk-week_init] = false;
                 } else {
                     $('#'+semana).css('border', sell_bord);
                     let fill = document.getElementById('week_percent').value;//100 * ((horas_w.split(':')[0] / 8) + (horas_w.split(':')[1] / (60*8))); (Era em horas, percentual é mais fácil
-                    if (fill && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
+                    if (fill > 0 && !(fill % 5) && sel_os) { // Se as horas forem preenchidas, a OS estiver selecionada e o preenchimento for maior que 0
                         fill_cells(id_p, semana, fill); //Preenche a célula em questão
                         envia_wl(id_p, wk, fill, sel_os); // Depois de mudar a cor no fron-end, envia dados por Ajax
                         mouseover_hour(id_p,semana); //Ativa o evento mouseover após lançamento de hora
+                        let total = update_horas_row(id_p);
+                        $('#bar_'+id_p).innerHTML = `
+                                 <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center;">
+                                    <div class="progress-bar progress-bar-striped bg-success active" role="progressbar" style="width: `+total+`%; position: center" aria-valuenow="`+total+`" aria-valuemin="0" aria-valuemax="100">`+total+`%</div>
+                                 </div>
+                                `;
                         $('#'+semana).css('border', def_bord); // Muda a borda da célula
-                        dict_bord[id_p][wk] = false; // Seta para falsa a var de controle de seleção da célula
+                        dict_bord[id_p][wk-week_init] = false; // Seta para falsa a var de controle de seleção da célula
                     } else { // Se não tem OS ou não tem preenchimento selecionado
-                        dict_bord[id_p][wk] = true;
+                        dict_bord[id_p][wk-week_init] = true;
                     }
                 }
+                update_horas_row(id_p); // Atualiza a barra de horas
             }
 
             function mouseover_hour(id_sub,cell_id, e) {
                 if (keys_wl.includes(id_sub)) { // Evita erros relacionados a não encontrar objeto, continua se o id do subordinado estiver nas chaves do dicionário
                     let this_id = `#${cell_id}`;
+                    let total = 0;
                     var cell_html = ""; //Cria variável onde será armazenado o HTML da célula
                     for (seman in dict_wl_done[id_sub]) { //varre as semanas assoziadas àquele ID
                         if (seman == this_id.replace('#','')) { //Se a semana for igual ao ID da célula em questão
                             for (os in dict_wl_done[id_sub][seman]) { //Para cada os lançada no workload em qesuestão
-                                cell_html += "<h6> OS "+ dict_wl_done[id_sub][seman][os][0] + " : " + dict_wl_done[id_sub][seman][os][1]/2.5 + " Horas</h6>"; //Incrementa ao HTML da célula
+                                if (os % 2 == 0) {
+                                    cell_html += "<h6><b> OS "+ dict_os_id[dict_wl_done[id_sub][seman][os][0]] + " : " + dict_wl_done[id_sub][seman][os][1]/2.5 + " Horas</b></h6>";
+                                    total += parseInt(dict_wl_done[id_sub][seman][os][1]);
+                                }
+                                else {
+                                    cell_html += "<h6> OS "+ dict_os_id[dict_wl_done[id_sub][seman][os][0]] + " : " + dict_wl_done[id_sub][seman][os][1]/2.5 + " Horas</h6>";
+                                    total += parseInt(dict_wl_done[id_sub][seman][os][1]);
+                                }
                             }
                         }
                     }
+                    cell_html += "<h6><b> TOTAL : "+ total + " %</b></h6>";
                     $(this_id).html(cell_html); //Exibe no HTML da célula em questão
                 }
             }
@@ -365,7 +400,7 @@
             function fill_cells(id_p, semana, perc) {
                 var fill2 = 0; //Cria variável de preenchimento
                 fill2 += parseInt(perc);
-                let ordem = parseInt(document.getElementById('tipo_doc').value);
+                let ordem = parseInt(dict_os[document.getElementById('tipo_doc').value]);
                 if (keys_wl.includes(id_p)) { //Se o workload foi lançado para aquele subordinado
                     if (Object.keys(dict_wl_done[id_p]).includes(semana)) { //Se a semana em questão está nos workloads
                         const all_os_week = []; //Lista com todas as OS daquela semana
@@ -379,7 +414,7 @@
                             }
                         }
                         if (ordem && all_os_week.includes(ordem)) { //Se a OS está na lista de os daquela semana
-                            if (ordem && fill2 > 0) { //Permite visualização dos dados sem nova requisição com o back-end
+                            if (ordem && fill2 > 0 && !(fill2 % 5)) { //Permite visualização dos dados sem nova requisição com o back-end
                                 if (dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] != parseInt(perc)) { // verifica se a quantidade é diferente
                                     dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] = parseInt(perc); //Atualiza o valor
                                     let total = 0;
@@ -389,12 +424,12 @@
                             }
                         } else { // A os ainda não foi cadastrada naquela semana para aquele usuário
                             if (all_os_week.length == 0) { // Se for vazia a lista de semanas
-                                if (ordem && fill2 > 0) {
+                                if (ordem && !(fill2 % 5) && fill2 > 0) {
                                     dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
                                     $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${perc}%, white ${perc}%`); //${def_color(fill)}
                                 }
                             } else { // Se já foi preenchido, acrescenta
-                                if (ordem && fill2 > 0) {
+                                if (ordem && !(fill2 % 5) && fill2 > 0) {
                                     dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]); //Acrescenta aquele registro
                                     let total = 0;
                                     for (os in dict_wl_done[id_p][semana]) {total += dict_wl_done[id_p][semana][os][1]} //Computa o preenchimento total da célula
@@ -406,36 +441,67 @@
                         if (jQuery.isEmptyObject(dict_wl_done[id_p][semana])) { //Se não houver registro naquela semana
 
                         } else {
-                            if (fill2 > 0 && ordem) {
+                            if (fill2 > 0 && !(fill2 % 5) && ordem) {
                                 $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
                                 dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]);
                             }
                         }
                     }
                 } else { // Se a semana selecionada não estiver na lista das semanas daquele colaborador
-                        if (fill2 > 0 && ordem) {
+                        if (fill2 > 0 && !(fill2 % 5) && ordem) {
                             $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
                             dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
                         }
                 }
-                //console.log(dict_wl_done)
             }
 
             function prog_row(id_row, e) {prog_cell(id_row,`w${week_init}_${id_row}`); prog_cell(id_row,`w${week_init+1}_${id_row}`);
                                           prog_cell(id_row,`w${week_init+2}_${id_row}`); prog_cell(id_row,`w${week_init+3}_${id_row}`)}
 
+            function mouseover_row(id_row, e) {mouseover_hour(id_row,`w${week_init}_${id_row}`); mouseover_hour(id_row,`w${week_init+1}_${id_row}`);
+                                               mouseover_hour(id_row,`w${week_init+2}_${id_row}`);mouseover_hour(id_row,`w${week_init+3}_${id_row}`);}
+
+            function mouseout_row(id_row, e) {mouseout_hour(`w${week_init}_${id_row}`); mouseout_hour(`w${week_init+1}_${id_row}`);
+                                              mouseout_hour(`w${week_init+2}_${id_row}`);mouseout_hour(`w${week_init+3}_${id_row}`);}
+
+            function update_horas_row(id_row) {
+                var total = 0;
+                if (keys_wl.includes(id_row)) { // Evita erros relacionados a não encontrar objeto, continua se o id do subordinado estiver nas chaves do dicionário
+                    for (var i = 0; i < 4; i++) { // para cada uma das 4 semanas
+                        const week = `w${week_init+i}_${id_row}`;
+                        for (os in dict_wl_done[id_row][week]) { total += parseInt(dict_wl_done[id_row][week][os][1]); }
+                    }
+                }
+                return total_percent = total/4;
+            }
+
+            var header = `
+             <thead>
+                  <tr>
+                        <th style='border: 1.5px solid #dddddd'><center>Carga Lançada</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>Colaborador</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+week_init+` : `+list_dom[0]+`</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+1)+` : `+list_dom[1]+`</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+2)+` : `+list_dom[2]+`</center></th>
+                        <th style='border: 1.5px solid #dddddd'><center>SEMANA `+(week_init+3)+` : `+list_dom[3]+`</center></th>
+                  </tr>
+            </thead>
+            `;
+
+            table.insertAdjacentHTML('afterbegin',header);
             function cria_tabela(percent,pessoa,fim,horas,id_p) {
                 var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
                 row.id = id_p;
-                for (var i = 0; i < 6; i++) {
+                for (let i = 0; i < 6; i++) {
                     var cell_i = row.insertCell(i);
                     if (i == 0) {
+                        cell_i.id = "bar_" + id_p;
+                        let total = update_horas_row(id_p);
                         cell_i.innerHTML = `
                                  <div class="progress" style="width: 150px;vertical-align: center;horiz-align: center;">
-                                    <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: ` + percent + `%; position: center" aria-valuenow="` + percent + `" aria-valuemin="0" aria-valuemax="100">` + percent + `%</div>
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: `+total+`%; position: center" aria-valuenow="`+total+`" aria-valuemin="0" aria-valuemax="100">`+total+`%</div>
                                  </div>
                                 `;
-                        cell_i.id = "bar_" + id_p;
                         cell_i.style.width = '150px';
                         cell_i.addEventListener('click', prog_row.bind(this, id_p), false);
                     } else if (i == 1) {
@@ -443,6 +509,8 @@
                         cell_i.id = id_p;
                         cell_i.style.width = '300px';
                         cell_i.addEventListener('click', prog_row.bind(this, id_p), false);
+                        cell_i.addEventListener('mouseover', mouseover_row.bind(this, id_p), false);
+                        cell_i.addEventListener('mouseout', mouseout_row.bind(this, cell_i.id), false);
                     } else {
                         cell_i.id = `w${i - 2 + week_init}_${id_p}`;
                         cell_i.style.width = '200px';
@@ -459,6 +527,42 @@
 
             for (var i = 1; i < colab.length+1; i++) {
                 cria_tabela(i*100/colab.length,colab[i-1],data_fim[i-1],h_dia[i-1],ids_colabs[i-1]);
+            }
+
+            function limpar() {
+                let list_limpa = []; //Dicionário de semanas para limpar
+                for (let id_col in dict_bord) {
+                    // check if the property/key is defined in the object itself, not in parent
+                    if (dict_bord.hasOwnProperty(id_col)) {
+                        for (semana in dict_bord[id_col]) {
+                            if (dict_bord[id_col][semana] == true && dict_wl_done.hasOwnProperty(id_col)) { //Se o dicionário das bordas aponta a borda como selecionada e foi aontado wl para o colaborador
+                                let wk_nw = `w${parseInt(semana) + week_init}_${id_col}`;
+                                if (dict_wl_done[id_col].hasOwnProperty(wk_nw)) { //Se o usuário tem a propriedade da semana lançada
+                                    list_limpa.push(parseInt(id_col),parseInt(semana) + week_init,dict_wl_done[id_col][wk_nw]);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                $.ajax({ //Envia os dados por AJAX ao back-end
+                    type: "POST",
+                    url: "wl",
+                    dataType: 'json',
+                    data: {'limpar':JSON.stringify({remover:list_limpa}),
+                           'csrfmiddlewaretoken': '{{ csrf_token }}'}
+                })
+            }
+
+            function muda_semana() {//Envia os dados por AJAX ao back-end
+                let data_init = document.getElementById('dia-inicial').value;
+                $.ajax({
+                    type: "POST",
+                    url: "wl",
+                    dataType: 'json',
+                    data: {'init':data_init,
+                           'csrfmiddlewaretoken': '{{ csrf_token }}'}
+                })
             }
 
             //table.insertAdjacentHTML('beforeend',header); //Coloca footer na tabela
