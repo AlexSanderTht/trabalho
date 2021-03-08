@@ -12,7 +12,6 @@ import weba1.weba1.query as q
 from weba1.weba1.a1pro.tables import Table
 import weba1.weba1.a1pro.tables as t
 
-
 def Importacao_os():
     my_sql_con = q.Query(DB_MYSQL)
     my_sql_con_intra = q.Query(DB_MYSQL_INTRA)

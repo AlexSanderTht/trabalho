@@ -1011,7 +1011,6 @@ def get_dict_from_bank(id_father, id_son, tag, a1_numero):
 
     return dict_to_export
 
-
 def Export_list():
     # crio uma planilha de exportação.
     list_ = Select_list_son()
