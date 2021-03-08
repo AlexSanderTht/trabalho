@@ -30,6 +30,14 @@ class Table:
             return TbCadastroGeral(data, conn_intra)
         elif table_name == 'TbTypeOfCtrl':
             return TbTypeOfCtrl(data,conn)
+        elif table_name == 'TbSystemFlex':
+            return TbSystemFlex(data, conn)
+        elif table_name == 'TbWorkSystemFlex':
+            return TbWorkSystemFlex(data, conn)
+        elif table_name == 'TbPipeFlex':
+            return TbPipeFlex(data, conn)
+        elif table_name == 'TbSystemFlexTime':
+            return TbSystemFlexTime(data, conn)
         else:
             return None
 
@@ -125,11 +133,10 @@ class TbStatus(Query):
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_st_id'
-        self.unique_keys = ['tb_st_type_of_ctrl', 'tb_st_discipline', 'tb_st_work_status']
+        self.unique_keys = ['tb_st_type_of_ctrl', 'tb_st_discipline', 'tb_st_description']
         self.table = 'tb_status'
-        self.default_keys = ['tb_st_tipe_of_ctrl', 'tb_st_discipline', 'tb_st_work_status', 'tb_st_description',
-                             'tb_st_percentual_advance', 'tb_st_weitgh']
-        self.table_son = {'tb_pipe_part_time': 'tb_ppt_id_st'}
+        self.default_keys = ['tb_st_type_of_ctrl', 'tb_st_discipline', 'tb_st_work_status', 'tb_st_description', 'tb_st_percentual_advance', 'tb_st_weitgh']
+        self.table_son = {'tb_pipe_part_time':'tb_ppt_id_st'}
         self.data = data
         self.id = self.get_element_id()
         self.inner_tables = 'tb_status'
@@ -200,16 +207,109 @@ class TbLmt(Query):
     pass
 
 class TbPipeFlex(Query):
-    pass
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_pf_id'
+        self.unique_keys = ['tb_pf_id_sf', 'tb_pf_tag_flex']
+        self.table = 'tb_pipe_flex'
+        self.default_keys = ['tb_pf_id_sf', 'tb_pf_id_pp', 'tb_pf_tag_flex', 'tb_pf_design_temperature', 'tb_pf_design_pressure',
+                             'tb_pf_operation_temperature', 'tb_pf_operation_pressure', 'tb_pf_test_pressure', 'tb_pf_remark']
+        self.table_son = {}
+        self.data = self.check_keys(data)
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_pipe_flex'
+
+    @staticmethod
+    def create_dict(pf_id_sf='NULL', pf_id_pp='NULL', pf_tag_flex='NULL', pf_design_temperature='NULL', pf_design_pressure='NULL',
+                    pf_operation_temperature='NULL', pf_operation_pressure='NULL', pf_test_pressure='NULL', pf_remark='NULL', **kwargs):
+        if kwargs.get('columns'):
+            values = kwargs['columns']
+        else:
+            values = (pf_id_sf, pf_id_pp, pf_tag_flex, pf_design_temperature, pf_design_pressure, pf_operation_temperature,
+                      pf_operation_pressure, pf_test_pressure, pf_remark)
+        keys = ['tb_pf_id_sf', 'tb_pf_id_pp', 'tb_pf_tag_flex', 'tb_pf_design_temperature', 'tb_pf_design_pressure',
+                'tb_pf_operation_temperature', 'tb_pf_operation_pressure', 'tb_pf_test_pressure', 'tb_pf_remark']
+        dict_data = dict(zip(keys, values))
+        return dict_data
 
 class TbSystemFlex(Query):
-    pass
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_sf_id'
+        self.unique_keys = ['tb_sf_name', 'tb_sf_rev']
+        self.table = 'tb_system_flex'
+        self.default_keys = ['tb_sf_name', 'tb_sf_id_os', 'tb_sf_rev']
+        self.table_son = {}
+        self.data = self.check_keys(data)
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_system_flex'
+
+    @staticmethod
+    def create_dict(sf_name='NULL', sf_id_os='NULL', sf_rev='NULL', **kwargs):
+        if kwargs.get('columns'):
+            values = kwargs['columns']
+        else:
+            values = (sf_name, sf_id_os, sf_rev)
+        keys = ['tb_sf_name', 'tb_sf_id_os', 'tb_sf_rev']
+        dict_data = dict(zip(keys, values))
+        return dict_data
 
 class TbSystemFlexTime(Query):
-    pass
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_sft_id'
+        self.unique_keys = ['tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update']
+        self.table = 'tb_system_flex_time'
+        self.default_keys = ['tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update']
+        self.table_son = {}
+        self.data = self.check_keys(data)
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_system_flex_time'
+
+    @staticmethod
+    def create_dict(sft_id_st='NULL', sft_id_sf='NULL', sft_time_update='NULL', **kwargs):
+        if kwargs.get('columns'):
+            values = kwargs['columns']
+        else:
+            values = (sft_id_st, sft_id_sf, sft_time_update)
+        keys = ['tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update']
+        dict_data = dict(zip(keys, values))
+        return dict_data
 
 class TbWorkSystemFlex(Query):
-    pass
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_wsf_id'
+        self.unique_keys = ['tb_wsf_id_sf']
+        self.table = 'tb_work_system_flex'
+        self.default_keys = ['tb_wsf_id_sf' ,'tb_wsf_conn_sf', 'tb_wsf_total_lines',
+                             'tb_wsf_calc_lines', 'tb_wsf_project', 'tb_wsf_resp_analyze',
+                             'tb_wsf_observ', 'tb_wsf_rework', 'tb_wsf_hyd', 'tb_wsf_sus',
+                             'tb_wsf_exp', 'tb_wsf_freq_1', 'tb_wsf_ope', 'tb_wsf_notes',
+                             'tb_wsf_link']
+        self.table_son = {}
+        self.data = self.check_keys(data)
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_work_system_flex'
+
+    @staticmethod
+    def create_dict(wsf_id_sf='NULL', wsf_conn_sf='NULL', wsf_total_lines='NULL', wsf_calc_lines='NULL',
+                    wsf_project='NULL', wsf_resp_analyze='NULL', wsf_observ='NULL', wsf_rework='NULL', wsf_hyd='NULL',
+                    wsf_sus='NULL', wsf_exp='NULL', wsf_freq_1='NULL', wsf_ope='NULL', wsf_notes='NULL',
+                    wsf_link='NULL', **kwargs):
+        if kwargs.get('columns'):
+            values = kwargs['columns']
+        else:
+            values = (wsf_id_sf, wsf_conn_sf, wsf_total_lines, wsf_calc_lines, wsf_project,
+                    wsf_resp_analyze, wsf_observ, wsf_rework, wsf_hyd, wsf_sus, wsf_exp,
+                    wsf_freq_1, wsf_ope, wsf_notes, wsf_link)
+        keys = ['tb_wsf_id_sf' ,'tb_wsf_conn_sf', 'tb_wsf_total_lines',
+                'tb_wsf_calc_lines', 'tb_wsf_project', 'tb_wsf_resp_analyze',
+                'tb_wsf_observ', 'tb_wsf_rework', 'tb_wsf_hyd', 'tb_wsf_sus',
+                'tb_wsf_exp', 'tb_wsf_freq_1', 'tb_wsf_ope', 'tb_wsf_notes',
+                'tb_wsf_link']
+        dict_data = dict(zip(keys, values))
+        return dict_data
 
 class TbPendency(Query):
     pass
