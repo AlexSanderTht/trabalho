@@ -1,21 +1,17 @@
 
-import numpy as np
-import os
-
 import pandas as pd
 import os as os_lib
 import csv
 import sys
 from pathlib import Path
-from datetime import datetime
-from datetime import date
-from requests import get
-from requests.auth import HTTPBasicAuth  # Permite realizar automaticamente a autenticação com o geendocs
-from pytz import timezone as tmz
-from datetime import datetime, timedelta
+
+#from datetime import datetime, timedelta
 
 from weba1.weba1.a1hub.tables import Table
-from weba1.weba1.a1hub.tables import Pessoa
+from weba1.weba1.a1hub.tables import Person
+
+#from django.utils import timezone
+from datetime import datetime
 from pyodbc import connect
 import pyodbc
 
@@ -43,7 +39,17 @@ def month_string_to_number(string):
 
 class Pipe:
 
-    def __init__(self, tag_str, os_id, id_person=None, Status=None, Date=None):
+    def select_status_id(self):
+
+        controle = Table.create_table({'tb_toc_id_os': self.os_id}, 'TbTypeOfCtrl')
+        type_of_ctrl = \
+        controle.create_select(['tb_type_of_ctrl.tb_toc_tub'], {'tb_type_of_ctrl.tb_toc_id_os': self.os_id})[0][0]
+        status = Table.create_table(
+            {'tb_st_type_of_ctrl': type_of_ctrl, 'tb_st_discipline': self.discipline, 'tb_st_work_status': self.status},
+            'TbStatus')
+        print(status.id)
+
+    def __init__(self, tag_str, os_id, id_person=None, Status=None, Date=None, discipline=None):
         print(tag_str)
         if type(tag_str) == str:
             self.__list = tag_str.split('-')  # aqui splita a linha
@@ -82,6 +88,9 @@ class Pipe:
         self.area = self.__tag_list[self.__position_area]
         self.fluid = self.__tag_list[self.__position_fluid]
         self.sequential = self.__tag_list[self.__position_sequential]
+
+        self.TbPipeMain = Table.create_table({}, 'TbPipeMain').create_dict()
+
         self.diameter = self.__tag_list[self.__position_diameter]
         self.spec = self.__tag_list[self.__position_spec]
 
@@ -96,19 +105,22 @@ class Pipe:
 
         if id_person:
             self.id_person = id_person
-            self.status = Status
+            if Status:
+                if(Status[0:1] == 'P'):
+                    self.status = Status[0:2]
+                else:
+                    self.status = Status
+            else:
+                raise ValueError("Status inválido")
+
             self.Date = Date
+            self.discipline = discipline
 
-
-    def select_status_id(self, Status, discipline):
-
-        controle = Table.create_table({'tb_toc_id_os': self.os_id}, 'TbTypeOfCtrl')
-        print (controle.create_select(['tb_type_of_ctrl.tb_toc'], {'tb_type_of_ctrl':}))
-        status_dict = Table.create_table({'tb_toc_id_os': self.os_id}, 'TbStatus')
-        status_dict.create_select()
+            self.status_id = self.select_status_id()
 
     def __str__(self):
         return self.area+'-'+self.fluid+'-'+self.sequential+'-'+self.diameter+'-'+self.spec+'-'+self.suffix
+
 
 class Tubulacao:
     def __init__(self, num_os):
@@ -137,10 +149,11 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"#é o nome da linha não a ref do pipe
-        self.num_os = num_os
-        self.pessoa = None
+        self.num_os_id = Table.create_table({'tb_os_num_os':num_os},'TbOsIntranet').id
+        self.person = None
         self.alternative_name = None
         self.pipe = None
+        self.date = datetime.now()
 
     def import_list(self, diretorio):
 
@@ -152,10 +165,7 @@ class Tubulacao:
                        self.TEMPERATURE_DESIGN, self.PRESSURE_DESIGN, self.TYPE, self.SUB_DIV_1, self.SUB_DIV_2,
                        self.SUB_DIV_3, self.REV]]
 
-            data = {'tb_os_num_os': self.num_os}
-            tb_os = Table.create_table(data, "TbOsIntranet")
-
-            id_os = tb_os.id
+            id_os = self.num_os_id
 
             for index, row in rows.iterrows():
                 data_list = (Table.create_table({}, 'TbListPipe')).create_dict(
@@ -176,7 +186,6 @@ class Tubulacao:
         list_dirt_sort = list()
         len_dir = len(diretorio) + 1  # faço isso para ordernar o a lista pela data
         # ordenamento pela data.
-        os = Table.create_table({'tb_os_num_os': self.num_os}, 'TbOsIntranet')
 
         for i in range(len(list_dirt)):
             try:
@@ -187,12 +196,12 @@ class Tubulacao:
 
         for arc in list_dirt_sort:  # pego a lista que foi ordenada la em cima e faço um for em cima dela
             pipe_part_empty = Table.create_table({},'TbPipePart')
-            pipe_part_empty.update_status_pipe_zero(os.id)
+            pipe_part_empty.update_status_pipe_zero(self.num_os_id)
             try:
                 item = arc.split('-')[0]  # faço um split no nome do arquivo para verificar a data que ele foi gerado
             except:
                 continue
-            arquivo_dict = (Table.create_table({}, 'TbNameArc')).create_dict(os.id, arc)
+            arquivo_dict = (Table.create_table({}, 'TbNameArc')).create_dict(self.num_os_id, arc)
             arquivo = Table.create_table(arquivo_dict, 'TbNameArc')
             if (item == 'RELATORIO_TUB') & (not arquivo.id):  # se o arquivo do report é de tubulação e ele ainda não foi inserido no banco então eu insiro
                 print(arc)
@@ -230,16 +239,16 @@ class Tubulacao:
                         except AttributeError:
                             #arc_error_report(arc.split('.')[0], "/Linha corrompida")
                             continue
-                        cpf_or_name, verify = Pessoa.initials_to_cpf(row[self.PERSON], row[self.LAST_USER])
+                        cpf_or_name, verify = Person.initials_to_cpf(row[self.PERSON], row[self.LAST_USER])
 
                         if not cpf_or_name:
                             continue
                         if verify:
-                            self.pessoa = Pessoa(cpf_or_name)
+                            self.person = Person(cpf_or_name)
                         else:
                             self.alternative_name = cpf_or_name
                         try:
-                            self.pipe = Pipe(row[self.LINE][1:])
+                            self.pipe = Pipe(row[self.LINE][1:], self.num_os_id, id_person=self.person.id, Status=row[STT], Date=self.date, discipline= 'TUBULAÇÃO')
                             cont += 1
                             print(self.pipe, cont, sep='-')
                         except ValueError:

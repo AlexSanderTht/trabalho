@@ -76,8 +76,8 @@ class TbPipeMain(Query):
         self.inner_tables = 'tb_pipe_main LEFT JOIN tb_list_pipe ON tb_pipe_main.tb_pm_id_lp = tb_list_pipe.tb_lp_id'
 
     @staticmethod
-    def create_dict():
-        return {'tb_pm_area':'NULL','tb_pm_fluid':'NULL','tb_pm_sequential':'NULL','tb_pm_type':'NULL', 'tb_pm_id_lp':'NULL'}
+    def create_dict(area, fluid, sequential, type, list_pipe_id):
+        return {'tb_pm_area':area,'tb_pm_fluid': fluid,'tb_pm_sequential':sequential,'tb_pm_type': type, 'tb_pm_id_lp':list_pipe_id}
 
 class TbPipePart(Query):
     def __init__(self, data, conn):
@@ -125,11 +125,11 @@ class TbStatus(Query):
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_st_id'
-        self.unique_keys = ['tb_st_tipe_of_ctrl', 'tb_st_discipline', 'tb_st_work_status']
+        self.unique_keys = ['tb_st_type_of_ctrl', 'tb_st_discipline', 'tb_st_work_status']
         self.table = 'tb_status'
         self.default_keys = ['tb_st_tipe_of_ctrl', 'tb_st_discipline', 'tb_st_work_status', 'tb_st_description',
                              'tb_st_percentual_advance', 'tb_st_weitgh']
-        self.table_son = {'tb_pipe_part_time':'tb_ppt_id_st'}
+        self.table_son = {'tb_pipe_part_time': 'tb_ppt_id_st'}
         self.data = data
         self.id = self.get_element_id()
         self.inner_tables = 'tb_status'
@@ -165,14 +165,15 @@ class TbTypeOfCtrl(Query):
         self.connector = conn
         self.primary_key = 'tb_toc_id'
         self.unique_keys = ['tb_toc_id_os']
-        self.table = 'tb_type_of_control'
-        self.default_keys = ['tb_toc_id_os', 'tb_toc_tub', 'tb_toc_flex']
+        self.table = 'tb_type_of_ctrl'
+        self.default_keys = ['tb_toc_id_os']
         self.table_son = {}
         self.data = self.check_keys(data)
         self.id = self.get_element_id()
-        self.inner_tables = 'tb_type_of_control'
+        self.inner_tables = 'tb_type_of_ctrl'
 
 class TbGreenDocs(Query):
+
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_gd_id'
@@ -275,7 +276,7 @@ class TbCadastroGeral(Query):
         self.id = self.get_element_id()
         self.inner_tables = 'tb_cadastro_geral INNER JOIN tb_cg_contrato ON tb_cadastro_geral.tb_cg_id = tb_cg_contrato.tb_cg_c_id_cg'
 
-class Pessoa:
+class Person:
 
     def __init__(self, cpf):
         self.__data = {'tb_cg_cpf': cpf, 'tb_cg_nome':'NULL', 'tb_cg_iniciais':'NULL', 'tb_cg_id_login':'NULL'}
@@ -283,6 +284,7 @@ class Pessoa:
         self.id = self.__cg.id
         self.__list = self.__cg.create_select(['tb_cadastro_geral.tb_cg_nome', 'tb_cadastro_geral.tb_cg_iniciais',
                                                'tb_cadastro_geral.tb_cg_id_login'], {'tb_cadastro_geral.tb_cg_cpf': cpf})
+        self.cpf = cpf
         self.__list = self.__list[0]
         self.name = self.__list[0]
         self.initials = self.__list[1]
@@ -292,6 +294,10 @@ class Pessoa:
 
     def __str__(self):
         return self.name + '-' + self.initials + '-' + str(self.uid)
+
+    def __eq__(self, Other_person):
+        return self.cpf == Other_person.cpf
+
 
     @staticmethod
     def initials_to_cpf(initials, login):
@@ -321,5 +327,5 @@ class Pessoa:
             return (cpf[0], True)
 
 if __name__ == '__main__':
-    cpf, is_cpf = Pessoa.initials_to_cpf('dqa', 'doglas.anjos')
-    p = Pessoa(cpf)
+    cpf, is_cpf = Person.initials_to_cpf('dqa', 'doglas.anjos')
+    p = Person(cpf)
