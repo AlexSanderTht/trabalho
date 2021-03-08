@@ -217,6 +217,8 @@
 
                     <div id="Grafico"></div>
                     <br><br>
+                    <div id="Grafico_wl"></div>
+                    <br><br>
                     <div style="clear: both"></div>
                         <center><p>Dúvidas? Entrar em contato..</p></center>
                         <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
@@ -236,63 +238,68 @@
         <script type="text/javascript">
 
             var serie_dt = {{ serie|safe }};
-            var categoria = {{ pessoas|safe }};
+            var cat_dt = {{ pessoas|safe }};
+            var serie_wl = {{ wl|safe }};
+            var cat_wl = {{ wl_p|safe }};
 
-            var options = {
-              series: serie_dt,
-              chart: {
-              type: 'bar',
-              height: 650,
-              stacked: true,
-              //stackType: '100%',
-            },
-            plotOptions: {
-              bar: {
-                borderRadius: 8,
-                horizontal: true,
-              },
-            },
-            stroke: {
-              width: 1,
-              colors: ['#fff']
-            },
-            title: {
-              text: 'Lançamento de Fichas Tempo da equipe por OS',
-              position: 'Center',
-            },
-            xaxis: {
-              categories: categoria, // Lista com todas as OS
-              labels: {
-                formatter: function (val) {
-                  return val + " Horas"
+            function form_graph(serie,categ,id_graph) {
+                let options = {
+                  series: serie,
+                  chart: {
+                  type: 'bar',
+                  height: 650,
+                  stacked: true,
+                  //stackType: '100%',
+                },
+                plotOptions: {
+                  bar: {
+                    borderRadius: 8,
+                    horizontal: true,
+                  },
+                },
+                stroke: {
+                  width: 1,
+                  colors: ['#fff']
+                },
+                title: {
+                  text: 'Lançamento de Fichas Tempo da equipe por OS',
+                  position: 'Center',
+                },
+                xaxis: {
+                  categories: categ, // Lista com todas as OS
+                  labels: {
+                    formatter: function (val) {
+                      return val + " Horas"
+                    }
+                  }
+                },
+                yaxis: {
+                  title: {
+                    text: undefined
+                  },
+                },
+                tooltip: {
+                  y: {
+                    formatter: function (val) {
+                      return val + " Horas"
+                    }
+                  }
+                },
+                fill: {
+                  opacity: 1
+                },
+                legend: {
+                  position: 'top',
+                  horizontalAlign: 'left',
+                  offsetX: 40
                 }
-              }
-            },
-            yaxis: {
-              title: {
-                text: undefined
-              },
-            },
-            tooltip: {
-              y: {
-                formatter: function (val) {
-                  return val + " Horas"
-                }
-              }
-            },
-            fill: {
-              opacity: 1
-            },
-            legend: {
-              position: 'top',
-              horizontalAlign: 'left',
-              offsetX: 40
+                };
+
+                var chart = new ApexCharts(document.querySelector(id_graph), options);
+                chart.render();
             }
-            };
-
-            var chart = new ApexCharts(document.querySelector("#Grafico"), options);
-            chart.render();
-
+            form_graph(serie_dt,cat_dt,"#Grafico"); //Gráfico do que foi lançado
+            form_graph(serie_wl,cat_wl,"#Grafico_wl"); //Gráfico do workload
 
         </script>
     </body>

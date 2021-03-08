@@ -3,6 +3,7 @@ from pandas import DataFrame
 from datetime import datetime,timedelta
 from ..a1ferramentas_a1_verify_pnc import ar
 from celery import shared_task, Task
+from .class_a1hub.class_work import Workload
 
 class A1Hub(Task):
 
@@ -64,14 +65,15 @@ class A1Hub(Task):
         """
         #Query de consulta ao ID do colaborador, amarrado com seu gestor e dada de fim de contrato
         cons = self.query_intra('SELECT tb_cg_c_id_cg, tb_cg_c_id_cg_gestor, tb_cg_c_data_fim FROM db_intranet.tb_cg_contrato WHERE tb_cg_c_status <> 2') #Recebe os dados após execução da query
-        gestores = list(dict.fromkeys([p[1] for p in cons]))
-        if gestor: #Se foi passado gestor como argumento
-            self.list_rel = [{g: [(p[0],p[2]) for p in cons if p[1] == g]} for g in gestores if g == gestor] #Lista das pessoas por gestor se igual gestor
-        else: #Se não veio gestor no argumento, retorna dicionário com todos
+        gestores = list({p[1] for p in cons})
+        self.list_rel_gp = {g: [p[0] for p in cons if p[1] == g] for g in gestores}
+        if gestor: # Se foi passado gestor como argumento
+            self.list_rel = [{g: [(p[0],p[2]) for p in cons if p[1] == g]} for g in gestores if g == gestor] # Lista das pessoas por gestor se igual gestor
+        else: # Se não veio gestor no argumento, retorna dicionário com todos
             self.list_rel = [{g: [(p[0], p[2]) for p in cons if p[1] == g]} for g in gestores]  # Lista das pessoas por gestor
-        self.dict_nomes = {nome[1]:nome[0] for nome in self.query_intra("SELECT tb_cg_nome,tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral")} #Dicionário com nomes no valor e id na chave
-        self.rel_uid = {n[2]:n[1] for n in self.query_intra("SELECT tb_cg_nome,tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral") if n[1] in gestores}#Variável de relação entre ID
-        self.dict_os = {os[0]:os[1] for os in self.query_intra("SELECT tb_os_id,tb_os_num_os FROM db_intranet.tb_os")} #Recebe todos os IDs de OS e suas OSs e cria dicionário das OSs
+        self.dict_nomes = {nome[1]:nome[0] for nome in self.query_intra("SELECT tb_cg_nome,tb_cg_id FROM db_intranet.tb_cadastro_geral")} # Dicionário com nomes no valor e id na chave
+        self.rel_uid = {n[1]:n[0] for n in self.query_intra("SELECT tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral") if n[1] in gestores} # Variável de relação entre ID
+        self.dict_os = {os[0]:os[1] for os in self.query_intra("SELECT tb_os_id,tb_os_num_os FROM db_intranet.tb_os")} # Recebe todos os IDs de OS e suas OSs e cria dicionário das OSs
 
 
     def cons_ft(self,di=None,df=None):
@@ -89,7 +91,7 @@ class A1Hub(Task):
                 Relação entre id da tb_cadastro_geral e o ID do LDAP (login)
         """
         qr = f"SELECT tb_os_id,tb_os_num_os FROM tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_trab_concluido <> 'y' AND tb_os_exibir = 'sim' ORDER BY tb_os_num_os"
-        list_os_gestor = {'gestores_os':{(os[0],os[1]) for os in self.query_intra(qr)}} #Lista de todas as OS ativas não concluidas
+        self.list_os_gestor = {'gestores_os':{(os[0],os[1]) for os in self.query_intra(qr)}} #Lista de todas as OS ativas não concluidas
         dtf = '' #Data final zerada para consulta no banco
         if di and df: #Se foi passado parâmetro de data inicial e data final
             data_inicial = [int(x) for x in di.split('-')]
@@ -104,29 +106,30 @@ class A1Hub(Task):
             dtf = f" AND tb_ft_data <= '{date_f}'"
         else: #Se não foi passado parâmetro
             nw = datetime(datetime.today().year, datetime.today().month, 1) # Recebe a data do primeiro dia do mês atual
+
         dict_total = dict(); dict_work = dict()
         for gestor in self.list_rel: #Para cada elemento da lista de gestores
             for g in gestor: #Para cada gestor no dicionário de gestores
                 list_subs = []; list_work = [] # Lista de subordinados deve conter pessoa, os, dia e horas do dia
                 for user in gestor[g]: #Para cada usuário do gestor 'g'
                     #Selecionar as horas e a OS do banco de dados (tb_ficha_tempo) onde o usuário deter aquele ID e a data for do mês atual. Recebendo valores de data, horas e ID_os
-                    fichas_tempo =  self.query_intra(f"SELECT tb_ft_horas,tb_ft_id_os,tb_ft_data FROM tb_ficha_tempo WHERE tb_ft_id_cg = '{user[0]}' AND tb_ft_data >= '{nw}'{dtf}")
+                    fichas_tempo = self.query_intra(f"SELECT tb_ft_horas,tb_ft_id_os,tb_ft_data FROM tb_ficha_tempo WHERE tb_ft_id_cg = '{user[0]}' AND tb_ft_data >= '{nw}'{dtf}")
                     h = self.query_intra(f"""SELECT tb_horario_det_h1,tb_horario_det_h2,tb_horario_det_h3,tb_horario_det_h4 FROM tb_horario_det INNER JOIN tb_horario
                                              ON tb_horario_det.tb_horario_det_id_horario = tb_horario.tb_horario_id INNER JOIN tb_ficha_tempo_mes ON
                                              tb_ficha_tempo_mes.tb_ft_mes_id_cg = {user[0]} GROUP BY tb_horario_det.tb_horario_det_id = tb_ficha_tempo_mes.tb_ft_mes_id_horario""",True)
                     if not(h): #Se não tem informação de horas
                         continue#horas = '08:00' # Vai para o próximo subordinado
                     else:
-                        horas = ar(h[1].hour-h[0].hour + h[3].hour-h[2].hour) + ':00'# + ar((h[3].minute-h[2].minute) + (h[1].minute-h[0].minute)) #Formata a hora em string
-                    for ficha in fichas_tempo: #Para cada ficha tempo
-                        list_subs.append([self.dict_nomes[user[0]],self.dict_os[ficha[1]],str(ficha[2]),horas,str(ficha[0])])
-                    list_work.append([self.dict_nomes[user[0]],user[1],horas])
+                        horas = ar(h[1].hour-h[0].hour + h[3].hour-h[2].hour) + ':00' # + ar((h[3].minute-h[2].minute) + (h[1].minute-h[0].minute)) #Formata a hora em string
+                    for ficha in fichas_tempo: # Para cada ficha tempo
+                        list_subs.append([self.dict_nomes[user[0]], self.dict_os[ficha[1]], str(ficha[2]),horas, str(ficha[0])])
+                    list_work.append([self.dict_nomes[user[0]], user[1], horas])
 
                 dict_total[g] = DataFrame(list_subs,columns=['Colaborador','OS','Data','Horas Contrato','Horas Apontadas']) #Usado para relatório mensal
                 dict_work[g] = DataFrame(list_work,columns=['Colaborador','Data_Fim','Horas Contrato']) #Usado para workload
 
         self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
-        return dict_total,dict_work,list_os_gestor,self.rel_uid,self.list_rel
+        return dict_total, dict_work, self.list_os_gestor, self.rel_uid, self.list_rel
 
     def soma_h(self,list_h):
         """
@@ -137,17 +140,18 @@ class A1Hub(Task):
                 Lista contendo as horas trabalhadas
 
         Returns:
-            mysum: datetime.timedelta
+            horas: datetime.timedelta
                 Valor da soma de todas as horas, minutos e segundos trabalhados
         """
 
-        mysum = timedelta()
+        horas = timedelta()
         for i in list_h:
             (h, m, s) = i.split(':')
             d = timedelta(hours=int(h), minutes=int(m), seconds=int(s))
-            mysum += d
+            horas += d
 
-        return round(mysum.total_seconds()/3600,1)
+        return round(horas.total_seconds()/3600,1)
+
 
     def horas_os_dash_ft(self,id_cg,dt):
         """
@@ -183,7 +187,8 @@ class A1Hub(Task):
         self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
 
-    def horas_pessoa_dash_ft(self,id_cg,dt):
+
+    def horas_pessoa_dash_ft(self,id_cg,dt,wk):
         """
         Função para construção de um dicionário contendo os dados necessários para criar o dashboard relacionando horas
         trabalhadas por cada pessoa em cada OS.
@@ -196,26 +201,34 @@ class A1Hub(Task):
         """
 
         #id_cg = 2691 aaa
-        all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort()
-        pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort()
-        list_wl_dash = list() #Cria dicionário do workload
+        wl_lanc = Workload.consulta_horas()  # Carrega todos os worloads lançados
+        all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort() # Lista do set com todas as OS
+        pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort() # Lista do set com todas as pessoas
+        list_wl_dash = list(); list_wl_lanc = list()#Cria listas do workload
         for os in all_os:  # Varre todas as pessoas
             df_os = dt[id_cg].query(f'OS=="{os}"')  # Dataframe filtrado por OS
-            pessoas_os = list({row[0] for i, row in df_os.iterrows()});pessoas_os.sort() #Cria e organiza analfabetamente KKKKK
-            rel_pessoas_os = [pessoa if pessoa in pessoas_os else 0 for pessoa in pessoas] #Se a pessoa trabalhou na os cria lista
-            horas_pessoa = []  # Lista de horas trabalhadas pela pessoa em cada OS
-            for pessoa in rel_pessoas_os:  # Para cada os trabalhada
-                if pessoa:  # Se a pessoa trabalhou naquela os
-                    df_horas = df_os.query(f'Colaborador=="{pessoa}"')['Horas Apontadas']
-                    horas_pessoa.append(self.soma_h(df_horas)) #Recebe o número total de horas trabalhadas
-                else:
-                    horas_pessoa.append(0) #Recebe zero se não há horas na os em questão
-
-            #Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
+            pessoas_os = list({row[0] for i, row in df_os.iterrows()});pessoas_os.sort() # Cria e organiza analfabetamente KKKKK
+            # Cria lista de horas lançadas por os para cada pessoa na lista de pessoas
+            horas_pessoa = [self.soma_h(df_os.query(f'Colaborador=="{pessoa}"')['Horas Apontadas'])
+                            if pessoa in pessoas_os else 0 for pessoa in pessoas] # Lista de horas trabalhadas pela pessoa em cada OS
+            # Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
             list_wl_dash.append({'name':os,'data':horas_pessoa})
 
+        # Todos os registros das pessoas com aquele id de gestor dentro das semanas em questão
+        rel_wl = [id_p for id_p in wl_lanc if id_p[2] in self.list_rel_gp[id_cg] and wk <= id_p[-1] < wk + 4]
+        os_lanc = list({os[1] for os in rel_wl}); os_lanc.sort() # Lista dos IDS de todas as OS lançadas para aqueles colaboradores
+        id_p_lanc = list({id_p[2] for id_p in rel_wl}); id_p_lanc.sort() # Lista dos ids das pessoas
+        nomes_wl = [self.dict_nomes[p] for p in id_p_lanc]; nomes_wl.sort() # Cria lista com todos os nomes das pessoas
+        horas_os_p = {id_ps: [[os[1], sum([hr[4] for hr in rel_wl if hr[1] == os[1] and hr[2] == id_ps])/2.5]
+                              for os in rel_wl if os[2] == id_ps] for id_ps in id_p_lanc}
+        for os in os_lanc: #Varre todas as os lançadas aos colaboradores em questão
+            # Relação de pessoas com wl lançado para aquele gestor naquelas semanas e mesma os do loop
+            horas_lanc_os_r = [sum([dt[1] if (dt and dt[0] == os) else 0 for dt in horas_os_p[id_p]]) for id_p in id_p_lanc]
+            # Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
+            list_wl_lanc.append({'name': self.dict_os[os], 'data': horas_lanc_os_r})
+
         self.con_intra.close() #Fecha as conexões com a intranet antes de retornar
-        return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
+        return {'series':list_wl_dash,'os_trab':all_os,'pess':pessoas,'s_wl':list_wl_lanc,'p_wl':nomes_wl}
 
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.cons_ft')
@@ -223,12 +236,12 @@ def task_consulta_dados(self,di=None,df=None, *args, **kwargs):
     return self.cons_ft(di,df)
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_os_dash_ft')
-def task_wl_dash_os(self,id_cg,dt, *args, **kwargs):
-    return self.horas_os_dash_ft(id_cg,dt)
+def task_wl_dash_os(self,id_cg,dt,wk, *args, **kwargs):
+    return self.horas_os_dash_ft(id_cg,dt,wk)
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_pessoa_dash_ft')
-def task_wl_dash_p(self, id_cg,dt, *args, **kwargs):
-    return self.horas_pessoa_dash_ft(id_cg,dt)
+def task_wl_dash_p(self, id_cg,dt,wk, *args, **kwargs):
+    return self.horas_pessoa_dash_ft(id_cg,dt,wk)
 
 
 

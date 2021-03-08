@@ -448,7 +448,7 @@ def cad_templates(requests):
                 cad_crops(TbTemplates.objects.filter(id=id_template)[0],cortes['dict_cords'])
                 return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates_up.html', dict_values)
-        return render(requests, 'a1templates.html',dict_values)
+        return render(requests, 'a1templates.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -552,11 +552,13 @@ def a1_hub_worload_wl(requests):
         if requests.method == 'POST':
             if requests.POST.getlist('limpar'): # Se na lista do post temos o atribulo 'limpar', continua
                 dados = loads(requests.POST.get('limpar'))['remover'] # Recebe os dados
+                Workload.limpa_horas(dados) # Limpa os dados enviados do banco de dados
+                print(dados)
 
             elif requests.POST.getlist('init'):
                 dts = requests.POST.getlist('init')[0].split('-')
                 week_sel = {'wk': int(datetime.date(datetime(int(dts[0]), int(dts[1]), int(dts[2]))).strftime("%V"))}
-                requests.session['context'] = {'semana_ini':week_sel} # Grava na sessão a semana inicial selecionada
+                requests.session['context'] = {'semana_ini': week_sel} # Grava na sessão a semana inicial selecionada
 
             elif requests.POST.get('dict_wl'):
                 dados = loads(requests.POST.get('dict_wl'))['id_cg'] # decodifica o json recebido em dict_wl
@@ -581,8 +583,10 @@ def a1_hub_dash(requests):
                 dia_final = requests.POST.get('dia_final')
                 dt, dados, list_os_gestor, rel_uid, rel_sub = task_consulta_dados(dia_inicial,dia_final)
 
-            dict_dash = task_wl_dash_p(id_cg,dt)
-            return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pessoas'],
-                                                                'all_os':dict_dash['os_trab']})
+            week = int(datetime.date(datetime.now()).strftime("%V")) # Semana atual
+            dict_dash = task_wl_dash_p(id_cg,dt,week)
+            return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
+                                                                'all_os':dict_dash['os_trab'],'wl':dict_dash['s_wl'],
+                                                                'wl_p': dict_dash['p_wl']})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

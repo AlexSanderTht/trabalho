@@ -26,7 +26,11 @@ class Workload:
         return (Table.create_table({}, 'TbWorkload')).create_select()
 
     @staticmethod
-    def limpa_horas(ano, semana):
-        return (Table.create_table({},'TbPeriod')).create_select(semana, ano)
+    def limpa_horas(dados):
+
+        for dado in dados:
+            id_per
+
+        return (Table.create_table({},'TbPeriod')).create_select(['tb_per_week', 'tb_per_year'])
         #return (Table.create_table({}, 'TbWorkload')).create_delete()
 

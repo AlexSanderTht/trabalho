@@ -424,7 +424,7 @@
                             }
                         } else { // A os ainda não foi cadastrada naquela semana para aquele usuário
                             if (all_os_week.length == 0) { // Se for vazia a lista de semanas
-                                if (ordem && !(fill2 % 5) && fill2 > 0) {
+                                if (ordem && !(fill2 % 5) && fill2 > 0) { //Se o resto da divisão por 5 for zero e o valor for maior que zero e houver ordem de serviço
                                     dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
                                     $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${perc}%, white ${perc}%`); //${def_color(fill)}
                                 }
@@ -439,7 +439,10 @@
                         }
                     } else { // Se a semana selecionada não estiver na lista das semanas daquele colaborador
                         if (jQuery.isEmptyObject(dict_wl_done[id_p][semana])) { //Se não houver registro naquela semana
-
+                            if (fill2 > 0 && !(fill2 % 5) && ordem) {
+                                $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                                dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
+                            }
                         } else {
                             if (fill2 > 0 && !(fill2 % 5) && ordem) {
                                 $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
@@ -530,7 +533,7 @@
             }
 
             function limpar() {
-                let list_limpa = []; //Dicionário de semanas para limpar
+                let dict_limpa = {}; //Dicionário de semanas para limpar
                 for (let id_col in dict_bord) {
                     // check if the property/key is defined in the object itself, not in parent
                     if (dict_bord.hasOwnProperty(id_col)) {
@@ -538,7 +541,7 @@
                             if (dict_bord[id_col][semana] == true && dict_wl_done.hasOwnProperty(id_col)) { //Se o dicionário das bordas aponta a borda como selecionada e foi aontado wl para o colaborador
                                 let wk_nw = `w${parseInt(semana) + week_init}_${id_col}`;
                                 if (dict_wl_done[id_col].hasOwnProperty(wk_nw)) { //Se o usuário tem a propriedade da semana lançada
-                                    list_limpa.push(parseInt(id_col),parseInt(semana) + week_init,dict_wl_done[id_col][wk_nw]);
+                                    dict_limpa[parseInt(id_col)] = [parseInt(semana) + week_init,dict_wl_done[id_col][wk_nw]];
                                 }
                             }
                         }
@@ -549,7 +552,7 @@
                     type: "POST",
                     url: "wl",
                     dataType: 'json',
-                    data: {'limpar':JSON.stringify({remover:list_limpa}),
+                    data: {'limpar':JSON.stringify({remover:dict_limpa}),
                            'csrfmiddlewaretoken': '{{ csrf_token }}'}
                 })
             }

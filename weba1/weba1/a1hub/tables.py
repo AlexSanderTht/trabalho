@@ -1,4 +1,4 @@
-from weba1.weba1.query import Query
+from weba1.query import Query
 
 class Table:
     @staticmethod
@@ -180,7 +180,7 @@ class TbGreenDocs(Query):
         self.unique_keys = ['tb_gd_id_os', 'tb_gd_doc_num']
         self.table = 'tb_greendocs'
         self.default_keys = ['tb_gd_id_pp', 'tb_gd_id_os', 'tb_gd_rev', 'tb_gd_doc_num',
-                            'tb_gd_tag', 'tb_gd_cod', 'tb_gd_status', 'tb_gd_acti', 'tb_gd_time']
+                             'tb_gd_tag', 'tb_gd_cod', 'tb_gd_status', 'tb_gd_acti', 'tb_gd_time']
         self.table_son = {}
         self.data = self.check_keys(data)
         self.id = self.get_element_id()
