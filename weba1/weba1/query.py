@@ -53,7 +53,10 @@ class Query:
         """
         con = connect(self.connector)
         cursor = con.cursor()
-        cursor.execute(query)
+        try:
+            cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha em {self.table} ao executar a query: {query}', e)
         con.commit()#
         con.close()
 
@@ -63,7 +66,10 @@ class Query:
         """
         con = connect(self.connector)
         cursor = con.cursor()
-        cursor.execute(query)
+        try:
+            cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha em {self.table} ao executar a query: {query}', e)
         data = cursor.fetchone()#
         con.close()
         return data
@@ -74,7 +80,10 @@ class Query:
         """
         con = connect(self.connector)
         cursor = con.cursor()
-        cursor.execute(query)
+        try:
+            cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha em {self.table} ao executar a query: {query}', e)
         data = cursor.fetchall()#
         con.close()
         return data
@@ -90,7 +99,7 @@ class Query:
             if key not in self.default_keys:
                 wrong_keys.append(key)
         if wrong_keys:
-            raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela: {wrong_keys},'
+            raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela {self.table}: {wrong_keys},'
                              f' o padrão da tabela é {self.default_keys}'))
         else:
             return data

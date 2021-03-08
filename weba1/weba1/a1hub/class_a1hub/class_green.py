@@ -26,7 +26,7 @@ class Greendocs:
             response_doc = request1.json()
             if response_doc:
                 df_docs = pd.DataFrame(response_doc, columns=self.data_columns)
-                dict_rename = Table.create_table({}, 'TbGreenDocs').create_dict({'columns':self.data_columns})
+                dict_rename = Table.create_table({}, 'TbGreenDocs').create_dict(columns=self.data_columns)
                 dict_rename = {value:key for key, value in dict_rename.items()}
                 df_docs.rename(columns=dict_rename, inplace=True)
                 del df_docs['tb_gd_id_pp']
