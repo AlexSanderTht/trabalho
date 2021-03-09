@@ -94,13 +94,14 @@ class Query:
         """
         if not data:
             return None
-        wrong_keys = []
-        for key in data:
-            if key not in self.default_keys:
-                wrong_keys.append(key)
-        if wrong_keys:
+        lost_keys = [key for key in self.unique_keys if key not in data]
+        wrong_keys = [key for key in data if key not in self.default_keys]
+        if wrong_keys or lost_keys:
             raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela {self.table}: {wrong_keys},'
-                             f' o padrão da tabela é {self.default_keys}'))
+                             f' o padrão da tabela é {self.default_keys}'),
+                            (f' As seguintes chaves estão faltando em {self.table}: {lost_keys},'
+                             f' as chaves unicas são {self.unique_keys}')
+                            )
         else:
             return data
 
@@ -112,7 +113,10 @@ class Query:
             return None
         where_string = ''
         for unique_key in self.unique_keys:
-            where_string += f"{unique_key} = '{self.data.get(unique_key, '')}' AND "
+            if self.data.get(unique_key, '') == 'NULL':
+                where_string += f"{unique_key} IS {self.data.get(unique_key, '')} AND "
+            else:
+                where_string += f"{unique_key} = '{self.data.get(unique_key, '')}' AND "
         where_string = where_string[:-5]
         element_query = f'SELECT {self.primary_key} FROM {self.table} WHERE {where_string}'
         data = self.select_one(element_query)
