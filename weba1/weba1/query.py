@@ -113,7 +113,10 @@ class Query:
             return None
         where_string = ''
         for unique_key in self.unique_keys:
-            where_string += f"{unique_key} = '{self.data.get(unique_key, '')}' AND "
+            if self.data.get(unique_key, '') == 'NULL':
+                where_string += f"{unique_key} IS {self.data.get(unique_key, '')} AND "
+            else:
+                where_string += f"{unique_key} = '{self.data.get(unique_key, '')}' AND "
         where_string = where_string[:-5]
         element_query = f'SELECT {self.primary_key} FROM {self.table} WHERE {where_string}'
         data = self.select_one(element_query)

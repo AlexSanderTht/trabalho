@@ -20,9 +20,11 @@ BEGIN
 	tb_lp_pressure_design VARCHAR(5),
 	tb_lp_type VARCHAR(5),
 	tb_lp_rev INT NOT NULL,
-	tb_lp_pipe_hack BIT,
-	tb_lp_sub_div VARCHAR(100),
-	CONSTRAINT ak_tb_list_pipe UNIQUE(tb_lp_pid_no,tb_lp_tag_pipe)
+	tb_lp_pipe_hack INT,
+	tb_lp_sub_div_1 VARCHAR(100),
+	tb_lp_sub_div_2 VARCHAR(100),
+	tb_lp_sub_div_3 VARCHAR(100),
+	CONSTRAINT ak_tb_list_pipe UNIQUE(tb_lp_pid_no,tb_lp_tag_pipe, tb_lp_id_os)
 	);
 END
 GO
@@ -31,13 +33,13 @@ IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_status' and xtype='U')
 BEGIN
 	CREATE TABLE  tb_status(
 	tb_st_id INT PRIMARY KEY IDENTITY(1, 1),
-	tb_st_discipline VARCHAR (20) NOT NULL,
-	tb_st_work_status VARCHAR(20) NOT NULL,
+	tb_st_discipline VARCHAR (50) NOT NULL,
+	tb_st_work_status VARCHAR(100) NOT NULL,
 	tb_st_description VARCHAR(1024) NOT NULL,
 	tb_st_percentual_advance VARCHAR(5) NOT NULL,
-	tb_st_tipe_of_ctrl INT NOT NULL,
+	tb_st_type_of_ctrl INT NOT NULL,
 	tb_st_weitgh FLOAT NOT NULL,
-	CONSTRAINT ak_tb_status UNIQUE(tb_st_tipe_of_ctrl, tb_st_discipline, tb_st_work_status)
+	CONSTRAINT ak_tb_status UNIQUE(tb_st_type_of_ctrl, tb_st_discipline, tb_st_work_status)
 	);
 END
 GO
@@ -47,11 +49,12 @@ BEGIN
 	CREATE TABLE  tb_pipe_main (
 	tb_pm_id INT PRIMARY KEY IDENTITY (1, 1),
 	tb_pm_id_lp INT,
+	tb_pm_id_os INT NOT NULL,
 	tb_pm_area CHAR (4) NOT NULL,
 	tb_pm_fluid CHAR (3) NOT NULL,
 	tb_pm_sequential CHAR (4) NOT NULL,
 	tb_pm_type CHAR(1) NOT NULL,
-	CONSTRAINT ak_tb_pipe_father UNIQUE(tb_pm_area,tb_pm_fluid,tb_pm_sequential,tb_pm_type),
+	CONSTRAINT ak_tb_pipe_father UNIQUE(tb_pm_area,tb_pm_fluid,tb_pm_sequential,tb_pm_type, tb_pm_id_os),
 	CONSTRAINT fk_lp_pm FOREIGN KEY (tb_pm_id_lp) REFERENCES tb_list_pipe (tb_lp_id)
 	);
 END
@@ -128,7 +131,8 @@ BEGIN
 	tb_pf_test_pressure VARCHAR(5),
 	tb_pf_remark varchar(50),
 	CONSTRAINT fk_pp_lf FOREIGN KEY (tb_pf_id_pp) REFERENCES tb_pipe_part(tb_pp_id),
-	CONSTRAINT fk_sf_lf FOREIGN KEY (tb_pf_id_sf) REFERENCES tb_system_flex(tb_sf_id)
+	CONSTRAINT fk_sf_lf FOREIGN KEY (tb_pf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
+	CONSTRAINT ak_tb_pipe_flex UNIQUE(tb_pf_id_sf, tb_pf_tag_flex)
 	);
 END
 GO
@@ -137,25 +141,21 @@ IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_work_system_flex' and xtyp
 	BEGIN
 	CREATE TABLE  tb_work_system_flex(
 	tb_wsf_id INT PRIMARY KEY IDENTITY (1, 1),
-	tb_wsf_id_sf INT,
+	tb_wsf_id_sf INT NOT NULL,
+	tb_wsf_conn_sf VARCHAR(10),
 	tb_wsf_total_lines INT,
 	tb_wsf_calc_lines INT,
 	tb_wsf_project VARCHAR(15),
-	tb_wsf_resp_model VARCHAR(15),
 	tb_wsf_resp_analyze VARCHAR(15),
 	tb_wsf_observ TEXT,
-	tb_wsf_release_F1 VARCHAR(30),
-	tb_wsf_analyzing_F2 VARCHAR(30),
-	tb_wsf_calculating_F3 VARCHAR(30),
-	tb_wsf_adjusting_F4 VARCHAR(30),
 	tb_wsf_rework VARCHAR(50),
-	tb_wsf_type VARCHAR(15),
 	tb_wsf_hyd VARCHAR(5),
 	tb_wsf_sus VARCHAR(5),
 	tb_wsf_exp VARCHAR(5),
 	tb_wsf_freq_1 VARCHAR(5),
 	tb_wsf_ope VARCHAR(5),
 	tb_wsf_notes TEXT,
+	tb_wsf_link VARCHAR(1024),
 	CONSTRAINT fk_sf_wsf FOREIGN KEY (tb_wsf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
 	CONSTRAINT ak_tb_work_system_flex UNIQUE (tb_wsf_id_sf)
 	);
@@ -170,6 +170,8 @@ BEGIN
 	tb_sft_id_sf INT NOT NULL,
 	tb_sft_time_update DATETIME NOT NULL
 	CONSTRAINT ak_tb_system_flex_time UNIQUE(tb_sft_id_st, tb_sft_id_sf, tb_sft_time_update)
+	CONSTRAINT fk_sft_st FOREIGN KEY (tb_sft_id_st) REFERENCES tb_status(tb_st_id),
+	CONSTRAINT fk_sft_sf FOREIGN KEY (tb_sft_id_sf) REFERENCES tb_system_flex(tb_sf_id)
 	);
 END
 GO
@@ -181,7 +183,7 @@ BEGIN
 	tb_gd_id_pp INT,
 	tb_gd_id_os INT NOT NULL,
 	tb_gd_rev INT NOT NULL,
-	tb_gd_doc_num VARCHAR(50),
+	tb_gd_doc_num VARCHAR(50) NOT NULL,
 	tb_gd_tag VARCHAR(50),
 	tb_gd_cod VARCHAR(30),
 	tb_gd_status VARCHAR(30),
@@ -240,23 +242,23 @@ IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_period' and xtype='U')
 BEGIN
 	CREATE TABLE  tb_period(
 	tb_per_id INT PRIMARY KEY IDENTITY (1, 1),
-	tb_per_date_ini DATE NOT NULL,
-	tb_per_date_end DATE NOT NULL,
-	CONSTRAINT ak_tb_period UNIQUE(tb_per_date_ini, tb_per_date_end)
+	tb_per_year INT NOT NULL,
+	tb_per_week INT NOT NULL,
+	CONSTRAINT ak_tb_period UNIQUE(tb_per_week, tb_per_year)
 	);
 END
 GO
 
-
-IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_hour_person' and xtype='U')
+IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_workload' and xtype='U')
 BEGIN
-	CREATE TABLE  tb_hour_person(
-	tb_ho_pe_id INT PRIMARY KEY IDENTITY (1, 1),
-	tb_ho_pe_id_os INT NOT NULL,
-	tb_ho_pe_id_cg INT NOT NULL,
-	tb_ho_pe_id_per INT NOT NULL,
-	tb_ho_pe_hour FLOAT NOT NULL,
-	CONSTRAINT ak_tb_hour_person UNIQUE(tb_ho_pe_id_os, tb_ho_pe_id_cg, tb_ho_pe_id_per, tb_ho_pe_hour)
+	CREATE TABLE  tb_workload(
+	tb_wl_id INT PRIMARY KEY IDENTITY (1, 1),
+	tb_wl_id_os INT NOT NULL,
+	tb_wl_id_cg INT NOT NULL,
+	tb_wl_id_per INT NOT NULL,
+	tb_wl_percent FLOAT NOT NULL,
+	CONSTRAINT ak_tb_workload UNIQUE(tb_wl_id_os, tb_wl_id_cg, tb_wl_id_per, tb_wl_percent),
+	CONSTRAINT fk_wl_per FOREIGN KEY (tb_wl_id_per) REFERENCES tb_period(tb_per_id)
 	);
 END
 GO
@@ -289,3 +291,39 @@ BEGIN
 END
 GO
 
+
+IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_tool' and xtype='U')
+BEGIN
+	CREATE TABLE  tb_tool(
+	tb_tool_id INT PRIMARY KEY IDENTITY (1, 1),
+	tb_tool_name INT NOT NULL,
+	CONSTRAINT ak_tb_tool UNIQUE(tb_tool_name)
+	);
+END
+GO
+
+IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_acess' and xtype='U')
+BEGIN
+	CREATE TABLE  tb_acess(
+	tb_acc_id INT PRIMARY KEY IDENTITY (1, 1),
+	tb_acc_name VARCHAR(50) NOT NULL,
+	tb_acc_desc VARCHAR(200) NOT NULL,
+	CONSTRAINT ak_tb_acess UNIQUE(tb_acc_name)
+	);
+END
+GO
+
+
+IF NOT EXISTS(SELECT * FROM sysobjects WHERE name='tb_tool_access' and xtype='U')
+BEGIN
+	CREATE TABLE  tb_tool_access(
+	tb_to_ac_id INT PRIMARY KEY IDENTITY (1, 1),
+	tb_to_ac_id_cg INT NOT NULL,
+	tb_to_ac_id_tool INT NOT NULL,
+	tb_to_ac_id_acc INT NOT NULL,
+	CONSTRAINT ak_tb_toll_acess UNIQUE(tb_to_ac_id_cg, tb_to_ac_id_tool),
+	CONSTRAINT fk_tool_acess_tool FOREIGN KEY (tb_to_ac_id_tool) REFERENCES tb_tool(tb_tool_id),
+	CONSTRAINT fk_tool_acess_acess FOREIGN KEY (tb_to_ac_id_acc) REFERENCES tb_acess(tb_acc_id)
+	);
+END
+GO
