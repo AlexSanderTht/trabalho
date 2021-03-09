@@ -133,11 +133,11 @@ class TbStatus(Query):
     def __init__(self, data, conn):
         self.connector = conn
         self.primary_key = 'tb_st_id'
-        self.unique_keys = ['tb_st_type_of_ctrl', 'tb_st_discipline', 'tb_st_description']
+        self.unique_keys = ['tb_st_type_of_ctrl', 'tb_st_work_status', 'tb_st_discipline']
         self.table = 'tb_status'
         self.default_keys = ['tb_st_type_of_ctrl', 'tb_st_discipline', 'tb_st_work_status', 'tb_st_description', 'tb_st_percentual_advance', 'tb_st_weitgh']
         self.table_son = {'tb_pipe_part_time':'tb_ppt_id_st'}
-        self.data = data
+        self.data = self.check_keys(data)
         self.id = self.get_element_id()
         self.inner_tables = 'tb_status'
 
