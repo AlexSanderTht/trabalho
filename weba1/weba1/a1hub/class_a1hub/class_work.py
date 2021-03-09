@@ -26,11 +26,22 @@ class Workload:
         return (Table.create_table({}, 'TbWorkload')).create_select()
 
     @staticmethod
-    def limpa_horas(dados):
+    def limpa_horas(dados, wk_ini, ano):
 
-        for dado in dados:
-            id_per
+        ctrl_ano = False  # Variável de controle do ano
+        if wk_ini > 53:  # Se a semana for maior que 53, admite-se que pode haver quebra de ano
+            ctrl_ano = True  # Permite quebra de ano
 
-        return (Table.create_table({},'TbPeriod')).create_select(['tb_per_week', 'tb_per_year'])
-        #return (Table.create_table({}, 'TbWorkload')).create_delete()
-
+        for id_p in dados:  # Varre os dados para cada pessoa
+            for week in dados[id_p]:  # Varre todas as semanas dentro dos dados de ID da pessoa em questão
+                if type(week) == int:  # Se a semana for um inteiro e não uma lista
+                    # Recebe o id do período da semana em questão
+                    if ctrl_ano and week < wk_ini:  # Se a semana for menor que a inicial e a var de controle for true
+                        ano += 1  # Pula para o próximo ano
+                    dict_search = {'tb_period.tb_per_week': week, 'tb_period.tb_per_year': ano}
+                    id_per = (Table.create_table({}, 'TbPeriod')).create_select(['tb_per_id'], dict_search)[0][0]
+                    dict_per = {id_per: dados[id_p][dados[id_p].index(week)+1]}
+                    for per in dict_per:  # Varre os períodos (semanas) e
+                        for wk in dict_per[per]:  # Para cada os de cada semana
+                            dict_del = {'tb_wl_id_os': wk[0], 'tb_wl_id_cg': int(id_p), 'tb_wl_id_per': per}
+                            (Table.create_table(dict_del, 'TbWorkload')).create_delete()  # Deleta um por um

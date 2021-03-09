@@ -27,7 +27,6 @@ class A1Hub(Task):
 
         """
         # Login master ODBC connector no banco de produção
-
         self.con_intra = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei")
         self.cursor = self.con_intra.cursor() # Cria cursor de comunicação com o banco acima
         self.rel_contrato()
@@ -131,7 +130,7 @@ class A1Hub(Task):
         self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
         return dict_total, dict_work, self.list_os_gestor, self.rel_uid, self.list_rel
 
-    def soma_h(self,list_h):
+    def soma_h(self, list_h):
         """
         Função que soma uma lista de horas e retorna o resultado e formato timedelta
 
@@ -150,7 +149,7 @@ class A1Hub(Task):
             d = timedelta(hours=int(h), minutes=int(m), seconds=int(s))
             horas += d
 
-        return round(horas.total_seconds()/3600,1)
+        return round(horas.total_seconds()/3600, 1)
 
 
     def horas_os_dash_ft(self,id_cg,dt):
@@ -165,7 +164,6 @@ class A1Hub(Task):
 
         """
 
-        #id_cg = 2691
         all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort()
         pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort()
         list_wl_dash = list() #Cria dicionário do workload
@@ -200,7 +198,6 @@ class A1Hub(Task):
 
         """
 
-        #id_cg = 2691 aaa
         wl_lanc = Workload.consulta_horas()  # Carrega todos os worloads lançados
         all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort() # Lista do set com todas as OS
         pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort() # Lista do set com todas as pessoas
@@ -218,7 +215,7 @@ class A1Hub(Task):
         rel_wl = [id_p for id_p in wl_lanc if id_p[2] in self.list_rel_gp[id_cg] and wk <= id_p[-1] < wk + 4]
         os_lanc = list({os[1] for os in rel_wl}); os_lanc.sort() # Lista dos IDS de todas as OS lançadas para aqueles colaboradores
         id_p_lanc = list({id_p[2] for id_p in rel_wl}); id_p_lanc.sort() # Lista dos ids das pessoas
-        nomes_wl = [self.dict_nomes[p] for p in id_p_lanc]; nomes_wl.sort() # Cria lista com todos os nomes das pessoas
+        nomes_wl = [self.dict_nomes[p] for p in id_p_lanc] # Cria lista com todos os nomes das pessoas
         horas_os_p = {id_ps: [[os[1], sum([hr[4] for hr in rel_wl if hr[1] == os[1] and hr[2] == id_ps])/2.5]
                               for os in rel_wl if os[2] == id_ps] for id_ps in id_p_lanc}
         for os in os_lanc: #Varre todas as os lançadas aos colaboradores em questão
@@ -242,6 +239,3 @@ def task_wl_dash_os(self,id_cg,dt,wk, *args, **kwargs):
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_pessoa_dash_ft')
 def task_wl_dash_p(self, id_cg,dt,wk, *args, **kwargs):
     return self.horas_pessoa_dash_ft(id_cg,dt,wk)
-
-
-

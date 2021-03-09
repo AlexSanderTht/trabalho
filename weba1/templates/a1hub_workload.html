@@ -216,7 +216,7 @@
                         <center> <h1 class="display-4"><b>Lançar Workload</b></h1></center>
                             <div style="height: 67vh; overflow-y: scroll;">
                                 <div style="padding:10px;">
-                                    <center><table class="table table-bordered" id="example" style=""></table></center>
+                                    <center><table class="table table-bordered" id="tb_workload" style=""></table></center>
                                 </div>
                             </div>
                             <br>
@@ -300,7 +300,7 @@
             var dict_wl_done = {{ workload|safe }};
             var keys_wl = Object.keys(dict_wl_done);
             var ids_colabs = []; //Cria lista de horas diárias por pessoa
-            var table = document.getElementById("example");
+            var table = document.getElementById("tb_workload");
             //Variáveis dos dados das fichas tempo das pessoas
             var colab = []; //Lista dos nomes dos colaboradores
             var h_dia = []; //Cria lista de horas diárias por pessoa
@@ -401,60 +401,73 @@
                 var fill2 = 0; //Cria variável de preenchimento
                 fill2 += parseInt(perc);
                 let ordem = parseInt(dict_os[document.getElementById('tipo_doc').value]);
-                if (keys_wl.includes(id_p)) { //Se o workload foi lançado para aquele subordinado
-                    if (Object.keys(dict_wl_done[id_p]).includes(semana)) { //Se a semana em questão está nos workloads
-                        const all_os_week = []; //Lista com todas as OS daquela semana
-                        for (os in dict_wl_done[id_p][semana]) {
-                            all_os_week.push(parseInt(dict_wl_done[id_p][semana][os][0])); //Preenche a lista das OS daquela semana
-                            if (!ordem) { // Não foi lançada ordem
-                                fill2 += parseInt(dict_wl_done[id_p][semana][os][1]); //Incremente preenchimento
-                                if (fill2 > 0 && !(ordem)) { //Se não tem ordem de serviço (os), mas apresenta preenchimento (ocorre no primeiro preenchimento)
+                if (keys_wl) {
+                    if (keys_wl.includes(id_p)) { //Se o workload foi lançado para aquele subordinado
+                        if (Object.keys(dict_wl_done[id_p]).includes(semana)) { //Se a semana em questão está nos workloads
+                            const all_os_week = []; //Lista com todas as OS daquela semana
+                            for (os in dict_wl_done[id_p][semana]) {
+                                all_os_week.push(parseInt(dict_wl_done[id_p][semana][os][0])); //Preenche a lista das OS daquela semana
+                                if (!ordem) { // Não foi lançada ordem
+                                    fill2 += parseInt(dict_wl_done[id_p][semana][os][1]); //Incremente preenchimento
+                                    if (fill2 > 0 && !(ordem)) { //Se não tem ordem de serviço (os), mas apresenta preenchimento (ocorre no primeiro preenchimento)
+                                        $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                                    }
+                                }
+                            }
+                            if (ordem && all_os_week.includes(ordem)) { //Se a OS está na lista de os daquela semana
+                                if (ordem && fill2 > 0 && !(fill2 % 5)) { //Permite visualização dos dados sem nova requisição com o back-end
+                                    if (dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] != parseInt(perc)) { // verifica se a quantidade é diferente
+                                        dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] = parseInt(perc); //Atualiza o valor
+                                        let total = 0;
+                                        for (os in dict_wl_done[id_p][semana]) {
+                                            total += dict_wl_done[id_p][semana][os][1]
+                                        } //Computa o preenchimento total da célula
+                                        $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${total}%, white ${total}%`); //${def_color(fill)}
+                                    }
+                                }
+                            } else { // A os ainda não foi cadastrada naquela semana para aquele usuário
+                                if (all_os_week.length == 0) { // Se for vazia a lista de semanas
+                                    if (ordem && !(fill2 % 5) && fill2 > 0) { //Se o resto da divisão por 5 for zero e o valor for maior que zero e houver ordem de serviço
+                                        dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
+                                        $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${perc}%, white ${perc}%`); //${def_color(fill)}
+                                    }
+                                } else { // Se já foi preenchido, acrescenta
+                                    if (ordem && !(fill2 % 5) && fill2 > 0) {
+                                        dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]); //Acrescenta aquele registro
+                                        let total = 0;
+                                        for (os in dict_wl_done[id_p][semana]) {
+                                            total += dict_wl_done[id_p][semana][os][1]
+                                        } //Computa o preenchimento total da célula
+                                        $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${total}%, white ${total}%`); //${def_color(fill)}
+                                    }
+                                }
+                            }
+                        } else { // Se a semana selecionada não estiver na lista das semanas daquele colaborador
+                            if (jQuery.isEmptyObject(dict_wl_done[id_p][semana])) { //Se não houver registro naquela semana
+                                if (fill2 > 0 && !(fill2 % 5) && ordem) {
                                     $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
-                                }
-                            }
-                        }
-                        if (ordem && all_os_week.includes(ordem)) { //Se a OS está na lista de os daquela semana
-                            if (ordem && fill2 > 0 && !(fill2 % 5)) { //Permite visualização dos dados sem nova requisição com o back-end
-                                if (dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] != parseInt(perc)) { // verifica se a quantidade é diferente
-                                    dict_wl_done[id_p][semana][all_os_week.indexOf(ordem)][1] = parseInt(perc); //Atualiza o valor
-                                    let total = 0;
-                                    for (os in dict_wl_done[id_p][semana]) {total += dict_wl_done[id_p][semana][os][1]} //Computa o preenchimento total da célula
-                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${total}%, white ${total}%`); //${def_color(fill)}
-                                }
-                            }
-                        } else { // A os ainda não foi cadastrada naquela semana para aquele usuário
-                            if (all_os_week.length == 0) { // Se for vazia a lista de semanas
-                                if (ordem && !(fill2 % 5) && fill2 > 0) { //Se o resto da divisão por 5 for zero e o valor for maior que zero e houver ordem de serviço
                                     dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
-                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${perc}%, white ${perc}%`); //${def_color(fill)}
                                 }
-                            } else { // Se já foi preenchido, acrescenta
-                                if (ordem && !(fill2 % 5) && fill2 > 0) {
-                                    dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]); //Acrescenta aquele registro
-                                    let total = 0;
-                                    for (os in dict_wl_done[id_p][semana]) {total += dict_wl_done[id_p][semana][os][1]} //Computa o preenchimento total da célula
-                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${total}%, white ${total}%`); //${def_color(fill)}
+                            } else {
+                                if (fill2 > 0 && !(fill2 % 5) && ordem) {
+                                    $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                                    dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]);
                                 }
                             }
                         }
                     } else { // Se a semana selecionada não estiver na lista das semanas daquele colaborador
-                        if (jQuery.isEmptyObject(dict_wl_done[id_p][semana])) { //Se não houver registro naquela semana
-                            if (fill2 > 0 && !(fill2 % 5) && ordem) {
-                                $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
-                                dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
-                            }
-                        } else {
-                            if (fill2 > 0 && !(fill2 % 5) && ordem) {
-                                $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
-                                dict_wl_done[id_p][semana].push([ordem, parseInt(perc)]);
-                            }
-                        }
-                    }
-                } else { // Se a semana selecionada não estiver na lista das semanas daquele colaborador
+                        console.log('Deve');
                         if (fill2 > 0 && !(fill2 % 5) && ordem) {
                             $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
                             dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
                         }
+                    }
+                } else {
+                    if (fill2 > 0 && !(fill2 % 5) && ordem) {
+                        $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
+                        dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
+                        keys_wl = Object.keys(dict_wl_done); // Qualquer caminho faz com que seja criado
+                    }
                 }
             }
 
@@ -541,20 +554,25 @@
                             if (dict_bord[id_col][semana] == true && dict_wl_done.hasOwnProperty(id_col)) { //Se o dicionário das bordas aponta a borda como selecionada e foi aontado wl para o colaborador
                                 let wk_nw = `w${parseInt(semana) + week_init}_${id_col}`;
                                 if (dict_wl_done[id_col].hasOwnProperty(wk_nw)) { //Se o usuário tem a propriedade da semana lançada
-                                    dict_limpa[parseInt(id_col)] = [parseInt(semana) + week_init,dict_wl_done[id_col][wk_nw]];
+                                    if (Object.keys(dict_limpa).includes(id_col)) {
+                                        dict_limpa[parseInt(id_col)].push(parseInt(semana) + week_init, dict_wl_done[id_col][wk_nw]);
+                                    } else {
+                                        dict_limpa[parseInt(id_col)] = [parseInt(semana) + week_init, dict_wl_done[id_col][wk_nw]];
+                                    }
                                 }
                             }
                         }
                     }
                 }
-
                 $.ajax({ //Envia os dados por AJAX ao back-end
                     type: "POST",
                     url: "wl",
                     dataType: 'json',
                     data: {'limpar':JSON.stringify({remover:dict_limpa}),
-                           'csrfmiddlewaretoken': '{{ csrf_token }}'}
+                           'csrfmiddlewaretoken': '{{ csrf_token }}'},
+                    success: window.location.href = '/app/hub_worload/' // Assim que termina a requisição assíncrona, redireciona
                 })
+
             }
 
             function muda_semana() {//Envia os dados por AJAX ao back-end

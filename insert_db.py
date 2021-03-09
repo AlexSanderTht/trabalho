@@ -177,6 +177,8 @@ def update_db_materials(file,db):
             except Exception as Ex:
                 print(Ex)
         else:
+            continue #Não atualiza para não interferir em romaneios da fábrica
+            '''
             try:
                 querry = f"""update tb_material set
                         material_long_desc = '{s[1]}', 
@@ -195,6 +197,7 @@ def update_db_materials(file,db):
                 cursor.execute(querry)
             except Exception as Ex:
                 print(Ex)
+            '''
         
     con.commit()
     con.close()

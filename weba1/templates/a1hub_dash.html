@@ -242,7 +242,8 @@
             var serie_wl = {{ wl|safe }};
             var cat_wl = {{ wl_p|safe }};
 
-            function form_graph(serie,categ,id_graph) {
+            function form_graph(serie, categ, id_graph, desc) {
+
                 let options = {
                   series: serie,
                   chart: {
@@ -262,7 +263,7 @@
                   colors: ['#fff']
                 },
                 title: {
-                  text: 'Lançamento de Fichas Tempo da equipe por OS',
+                  text: desc,
                   position: 'Center',
                 },
                 xaxis: {
@@ -298,8 +299,8 @@
                 var chart = new ApexCharts(document.querySelector(id_graph), options);
                 chart.render();
             }
-            form_graph(serie_dt,cat_dt,"#Grafico"); //Gráfico do que foi lançado
-            form_graph(serie_wl,cat_wl,"#Grafico_wl"); //Gráfico do workload
+            form_graph(serie_dt,cat_dt,"#Grafico",'Lançamento de Fichas Tempo da equipe por OS'); //Gráfico do que foi lançado
+            form_graph(serie_wl,cat_wl,"#Grafico_wl",'Workload planejado para a equipe no período selecionado'); //Gráfico do workload
 
         </script>
     </body>

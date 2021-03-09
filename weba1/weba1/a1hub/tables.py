@@ -324,7 +324,7 @@ class TbPeriod(Query):
         self.unique_keys = ['tb_per_week', 'tb_per_year']
         self.table = 'tb_period'
         self.default_keys = ['tb_per_week', 'tb_per_year']
-        self.table_son = {}
+        self.table_son = {'tb_workload': 'tb_wl_id_per'}
         self.data = data
         self.id = self.get_element_id()
         self.inner_tables = 'tb_period'

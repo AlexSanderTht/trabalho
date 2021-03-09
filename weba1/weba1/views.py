@@ -522,22 +522,25 @@ def a1_hub_worload(requests):
         if id_cg:
             colabs = {'col':[(row["Colaborador"],row["Data_Fim"],row["Horas Contrato"]) if row["Data_Fim"]
                              else (row["Colaborador"],'Fim de Contrato Indefinido',row["Horas Contrato"])
-                             for i,row in dados[id_cg].iterrows()]} # Lista de colaboradores daquele gestor
+                             for i,row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
             id_colabs = {k:v for x in rel_sub for k,v in x.items()}
-            lanc = Workload.consulta_horas() # Faz a primeira consulta para o mês presente por padrão
+            lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
             # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
             dict_wl_lanc = {'Workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
                                         for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
             nw = datetime.now()
-            if not(requests.GET.get('semana_ini')): # Se não houver registro da semana inicial
-                week_init = {'wk':int(datetime.date(nw).strftime("%V"))}
-            else: #Caso haja
-                week_init = requests.GET.get('semana_ini') # Recebe a semana inicial gravada na sessão
+            if not(requests.session.get('context')):  # Se não houver registro da semana inicial
+                week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
+                ano = nw.year
+                requests.session['context'] = {'week_ini': week_init,'ano_ini':ano}
+            else:  # Caso haja
+                ano = requests.session.get('context')['ano_ini']
+                week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
 
             # Cria lista dos próximos sete domingos
-            doming = datetime.strptime(f"{nw.year}-W{week_init['wk']}-1", "%Y-W%W-%w")
-            domings = {'dom':[datetime.strftime(doming+timedelta(d),'%d/%m/%Y') for d in [0,7,14,21]]}
+            doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
+            domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
 
             return render(requests,'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
                                                           'ids':id_colabs[id_cg],'workload':dumps(dict_wl_lanc['Workload']),
@@ -550,15 +553,22 @@ def a1_hub_worload_wl(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc', 'gestores'):  # Autoriza por grupo
         if requests.method == 'POST':
-            if requests.POST.getlist('limpar'): # Se na lista do post temos o atribulo 'limpar', continua
-                dados = loads(requests.POST.get('limpar'))['remover'] # Recebe os dados
-                Workload.limpa_horas(dados) # Limpa os dados enviados do banco de dados
-                print(dados)
+            if requests.POST.getlist('limpar'):  # Se na lista do post temos o atribulo 'limpar', continua
+                dados = loads(requests.POST.get('limpar'))['remover']  # Recebe os dados
+                if not (requests.session.get('context')):  # Se não houver registro da semana inicial
+                    week_init = {'wk': int(datetime.date(datetime.now()).strftime("%V"))}
+                    requests.session['context'] = {'week_ini': week_init, 'ano_ini': datetime.now().year}
+                else:  # Caso haja
+                    # Recebe a semana inicial gravada na sessão
+                    week_init = requests.session.get('context')['week_ini']['wk']
+                    ano_init = requests.session.get('context')['ano_ini']  # Recebe o ano da semana inicial
+
+                Workload.limpa_horas(dados, week_init, ano_init)  # Limpa os dados enviados do banco de dados
 
             elif requests.POST.getlist('init'):
                 dts = requests.POST.getlist('init')[0].split('-')
                 week_sel = {'wk': int(datetime.date(datetime(int(dts[0]), int(dts[1]), int(dts[2]))).strftime("%V"))}
-                requests.session['context'] = {'semana_ini': week_sel} # Grava na sessão a semana inicial selecionada
+                requests.session['context'] = {'semana_ini': week_sel}  # Grava na sessão a semana inicial selecionada
 
             elif requests.POST.get('dict_wl'):
                 dados = loads(requests.POST.get('dict_wl'))['id_cg'] # decodifica o json recebido em dict_wl

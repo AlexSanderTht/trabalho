@@ -170,7 +170,7 @@ class Query:
             table_query = f'DELETE FROM {self.table} WHERE {self.primary_key} = {self.id}'
             self.execute(table_query)
             self.id = None
-            status =  'foi excluida'
+            status = 'foi excluida'
         else:
             status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'
         return status
