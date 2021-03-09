@@ -13,8 +13,10 @@ from PIL import Image, ImageDraw, ImageFont
 from ldap3 import Server, Connection
 from pyodbc import connect
 from os import listdir, mkdir, remove, path as ospath
+from django.utils import timezone
 
-time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
+
+#time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 dir = ospath.join(base_dir, 'rhdevel')
@@ -224,6 +226,7 @@ def gera_imagem_pessoa(Pessoa):
     image_editable.text((40, h_im - 100), date_text, (86, 86, 86), font=sub_title_font)
     #salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
     image.save(path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png")
+
     return Pessoa.email, [path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png"]
 
 def gera_list_pessoas_mes(list_pessoas):
@@ -313,7 +316,7 @@ def gera_list_pessoas_dia(list_pessoas):
     list_images = list()
     size_list = len(list_pessoas)
     img = dir_template_all_day
-  # number_of_imagens representa quantas imagens vai gerar
+    # number_of_imagens representa quantas imagens vai gerar
     number_of_imagens = math.ceil(size_list/max_names_in_figure)
     imagen_default = Image.open(img)
     #cria-se uma lista de imagens para edição
@@ -335,6 +338,7 @@ def gera_list_pessoas_dia(list_pessoas):
 
     num_of_images = 0
     list_path = list()
+
     for image in list_images:
         # ht_index é a altura onde se colocará os textos na imagem, que varia conforme a inserção de novos textos
         ht_index = height_default
@@ -366,6 +370,7 @@ def gera_list_pessoas_dia(list_pessoas):
         #salva o path onde a imagem está para retornar a lista com os paths
         image.save(path_dia+ f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
         list_path.append(path_dia+ f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
+    imagen_default.close()
     return list_path
 
 def insert_date(date_str):
@@ -392,7 +397,8 @@ def insert_date(date_str):
 
     if var_ctr==0:
             #Insere no banco
-            files.write(date_str)
+        files.write(date_str)
+
     files.close()
     if var_ctr == 1: #se var_ctr for 1 é porque esse arquivo ja foi para o banco, caso for zero é porque é novo
         return True
@@ -411,8 +417,10 @@ def select_last_date():
     files_names = files.readlines()
 
     if files_names:
+        files.close()
         return files_names[-1]
     else:
+        files.close()
         return None
 
 def is_date_in_db(date_str):
@@ -436,8 +444,10 @@ def is_date_in_db(date_str):
             #Caso as datas tanto do arquivo quanto a recebida como paramentro forem iguais, significa que a data que
             # já está no banco
             if datetime.strptime(data[:-1],"%Y/%m/%d") == datetime.strptime(date_str,"%Y/%m/%d"):
+                files.close()
                 return True
     #retorna False caso a data não esteja no arquivo de banco de dados.
+    files.close()
     return False
 
 def  email_sender(pnglist, email_to, subject):
@@ -494,6 +504,7 @@ def  email_sender(pnglist, email_to, subject):
 
         try:
             s.send_message(msg)
+            s.close()
         except smtplib.SMTPRecipientsRefused:
             return
 
@@ -715,6 +726,10 @@ def fluxo_principal(gerado_mes):
 
 @shared_task(bind=True, name='weba1.aniver')
 def main(self):
+    time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")))
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
+        return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
+    else:
+        return f"não fez time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"

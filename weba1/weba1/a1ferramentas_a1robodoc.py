@@ -54,7 +54,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.11.13'
+    tool_version = '2.11.14'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -974,7 +974,7 @@ class Robodoc(ProgressTask):
             return 'Done'
         update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         #Manda o email para a documentação com o report.
-        self.robodoc_emails(report_list, ['documentos@a1.ind.br', 'sivanei.granja@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
+        self.robodoc_emails(report_list, ['documentos@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
 
     def doc_info(self, nome_doc):
@@ -1180,7 +1180,8 @@ class Robodoc(ProgressTask):
                     ratio_fail += 1
                     text_error = {0: (err, '')}
                     error = True
-            else:
+            # Atribui o erro na lista.
+            if error:
                 # Documento não conforme
                 error_desc = ''
                 for key_error in text_error:
@@ -1200,7 +1201,7 @@ class Robodoc(ProgressTask):
         if report_list:
             report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
                            'favor entrar em contato com a documentação para regularizar.<br><br>') + report_list
-            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br', 'sivanei.granja@a1.ind.br'],
+            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'],
                                 '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
         ratio_error /= tam
