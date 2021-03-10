@@ -27,7 +27,7 @@ class Lmt():
             except ValueError:
                 continue
 
-            print(p.select_id_pipe() )
+            print(p.select_id_pipe())
 
 
 if __name__ == '__main__':
