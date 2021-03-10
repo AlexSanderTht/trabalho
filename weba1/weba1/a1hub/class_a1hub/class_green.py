@@ -4,8 +4,8 @@ from datetime import datetime
 import pandas as pd
 from pyodbc import connect
 
-from weba1.weba1.a1hub.tables import Table
-from weba1.weba1.a1hub.class_a1hub.class_tub import Pipe
+from ..tables import Table
+from .class_tub import Pipe
 
 class Greendocs:
     def __init__(self, os_num):
@@ -65,4 +65,3 @@ class Greendocs:
                 Table.create_table(dict_row, 'TbGreenDocs').create_insert()
             status = f'{len(df_docs)} documentos cadastrados na os {self.os_num}'    
         return status
-df = Greendocs(2121).get_documents()

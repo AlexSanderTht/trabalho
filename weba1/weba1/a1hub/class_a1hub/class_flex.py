@@ -2,7 +2,7 @@ import pandas as pd
 import string
 from os import path as ospath
 
-from weba1.weba1.a1hub.tables import Table
+from ..tables import Table
 from datetime import datetime
 
 """
@@ -266,5 +266,3 @@ class Flexibilidade:
         df2.rename(columns={'tb_sft_id_sf':'tb_pf_id_sf'}, inplace=True)    
         df2['tb_pf_id'] = [self.insert_data(row.to_dict(), 'TbPipeFlex') 
                           for index, row in df2[pipe_flex_dict.keys()].iterrows()]
-
- #flex_data = r'U:\Programas\A1hub\flexibilidade\novo.xlsm'
