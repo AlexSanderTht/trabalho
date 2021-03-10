@@ -162,6 +162,7 @@ class TbNameArc(Query):
         return {'tb_na_id_os': tb_na_id_os, 'tb_na_name': tb_na_name}
 
 
+
 class TbEncode(Query):
     pass
 
