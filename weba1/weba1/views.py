@@ -601,3 +601,9 @@ def a1_hub_dash(requests):
                                                                 'rel_nome': dict_dash['dict_nomes']})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def a1_hub_powerbi(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea','doc','gestores'):
+        return render(requests, 'a1hub_powerbi.html')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')

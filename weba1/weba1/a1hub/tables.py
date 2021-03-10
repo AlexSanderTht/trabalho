@@ -41,8 +41,6 @@ class Table:
         else:
             return None
 
-    pass
-
 class TbListPipe(Query):
 
     def __init__(self, data, conn):
@@ -70,18 +68,12 @@ class TbListPipe(Query):
                     'tb_lp_rev': tb_lp_rev, 'tb_lp_pipe_hack': tb_lp_pipe_hack, 'tb_lp_sub_div_1': tb_lp_sub_div_1,
                     'tb_lp_sub_div_2': tb_lp_sub_div_2, 'tb_lp_sub_div_3': tb_lp_sub_div_3}
 
-    @staticmethod
-    def select_id(area, fluid, sequential, os_id):
-        conn = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1hub2;USER=sa;PASSWORD=Tecnomm3"
-        query = f"SELECT tb_lp_id FROM dbo.tb_list_pipe WHERE tb_lp_id_os = {os_id} AND tb_lp_tag_pipe LIKE '%{area}-{fluid}-{sequential}%'"
-        q = Query(conn)
-        return q.select_one(query)
 
 class TbPipeMain(Query):
     def __init__(self, data, conn):
         self.connector = conn
-        self.primary_key = 'tb_pm_id'
-        self.unique_keys = ['tb_pm_area','tb_pm_fluid','tb_pm_sequential','tb_pm_type', 'tb_pm_id_os']
+        self.primary_key = 'tb_pm_id_lp'
+        self.unique_keys = ['tb_pm_area','tb_pm_fluid','tb_pm_sequential','tb_pm_type']
         self.table = 'tb_pipe_main'
         self.default_keys = ['tb_pm_area','tb_pm_fluid','tb_pm_sequential','tb_pm_type', 'tb_pm_id_lp', 'tb_pm_id_os']
         self.table_son = {'tb_pipe_part':'tb_pp_id_pm'}
@@ -90,8 +82,8 @@ class TbPipeMain(Query):
         self.inner_tables = 'tb_pipe_main LEFT JOIN tb_list_pipe ON tb_pipe_main.tb_pm_id_lp = tb_list_pipe.tb_lp_id'
 
     @staticmethod
-    def create_dict(area, fluid, sequential, type, list_pipe_id, os_id):
-        return {'tb_pm_area':area,'tb_pm_fluid': fluid, 'tb_pm_id_os':os_id,'tb_pm_sequential':sequential,'tb_pm_type': type, 'tb_pm_id_lp':list_pipe_id}
+    def create_dict(area, fluid, sequential, type, list_pipe_id):
+        return {'tb_pm_area':area,'tb_pm_fluid': fluid,'tb_pm_sequential':sequential,'tb_pm_type': type, 'tb_pm_id_lp':list_pipe_id}
 
 class TbPipePart(Query):
     def __init__(self, data, conn):
@@ -106,9 +98,9 @@ class TbPipePart(Query):
         self.inner_tables = 'tb_pipe_part INNER JOIN tb_pipe_main ON tb_pipe_main.tb_pm_id = tb_pipe_part.tb_pp_id_pm'
 
     @staticmethod
-    def create_dict(ip_pipe_main, diameter, spec, suffix, ref, num_doc):
-        return {'tb_pp_id_pm':ip_pipe_main,'tb_pp_diameter':diameter,'tb_pp_spec':spec,'tb_pp_suffix':suffix,'tb_pp_ref':ref,
-                'tb_pp_status':1, 'tb_pp_doc_numb':num_doc}
+    def create_dict():
+        return {'tb_pp_id_pm':'NULL','tb_pp_diameter':'NULL','tb_pp_spec':'NULL','tb_pp_suffix':'NULL','tb_pp_ref':'NULL',
+                'tb_pp_status':'NULL', 'tb_pp_doc_numb':'NULL'}
 
 
     def update_status_pipe_zero(self,os_id):
@@ -116,9 +108,6 @@ class TbPipePart(Query):
         query = f"UPDATE tb_pipe_part SET tb_pipe_part.tb_pp_status= 0 FROM {query_1}"
         self.execute(query)
 
-    def update_status_pipe_one(self):
-        query = f"UPDATE tb_pipe_part SET tb_pipe_part.tb_pp_status= 1 FROM tb_pipe_part WHERE tb_pp_id = {self.id}"
-        self.execute(query)
 
 class TbPipePartTime(Query):
 
@@ -126,8 +115,8 @@ class TbPipePartTime(Query):
         self.connector = conn
         self.primary_key = 'tb_ppt_id'
         self.unique_keys = ['tb_ppt_id_pp', 'tb_ppt_time_update']
-        self.table = 'tb_pipe_part_time'
-        self.default_keys = ['tb_ppt_id_pp', 'tb_ppt_time_update', 'tb_ppt_id_st', 'tb_ppt_altern_name', 'tb_ppt_id_cg']
+        self.table = 'tb_list_pipe'
+        self.default_keys = ['tb_ppt_id_pp', 'tb_ppt_time_update', 'tb_ppt_id_st', 'tb_ppt_name']
         self.table_son = {}
         self.data = data
         self.id = self.get_element_id()
@@ -135,21 +124,8 @@ class TbPipePartTime(Query):
                                               'INNER JOIN tb_status ON tb_status.tb_st_id = tb_pipe_part_time.tb_ppt_id_st'
 
     @staticmethod
-    def create_dict(pipe_part_id, time_update, status_id, id_cadastro_geral, altern_name):
-        return {'tb_ppt_id_pp':pipe_part_id, 'tb_ppt_time_update': time_update, 'tb_ppt_id_st':status_id,
-                'tb_ppt_altern_name': altern_name, 'tb_ppt_id_cg':id_cadastro_geral}
-
-    @staticmethod
-    def select_last_status(pipe_part_id):
-        conn = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1hub2;USER=sa;PASSWORD=Tecnomm3"
-        query = f"SELECT top(1) tb_ppt_id_st FROM tb_pipe_part_time WHERE tb_ppt_id_pp = {pipe_part_id}" \
-                f" order by tb_ppt_time_update desc"
-        q = Query(conn)
-        result = q.select_one(query)
-        if result:
-            return result[0]
-        else:
-            return result
+    def create_dict():
+        return {'tb_ppt_id_pp':'NULL', 'tb_ppt_time_update':'NULL', 'tb_ppt_id_st':'NULL', 'tb_ppt_name':'NULL'}
 
 class TbStatus(Query):
     def __init__(self, data, conn):
@@ -164,8 +140,8 @@ class TbStatus(Query):
         self.inner_tables = 'tb_status'
 
     @staticmethod
-    def create_dict(type_of_ctrl, discipline, work_status, description, percentual_advance, weitgh):
-        return {'tb_st_type_of_ctrl': type_of_ctrl, 'tb_st_discipline': discipline, 'tb_st_work_status':work_status,
+    def create_dict(tipe_of_ctrl, discipline, work_status, description, percentual_advance, weitgh):
+        return {'tb_st_tipe_of_ctrl': tipe_of_ctrl, 'tb_st_discipline': discipline, 'tb_st_work_status':work_status,
                 'tb_st_description':description,
                 'tb_st_percentual_advance':percentual_advance, 'tb_st_weitgh':weitgh}
 
