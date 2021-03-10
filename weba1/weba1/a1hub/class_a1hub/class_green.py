@@ -5,16 +5,27 @@ import pandas as pd
 from pyodbc import connect
 
 from weba1.weba1.a1hub.tables import Table
+from weba1.weba1.a1hub.class_a1hub.class_tub import Pipe
 
 class Greendocs:
     def __init__(self, os_num):
         self.os_num = os_num
         self.os_id = Table.create_table({'tb_os_num_os':os_num}, 'TbOsIntranet').id
+        if self.os_id == None:
+            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados da intranet')
         self.ambiente = 'greendocs.a1.ind.br'
         self.projeto = 30020
         self.tipo_item = 30024
         self.data_columns = ('Numero_do_cliente', 'Numero_da_OS', 'NumeroRevisao', 'Nome_Documento', 'TAG' , 'GR_Referenciada', 
                              'Aprovacao', 'NomeAtividade', 'Entrega_realizada')
+    
+    def get_pipe_part_id(self, tag_str):
+        try:
+            pipe = Pipe(tag_str, self.os_id)
+            pipe_part_id = pipe.select_id_pipe()[1]
+        except:
+            pipe_part_id = 'NULL'
+        return pipe_part_id    
     
     def get_documents(self):
         campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{self.os_num}"'  # Campos dos isométricos por os
@@ -28,13 +39,14 @@ class Greendocs:
                 dict_rename = Table.create_table({}, 'TbGreenDocs').create_dict(columns=self.data_columns)
                 dict_rename = {value:key for key, value in dict_rename.items()}
                 df_docs.rename(columns=dict_rename, inplace=True)
-                del df_docs['tb_gd_id_pp']
+                df_docs['tb_gd_id_pp'] = [self.get_pipe_part_id(x) for x in df_docs['tb_gd_tag']]
                 df_docs['tb_gd_id_os'] = [self.os_id for _ in range(len(df_docs))]
                 df_docs['tb_gd_time'] = [datetime.strptime(x, '%d/%m/%Y').strftime('%Y%m%d') if x else '' for x in df_docs['tb_gd_time']]    
+                df_docs.fillna('NULL', inplace=True)
                 return df_docs
         return pd.DataFrame({})
     
-    def cad_documents(self):
+    def import_data(self):
         """
         Cadastra os documentos no banco de dados
 
@@ -53,4 +65,4 @@ class Greendocs:
                 Table.create_table(dict_row, 'TbGreenDocs').create_insert()
             status = f'{len(df_docs)} documentos cadastrados na os {self.os_num}'    
         return status
-#Greendocs(2121).get_documents()
+df = Greendocs(2121).get_documents()
