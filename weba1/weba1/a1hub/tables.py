@@ -1,4 +1,4 @@
-from weba1.weba1.query import Query
+from ..query import Query
 
 class Table:
     @staticmethod

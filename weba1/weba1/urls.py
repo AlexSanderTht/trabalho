@@ -20,7 +20,7 @@ from django.conf.urls.static import static
 from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,
                     a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app,a1_hub_worload_wl,up_template_env,
                     completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_exclude, a1pro,
-                    a1pro_export_data, cad_templates, up_template,a1_hub_worload,a1_hub_dash)
+                    a1pro_export_data, cad_templates, up_template,a1_hub_worload,a1_hub_dash, a1_hub_powerbi)
 
 
 urlpatterns = [
@@ -57,7 +57,8 @@ urlpatterns = [
     path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
     path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
     path('app/hub_worload/wl', a1_hub_worload_wl, name='a1hub_workload_wl'),
-    path('app/hub_dash/', a1_hub_dash, name='a1hub_dash')
+    path('app/hub_dash/', a1_hub_dash, name='a1hub_dash'),
+    path('app/hub_powerbi/', a1_hub_powerbi, name='a1hub_powerbi')
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
