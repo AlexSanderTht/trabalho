@@ -596,7 +596,8 @@ def a1_hub_dash(requests):
             week = int(datetime.date(datetime.now()).strftime("%V")) # Semana atual
             dict_dash = task_wl_dash_p(id_cg,dt,week)
             return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
-                                                                'all_os':dict_dash['os_trab'],'wl':dict_dash['s_wl'],
-                                                                'wl_p': dict_dash['p_wl']})
+                                                                'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
+                                                                'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
+                                                                'rel_nome': dict_dash['dict_nomes']})
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

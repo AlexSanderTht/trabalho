@@ -182,7 +182,7 @@
                     <br>
 
 
-                    <form action="{% url 'a1hub_dash' %}" method="POST" enctype="multipart/form-data">
+                    <form id="formulario" action="{% url 'a1hub_dash' %}" method="POST" enctype="multipart/form-data">
                         {% csrf_token %}
                         <div class="card mb-4" style="background: #f5f5f5; alignment: center; border: none">
                             <div class="row">
@@ -215,10 +215,7 @@
                         </div>
                     </form>
 
-                    <div id="Grafico"></div>
-                    <br><br>
-                    <div id="Grafico_wl"></div>
-                    <br><br>
+
                     <div style="clear: both"></div>
                         <center><p>Dúvidas? Entrar em contato..</p></center>
                         <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
@@ -237,18 +234,23 @@
 
         <script type="text/javascript">
 
-            var serie_dt = {{ serie|safe }};
-            var cat_dt = {{ pessoas|safe }};
-            var serie_wl = {{ wl|safe }};
-            var cat_wl = {{ wl_p|safe }};
+            let serie_dt = {{ serie|safe }};
+            let cat_dt = {{ pessoas|safe }};
+            let serie_wl = {{ wl|safe }};
+            let cat_wl = {{ wl_p|safe }};
+            let wl_os = {{ wl_os|safe }};
+            let nomes = {{ rel_nome|safe }};
+            let form = document.getElementById('formulario');
 
-            function form_graph(serie, categ, id_graph, desc) {
+            console.log(serie_dt);
+
+            function form_graph(serie, categ, id_graph, desc, heig) {
 
                 let options = {
                   series: serie,
                   chart: {
                   type: 'bar',
-                  height: 650,
+                  height: heig,
                   stacked: true,
                   //stackType: '100%',
                 },
@@ -296,11 +298,18 @@
                 }
                 };
 
-                var chart = new ApexCharts(document.querySelector(id_graph), options);
+                form.insertAdjacentHTML('afterend', `<div id = ${id_graph}></div><br><br>`);
+
+                var chart = new ApexCharts(document.querySelector('#'+id_graph), options);
                 chart.render();
+
             }
-            form_graph(serie_dt,cat_dt,"#Grafico",'Lançamento de Fichas Tempo da equipe por OS'); //Gráfico do que foi lançado
-            form_graph(serie_wl,cat_wl,"#Grafico_wl",'Workload planejado para a equipe no período selecionado'); //Gráfico do workload
+            form_graph(serie_dt,cat_dt,"Grafico_ft",'Lançamento de Fichas Tempo da equipe por OS',650); //Gráfico do que foi lançado
+            form_graph(serie_wl,cat_wl,"Grafico_wl",'Workload planejado para a equipe no período selecionado',650); //Gráfico do workload
+
+            for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
+                form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Workload de ${nome}`,250);
+            }
 
         </script>
     </body>

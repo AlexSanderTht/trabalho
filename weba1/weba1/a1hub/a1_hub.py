@@ -70,9 +70,9 @@ class A1Hub(Task):
             self.list_rel = [{g: [(p[0],p[2]) for p in cons if p[1] == g]} for g in gestores if g == gestor] # Lista das pessoas por gestor se igual gestor
         else: # Se não veio gestor no argumento, retorna dicionário com todos
             self.list_rel = [{g: [(p[0], p[2]) for p in cons if p[1] == g]} for g in gestores]  # Lista das pessoas por gestor
-        self.dict_nomes = {nome[1]:nome[0] for nome in self.query_intra("SELECT tb_cg_nome,tb_cg_id FROM db_intranet.tb_cadastro_geral")} # Dicionário com nomes no valor e id na chave
-        self.rel_uid = {n[1]:n[0] for n in self.query_intra("SELECT tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral") if n[1] in gestores} # Variável de relação entre ID
-        self.dict_os = {os[0]:os[1] for os in self.query_intra("SELECT tb_os_id,tb_os_num_os FROM db_intranet.tb_os")} # Recebe todos os IDs de OS e suas OSs e cria dicionário das OSs
+        self.dict_nomes = {nome[1]: nome[0] for nome in self.query_intra("SELECT tb_cg_nome,tb_cg_id FROM db_intranet.tb_cadastro_geral")} # Dicionário com nomes no valor e id na chave
+        self.rel_uid = {n[1]: n[0] for n in self.query_intra("SELECT tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral") if n[1] in gestores} # Variável de relação entre ID
+        self.dict_os = {os[0]: os[1] for os in self.query_intra("SELECT tb_os_id,tb_os_num_os FROM db_intranet.tb_os")} # Recebe todos os IDs de OS e suas OSs e cria dicionário das OSs
 
 
     def cons_ft(self,di=None,df=None):
@@ -202,6 +202,7 @@ class A1Hub(Task):
         all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort() # Lista do set com todas as OS
         pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort() # Lista do set com todas as pessoas
         list_wl_dash = list(); list_wl_lanc = list()#Cria listas do workload
+
         for os in all_os:  # Varre todas as pessoas
             df_os = dt[id_cg].query(f'OS=="{os}"')  # Dataframe filtrado por OS
             pessoas_os = list({row[0] for i, row in df_os.iterrows()});pessoas_os.sort() # Cria e organiza analfabetamente KKKKK
@@ -209,7 +210,7 @@ class A1Hub(Task):
             horas_pessoa = [self.soma_h(df_os.query(f'Colaborador=="{pessoa}"')['Horas Apontadas'])
                             if pessoa in pessoas_os else 0 for pessoa in pessoas] # Lista de horas trabalhadas pela pessoa em cada OS
             # Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
-            list_wl_dash.append({'name':os,'data':horas_pessoa})
+            list_wl_dash.append({'name': os, 'data': horas_pessoa})
 
         # Todos os registros das pessoas com aquele id de gestor dentro das semanas em questão
         rel_wl = [id_p for id_p in wl_lanc if id_p[2] in self.list_rel_gp[id_cg] and wk <= id_p[-1] < wk + 4]
@@ -224,8 +225,17 @@ class A1Hub(Task):
             # Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
             list_wl_lanc.append({'name': self.dict_os[os], 'data': horas_lanc_os_r})
 
+        nome_dict = {v: k for k, v in self.dict_nomes.items()}  # Dicionário invertido chave é nome e valor é id
+        os_dict = {v: k for k, v in self.dict_os.items()}  # Dicionário invertido chave é nome e valor é id
+
+        #Cria lista com as horas de cada os para geração do gráfico individual por pessoa
+        wl_os = {pss: [{'name': os, 'data': [self.soma_h(dt[id_cg].query(f'Colaborador=="{pss}"').query(f'OS=="{os}"')['Horas Apontadas']),
+                                             sum([d[1] if d and d[0] == os_dict[os] else 0 for d in horas_os_p[nome_dict[pss]]])/2.5]} if int(nome_dict[pss]) in id_p_lanc else
+                       {'name': os, 'data': [self.soma_h(dt[id_cg].query(f'Colaborador=="{pss}"').query(f'OS=="{os}"')['Horas Apontadas']), 0]} for os in all_os] for pss in pessoas}
+
         self.con_intra.close() #Fecha as conexões com a intranet antes de retornar
-        return {'series':list_wl_dash,'os_trab':all_os,'pess':pessoas,'s_wl':list_wl_lanc,'p_wl':nomes_wl}
+        return {'series': list_wl_dash, 'os_trab': all_os, 'pess': pessoas, 's_wl': list_wl_lanc, 'p_wl': nomes_wl,
+                'wl_os': wl_os, 'dict_nomes': nome_dict}
 
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.cons_ft')
