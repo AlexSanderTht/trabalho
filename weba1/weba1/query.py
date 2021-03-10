@@ -179,7 +179,7 @@ class Query:
             status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'
         return status
 
-    def create_select(self, columns=[], search_where={}):
+    def create_select(self, columns=[], search={}):
         """
         Cria a query de select all.
 
@@ -187,14 +187,14 @@ class Query:
         ----------
         columns : list, optional
             Colunas que serão selecionadas. ['tb_cadastro.tb_cd_name']
-        search_where : dict, optional
+        search : dict, optional
             Dicionário contendo como chave a tabela e coluna de busca e o valor buscado. {'tb_cadastro.tb_cd_col1':3}
 
         """
         where_string = ''
-        if search_where:
+        if search:
             wrong_tables = []
-            for table_column, value in search_where.items():
+            for table_column, value in search.items():
                 where_string += f"{table_column} = '{value}' AND "
                 #Verifica se a tabela está no inner join
                 table = table_column.split('.')[0]
@@ -213,7 +213,22 @@ class Query:
         select_query = f'select {select_string} from {self.inner_tables} {where_string}'
         data = self.select_all(select_query)
         return data
-    
+
+class Table:
+    def __init__(self, table_name):
+        if table_name == 'Table1':
+            table = self.Table1
+        self.table = table    
+
+    class Table1(Query):
+        def __init__(self, data):
+            self.data = data
+            
+        @staticmethod
+        def create_dict(values):
+            keys = ('a', 'b', 'c')
+            return dict(zip(keys, values))
+        
 #a1pro_db = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3"
 #query = "SELECT * FROM dbo.tb_os_projeto"
 #query="INSERT INTO [dbo].[tb_os_projeto] (dbo.tb_os_num, dbo.tb_os_desc, dbo.tb_os_cliente, dbo.tb_os_uni_fabril, dbo.tb_os_path,"\

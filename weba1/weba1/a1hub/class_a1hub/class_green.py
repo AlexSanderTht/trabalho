@@ -5,7 +5,6 @@ import pandas as pd
 from pyodbc import connect
 
 from weba1.weba1.a1hub.tables import Table
-from weba1.weba1.query import Query
 
 class Greendocs:
     def __init__(self, os_num):
@@ -53,4 +52,5 @@ class Greendocs:
                 dict_row = row.to_dict()
                 Table.create_table(dict_row, 'TbGreenDocs').create_insert()
             status = f'{len(df_docs)} documentos cadastrados na os {self.os_num}'    
-        return status    
+        return status
+#Greendocs(2121).get_documents()
