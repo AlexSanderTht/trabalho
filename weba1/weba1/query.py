@@ -96,11 +96,13 @@ class Query:
             return None
         lost_keys = [key for key in self.unique_keys if key not in data]
         wrong_keys = [key for key in data if key not in self.default_keys]
-        if wrong_keys or lost_keys:
+        null_keys = [key for key in data if key in self.unique_keys and (data[key] == 'NULL' or data[key] == None)]
+        if wrong_keys or lost_keys or null_keys:
             raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela {self.table}: {wrong_keys},'
                              f' o padrão da tabela é {self.default_keys}'),
                             (f' As seguintes chaves estão faltando em {self.table}: {lost_keys},'
-                             f' as chaves unicas são {self.unique_keys}')
+                             f' as chaves unicas são {self.unique_keys}'),
+                            (f' O valor das seguintes chaves não podem ser nulas {null_keys}')
                             )
         else:
             return data
