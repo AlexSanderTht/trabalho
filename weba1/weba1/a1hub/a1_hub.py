@@ -186,7 +186,7 @@ class A1Hub(Task):
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
 
 
-    def horas_pessoa_dash_ft(self,id_cg,dt,wk):
+    def horas_pessoa_dash_ft(self, id_cg, dt, wk, wks = None):
         """
         Função para construção de um dicionário contendo os dados necessários para criar o dashboard relacionando horas
         trabalhadas por cada pessoa em cada OS.
@@ -213,25 +213,27 @@ class A1Hub(Task):
             list_wl_dash.append({'name': os, 'data': horas_pessoa})
 
         # Todos os registros das pessoas com aquele id de gestor dentro das semanas em questão
-        rel_wl = [id_p for id_p in wl_lanc if id_p[2] in self.list_rel_gp[id_cg] and wk <= id_p[-1] < wk + 4]
+        if not(wks):
+            wks = [wk, wk+1, wk+2, wk+3]  # Lista das 4 semanas se não há lista de semanas indicada
+        rel_wl = [id_p for id_p in wl_lanc if id_p[2] in self.list_rel_gp[id_cg] and id_p[-1] in wks]
         os_lanc = list({os[1] for os in rel_wl}); os_lanc.sort() # Lista dos IDS de todas as OS lançadas para aqueles colaboradores
-        id_p_lanc = list({id_p[2] for id_p in rel_wl}); id_p_lanc.sort() # Lista dos ids das pessoas
+        id_p_lanc = list({id_p[2] for id_p in rel_wl}) # Lista dos ids das pessoas
         nomes_wl = [self.dict_nomes[p] for p in id_p_lanc] # Cria lista com todos os nomes das pessoas
-        horas_os_p = {id_ps: [[os[1], sum([hr[4] for hr in rel_wl if hr[1] == os[1] and hr[2] == id_ps])/2.5]
-                              for os in rel_wl if os[2] == id_ps] for id_ps in id_p_lanc}
+        h_os_p = {id_ps: {wk: [[os[1], sum([round(hr[4]/2.5) for hr in rel_wl if hr[1] == os[1] and hr[2] == id_ps and hr[-1] == wk])]
+                               for os in rel_wl if os[2] == id_ps and os[-1] == wk] for wk in wks} for id_ps in id_p_lanc}
         for os in os_lanc: #Varre todas as os lançadas aos colaboradores em questão
             # Relação de pessoas com wl lançado para aquele gestor naquelas semanas e mesma os do loop
-            horas_lanc_os_r = [sum([dt[1]/2.5 if (dt and dt[0] == os) else 0 for dt in horas_os_p[id_p]]) for id_p in id_p_lanc]
+            horas_lanc_os_r = [sum([sum([d[1] if (d and d[0] == os) else 0 for d in dt]) for wk, dt in h_os_p[id_p].items()]) for id_p in id_p_lanc]
             # Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
             list_wl_lanc.append({'name': self.dict_os[os], 'data': horas_lanc_os_r})
 
         nome_dict = {v: k for k, v in self.dict_nomes.items()}  # Dicionário invertido chave é nome e valor é id
         os_dict = {v: k for k, v in self.dict_os.items()}  # Dicionário invertido chave é nome e valor é id
-        todas_os = all_os + [self.dict_os[o] for o in os_lanc]  # Une todas as os da ficha tempo com as do workload
+        todas_os = list(set(all_os + [self.dict_os[o] for o in os_lanc]))  # Une todas as os da ficha tempo com as do wl
 
         # Cria lista com as horas de cada os para geração do gráfico individual por pessoa
         wl_os = {pss: [{'name': os, 'data': [self.soma_h(dt[id_cg].query(f'Colaborador=="{pss}"').query(f'OS=="{os}"')['Horas Apontadas']),
-                                             sum([d[1] if (d and d[0] == os_dict[os]) else 0 for d in horas_os_p[nome_dict[pss]]])/4]} if int(nome_dict[pss]) in id_p_lanc else
+                                             sum([sum([d[1] if (d and d[0] == os_dict[os]) else 0 for d in dt]) for w, dt in h_os_p[nome_dict[pss]].items()])]} if int(nome_dict[pss]) in id_p_lanc else
                        {'name': os, 'data': [self.soma_h(dt[id_cg].query(f'Colaborador=="{pss}"').query(f'OS=="{os}"')['Horas Apontadas']), 0]} for os in todas_os] for pss in pessoas}
 
         #Remove os não lançadas do dicionário acima e aloca em outro dicionário

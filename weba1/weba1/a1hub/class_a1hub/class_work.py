@@ -13,10 +13,12 @@ class Workload:
         @param semana: Informação da semana do numero da semana do ano INT
         """
 
-        tb_period = Table.TbPeriod({}).create_dict(semana, ano)
-        if not tb_period: #Se retornou dicionário vazio
-            tb_period.create_insert()
-        tb_workload_data = Table.TbWorkload({}).create_dict(id_num_os, id_cadastro_geral, tb_period['tb_per_id'], horas)
+        dict_tb_per = Table.TbPeriod({}).create_dict(semana, ano)
+        period = Table.TbPeriod(dict_tb_per)
+
+        if not period.id: #Se retornou dicionário vazio
+            status, id_period = period.create_insert(dict_tb_per)
+        tb_workload_data = Table.TbWorkload({}).create_dict(id_num_os, id_cadastro_geral, period.id, horas)
         Table.TbWorkload(tb_workload_data).create_insert()
 
 
