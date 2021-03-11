@@ -156,11 +156,13 @@ class Query:
             self.execute(insert_query)
             self.id = self.get_element_id()
             status = 'foi inserida'
-        else:
+        elif self.unique_keys != self.default_keys:
             update_query = f"UPDATE {self.table} SET {update_values_columns} where {self.primary_key}={self.id}"
             self.execute(update_query)
             status = 'foi alterada'
-        return status
+        else:
+            status = 'não pode ser alterada'
+        return status, self.id
 
     def create_delete(self):
         """
@@ -197,7 +199,13 @@ class Query:
         if search:
             wrong_tables = []
             for table_column, value in search.items():
-                where_string += f"{table_column} = '{value}' AND "
+                ope1 = '='
+                ope2 = 'AND'
+                if type(value) == dict:
+                    ope1 = value.get('ope1', ope1)
+                    ope2 = value.get('ope2', ope2)
+                    value = value.get('value', 'NULL')
+                where_string += f"{table_column} {ope1} '{value}' {ope2} "
                 #Verifica se a tabela está no inner join
                 table = table_column.split('.')[0]
                 if table not in self.inner_tables:
