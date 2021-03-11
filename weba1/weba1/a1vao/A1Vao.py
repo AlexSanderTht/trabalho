@@ -7,19 +7,29 @@ from numpy import interp
 
 
 class A1Vao:
-    coeficiente_seguranca = 2  # definir no início do projeto
-    tolerancia_fabricacao = 12.5  # valor padrão
+    # Definir no início do projeto
+    coeficiente_seguranca = 2
+    # Valor padrão
+    tolerancia_fabricacao = 12.5
 
+    # Listas que devem aparecer no site para o usuário
     lista_materiais = ['A53 B', 'A106 B', 'API 5L B', 'A312 TP 304L', 'A358 304L', 'A312 TP 316L', 'A358 316L', 'FRP']
     fluidos = ['Líquido', 'Gás', 'Usuário']
     isolamentos = ['Lã de rocha - 60', 'Lã de rocha - 120', 'Sem isolamento', 'Usuário']
+    """
+    A lista abaixo pode ser retirada do banco de dados com o comando SELECT distinct NPS FROM db_vao.dados_normas_guias_catalogos;
+    """
     lista_nps = ['1/2', '3/4', '1', '1.1/2', '1.1/4', '2', '3', '2.1/2', '4', '6', '5', '8', '10', '12', '14', '16',
                  '18', '20', '24', '22', '26', '28', '30', '32', '34', '36', '38', '40', '42', '44', '46', '48']
+    """
+    A lista abaixo pode ser retirada do banco de dados com o comando SELECT distinct SCH FROM db_vao.dados_normas_guias_catalogos;
+    """
     lista_sch = ['XXS', '160', '80', 'XS', '40S', '40', 'STD', '10S', '5S', '50#', '100#', '150#', '300#', '120', '140',
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __init__(self, temp, fluido, densidade_fluido_usuario, mat, espess_corro, isolam, densidade_isolamento_usuario, espessura_isolam, crite_flecha, valor_flecha_usuario, nps, sch, sobrecarga_distribuida=0):
+    def __init__(self, temp, fluido, mat, espess_corro, isolam,
+                 espessura_isolam, crite_flecha, nps, sch, densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0, valor_flecha_usuario=None):
         self.temperatura = temp
         self.fluido = fluido
         self.densidade_fluido_usuario = densidade_fluido_usuario
@@ -34,8 +44,13 @@ class A1Vao:
         self.sch = sch
         self.sobrecarga_distribuida = sobrecarga_distribuida
 
+    def converte_temperatura(self):
+        # Converte temperatura de Celsius para Fahrenheit
+        resultado = self.temperatura * 1.8 + 32
+        return resultado
+
     def conexao_banco(self):
-        # Conexão com o banco de dados
+        # Cria a conexão com o banco de dados
         return pyodbc.connect('DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; UID=root; PWD=123; DATABASE=db_vao; charset=utf8mb4')
 
     def carrega_dados(self, conn):
@@ -46,18 +61,14 @@ class A1Vao:
                       'NPS = ? and SCH = ?'
                 cursor.execute(sql, self.nps, self.sch)
                 dados = cursor.fetchall()
-
-                # Compreensão de lista das propriedades e dos dados, para retornar uma lista com os valores.
-                dados = [n for n in dados[0]]
-                return dados
-
+                return dados[0]
         except ValueError as erro:
             return erro
         finally:
             conn.close()
 
     def carrega_propriedades_metalicos(self, conn):
-        # Método para pegar as propriedades (tabela ASME B31.3) de um dado material a uma dada temperatura.
+        # Método para pegar as propriedades (tabela ASME B31.3) de um dado material.
         try:
             with conn.cursor() as cursor:
                 sql = 'Select Temperatura, TensaoAdmissivel, ModuloElasticidade, Densidade FROM ' \
@@ -94,16 +105,11 @@ class A1Vao:
                 cursor.execute(sql)
                 tecido = cursor.fetchall()
                 propriedades = [n for n in manta[0]] + [n for n in tecido[0]]
-
                 return propriedades
         except ValueError as erro:
             return erro
         finally:
             conn.close()
-
-    def converte_temperatura(self):
-        resultado = self.temperatura * 1.8 + 32
-        return resultado
 
     def carrega_densidade_fluido(self):
         if self.fluido == 'Líquido':
@@ -141,32 +147,33 @@ class A1Vao:
         return resultado
 
     def interpolacao_propriedades(self, lista_temp, lista_tensao_adm, lista_modulo_elast):
+        # Interpola as propriedades usando a temperatura como parâmetro
         tensao_adm = interp(self.temperatura, lista_temp, lista_tensao_adm)
         modulo_elast = interp(self.temperatura, lista_temp, lista_modulo_elast)
         return tensao_adm, modulo_elast
 
     def calcula_espessura(self, wall):
-        #  calcula a espessura corroída [mm]
+        # calcula a espessura corroída [mm]
         resultado = (wall - 4.5) if self.material == 'FRP' else wall - (wall * (self.tolerancia_fabricacao / 100)) - self.espessura_corrosao
         return resultado
 
     def calcula_area_vazia(self, espess, od):
-        #  calcula a área vazia [cm^2]
+        # calcula a área vazia [cm^2]
         resultado = (math.pi * pow((od - 2 * espess) / 10, 2)) / 4
         return resultado
 
     def calcula_area_metal(self, od, area_vazia):
-        #  calcula a área do metal [cm^2]
+        # calcula a área do metal [cm^2]
         resultado = (math.pi * pow(od / 10, 2)) / 4
         return resultado - area_vazia
 
     def calcula_momento_inercia(self, espess, od):
-        #  calcula o momento de inercia [cm^4]
+        # calcula o momento de inercia [cm^4]
         resultado = (math.pi * ((pow(od / 10, 4)) - (pow((od - 2 * espess) / 10, 4)))) / 64
         return resultado
 
     def calcula_momento_resistente(self, momento_inercia, od):
-        #  calcula o momento resistente [cm^3]
+        # calcula o momento resistente [cm^3]
         resultado = momento_inercia / ((od / 2) / 10)
         return resultado
 
@@ -195,22 +202,22 @@ class A1Vao:
         return resultado
 
     def calcula_tensao_adm_vao(self, tensao_adm):
-        # Aplica o coeficiente de segurança na tensão adm. Se for FRP o coeficiente de seg. é multipicado por 10
+        # Aplica o coeficiente de segurança na tensão adm. Se for FRP o coeficiente de seg. é multipicado por 10.
         resultado = tensao_adm / (self.coeficiente_seguranca * 10) if self.material == 'FRP' else tensao_adm / self.coeficiente_seguranca
         return resultado
 
     def calcula_area_secao_isolamento(self, od):
-        #  calcula a área da seção do isolamento [cm^2]
+        #  calcula a área da seção do isolamento [cm^2].
         resultado = (math.pi * pow((od + 2 * self.espessura_isolamento) / 10, 2) / 4) - (math.pi * pow(od / 10, 2) / 4)
         return resultado
 
     def calcula_peso_fluido(self, area_vazia, densida_fluido):
-        # calcula o peso do fluido [kgf/m]. area vazia [cm2]. densidade do fluido [kg/m3]
+        # calcula o peso do fluido [kgf/m]. area vazia [cm2]. densidade do fluido [kg/m3].
         resultado = area_vazia * pow(0.01, 2) * densida_fluido
         return resultado
 
     def calcula_peso_tubo(self, area_metal, densidade):
-        # calcula o peso do tudo [kgf/m]. area metal [cm2]. densidade do tubo [kg/m3]
+        # calcula o peso do tudo [kgf/m]. area metal [cm2]. densidade do tubo [kg/m3].
         resultado = area_metal * pow(0.01, 2) * densidade
         return resultado
 
@@ -259,17 +266,17 @@ class A1Vao:
         densidade_isolamento = self.carrega_densidade_isolamento()
         valor_criterio_flecha = self.carrega_criterio_flecha()
 
-        # Checagens
-        if self.material == 'FRP' and '#' not in self.sch:
-            print('Erro')
+        # Checagens.
+        if (self.material == 'FRP' and '#' not in self.sch) or (self.material != 'FRP' and '#' in self.sch):
+            raise Exception('Combinação inexistente no banco de dados, revise o SCH')
 
         conexao = self.conexao_banco()
 
-        # Carrega dados da tubulação do banco de dados
+        # Carrega dados da tubulação do banco de dados.
         norma_dimensional, nps, dn, od, sch, wall, wpe = self.carrega_dados(conexao)
 
         # Carrega as propriedades do banco de dados
-        if material == 'FRP':
+        if self.material == 'FRP':
             conexao = self.conexao_banco()
             densidade_manta, modulo_elasticidade_manta, tensao_ruptura_manta, densidade_tecido, modulo_elasticidade_tecido, tensao_ruptura_tecido = self.carrega_propriedades_frp(conexao)
         else:
@@ -292,13 +299,13 @@ class A1Vao:
         momento_resistente = self.calcula_momento_resistente(momento_inercia, od)
 
         # PROPRIEDADES MECÂNICAS - LÂMINAS FRP
-        if material == 'FRP':
+        if self.material == 'FRP':
             quant_total_laminas_estruturais = self.calcula_quant_total_laminas_estruturais(espessura)
             quant_laminas_tecido = self.calcula_quant_laminas_tecido(quant_total_laminas_estruturais)
             quant_laminas_manta = self.calcula_quant_laminas_manta(quant_total_laminas_estruturais)
 
         # PROPRIEDADES MECÂNICAS
-        if material == 'FRP':
+        if self.material == 'FRP':
             densidade = self.calcula_densidade_frp(quant_laminas_tecido, densidade_tecido, quant_laminas_manta, densidade_manta)
             # calcula e converte o módulo de elasticidade de kgf / cm2 para MPa
             modulo_elasticidade = self.calcula_modulo_elasticidade_frp(quant_laminas_tecido, modulo_elasticidade_tecido, quant_laminas_manta, modulo_elasticidade_manta)
@@ -350,26 +357,27 @@ class A1Vao:
         resultado = {'Espessura': espessura,
                      'Área vazia': area_vazia,
                      'Área metal': area_metal,
-                     'Momento de inércia': momento_inercia,
                      'Momento resistente': momento_resistente,
                      'Peso fluido': peso_fluido,
                      'Peso tubo': peso_tubo,
                      'Peso isolamento': peso_isolamento,
-                     'Peso total': peso_total_com_isolamento,
                      'Relação OD/Wall': relacao_od_wall,
                      'Vão critério tensão': vao_max_criterio_tensao,
                      'Vão critério flecha': vao_max_criterio_flecha,
                      'Vão entre suportes': vao_maximo,
                      'Flecha meio vão': flecha_meio_vao,
-                     'Carga em cada apoio': carga_cada_apoio}
-
+                     'Carga em cada apoio': carga_cada_apoio,
+                     # os valores abaixo serão usados no método calcula_vao_flecha_carga_usuario()
+                     'modulo_elasticidade': modulo_elasticidade,
+                     'Momento de inércia': momento_inercia,
+                     'Peso total': peso_total_com_isolamento}
         return resultado
 
-    def calcula_vao_flecha_carga_usuario(self, vao_usuario, peso_total, modulo_elasticidade, momento_inercia):
+    def calcula_vao_flecha_carga_usuario(self, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia):
         # VÃO, FLECHA E CARGAS NOS APOIOS - VALORES USUÁRIO
-        flecha_meio_vao_usuario = self.calcula_flecha_meio_vao(vao_usuario, peso_total,
+        flecha_meio_vao_usuario = self.calcula_flecha_meio_vao(vao_usuario, peso_total_com_isolamento,
                                                                modulo_elasticidade, momento_inercia)
-        carga_cada_apoio_usuario = self.calcula_carga_cada_apoio(vao_usuario, peso_total)
+        carga_cada_apoio_usuario = self.calcula_carga_cada_apoio(vao_usuario, peso_total_com_isolamento)
         resultado = {'Vão entre suportes usuário': vao_usuario,
                      'Flecha meio vão usuário': flecha_meio_vao_usuario,
                      'Carga em cada apoio usuário': carga_cada_apoio_usuario}
@@ -377,30 +385,25 @@ class A1Vao:
 
 
 #  TESTE INPUTS DO USUÁRIO - INÍCIO
-material = 'FRP'             # Teste, posteriormente vai ter uma lista com os materiais disponíveis
-temperatura = 316               # Teste, posteriormente vai ser input do usuário
+material = 'FRP'                # Teste, posteriormente vai ter uma lista com os materiais disponíveis
+temperatura = 149               # Teste, posteriormente vai ser input do usuário
 nps = 10                        # Teste, posteriormente vai ser input do usuário
-sch = '10S'                    # Teste, posteriormente vai ser input do usuário
+sch = '100#'                    # Teste, posteriormente vai ser input do usuário
 fluido = 'Líquido'              # Teste, posteriormente poderá ser input do usuário ou água (1000) ou gás (0)
 isolamento = 'Lã de rocha - 60' # Teste, posteriormente vai ter uma lista com as opções e input do usuário
 espessura_corrosao = 2          # Teste, posteriormente vai ser input do usuário
 espessura_isolamento = 150      # Teste, posteriormente vai ser input do usuário
 criterio_flecha = 'DN ≥ 2"'     # Teste, posteriormente vai ter uma lista com as opções e input do usuário
 
-densidade_fluido_usuario = None
+densidade_fluido_usuario = 1350
 densidade_isolamento_usuario = None
-sobrecarga_distribuida = 0
+sobrecarga_distribuida = 2
 valor_flecha_usuario = None
 #  TESTE INPUTS DO USUÁRIO - FIM
 
-A1Vao(temperatura, fluido, densidade_fluido_usuario, material, espessura_corrosao, isolamento,
-      densidade_isolamento_usuario, espessura_isolamento, criterio_flecha, valor_flecha_usuario, nps, sch,
-      sobrecarga_distribuida).rodar_programa()
+A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
+      densidade_fluido_usuario, densidade_isolamento_usuario, sobrecarga_distribuida, valor_flecha_usuario).rodar_programa()
 
-vao_usuario = 1
-peso_total = 1
-modulo_elasticidade = 1
-momento_inercia = 1
-print(A1Vao(temperatura, fluido, densidade_fluido_usuario, material, espessura_corrosao, isolamento,
-      densidade_isolamento_usuario, espessura_isolamento, criterio_flecha, valor_flecha_usuario, nps, sch,
-      sobrecarga_distribuida).calcula_vao_flecha_carga_usuario(vao_usuario, peso_total, modulo_elasticidade, momento_inercia))
+# Chama o método "calcula_vao_flecha_carga_usuario()" para calcular a flecha e a carga em cada apoio a partir do valor de vão fornecido pelo usuário
+A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
+      sobrecarga_distribuida).calcula_vao_flecha_carga_usuario(vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
