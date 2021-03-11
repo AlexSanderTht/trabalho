@@ -38,6 +38,8 @@ class Table:
             return TbPipeFlex(data, conn)
         elif table_name == 'TbSystemFlexTime':
             return TbSystemFlexTime(data, conn)
+        elif table_name == 'TbLmt':
+            return TbLmt(data, conn)
         else:
             return None
 
@@ -114,6 +116,9 @@ class TbPipePart(Query):
         query = f"UPDATE tb_pipe_part SET tb_pipe_part.tb_pp_status= 0 FROM {query_1}"
         self.execute(query)
 
+    def update_status_pipe_one(self):
+        query = f"UPDATE tb_pipe_part SET tb_pipe_part.tb_pp_status= 1 WHERE tb_pp_id = {self.id}"
+        self.execute(query)
 
 class TbPipePartTime(Query):
 
@@ -219,7 +224,24 @@ class TbGreenDocs(Query):
         return dict_data
 
 class TbLmt(Query):
-    pass
+
+    def __init__(self, data, conn):
+        self.connector = conn
+        self.primary_key = 'tb_lmt_id'
+        self.unique_keys = ['tb_lmt_id_pp' , 'tb_lmt_code']
+        self.table = 'tb_lmt'
+        self.default_keys = ['tb_lmt_id', 'tb_lmt_id_pp', 'tb_lmt_code', 'tb_lmt_description', 'tb_lmt_un',
+                             'tb_lmt_dimension', 'tb_lmt_total_qty', 'tb_lmt_total_weght']
+        self.table_son = {}
+        self.data = self.check_keys(data)
+        self.id = self.get_element_id()
+        self.inner_tables = 'tb_lmt INNER JOIN tb_pipe_part ON tb_lmt.tb_lmt_id_pp = tb_pipe_part.tb_pp_id '
+
+    @staticmethod
+    def create_dict(pipe_id, code, description, un, dimension, total_qty, total_weght):
+        return {'tb_lmt_id_pp': pipe_id, 'tb_lmt_code': code, 'tb_lmt_description': description, 'tb_lmt_un': un,
+                             'tb_lmt_dimension': dimension, 'tb_lmt_total_qty': total_qty, 'tb_lmt_total_weght': total_weght}
+
 
 class TbPipeFlex(Query):
     def __init__(self, data, conn):
@@ -418,8 +440,6 @@ class Person:
     def initials_to_cpf(initials, login):
         #print(initials,login, sep='----')
         conn_intranet = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
-        if login == 'Not Controlled':
-            print("OI")
         con_q = Query(conn_intranet)
 
         query = f"SELECT tb_cg_cpf FROM tb_cadastro_geral " \

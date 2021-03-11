@@ -105,8 +105,7 @@ class Pipe:
 
         self.__list_suffix = list()
         index = self.__position_spec + 1
-        if self.tag == '3120-LC-5003-1/2-15H20':
-            print('oi')
+
         while index < len(self.__tag_list):
             self.__list_suffix.append(self.__tag_list[index])
             index += 1
