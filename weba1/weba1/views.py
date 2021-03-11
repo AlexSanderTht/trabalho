@@ -530,10 +530,10 @@ def a1_hub_worload(requests):
                                         for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
             nw = datetime.now()
-            if not(requests.session.get('context')):  # Se não houver registro da semana inicial
+            if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
                 week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
                 ano = nw.year
-                requests.session['context'] = {'week_ini': week_init,'ano_ini':ano}
+                requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
             else:  # Caso haja
                 ano = requests.session.get('context')['ano_ini']
                 week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
@@ -568,11 +568,12 @@ def a1_hub_worload_wl(requests):
             elif requests.POST.getlist('init'):
                 dts = requests.POST.getlist('init')[0].split('-')
                 week_sel = {'wk': int(datetime.date(datetime(int(dts[0]), int(dts[1]), int(dts[2]))).strftime("%V"))}
-                requests.session['context'] = {'semana_ini': week_sel}  # Grava na sessão a semana inicial selecionada
+                # Grava na sessão a semana inicial selecionada
+                requests.session['context'] = {'semana_ini': week_sel, 'ano_ini': datetime.now().year}
 
             elif requests.POST.get('dict_wl'):
-                dados = loads(requests.POST.get('dict_wl'))['id_cg'] # decodifica o json recebido em dict_wl
-                Workload.insere_horas(dados[3],dados[0],dados[2],datetime.now().year,dados[1]) # Cadastra no banco de workloads
+                dados = loads(requests.POST.get('dict_wl'))['id_cg']  # decodifica o json recebido em dict_wl
+                Workload.insere_horas(dados[3], dados[0], dados[2], datetime.now().year, dados[1])  # Cadastra no banco de workloads
 
     return render(requests, 'a1hub_workload.html')
 
@@ -604,6 +605,6 @@ def a1_hub_dash(requests):
 
 def a1_hub_powerbi(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea','doc','gestores'):
+    if user_info[2] in ('sea', 'doc', 'gestores'):
         return render(requests, 'a1hub_powerbi.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')

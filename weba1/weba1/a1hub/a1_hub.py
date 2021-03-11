@@ -180,7 +180,7 @@ class A1Hub(Task):
                     horas_os.append(0) #Recebe zero se não há horas na os em questão
 
             #Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
-            list_wl_dash.append({'name':pessoa,'data':horas_os})
+            list_wl_dash.append({'name': pessoa, 'data': horas_os})
 
         self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
         return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
@@ -221,21 +221,25 @@ class A1Hub(Task):
                               for os in rel_wl if os[2] == id_ps] for id_ps in id_p_lanc}
         for os in os_lanc: #Varre todas as os lançadas aos colaboradores em questão
             # Relação de pessoas com wl lançado para aquele gestor naquelas semanas e mesma os do loop
-            horas_lanc_os_r = [sum([dt[1] if (dt and dt[0] == os) else 0 for dt in horas_os_p[id_p]]) for id_p in id_p_lanc]
+            horas_lanc_os_r = [sum([dt[1]/2.5 if (dt and dt[0] == os) else 0 for dt in horas_os_p[id_p]]) for id_p in id_p_lanc]
             # Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
             list_wl_lanc.append({'name': self.dict_os[os], 'data': horas_lanc_os_r})
 
         nome_dict = {v: k for k, v in self.dict_nomes.items()}  # Dicionário invertido chave é nome e valor é id
         os_dict = {v: k for k, v in self.dict_os.items()}  # Dicionário invertido chave é nome e valor é id
+        todas_os = all_os + [self.dict_os[o] for o in os_lanc]  # Une todas as os da ficha tempo com as do workload
 
-        #Cria lista com as horas de cada os para geração do gráfico individual por pessoa
+        # Cria lista com as horas de cada os para geração do gráfico individual por pessoa
         wl_os = {pss: [{'name': os, 'data': [self.soma_h(dt[id_cg].query(f'Colaborador=="{pss}"').query(f'OS=="{os}"')['Horas Apontadas']),
-                                             sum([d[1] if d and d[0] == os_dict[os] else 0 for d in horas_os_p[nome_dict[pss]]])/2.5]} if int(nome_dict[pss]) in id_p_lanc else
-                       {'name': os, 'data': [self.soma_h(dt[id_cg].query(f'Colaborador=="{pss}"').query(f'OS=="{os}"')['Horas Apontadas']), 0]} for os in all_os] for pss in pessoas}
+                                             sum([d[1] if (d and d[0] == os_dict[os]) else 0 for d in horas_os_p[nome_dict[pss]]])/4]} if int(nome_dict[pss]) in id_p_lanc else
+                       {'name': os, 'data': [self.soma_h(dt[id_cg].query(f'Colaborador=="{pss}"').query(f'OS=="{os}"')['Horas Apontadas']), 0]} for os in todas_os] for pss in pessoas}
+
+        #Remove os não lançadas do dicionário acima e aloca em outro dicionário
+        wl_final = {p: [v for v in list_dicts if v['data'] != [0, 0]] for p, list_dicts in wl_os.items()}
 
         self.con_intra.close() #Fecha as conexões com a intranet antes de retornar
         return {'series': list_wl_dash, 'os_trab': all_os, 'pess': pessoas, 's_wl': list_wl_lanc, 'p_wl': nomes_wl,
-                'wl_os': wl_os, 'dict_nomes': nome_dict}
+                'wl_os': wl_final, 'dict_nomes': nome_dict}
 
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.cons_ft')

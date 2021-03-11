@@ -299,7 +299,7 @@
                 }
                 };
 
-                form.insertAdjacentHTML('afterend', `<div id = ${id_graph}></div><br><br>`);
+                form.insertAdjacentHTML('afterend', `<div id = ${id_graph}></div>`);
 
                 var chart = new ApexCharts(document.querySelector('#'+id_graph), options);
                 chart.render();
@@ -309,7 +309,7 @@
             form_graph(serie_wl,cat_wl,"Grafico_wl",'Workload planejado para a equipe no período selecionado',650); //Gráfico do workload
 
             for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
-                form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Workload de ${nome}`,250);
+                form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Workload de ${nome}`,180);
             }
 
         </script>
