@@ -3,9 +3,9 @@
 class DilatacaoLinear:
 
     #lista de materiais que podem ser escolhidos
-    list_mat = ['AÇO CARBONO', 'BAIXA LIGA', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)',
+    list_mat = ['AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)',
                 'AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)',
-                'SMO 254']
+                'SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22']
 
     def __init__(self, temp_ambiente, temp_design, temp_ope, material, lx, ly, lz):
         self.temp_ambiente = temp_ambiente
@@ -47,21 +47,18 @@ class DilatacaoLinear:
 
     def data_base(self):
 
-        # LISTAS DOS COEFICIENTES SEPARADOS POR GRUPOS (coeficientes de dilatação retirados do CAESAR II)
+        # LISTAS DOS COEFICIENTES SEPARADOS POR GRUPOS (coeficientes de dilatação retirados da ASME B31.3/CAESAR II/Datasheets)
         list_group1 = [9.9, 10.7, 11.1, 11.5, 11.8, 11.9, 12.1, 12.3, 12.4, 12.6, 12.7, 12.9, 13, 13.2, 13.3]
-        list_group2 = [10.8, 11.7, 12.0, 12.6, 12.8, 13, 13.1, 13.2, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 14]
         list_inox1 = [13.5, 14.3, 14.7, 15.3, 15.6, 15.9, 16.2, 16.4, 16.6, 16.8, 17, 17.2, 17.4, 17.5, 17.7]
         list_inox2 = [12.8, 13.6, 14.1, 14.7, 15, 15.2, 15.4, 15.6, 15.7, 15.9, 16, 16.1, 16.3, 16.4, 16.5]
         list_titanium = [8.2, 8.2, 8.2, 8.3, 8.4, 8.5, 8.5, 8.6, 8.6, 8.6, 8.7, 8.7, 8.7, 8.8, 8.8]
         list_duplex = [13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13.5, 13.625, 13.75, 13.875, 14]
         list_SMO = [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16.125, 16.25, 16.375, 16.5]
+        list_P91 = [9, 9.8, 10.1, 10.5, 10.6, 10.7, 10.9, 11, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7]
+
 
         if self.material == 'AÇO CARBONO':
             list_escolhida = list_group1[:]
-            return list_escolhida
-
-        elif self.material == 'BAIXA LIGA':
-            list_escolhida = list_group2[:]
             return list_escolhida
 
         elif self.material == 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)':
@@ -82,6 +79,14 @@ class DilatacaoLinear:
 
         elif self.material == 'SMO 254':
             list_escolhida = list_SMO[:]
+            return list_escolhida
+
+        elif self.material == 'A355 gr. P91':
+            list_escolhida = list_P91[:]
+            return list_escolhida
+
+        elif self.material == 'A335 gr. P11/P22':
+            list_escolhida = list_group1[:]
             return list_escolhida
 
     def rodar_programa(self):
@@ -129,7 +134,8 @@ class DilatacaoLinear:
             'Dilatação Operação δy=': dilatacao_2[1],
             'Dilatação Operação δz=': dilatacao_2[2],
         }
-#AÇO CARBONO', 'BAIXA LIGA', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)', 'AÇO INOX (309, 310, 315, XM-19)','TITÂNIO'
+
+#'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
 
 
-DilatacaoLinear(21, 230, 210, 'SMO 254', 20, 30, 50).rodar_programa()
+DilatacaoLinear(21, 190, 165, 'A335 gr. P11/P22', 20, 30, 50).rodar_programa()
