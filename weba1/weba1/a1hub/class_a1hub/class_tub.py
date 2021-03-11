@@ -47,11 +47,13 @@ class Pipe:
         status = Table.create_table(
             {'tb_st_type_of_ctrl': type_of_ctrl, 'tb_st_discipline': self.discipline, 'tb_st_work_status': self.status},
             'TbStatus')
-        print(status.id)
+
         return status.id
 
+
+
     def __init__(self, tag_str, os_id, person=None, num_doc=None, Status=None, Date=None, discipline=None):
-        print(tag_str)
+
         if type(tag_str) == str:
             self.__list = tag_str.split('-')  # aqui splita a linha
             self.__len_tag = len(self.__list)
@@ -103,8 +105,7 @@ class Pipe:
 
         self.__list_suffix = list()
         index = self.__position_spec + 1
-        if self.tag == '3120-LC-5003-1/2-15H20':
-            print('oi')
+
         while index < len(self.__tag_list):
             self.__list_suffix.append(self.__tag_list[index])
             index += 1
@@ -113,6 +114,13 @@ class Pipe:
         if (len(self.suffix) > 10):  # seo sufixo for maior do que 10 caracteres então a tag é inválida
             #arc_error_report(arc.split('.')[0], TAG_STR + "/ sufixo Inválido")
             raise ValueError("Sufixo inválido")
+
+
+        self.Date = None
+        self.discipline = None
+
+        self.status_id = None
+        self.num_doc = None
 
         if person:
             self.person = person
@@ -131,6 +139,18 @@ class Pipe:
             self.num_doc = num_doc
 
 
+    def select_id_pipe(self):
+        tb_pipe_main_dict = Table.create_table({}, 'TbPipeMain').create_dict(self.area, self.fluid, self.sequential,
+                                                                             self.__type, self.tb_list_pipe_id,
+                                                                             self.os_id)
+        pipe_main = Table.create_table(tb_pipe_main_dict, 'TbPipeMain')
+
+        tb_pipe_part_dict = Table.create_table({}, 'TbPipePart').create_dict(pipe_main.id, self.diameter, self.spec,
+                                                                             self.suffix,
+                                                                             self.tag, self.num_doc)
+        pipe_part = Table.create_table(tb_pipe_part_dict, 'TbPipePart')
+        return (pipe_main.id, pipe_part.id)
+
     def __str__(self):
         return self.area+'-'+self.fluid+'-'+self.sequential+'-'+self.diameter+'-'+self.spec+'-'+self.suffix
 
@@ -146,7 +166,9 @@ class Pipe:
 
         if not pipe_part.id:
             pipe_part.create_insert()
+
         pipe_part.update_status_pipe_one()
+
         last_state = Table.create_table({}, 'TbPipePartTime').select_last_status(pipe_part.id)
 
         if last_state != self.status_id:
@@ -246,7 +268,7 @@ class Tubulacao:
 
             if (item == 'RELATORIO_TUB') & (not arquivo.id):  # se o arquivo do report é de tubulação e ele ainda não foi inserido no banco então eu insiro
                 print(arc)
-
+                print(datetime.now())
                 day = (arc.split('-')[-1]).split('.')[0]
                 month = month_string_to_number(arc.split('-')[-2])
                 year = arc.split('-')[-3]

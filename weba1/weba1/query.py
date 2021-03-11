@@ -215,17 +215,18 @@ class Query:
         return data
 
 class Table:
-    def __init__(self, table_name):
-        if table_name == 'Table1':
-            table = self.Table1
-        self.table = table    
-
+    con = 'abc'
     class Table1(Query):
         def __init__(self, data):
             self.data = data
+            self.connector = Table.con
             
         @staticmethod
-        def create_dict(values):
+        def create_dict(a='NULL', b='NULL', c='NULL', **kwargs):
+            if kwargs.get('values'):
+                values = kwargs['values']
+            else:
+                values = (a, b, c)
             keys = ('a', 'b', 'c')
             return dict(zip(keys, values))
         
