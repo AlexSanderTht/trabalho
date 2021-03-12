@@ -4,13 +4,14 @@ import pyodbc
 
 class DimensionamentoLira:
 
-    # LISTAS INPUTS
+    # Lista de inputs
     list_diametro = [2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 26, 28, 30, 32]
     list_mat = ["AÇO CARBONO", "AÇO INOX (304, 305, 316, 317, 321, 347, 348)", "AÇO INOX (309, 310, 315, XM-19)",
                 "TITÂNIO", "BAIXA LIGA"]
     list_sch = ["STD", "XS", "XXS", "5S", "10", "10S", "20", "20S", "30", "40", "40S", "60", "80", "100", "120", "160"]
-    list_fluido = ["Liquido (1 g/cm^3)", "Gás (0 g/cm^3)"]
+    list_fluido = ["Líquido (1 g/cm^3)", "Gás (0 g/cm^3)"]
 
+    # Variáveis inputadas
     def __init__(self, diametro, temperatura, material_tub, comprimento_trecho_reto, schedule, densidade_fluido):
         self.diametro = diametro
         self.temperatura = temperatura
@@ -19,6 +20,7 @@ class DimensionamentoLira:
         self.schedule = schedule
         self.densidade_fluido = densidade_fluido
 
+    # Carregar banco de dados
     def carregar_dados(self):
 
         conexao = pyodbc.connect('DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; UID=root; PWD=1234; DATABASE=dados')
@@ -39,7 +41,7 @@ class DimensionamentoLira:
         finally:
             cursor.close()
 
-    # ALOCAÇÃO DA TEMPERATURA DENTRO DOS VETORES
+    # Alocação da temperatura dentro dos vetores
     def aloc_temp(self, list_coef_temp):
         stop = 0
         auxiliar = 0
@@ -50,7 +52,7 @@ class DimensionamentoLira:
                 stop = 1
         return auxiliar
 
-    # ESCOLHA DE QUAL LISTA DE COEFICIENTES USAR
+    # Escolha do coeficiente de dilatação a se utilizado
     def lista_coefic_use(self, list_group1, list_inox1, list_inox2, list_titanium, list_group2):
         if self.material_tub == "AÇO CARBONO":
             list_mat_use = list_group1
@@ -64,12 +66,12 @@ class DimensionamentoLira:
             list_mat_use = list_group2
         return list_mat_use
 
-    # INTERPOLAÇÃO DE TRÊS LINHAS LINEAR
+    # Interpolação linear
     def interpol(self, emaior, emedio, emenor, dmaior, dmenor):
         interpol_result = dmaior - (((emaior - emedio) / (emaior - emenor)) * (dmaior - dmenor))
         return interpol_result
 
-    # CALCULO DILATAÇÃO E MAXIMO DE DESLOCAMENTO POR DIAMETRO
+    # Cálculo de dilatação térmica e máximo de deslocamento por diâmetro
     def calc_dilat(self, coef_term):
         dilat_term = coef_term * (self.temperatura - 21) * self.comprimento_trecho_reto
         if self.diametro == 2:
@@ -108,7 +110,7 @@ class DimensionamentoLira:
             limite_dilat = 276.8
         return dilat_term, limite_dilat
 
-    # DIMENSIONAMENTO DA LIRA
+    # Dimensionamento da lira
     def dimensinamento_liras(self, dilat_term, atrito, adm):
         lira = 0
         react_anc_term = 10_000
@@ -1725,7 +1727,7 @@ class DimensionamentoLira:
         soma = react_anc_term + atrito
         return lira, react_anc_term, soma, k1
 
-    # ENTRAR COM VARIÁVEIS PARA ITERAÇÃO
+    # Entrar com variáveis para iteraçãoc (com admissíveis por diâmetro)
     def preparacao_iteracao(self):
         atrito = 0
         if self.diametro == 2 or self.diametro == 3 or self.diametro == 4 or self.diametro == 6:
@@ -1744,7 +1746,7 @@ class DimensionamentoLira:
         cont1 = 0
         return k1, h1, cont1, lira, react_anc_term, soma, adm, atrito
 
-    # CORRESPONDER OS DADOS INPUTADOS COM O BANCO DE DADOS
+    # Corresponder os dados inputados com leitura de banco de dados
     def corresp_codigos(self, lira):
         if self.material_tub == "AÇO CARBONO":
             material_banco = "Aço Carbono".strip()
@@ -1764,14 +1766,14 @@ class DimensionamentoLira:
 
         comprimento_lira1 = float(lira / 1000) * 0.2
 
-        if self.densidade_fluido == "Liquido (1 g/cm^3)":
+        if self.densidade_fluido == "Líquido (1 g/cm^3)":
             dens_fluido_lista1 = 1.0
         else:
             dens_fluido_lista1 = 0.0
 
         return material_banco, temperatura_banco_dados, comprimento_lira1, dens_fluido_lista1, nps1, sch1
 
-    # BUSCA NO BANCO DE DADOS
+    # Busca no banco de dados
     def buscabancodados(self, dados_planilha_vao1, material_banco, temperatura_banco_dados, dens_fluido_lista1, h1,
                         nps1, sch1):
 
@@ -1793,7 +1795,7 @@ class DimensionamentoLira:
 
         return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1, h1
 
-    # CALCULA O NUMERO DE SUPORTES
+    # Cálculo do número de suportes no trecho reto
     def calculonumerosuportes(self, vao_suportes, h1):
         if h1 is False:
             if self.comprimento_trecho_reto <= vao_suportes:
@@ -1807,7 +1809,7 @@ class DimensionamentoLira:
             nsuportes = 0
             return nsuportes
 
-    # CALCULA O NUMERO DE APOIOS
+    # Cálculo do número de apoios
     def calculonumeroapoios(self, vao_suportes, nsup, h1):
         if h1 is False:
             if self.comprimento_trecho_reto <= vao_suportes:
@@ -1820,17 +1822,17 @@ class DimensionamentoLira:
             apoios = 0
             return apoios
 
-    # CALCULA A CARGA DE ATRITO DEVIDO À LIRA
+    # Cálculo da carga devido ao atrito nos suportes na lira
     def calculocargalira(self, complira, pesototal):
         cargalira = pesototal * complira * 2
         return cargalira
 
-    # CALCULA A CARGA DEVIDO AO ATRITO NA ANCORAGEM
+    # Cálculo da carga devido ao atrito total na ancoragem
     def calculocargaancoragem(self, napoios, cargaporapoio, cargalira):
         carga = (cargalira + (napoios * cargaporapoio)) * 0.3 / 2
         return carga
 
-    # SOMA A CARGA TERMICA COM A CARGA DEVIDO AO ATRITO NA ANCORAGEM
+    # Soma a carga térmica com a carga devido ao atrito na ancoragem
     def somaancoragem(self, carg_anc, react_anc_term, contad, adm1):
         atrito = carg_anc / 10
         soma = atrito + react_anc_term
@@ -1856,7 +1858,7 @@ class DimensionamentoLira:
         # Alocação da temperatura dentro dos vetores
         aux1 = self.aloc_temp(list_coef_temp)
 
-        # Escolha de qual lista de coeficientes usar
+        # Escolha do coeficiente de dilatação a se utilizado
         list_mat_use = self.lista_coefic_use(list_group1, list_inox1, list_inox2, list_titanium, list_group2)
 
         # Interpolação da temperatura
@@ -1902,23 +1904,26 @@ class DimensionamentoLira:
                 # Faz a soma das cargas de atrito e térmico
                 soma, cont = self.somaancoragem(carga_ancoragem, REACT_ANC_TERM, cont, adm)
 
-        # print("\nCoeficiente de dilatação térmica calculado = " + str(round(coef_term, 5)) + " mm/(m.°C)")
-        # print("\nDilatação térmica calculada = " + str(round(dilat_term, 2)) + " mm")
-        # print("\nComprimento da lira quadrada = " + str(LIRA) + " mm")
-        # print("\nReação térmica na ancoragem = " + str(round(REACT_ANC_TERM, 2)) + " kgf\n")
-        # print('Vão entre suportes = {:.1f} m'.format(vao_suportes) + "\n")
-        # print('Número de suportes = {}'.format(numero_suportes) + "\n")
-        # print('Número de apoios = {}'.format(numero_apoios) + "\n")
-        # print('Peso por apoio = {:.1f} kgf'.format(carga_por_apoio / 10) + "\n")
-        # print('Carga devido ao atrito na ancoragem = {:.1f} kgf'.format(carga_ancoragem / 10) + "\n")
-        # print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf")
+        else:
+            raise Exception("Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor. Ex. 2 Liras => Trecho reto / 2")
+
+        print("\nCoeficiente de dilatação térmica calculado = " + str(round(coef_term, 5)) + " mm/(m.°C)")
+        print("\nDilatação térmica calculada = " + str(round(dilat_term, 2)) + " mm")
+        print("\nComprimento da lira quadrada = " + str(LIRA) + " mm")
+        print("\nReação térmica na ancoragem = " + str(round(REACT_ANC_TERM, 2)) + " kgf\n")
+        print('Vão entre suportes = {:.1f} m'.format(vao_suportes) + "\n")
+        print('Número de suportes = {}'.format(numero_suportes) + "\n")
+        print('Número de apoios = {}'.format(numero_apoios) + "\n")
+        print('Peso por apoio = {:.1f} kgf'.format(carga_por_apoio / 10) + "\n")
+        print('Carga devido ao atrito na ancoragem = {:.1f} kgf'.format(carga_ancoragem / 10) + "\n")
+        print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf")
 
 
-# diametrot = 10
-# temperaturat = 150
-# materialt = "Aço Carbono"
-# comprimentot = 40
-# schet = "10S"
-# denst = "Gás (0 g/cm^3)"
+diametrot = 10
+temperaturat = 120
+materialt = "AÇO INOX (304, 305, 316, 317, 321, 347, 348)"
+comprimentot = 70
+schet = "10S"
+denst = "Líquido (1 g/cm^3)"
 
 DimensionamentoLira(diametrot, temperaturat, materialt, comprimentot, schet, denst).main()
