@@ -1,10 +1,10 @@
 import pandas as pd
 import string
 from os import path as ospath
+from django.utils import timezone
 
 from ..tables import Table
-from datetime import datetime
-
+from .class_tub import Pipe
 """
 tb_system_flex = Planilha Sistemas
 tb_sf_id
@@ -90,7 +90,29 @@ class Flexibilidade:
             columns_list += [default_columns[i] for i in range(first_idx, last_idx+1)]
         return columns_list
     
-    def import_work_and_system(self, flex_data):
+    def get_pipe_part_id(self, tag_str):
+        """
+        Obtém o id de pipe part por meio da tag informada.
+
+        Parameters
+        ----------
+        tag_str : str
+            String com a tag do pipe.
+
+        Returns
+        -------
+        pipe_part_id : int
+            Id do pipe.
+
+        """
+        try:
+            pipe = Pipe(tag_str, self.os_id)
+            pipe_part_id = pipe.select_id_pipe()[1]
+        except:
+            pipe_part_id = 'NULL'
+        return pipe_part_id
+
+    def import_system_and_work(self, flex_data):
         """
         Insere no banco as inforações de system flex e work system flex.
 
@@ -116,10 +138,10 @@ class Flexibilidade:
         # Colunas para tb_system_flex
         dict_rename = {}
         system_flex_columns = ('B', 'A', 'P')
-        system_flex_dict = Table.TbSystemFlex.create_dict(columns=system_flex_columns)
+        system_flex_dict = Table.TbSystemFlex.create_dict(values=system_flex_columns)
         # Colunas para tb_work_system_flex
         work_system_flex_columns = ('X', 'N', 'C', 'D', 'E', 'F', 'O', 'H', 'Q', 'R', 'S', 'U', 'T', 'V', 'W')
-        work_system_flex_dict = Table.TbWorkSystemFlex.create_dict(columns=work_system_flex_columns)
+        work_system_flex_dict = Table.TbWorkSystemFlex.create_dict(values=work_system_flex_columns)
         # Inverte a chave e o valor.   
         dict_rename.update(system_flex_dict) 
         dict_rename.update(work_system_flex_dict) 
@@ -147,7 +169,8 @@ class Flexibilidade:
         df.rename(columns={'tb_sf_id':'tb_wsf_id_sf'}, inplace=True)  
         df['tb_wsf_id '] = [Table.TbWorkSystemFlex(row.to_dict()).create_insert()[1]
                             for index, row in df[work_system_flex_dict.keys()].iterrows()]
-        df.rename(columns={'tb_wsf_id_sf':'tb_sf_id'}, inplace=True)
+        status = f'foram inseridos {len(df)} dados em system_flex e work_system_flex'
+        return status
     
     
     def import_time_and_pipe(self, flex_data):
@@ -178,10 +201,10 @@ class Flexibilidade:
         # Colunas para tb_pipe_flex
         dict_rename = {}
         pipe_flex_columns = ('C', 'D2', 'D', 'E', 'G', 'F', 'H', 'I', 'J')
-        pipe_flex_dict = Table.TbPipeFlex.create_dict(columns=pipe_flex_columns)
+        pipe_flex_dict = Table.TbPipeFlex.create_dict(values=pipe_flex_columns)
         # Colunas para tb_system_flex_time
         system_flex_time_columns = ('K', 'C', 'K2')
-        system_flex_time_dict = Table.TbSystemFlexTime.create_dict(columns=system_flex_time_columns)
+        system_flex_time_dict = Table.TbSystemFlexTime.create_dict(values=system_flex_time_columns)
 
         # Inverte a chave e o valor.   
         dict_rename.update(pipe_flex_dict) 
@@ -193,7 +216,8 @@ class Flexibilidade:
         
         # Obtém o id dos status.
         status_keys = {x for x in df2['tb_sft_id_st']}
-        status_ids = {status_key:Table.TbStatus({'tb_st_type_of_ctrl':2, 'tb_st_discipline':'FLEXIBILIDADE', 'tb_st_work_status':status_key}).id for status_key in status_keys}
+        status_ids = {status_key:Table.TbStatus({'tb_st_type_of_ctrl':2, 'tb_st_discipline':'FLEXIBILIDADE', 'tb_st_work_status':status_key}).id
+                      for status_key in status_keys}
         
         # Obtém o id da ultima revisão do sistema de flexibilidade
         system_flex_keys = {x for x in df2['tb_sft_id_sf']}
@@ -202,13 +226,13 @@ class Flexibilidade:
                                    key=lambda x: x[1])[0] for key in system_flex_keys}
         # Atualiza o dataframe.  
         df2 = df2.round(3)
-        today = datetime.now().strftime('%Y%m%d')
+        today = timezone.localtime(timezone.now()).strftime('%Y%m%d')
         df2.replace("'", "`", inplace=True, regex=True)              
         df2.fillna('NULL', inplace=True)
         df2['tb_sft_id_st'] = [status_ids[x] for x in df2['tb_sft_id_st']]
         df2['tb_sft_id_sf'] = [system_flex_ids[x] for x in df2['tb_sft_id_sf']]
         df2['tb_sft_time_update'] = [today for x in range(len(df2))]
-        df2['tb_pf_id_pp'] = ['NULL' for x in df2['tb_pf_id_pp']] # corrigir o id_pp
+        df2['tb_pf_id_pp'] = [self.get_pipe_part_id(x) for x in df2['tb_pf_id_pp']]
         
         # Cadastra system_flex_time
         system_flex_time_ids = {row['tb_sft_id_st']: Table.TbSystemFlexTime(row.to_dict()).create_insert()[1]
@@ -219,3 +243,5 @@ class Flexibilidade:
         df2.rename(columns={'tb_sft_id_sf':'tb_pf_id_sf'}, inplace=True)    
         df2['tb_pf_id'] = [Table.TbPipeFlex(row.to_dict()).create_insert()[1]
                           for index, row in df2[pipe_flex_dict.keys()].iterrows()]
+        status = f'foram inseridos {len(df2)} dados em system_flex_time e pipe_flex'       
+        return status

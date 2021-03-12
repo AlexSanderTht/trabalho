@@ -7,8 +7,7 @@ from pathlib import Path
 
 #from datetime import datetime, timedelta
 
-from weba1.weba1.a1hub.tables import Table
-from weba1.weba1.a1hub.tables import Person
+from ..tables import Table, Person
 
 #from django.utils import timezone
 from datetime import datetime
@@ -41,12 +40,10 @@ class Pipe:
 
     def select_status_id(self):
 
-        controle = Table.create_table({'tb_toc_id_os': self.os_id}, 'TbTypeOfCtrl')
+        controle = Table.TbTypeOfCtrl({'tb_toc_id_os': self.os_id})
         type_of_ctrl = \
         controle.create_select(['tb_type_of_ctrl.tb_toc_tub'], {'tb_type_of_ctrl.tb_toc_id_os': self.os_id})[0][0]
-        status = Table.create_table(
-            {'tb_st_type_of_ctrl': type_of_ctrl, 'tb_st_discipline': self.discipline, 'tb_st_work_status': self.status},
-            'TbStatus')
+        status = Table.TbStatus({'tb_st_type_of_ctrl': type_of_ctrl, 'tb_st_discipline': self.discipline, 'tb_st_work_status': self.status})
 
         return status.id
 
@@ -94,7 +91,7 @@ class Pipe:
         self.area = self.__tag_list[self.__position_area]
         self.fluid = self.__tag_list[self.__position_fluid]
         self.sequential = self.__tag_list[self.__position_sequential]
-        self.tb_list_pipe_id = Table.create_table({}, 'TbListPipe').select_id(self.area, self.fluid, self.sequential, self.os_id)
+        self.tb_list_pipe_id = Table.TbListPipe.select_id(self.area, self.fluid, self.sequential, self.os_id)
         if self.tb_list_pipe_id:
             self.tb_list_pipe_id = self.tb_list_pipe_id[0]
         else:
@@ -140,15 +137,13 @@ class Pipe:
 
 
     def select_id_pipe(self):
-        tb_pipe_main_dict = Table.create_table({}, 'TbPipeMain').create_dict(self.area, self.fluid, self.sequential,
-                                                                             self.__type, self.tb_list_pipe_id,
-                                                                             self.os_id)
-        pipe_main = Table.create_table(tb_pipe_main_dict, 'TbPipeMain')
+        tb_pipe_main_dict = Table.TbPipeMain.create_dict(self.area, self.fluid, self.sequential,
+                                                         self.__type, self.tb_list_pipe_id, self.os_id)
+        pipe_main = Table.TbPipeMain(tb_pipe_main_dict)
 
-        tb_pipe_part_dict = Table.create_table({}, 'TbPipePart').create_dict(pipe_main.id, self.diameter, self.spec,
-                                                                             self.suffix,
-                                                                             self.tag, self.num_doc)
-        pipe_part = Table.create_table(tb_pipe_part_dict, 'TbPipePart')
+        tb_pipe_part_dict = Table.TbPipePart.create_dict(pipe_main.id, self.diameter, self.spec, 
+                                                         self.suffix, self.tag, self.num_doc)
+        pipe_part = Table.TbPipePart(tb_pipe_part_dict)
         return (pipe_main.id, pipe_part.id)
 
     def __str__(self):
@@ -156,30 +151,29 @@ class Pipe:
 
     def insert(self):
 
-        tb_pipe_main_dict = Table.create_table({}, 'TbPipeMain').create_dict(self.area, self.fluid, self.sequential, self.__type, self.tb_list_pipe_id,self.os_id)
-        pipe_main = Table.create_table(tb_pipe_main_dict, 'TbPipeMain')
+        tb_pipe_main_dict = Table.TbPipeMain.create_dict(self.area, self.fluid, self.sequential, self.__type, self.tb_list_pipe_id,self.os_id)
+        pipe_main = Table.TbPipeMain(tb_pipe_main_dict)
         if not pipe_main.id:
             pipe_main.create_insert()
-        tb_pipe_part_dict = Table.create_table({}, 'TbPipePart').create_dict(pipe_main.id, self.diameter, self.spec, self.suffix,
+        tb_pipe_part_dict = Table.TbPipePart.create_dict(pipe_main.id, self.diameter, self.spec, self.suffix,
                                                                               self.tag, self.num_doc)
-        pipe_part = Table.create_table(tb_pipe_part_dict, 'TbPipePart')
+        pipe_part = Table.TbPipePart(tb_pipe_part_dict)
 
         if not pipe_part.id:
             pipe_part.create_insert()
 
         pipe_part.update_status_pipe_one()
 
-        last_state = Table.create_table({}, 'TbPipePartTime').select_last_status(pipe_part.id)
+        last_state = Table.TbPipePartTime.select_last_status(pipe_part.id)
 
         if last_state != self.status_id:
             if str(self.person).isdigit():
-                tb_pipe_part_time = Table.create_table({}, 'TbPipePartTime').create_dict(pipe_part.id, self.Date.strftime("%Y%m%d"), self.status_id,
-                                                                                     self.person, 'NULL')
+                tb_pipe_part_time = Table.TbPipePartTime.create_dict(pipe_part.id, self.Date.strftime("%Y%m%d"), self.status_id,
+                                                                     self.person, 'NULL')
             else:
-                tb_pipe_part_time = Table.create_table({}, 'TbPipePartTime').create_dict(pipe_part.id, self.Date.strftime("%Y%m%d"),
-                                                                                         self.status_id,
-                                                                                         'NULL', self.person)
-            pipe_part_time = Table.create_table(tb_pipe_part_time, 'TbPipePartTime')
+                tb_pipe_part_time = Table.TbPipePartTime.create_dict(pipe_part.id, self.Date.strftime("%Y%m%d"),
+                                                                     self.status_id, 'NULL', self.person)
+            pipe_part_time = Table.TbPipePartTime(tb_pipe_part_time)
 
             if not pipe_part_time.id:
                 pipe_part_time.create_insert()
@@ -211,7 +205,7 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"#é o nome da linha não a ref do pipe
-        self.num_os_id = Table.create_table({'tb_os_num_os': num_os},'TbOsIntranet').id
+        self.num_os_id = Table.TbOsIntranet({'tb_os_num_os': num_os}).id
         self.person = None
         self.alternative_name = None
         self.pipe = None
@@ -230,12 +224,12 @@ class Tubulacao:
             id_os = self.num_os_id
 
             for index, row in rows.iterrows():
-                data_list = (Table.create_table({}, 'TbListPipe')).create_dict(
+                data_list = Table.TbListPipe.create_dict(
                     id_os, row[self.PID_NO], row[self.TAG_PIPE], row[self.MATERIAL],
                     row[self.TEMPERATURE_OPER], row[self.PRESSURE_OPER], row[self.TEMPERATURE_DESIGN],
                     row[self.PRESSURE_DESIGN], row[self.TYPE], row[self.REV],'NULL', row[self.SUB_DIV_1],
                     row[self.SUB_DIV_2], row[self.SUB_DIV_3])
-                table_list_pipe = Table.create_table(data_list, 'TbListPipe')
+                table_list_pipe = Table.TbListPipe(data_list)
                 try:
                     table_list_pipe.create_insert()
                 except:
@@ -257,14 +251,14 @@ class Tubulacao:
                 continue
 
         for arc in list_dirt_sort:  # pego a lista que foi ordenada la em cima e faço um for em cima dela
-            pipe_part_empty = Table.create_table({},'TbPipePart')
+            pipe_part_empty = Table.TbPipePart({})
             pipe_part_empty.update_status_pipe_zero(self.num_os_id)
             try:
                 item = arc.split('-')[0]  # faço um split no nome do arquivo para verificar a data que ele foi gerado
             except:
                 continue
-            arquivo_dict = (Table.create_table({}, 'TbNameArc')).create_dict(self.num_os_id, arc)
-            arquivo = Table.create_table(arquivo_dict, 'TbNameArc')
+            arquivo_dict = TableTbNameArc.create_dict(self.num_os_id, arc)
+            arquivo = Table.TbNameArc(arquivo_dict)
 
             if (item == 'RELATORIO_TUB') & (not arquivo.id):  # se o arquivo do report é de tubulação e ele ainda não foi inserido no banco então eu insiro
                 print(arc)

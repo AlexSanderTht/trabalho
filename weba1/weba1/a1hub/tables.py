@@ -236,7 +236,7 @@ class Table:
         def __init__(self, data):
             self.connector = Table.conn
             self.primary_key = 'tb_pf_id'
-            self.unique_keys = ['tb_pf_id_sf', 'tb_pf_tag_flex']
+            self.unique_keys = ['tb_pf_tag_flex']
             self.table = 'tb_pipe_flex'
             self.default_keys = ['tb_pf_id_sf', 'tb_pf_id_pp', 'tb_pf_tag_flex', 'tb_pf_design_temperature', 'tb_pf_design_pressure',
                                  'tb_pf_operation_temperature', 'tb_pf_operation_pressure', 'tb_pf_test_pressure', 'tb_pf_remark']
@@ -387,7 +387,7 @@ class Table:
             self.primary_key = 'tb_os_id'
             self.unique_keys = ['tb_os_num_os']
             self.table = 'tb_os'
-            self.default_keys = []
+            self.default_keys = ['tb_os_num_os']
             self.table_son = {}
             self.data = self.check_keys(data)
             self.id = self.get_element_id()
@@ -405,49 +405,49 @@ class Table:
             self.id = self.get_element_id()
             self.inner_tables = 'tb_cadastro_geral INNER JOIN tb_cg_contrato ON tb_cadastro_geral.tb_cg_id = tb_cg_contrato.tb_cg_c_id_cg'
 
-    class Person:
-        def __init__(self, cpf):
-            self.__data = {'tb_cg_cpf': cpf, 'tb_cg_nome':'NULL', 'tb_cg_iniciais':'NULL', 'tb_cg_id_login':'NULL'}
-            self.__cg = Table.create_table(self.__data, 'TbCadastroGeral')
-            self.id = self.__cg.id
-            self.__list = self.__cg.create_select(['tb_cadastro_geral.tb_cg_nome', 'tb_cadastro_geral.tb_cg_iniciais',
-                                                   'tb_cadastro_geral.tb_cg_id_login'], {'tb_cadastro_geral.tb_cg_cpf': cpf})
-            self.cpf = cpf
-            self.__list = self.__list[0]
-            self.name = self.__list[0]
-            self.initials = self.__list[1]
-            self.uid = self.__list[2]
+class Person:
+    def __init__(self, cpf):
+        self.__data = {'tb_cg_cpf': cpf, 'tb_cg_nome':'NULL', 'tb_cg_iniciais':'NULL', 'tb_cg_id_login':'NULL'}
+        self.__cg = Table.create_table(self.__data, 'TbCadastroGeral')
+        self.id = self.__cg.id
+        self.__list = self.__cg.create_select(['tb_cadastro_geral.tb_cg_nome', 'tb_cadastro_geral.tb_cg_iniciais',
+                                               'tb_cadastro_geral.tb_cg_id_login'], {'tb_cadastro_geral.tb_cg_cpf': cpf})
+        self.cpf = cpf
+        self.__list = self.__list[0]
+        self.name = self.__list[0]
+        self.initials = self.__list[1]
+        self.uid = self.__list[2]
 
-            #print(self.__list)
+        #print(self.__list)
 
-        def __str__(self):
-            return self.name + '-' + self.initials + '-' + str(self.uid)
+    def __str__(self):
+        return self.name + '-' + self.initials + '-' + str(self.uid)
 
-        def __eq__(self, Other_person):
-            return self.cpf == Other_person.cpf
+    def __eq__(self, Other_person):
+        return self.cpf == Other_person.cpf
 
 
-        @staticmethod
-        def initials_to_cpf(initials, login):
-            #print(initials,login, sep='----')
-            conn_intranet = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
-            con_q = Query(conn_intranet)
+    @staticmethod
+    def initials_to_cpf(initials, login):
+        #print(initials,login, sep='----')
+        conn_intranet = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+        con_q = Query(conn_intranet)
 
-            query = f"SELECT tb_cg_cpf FROM tb_cadastro_geral " \
-                    f"INNER JOIN tb_cg_contrato ON tb_cadastro_geral.tb_cg_id = tb_cg_contrato.tb_cg_c_id_cg " \
-                    f" WHERE tb_cg_iniciais = '{initials}'"
-            cpf = con_q.select_one(query)
-            if not cpf:
-                if '.' in login:
-                    login_split = login.split('.')
+        query = f"SELECT tb_cg_cpf FROM tb_cadastro_geral " \
+                f"INNER JOIN tb_cg_contrato ON tb_cadastro_geral.tb_cg_id = tb_cg_contrato.tb_cg_c_id_cg " \
+                f" WHERE tb_cg_iniciais = '{initials}'"
+        cpf = con_q.select_one(query)
+        if not cpf:
+            if '.' in login:
+                login_split = login.split('.')
 
-                    query = f"SELECT tb_cg_cpf FROM tb_cadastro_geral WHERE tb_cg_nome LIKE '%{login_split[0]}%' AND tb_cg_nome LIKE '%{login_split[1]}%' "
-                    cpf = con_q.select_one(query)
-                    if not cpf:
-                        return (login_split[0].capitalize() + ' ' + login_split[1].capitalize(),False)
-                    else:
-                        return (cpf[0],True)
+                query = f"SELECT tb_cg_cpf FROM tb_cadastro_geral WHERE tb_cg_nome LIKE '%{login_split[0]}%' AND tb_cg_nome LIKE '%{login_split[1]}%' "
+                cpf = con_q.select_one(query)
+                if not cpf:
+                    return (login_split[0].capitalize() + ' ' + login_split[1].capitalize(),False)
                 else:
-                    return (None ,False)
+                    return (cpf[0],True)
             else:
-                return (cpf[0], True)
+                return (None ,False)
+        else:
+            return (cpf[0], True)
