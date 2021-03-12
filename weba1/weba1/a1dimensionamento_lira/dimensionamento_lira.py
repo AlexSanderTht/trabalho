@@ -1,5 +1,5 @@
 import math
-from CargaEmSuporte_Classes_local_R9 import DadosPlanilha
+import pyodbc
 
 
 class DimensionamentoLira:
@@ -18,6 +18,26 @@ class DimensionamentoLira:
         self.comprimento_trecho_reto = comprimento_trecho_reto
         self.schedule = schedule
         self.densidade_fluido = densidade_fluido
+
+    def carregar_dados(self):
+
+        conexao = pyodbc.connect('DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; UID=root; PWD=1234; DATABASE=dados')
+
+        try:
+
+            with conexao.cursor() as cursor:
+                cursor.execute(
+                    'SELECT material, temperatura, densidade_fluido, NPS, SCH, peso_total_com_isolamento,'
+                    ' vao_maximo, carga_em_cada_apoio FROM banco_vao_lira')
+                dados = cursor.fetchall()
+                # print(dados[0][0])
+                return tuple(dados)
+                # converte a lista retirada do banco de dados para uma tupla, para evitar edições acidentais na base
+                # de dados
+        except ValueError:
+            print('ERRO')
+        finally:
+            cursor.close()
 
     # ALOCAÇÃO DA TEMPERATURA DENTRO DOS VETORES
     def aloc_temp(self, list_coef_temp):
@@ -1754,22 +1774,22 @@ class DimensionamentoLira:
     # BUSCA NO BANCO DE DADOS
     def buscabancodados(self, dados_planilha_vao1, material_banco, temperatura_banco_dados, dens_fluido_lista1, h1,
                         nps1, sch1):
-        linha = next((n for n in dados_planilha_vao1 if
-                      n['material'] == material_banco and round(n['temperatura'], 0) == round(temperatura_banco_dados,
-                                                                                              0) and n[
-                          'densidade_fluido'] == dens_fluido_lista1 and n['NPS'].strip() == nps1.strip() and n[
-                          'SCH'].strip() == sch1.strip()), None)
 
-        if linha is None:
-            print('\n------------------------------------------------------------------------\n\nInformações não '
-                  'encontradas.\nPor favor revise os dados de entrada.\n\n---------------------------------------------'
-                  '------------------------')
-            vao_suportes1 = pesototalcomisolamento1 = carga_por_apoio1 = 0
-            h1 = True
-        else:
-            vao_suportes1 = linha['vao_maximo']
-            pesototalcomisolamento1 = linha['peso_total_com_isolamento'] * 10  # *10 para converter de kgf/m para N/m
-            carga_por_apoio1 = linha['carga_em_cada_apoio'] * 10  # *10 para converter de kgf/m para N/m
+        vao_suportes1 = pesototalcomisolamento1 = carga_por_apoio1 = 0
+        i = 0
+        j = 0
+        while i < len(dados_planilha_vao1) and j == 0:
+            if dados_planilha_vao1[i][0] == material_banco and round(dados_planilha_vao1[i][1], 0) == round(temperatura_banco_dados, 0) and dados_planilha_vao1[i][2] == dens_fluido_lista1 and dados_planilha_vao1[i][3].strip() == nps1.strip() and dados_planilha_vao1[i][4].strip() == sch1.strip():
+                linha = dados_planilha_vao1[i]
+                vao_suportes1 = linha[6]
+                pesototalcomisolamento1 = linha[5] * 10  # *10 para converter de kgf/m para N/m
+                carga_por_apoio1 = linha[7] * 10  # *10 para converter de kgf/m para N/m
+                j = 1
+            else:
+                i = i + 1
+
+        if i == len(dados_planilha_vao1):
+            raise Exception("Combinação não encontrada")
 
         return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1, h1
 
@@ -1822,8 +1842,7 @@ class DimensionamentoLira:
 
     # ////////////////////////////////////// MAIN /////////////////////////////////////
     def main(self):
-        dados = DadosPlanilha()
-        dados_planilha_vao = dados.carregar_dados()
+        dados_planilha_vao = self.carregar_dados()
 
         # LISTA DE COEFICIENTE CAESAR II
         list_group1 = [9.9, 10.7, 11.1, 11.5, 11.8, 11.9, 12.1, 12.3, 12.4, 12.6, 12.7, 12.9, 13, 13.2, 13.3]
@@ -1891,16 +1910,15 @@ class DimensionamentoLira:
         # print('Número de suportes = {}'.format(numero_suportes) + "\n")
         # print('Número de apoios = {}'.format(numero_apoios) + "\n")
         # print('Peso por apoio = {:.1f} kgf'.format(carga_por_apoio / 10) + "\n")
-        # print('Peso devido à lira = {:.1f} kgf'.format(carga_lira / 10) + "\n")
         # print('Carga devido ao atrito na ancoragem = {:.1f} kgf'.format(carga_ancoragem / 10) + "\n")
         # print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf")
 
 
-diametrot = 24
-temperaturat = 120
-materialt = "AÇO INOX (304, 305, 316, 317, 321, 347, 348)"
-comprimentot = 60
-schet = "10S"
-denst = "Liquido (1 g/cm^3)"
+# diametrot = 10
+# temperaturat = 150
+# materialt = "Aço Carbono"
+# comprimentot = 40
+# schet = "10S"
+# denst = "Gás (0 g/cm^3)"
 
 DimensionamentoLira(diametrot, temperaturat, materialt, comprimentot, schet, denst).main()
