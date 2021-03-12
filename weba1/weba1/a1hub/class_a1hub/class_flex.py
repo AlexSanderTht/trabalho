@@ -64,6 +64,11 @@ class Flexibilidade:
     """
     Cadastra os dados nas tabelas da flexibilidade.
     """
+    def __init__(self, os_num):
+        self.os_num = os_num
+        self.os_id = Table.TbOsIntranet({'tb_os_num_os':os_num}).id
+        if self.os_id == None:
+            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados da intranet')
 
     def split_columns(self, string_columns):
         """
