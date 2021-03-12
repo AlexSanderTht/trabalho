@@ -168,7 +168,7 @@ def manual(requests):
         file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta ')
 
 
 def robodoc(requests):
@@ -191,7 +191,7 @@ def robodoc(requests):
                 task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, path=path)
             requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def a1mat_list(requests):
@@ -288,7 +288,7 @@ def listdoc(requests):
 
         dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def a1list(requests):
@@ -326,7 +326,7 @@ def dash(requests):
         dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data), 'os':os_d,'time_now':agr,
                       'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
         return render(requests, 'dashboards.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def robodoc_dash(requests):
@@ -352,7 +352,7 @@ def robodoc_dash(requests):
                        'bar_data_dif':bar_data_dif[-7:], 'bar_week':bar_week[-7:], 'max_bar':max(bar_data_in[-7:]),
                        'list_func':dict_filter['list_func'], 'list_type':dict_filter['list_type']}
         return render(requests, 'robodoc_dashboards.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def a1pro(requests):
@@ -429,7 +429,7 @@ def up_template(requests): #Realiza upload do template submetido ao dropzone
 
         dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os,'disc':list_disc,'task_id': None}
         return render(requests, 'a1templates_up.html',dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def cad_templates(requests):
@@ -449,7 +449,7 @@ def cad_templates(requests):
                 return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates_up.html', dict_values)
         return render(requests, 'a1templates.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def up_template_env(requests):
@@ -460,6 +460,7 @@ def up_template_env(requests):
             id_template = requests.session.get('context')['id']
             cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
             return HttpResponse('Cortes enviados e cadastrados!')
+
 
 
 def a1pro_select_insert(requests):
@@ -512,21 +513,18 @@ def a1pro(requests):
 def a1_hub_worload(requests):
     user_info = verify_user(requests)
     if user_info[2] in ('sea', 'doc', 'gestores'): #Autoriza por grupo
-        dt,dados,list_os_gestor,rel_uid,rel_sub = task_consulta_dados()
-        try:
-            id_cg = rel_uid[user_info[4]]
-        except:
-            id_cg = 2691#2430#2691#2449
-            #return HttpResponse(
-            #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
-        if id_cg:
-            colabs = {'col':[(row["Colaborador"],row["Data_Fim"],row["Horas Contrato"]) if row["Data_Fim"]
-                             else (row["Colaborador"],'Fim de Contrato Indefinido',row["Horas Contrato"])
-                             for i,row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
-            id_colabs = {k:v for x in rel_sub for k,v in x.items()}
+        dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
+
+        id_cg = rel_uid[user_info[4]]
+
+        if id_cg in id_gestores.keys():
+            colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
+                              else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
+                              for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
+            id_colabs = {k: v for x in rel_sub for k, v in x.items()}
             lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
             # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
-            dict_wl_lanc = {'Workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
+            dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
                                         for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
             nw = datetime.now()
@@ -542,16 +540,20 @@ def a1_hub_worload(requests):
             doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
             domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
 
-            return render(requests,'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
-                                                          'ids':id_colabs[id_cg],'workload':dumps(dict_wl_lanc['Workload']),
-                                                          'ini_wk':week_init['wk'],'domingos':domings['dom']})
+            return render(requests, 'a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
+                                                            'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
+                                                            'ini_wk': week_init['wk'], 'domingos': domings['dom']})
 
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        else:
+            n_gt = 'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH'
+            return HttpResponse(n_gt)
+
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def a1_hub_worload_wl(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc', 'gestores'):  # Autoriza por grupo
+    if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):  # Autoriza por grupo
         if requests.method == 'POST':
             if requests.POST.getlist('limpar'):  # Se na lista do post temos o atribulo 'limpar', continua
                 dados = loads(requests.POST.get('limpar'))['remover']  # Recebe os dados
@@ -567,9 +569,10 @@ def a1_hub_worload_wl(requests):
 
             elif requests.POST.getlist('init'):
                 dts = requests.POST.getlist('init')[0].split('-')
-                week_sel = {'wk': int(datetime.date(datetime(int(dts[0]), int(dts[1]), int(dts[2]))).strftime("%V"))}
+                sel_data = datetime.date(datetime(int(dts[0]), int(dts[1]), int(dts[2])))
+                week_sel = {'wk': int(sel_data.strftime("%V"))}
                 # Grava na sessão a semana inicial selecionada
-                requests.session['context'] = {'semana_ini': week_sel, 'ano_ini': datetime.now().year}
+                requests.session['context'] = {'week_ini': week_sel, 'ano_ini': sel_data.year}
 
             elif requests.POST.get('dict_wl'):
                 dados = loads(requests.POST.get('dict_wl'))['id_cg']  # decodifica o json recebido em dict_wl
@@ -580,28 +583,37 @@ def a1_hub_worload_wl(requests):
 
 def a1_hub_dash(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea','doc','gestores'):
-        dt, dados, list_os_gestor, rel_uid, rel_sub = task_consulta_dados()
-        try:
-            id_cg = rel_uid[user_info[4]]
-        except:
-            id_cg = 2691#119#2691#23#2430#2691#2430#23#2691#10#23#2186
-            #return HttpResponse(
-            #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
-        if id_cg:
+    if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):
+        dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
+        id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
+
+        if id_pess:
+            id_pess = 2691  # Força para o leandro RETIRAR
+            if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
+                u = {'t': [1, id_pess, id_gestores[id_pess]]}  # Dicionário de controle
+                id_gestor = id_pess
+            else:
+                u = {'t': [0, id_pess]}  # Dicionário de controle
+                for id_gestor in [[[k for p in sb if id_pess in p] for k, sb in sbs.items()] for sbs in rel_sub]:
+                    if id_gestor[0]: id_gestor = id_gestor[0][0]; break
+
             if requests.method == 'POST':
                 dia_inicial = requests.POST.get('dia_inicial')
                 dia_final = requests.POST.get('dia_final')
-                dt, dados, list_os_gestor, rel_uid, rel_sub = task_consulta_dados(dia_inicial,dia_final)
+                dt, dados, list_os_gestor, rel_uid, rel_sub, id_ge = task_consulta_dados(dia_inicial, dia_final)
 
-            week = int(datetime.date(datetime.now()).strftime("%V")) # Semana atual
-            dict_dash = task_wl_dash_p(id_cg,dt,week)
+            week = int(datetime.date(datetime.now()).strftime("%V"))  # Semana atual
+            dict_dash = task_wl_dash_p(id_gestor, dt, week)
+
             return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
                                                                 'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
                                                                 'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
-                                                                'rel_nome': dict_dash['dict_nomes']})
+                                                                'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
+        else:
+            n_gt = 'Sem permissão para utilizar essa ferramenta por não ter id cadastrado! Consulte o Setor de RH'
+            return HttpResponse(n_gt)
 
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 def a1_hub_powerbi(requests):
     user_info = verify_user(requests)

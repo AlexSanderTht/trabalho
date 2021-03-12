@@ -183,20 +183,16 @@
                                 <div>
                                     <form class="form-horizontal">
                                         <div class="form-group">
-                                           <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
-                                            <h7>Botão <strong>"+"</strong>, Adiciona as horas diárias na os escolhida às semanas selecionadas na tabela com status Zero (Para aprovação, permite edição).</h7>
-                                           <br><br>
-                                            <h7>Botão <strong>"Lançar WorkLoad"</strong>, Confirma o status do presente workload como aprovado, nesse passo não há como editar horas já lançadas.</h7>
-                                           <br><br>
-                                           <h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
-                                           <br><br>
-                                            <h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
-                                           <br><br>
-                                            <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
+                                            <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
+                                            <h7>Ao <strong>Clickar nas células</strong>, se você selecionou a os corretamente e o percentual de workload múltiplo de 5,
+                                                o evento adiciona as horas diárias na os escolhida às semanas selecionadas ou alterar dados da mesma OS, se não, a(s) célula(s) em questão será selecionada.</h7>
                                             <br><br>
-                                            <h7>O upload é limitado a no <strong>máximo 100 arquivos</strong>, sendo no <strong>máximo 512MB por arquivo</strong>.</h7>
+                                            <h7>Ao <strong>Deixar o mouse sobre células</strong>, as horas lançadas podem ser visualizadas, ao final o total de horas é computado em percentual.</h7>
+                                            <br><br>
+                                            <h7>Botão <strong>"-"</strong>, As células selecionadas (borda em negrito) terão seus dados totalmente apagados, permitindo inserção de novo planejamento.</h7>
+                                            <br><br>
+                                            <h7>Ao <strong>Selecionar data</strong>, as semanas exibidas são alteradas, seguindo as quatro próximas à data da semana inicial selecionada.</h7>
                                             <div class="col-sm-10">
-
                                             </div>
                                         </div>
                                     </form>
@@ -228,7 +224,7 @@
                                     <form action="{% url 'a1hub_workload' %}" method="POST" name="data" enctype="multipart/form-data">
                                         {% csrf_token %}
                                         <label for="dia-inicial">Data Inicial:</label><br>
-                                        <input type="date" id="dia-inicial" name="dia_inicial" onkeypress="muda_semana()" style="width: 120px; margin-left: 1px">
+                                        <input type="date" id="dia-inicial" name="dia_inicial" onchange="muda_semana()" style="width: 120px; margin-left: 1px">
                                     </form>
                                 </div>
                                 <div class="col-6 col-sm" style="alignment: center">
@@ -289,6 +285,10 @@
         <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
         <script src="https://requirejs.org/docs/release/2.3.6/minified/require.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/momentjs/2.10.6/moment.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/bootstrap.datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+
         <script type="text/javascript">
 
             var index = HTMLTableRowElement.rowIndex;
@@ -327,7 +327,7 @@
             {% endfor %}
 
             {% for dom in domingos %}
-                list_dom.push("{{ dom }}")
+                list_dom.push("{{ dom }}");
             {% endfor %}
 
             function prog_cell(id_p,semana, e) {
@@ -359,9 +359,9 @@
             }
 
             function mouseover_hour(id_sub,cell_id, e) {
+                let this_id = `#${cell_id}`;
+                let total = 0;
                 if (keys_wl.includes(id_sub)) { // Evita erros relacionados a não encontrar objeto, continua se o id do subordinado estiver nas chaves do dicionário
-                    let this_id = `#${cell_id}`;
-                    let total = 0;
                     var cell_html = ""; //Cria variável onde será armazenado o HTML da célula
                     for (seman in dict_wl_done[id_sub]) { //varre as semanas assoziadas àquele ID
                         if (seman == this_id.replace('#','')) { //Se a semana for igual ao ID da célula em questão
@@ -379,6 +379,8 @@
                     }
                     cell_html += "<h6><b> TOTAL : "+ total + " %</b></h6>";
                     $(this_id).html(cell_html); //Exibe no HTML da célula em questão
+                } else {
+                    $(this_id).html("<h6><b> TOTAL : "+ total + " %</b></h6>"); //Exibe no HTML da célula em questão
                 }
             }
 
@@ -402,7 +404,7 @@
                 var fill2 = 0; //Cria variável de preenchimento
                 fill2 += parseInt(perc);
                 let ordem = parseInt(dict_os[document.getElementById('tipo_doc').value]);
-                if (keys_wl) {
+                if (keys_wl.length > 0) { // Se há algo nas chaves do workload
                     if (keys_wl.includes(id_p)) { //Se o workload foi lançado para aquele subordinado
                         if (Object.keys(dict_wl_done[id_p]).includes(semana)) { //Se a semana em questão está nos workloads
                             const all_os_week = []; //Lista com todas as OS daquela semana
@@ -457,16 +459,17 @@
                             }
                         }
                     } else { // Se a semana selecionada não estiver na lista das semanas daquele colaborador
-                        console.log('Deve');
                         if (fill2 > 0 && !(fill2 % 5) && ordem) {
                             $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
-                            dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
+                            dict_wl_done[id_p] = {[semana]: [[ordem, parseInt(perc)]]};
+                            keys_wl = Object.keys(dict_wl_done); // Qualquer caminho faz com que seja criado
+                            console.log(dict_wl_done)
                         }
                     }
-                } else {
-                    if (fill2 > 0 && !(fill2 % 5) && ordem) {
+                } else { //O objeto está vazio, não há chave nem valor
+                    if (fill2 > 0 && !(fill2 % 5) && ordem) { // Primeira iteração do dict_wl_done
                         $('#' + semana).css('background-image', `linear-gradient(0deg, #ffbe47 ${fill2}%, white ${fill2}%`); //${def_color(fill)}
-                        dict_wl_done[id_p][semana] = [[ordem, parseInt(perc)]];
+                        dict_wl_done[id_p] = {[semana]: [[ordem, parseInt(perc)]]}
                         keys_wl = Object.keys(dict_wl_done); // Qualquer caminho faz com que seja criado
                     }
                 }
@@ -577,18 +580,21 @@
             }
 
             function muda_semana() {//Envia os dados por AJAX ao back-end
+                console.log('Tentou mudar semana')
                 let data_init = document.getElementById('dia-inicial').value;
                 $.ajax({
                     type: "POST",
                     url: "wl",
                     dataType: 'json',
                     data: {'init':data_init,
-                           'csrfmiddlewaretoken': '{{ csrf_token }}'}
+                           'csrfmiddlewaretoken': '{{ csrf_token }}'},
+                    success: window.location.href = '/app/hub_worload/' // Assim que termina a requisição assíncrona, redireciona
                 })
             }
 
             //table.insertAdjacentHTML('beforeend',header); //Coloca footer na tabela
 
         </script>
+
     </body>
 </html>
