@@ -384,23 +384,6 @@ class A1Vao:
         return resultado
 
 
-#  TESTE INPUTS DO USUÁRIO - INÍCIO
-material = 'FRP'                # Teste, posteriormente vai ter uma lista com os materiais disponíveis
-temperatura = 149               # Teste, posteriormente vai ser input do usuário
-nps = 10                        # Teste, posteriormente vai ser input do usuário
-sch = '100#'                    # Teste, posteriormente vai ser input do usuário
-fluido = 'Líquido'              # Teste, posteriormente poderá ser input do usuário ou água (1000) ou gás (0)
-isolamento = 'Lã de rocha - 60' # Teste, posteriormente vai ter uma lista com as opções e input do usuário
-espessura_corrosao = 2          # Teste, posteriormente vai ser input do usuário
-espessura_isolamento = 150      # Teste, posteriormente vai ser input do usuário
-criterio_flecha = 'DN ≥ 2"'     # Teste, posteriormente vai ter uma lista com as opções e input do usuário
-
-densidade_fluido_usuario = 1350
-densidade_isolamento_usuario = None
-sobrecarga_distribuida = 2
-valor_flecha_usuario = None
-#  TESTE INPUTS DO USUÁRIO - FIM
-
 A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
       densidade_fluido_usuario, densidade_isolamento_usuario, sobrecarga_distribuida, valor_flecha_usuario).rodar_programa()
 
