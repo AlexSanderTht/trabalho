@@ -7,7 +7,7 @@ from pathlib import Path
 
 #from datetime import datetime, timedelta
 
-from ..tables import Table, Person
+from weba1.weba1.a1hub.tables import Table, Person
 
 #from django.utils import timezone
 from datetime import datetime
@@ -46,8 +46,6 @@ class Pipe:
         status = Table.TbStatus({'tb_st_type_of_ctrl': type_of_ctrl, 'tb_st_discipline': self.discipline, 'tb_st_work_status': self.status})
 
         return status.id
-
-
 
     def __init__(self, tag_str, os_id, person=None, num_doc=None, Status=None, Date=None, discipline=None):
 
@@ -251,13 +249,12 @@ class Tubulacao:
                 continue
 
         for arc in list_dirt_sort:  # pego a lista que foi ordenada la em cima e faço um for em cima dela
-            pipe_part_empty = Table.TbPipePart({})
-            pipe_part_empty.update_status_pipe_zero(self.num_os_id)
+
             try:
                 item = arc.split('-')[0]  # faço um split no nome do arquivo para verificar a data que ele foi gerado
             except:
                 continue
-            arquivo_dict = TableTbNameArc.create_dict(self.num_os_id, arc)
+            arquivo_dict = Table.TbNameArc.create_dict(self.num_os_id, arc)
             arquivo = Table.TbNameArc(arquivo_dict)
 
             if (item == 'RELATORIO_TUB') & (not arquivo.id):  # se o arquivo do report é de tubulação e ele ainda não foi inserido no banco então eu insiro
@@ -288,8 +285,8 @@ class Tubulacao:
                                 STT = self.STATUS_3
                             except:
                                 continue
-
-                    cont = 0
+                    pipe_part_empty = Table.TbPipePart({})
+                    pipe_part_empty.update_status_pipe_zero(self.num_os_id)
                     for index, row in mat.iterrows():
                         status = row[STT]  # seleciono o status
                         try:

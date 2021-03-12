@@ -104,7 +104,6 @@ PRESSURE_OPER = "PRESSURE_OPER"
 TEMPERATURE_OPER = "TEMPERATURE_OPER"
 TYPE = "TYPE"
 #############################################
-
 # dicionario de referencia para inserção no relatório.
 Export_list_dict = {'pid_no': None, 'correspondente_pdms': None, 'pdms_status': None, 'nome': None, 'status_flex': None,
                     'sistema_flex': None, 'isometrico': None, 'tag_isometrico': None, 'status': None, 'gr_envio': None,
@@ -745,6 +744,7 @@ def Round_value(value):
         return 0
 
 def Insert_list_flex(Row, date):
+
     print(Row[pg2_line], Row[pg2_system], sep='--')
     if (Row[pg2_line] == "3131-LBW-0002-T-8-15H20"):
         print("Oi")

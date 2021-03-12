@@ -1,6 +1,7 @@
 from ..query import Query
 
 class Table:
+
     conn = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1hub2;USER=sa;PASSWORD=Tecnomm3"
     conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
 
@@ -50,7 +51,7 @@ class Table:
             self.table = 'tb_pipe_main'
             self.default_keys = ['tb_pm_area','tb_pm_fluid','tb_pm_sequential','tb_pm_type', 'tb_pm_id_lp', 'tb_pm_id_os']
             self.table_son = {'tb_pipe_part':'tb_pp_id_pm'}
-            self.data = self.check_keys(data)
+            self.data = data #self.check_keys(data)
             self.id = self.get_element_id()
             self.inner_tables = 'tb_pipe_main LEFT JOIN tb_list_pipe ON tb_pipe_main.tb_pm_id_lp = tb_list_pipe.tb_lp_id'
 
@@ -395,7 +396,7 @@ class Table:
 
     class TbCadastroGeral(Query):
         def __init__(self, data):
-            self.connector = Table.Table.conn
+            self.connector = Table.conn_intra
             self.primary_key = 'tb_cg_id'
             self.unique_keys = ['tb_cg_cpf']
             self.table = 'tb_cadastro_geral'
@@ -408,7 +409,7 @@ class Table:
 class Person:
     def __init__(self, cpf):
         self.__data = {'tb_cg_cpf': cpf, 'tb_cg_nome':'NULL', 'tb_cg_iniciais':'NULL', 'tb_cg_id_login':'NULL'}
-        self.__cg = Table.create_table(self.__data, 'TbCadastroGeral')
+        self.__cg = Table.TbCadastroGeral(self.__data)
         self.id = self.__cg.id
         self.__list = self.__cg.create_select(['tb_cadastro_geral.tb_cg_nome', 'tb_cadastro_geral.tb_cg_iniciais',
                                                'tb_cadastro_geral.tb_cg_id_login'], {'tb_cadastro_geral.tb_cg_cpf': cpf})
@@ -425,7 +426,6 @@ class Person:
 
     def __eq__(self, Other_person):
         return self.cpf == Other_person.cpf
-
 
     @staticmethod
     def initials_to_cpf(initials, login):
