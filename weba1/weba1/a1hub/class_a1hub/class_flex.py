@@ -1,9 +1,11 @@
 import pandas as pd
 import string
 from os import path as ospath
+from django.utils import timezone
+
 
 from ..tables import Table
-from datetime import datetime
+from .class_tub import Pipe
 
 """
 tb_system_flex = Planilha Sistemas
@@ -62,6 +64,11 @@ class Flexibilidade:
     """
     Cadastra os dados nas tabelas da flexibilidade.
     """
+    def __init__(self, os_num):
+        self.os_num = os_num
+        self.os_id = Table.TbOsIntranet({'tb_os_num_os':os_num}).id
+        if self.os_id == None:
+            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados da intranet')
 
     def split_columns(self, string_columns):
         """
@@ -90,7 +97,29 @@ class Flexibilidade:
             columns_list += [default_columns[i] for i in range(first_idx, last_idx+1)]
         return columns_list
     
-    def import_work_and_system(self, flex_data):
+    def get_pipe_part_id(self, tag_str):
+        """
+        Obtém o id de pipe part por meio da tag informada.
+
+        Parameters
+        ----------
+        tag_str : str
+            String com a tag do pipe.
+
+        Returns
+        -------
+        pipe_part_id : int
+            Id do pipe.
+
+        """
+        try:
+            pipe = Pipe(tag_str, self.os_id)
+            pipe_part_id = pipe.select_id_pipe()[1]
+        except:
+            pipe_part_id = 'NULL'
+        return pipe_part_id
+
+    def import_system_and_work(self, flex_data):
         """
         Insere no banco as inforações de system flex e work system flex.
 
@@ -116,10 +145,10 @@ class Flexibilidade:
         # Colunas para tb_system_flex
         dict_rename = {}
         system_flex_columns = ('B', 'A', 'P')
-        system_flex_dict = Table.TbSystemFlex.create_dict(columns=system_flex_columns)
+        system_flex_dict = Table.TbSystemFlex.create_dict(values=system_flex_columns)
         # Colunas para tb_work_system_flex
         work_system_flex_columns = ('X', 'N', 'C', 'D', 'E', 'F', 'O', 'H', 'Q', 'R', 'S', 'U', 'T', 'V', 'W')
-        work_system_flex_dict = Table.TbWorkSystemFlex.create_dict(columns=work_system_flex_columns)
+        work_system_flex_dict = Table.TbWorkSystemFlex.create_dict(values=work_system_flex_columns)
         # Inverte a chave e o valor.   
         dict_rename.update(system_flex_dict) 
         dict_rename.update(work_system_flex_dict) 
@@ -147,7 +176,8 @@ class Flexibilidade:
         df.rename(columns={'tb_sf_id':'tb_wsf_id_sf'}, inplace=True)  
         df['tb_wsf_id '] = [Table.TbWorkSystemFlex(row.to_dict()).create_insert()[1]
                             for index, row in df[work_system_flex_dict.keys()].iterrows()]
-        df.rename(columns={'tb_wsf_id_sf':'tb_sf_id'}, inplace=True)
+        status = f'foram inseridos {len(df)} dados em system_flex e work_system_flex'
+        return status
     
     
     def import_time_and_pipe(self, flex_data):
@@ -178,10 +208,10 @@ class Flexibilidade:
         # Colunas para tb_pipe_flex
         dict_rename = {}
         pipe_flex_columns = ('C', 'D2', 'D', 'E', 'G', 'F', 'H', 'I', 'J')
-        pipe_flex_dict = Table.TbPipeFlex.create_dict(columns=pipe_flex_columns)
+        pipe_flex_dict = Table.TbPipeFlex.create_dict(values=pipe_flex_columns)
         # Colunas para tb_system_flex_time
         system_flex_time_columns = ('K', 'C', 'K2')
-        system_flex_time_dict = Table.TbSystemFlexTime.create_dict(columns=system_flex_time_columns)
+        system_flex_time_dict = Table.TbSystemFlexTime.create_dict(values=system_flex_time_columns)
 
         # Inverte a chave e o valor.   
         dict_rename.update(pipe_flex_dict) 
@@ -193,7 +223,8 @@ class Flexibilidade:
         
         # Obtém o id dos status.
         status_keys = {x for x in df2['tb_sft_id_st']}
-        status_ids = {status_key:Table.TbStatus({'tb_st_type_of_ctrl':2, 'tb_st_discipline':'FLEXIBILIDADE', 'tb_st_work_status':status_key}).id for status_key in status_keys}
+        status_ids = {status_key:Table.TbStatus({'tb_st_type_of_ctrl':2, 'tb_st_discipline':'FLEXIBILIDADE', 'tb_st_work_status':status_key}).id
+                      for status_key in status_keys}
         
         # Obtém o id da ultima revisão do sistema de flexibilidade
         system_flex_keys = {x for x in df2['tb_sft_id_sf']}
@@ -202,13 +233,13 @@ class Flexibilidade:
                                    key=lambda x: x[1])[0] for key in system_flex_keys}
         # Atualiza o dataframe.  
         df2 = df2.round(3)
-        today = datetime.now().strftime('%Y%m%d')
+        today = timezone.localtime(timezone.now()).strftime('%Y%m%d')
         df2.replace("'", "`", inplace=True, regex=True)              
         df2.fillna('NULL', inplace=True)
         df2['tb_sft_id_st'] = [status_ids[x] for x in df2['tb_sft_id_st']]
         df2['tb_sft_id_sf'] = [system_flex_ids[x] for x in df2['tb_sft_id_sf']]
         df2['tb_sft_time_update'] = [today for x in range(len(df2))]
-        df2['tb_pf_id_pp'] = ['NULL' for x in df2['tb_pf_id_pp']] # corrigir o id_pp
+        df2['tb_pf_id_pp'] = [self.get_pipe_part_id(x) for x in df2['tb_pf_id_pp']]
         
         # Cadastra system_flex_time
         system_flex_time_ids = {row['tb_sft_id_st']: Table.TbSystemFlexTime(row.to_dict()).create_insert()[1]
@@ -219,3 +250,141 @@ class Flexibilidade:
         df2.rename(columns={'tb_sft_id_sf':'tb_pf_id_sf'}, inplace=True)    
         df2['tb_pf_id'] = [Table.TbPipeFlex(row.to_dict()).create_insert()[1]
                           for index, row in df2[pipe_flex_dict.keys()].iterrows()]
+
+        status = f'foram inseridos {len(df2)} dados em system_flex_time e pipe_flex'       
+        return status
+
+
+'''
+class PigFlex:
+
+    def __init__(self, path, num_os):
+        # indices da planilha de flexibilidade, pagina 2
+        self.pg2_system = 1
+        self.pg2_line = 2
+        self.pg2_design_temp = 3
+        self.pg2_oper_temp = 4
+        self.pg2_design_press = 5
+        self.pg2_oper_press = 6
+        self.pg2_test_press = 7
+        self.pg2_remark = 8
+        self.pg2_actual_status = 10
+        #########################################
+        # indices da planilha de flexibilidade, pagina 1
+        self.pg1_system = 0
+        self.pg1_total_lines = 1
+        self.pg1_calc_lines = 2
+        self.pg1_project = 3
+        self.pg1_resp_model = 4
+        self.pg1_resp_analise = 5
+        self.pg1_obs = 6
+        self.pg1_f1_d = 7
+        self.pg1_rework = 8
+        self.pg1_f2_d = 9
+        self.pg1_f3_d = 10
+        self.pg1_f4_d = 19
+        self.pg1_actual_state = 20
+        self.pg1_cii_o = 21
+        self.pg1_hyd_o = 22
+        self.pg1_sus_o = 23
+        self.pg1_exp_o = 24
+        self.pg1_f1_o = 25
+        self.pg1_coment_o = 26
+
+        df = pd.ExcelFile(path)
+        date = datetime.today().strftime('%Y-%m-%dT%H:%M:%S')
+        self.df_1 = df.parse(0, None, skiprows=12)
+        self.df_2 = df.parse(1, None, skiprows=14)
+        self.df_1.fillna('NULL', inplace=True)
+        self.df_2.fillna('NULL', inplace=True)
+        self.df_1.replace("'", "`", inplace=True, regex=True)
+        self.os_id = Table.create_table({'tb_os_num_os': num_os}, 'TbOsIntranet').id
+
+    def import_sys_flex(self):
+        for index, row in self.df_1.iterrows():
+            try:
+                sys_flex_data = Table.create_table({},'TbSystemFlex').create_dict(row[self.pg1_system], self.os_id, row[self.pg1_cii_o][1] )
+                print(row[self.pg1_system],self.os_id, row[self.pg1_cii_o][1], sep='--')
+
+                sys_flex = Table.create_table(sys_flex_data,'TbSystemFlex')
+            except :
+                continue
+
+            if not sys_flex.id:
+                try:
+                    sys_flex.create_insert()
+                except:
+                    continue
+
+            work_sys_data = Table.create_table({},'TbWorkSystemFlex').create_dict(sys_flex.id, 'NULL', row[self.pg1_total_lines],
+                            row[self.pg1_calc_lines], row[self.pg1_project], row[self.pg1_resp_analise], row[self.pg1_obs],
+                            row[self.pg1_rework], row[self.pg1_hyd_o], row[self.pg1_sus_o], row[self.pg1_exp_o], row[self.pg1_f1_o],
+                            'NULL', row[self.pg1_coment_o], 'NULL')
+            work_sys = Table.create_table(work_sys_data, 'TbWorkSystemFlex')
+            try:
+                work_sys.create_insert()
+            except:
+                continue
+            try:
+                f1 = Table.create_table({'tb_st_type_of_ctrl':2, 'tb_st_work_status': 'Liberado para cálculo (F1)', 'tb_st_discipline': 'FLEXIBILIDADE'}, 'TbStatus')
+                f2 = Table.create_table({'tb_st_type_of_ctrl':2, 'tb_st_work_status': 'Em análise (F2)', 'tb_st_discipline': 'FLEXIBILIDADE'}, 'TbStatus')
+                f3 = Table.create_table({'tb_st_type_of_ctrl':2, 'tb_st_work_status': 'Calculado (F3)', 'tb_st_discipline': 'FLEXIBILIDADE'}, 'TbStatus')
+                f4 = Table.create_table({'tb_st_type_of_ctrl':2, 'tb_st_work_status': 'Tubulação ajustada (F4)', 'tb_st_discipline': 'FLEXIBILIDADE'}, 'TbStatus')
+
+                d1 = (row[self.pg1_f1_d]).strftime("%Y%m%d")
+                d2 = (row[self.pg1_f2_d]).strftime("%Y%m%d")
+                d3 = (row[self.pg1_f3_d]).strftime("%Y%m%d")
+                d4 = (row[self.pg1_f4_d]).strftime("%Y%m%d")
+
+                ft1 = Table.create_table({'tb_sft_id_st':f1.id, 'tb_sft_id_sf':sys_flex.id, 'tb_sft_time_update':d1}, "TbSystemFlexTime")
+                ft2 = Table.create_table({'tb_sft_id_st': f2.id, 'tb_sft_id_sf': sys_flex.id, 'tb_sft_time_update': d2},
+                                         "TbSystemFlexTime")
+                ft3 = Table.create_table({'tb_sft_id_st': f3.id, 'tb_sft_id_sf': sys_flex.id, 'tb_sft_time_update': d3},
+                                         "TbSystemFlexTime")
+                ft4 = Table.create_table({'tb_sft_id_st': f4.id, 'tb_sft_id_sf': sys_flex.id, 'tb_sft_time_update': d4},
+                                         "TbSystemFlexTime")
+                ft1.create_insert()
+                ft2.create_insert()
+                ft3.create_insert()
+                ft4.create_insert()
+
+            except:
+                continue
+
+    def Round_value(self,value):
+        try:
+            return round(value, 2)
+        except:
+            return 0
+
+    def insert_pipe_flex(self):
+        for index, row in self.df_2.iterrows():
+
+            system = row[self.pg2_system]
+            design_temp = self.Round_value(row[self.pg2_design_temp])
+            oper_temp = self.Round_value(row[self.pg2_oper_temp])
+            design_press = self.Round_value(row[self.pg2_design_press])
+            oper_press = self.Round_value(row[self.pg2_oper_press])
+            test_press = self.Round_value(row[self.pg2_test_press])
+            remark = row[self.pg2_remark]
+            line = row[self.pg2_line]
+            print(system, line, sep='--')
+            sys_id = Table.create_table({}, 'TbSystemFlex').select_last(system)
+            if not sys_id or sys_id == 'NULL':
+                continue
+            try:
+                pipe = Pipe(line,self.os_id).select_id_pipe()[1]
+                if not pipe:
+                    pipe = 'NULL'
+            except:
+                pipe = 'NULL'
+            pipe_flex_data = Table.create_table({}, 'TbPipeFlex').create_dict(sys_id, pipe, line, design_temp, design_press, oper_temp, oper_press, test_press, remark)
+            pipe_flex = Table.create_table(pipe_flex_data, 'TbPipeFlex')
+            pipe_flex.create_insert()
+
+
+if __name__ == '__main__':
+    f = PigFlex(r"Q:\PRJ\OS\OS 2121 ABL Bracell  Star LF\5_Mecanica\5_4_Calculos\Flexibilidade\00.controle\A1_OS2121_flexibilidade_R2.xlsm", 2121)
+    #f.import_sys_flex()
+    f.insert_pipe_flex()
+>>>>>>> Stashed changes'''
