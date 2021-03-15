@@ -1733,13 +1733,13 @@ class DimensionamentoLira:
         if self.diametro == 2 or self.diametro == 3 or self.diametro == 4 or self.diametro == 6:
             adm = 2000
         elif self.diametro == 8 or self.diametro == 10:
-            adm = 3000
-        elif self.diametro == 12 or self.diametro == 14 or self.diametro == 16 or self.diametro == 18:
             adm = 3500
-        elif self.diametro == 20 or self.diametro == 22:
+        elif self.diametro == 12 or self.diametro == 14 or self.diametro == 16 or self.diametro == 18:
             adm = 4000
-        else:
+        elif self.diametro == 20 or self.diametro == 22:
             adm = 4500
+        else:
+            adm = 5000
         lira1 = react_anc_term1 = soma = 0.00
         cont1 = 0
         return cont1, lira1, react_anc_term1, soma, adm, atrito
