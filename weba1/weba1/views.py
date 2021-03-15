@@ -588,7 +588,6 @@ def a1_hub_dash(requests):
         id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
 
         if id_pess:
-            id_pess = 2691  # Força para o leandro RETIRAR
             if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
                 u = {'t': [1, id_pess, id_gestores[id_pess]]}  # Dicionário de controle
                 id_gestor = id_pess
