@@ -176,7 +176,32 @@ class Flexibilidade:
         df.rename(columns={'tb_sf_id':'tb_wsf_id_sf'}, inplace=True)  
         df['tb_wsf_id '] = [Table.TbWorkSystemFlex(row.to_dict()).create_insert()[1]
                             for index, row in df[work_system_flex_dict.keys()].iterrows()]
-        status = f'foram inseridos {len(df)} dados em system_flex e work_system_flex'
+
+        # Atualiza pipe flex da revisão anterior do sistema de flexibilidade
+        df.rename(columns={'tb_wsf_id_sf': 'tb_sf_id'}, inplace=True)
+        df_ids = df[['tb_sf_name', 'tb_sf_rev', 'tb_sf_id']].sort_values(['tb_sf_name', 'tb_sf_rev'])
+        # Cria 2 dataframes, um com os ids recentes e outro com os ids antigos
+        df_new_ids = df_ids.drop_duplicates(['tb_sf_name'], keep='last')
+        new_index = df_new_ids.index
+        df_old_ids = df_ids.drop(new_index)
+        df_old_ids.reset_index(inplace=True, drop=True)
+        # Busca todos os pipes que podem ter sido atualizados, atualiza o id do sistema
+        pipe_update = 0
+        for index, row in df_old_ids.iterrows():
+            # Obtem o id da ultima revisão comparando o nome do sistema entre os 2 dataframes
+            new_id = df_new_ids[df_new_ids['tb_sf_name'] == row['tb_sf_name']]['tb_sf_id'].values[0]
+            # Obtém a lista de pipes com o id desatualizado
+            pipe_flex_list = Table.TbPipeFlex({}).create_select(['tb_pipe_flex.tb_pf_tag_flex'], 
+                                               {'tb_pipe_flex.tb_pf_id_sf':row['tb_sf_id']})
+            if pipe_flex_list:
+                # Atualiza o id de cada pipe
+                pipe_flex_list = [{'tb_pf_tag_flex':x[0], 'tb_pf_id_sf':new_id} for x in pipe_flex_list]
+                for pipe_flex_dict in pipe_flex_list:
+                    Table.TbPipeFlex(pipe_flex_dict).create_insert()
+                    pipe_update += 1
+
+        status = (f'foram inseridos {len(df)} dados em system_flex e work_system_flex' 
+                  f', {pipe_update} pipes foram atualizados.')
         return status
     
     
@@ -254,6 +279,57 @@ class Flexibilidade:
         status = f'foram inseridos {len(df2)} dados em system_flex_time e pipe_flex'       
         return status
 
+    def export_data(self):
+        """
+        Extrai os dados do banco da tabela tb_greendocs.
+
+        Returns
+        -------
+        data : list
+            Lista de tuplas com os dados extraidos.
+
+        """
+        data = Table.TbGreenDocs({}).create_select()
+        return data
+
+    def export_data(self):
+        """
+        Extrai os dados do banco da tabela tb_greendocs.
+
+        Returns
+        -------
+        data : list
+            Lista de tuplas com os dados extraidos.
+
+        """
+        data = Table.TbGreenDocs({}).create_select()
+        return data
+
+    def export_data(self):
+        """
+        Extrai os dados do banco da tabela tb_greendocs.
+
+        Returns
+        -------
+        data : list
+            Lista de tuplas com os dados extraidos.
+
+        """
+        data = Table.TbGreenDocs({}).create_select()
+        return data
+
+    def export_data(self):
+        """
+        Extrai os dados do banco da tabela tb_greendocs.
+
+        Returns
+        -------
+        data : list
+            Lista de tuplas com os dados extraidos.
+
+        """
+        data = Table.TbGreenDocs({}).create_select()
+        return data
 
 '''
 class PigFlex:

@@ -7,7 +7,7 @@ from pathlib import Path
 
 #from datetime import datetime, timedelta
 
-from weba1.weba1.a1hub.tables import Table, Person
+from ..tables import Table, Person
 
 #from django.utils import timezone
 from datetime import datetime

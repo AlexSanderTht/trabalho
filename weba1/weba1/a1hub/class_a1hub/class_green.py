@@ -65,3 +65,16 @@ class Greendocs:
                 Table.TbGreenDocs(dict_row).create_insert()
             status = f'{len(df_docs)} documentos cadastrados na os {self.os_num}'    
         return status
+
+    def export_data(self):
+        """
+        Extrai os dados do banco da tabela tb_greendocs.
+
+        Returns
+        -------
+        data : list
+            Lista de tuplas com os dados extraidos.
+
+        """
+        data = Table.TbGreenDocs({}).create_select()
+        return data
