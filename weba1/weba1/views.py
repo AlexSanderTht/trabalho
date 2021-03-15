@@ -30,7 +30,7 @@ from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 from .a1hub.a1_hub import task_wl_dash_p, task_wl_dash_os, task_consulta_dados
 from .a1hub.class_a1hub.class_work import Workload
 from datetime import datetime, timedelta
-from json import loads,dumps
+from json import loads, dumps
 from .a1pro.tables import Table
 
 
