@@ -234,7 +234,7 @@
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
         <script type="text/javascript">
-
+            let user = {{ usr|safe }};
             let serie_dt = {{ serie|safe }};
             let cat_dt = {{ pessoas|safe }};
             let serie_wl = {{ wl|safe }};
@@ -242,8 +242,9 @@
             let wl_os = {{ wl_os|safe }};
             let nomes = {{ rel_nome|safe }};
             let form = document.getElementById('formulario');
-
-            console.log(serie_dt);
+            let all_col = ['#46f0f0', '#05fa66', '#ffe119', '#74bdcb', '#f58231','#911eb4', '#4afbaa', '#ffa384', '#bcf60c',
+                           '#fa00be', '#008080', '#d2b06e', '#9a6324', '#afaa20', '#0CC', '#e6194b','#3cb44b', '#ff5819',
+                           '#8c7752', '#808080', '#aa82ff', '#FF6699'];
 
             function form_graph(serie, categ, id_graph, desc, heig) {
 
@@ -265,6 +266,7 @@
                   width: 1,
                   colors: ['#fff']
                 },
+                colors: all_col,
                 title: {
                   text: desc,
                   position: 'Center',
@@ -305,11 +307,20 @@
                 chart.render();
 
             }
-            form_graph(serie_dt,cat_dt,"Grafico_ft",'Lançamento de Fichas Tempo da equipe por OS',650); //Gráfico do que foi lançado
-            form_graph(serie_wl,cat_wl,"Grafico_wl",'Workload planejado para a equipe no período selecionado',650); //Gráfico do workload
 
-            for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
-                form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Workload de ${nome}`,180);
+            if (user[0]) { //Se variável de controle de usuário for verdadeira (significa que é gestor)
+                form_graph(serie_dt,cat_dt,"Grafico_ft",'Lançamento de Fichas Tempo da equipe por OS',650); //Gráfico do que foi lançado
+                form_graph(serie_wl,cat_wl,"Grafico_wl",'Workload planejado para a equipe no período selecionado',650); //Gráfico do workload
+
+                for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
+                    form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Workload de ${nome}`,180);
+                }
+            } else { //Sabe-se que é um colaborador e não gestor
+                for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
+                    if (nomes[nome] == user[1]){ //Exibe apenas o item cujo nome é o mesmo do usuário
+                        form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Olá ${nome}, esse é seu workload`,300);
+                    }
+                }
             }
 
         </script>

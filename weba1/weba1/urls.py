@@ -18,9 +18,9 @@ from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
 from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,
-                    a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app,a1_hub_worload_wl,up_template_env,
+                    a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, a1_hub_worload_wl, up_template_env,
                     completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_exclude, a1pro,
-                    a1pro_export_data, cad_templates, up_template,a1_hub_worload,a1_hub_dash, a1_hub_powerbi)
+                    a1pro_export_data, cad_templates, up_template, a1_hub_worload, a1_hub_dash, a1_hub_powerbi)
 
 
 urlpatterns = [

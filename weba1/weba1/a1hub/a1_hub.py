@@ -1,9 +1,11 @@
 from pyodbc import connect
 from pandas import DataFrame
-from datetime import datetime,timedelta
+from datetime import datetime, timedelta, date
 from ..a1ferramentas_a1_verify_pnc import ar
 from celery import shared_task, Task
 from .class_a1hub.class_work import Workload
+from numpy import busday_count
+from calendar import monthrange
 
 class A1Hub(Task):
 
@@ -71,9 +73,9 @@ class A1Hub(Task):
         else: # Se não veio gestor no argumento, retorna dicionário com todos
             self.list_rel = [{g: [(p[0], p[2]) for p in cons if p[1] == g]} for g in gestores]  # Lista das pessoas por gestor
         self.dict_nomes = {nome[1]: nome[0] for nome in self.query_intra("SELECT tb_cg_nome,tb_cg_id FROM db_intranet.tb_cadastro_geral")} # Dicionário com nomes no valor e id na chave
-        self.rel_uid = {n[1]: n[0] for n in self.query_intra("SELECT tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral") if n[1] in gestores} # Variável de relação entre ID
+        self.rel_uid = {n[1]: n[0] for n in self.query_intra("SELECT tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral")} # Variável de relação entre ID
         self.dict_os = {os[0]: os[1] for os in self.query_intra("SELECT tb_os_id,tb_os_num_os FROM db_intranet.tb_os")} # Recebe todos os IDs de OS e suas OSs e cria dicionário das OSs
-
+        self.dict_g = {g: self.dict_nomes[g] for g in gestores}  # Dicionário dos gestores id é chave e nome valor
 
     def cons_ft(self,di=None,df=None):
         """
@@ -128,7 +130,7 @@ class A1Hub(Task):
                 dict_work[g] = DataFrame(list_work,columns=['Colaborador','Data_Fim','Horas Contrato']) #Usado para workload
 
         self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
-        return dict_total, dict_work, self.list_os_gestor, self.rel_uid, self.list_rel
+        return dict_total, dict_work, self.list_os_gestor, self.rel_uid, self.list_rel, self.dict_g
 
     def soma_h(self, list_h):
         """
@@ -151,8 +153,25 @@ class A1Hub(Task):
 
         return round(horas.total_seconds()/3600, 1)
 
+    def wk_days(self, yi, wi):
+        """
+        Função que computa as semanas entre as semanas selecionadas
 
-    def horas_os_dash_ft(self,id_cg,dt):
+        Input:
+            yi: INT
+                Ano inicial
+            wi: INT
+                Semana Inicial.
+            yf: INT
+
+        """
+        d = datetime.strptime(f"{yi}-W{wi}-1", "%Y-W%W-%w")
+        days = busday_count(date(d.year, d.month, 1), date(d.year, d.month, monthrange(d.year, d.month)[1]))
+        wim = int(date(d.year, d.month, 1).strftime("%V"))  # Primeira semana do mês em questão
+        # dicionario com o número de todas as semanas entre as datas
+        return {wim+i: 1 if (days-5*i > 5) else (days % 5)/5 for i, w in enumerate(range(0, int(days/5)+1))}
+
+    def horas_os_dash_ft(self, id_cg, dt):
         """
         Função para construção de um dicionário contendo os dados necessários para criar o dashboard relacionando horas
         trabalhadas por cada pessoa em cada OS.
@@ -161,6 +180,9 @@ class A1Hub(Task):
             id_cg: INT
                 Id do gestor na tb_cadastro_geral
             dt: data_frame completo
+
+        Output:
+            dict
 
         """
 
@@ -183,10 +205,9 @@ class A1Hub(Task):
             list_wl_dash.append({'name': pessoa, 'data': horas_os})
 
         self.con_intra.close()  # Fecha as conexões com a intranet antes de retornar
-        return {'series':list_wl_dash,'os_trab':all_os,'pessoas':pessoas}
+        return {'series': list_wl_dash, 'os_trab': all_os, 'pessoas': pessoas}
 
-
-    def horas_pessoa_dash_ft(self, id_cg, dt, wk, wks = None):
+    def horas_pessoa_dash_ft(self, id_cg, dt, wk, weeks=None):
         """
         Função para construção de um dicionário contendo os dados necessários para criar o dashboard relacionando horas
         trabalhadas por cada pessoa em cada OS.
@@ -199,9 +220,9 @@ class A1Hub(Task):
         """
 
         wl_lanc = Workload.consulta_horas()  # Carrega todos os worloads lançados
-        all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort() # Lista do set com todas as OS
-        pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort() # Lista do set com todas as pessoas
-        list_wl_dash = list(); list_wl_lanc = list()#Cria listas do workload
+        all_os = list({row[1] for i, row in dt[id_cg].iterrows()});all_os.sort()  # Lista do set com todas as OS
+        pessoas = list({row[0] for i, row in dt[id_cg].iterrows()});pessoas.sort()  # Lista do set com todas as pessoas
+        list_wl_dash = list(); list_wl_lanc = list()  # Cria listas do workload
 
         for os in all_os:  # Varre todas as pessoas
             df_os = dt[id_cg].query(f'OS=="{os}"')  # Dataframe filtrado por OS
@@ -213,15 +234,16 @@ class A1Hub(Task):
             list_wl_dash.append({'name': os, 'data': horas_pessoa})
 
         # Todos os registros das pessoas com aquele id de gestor dentro das semanas em questão
-        if not(wks):
-            wks = [wk, wk+1, wk+2, wk+3]  # Lista das 4 semanas se não há lista de semanas indicada
+        if not(weeks):  # se não há lista de semanas passada como parâmetro
+            wksp = self.wk_days(2021, wk)  # dict de todas as semanas do mês em questão com valor padrão 1
+        wks = [k for k, v in wksp.items()]  # dict das 'n' semanas com valores do percentual
         rel_wl = [id_p for id_p in wl_lanc if id_p[2] in self.list_rel_gp[id_cg] and id_p[-1] in wks]
-        os_lanc = list({os[1] for os in rel_wl}); os_lanc.sort() # Lista dos IDS de todas as OS lançadas para aqueles colaboradores
-        id_p_lanc = list({id_p[2] for id_p in rel_wl}) # Lista dos ids das pessoas
-        nomes_wl = [self.dict_nomes[p] for p in id_p_lanc] # Cria lista com todos os nomes das pessoas
-        h_os_p = {id_ps: {wk: [[os[1], sum([round(hr[4]/2.5) for hr in rel_wl if hr[1] == os[1] and hr[2] == id_ps and hr[-1] == wk])]
+        os_lanc = list({os[1] for os in rel_wl}); os_lanc.sort()  # Lista dos IDS de todas as OS lançadas para aqueles colaboradores
+        id_p_lanc = list({id_p[2] for id_p in rel_wl})  # Lista dos ids das pessoas
+        nomes_wl = [self.dict_nomes[p] for p in id_p_lanc]  # Cria lista com todos os nomes das pessoas
+        h_os_p = {id_ps: {wk: [[os[1], wksp[wk]*sum([round(hr[4]/2.5) for hr in rel_wl if hr[1] == os[1] and hr[2] == id_ps and hr[-1] == wk])]
                                for os in rel_wl if os[2] == id_ps and os[-1] == wk] for wk in wks} for id_ps in id_p_lanc}
-        for os in os_lanc: #Varre todas as os lançadas aos colaboradores em questão
+        for os in os_lanc:  # Varre todas as os lançadas aos colaboradores em questão
             # Relação de pessoas com wl lançado para aquele gestor naquelas semanas e mesma os do loop
             horas_lanc_os_r = [sum([sum([d[1] if (d and d[0] == os) else 0 for d in dt]) for wk, dt in h_os_p[id_p].items()]) for id_p in id_p_lanc]
             # Adiciona ao dicionário do workload o nome da pessoa e os dados de horas trabalhadas por os
@@ -245,13 +267,13 @@ class A1Hub(Task):
 
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.cons_ft')
-def task_consulta_dados(self,di=None,df=None, *args, **kwargs):
-    return self.cons_ft(di,df)
+def task_consulta_dados(self, di=None, df=None, *args, **kwargs):
+    return self.cons_ft(di, df)
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_os_dash_ft')
-def task_wl_dash_os(self,id_cg,dt,wk, *args, **kwargs):
-    return self.horas_os_dash_ft(id_cg,dt,wk)
+def task_wl_dash_os(self, id_cg, dt, wk, *args, **kwargs):
+    return self.horas_os_dash_ft(id_cg, dt, wk)
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_pessoa_dash_ft')
-def task_wl_dash_p(self, id_cg,dt,wk, *args, **kwargs):
-    return self.horas_pessoa_dash_ft(id_cg,dt,wk)
+def task_wl_dash_p(self, id_cg, dt, wk, *args, **kwargs):
+    return self.horas_pessoa_dash_ft(id_cg, dt, wk)
