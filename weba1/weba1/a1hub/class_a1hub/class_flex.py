@@ -7,59 +7,7 @@ from django.utils import timezone
 from ..tables import Table
 from .class_tub import Pipe
 
-"""
-tb_system_flex = Planilha Sistemas
-tb_sf_id
-tb_sf_name = Atividade/Sistema (B)	
-tb_sf_id_os	= OS (A) 
-tb_sf_rev = Revisão (P)
 
-"""
-
-"""
-tb_work_system_flex = Planilha Sistemas
-
-tb_wsf_id 	
-tb_wsf_id_sf = tb_system_flex.tb_sf_id
-tb_wsf_conn_sf = Conexão (N)
-tb_wsf_total_lines = Linhas totais (C)
-tb_wsf_calc_lines = Linhas cálculo (D)
-tb_wsf_project = Projeto (E)	
-tb_wsf_resp_analyze = Resp. Análise (F)	
-tb_wsf_observ = Oberservação (O)	
-tb_wsf_rework = Retrab. (H) 	
-tb_wsf_hyd = HYD (Q)	
-tb_wsf_sus = SUS (R)	
-tb_wsf_exp = EXP (S) 	
-tb_wsf_freq_1 = F1 (U)	
-tb_wsf_ope = OPE (T)	
-tb_wsf_notes = Reações (V)	
-tb_wsf_link = Link relatório (W)
-"""
-
-"""
-tb_pipe_flex = Planilha Linhas
-
-tb_pf_id	
-tb_pf_id_sf	= tb_system_flex.tb_sf_id
-tb_pf_id_pp	= tb_pipe_part.tb_pp_id(Linha (D))
-tb_pf_tag_flex = Linha (D)	
-tb_pf_design_temperature = Temperatura de projeto (E)	
-tb_pf_design_pressure = Pressão de projeto (G)	
-tb_pf_operation_temperature	= Temperatura de operação (F)
-tb_pf_operation_pressure = Pressão de operação (H)	
-tb_pf_test_pressure	= Pressão hidrostática (I)
-tb_pf_remark = Remark (J)
-"""
-
-"""
-tb_system_flex_time = Planilha Linhas
-
-tb_sft_id	
-tb_sft_id_st = tb_status.tb_st_id(Status atual (K))
-tb_sft_id_sf = tb_system_flex.tb_sf_id(Sistema (C))		
-tb_sft_time_update = update_time(Status atual (K))
-"""
 class Flexibilidade:
     """
     Cadastra os dados nas tabelas da flexibilidade.
@@ -279,9 +227,9 @@ class Flexibilidade:
         status = f'foram inseridos {len(df2)} dados em system_flex_time e pipe_flex'       
         return status
 
-    def export_data(self):
+    def export_pipe_flex(self):
         """
-        Extrai os dados do banco da tabela tb_greendocs.
+        Extrai os dados do banco da tabela tb_pipe_flex.
 
         Returns
         -------
@@ -289,12 +237,12 @@ class Flexibilidade:
             Lista de tuplas com os dados extraidos.
 
         """
-        data = Table.TbGreenDocs({}).create_select()
+        data = Table.TbPipeFlex({}).create_select()
         return data
 
-    def export_data(self):
+    def export_system_flex_time(self):
         """
-        Extrai os dados do banco da tabela tb_greendocs.
+        Extrai os dados do banco da tabela tb_system_flex_time.
 
         Returns
         -------
@@ -302,12 +250,12 @@ class Flexibilidade:
             Lista de tuplas com os dados extraidos.
 
         """
-        data = Table.TbGreenDocs({}).create_select()
+        data = Table.TbSystemFlexTime({}).create_select()
         return data
 
-    def export_data(self):
+    def export_system_flex(self):
         """
-        Extrai os dados do banco da tabela tb_greendocs.
+        Extrai os dados do banco da tabela tb_system_flex.
 
         Returns
         -------
@@ -315,12 +263,12 @@ class Flexibilidade:
             Lista de tuplas com os dados extraidos.
 
         """
-        data = Table.TbGreenDocs({}).create_select()
+        data = Table.TbSystemFlex({}).create_select()
         return data
 
-    def export_data(self):
+    def export_work_system_flex(self):
         """
-        Extrai os dados do banco da tabela tb_greendocs.
+        Extrai os dados do banco da tabela tb_work_system_flex.
 
         Returns
         -------
@@ -328,7 +276,7 @@ class Flexibilidade:
             Lista de tuplas com os dados extraidos.
 
         """
-        data = Table.TbGreenDocs({}).create_select()
+        data = Table.TbWorkSystemFlex({}).create_select()
         return data
 
 '''

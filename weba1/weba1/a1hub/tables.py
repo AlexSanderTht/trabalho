@@ -406,6 +406,13 @@ class Table:
             self.id = self.get_element_id()
             self.inner_tables = 'tb_cadastro_geral INNER JOIN tb_cg_contrato ON tb_cadastro_geral.tb_cg_id = tb_cg_contrato.tb_cg_c_id_cg'
 
+    class TbView(Query):
+        def __init__(self):
+            self.connector = Table.conn
+            self.table = 'view'
+            self.inner_tables = ('tb_system_flex inner join tb_pipe_flex on tb_system_flex.tb_sf_id = tb_pipe_flex.tb_pf_id_sf ' 
+                                 'inner join tb_pipe_part on tb_pipe_flex.tb_pf_id_pp = tb_pipe_part.tb_pp_id')
+
 class Person:
     def __init__(self, cpf):
         self.__data = {'tb_cg_cpf': cpf, 'tb_cg_nome':'NULL', 'tb_cg_iniciais':'NULL', 'tb_cg_id_login':'NULL'}
