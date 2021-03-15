@@ -267,13 +267,13 @@ class A1Hub(Task):
 
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.cons_ft')
-def task_consulta_dados(self,di=None,df=None, *args, **kwargs):
-    return self.cons_ft(di,df)
+def task_consulta_dados(self, di=None, df=None, *args, **kwargs):
+    return self.cons_ft(di, df)
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_os_dash_ft')
-def task_wl_dash_os(self,id_cg,dt,wk, *args, **kwargs):
-    return self.horas_os_dash_ft(id_cg,dt,wk)
+def task_wl_dash_os(self, id_cg, dt, wk, *args, **kwargs):
+    return self.horas_os_dash_ft(id_cg, dt, wk)
 
 @shared_task(bind=True, base=A1Hub, name='A1Hub.horas_pessoa_dash_ft')
-def task_wl_dash_p(self, id_cg,dt,wk, *args, **kwargs):
-    return self.horas_pessoa_dash_ft(id_cg,dt,wk)
+def task_wl_dash_p(self, id_cg, dt, wk, *args, **kwargs):
+    return self.horas_pessoa_dash_ft(id_cg, dt, wk)
