@@ -22,21 +22,20 @@
         <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
         <script type=text/javascript>
             function openTool(evt, Name) {
-                  var i, tabcontent, tablinks;
-                   tabcontent = document.getElementsByClassName("tabcontent");
-                  for (i = 0; i < tabcontent.length; i++) {
-                    tabcontent[i].style.display = "none";
-                  }
+                 var i, tabcontent, tablinks;
+                 tabcontent = document.getElementsByClassName("tabcontent");
+                 for (i = 0; i < tabcontent.length; i++) {
+                     tabcontent[i].style.display = "none";
+                 }
 
-                  tablinks = document.getElementsByClassName("tablinks");
-                  for (i = 0; i < tablinks.length; i++) {
-                    tablinks[i].className = tablinks[i].className.replace(" active", "");
-                  }
+                 tablinks = document.getElementsByClassName("tablinks");
+                 for (i = 0; i < tablinks.length; i++) {
+                     tablinks[i].className = tablinks[i].className.replace(" active", "");
+                 }
 
-                  document.getElementById(Name).style.display = "block";
-                  evt.currentTarget.className += " active";
+                 document.getElementById(Name).style.display = "block";
+                 evt.currentTarget.className += " active";
             }
-            openTool(event, 'Motores');
         </script>
         <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
     </head>
@@ -220,10 +219,10 @@
                     <div id="rep-lira-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 1300px; height: 1150px;">
                             <div class="w3-container modal-value">
-                            {% include './rep_lira.html' %}
-                            {% block report_lira %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('rep-lira-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                {% include './rep_lira.html' %}
+                                {% block report_lira %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('rep-lira-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
@@ -233,10 +232,10 @@
                     <div id="calc-analise-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 700px; height: 400px;">
                             <div class="w3-container modal-value">
-                            {% include './calc_analise.html' %}
-                            {% block calculo_analise %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('calc-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                {% include './calc_analise.html' %}
+                                {% block calculo_analise %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('calc-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
@@ -246,10 +245,10 @@
                     <div id="rep-analise-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 700px; height: 450px;">
                             <div class="w3-container modal-value">
-                            {% include './rep_rigidez.html' %}
-                            {% block report_analise %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('rep-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                {% include './rep_rigidez.html' %}
+                                {% block report_analise %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('rep-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
@@ -258,7 +257,7 @@
                 <div id="calc_rigidez_cil" ><!-- Inicio do modal de cáculos de rigidez CILÍNDRICA-->
                     <div id="calc-rigidez-cil-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 700px; height: 400px;">
-                                <div class="w3-container modal-value">
+                            <div class="w3-container modal-value">
                                 {% include './calc_rigidez_cil.html' %}
                                 {% block calculo_rigidez_cil %}
                                 {% endblock %}
@@ -324,10 +323,10 @@
                     <div id="rep-temp-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 650px; height: 400px;">
                             <div class="w3-container modal-value">
-                            {% include './rep_temp.html' %}
-                            {% block report_temp %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('rep-temp-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                {% include './rep_temp.html' %}
+                                {% block report_temp %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('rep-temp-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
