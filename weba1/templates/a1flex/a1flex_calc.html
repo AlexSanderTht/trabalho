@@ -140,8 +140,8 @@
                                         Guias de Fexibilidade
                                     </button>
                                     <div class="drop-content" aria-labelledby="btnGroupDrop1">
-                                        <a class="dropdown-item" onclick="document.getElementById('').style.display='block'">Guia de Modelagem</a>
-                                        <a class="dropdown-item" onclick="document.getElementById('').style.display='block'">Guia de Análise</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('calc-analise-modal').style.display='block'">Guia de Modelagem</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('rep-analise-modal').style.display='block'">Guia de Análise</a>
                                     </div>
                                 </div>
                                 <!--Fim botão de Guia de modelagem e análise de flex  -->
@@ -152,9 +152,10 @@
                                     Cálculos de Rigidez de Bocais
                                     </button>
                                     <div class="drop-content" aria-labelledby="btnGroupDrop1">
-                                        <a class="dropdown-item" onclick="document.getElementById('').style.display='block'">Análise Cilíndrica</a>
-                                        <a class="dropdown-item" onclick="document.getElementById('').style.display='block'">Análise Esférica</a>
-                                        <a class="dropdown-item" onclick="document.getElementById('').style.display='block'">Relatórios</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('calc-rigidez-cil-modal').style.display='block'">Análise Cilíndrica</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('rep-rigidez-cil-modal').style.display='block'">Relatórios (Cilíndica)</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('calc-rigidez-esf-modal').style.display='block'">Análise Esférica</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('rep-rigidez-esf-modal').style.display='block'">Relatórios (Esférica)</a>
                                     </div>
                                 </div>
                                 <!--Fim botão do cálculo de rigidez de bocais  -->
@@ -165,8 +166,8 @@
                                     Cálculos de Dilatação Térmica
                                     </button>
                                     <div class="drop-content" aria-labelledby="btnGroupDrop1">
-                                        <a class="dropdown-item" onclick="document.getElementById('').style.display='block'">Cálculo de Dilatação</a>
-                                        <a class="dropdown-item" onclick="document.getElementById('').style.display='block'">Relatório de Dilatação</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('calc-temp-modal').style.display='block'">Cálculo de Dilatação</a>
+                                        <a class="dropdown-item" onclick="document.getElementById('rep-temp-modal').style.display='block'">Relatório de Dilatação</a>
                                     </div>
                                 </div>
                                 <!--Fim botão De Dilatação Térmica-->
@@ -189,12 +190,12 @@
                     </div>
                 </div><!-- Fim da tela de cálculo de vãos (Item 01)  -->
 
-                <div id="calc_lira" ><!-- Inicio da tela do relatório dos vãos -->
-                    <div id="calc-lira-modal" style="margin-right: 1vw;"  class="w3-modal" >
+                <div id="rep_vao" ><!-- Inicio da tela do relatório dos vãos -->
+                    <div id="rep-vao-modal" style="margin-right: 1vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 650px; height: 350px;">
                             <div class="w3-container modal-value">
                                 {% include './rep_vao.html' %}
-                                {% block cadastro_area %}
+                                {% block report_vao %}
                                 {% endblock %}
                                 <span onclick="document.getElementById('rep-vao-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
@@ -206,79 +207,132 @@
                     <div id="calc-lira-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 1300px; height: 1150px;">
                             <div class="w3-container modal-value">
-                            {% include './rep_lira.html' %}
-                            {% block cadastro_cargas %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('calc-lira-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                {% include './calc_lira.html' %}
+                                {% block calculo_lira %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('calc-lira-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
-                </div><!-- Fim  cargas-->
+                </div><!-- Fim da tela de cálculo de liras-->
 
-                <div id="acessorios" ><!-- Inicio acessorios-->
-                    <div id="acessorios-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                <div id="rep_liras" ><!-- Inicio da tela dos relatórios de liras-->
+                    <div id="rep-lira-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 1300px; height: 1150px;">
+                            <div class="w3-container modal-value">
+                            {% include './rep_lira.html' %}
+                            {% block report_lira %}
+                            {% endblock %}
+                            <span onclick="document.getElementById('rep-lira-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim da tela de relatórios de liras-->
+
+                <div id="calc_analise" ><!-- Inicio do modal de cáculos analíticos de flexibilidade (SEM TEMPLATE)-->
+                    <div id="calc-analise-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 700px; height: 400px;">
                             <div class="w3-container modal-value">
-                            {% include './acessorios.html' %}
-                            {% block acessorios %}
+                            {% include './calc_analise.html' %}
+                            {% block calculo_analise %}
                             {% endblock %}
-                            <span onclick="document.getElementById('acessorios-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            <span onclick="document.getElementById('calc-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
-                </div><!-- Fim  acessorios-->
+                </div><!-- Fim do modal de cáculos analíticos de flexibilidade (SEM TEMPLATE)-->
 
-                <div id="sinais" ><!-- Inicio sinais_controle-->
-                    <div id="sinais-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                <div id="rep_analise" ><!-- Inicio do modal de relatórios analíticos de flexibilidade (SEM TEMPLATE)-->
+                    <div id="rep-analise-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 700px; height: 450px;">
                             <div class="w3-container modal-value">
-                            {% include './sinais_controle.html' %}
-                            {% block sinais_controle %}
+                            {% include './rep_rigidez.html' %}
+                            {% block report_analise %}
                             {% endblock %}
-                            <span onclick="document.getElementById('sinais-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            <span onclick="document.getElementById('rep-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
-                </div><!-- Fim sinais_controle-->
+                </div><!-- Fim do modal de relatórios analíticos de flexibilidade (SEM TEMPLATE)-->
 
-                <div id="motor_status" ><!-- Inicio motor_status-->
-                    <div id="motor_status-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                <div id="calc_rigidez_cil" ><!-- Inicio do modal de cáculos de rigidez CILÍNDRICA-->
+                    <div id="calc-rigidez-cil-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 700px; height: 400px;">
+                                <div class="w3-container modal-value">
+                                {% include './calc_rigidez_cil.html' %}
+                                {% block calculo_rigidez_cil %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('calc-rigidez-cil-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim do modal de cáculos de rigidez CILÍNDRICA-->
+
+                <div id="rep_rigidez_cil" ><!-- Inicio do modal de relatório de rigidez cilíndrica-->
+                    <div id="rep-rigidez-cil-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 700px; height: 450px;">
+                            <div class="w3-container modal-value">
+                                {% include './rep_rigidez_cil.html' %}
+                                {% block report_rigidez_cil %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('rep-rigidez-cil-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim do modal de relatório de rigidez cilíndrica-->
+
+                <div id="calc_rigidez_esf" ><!-- Inicio do modal de cáculos de rigidez ESFÉRICA-->
+                    <div id="calc-rigidez-esf-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 700px; height: 400px;">
+                            <div class="w3-container modal-value">
+                                {% include './calc_rigidez_esf.html' %}
+                                {% block calculo_rigidez_esf %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('calc-rigidez-cil-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim do modal de cáculos de rigidez ESFÉRICA-->
+
+                <div id="rep_rigidez_esf" ><!-- Inicio do modal de relatório de rigidez ESFÉRICA-->
+                    <div id="rep-rigidez-esf-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 700px; height: 450px;">
+                            <div class="w3-container modal-value">
+                                {% include './rep_rigidez_esf.html' %}
+                                {% block report_rigidez_esf %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('rep-rigidez-esf-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim do modal de relatório de rigidez ESFÉRICA-->
+
+                <div id="calc_temp" ><!-- Inicio do modal de calculos de dilatação (temperatura)-->
+                    <div id="calc-temp-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 650px; height: 350px;">
                             <div class="w3-container modal-value">
-                            {% include './motor_status.html' %}
-                            {% block motor_status %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('motor_status-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                {% include './calc_temp.html' %}
+                                {% block calculo_temp %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('calc-temp-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
-                </div><!-- Fim motor_status-->
+                </div><!-- Fim do modal de calculos de dilatação (temperatura)-->
 
-                <div id="tipo_partida" ><!-- Inicio tipo_partida-->
-                    <div id="tipo_partida-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                <div id="rep_temp" ><!-- Inicio do modal dos relatórios de temperatura-->
+                    <div id="rep-temp-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 650px; height: 400px;">
                             <div class="w3-container modal-value">
-                            {% include './tipo_partida.html' %}
-                            {% block tipo_partida %}
+                            {% include './rep_temp.html' %}
+                            {% block report_temp %}
                             {% endblock %}
-                            <span onclick="document.getElementById('tipo_partida-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            <span onclick="document.getElementById('rep-temp-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                             </div>
                         </div>
                     </div>
                 </div><!-- Fim tipo_partida-->
 
-                <div id="motor_acessorios" ><!-- Inicio motor_acessorios-->
-                    <div id="motor_acessorios-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 700px; height: 550px;">
-                            <div class="w3-container modal-value">
-                            {% include './motor_acessorios.html' %}
-                            {% block motor_acessorios %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('motor_acessorios-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- Fim motor_acessorios-->
             </main>
         </main>
         <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>

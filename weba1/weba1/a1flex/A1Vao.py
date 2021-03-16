@@ -58,8 +58,9 @@ class A1Vao:
         # Método para pegar os dados à tubulação recebida via dados de entrada do usuário
         try:
             with conn.cursor() as cursor:
-                sql = 'Select NormaDimensional, NPS, DN, OD, SCH, Wall, Wpe FROM dados_normas_guias_catalogos WHERE ' \
-                      'NPS = ? and SCH = ?'
+                sql = '''Select tb_dngc_norma_dimensional, tb_dngc_nps, tb_dngc_dn, tb_dngc_od, tb_dngc_sch,
+                         tb_dngc_wall, tb_dngc_wpe FROM tb_dados_normas_guias_catalogos WHERE tb_dngc_nps = ? 
+                         and tb_dngc_sch = ?'''
                 cursor.execute(sql, self.nps, self.sch)
                 dados = cursor.fetchall()
                 return dados[0]
@@ -72,8 +73,8 @@ class A1Vao:
         # Método para pegar as propriedades (tabela ASME B31.3) de um dado material.
         try:
             with conn.cursor() as cursor:
-                sql = 'Select Temperatura, TensaoAdmissivel, ModuloElasticidade, Densidade FROM ' \
-                      'propriedades_asme_b31_3 WHERE SpecGrade = ?'
+                sql = '''Select tb_pr_asme_temperatura, tb_pr_asme_tensao_admissivel, tb_pr_asme_modulo_elasticidade,
+                          tb_pr_asme_densidade FROM tb_propriedades_asme_b31_3 WHERE tb_pr_asme_specgrade = ?’'''
                 cursor.execute(sql, self.material)
                 propriedades = cursor.fetchall()
                 temp = []
@@ -96,13 +97,13 @@ class A1Vao:
         # Método para pegar as propriedades do FRP
         try:
             with conn.cursor() as cursor:
-                sql = 'Select Densidade, Moduloelasticidade, TensaoRuptura FROM propriedades_frp WHERE ' \
-                      'Material LIKE "%Manta%"'
+                sql = '''Select tb_pro_frp_densidade, tb_pro_frp_modulo_elasticidade, tb_pro_frp_tensao_ruptura FROM 
+                          tb_propriedades_frp WHERE tb_pro_frp_materialLIKE "%Manta%"'''
                 cursor.execute(sql)
                 manta = cursor.fetchall()
 
-                sql = 'Select Densidade, Moduloelasticidade, TensaoRuptura FROM propriedades_frp WHERE ' \
-                      'Material LIKE "%Tecido%"'
+                sql = '''Select tb_pro_frp_densidade, tb_pro_frp_modulo_elasticidade, tb_pro_frp_tensao_ruptura FROM 
+                         tb_propriedades_frp WHERE tb_pro_frp_materialLIKE "%Tecido%"'''
                 cursor.execute(sql)
                 tecido = cursor.fetchall()
                 propriedades = [n for n in manta[0]] + [n for n in tecido[0]]
