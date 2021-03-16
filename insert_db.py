@@ -4,11 +4,29 @@ Created on Thu Feb 13 14:22:47 2020
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
 from pyodbc import connect
 
+def material_extra_1_weight(path):
+    pd_wb = ExcelFile(path)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None) #remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
 
-def consulta_verify():
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+
+    for row in pd_sheet.iterrows():
+        cursor.execute(f"SELECT * FROM db_materials_andritz.tb_material where material_extra_1 = '{row[1][0]}';")
+        if cursor.fetchone():
+            querry = f"update tb_material set material_weight = '{row[1][1]}' where material_extra_1 = '{row[1][0]}'"
+            cursor.execute(querry)
+
+    con.commit()
+
+
+def consulta_verify(plan):
     pd_wb = ExcelFile(plan)
     pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None) #remove a header
     pd_sheet.fillna('-', inplace=True)
@@ -27,13 +45,13 @@ def consulta_verify():
     con.commit()
 
     
-def material_weight(path): #Recebe códigos egera planilha no caminho fornecido
+def material_weight(path):  # Recebe códigos egera planilha no caminho fornecido
     conn = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
     cur = conn.cursor()
     cur.execute("SELECT material_code,material_weight,material_extra_1 FROM tb_material")
     codes = cur.fetchall()
-    codigos = [[code[2],code[1]] if (code[2] != '-' and code[2] != None) else [code[0],code[1]] for code in codes] #list Comprehension
-    df = DataFrame(codigos,columns=['material_code','material_weight'])
+    codigos = [[code[2], code[1]] if (code[2] != '-' and code[2] != None) else [code[0],code[1]] for code in codes] #list Comprehension
+    df = DataFrame(codigos,columns=['material_code', 'material_weight'])
     df.to_excel(path,index=False)
     
 def material_code(plan):
@@ -63,7 +81,7 @@ def material_code(plan):
         #    family = cursor.fetchone()
         #else:
         family = row[1][1]
-        mat = [row[1][0],row[1][2],row[1][3],'PÇ','PÇ',dim,row[1][6],'','',family,row[1][7],'','']
+        mat = [row[1][0], row[1][2], row[1][3], 'PÇ', 'PÇ', dim, row[1][6], '', '', family, row[1][7], '', '']
         print(mat)
         cursor.execute(f"SELECT material_code FROM tb_material WHERE material_extra_1 = '{mat[10]}'")
         sups = cursor.fetchone()

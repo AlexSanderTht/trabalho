@@ -28,8 +28,9 @@ class A1Vao:
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __init__(self, temp, fluido, mat, espess_corro, isolam,
-                 espessura_isolam, crite_flecha, nps, sch, densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0, valor_flecha_usuario=None):
+    def __init__(self, temp, fluido, mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch,
+                 densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0,
+                 valor_flecha_usuario=None):
         self.temperatura = temp
         self.fluido = fluido
         self.densidade_fluido_usuario = densidade_fluido_usuario

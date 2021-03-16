@@ -32,6 +32,7 @@ from .a1hub.a1_hub import A1Hub
 from datetime import datetime
 from json import loads
 from .a1pro.tables import Table
+from .a1flex.dimensionamento_lira import task_calc_vao
 
 
 def upload(path):
@@ -283,10 +284,10 @@ def listdoc(requests):
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
             elif button == 'upload_new':
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
-            requests.session['context'] = {'task_id':task.task_id,'os':list_os,'tipo':list_tipo}
+            requests.session['context'] = {'task_id': task.task_id, 'os': list_os, 'tipo': list_tipo}
             return redirect('/app/listdoc/bar')
 
-        dict_values = {'os':list_os, 'tipo':list_tipo, 'task_id':None}
+        dict_values = {'os':list_os, 'tipo': list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -536,4 +537,32 @@ def a1_hub_dash(requests):
                 os_colab = list(dict.fromkeys([dt[4] for dt in dados[id_cg] if dt[0]==p])) #Os do colaborador em uestão
 
         return render(requests, 'a1hub_dash.html',{'pessoas':colabs,'list_os':list_os})
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+def a1_flex_lira(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'gestores', 'flex'):
+
+        # Lista de inputs
+        list_diametro = [2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 26, 28, 30, 32]
+        list_mat = ["AÇO CARBONO", "AÇO INOX (304, 305, 316, 317, 321, 347, 348)", "AÇO INOX (309, 310, 315, XM-19)",
+                    "TITÂNIO", "BAIXA LIGA"]
+        list_sch = ["STD", "XS", "XXS", "5S", "10", "10S", "20", "20S", "30", "40", "40S", "60", "80", "100", "120",
+                    "160"]
+        list_fluido = ["Líquido (1 g/cm^3)", "Gás (0 g/cm^3)"]
+        dict_input = {'diametros': list_diametro, 'materiais': list_mat, 'schs': list_sch, 'fluidos': list_fluido}
+
+        if requests.method == 'POST':
+            diametrot = requests.POST.get('diam')  # Recebe o diâmetro inserido pelo usuário
+            temperaturat = requests.POST.get('temp')  # Recebe a temperatura informada pelo usuário
+            materialt = requests.POST.get('mat')  # Recebe o material do tubo
+            comprimentot = requests.POST.get('comp')  # Recebe o comprimento da tubulação
+            schet = requests.POST.get('sch')  # Spec. de schedule (espessura) do tubo
+            denst = requests.POST.get('dens')  # Desnidade do fluído transportado
+            dict_rep = task_calc_vao(diametrot, temperaturat, materialt, comprimentot, schet, denst)  # Resultado
+
+            return render(requests, 'a1flex/a1flex.html', {'report': dict_rep, 'dados_input': dict_input})
+
+        return render(requests, 'a1flex/a1flex.html', {'dados_input': dict_input})
+
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
