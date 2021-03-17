@@ -94,9 +94,10 @@ for a in df.itertuples():
         result = q.select_one(query, intra=True)[0]
         pessoas[a.tb_ppt_id_cg] = result
         df.loc[a.Index, 'nome_pessoa'] = pessoas[a.tb_ppt_id_cg]
-return df
-print(df)
 
 
+query = "select min([tb_pst_time_update]) from [dbo].[tb_pipe_son_time]  "
+date_inicial = q.select_one(query)
+query = "SELECT count(*) FROM [db_a1hub2].[dbo].[tb_greendocs] where tb_gd_time <=  '20210316' and [tb_gd_id_os] = 2121"
 
 

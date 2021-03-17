@@ -163,7 +163,8 @@ class Pipe:
         pipe_part.update_status_pipe_one()
 
         last_state = Table.TbPipePartTime.select_last_status(pipe_part.id)
-
+        if last_state:
+            last_state = last_state[0]
         if last_state != self.status_id:
             if str(self.person).isdigit():
                 tb_pipe_part_time = Table.TbPipePartTime.create_dict(pipe_part.id, self.Date.strftime("%Y%m%d"), self.status_id,

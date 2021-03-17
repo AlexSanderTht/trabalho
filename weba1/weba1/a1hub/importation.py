@@ -464,8 +464,7 @@ def line_2_tag(TAG_STR, Name, arc, status, date):
     TAG = TAG_GLOBAL.copy()
 
     have_T = False
-    if (
-            info_campos >= 5):  # tipo de tubulação, se o resultado do split der um len() maior ou igual a 5 eu sei que ele é válido
+    if (info_campos >= 5):  # tipo de tubulação, se o resultado do split der um len() maior ou igual a 5 eu sei que ele é válido
         for index in Tag_split:
             if (index == 'T'):
                 have_T = True
@@ -502,6 +501,7 @@ def line_2_tag(TAG_STR, Name, arc, status, date):
         if (len(TAG['fluid']) > 3):  # se o fluido não tiver um tamanho de até 3 caracteres então o tag não é válido
             arc_error_report(arc.split('.')[0], TAG_STR + "/ Fluido inválido")
             return None
+
         # coloco no dicionário as informações de sequencial, diametro e spec.
         TAG['sequential'] = Tag_split[position_sequential]
         TAG['diameter'] = Tag_split[position_diameter]
@@ -509,6 +509,8 @@ def line_2_tag(TAG_STR, Name, arc, status, date):
 
         if (len(TAG['spec']) > 10):  # se a spec for maior do que 10 caracteres então a tag é inválida
             arc_error_report(arc.split('.')[0], TAG_STR + "/ Spec Inválida")
+            return None
+        if (len(TAG['sequential']) != 4):
             return None
 
         TAG['timestamp'] = date
@@ -695,17 +697,17 @@ def Select_id_lmt(id_son, andritz_code):
     return sqlserver_con.select_one(query)
 
 
-def Insert_greendocs_in_bank(id_pipe_son, rev_gd, num_doc, tag, gr_code, status, gd_act):
+def Insert_greendocs_in_bank(id_pipe_son, rev_gd, num_doc, tag, gr_code, status, gd_act, date):
     # insere as informações na tabela do greendocs
-    query = f"INSERT INTO dbo.tb_greendocs (tb_ps_id, tb_gd_rev, tb_gd_doc_num, tb_gd_tag, tb_gd_cod, tb_gd_status, tb_gd_acti) " \
-            f"VALUES ({id_pipe_son}, '{rev_gd}', '{num_doc}', '{tag}', '{gr_code}', '{status}', '{gd_act}')"
+    query = f"INSERT INTO dbo.tb_greendocs (tb_ps_id, tb_gd_rev, tb_gd_doc_num, tb_gd_tag, tb_gd_cod, tb_gd_status, tb_gd_acti, tb_gd_time_update) " \
+            f"VALUES ({id_pipe_son}, '{rev_gd}', '{num_doc}', '{tag}', '{gr_code}', '{status}', '{gd_act}', '{date}')"
     sqlserver_con.insert(query)
 
 
-def Update_greendocs_in_bank(id_pipe_son, rev_gd, num_doc, tag, gr_code, status, gd_act):
+def Update_greendocs_in_bank(id_pipe_son, rev_gd, num_doc, tag, gr_code, status, gd_act, date):
     # atualiza as informações na tabela do greendocs
     query = f"UPDATE dbo.tb_greendocs SET tb_ps_id = {id_pipe_son}, tb_gd_rev ='{rev_gd}', tb_gd_tag = '{tag}', tb_gd_cod = " \
-            f"'{gr_code}', tb_gd_status ='{status}', tb_gd_acti = '{gd_act}' WHERE tb_gd_doc_num = '{num_doc}'"
+            f"'{gr_code}', tb_gd_status ='{status}', tb_gd_acti = '{gd_act}', tb_gd_time_update = '{date}' WHERE tb_gd_doc_num = '{num_doc}'"
     sqlserver_con.insert(query)
 
 
@@ -921,14 +923,14 @@ def import_report():
                     # transforma a linha em um dicionário.
                     TAG = line_2_tag(row[LINE], initials_To_name(row[PERSON], row[LAST_USER]), arc, status, date)
 
-                    if (row[LINE] == '/3131-WFC-1007-T-1-15H28'):
+                    if (row[LINE] == '/3123-PSV-1-3007/3123-PSV-1-3007-HOLD'):
                         print("oi")
                     # se caso a tag for nula continua
                     if (TAG == None):
                         continue
 
                     TAG[REF] = row[LINE]
-
+                    print(row[LINE])
                     tag_in_bank = Is_tag_in_bank(TAG)
                     id_father = Select_id_father(TAG)
                     if (tag_in_bank == True):
@@ -1068,11 +1070,14 @@ def Import_list_greendocs():
         if(tag == '3140-WSL-1000-T-1/2-15H28'):
             print("oi")
         TAG = line_2_tag("/" + tag, None, greendocs_log, None, None)
-        print(tag)
+        print(Data_entrega)
         if (TAG == None):
             continue
         id_pipe_father = Select_id_father(TAG)
-
+        try:
+            date =datetime.strptime(Data_entrega, "%d/%m/%Y").strftime("%Y%m%d")
+        except:
+            continue
         if (id_pipe_father == None):
             id_pipe_son = "NULL"
         else:
@@ -1081,17 +1086,17 @@ def Import_list_greendocs():
         if (id_pipe_son == None):
             id_pipe_son = "NULL"
         try:
-            Insert_greendocs_in_bank(id_pipe_son, rev, nome_doc, tag, cod_gr, status, atividade)
+            Insert_greendocs_in_bank(id_pipe_son, rev, nome_doc, tag, cod_gr, status, atividade, date)
         except pyodbc.IntegrityError:
-            Update_greendocs_in_bank(id_pipe_son, rev, nome_doc, tag, cod_gr, status, atividade)
+            Update_greendocs_in_bank(id_pipe_son, rev, nome_doc, tag, cod_gr, status, atividade, date)
 
 
-#if (__name__ == "__main__"):
+if (__name__ == "__main__"):
     #Importation_list()
     #import_report()
     #Import_lmt()
     #Importation_flex()
-    #Import_list_greendocs()
+    Import_list_greendocs()
     #Export_list()
     #query = "SELECT TOP(1) tb_ssf_advance FROM dbo.tb_status_system_flex WHERE tb_ssf_id = (SELECT top(1) tb_ssf_id FROM dbo.tb_system_flex_time WHERE tb_sf_id =5 ORDER BY tb_sft_time_update DESC)"
-#    pass
+    pass
