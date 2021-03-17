@@ -4,9 +4,10 @@ Criado em Qui Fev 25 08:45:35 2021
 import pyodbc
 import math
 from numpy import interp
+from celery import shared_task, Task
 
 
-class A1Vao:
+class A1Vao(Task):
     # Definir no início do projeto
     coeficiente_seguranca = 2
     # Valor padrão
@@ -28,7 +29,7 @@ class A1Vao:
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __init__(self, temp, fluido, mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch,
+    def __call__(self, temp, fluido, mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch, vao_usuario,
                  densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0,
                  valor_flecha_usuario=None):
         self.temperatura = temp
@@ -44,6 +45,7 @@ class A1Vao:
         self.nps = nps
         self.sch = sch
         self.sobrecarga_distribuida = sobrecarga_distribuida
+        self.vao_usuario = vao_usuario
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit
@@ -262,7 +264,7 @@ class A1Vao:
         resultado = peso_total_com_isol * vao_max
         return resultado
 
-    def rodar_programa(self):
+    def calc_vaos(self):
         self.temperatura = self.converte_temperatura()
         densidade_fluido = self.carrega_densidade_fluido()
         densidade_isolamento = self.carrega_densidade_isolamento()
@@ -356,23 +358,17 @@ class A1Vao:
         flecha_meio_vao = round(flecha_meio_vao, 2)
         carga_cada_apoio = round(carga_cada_apoio, 2)
 
-        resultado = {'Espessura': espessura,
-                     'Área vazia': area_vazia,
-                     'Área metal': area_metal,
-                     'Momento resistente': momento_resistente,
-                     'Peso fluido': peso_fluido,
-                     'Peso tubo': peso_tubo,
-                     'Peso isolamento': peso_isolamento,
-                     'Relação OD/Wall': relacao_od_wall,
-                     'Vão critério tensão': vao_max_criterio_tensao,
-                     'Vão critério flecha': vao_max_criterio_flecha,
-                     'Vão entre suportes': vao_maximo,
-                     'Flecha meio vão': flecha_meio_vao,
-                     'Carga em cada apoio': carga_cada_apoio,
-                     # os valores abaixo serão usados no método calcula_vao_flecha_carga_usuario()
-                     'modulo_elasticidade': modulo_elasticidade,
-                     'Momento de inércia': momento_inercia,
-                     'Peso total': peso_total_com_isolamento}
+        flecha_meio_vao_usuario = self.calcula_flecha_meio_vao(self.vao_usuario, peso_total_com_isolamento,
+                                                               modulo_elasticidade, momento_inercia)
+        carga_cada_apoio_usuario = self.calcula_carga_cada_apoio(self.vao_usuario, peso_total_com_isolamento)
+
+        resultado = {'Espessura': espessura, 'area_vazia': area_vazia, 'area_metal': area_metal, 'momento_res':
+                     momento_resistente, 'peso_flu': peso_fluido, 'peso_tub': peso_tubo, 'peso_iso': peso_isolamento,
+                     'Rel_OD_Wall': relacao_od_wall, 'vao_cri_tensao': vao_max_criterio_tensao, 'vao_cri_flexa':
+                     vao_max_criterio_flecha, 'vao_sups': vao_maximo, 'flecha_meio_vao': flecha_meio_vao, 'carga_apoio':
+                     carga_cada_apoio, 'mod_elast': modulo_elasticidade, 'mom_inercia': momento_inercia, 'peso_total':
+                     peso_total_com_isolamento, 'vao_sup_usuario': self.vao_usuario, 'flecha_meio_vao_usr':
+                     flecha_meio_vao_usuario, 'carga_apoio_usr': carga_cada_apoio_usuario}
         return resultado
 
     def calcula_vao_flecha_carga_usuario(self, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia):
@@ -391,4 +387,9 @@ A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_i
 
 # Chama o método "calcula_vao_flecha_carga_usuario()" para calcular a flecha e a carga em cada apoio a partir do valor de vão fornecido pelo usuário
 A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
-      sobrecarga_distribuida).calcula_vao_flecha_carga_usuario(vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
+      sobrecarga_distribuida, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
+
+@shared_task(bind=True, base=A1Vao, name='A1Flex.calc_vao')
+def task_flex_vao(self, *args, **kwargs):
+    self.calc_vaos(self, )
+

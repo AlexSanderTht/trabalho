@@ -75,8 +75,7 @@
                     </div>
                 </nav>
             </div>
-        </div>
-        <!-- Fim barra de seleção esquerda-->
+        </div> <!-- Fim barra de seleção esquerda-->
         
         <main id="layoutSidenav_content">
             <main>
@@ -232,7 +231,7 @@
                     <div id="calc-analise-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 700px; height: 400px;">
                             <div class="w3-container modal-value">
-                                {% include './calc_analise.html' %}
+                                {% include './calc_sup_flex.html' %}
                                 {% block calculo_analise %}
                                 {% endblock %}
                                 <span onclick="document.getElementById('calc-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
@@ -245,7 +244,7 @@
                     <div id="rep-analise-modal" style="margin-left: 7vw;"  class="w3-modal" >
                         <div class="w3-modal-content modal-style" style="width: 700px; height: 450px;">
                             <div class="w3-container modal-value">
-                                {% include './rep_rigidez.html' %}
+                                {% include './rep_sup_flex.html' %}
                                 {% block report_analise %}
                                 {% endblock %}
                                 <span onclick="document.getElementById('rep-analise-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
@@ -265,7 +264,7 @@
                             </div>
                         </div>
                     </div>
-                </div><!-- Fim do modal de cáculos de rigidez CILÍNDRICA-->
+                </div> <!-- Fim do modal de cáculos de rigidez CILÍNDRICA-->
 
                 <div id="rep_rigidez_cil" ><!-- Inicio do modal de relatório de rigidez cilíndrica-->
                     <div id="rep-rigidez-cil-modal" style="margin-left: 7vw;"  class="w3-modal" >
