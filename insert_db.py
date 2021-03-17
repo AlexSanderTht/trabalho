@@ -14,13 +14,13 @@ def material_extra_1_weight(path):
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
         cursor.execute(f"SELECT * FROM db_materials_andritz.tb_material where material_extra_1 = '{row[1][0]}';")
         if cursor.fetchone():
-            querry = f"update tb_material set material_weight = '{row[1][1]}' where material_extra_1 = '{row[1][0]}'"
+            querry = f"update tb_material set material_extra_1 = '{row[1][1]}' where material_code = '{row[1][0]}'"
             cursor.execute(querry)
 
     con.commit()

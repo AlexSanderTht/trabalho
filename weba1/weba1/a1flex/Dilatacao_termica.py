@@ -115,11 +115,12 @@ class DilatacaoLinear(Task):
         dilatacao_2[1] = round(dilatacao_2[1], 3)
         dilatacao_2[2] = round(dilatacao_2[2], 3)
 
-        ## Dicionario com o retorno de todas as variaveis com seus nomes
+        # Dicionario com o retorno de todas as variaveis com seus nomes
         return{'dil_design_δx=': dilatacao_1[0], 'dil_design_δy=': dilatacao_1[1], 'dil_design_δz=': dilatacao_1[2],
                'dil_op_δx=': dilatacao_2[0], 'dil_op_δy=': dilatacao_2[1], 'dil_op_δz=': dilatacao_2[2]}
 
-#'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
+
+# 'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
 
 
 @shared_task(bind=True, base=DilatacaoLinear, name='A1Flex.calc_dil')

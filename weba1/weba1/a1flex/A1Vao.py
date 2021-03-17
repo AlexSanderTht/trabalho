@@ -381,15 +381,16 @@ class A1Vao(Task):
                      'Carga em cada apoio usuário': carga_cada_apoio_usuario}
         return resultado
 
-
+"""
 A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
       densidade_fluido_usuario, densidade_isolamento_usuario, sobrecarga_distribuida, valor_flecha_usuario).rodar_programa()
 
 # Chama o método "calcula_vao_flecha_carga_usuario()" para calcular a flecha e a carga em cada apoio a partir do valor de vão fornecido pelo usuário
 A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
       sobrecarga_distribuida, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
+"""
 
 @shared_task(bind=True, base=A1Vao, name='A1Flex.calc_vao')
 def task_flex_vao(self, *args, **kwargs):
-    self.calc_vaos(self, )
+    self.calc_vaos(self, *args, **kwargs)
 
