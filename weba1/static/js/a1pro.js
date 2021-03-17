@@ -50,7 +50,7 @@ function list_options(element_id) {
             'key': key,
         }
     }).done(function( data ) {
-        console.log(data)
+        console.log(data);
         var options='';
         for (i in data)
         {

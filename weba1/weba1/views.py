@@ -463,10 +463,10 @@ def a1pro_list_options(requests):
                 new_value = a1pro_dict.get(value)
                 if new_value:
                     search.update({search_key: new_value})
-        data = Table.create_table({}, table).create_select(columns, search)
-        a1pro_dict[key] = {x[1]: x[0] for x in data}
+        data = Table(table).create().create_select(columns, search)
+        a1pro_dict[key] = {x[data.columns[1]]: x[data.columns[0]] for idx, x in data.iterrows()}
         requests.session['a1pro'] = a1pro_dict
-        return JsonResponse({x: list(data[x]) for x in range(len(data))})
+        return JsonResponse({idx:x.values for idx, x in data.iterrows()})
 
 
 def a1pro_select_insert(requests):
@@ -485,7 +485,7 @@ def a1pro_select_insert(requests):
                 new_value = a1pro_dict[key][value]
                 search.update({search_key : new_value})
                 a1pro_dict[key] = new_value
-        data = Table.create_table({}, table).create_select(columns, search)
+        data = Table(table).create().create_select(columns, search)
         requests.session['a1pro'] = a1pro_dict
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     elif requests.method == 'POST':
@@ -497,7 +497,7 @@ def a1pro_select_insert(requests):
                 data.update({data_key : new_value})
         key = requests.POST.get('key')
         table = requests.POST.get('table')
-        tb_data = Table.create_table(data, table)
+        tb_data = Table(table).create().create_insert(data)
         status = tb_data.create_insert()
         a1pro_dict[key] = tb_data.id
         requests.session['a1pro'] = a1pro_dict
@@ -512,8 +512,7 @@ def a1pro_exclude(requests):
         a1pro_dict = requests.session['a1pro']
         key = requests.POST.get('key')
         table = requests.POST.get('table')
-        tb_data = Table.create_table({}, table)
-        tb_data.id = a1pro_dict[key]
+        tb_data = Table(table).create().create_delete()
         status = tb_data.create_delete()
         if status == 'foi excluida':
             del a1pro_dict[key]
@@ -530,13 +529,8 @@ def a1pro_export_data(requests):
         search = requests.GET.get('search', {})
         if search:
             search = loads(search)
-        data = Table.create_table({}, table).create_select(search)
-        data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
-        tmp = create_path()
-        file = ospath.join(tmp, 'query.xlsx')
-        data.to_excel(file, index=False, header=False)
-        file = open(file, 'rb')
-        return FileResponse(file)
+        file = Table(table).create().create_select(search=search, file=True)
+        return FileResponse(open(file, 'rb'))
 
 
 def a1pro(requests):

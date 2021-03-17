@@ -8,18 +8,22 @@ Created on Tue Jan 12 08:37:47 2021
 #Arquivo contendo todas as querys
 
 
+from pyodbc import connect
+from os import path as ospath
+import pandas as pd
+import numpy as np
 
-from pyodbc import connect, IntegrityError
+from .a1ferramentas_a1rev import create_path
 
 class Query:
-    def __init__(self, con, table='', primary_key='', unique_keys=[], data={}, default_keys=[], table_son={},
+    def __init__(self, connector, table='', primary_key='', unique_keys=[], data={}, default_keys=[], table_son={},
                  inner_tables=''):
         """
         Cria o objeto com os dados para manipulação do banco de dados.
 
         Parameters
         ----------
-        con : str
+        connector : str
             Conector utilizado. 'DRIVER={SQL Server};SERVER=SQLEXPRESS;DATABASE=db;USER=;PASSWORD='
         table : str, optional
             Nome da tabela de referência. 'tb_cadastro'
@@ -27,8 +31,6 @@ class Query:
             Chave primária da tabela. 'tb_cd_id'
         unique_keys : list, optional
             Lista contendo strings com as colunas que são valores unicos na tabela. ['tb_cd_col1', 'tb_cd_col2']
-        data : dict, optional
-            Dicionário contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':2, 'tb_cd_col2':'abc'}
         default_keys : list, optional
             Lista de colunas da tabela.
         table_son : dict, optional
@@ -38,136 +40,234 @@ class Query:
             String contendo a as tabelas conectadas.
 
         """
-        self.connector = con
+        self.connector = connector
+        self.con = None
+        self.cursor = None
+        self.connect()
         self.table = table
         self.primary_key = primary_key
         self.unique_keys = unique_keys
         self.default_keys = default_keys
-        self.data = self.check_keys(data)
         self.table_son = table_son
         self.inner_tables = inner_tables
-        self.id = self.get_element_id()
+
+    def connect(self):
+        """
+        Cria uma nova conexão com o banco.
+        """
+        if not self.con or not self.cursor:
+            self.con = connect(self.connector)
+            self.cursor = self.con.cursor()
+
+    def disconnect(self):
+        """
+        Encerra a conexão com o banco.
+        """
+        if self.con:
+            self.con.close()
+            self.con = None
+            self.cursor = None
 
     def execute(self, query):
         """
         Executa a query fornecida.
         """
-        con = connect(self.connector)
-        cursor = con.cursor()
-        cursor.execute(query)
-        con.commit()#
-        con.close()
+        try:
+            self.cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha em {self.table} ao executar a query: {query}', e)
+
+    def commit(self, query):
+        """
+        Insere o dado fornecido e retorna o id.
+        """
+        self.execute(query)
+        q_id = self.cursor.fetchone()
+        self.con.commit()
+        if q_id:
+            return q_id[0]
+        return 0
 
     def select_one(self, query):
         """
         Retorna uma linha do dado encontrado.
         """
-        con = connect(self.connector)
-        cursor = con.cursor()
-        cursor.execute(query)
-        data = cursor.fetchone()#
-        con.close()
-        return data
+        self.execute(query)
+        columns = [column[0] for column in self.cursor.description]
+        data = self.cursor.fetchone()
+        if not data:
+            return pd.Series(dtype=int)
+        srs_data = pd.Series(tuple(data), index=columns)
+        return srs_data
+
+    def get_dtype(self):
+        """
+        Retorna um dicionário com as colunas do banco e o tipo de dado. {coluna1: int, coluna2: str}
+        """
+        self.execute(f'select * from {self.table}')
+        dtype = {column[0]: column[1] for column in self.cursor.description}
+        return dtype
 
     def select_all(self, query):
         """
         Retorna todas as linhas do dado encontrado.
         """
-        con = connect(self.connector)
-        cursor = con.cursor()
-        cursor.execute(query)
-        data = cursor.fetchall()#
-        con.close()
-        return data
+        self.execute(query)
+        columns = [column[0] for column in self.cursor.description]
+        data = self.cursor.fetchall()
+        if not data:
+            return pd.DataFrame({})
+        df_data = pd.DataFrame([tuple(x) for x in data], columns=columns)
+        return df_data
 
     def check_keys(self, data):
         """
         Verifica se todas as chaves estão corretas, se não retorna erro.
-        """
-        if not data:
-            return None
-        wrong_keys = []
-        for key in data:
-            if key not in self.default_keys:
-                wrong_keys.append(key)
-        if wrong_keys:
-            raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela: {wrong_keys},'
-                             f' o padrão da tabela é {self.default_keys}'))
-        else:
-            return data
 
-    def get_element_id(self):
+        data : DataFrame
+            Dataframe com os dados.
+        """
+        columns = [x for x in data.columns if x != self.primary_key]
+        lost_keys = [key for key in self.unique_keys if key not in columns]
+        wrong_keys = [key for key in columns if key not in self.default_keys]
+        null_keys = [key for key in columns if key in self.unique_keys and data[key].isin(['NULL']).any()]
+        if wrong_keys or lost_keys or null_keys:
+            raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela {self.table}: {wrong_keys},'
+                             f' o padrão da tabela é {self.default_keys}'),
+                            (f' As seguintes chaves estão faltando em {self.table}: {lost_keys},'
+                             f' as chaves unicas são {self.unique_keys}'),
+                             f' O valor das seguintes chaves não podem ser nulas {null_keys}'
+                            )
+
+    def get_element_id(self, row):
         """
         Busca o id do elemento criado
+
+        row : dict, Series
+            Dados do elemento contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':2, 'tb_cd_col2':'abc'}
         """
-        if not self.data:
-            return None
         where_string = ''
         for unique_key in self.unique_keys:
-            where_string += f"{unique_key} = '{self.data.get(unique_key, '')}' AND "
+            if row.get(unique_key, '') == 'NULL':
+                where_string += f"{unique_key} IS {row.get(unique_key, '')} AND "
+            else:
+                where_string += f"{unique_key} = '{row.get(unique_key, '')}' AND "
         where_string = where_string[:-5]
         element_query = f'SELECT {self.primary_key} FROM {self.table} WHERE {where_string}'
-        data = self.select_one(element_query)
-        if data:
-            elment_id = data[0]
+        element = self.select_one(element_query)
+        if element.empty:
+            element_id = 0
         else:
-            elment_id = None
-        return elment_id
+            element_id = element[self.primary_key]
+        return element_id
 
-    def create_insert(self):
+    def get_data_id(self, data):
+        """
+        Obtém o id de todos os dados.
+
+        data : dict, DataFrame, json, string
+            Dado contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':[2], 'tb_cd_col2':['abc']}
+        """
+        if type(data) == dict:
+            df_data = pd.DataFrame({x:list(data[x]) for x in data})
+        elif type(data) == str:
+            if ospath.isfile(data):
+                df_data = pd.read_excel(data, 0)
+            else:
+                df_data = pd.read_json(data)
+        elif type(data) == pd.DataFrame:
+            df_data = data.copy()
+        else:
+            raise Exception('Tipo de dado incorreto')
+        df_data.fillna('NULL', inplace=True)
+        df_data.replace("'", "`", regex=True, inplace=True)
+        if 'status' in df_data.columns:
+            del df_data['status']
+        self.check_keys(df_data)
+        # Verifica se já tem id no dataframe, se não consulta no banco.
+        df_data[self.primary_key] = [int(row[self.primary_key]) if row.get(self.primary_key) != 'NULL'
+                                     else int(self.get_element_id(row)) for index, row in df_data.iterrows()]
+        return df_data
+
+    def create_insert(self, data):
         """
         Cria a query de insert e update, executa as querys.
-        """
-        insert_columns = ''
-        insert_values = ''
-        update_values_columns = ''
-        for key, value in self.data.items():
-            insert_columns += f'{key}, '
-            if value == 'NULL':
-                insert_values += f"{value}, "
-            else:
-                insert_values += f"'{value}', "
-            if key not in self.unique_keys:
-                if value == 'NULL':
-                    update_values_columns += f"{key}={value}, "
-                else:
-                    update_values_columns += f"{key}='{value}', "
-        # Remove a virgua e o espaço que estão sobrando.
-        update_values_columns = update_values_columns[:-2]
-        insert_values = insert_values[:-2]
-        insert_columns = insert_columns[:-2]
-        # Cria as querys.
-        if self.id == None:
-            insert_query = f"INSERT INTO {self.table} ({insert_columns}) VALUES ({insert_values})"
-            self.execute(insert_query)
-            self.id = self.get_element_id()
-            status = 'foi inserida'
-        else:
-            update_query = f"UPDATE {self.table} SET {update_values_columns} where {self.primary_key}={self.id}"
-            self.execute(update_query)
-            status = 'foi alterada'
-        return status
 
-    def create_delete(self):
+        data : DataFrame
+            Dicionário contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':[2], 'tb_cd_col2':['abc']}
+        """
+        # Obtém o tipo de dado de cada coluna.
+        df_data = self.get_data_id(data)
+        dtype = self.get_dtype()
+        # Cria as querys.
+        status_list = []
+        for index, row in df_data.iterrows():
+            insert_columns = ''
+            insert_values = ''
+            update_values_columns = ''
+            for key, value in row.iteritems():
+                if key != self.primary_key:
+                    # Verifica se for diferente de nulo formata o tipo de dado.
+                    if value != 'NULL':
+                        value = dtype[key](value)
+                        if type(value) is str:
+                            value = f"'{value}'"
+                    insert_columns += f'{key}, '
+                    insert_values += f"{value}, "
+                    if key not in self.unique_keys:
+                        update_values_columns += f"{key}={value}, "  
+            # Remove a virgua e o espaço que estão sobrando.
+            update_values_columns = update_values_columns[:-2]
+            insert_values = insert_values[:-2]
+            insert_columns = insert_columns[:-2]
+            # Executa as querys.
+            if not row[self.primary_key]:
+                insert_query = (f"INSERT INTO {self.table} ({insert_columns}) OUTPUT INSERTED.{self.primary_key} "
+                                f"VALUES ({insert_values})")
+                df_data.at[index, self.primary_key] = self.commit(insert_query)
+                status = 'foi inserida'
+            elif self.unique_keys != self.default_keys:
+                update_query = (f"UPDATE {self.table} SET {update_values_columns} OUTPUT INSERTED.{self.primary_key} "
+                                f"where {self.primary_key}={row[self.primary_key]}")
+                self.commit(update_query)
+                status = 'foi alterada'
+            else:
+                status = 'não pode ser alterada'
+            status_list.append(status)
+        df_data['status'] = status_list
+        return df_data
+
+    def create_delete(self, data):
         """
         Cria a query de delet, executa a query se o elemento não tiver filhos.
-        """
-        table_son_len = 0
-        for table_son_name, foreign_key in self.table_son.items():
-            table_son_query = f'SELECT * FROM {table_son_name} WHERE {foreign_key} = {self.id}'
-            table_son_len = len(self.select_all(table_son_query))
-            if table_son_len:
-                break
-        if not table_son_len:
-            table_query = f'DELETE FROM {self.table} WHERE {self.primary_key} = {self.id}'
-            self.execute(table_query)
-            self.id = None
-            status =  'foi excluida'
-        else:
-            status = 'não pode ser excluida, pois existem dados dependentes cadastrados.'
-        return status
 
-    def create_select(self, columns=[], search_where={}):
+        data : DataFrame
+            Dicionário contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':[2], 'tb_cd_col2':['abc']}
+        """
+        df_data = self.get_data_id(data)
+        status_list = []
+        for index, row in df_data.iterrows():
+            table_son_len = 0
+            for table_son_name, foreign_key in self.table_son.items():
+                table_son_query = f'SELECT * FROM {table_son_name} WHERE {foreign_key} = {row[self.primary_key]}'
+                table_son_len = len(self.select_all(table_son_query))
+                if table_son_len:
+                    break
+            if not row[self.primary_key]:
+                status = 'não foi encontrado o id'
+            elif not table_son_len:
+                table_query = (f'DELETE FROM {self.table} OUTPUT DELETED.{self.primary_key}'
+                               f'WHERE {self.primary_key} = {row[self.primary_key]}')
+                self.commit(table_query)
+                status = 'foi excluida'
+                df_data.at[index, self.primary_key] = 0
+            else:
+                status = 'não pode ser excluida, pois existem dados dependentes cadastrados'
+            status_list.append(status)
+        df_data['status'] = status_list
+        return df_data
+
+    def create_select(self, columns=[], search={}, file=False):
         """
         Cria a query de select all.
 
@@ -175,15 +275,24 @@ class Query:
         ----------
         columns : list, optional
             Colunas que serão selecionadas. ['tb_cadastro.tb_cd_name']
-        search_where : dict, optional
+        search : dict, optional
             Dicionário contendo como chave a tabela e coluna de busca e o valor buscado. {'tb_cadastro.tb_cd_col1':3}
 
         """
         where_string = ''
-        if search_where:
+        if search:
             wrong_tables = []
-            for table_column, value in search_where.items():
-                where_string += f"{table_column} = '{value}' AND "
+            for table_column, value in search.items():
+                ope1 = '='
+                ope2 = 'AND'
+                if type(value) == dict:
+                    ope1 = value.get('ope1', ope1)
+                    ope2 = value.get('ope2', ope2)
+                    value = value.get('value', 'NULL')
+                if value == 'NULL':
+                    where_string += f"{table_column} {ope1} {value} {ope2} "
+                else:
+                    where_string += f"{table_column} {ope1} '{value}' {ope2} "
                 #Verifica se a tabela está no inner join
                 table = table_column.split('.')[0]
                 if table not in self.inner_tables:
@@ -200,14 +309,37 @@ class Query:
             select_string = '*'
         select_query = f'select {select_string} from {self.inner_tables} {where_string}'
         data = self.select_all(select_query)
+        if file:
+            tmp = create_path()
+            file = ospath.join(tmp, 'query.xlsx')
+            data.to_excel(file, index=False)
+            return file
         return data
-    
-#a1pro_db = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3"
-#query = "SELECT * FROM dbo.tb_os_projeto"
-#query="INSERT INTO [dbo].[tb_os_projeto] (dbo.tb_os_num, dbo.tb_os_desc, dbo.tb_os_cliente, dbo.tb_os_uni_fabril, dbo.tb_os_path,"\
-#               " tb_os_caracter_tag, tb_os_cod_cliente)VALUES('2140','Valmet', '','','','','')"
-#query="update [dbo].[tb_os_projeto] set dbo.tb_os_num='2140', dbo.tb_os_desc='Valmet', dbo.tb_os_cliente='',
-# dbo.tb_os_uni_fabril='', dbo.tb_os_path='', tb_os_caracter_tag='', tb_os_cod_cliente=''"
-#a1pro_q = Query("DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1pro;USER=sa;PASSWORD=Tecnomm3")
-#a1=a1pro_q.select(query)
-#query = "delete "
+
+class Table:
+    """
+    Tabela de exemplo.
+    >>> Table.Table1()
+    >>> Table('Tabela1').create()
+
+    """
+    con = 'DRIVER={odbc 64-bits driver};SERVER=db_server;DATABASE=database;USER=user;PASSWORD=password'
+    def __init__(self, table_name):
+        if table_name == 'Tabela1':
+            self.create = self.Tabela1
+
+    class Table1(Query):
+        def __init__(self):
+            self.connector = Table.con
+            self.con = None
+            self.cursor = None
+            self.connect()
+
+        @staticmethod
+        def create_dict(a='NULL', b='NULL', c='NULL', **kwargs):
+            if kwargs.get('values'):
+                values = kwargs['values']
+            else:
+                values = (a, b, c)
+            keys = ('a', 'b', 'c')
+            return dict(zip(keys, values))
