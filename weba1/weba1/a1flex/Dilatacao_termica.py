@@ -1,6 +1,6 @@
+from celery import shared_task, Task
 
-
-class DilatacaoLinear:
+class DilatacaoLinear(Task):
 
     #lista de materiais que podem ser escolhidos
     list_mat = ['AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)',
@@ -137,5 +137,8 @@ class DilatacaoLinear:
 
 #'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
 
+@shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
+def task_calc_vao(self, *args, **kwargs):
+    return self.DilatacaoLinear(*args, **kwargs)
 
-DilatacaoLinear(21, 190, 165, 'A335 gr. P11/P22', 20, 30, 50).rodar_programa()
+DilatacaoLinear(21, 190, 165, 'A335 gr. P11/P22', 20, 30, 50)

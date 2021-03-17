@@ -23,9 +23,8 @@ class DimensionamentoLira(Task):
 
         try:
             with conexao.cursor() as cursor:
-                cursor.execute(
-                    'SELECT material, temperatura, densidade_fluido, NPS, SCH, peso_total_com_isolamento,'
-                    ' vao_maximo, carga_em_cada_apoio FROM banco_vao_lira')
+                cursor.execute('''SELECT material, temperatura, densidade_fluido, nps, sch, peso_total_com_isolamento,
+                                  vao_maximo, carga_em_cada_apoio FROM banco_vao_lira''')
                 dados = cursor.fetchall()
                 # print(dados[0][0])
                 return tuple(dados)
