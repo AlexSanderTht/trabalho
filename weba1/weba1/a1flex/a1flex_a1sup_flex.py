@@ -1,13 +1,17 @@
 import pyodbc
 import numpy
+from celery import shared_task, Task
 
-class Flexivel:
 
-    def __init__(self, comprimento, perfil_escolhido, tag_suporte='INSERIR TAG', modulo_elasticidade=210):
-        self.comprimento = comprimento
-        self.escolhido = perfil_escolhido
-        self.tag_suporte = tag_suporte
-        self.modulo_elastic = modulo_elasticidade
+class A1SupFlex(Task):
+
+    def __call__(self, *args, **kwargs):
+        self.comprimento = args[0]
+        self.escolhido = args[1]
+        self.tag_suporte = args[2]
+        self.modulo_elastic = args[3]
+
+        return self.run(*args, **kwargs)
 
     def viga_em_balanco(self, i):
         resultado = 3 * (self.modulo_elastic * 1000 * i * 10000) / (pow(self.comprimento, 3))
@@ -30,7 +34,7 @@ class Flexivel:
         dado_escolhido = cursor.fetchall()
         return dado_escolhido
 
-    def rodar_calculo(self):
+    def calc_sup_flex(self):
         # Conexão com o banco de dados
         dado = self.conexao_banco()
         perfil_escolhido = list(dado[0])
@@ -49,7 +53,8 @@ class Flexivel:
         k2 = round(k2)
         ka = round(ka)
         #retorno da string que precisamos colar no Caeser II
-        job_title = 'TAG = ' + self.tag_suporte +'\nComprimento =	'+str(self.comprimento)+'mm  \t  Perfil = '+self.escolhido+'\nRigidez (axial, max, min) = '+str(ka)+'\t'+str(max(k1, k2))+'\t'+str(min(k1, k2))+'\tN/mm'
+        job_title = f'TAG = {self.tag_suporte}\nComprimento =\t{self.comprimento} mm  \t  Perfil = {self.escolhido}' + \
+                    f'\nRigidez (axial, max, min) = {ka}\t{max(k1, k2)}\t{min(k1, k2)}\tN/mm'
 
         #Print das variáveis para ver se o programa esta rodando
         print('Linha retornada do  banco de dados', perfil_escolhido)
@@ -65,17 +70,10 @@ class Flexivel:
         print('K transversal 2 =', k2, 'N/mm\n\n')
         print(job_title)
 
-        return {
-            'K axial': ka,
-            'K transversal 1': k1,
-            'K transversal 2': k2,
-            #Viga em balanço
-            'BK1': bk1,
-            'BK2': bk2,
-            #Viga em balanço
-            'GK1': gk1,
-            'GK2': gk2,
-            'Job Title': job_title
-        }
+        return {'k_axial': ka, 'k_transversal_1': k1, 'k_transversal_2': k2, 'BK1': bk1, 'BK2': bk2, 'GK1': gk1, 'GK2':
+                gk2, 'title': job_title, 'perfil_esc': perfil_escolhido}
 
-Flexivel(100,'W 150 x 13,0 kg/m').rodar_calculo()
+
+@shared_task(bind=True, base=A1SupFlex, name='A1Flex.sup_flex')
+def task_sup_flex(self, *args, **kwargs):
+    return self.calc_sup_flex(self, *args, **kwargs)

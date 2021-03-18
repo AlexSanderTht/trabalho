@@ -1,6 +1,6 @@
 from celery import shared_task, Task
 
-class DilatacaoLinear(Task):
+class A1FlexDilTerm(Task):
 
     def __call__(self, *args, **kwargs):
         self.temp_ambiente = args[0]
@@ -123,6 +123,6 @@ class DilatacaoLinear(Task):
 # 'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
 
 
-@shared_task(bind=True, base=DilatacaoLinear, name='A1Flex.calc_dil')
+@shared_task(bind=True, base=A1FlexDilTerm, name='A1Flex.calc_dil')
 def task_calc_dil(self, *args, **kwargs):
     return self.calc_dil(*args, **kwargs)

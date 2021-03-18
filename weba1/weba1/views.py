@@ -32,9 +32,11 @@ from .a1hub.a1_hub import A1Hub
 from datetime import datetime
 from json import loads
 from .a1pro.tables import Table
-from .a1flex.dimensionamento_lira import task_calc_vao
-from .a1flex.A1Vao import task_flex_vao
-from .a1flex.Dilatacao_termica import task_calc_dil
+from .a1flex.a1flex_a1dim_lira import task_calc_vao
+from .a1flex.a1flex_a1vao import task_flex_vao
+from .a1flex.a1flex_a1dil_term import task_calc_dil
+from .a1flex.a1flex_a1rigidez import task_rig_cil, task_rig_esf
+from .a1flex.a1flex_a1sup_flex import task_sup_flex
 
 
 def upload(path):
@@ -562,6 +564,9 @@ def a1_flex_vao(requests):  # Item 02 - Proposta 01 de flexibilidade
     if user_info[2] in ('sea', 'gestores', 'flex'):
 
         if requests.method == 'POST':
+
+            result = task_flex_vao()
+
             return render(requests, 'a1flex/a1flex.html')
 
         return render(requests, 'a1flex/a1flex.html')
@@ -640,9 +645,9 @@ def a1_flex_sup(requests):  # Item 05 - Proposta 01 de flexibilidade
     if user_info[2] in ('sea', 'gestores', 'flex'):
 
         if requests.method == 'POST':
+            # comprimento, perfil_escolhido, tag_suporte='INSERIR TAG', modulo_elasticidade=210):
             return render(requests, 'a1flex/a1flex.html')
 
         return render(requests, 'a1flex/a1flex.html')
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-

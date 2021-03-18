@@ -1,15 +1,20 @@
-
+from celery import shared_task, Task
 import math
 
-class CalculadoraCilindrica:
-    def __init__(self, shell_diameter, shell_thickness, nozzle_diameter, nozzle_thickness, dist_head, dist_opp, elasticity_modulus):
-        self.shell_diameter = shell_diameter
-        self.shell_thickness = shell_thickness
-        self.nozzle_diameter = nozzle_diameter
-        self.nozzle_thickness = nozzle_thickness
-        self.dist_head = dist_head
-        self.dist_opp = dist_opp
-        self.elasticity_modulus = elasticity_modulus
+
+class A1FlexRigCil(Task):
+
+    def __call__(self, *args, **kwargs):
+        # shell_diameter, shell_thickness, nozzle_diameter, nozzle_thickness, dist_head, dist_opp, elasticity_modulus):
+        self.shell_diameter = args[0]
+        self.shell_thickness = args[1]
+        self.nozzle_diameter = args[2]
+        self.nozzle_thickness = args[3]
+        self.dist_head = args[4]
+        self.dist_opp = args[5]
+        self.elasticity_modulus = args[6]
+
+        return self.run(*args, **kwargs)
 
     def calculo_momento(self):
         momento_inercia = (math.pi / 4) * (
@@ -149,9 +154,8 @@ class CalculadoraCilindrica:
             }
 
 
-
-class CalculadoraEsferica:
-    def __init__(self, crown_radius, head_thickness, nozzle_diameter, elasticity_modulus, pad_thickness, pad_diameter):
+class A1FlexRigEsf(Task):
+    def __calc__(self, crown_radius, head_thickness, nozzle_diameter, elasticity_modulus, pad_thickness, pad_diameter):
         self.crown_radius = crown_radius
         self.head_thickness = head_thickness
         self.nozzle_diameter = nozzle_diameter
@@ -244,16 +248,18 @@ class CalculadoraEsferica:
         beta = round(beta, 3)
 
         ## Dicionario com o retorno de todas as variaveis com seus nomes
-        return {
-            'Rigidez Rotacional (Kx e Ky)': bending_stiffness,
-            'Rigidez Axil (Kz)': axial_stiffness,
-            'Raio Efetivo do Pad': raio_efetivo,
-            'Espessura equivalente': thickness,
-            'Parâmetro da Cabeça': u,
-            'Fator Alpha': alpha,
-            'Fator Beta': beta
-            }
+        return {'rig_rotac_kx_ky': bending_stiffness, 'rig_axil_Kz': axial_stiffness, 'raio_ef_pad': raio_efetivo,
+                'esp_eq': thickness, 'param_cabeca': u, 'fator_alpha': alpha, 'fator_beta': beta}
 
+
+@shared_task(bind=True, base=A1FlexRigCil, name='A1Flex.rig_cil')
+def task_rig_cil(self, *args, **kwargs):
+    return self.calc_sup_flex(self, *args, **kwargs)
+
+
+@shared_task(bind=True, base=A1FlexRigEsf, name='A1Flex.rig_esp')
+def task_rig_esf(self, *args, **kwargs):
+    return self.calc_sup_flex(self, *args, **kwargs)
 
 CalculadoraCilindrica(400, 10, 273, 9.53, 400, 400, 200000).rodar_calulo_cilindrico()
 CalculadoraEsferica(600, 11.57, 273, 200000, 3, 600).rodar_calculo_esferico()
