@@ -1,23 +1,19 @@
 import math
 import pyodbc
+from celery import shared_task, Task
 
+class DimensionamentoLira(Task):
 
-class DimensionamentoLira:
-    # Lista de inputs
-    list_diametro = [2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 26, 28, 30, 32]
-    list_mat = ["AÇO CARBONO", "AÇO INOX (304, 305, 316, 317, 321, 347, 348)", "AÇO INOX (309, 310, 315, XM-19)",
-                "TITÂNIO", "BAIXA LIGA"]
-    list_sch = ["STD", "XS", "XXS", "5S", "10", "10S", "20", "20S", "30", "40", "40S", "60", "80", "100", "120", "160"]
-    list_fluido = ["Líquido (1 g/cm^3)", "Gás (0 g/cm^3)"]
+    # Recebe as variáveis inseridas pelo usuário no front-end
+    def __call__(self, *args, **kwargs):
+        self.diametro = args[0]
+        self.temperatura = args[1]
+        self.material_tub = args[2]
+        self.comprimento_trecho_reto = args[3]
+        self.schedule = args[4]
+        self.densidade_fluido = args[5]
 
-    # Variáveis inputadas
-    def __init__(self, diametro, temperatura, material_tub, comprimento_trecho_reto, schedule, densidade_fluido):
-        self.diametro = diametro
-        self.temperatura = temperatura
-        self.material_tub = material_tub
-        self.comprimento_trecho_reto = comprimento_trecho_reto
-        self.schedule = schedule
-        self.densidade_fluido = densidade_fluido
+        return self.run(*args, **kwargs)
 
     # Carregar banco de dados
     def carregar_dados(self):
@@ -26,11 +22,9 @@ class DimensionamentoLira:
             'DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; UID=root; PWD=1234; DATABASE=dados')
 
         try:
-
             with conexao.cursor() as cursor:
-                cursor.execute(
-                    'SELECT material, temperatura, densidade_fluido, NPS, SCH, peso_total_com_isolamento,'
-                    ' vao_maximo, carga_em_cada_apoio FROM banco_vao_lira')
+                cursor.execute('''SELECT material, temperatura, densidade_fluido, nps, sch, peso_total_com_isolamento,
+                                  vao_maximo, carga_em_cada_apoio FROM banco_vao_lira''')
                 dados = cursor.fetchall()
                 # print(dados[0][0])
                 return tuple(dados)
@@ -1912,12 +1906,19 @@ class DimensionamentoLira:
         # print('Carga devido ao atrito na ancoragem = {:.1f} kgf'.format(carga_ancoragem / 10) + "\n")
         # print("Carga lateral total na ancoragem = " + str(round(soma, 1)) + " kgf")
 
+        # Retorna o relatório em forma de string
+        return {'coef_term': f'{round(coef_term, 5)} mm/(m.°C)', 'dil_term': f'{round(dilat_term, 2)} mm', 'comp_lira':
+                f'{lira} mm', 'react_term': f'{round(react_anc_term, 2)} kgf', 'vao_sup': f'{vao_suportes}', 'n_sup':
+                numero_suportes, 'n_apoios': numero_apoios, 'peso_ap': f'{round(carga_por_apoio / 9.76, 2)} kgf',
+                'carga_anc': f'{round(carga_ancoragem / 9.76, 2)} kgf', 'carga_lateral_anc': f'{round(soma, 1)} kgf'}
 
-diametrot = 10
-temperaturat = 50
-materialt = "AÇO INOX (304, 305, 316, 317, 321, 347, 348)"
-comprimentot = 142
-schet = "10S"
-denst = "Líquido (1 g/cm^3)"
+#diametrot = 10
+#temperaturat = 50
+#materialt = "AÇO INOX (304, 305, 316, 317, 321, 347, 348)"
+#comprimentot = 142
+#schet = "10S"
+#denst = "Líquido (1 g/cm^3)"
 
-DimensionamentoLira(diametrot, temperaturat, materialt, comprimentot, schet, denst).main()
+@shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
+def task_calc_vao(self, *args, **kwargs):
+    return self.main(*args, **kwargs)

@@ -17,10 +17,10 @@ from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
-from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,
-                    a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app,
-                    completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_exclude, a1pro,
-                    a1pro_export_data, cad_templates, up_template,a1_hub_worload,a1_hub_dash)
+from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev, a1revpdf, a1tip, listdoc,
+                    a1list, a1pro, dash, completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_exclude,
+                    app, a1pro_export_data, cad_templates, up_template, a1_hub_worload, a1_hub_dash, a1_flex_vao,
+                    a1_flex_lira, a1_flex_rigidez, a1_flex_dil, a1_flex_sup, a1flex_calc)
 
 
 urlpatterns = [
@@ -56,6 +56,11 @@ urlpatterns = [
     #path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
     #path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
     #path('app/hub_dash/', a1_hub_dash, name='a1hub_dash')
+    #path('app/a1flex/vao/', a1_flex_vao, name='flex_vao'),
+    #path('app/a1flex/lira/', a1_flex_lira, name='flex_lira'),
+    #path('app/a1flex/rigidez/', a1_flex_rigidez, name='flex_rigidez'),
+    #path('app/a1flex/dil/', a1_flex_dil, name='flex_dil'),
+    #path('app/a1flex/sup/', a1_flex_sup, name='flex_sup'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

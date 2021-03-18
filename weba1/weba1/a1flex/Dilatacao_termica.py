@@ -1,21 +1,17 @@
+from celery import shared_task, Task
 
+class DilatacaoLinear(Task):
 
-class DilatacaoLinear:
-
-    #lista de materiais que podem ser escolhidos
-    list_mat = ['AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)',
-                'AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)',
-                'SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22']
-
-    def __init__(self, temp_ambiente, temp_design, temp_ope, material, lx, ly, lz):
-        self.temp_ambiente = temp_ambiente
-        self.temp_design = temp_design
-        self.temp_ope = temp_ope
-        self.material = material
-        self.lx = lx
-        self.ly = ly
-        self.lz = lz
+    def __call__(self, *args, **kwargs):
+        self.temp_ambiente = args[0]
+        self.temp_design = args[1]
+        self.temp_ope = args[2]
+        self.material = args[3]
+        self.lx = args[3]
+        self.ly = args[4]
+        self.lz = args[5]
         self.list_coef_temp = [-200, -100, -50, 20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300]
+        return self.run(*args, **kwargs)
 
     def delta_temp1(self):
         temperatura_1 = self.temp_design - self.temp_ambiente
@@ -89,7 +85,7 @@ class DilatacaoLinear:
             list_escolhida = list_group1[:]
             return list_escolhida
 
-    def rodar_programa(self):
+    def calc_dil(self):
         list_escolhida = self.data_base()
         temperatura_1 = self.temp_design
         temperatura_2 = self.temp_ope
@@ -110,12 +106,6 @@ class DilatacaoLinear:
         print(list_escolhida[u], list_escolhida[u + 1])
         print(f'o coeficiente termico de dilatacao eh desgin {coef_1}')
         print(f'o coeficiente termico de dilatacao eh operation {coef_2}')
-        print(f'A dilatação de design em X é:   {dilatacao_1[0]}')
-        print(f'A dilatação de design em Y é:   {dilatacao_1[1]}')
-        print(f'A dilatação de design em Z é:   {dilatacao_1[2]}')
-        print(f'A dilatação de operação em X é: {dilatacao_2[0]}')
-        print(f'A dilatação de operação em Y é: {dilatacao_2[1]}')
-        print(f'A dilatação de operação em Z é: {dilatacao_2[2]}')
 
         ## Arredondar as variaveis aqui
         dilatacao_1[0] = round(dilatacao_1[0], 3)
@@ -125,17 +115,14 @@ class DilatacaoLinear:
         dilatacao_2[1] = round(dilatacao_2[1], 3)
         dilatacao_2[2] = round(dilatacao_2[2], 3)
 
-        ## Dicionario com o retorno de todas as variaveis com seus nomes
-        return{
-            'Dilatação Design   δx=': dilatacao_1[0],
-            'Dilatação Design   δy=': dilatacao_1[1],
-            'Dilatação Design   δz=': dilatacao_1[2],
-            'Dilatação Operação δx=': dilatacao_2[0],
-            'Dilatação Operação δy=': dilatacao_2[1],
-            'Dilatação Operação δz=': dilatacao_2[2],
-        }
-
-#'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
+        # Dicionario com o retorno de todas as variaveis com seus nomes
+        return{'dil_design_δx=': dilatacao_1[0], 'dil_design_δy=': dilatacao_1[1], 'dil_design_δz=': dilatacao_1[2],
+               'dil_op_δx=': dilatacao_2[0], 'dil_op_δy=': dilatacao_2[1], 'dil_op_δz=': dilatacao_2[2]}
 
 
-DilatacaoLinear(21, 190, 165, 'A335 gr. P11/P22', 20, 30, 50).rodar_programa()
+# 'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
+
+
+@shared_task(bind=True, base=DilatacaoLinear, name='A1Flex.calc_dil')
+def task_calc_dil(self, *args, **kwargs):
+    return self.calc_dil(*args, **kwargs)
