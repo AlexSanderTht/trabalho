@@ -11,8 +11,6 @@
         <meta name="author" content="" />
         <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
         <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-        <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"  rel="stylesheet" id="bootstrap-css">
-        <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"    rel="stylesheet" id="bootstrap-css">
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
         <script src='https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.4.0/dropzone.js' type='text/javascript'></script>
@@ -41,6 +39,9 @@
         <script src="{% static 'js/jquery.ui.accordion.js' %}"></script>
         <script src="{% static 'js/jquery.Jcrop.min.js'%}"></script>
         <script src="{% static 'js/imageviewer.js' %}"></script>
+
+        <script src="https://cdn.alloyui.com/3.0.1/aui/aui-min.js"></script>
+        <link href="https://cdn.alloyui.com/3.0.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
 
         <link rel="stylesheet" href="{% static 'css/jquery.ui.theme.css'%}" type="text/css" />
         <link rel="stylesheet" href="{% static 'css/jquery.ui.accordion.css'%}" type="text/css" />
@@ -357,101 +358,101 @@
                 </main>
             </div>
         </div>
-    <script>
-        var campos = [];
-        var num_campo = [];
-        var dict_cords = {};
-        var coords = []; /* Variável em lista que armazena as coordenadas */
-        scalex = 1;
-        scaley = 1;
-        //var size = []; // Tamanho do crop atual
-        {% for x in campos %}
-            campos.push("{{ x }}")
-        {% endfor %}
 
-        function clicked(){
-            dict_cords[$('#ex1').val()] = coords;//[$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
-            console.log(dict_cords);
-        };
+        <script>
+            var campos = [];
+            var num_campo = [];
+            var dict_cords = {}; // Dicionário com as coordenadas
+            var coords = []; /* Variável em lista que armazena as coordenadas */
+            scalex = 1;
+            scaley = 1;
+            //var size = []; // Tamanho do crop atual
+            {% for x in campos %}
+                campos.push("{{ x }}"); // Popula lista de campos
+            {% endfor %}
 
+            function clicked(){
+                dict_cords[$('#ex1').val()] = coords;//[$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
+                console.log(dict_cords);
+            }
 
-        $(function(){
-            // for sample 1
-            myJcrop = $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
-                        aspectRatio: 0,
+            $(function(){
+                // for sample 1
+                myJcrop = $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
+                            aspectRatio: 0,
+                            zoomable: true,
+                            onChange: updateCoords,
+                            onSelect: updateCoords
+                        });
+
+                $('#zoomin').click(function() {
+                    myJcrop.destroy();
+                    scalex = scalex + 0.05;
+                    scaley = scaley + 0.05;
+                    myJcrop = $.Jcrop('#cropbox1', {
+                        aspectRatio: scalex,
                         onChange: updateCoords,
-                        onSelect: updateCoords
+                        onSelect: updateCoords,
+                        boxWidth: scalex,
+                        boxHeight: scaley
                     });
-
-            $('#zoomin').click(function() {
-                myJcrop.destroy();
-                scalex = scalex + 0.05;
-                scaley = scaley + 0.05;
-                myJcrop = $.Jcrop('#cropbox1', {
-                    aspectRatio: scalex,
-                    onChange: updateCoords,
-                    onSelect: updateCoords,
-                    boxWidth: scalex,
-                    boxHeight: scaley
+                    console.log([scalex,scaley]);
                 });
-                console.log([scalex,scaley]);
-            });
-            $('#zoomout').click(function() {
-                scalex = scalex - 0.05;
-                scaley = scaley - 0.05;
-                myJcrop = $.Jcrop('#cropbox1', {
-                    aspectRatio: scalex,
-                    onChange: updateCoords,
-                    onSelect: updateCoords,
-                    boxWidth: scalex,
-                    boxHeight: scaley
+                $('#zoomout').click(function() {
+                    scalex = scalex - 0.05;
+                    scaley = scaley - 0.05;
+                    myJcrop = $.Jcrop('#cropbox1', {
+                        aspectRatio: scalex,
+                        onChange: updateCoords,
+                        onSelect: updateCoords,
+                        boxWidth: scalex,
+                        boxHeight: scaley
+                    });
+                    console.log([scalex,scaley]);
                 });
-                console.log([scalex,scaley]);
-            });
-        });
-
-        function updateCoords(c) {
-            $('#x').val(c.x);
-            $('#y').val(c.y);
-            $('#w').val(c.w);
-            $('#h').val(c.h);
-            $('#x2').val(c.x2);
-            $('#y2').val(c.y2);
-            coords = [c.x,c.y,c.x2,c.y2]; // Alimenta a lista de coordenadas
-
-            var wd = $("#cropbox1").width();//3309;
-            var ht = $("#cropbox1").height();//2339;
-            $('#prev').width(c.w);
-            $('#prev').height(c.h);
-
-            $('#preview').css({
-                width: wd + 'px',
-                height: ht + 'px',
-                marginLeft: '-' + c.x + 'px',
-                marginTop: '-' + c.y + 'px'
             });
 
-        };
+            function updateCoords(c) {
+                $('#x').val(c.x);
+                $('#y').val(c.y);
+                $('#w').val(c.w);
+                $('#h').val(c.h);
+                $('#x2').val(c.x2);
+                $('#y2').val(c.y2);
+                coords = [c.x,c.y,c.x2,c.y2]; // Alimenta a lista de coordenadas
 
+                var wd = $("#cropbox1").width();//3309;
+                var ht = $("#cropbox1").height();//2339;
+                $('#prev').width(c.w);
+                $('#prev').height(c.h);
 
-        function envia_temp(token){
-            document.getElementById('agua-modal').style.display='none';
-            $.ajax({
-                    type: "POST",
-                    url: "",
-                    dataType: 'json',
-                    data: {'dict_coord':JSON.stringify({'dict_cords':dict_cords}),
-                           'csrfmiddlewaretoken': token}
+                $('#preview').css({
+                    width: wd + 'px',
+                    height: ht + 'px',
+                    marginLeft: '-' + c.x + 'px',
+                    marginTop: '-' + c.y + 'px'
                 });
-            //window.location.href = '/app/templates_up/';
-            console.log('FOI');
-        };
+
+            };
 
 
-    </script>
+            function envia_temp(token){
+                document.getElementById('agua-modal').style.display='none';
+                $.ajax({
+                        type: "POST",
+                        url: "",
+                        dataType: 'json',
+                        data: {'dict_coord':JSON.stringify({'dict_cords':dict_cords}),
+                               'csrfmiddlewaretoken': token},
+                    success: window.location.href = '/app/templates_up/'
+                    });
+            };
 
 
-</body>
+        </script>
+
+
+    </body>
 </html>
 
 
