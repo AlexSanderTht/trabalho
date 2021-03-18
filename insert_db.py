@@ -18,7 +18,7 @@ def material_extra_1_weight(path):
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
-        cursor.execute(f"SELECT * FROM db_materials_andritz.tb_material where material_extra_1 = '{row[1][0]}';")
+        cursor.execute(f"SELECT * FROM db_materials_andritz.tb_material where material_code = '{row[1][0]}';")
         if cursor.fetchone():
             querry = f"update tb_material set material_extra_1 = '{row[1][1]}' where material_code = '{row[1][0]}'"
             cursor.execute(querry)

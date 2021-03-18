@@ -29,9 +29,9 @@ class A1Vao(Task):
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __call__(self, temp, fluido, mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch, vao_usuario,
+    def __call__(self, temp, fluido, mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch, vao_usuario=0,
                  densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0,
-                 valor_flecha_usuario=None):
+                 valor_flecha_usuario=None, *args, **kwargs):
         self.temperatura = temp
         self.fluido = fluido
         self.densidade_fluido_usuario = densidade_fluido_usuario
@@ -46,6 +46,8 @@ class A1Vao(Task):
         self.sch = sch
         self.sobrecarga_distribuida = sobrecarga_distribuida
         self.vao_usuario = vao_usuario
+
+        return self.run(*args, **kwargs)
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit
@@ -392,5 +394,5 @@ A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_i
 
 @shared_task(bind=True, base=A1Vao, name='A1Flex.calc_vao')
 def task_flex_vao(self, *args, **kwargs):
-    self.calc_vaos(self, *args, **kwargs)
+    return self.calc_vaos(self, *args, **kwargs)
 
