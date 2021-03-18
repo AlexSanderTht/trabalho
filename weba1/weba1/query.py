@@ -84,6 +84,7 @@ class Query:
         self.execute(query)
         q_id = self.cursor.fetchone()
         self.con.commit()
+        # Se não encontrar o id então retorna 0.
         if q_id:
             return q_id[0]
         return 0
@@ -95,6 +96,7 @@ class Query:
         self.execute(query)
         columns = [column[0] for column in self.cursor.description]
         data = self.cursor.fetchone()
+        # Series do pandas.
         if not data:
             return pd.Series(dtype=int)
         srs_data = pd.Series(tuple(data), index=columns)
@@ -115,6 +117,7 @@ class Query:
         self.execute(query)
         columns = [column[0] for column in self.cursor.description]
         data = self.cursor.fetchall()
+        # DataFrame do pandas.
         if not data:
             return pd.DataFrame({})
         df_data = pd.DataFrame([tuple(x) for x in data], columns=columns)
@@ -127,9 +130,13 @@ class Query:
         data : DataFrame
             Dataframe com os dados.
         """
+        # Obtém as colunas exceto a coluna da chave primária.
         columns = [x for x in data.columns if x != self.primary_key]
+        # Verifica se as colunas unícas estão no dado.
         lost_keys = [key for key in self.unique_keys if key not in columns]
+        # Verifica se as colunas padrão estão no dado.
         wrong_keys = [key for key in columns if key not in self.default_keys]
+        # Verifica se tem algum valor nulo nas colunas unícas.
         null_keys = [key for key in columns if key in self.unique_keys and data[key].isin(['NULL']).any()]
         if wrong_keys or lost_keys or null_keys:
             raise Exception((f' As seguintes chaves não estão conforme o padrão da tabela {self.table}: {wrong_keys},'
@@ -146,20 +153,39 @@ class Query:
         row : dict, Series
             Dados do elemento contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':2, 'tb_cd_col2':'abc'}
         """
-        where_string = ''
-        for unique_key in self.unique_keys:
-            if row.get(unique_key, '') == 'NULL':
-                where_string += f"{unique_key} IS {row.get(unique_key, '')} AND "
-            else:
-                where_string += f"{unique_key} = '{row.get(unique_key, '')}' AND "
-        where_string = where_string[:-5]
-        element_query = f'SELECT {self.primary_key} FROM {self.table} WHERE {where_string}'
-        element = self.select_one(element_query)
-        if element.empty:
-            element_id = 0
+        # Verifica se tem o id e se ele não é 0 e nem NULL.
+        primary_key_status = row.get(self.primary_key) not in (0, 'NULL')
+        # Se o id não existir no banco então ele insere os dados.
+        if primary_key_status:
+            where_string = f'{self.primary_key} = {row[self.primary_key]}'
         else:
-            element_id = element[self.primary_key]
-        return element_id
+            where_string = ''
+            for unique_key in self.unique_keys:
+                if row.get(unique_key, '') == 'NULL':
+                    where_string += f"{unique_key} IS {row.get(unique_key, '')} AND "
+                else:
+                    where_string += f"{unique_key} = '{row.get(unique_key, '')}' AND "
+            where_string = where_string[:-5]
+        element_query = f'SELECT * FROM {self.table} WHERE {where_string}'
+        # Executa a query.
+        element = self.select_one(element_query)
+        # Se não encontrar o id então retorna 0.
+        if element.empty:
+            return 0, 'insert'
+        else:
+            element.fillna('NULL', inplace=True)
+            # De preferência usa o id fornecido ao id encontrado.
+            if primary_key_status:
+                element_id = row[self.primary_key]
+            else:
+                element_id = element[self.primary_key]
+            # Verifica se houve alteração dos dados , ignora a chave primária.
+            new_data = [key for key in row.keys() if row[key] != element[key] and key != self.primary_key]
+            if new_data:
+                status = 'update'
+            else:
+                status = 'no changes'
+            return int(element_id), status
 
     def get_data_id(self, data):
         """
@@ -168,6 +194,7 @@ class Query:
         data : dict, DataFrame, json, string
             Dado contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':[2], 'tb_cd_col2':['abc']}
         """
+        # Verifica o tipo de dado e transforma em um DataFrame.
         if type(data) == dict:
             df_data = pd.DataFrame({x:list(data[x]) for x in data})
         elif type(data) == str:
@@ -179,14 +206,16 @@ class Query:
             df_data = data.copy()
         else:
             raise Exception('Tipo de dado incorreto')
+        # Remove nulos e aspas simples.
         df_data.fillna('NULL', inplace=True)
         df_data.replace("'", "`", regex=True, inplace=True)
+        # Remove a coluna de status se tiver.
         if 'status' in df_data.columns:
             del df_data['status']
+        # Verifica se o nome das colunas está correto.
         self.check_keys(df_data)
-        # Verifica se já tem id no dataframe, se não consulta no banco.
-        df_data[self.primary_key] = [int(row[self.primary_key]) if row.get(self.primary_key) != 'NULL'
-                                     else int(self.get_element_id(row)) for index, row in df_data.iterrows()]
+        # Verifica se já tem id no dataframe, se não consulta no banco e caso não encontre atribui 0 a coluna de id.
+        df_data[[self.primary_key, 'status']] = [self.get_element_id(row) for index, row in df_data.iterrows()]
         return df_data
 
     def create_insert(self, data):
@@ -202,38 +231,43 @@ class Query:
         # Cria as querys.
         status_list = []
         for index, row in df_data.iterrows():
-            insert_columns = ''
-            insert_values = ''
-            update_values_columns = ''
-            for key, value in row.iteritems():
-                if key != self.primary_key:
-                    # Verifica se for diferente de nulo formata o tipo de dado.
-                    if value != 'NULL':
-                        value = dtype[key](value)
-                        if type(value) is str:
-                            value = f"'{value}'"
-                    insert_columns += f'{key}, '
-                    insert_values += f"{value}, "
-                    if key not in self.unique_keys:
-                        update_values_columns += f"{key}={value}, "  
-            # Remove a virgua e o espaço que estão sobrando.
-            update_values_columns = update_values_columns[:-2]
-            insert_values = insert_values[:-2]
-            insert_columns = insert_columns[:-2]
-            # Executa as querys.
-            if not row[self.primary_key]:
-                insert_query = (f"INSERT INTO {self.table} ({insert_columns}) OUTPUT INSERTED.{self.primary_key} "
-                                f"VALUES ({insert_values})")
-                df_data.at[index, self.primary_key] = self.commit(insert_query)
-                status = 'foi inserida'
-            elif self.unique_keys != self.default_keys:
-                update_query = (f"UPDATE {self.table} SET {update_values_columns} OUTPUT INSERTED.{self.primary_key} "
-                                f"where {self.primary_key}={row[self.primary_key]}")
-                self.commit(update_query)
-                status = 'foi alterada'
+            row.get('status')
+            if row['status'] != 'no changes':
+                insert_columns = ''
+                insert_values = ''
+                update_values_columns = ''
+                for key, value in row.iteritems():
+                    if key not in (self.primary_key, 'status'):
+                        # Verifica se for diferente de nulo formata o tipo de dado.
+                        if value != 'NULL':
+                            value = dtype[key](value)
+                            if type(value) is str:
+                                value = f"'{value}'"
+                        insert_columns += f'{key}, '
+                        insert_values += f"{value}, "
+                        if key not in self.unique_keys:
+                            update_values_columns += f"{key}={value}, "
+                # Remove a virgua e o espaço que estão sobrando.
+                update_values_columns = update_values_columns[:-2]
+                insert_values = insert_values[:-2]
+                insert_columns = insert_columns[:-2]
+                # Executa as querys.
+                if not row[self.primary_key]:
+                    insert_query = (f"INSERT INTO {self.table} ({insert_columns}) OUTPUT INSERTED.{self.primary_key} "
+                                    f"VALUES ({insert_values})")
+                    df_data.at[index, self.primary_key] = self.commit(insert_query)
+                    status = 'foi inserida'
+                elif self.unique_keys != self.default_keys:
+                    update_query = (f"UPDATE {self.table} SET {update_values_columns} OUTPUT INSERTED.{self.primary_key} "
+                                    f"where {self.primary_key}={row[self.primary_key]}")
+                    self.commit(update_query)
+                    status = 'foi alterada'
+                else:
+                    status = 'não pode ser alterada'
             else:
-                status = 'não pode ser alterada'
+                status = 'não teve alterações'
             status_list.append(status)
+        # Cria a coluna de status.
         df_data['status'] = status_list
         return df_data
 

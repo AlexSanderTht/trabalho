@@ -1,6 +1,7 @@
 {% block buttons %}
 <br>
 <button type="button" style="background-color:#ffbe47 ;" id="bot-clear"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clear_inputs(this.parentElement.id)"> Limpar</button>
-<button type="button" style="background-color:#ffbe47;" id="bot-export"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="export_data(this.parentElement.id)"> Exportar</button>
+<button type="button" style="background-color:#ffbe47;" id="bot-export"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="export_data(this.parentElement.id)"> Exportar arquivo</button>
+<button type="button" style="background-color:#ffbe47;" id="bot-import"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="import_data('{{ csrf_token }}', this.parentElement.id)">Importar arquivo</button>
 <button type="button" style="background-color:#ffbe47;" id="bot-import"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="import_data('{{ csrf_token }}', this.parentElement.id)">Adicionar/Alterar</button>
 {% endblock %}
