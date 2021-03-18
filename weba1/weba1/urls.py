@@ -56,11 +56,11 @@ urlpatterns = [
     #path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
     #path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
     #path('app/hub_dash/', a1_hub_dash, name='a1hub_dash')
-    path('app/a1flex/vao/', a1_flex_vao, name='flex_vao'),
-    path('app/a1flex/lira/', a1_flex_lira, name='flex_lira'),
-    path('app/a1flex/rigidez/', a1_flex_rigidez, name='flex_rigidez'),
-    path('app/a1flex/dil/', a1_flex_dil, name='flex_dil'),
-    path('app/a1flex/sup/', a1_flex_sup, name='flex_sup'),
+    #path('app/a1flex/vao/', a1_flex_vao, name='flex_vao'),
+    #path('app/a1flex/lira/', a1_flex_lira, name='flex_lira'),
+    #path('app/a1flex/rigidez/', a1_flex_rigidez, name='flex_rigidez'),
+    #path('app/a1flex/dil/', a1_flex_dil, name='flex_dil'),
+    #path('app/a1flex/sup/', a1_flex_sup, name='flex_sup'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
