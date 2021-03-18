@@ -12,7 +12,7 @@ from celery import shared_task
 from PIL import Image, ImageDraw, ImageFont
 from ldap3 import Server, Connection
 from pyodbc import connect
-from os import listdir, mkdir, remove, path as ospath
+from os import  path as ospath
 from django.utils import timezone
 
 
@@ -194,7 +194,7 @@ def login_to_name(string):
         nome = string.split('.')[0].capitalize()
         return nome
 
-def gera_imagem_pessoa(Pessoa):
+def gera_imagem_pessoa(Pessoa, time_now):
     """
     A função gera a partir de um template uma mensagem de felicitação individual no dia do aníversário
     Função para a partir de uma Class Pessoa, gerar uma imagem com o nome da pessoa completo
@@ -229,7 +229,7 @@ def gera_imagem_pessoa(Pessoa):
 
     return Pessoa.email, [path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png"]
 
-def gera_list_pessoas_mes(list_pessoas):
+def gera_list_pessoas_mes(list_pessoas, time_now):
     """
     Função para criar as figuras a partir do template, função muito parecida com gera_list_pessoas_dia, foi separado
     em duas funções para possiveis atualizações nas imagens e alterações futuras.
@@ -302,7 +302,7 @@ def gera_list_pessoas_mes(list_pessoas):
         list_path.append(path_mes + f"\\{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
     return list_path
 
-def gera_list_pessoas_dia(list_pessoas):
+def gera_list_pessoas_dia(list_pessoas, time_now):
     """
     Função para criar as figuras a partir do template, função muito parecida com gera_list_pessoas_mes, foi separado
     em duas funções para possiveis atualizações nas imagens e alterações futuras.
@@ -459,8 +459,6 @@ def  email_sender(pnglist, email_to, subject):
     :return: Sem retorno
     Email_sender é variavel global
     """
-    from email.utils import make_msgid
-    import mimetypes
 
     #msg recebe Objeto para poder enviar emails
     msg = EmailMessage()
@@ -538,7 +536,8 @@ def is_date_valid(date_str, day=None):
                 return True
     return False
 
-def fluxo_principal(gerado_mes):
+def fluxo_principal(gerado_mes, time_now):
+
     """
     Função de funcionamento geral
     :param gerado_mes: É uma variavel bolleana, caso for True o programa vai gerar a lista de aniversariantes do Mes
@@ -702,19 +701,19 @@ def fluxo_principal(gerado_mes):
             list_aniversario_mes.sort(key= lambda Pessoa: Pessoa.data_aniver_str)
             if pessoas.is_dia_aniv is True:
                 #cria-se uma lista de pessoas que fazer aniversário no dia
-                pessoa_list.append(gera_imagem_pessoa(pessoas))
+                pessoa_list.append(gera_imagem_pessoa(pessoas, time_now))
                 list_aniversario_dia.append(pessoas)
                 list_aniversario_dia.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
 
     #se caso gerado_mes = False significa que eu já gerei essa lista
     if gerado_mes == False:
 
-        list_mes = gera_list_pessoas_mes(list_aniversario_mes)
+        list_mes = gera_list_pessoas_mes(list_aniversario_mes, time_now)
         if list_mes:
             #envio o email para com os aniversáriantes do Mês
             email_sender(list_mes, email_geral, subject_mes)
 
-    list_dia = gera_list_pessoas_dia(list_aniversario_dia)
+    list_dia = gera_list_pessoas_dia(list_aniversario_dia, time_now)
     if list_dia:
 
         # envio o email para com os aniversáriantes do dia
@@ -728,7 +727,7 @@ def fluxo_principal(gerado_mes):
 def main(self):
     time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
-        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")))
+        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now)
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
