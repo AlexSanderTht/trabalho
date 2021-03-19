@@ -220,63 +220,9 @@
             <div id="layoutSidenav_nav">
                 <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                     <div class="sb-sidenav-menu">
-                        <div class="nav">
-                            <div class="sb-sidenav-menu-heading">área</div>
-                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
-                                <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
-                                Geral
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/app/a1rev/">A1RevExcel</a>
-                                    <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
-                                </nav>
-                            </div>
-                        </div>
-
-                        <div class="nav">
-                            <div class="sb-sidenav-menu-heading"></div>
-                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseEngenharia">
-
-                                <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
-                                Engenharia
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/app/a1list/">A1Listas</a>
-                                    <a class="nav-link" href="/app/a1mat_list/">A1MatList</a>
-                                    <a class="nav-link" href="/app/a1tip/">A1Tip</a>
-                                    <a class="nav-link" href="/app/convertdocs/">ConvertDoc</a>
-                                </nav>
-                            </div>
-                        </div>
-
-                        <div class="nav">
-                            <div class="sb-sidenav-menu-heading"></div>
-                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseDocumentacao">
-
-                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
-                                Documentação
-                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                            </a>
-                            <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                                <nav class="sb-sidenav-menu-nested nav">
-                                    <a class="nav-link" href="/app/listdoc/">ListDoc</a>
-                                    <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
-                                    <a class="nav-link" href="/app/dashboard/">DashBoards</a>
-                                    <a class="nav-link" href="/app/templates_up/">Templates</a>
-                                 </nav>
-                            </div>
-                        </div>
-                        <div class="nav">
-                            <div class="sb-sidenav-menu-heading"></div>
-                                  <a class="nav-link" href="/app/manual/">
-                                  <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
-                                      Manual
-                                  </a>
-                        </div>
+                        {% include './nav_menu.html' %}
+                        {% block nav_menu %}
+                        {% endblock %}
                         <div >
                             <div class="small"></div>
                         </div>
@@ -284,164 +230,133 @@
                 </nav>
             </div>
             <div id="layoutSidenav_content">
-                    <div class="nav">
-                        <div class="sb-sidenav-menu-heading"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsehub" aria-expanded="false" aria-controls="collapsehub">
-                            <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
-                            A1Hub
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                <main>
+                    <!--inicio botão direito-->
+                    <div id="style_switcher" class="">
+                        <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
+                         <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
                         </a>
-                        <div class="collapse" id="collapsehub" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="/app/hub_worload/">Lançar Workload</a>
-                                <a class="nav-link" href="/app/hub_dash/">Dashboard Workload</a>
-                                 <a class="nav-link" href="/app/hub_powerbi/">Relatório do PowerBI</a>
-                             </nav>
+                        <div class="style_items">
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <div>
+                                        <form class="form-horizontal">
+                                            <div class="form-group">
+                                               <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
+                                               <h7>Botão "Zoom Out" aumenta o detalhamento da imagem na tela</h7>
+                                               <br><br>
+                                               <h7>Botão "Zoom Out" diminui o detalhamento da imagem na tela </h7>
+                                               <br><br>
+                                               <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
+                                               <br><br>
+
+                                            </div>
+                                        </form>
+                                    </div>
+                                </li>
+                                <li class="list-group-item">
+                                    <div>
+                                    </div>
+                                </li>
+                            </ul>
                         </div>
                     </div>
-                    <div class="nav">
-                      <div class="sb-sidenav-menu-heading"></div>
+                    <!--fim do botão direito-->
 
-                            <a class="nav-link" href="/app/manual/">
-                                <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
-                                Manual
-                            </a>
-                    </div>
-                    <div >
-                        <div class="small"></div>
-                    </div>
-                </div>
-            </nav>
-        </div>
-        <div id="layoutSidenav_content">
-            <main>
-                <!--inicio botão direito-->
-                <div id="style_switcher" class="">
-                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px; ">
-                     <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
-                    </a>
-                    <div class="style_items">
-                        <ul class="list-group">
-                            <li class="list-group-item">
-                                <div>
-                                    <form class="form-horizontal">
-                                        <div class="form-group">
-                                           <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
-                                           <h7>Botão "Zoom Out" aumenta o detalhamento da imagem na tela</h7>
-                                           <br><br>
-                                           <h7>Botão "Zoom Out" diminui o detalhamento da imagem na tela </h7>
-                                           <br><br>
-                                           <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
-                                           <br><br>
-
-                                        </div>
-                                    </form>
+                    <!--inicio da interface -->
+                    <br>
+                    <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
+                    <br>
+                    <div class="container testimonial-group" style="margin-left: 2px; margin-right: 10px">
+                        <div class="row" id="zoom_area" style="width:87vw; height: 80vh; alignment: center">
+                            <div style="padding:10px;">
+                                <!--Recebe o caminho da imagem no servidor -->
+                                <div id="image-gallery">
+                                    <div class="image-container"></div>
+                                        <img id="cropbox1" src="{{ image }}"></img>
                                 </div>
-                            </li>
-                            <li class="list-group-item">
-                                <div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <!--fim do botão direito-->
-
-                <!--inicio da interface -->
-                <br>
-                <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
-                <br>
-                <div class="container testimonial-group" style="margin-left: 2px; margin-right: 10px">
-                    <div class="row" id="zoom_area" style="width:87vw; height: 80vh; alignment: center">
-                        <div style="padding:10px;">
-                            <!--Recebe o caminho da imagem no servidor -->
-                            <div id="image-gallery">
-                                <div class="image-container"></div>
-                                    <img id="cropbox1" src="{{ image }}"></img>
                             </div>
                         </div>
                     </div>
-                </div>
-                <br>
-                <center>
-                    <br><br>
-                    <div id="container">
-                        <button id="zoomout" class="button"> Zoom Out </button>
-                        <button id="zoomin" class="button"> Zoom in </button>
-                    </div>
-                </center>
-                <br>
-                <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
+                    <br>
+                    <center>
+                        <br><br>
+                        <div id="container">
+                            <button id="zoomout" class="button"> Zoom Out </button>
+                            <button id="zoomin" class="button"> Zoom in </button>
+                        </div>
+                    </center>
+                    <br>
+                    <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
 
-                    <thead>
-                      <tr>
-                        <th>Atributo</th>
-                        <th>Corte Atual</th>
-                        <th>Adicionar Atributo</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>
-                          <select id="ex1" name="campos" class="form-control" style="width: 200px; alignment: center" required>
-                            {% for campo in campos%}
-                                <option value={{ campo }}>{{ campo }}</option>
-                            {% endfor %}
-                          </select>
-                        </td>
-                        <td>
-                          <div id = "prev" style="overflow: hidden; width: 200px; height: 200px;">
-                            <img id="preview" src="{{ image }}">
-                          </div>
-                        </td>
-                        <td>
-                          <button class="btn btn-outline-success" id="addrow" class="addnew" onclick="clicked()" style="width: 120px"> Add </button>
-                        </td>
-                      </tr>
-                    </tbody>
-                </table>
-                <br>
-                <br>
-                <br>
-                <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
-                <br>
-                <div id="agua"><!-- agua -->
+                        <thead>
+                          <tr>
+                            <th>Atributo</th>
+                            <th>Corte Atual</th>
+                            <th>Adicionar Atributo</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>
+                              <select id="ex1" name="campos" class="form-control" style="width: 200px; alignment: center" required>
+                                {% for campo in campos%}
+                                    <option value={{ campo }}>{{ campo }}</option>
+                                {% endfor %}
+                              </select>
+                            </td>
+                            <td>
+                              <div id = "prev" style="overflow: hidden; width: 200px; height: 200px;">
+                                <img id="preview" src="{{ image }}">
+                              </div>
+                            </td>
+                            <td>
+                              <button class="btn btn-outline-success" id="addrow" class="addnew" onclick="clicked()" style="width: 120px"> Add </button>
+                            </td>
+                          </tr>
+                        </tbody>
+                    </table>
+                    <br>
+                    <br>
+                    <br>
+                    <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
+                    <br>
+                    <div id="agua"><!-- agua -->
 
-                    <div id="agua-modal" class="w3-modal">
-                        <div class="w3-modal-content modal-style"
-                             style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                            <div class="w3-container modal-value">
-                                <br>
-                                <table>
-                                    <tr>
-                                        <td><br><h6>Tem certeza que deseja enviar os cortes realizados?</h6></td>
-                                        <td><label id="agua-percent"></label></td>
-                                    </tr>
-                                </table>
-                                    <tr>
-                                        <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('{{ csrf_token }}')"> SIM </button>
-                                        <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                        <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
-                                        <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                    </tr>
+                        <div id="agua-modal" class="w3-modal">
+                            <div class="w3-modal-content modal-style"
+                                 style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                                <div class="w3-container modal-value">
+                                    <br>
+                                    <table>
+                                        <tr>
+                                            <td><br><h6>Tem certeza que deseja enviar os cortes realizados?</h6></td>
+                                            <td><label id="agua-percent"></label></td>
+                                        </tr>
+                                    </table>
+                                        <tr>
+                                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('{{ csrf_token }}')"> SIM </button>
+                                            <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                            <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                                            <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                        </tr>
+                                </div>
                             </div>
                         </div>
+                    </div><!-- agua -->
+
+                    <div style="clear: both">
+                        <br>
+                        <br>
+                        <center><p>Dúvidas? Entrar em contato..</p></center>
+                        <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                        <br>
+                        <br>
                     </div>
-                </div><!-- agua -->
-
-                <div style="clear: both">
-                    <br>
-                    <br>
-                    <center><p>Dúvidas? Entrar em contato..</p></center>
-                    <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
-                    <br>
-                    <br>
-                </div>
-            </main>
+                </main>
+            </div>
         </div>
-    </body>
-
     <script>
         var campos = [];
         var num_campo = [];
@@ -536,7 +451,7 @@
     </script>
 
 
-
+</body>
 </html>
 
 
