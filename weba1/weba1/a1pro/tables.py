@@ -88,7 +88,7 @@ class TbSubArea(Query):
         self.unique_keys = ['tb_sub_area_id_area', 'tb_sub_area_nome']
         self.table = 'tb_sub_area'
         self.default_keys = ['tb_sub_area_id', 'tb_sub_area_id_area', 'tb_sub_area_desc', 'tb_sub_area_nome']
-        self.table_son = {'tb_alimentador':'tb_ali_id_sub_area','tb_carga':'tb_carga_id_sub_area'}
+        self.table_son = {'tb_alimentador': 'tb_ali_id_sub_area','tb_carga':'tb_carga_id_sub_area'}
         self.data = data
         self.id = self.get_element_id()
         self.inner_tables = 'tb_sub_area INNER JOIN tb_area ON tb_area.tb_area_id = tb_sub_area.tb_sub_area_id_area'

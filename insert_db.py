@@ -195,6 +195,8 @@ def update_db_materials(file,db):
             except Exception as Ex:
                 print(Ex)
         else:
+            continue #Não atualiza para não interferir em romaneios da fábrica
+            '''
             try:
                 querry = f"""update tb_material set
                         material_long_desc = '{s[1]}', 
@@ -213,13 +215,14 @@ def update_db_materials(file,db):
                 cursor.execute(querry)
             except Exception as Ex:
                 print(Ex)
+            '''
         
     con.commit()
     con.close()
         
 def insert_db_materials(file):
     pd_wb = ExcelFile(file)
-    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)

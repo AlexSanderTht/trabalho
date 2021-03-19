@@ -119,8 +119,7 @@ def cad_dia():
             else:
                 df = datetime.fromtimestamp(datetime.timestamp(datetime.strptime(dia[1], "%d  %b %Y")))
             d = (df.strftime("%x").split("/")[1] + '/' + df.strftime("%x").split("/")[0] + '/20' +
-                 df.strftime("%x").split("/")[
-                     2])  # Dia em ptbr, vai funcionar até 2100, dps disso arrume para 21
+                 df.strftime("%x").split("/")[2])  # Dia em ptbr, vai funcionar até 2100, dps disso arrume para 21
             h = df.strftime("%X")
             all_days.append(d)
             info.append([log, d, h, dia[2]])  # Usuário, dia, hora de entrada e copia dado do array
@@ -169,8 +168,7 @@ def cad_dia():
                 l_save = max(saves)[0:-3]
             else:
                 status = 3  # Usuário não salvou
-                f_save = '00:00';
-                l_save = '00:00'
+                f_save = '00:00'; l_save = '00:00'
 
             h_dia = '00:00'  # Zera as horas do dia
             if not (saidas):  # Se o vetor de entradas estiver vazio, de saídas tb deve haver savework

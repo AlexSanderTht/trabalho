@@ -438,7 +438,7 @@
             document.getElementById('agua-modal').style.display='none';
             $.ajax({
                     type: "POST",
-                    url: "",
+                    url: "env",
                     dataType: 'json',
                     data: {'dict_coord':JSON.stringify({'dict_cords':dict_cords}),
                            'csrfmiddlewaretoken': token}
