@@ -55,7 +55,7 @@
             </div>
         </div>
     </div>
-    <form action="{% url 'a1pro_export_data' %}" method="GET" id="area-form" enctype="multipart/form-data">
+    <form action="{% url 'a1pro_export_file' %}" method="GET" id="area-form" enctype="multipart/form-data">
         {% csrf_token %}
     </form>
 
@@ -125,7 +125,7 @@
                         </div>
                     </div>
 
-                    <form action="{% url 'a1pro_export_data' %}" method="GET" id="sub-area-form" enctype="multipart/form-data">
+                    <form action="{% url 'a1pro_export_file' %}" method="GET" id="sub-area-form" enctype="multipart/form-data">
                         {% csrf_token %}
                     </form>
 

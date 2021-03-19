@@ -520,7 +520,7 @@ def a1pro_exclude(requests):
         return JsonResponse({'status': status})
 
 
-def a1pro_export_data(requests):
+def a1pro_export_file(requests):
     """
     Obtém um arquivo com os dados do banco
     """
@@ -531,6 +531,22 @@ def a1pro_export_data(requests):
             search = loads(search)
         file = Table(table).create().create_select(search=search, file=True)
         return FileResponse(open(file, 'rb'))
+
+
+def a1pro_import_file(requests):
+    """
+    Obtém um arquivo com os dados do banco
+    """
+    if requests.method == 'POST':
+        table = requests.POST.get('table')
+        file = upload(requests.FILES.get('file'))
+        search = requests.POST.get('search', {})
+        if search:
+            search = loads(search)
+        data = Table(table).create().create_insert(file)
+        status = data['status'].value_counts()
+        status = ''.join((f'{key} : {status[key]}; ' for key in status.keys()))
+        return JsonResponse({'status': status})
 
 
 def a1pro(requests):

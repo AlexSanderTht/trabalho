@@ -10462,7 +10462,7 @@ body {
   background-color: #e9ecef;
 }
 .time-trans div{
-  transition: 3s;
+  transition: 5s;
 }
 .time-trans div.transition{
   opacity: 0;
