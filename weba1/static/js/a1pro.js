@@ -214,34 +214,34 @@ function clear_inputs(owner_id) {
 }
 
 
-function export_data(owner_id){
+function export_file(owner_id){
     console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
     var table = '';
     var search = '';
     var form_id = '';
-    if (owner_id == 'left-os'){
+    if (owner_id == 'data-os'){
         table = 'TbOsProjeto';
         search = JSON.stringify({});
         form_id = 'os-form';
     }
-    else if (owner_id == 'left-area'){
+    else if (owner_id == 'data-area'){
         search = JSON.stringify({});
         table = 'TbArea';
         form_id = 'area-form';
     }
-    else if (owner_id == 'left-sub-area'){
+    else if (owner_id == 'data-sub-area'){
         search = JSON.stringify({});
         table = 'TbSubArea';
         form_id = 'sub-area-form';
     }
-    else if(owner_id == 'left-motor-status')
+    else if(owner_id == 'data-motor-status')
     {
         search = JSON.stringify({});
         table = 'TbStatus';
         form_id = 'motor-status-form';
     }
-    else if(owner_id == 'left-tipo-partida'){
+    else if(owner_id == 'data-tipo-partida'){
         search = JSON.stringify({});
         table = 'TbTipoPartida';
         form_id = 'motor-status-form';
@@ -252,6 +252,7 @@ function export_data(owner_id){
     formData.append('table', table);
     formData.append('search', search);
     myForm.submit();*/
+    form_id = form_id+"-export";
     var str_html = `<input type="hidden" name="table" value=${table}>\n
                     <input type="hidden" name="search" value=${search}>`
     document.getElementById(form_id).innerHTML = str_html;
@@ -259,9 +260,67 @@ function export_data(owner_id){
 }
 
 
-function display_alert(alert_desc, alert_status, alert_id){
+function import_file(token, owner_id, e){
+    console.log(owner_id);
+    //Faz download do arquivo com os dados do banco.
+    var table = '';
+    var search = '';
+    var alert_id = '';
+    var alert_desc = '';
+    if (owner_id == 'data-os'){
+        table = 'TbOsProjeto';
+        search = JSON.stringify({});
+        alert_id = 'os-alert';
+        alert_desc = 'da OS';
+    }
+    else if (owner_id == 'data-area'){
+        search = JSON.stringify({});
+        table = 'TbArea';
+        alert_id = 'area-alert';
+        alert_desc = 'da área';
+    }
+    else if (owner_id == 'data-sub-area'){
+        search = JSON.stringify({});
+        table = 'TbSubArea';
+        alert_id = 'sub-area-alert';
+        alert_desc = 'da sub-área';
+    }
+    else if(owner_id == 'data-motor-status')
+    {
+        search = JSON.stringify({});
+        table = 'TbStatus';
+        alert_id = 'motor-status-alert';
+        alert_desc = 'do status do motor';
+    }
+    else if(owner_id == 'data-tipo-partida'){
+        search = JSON.stringify({});
+        table = 'TbTipoPartida';
+        alert_id = 'tipo-partida-alert';
+        alert_desc = 'do tipo de partida';
+    }
+    var formData = new FormData();
+    formData.append('csrfmiddlewaretoken', token);
+    formData.append('search', search);
+    formData.append('table', table);
+    formData.append('file' , e.target.files[0]);
+    $.ajax({
+        type: "POST",
+        url: "a1pro_import_file",
+        dataType: 'json',
+        data: formData,
+        contentType : false,
+        processData : false
+    }).done(function( data ) {
+        let message = ` Informações ${alert_desc}. ${data['status']}`
+        display_alert(message, alert_id);
+    });
+
+}
+
+
+function display_alert(message, alert_id){
     var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
-                       '    <strong>Atenção!</strong> A informação'+alert_desc+alert_status+'\n' +
+                       '    <strong>Atenção!</strong>'+message+'\n' +
                        '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
                        '    <span aria-hidden="true">&times;</span>\n' +
                        '    </button>\n' +
@@ -294,7 +353,7 @@ function import_data(token, owner_id){
         });
         table = 'TbOsProjeto';
         alert_id = 'os-alert';
-        alert_desc = 'da OS ';
+        alert_desc = 'da OS';
         key = 'os';
     }
     else if (owner_id == 'left-area'){
@@ -305,7 +364,7 @@ function import_data(token, owner_id){
         });
         table = 'TbArea';
         alert_id = 'area-alert';
-        alert_desc = 'da área ';
+        alert_desc = 'da área';
         key = 'area';
     }
     else if (owner_id == 'left-sub-area'){
@@ -316,7 +375,7 @@ function import_data(token, owner_id){
         });
         table = 'TbSubArea';
         alert_id = 'sub-area-alert';
-        alert_desc = 'da sub-área ';
+        alert_desc = 'da sub-área';
         key = 'sub_area';
     }
     else if (owner_id == 'left-motor-status'){
@@ -326,7 +385,7 @@ function import_data(token, owner_id){
         });
         table = 'TbStatus';
         alert_id = 'motor-status-alert';
-        alert_desc = ' do status do motor ';
+        alert_desc = 'do status do motor';
         key = 'motor_status';
     }
     else if (owner_id == 'left-tipo-partida'){
@@ -341,7 +400,7 @@ function import_data(token, owner_id){
         });
         table = 'TbTipoPartida';
         alert_id = 'tipo-partida-alert';
-        alert_desc = ' do tipo de partida ';
+        alert_desc = 'do tipo de partida';
         key = 'tipo_partida';
     }
     $.ajax({
@@ -356,7 +415,8 @@ function import_data(token, owner_id){
         }
     }).done(function( data ) {
         console.log(data);
-        display_alert(alert_desc, data['status'], alert_id);
+        let message = ` Informações ${alert_desc}. ${data['status']}`
+        display_alert(message, alert_id);
     });
 }
 
@@ -372,31 +432,31 @@ function exclude_selected_data(token, owner_id){
         table = 'TbOsProjeto';
         key = 'os';
         alert_id = 'os-alert';
-        alert_desc = 'da OS ';
+        alert_desc = 'da OS';
     }
     else if (owner_id == 'right-area'){
         table = 'TbArea';
         key = 'area';
         alert_id = 'area-alert';
-        alert_desc = 'da area ';
+        alert_desc = 'da area';
     }
     else if (owner_id == 'right-sub-area'){
         table = 'TbSubArea';
         key = 'sub_area';
         alert_id = 'sub-area-alert';
-        alert_desc = 'da sub-area ';
+        alert_desc = 'da sub-area';
     }
     else if (owner_id == 'right-motor-status'){
         table = 'TbStatus';
         key = 'motor_status';
         alert_id = 'motor-status-alert';
-        alert_desc = ' do status do motor ';
+        alert_desc = 'do status do motor';
     }
     else if (owner_id == 'right-tipo-partida'){
         table = 'TbTipoPartida';
         key = 'tipo_partida';
         alert_id = 'tipo-partida-alert';
-        alert_desc = ' do tipo de partida ';
+        alert_desc = 'do tipo de partida';
     }
     $.ajax({
         type: "POST",
@@ -409,7 +469,8 @@ function exclude_selected_data(token, owner_id){
         }
     }).done(function( data ) {
         console.log(data);
-        display_alert(alert_desc, data['status'], alert_id);
+        let message = ` Informações ${alert_desc}. ${data['status']}`
+        display_alert(message, alert_id);
     });
 }
 

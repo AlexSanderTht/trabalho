@@ -20,7 +20,7 @@ from django.conf.urls.static import static
 from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,
                     a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app,
                     completa_tip, convertdocs, robodoc_dash, a1pro_list_options, a1pro_select_insert, a1pro_exclude, a1pro,
-                    a1pro_export_data, cad_templates, up_template,a1_hub_worload,a1_hub_dash)
+                    a1pro_export_file, a1pro_import_file, cad_templates, up_template,a1_hub_worload,a1_hub_dash)
 
 
 urlpatterns = [
@@ -54,7 +54,8 @@ urlpatterns = [
     path('app/a1pro/a1pro_list_options', a1pro_list_options, name='a1pro_list_options'),
     path('app/a1pro/a1pro_select_insert', a1pro_select_insert, name='a1pro_select_insert'),
     path('app/a1pro/a1pro_exclude', a1pro_exclude, name='a1pro_exclude'),
-    path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
+    path('app/a1pro/a1pro_export_file', a1pro_export_file, name='a1pro_export_file'),
+    path('app/a1pro/a1pro_import_file', a1pro_import_file, name='a1pro_import_file'),
     path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
     path('app/hub_dash/', a1_hub_dash, name='a1hub_dash')
 ]
