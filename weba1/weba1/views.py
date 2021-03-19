@@ -324,11 +324,13 @@ def dash(requests):
             os_d = requests.POST.get('os')
             
         agr = datetime.strftime(datetime.now(),'%H:%M:%S') #Tempo da atualização
-        area_data, area_week, err_data, err_week, list_disc, oss = dashboards_data(tool='A1_List_Doc', os_doc=os_d,description=function,
+        tool_data = dashboards_data(tool='A1_List_Doc', os_doc=os_d,description=function,
                                                                               data_inicial=dia_inicial,data_final=dia_final)
         
-        dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data), 'os':os_d,'time_now':agr,
-                      'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
+        dict_values = {'area_week': tool_data['area_week'], 'area_data': tool_data['area_data'],
+                       'max_area': max(tool_data['area_data']), 'os':os_d,'time_now':agr,
+                      'err_week':tool_data['err_week'], 'err_data':tool_data['err_data'],
+                       'max_err':max(tool_data['err_data']), 'disc_data':tool_data['list_disc']}
         return render(requests, 'dashboards.html', dict_values)
     return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
@@ -344,17 +346,20 @@ def robodoc_dash(requests):
             doc_disc = requests.POST.get('disc')
             tipo_doc = requests.POST.get('tipo_doc')
             description = requests.POST.get('description')
-        area_data, area_week, err_data, err_week, disciplinas, dict_filter = dashboards_data('Robodoc', os_doc, doc_disc,
-                                                                                         tipo_doc, description,
-                                                                                         dia_inicial, dia_final)
-        bar_data_in, bar_data_out, bar_data_dif, bar_week = get_history(os_doc, doc_disc, tipo_doc, description,
-                                                                        dia_inicial, dia_final)
-        dict_values = {'list_os':dict_filter['list_os'], 'list_disc':dict_filter['list_disc'],
-                       'area_week': area_week[-4:], 'area_data': area_data[-4:], 'max_area': max(area_data[-4:]),
-                       'err_week':err_week[-4:], 'err_data':err_data[-4:], 'max_err':max(err_data[-4:]),
-                       'disc_data':disciplinas, 'bar_data_in':bar_data_in[-7:], 'bar_data_out':bar_data_out[-7:],
-                       'bar_data_dif':bar_data_dif[-7:], 'bar_week':bar_week[-7:], 'max_bar':max(bar_data_in[-7:]),
-                       'list_func':dict_filter['list_func'], 'list_type':dict_filter['list_type']}
+        tool_data = dashboards_data('Robodoc', os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final, False)
+        history_data = get_history(os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final, False)
+        dict_values = {'list_os':tool_data['list_os'], 'list_disc':tool_data['list_disc'],
+                       'area_week': tool_data['area_week'], 'area_data': tool_data['area_data'],
+                       'max_area': max(tool_data['area_data']), 'err_week':tool_data['err_week'],
+                       'err_data':tool_data['err_data'], 'max_err':max(tool_data['err_data']),
+                       'disc_data':tool_data['list_disc'], 'bar_data_in':history_data['bar_data_in'],
+                       'bar_data_out':history_data['bar_data_out'], 'bar_data_dif':history_data['bar_data_dif'],
+                       'bar_week':history_data['bar_week'],
+                       'max_bar':max(history_data['bar_data_in']+history_data['bar_data_out']),
+                       'week_data_in': history_data['week_data_in'], 'week_data_out': history_data['week_data_out'],
+                       'week_data_dif': history_data['week_data_dif'], 'days': history_data['days'],
+                       'max_week': max(history_data['week_data_in']+history_data['week_data_out']),
+                       'list_func':tool_data['list_func'], 'list_type':tool_data['list_type']}
         return render(requests, 'robodoc_dashboards.html', dict_values)
     return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 

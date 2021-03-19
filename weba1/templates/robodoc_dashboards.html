@@ -310,13 +310,23 @@
 
                 </div>
 
-                <div class="card mb-4"><!-- inicio barra2-->
+                <div class="card mb-4"><!-- inicio barra2 -->
                     <div class="card-header">
                         <i class="fas fa-chart-bar mr-1"></i>
-                        Histórico de documentos
+                        Histórico de documentos ultima semana
                     </div>
                     <div class="card-body"><canvas id="myBarChart2" width="100%" height="50"></canvas></div>
-                </div><!-- fim barra2-->
+                </div><!-- fim barra2 -->
+
+
+                <div class="card mb-4"><!-- inicio barra3-->
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        Histórico de documentos ultimo mês
+                    </div>
+                    <div class="card-body"><canvas id="myBarChart3" width="100%" height="50"></canvas></div>
+                </div><!-- fim barra3-->
+
 
                 <div>
                     <div style="clear: both"></div>
@@ -484,7 +494,7 @@
             week_list.push("{{ x }}")
         {% endfor %}
 
-        var ctx = document.getElementById("myBarChart2");
+        var ctx = document.getElementById("myBarChart3");
         var myLineChart = new Chart(ctx, {
           type: 'bar',
           data: {
@@ -502,7 +512,7 @@
               data: {{ bar_data_out }},
             },
             {
-              label: "Diferença",
+              label: "Pendências",
               backgroundColor: '#f00',
               borderColor: '#f00',
               data: {{ bar_data_dif }},
@@ -526,6 +536,72 @@
                 ticks: {
                   min: 0,
                   max: {{ max_bar }},
+                  maxTicksLimit: 5
+                },
+                gridLines: {
+                  display: true
+                }
+              }],
+            },
+            legend: {
+              display: false
+            }
+          }
+        });
+    </script>
+    <script type="text/javascript">
+        // Set new default font family and font color to mimic Bootstrap's default styling
+        Chart.defaults.global.defaultFontFamily = '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+        Chart.defaults.global.defaultFontColor = '#292b2c';
+
+        // Bar Chart Example
+        var week_list = [];
+        {% for x in days %}
+            week_list.push("{{ x }}")
+        {% endfor %}
+
+        var ctx = document.getElementById("myBarChart2");
+        var myLineChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: week_list,
+            datasets: [{
+              label: "Entradas",
+              backgroundColor: '#ff0',
+              borderColor: '#ff0',
+              data: {{ week_data_in }},
+            },
+            {
+              label: "Saídas",
+              backgroundColor: '#28a745',
+              borderColor: '#28a745',
+              data: {{ week_data_out }},
+            },
+            {
+              label: "Pendências",
+              backgroundColor: '#f00',
+              borderColor: '#f00',
+              data: {{ week_data_dif }},
+            }
+            ],
+          },
+          options: {
+            scales: {
+              xAxes: [{
+                time: {
+                  unit: 'month'
+                },
+                gridLines: {
+                  display: false
+                },
+                ticks: {
+                  maxTicksLimit: 7
+                }
+              }],
+              yAxes: [{
+                ticks: {
+                  min: 0,
+                  max: {{ max_week }},
                   maxTicksLimit: 5
                 },
                 gridLines: {
