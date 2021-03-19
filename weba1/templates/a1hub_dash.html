@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Lançamento de Workloads</title>
+        <title>Acompanhar Workloads</title>
         <meta charset="utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -20,6 +20,7 @@
         <script src="{% static 'js/teste.js' %}"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
         <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
         <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
@@ -123,6 +124,7 @@
                                 <nav class="sb-sidenav-menu-nested nav">
                                     <a class="nav-link" href="/app/hub_worload/">Lançar Workload</a>
                                     <a class="nav-link" href="/app/hub_dash/">Dashboard Workload</a>
+                                     <a class="nav-link" href="/app/hub_powerbi/">Relatório do PowerBI</a>
                                  </nav>
                             </div>
                         </div>
@@ -153,17 +155,12 @@
                                     <form class="form-horizontal">
                                         <div class="form-group">
                                            <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
-                                            <h7>Botão <strong>"Selecione os Arquivos"</strong>, você irá selecionar arquivos dentro do diretório do windows ou basta arrastar os documentos para o centro da área pontilhada, todos os arquivos que deseja enviar.</h7>
+                                            <h7>Essa ferramenta permite visualizar as fichas-tempo lançadas pelos seus suboordinados e o comparativo entre esses dados e os workloads definidos nesses períodos</h7>
                                            <br><br>
-                                            <h7>Botão <strong>"Selecione o tipo de documento"</strong>, você irá selecionar o tipo de documento que está enviando, ex: documento de projeto criado pela engenharia ou documento externo recebido do cliente sendo comentado.</h7>
+                                            <h7>Botão <strong>"Consultar"</strong>, Realiza consulta ao banco de dados e retorna a relação de horas apontadas pelos subordinados no primeiro gráfico, os workloads no segundo e o comparativo em horas realizadas com as previstas no último gráfico</h7>
                                            <br><br>
-                                           <h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
+                                            <h7>Se sentir falta de algum subordinado no gráfico, pode significar que: <br>1. Ele(a) não lançou horas no período selecionado; <br>2. O cadastro não está correto no RH; <br>3. A pessoa em questão não está cadastrada ou não está com o contrato ativo, favor consultar o setor de RH. </h7>
                                            <br><br>
-                                            <h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
-                                           <br><br>
-                                            <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
-                                            <br><br>
-                                            <h7>O upload é limitado a no <strong>máximo 100 arquivos</strong>, sendo no <strong>máximo 512MB por arquivo</strong>.</h7>
                                             <div class="col-sm-10">
 
                                             </div>
@@ -185,7 +182,40 @@
                     <center> <h1 class="display-4"><b>Visualizar Workload</b></h1></center>
                     <br>
 
-                    <div id="Grafico"></div>
+
+                    <form id="formulario" action="{% url 'a1hub_dash' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="card mb-4" style="background: #f5f5f5; alignment: center; border: none">
+                            <div class="row">
+                                <div class="col" style="alignment: center">
+                                    <div class="form-group mb-4" style= "align-items: center; text-align: center;">
+                                        <label for="dia-inicial">Data Inicial:</label><br>
+                                        <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+                                    </div>
+                                </div>
+
+                                <div class="col">
+                                    <div class="form-group" style= "align-items: center; text-align: center">
+                                        <label for="dia-final">Data Final:</label><br>
+                                        <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
+                                    </div>
+                                </div>
+                                <br>
+
+
+                                <div class="col">
+                                    <br>
+                                    <div class="form-group" style="alignment: center">
+                                        <center>
+                                            <button type="submit" style="background-color:#ffbe47; alignment: center" id="bot-anterior" class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+                                        </center>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </form>
+
 
                     <div style="clear: both"></div>
                         <center><p>Dúvidas? Entrar em contato..</p></center>
@@ -204,76 +234,94 @@
         <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
         <script type="text/javascript">
-            var dados = JSON.parse({{ wl_dash }});
+            let user = {{ usr|safe }};
+            let serie_dt = {{ serie|safe }};
+            let cat_dt = {{ pessoas|safe }};
+            let serie_wl = {{ wl|safe }};
+            let cat_wl = {{ wl_p|safe }};
+            let wl_os = {{ wl_os|safe }};
+            let nomes = {{ rel_nome|safe }};
+            let form = document.getElementById('formulario');
+            let all_col = ['#46f0f0', '#05fa66', '#ffe119', '#74bdcb', '#f58231','#911eb4', '#4afbaa', '#ffa384', '#bcf60c',
+                           '#fa00be', '#008080', '#d2b06e', '#9a6324', '#afaa20', '#0CC', '#e6194b','#3cb44b', '#ff5819',
+                           '#8c7752', '#808080', '#aa82ff', '#FF6699'];
 
-            var options = {
-              series: [{
-              name: 'Marine Sprite',
-              data: [44, 55, 41, 37, 22, 43, 21]
-            }, {
-              name: 'Striking Calf',
-              data: [53, 32, 33, 52, 13, 43, 32]
-            }, {
-              name: 'Tank Picture',
-              data: [12, 17, 11, 9, 15, 11, 20]
-            }, {
-              name: 'Bucket Slope',
-              data: [9, 7, 5, 8, 6, 9, 4]
-            }, {
-              name: 'Reborn Kid',
-              data: [25, 12, 19, 32, 25, 24, 10]
-            }],
-              chart: {
-              type: 'bar',
-              height: 350,
-              stacked: true,
-              //stackType: '100%',
-            },
-            plotOptions: {
-              bar: {
-                borderRadius: 8,
-                horizontal: true,
-              },
-            },
-            stroke: {
-              width: 1,
-              colors: ['#fff']
-            },
-            title: {
-              text: 'Lançamento de Fichas Tempo da equipe por OS'
-            },
-            xaxis: {
-              categories: [2008, 2009, 2010, 2011, 2012, 2013, 2014], // Lista com todas as OS
-              labels: {
-                formatter: function (val) {
-                  return val + "Horas"
+            function form_graph(serie, categ, id_graph, desc, heig) {
+
+                let options = {
+                  series: serie,
+                  chart: {
+                  type: 'bar',
+                  height: heig,
+                  stacked: true,
+                  //stackType: '100%',
+                },
+                plotOptions: {
+                  bar: {
+                    borderRadius: 8,
+                    horizontal: true,
+                  },
+                },
+                stroke: {
+                  width: 1,
+                  colors: ['#fff']
+                },
+                colors: all_col,
+                title: {
+                  text: desc,
+                  position: 'Center',
+                },
+                xaxis: {
+                  categories: categ, // Lista com todas as OS
+                  labels: {
+                    formatter: function (val) {
+                      return val + " Horas"
+                    }
+                  }
+                },
+                yaxis: {
+                  title: {
+                    text: undefined
+                  },
+                },
+                tooltip: {
+                  y: {
+                    formatter: function (val) {
+                      return val + " Horas"
+                    }
+                  }
+                },
+                fill: {
+                  opacity: 1
+                },
+                legend: {
+                  position: 'top',
+                  horizontalAlign: 'left',
+                  offsetX: 40
                 }
-              }
-            },
-            yaxis: {
-              title: {
-                text: undefined
-              },
-            },
-            tooltip: {
-              y: {
-                formatter: function (val) {
-                  return val + "Horas"
-                }
-              }
-            },
-            fill: {
-              opacity: 1
-            },
-            legend: {
-              position: 'top',
-              horizontalAlign: 'left',
-              offsetX: 40
+                };
+
+                form.insertAdjacentHTML('afterend', `<div id = ${id_graph}></div>`);
+
+                var chart = new ApexCharts(document.querySelector('#'+id_graph), options);
+                chart.render();
+
             }
-            };
 
-            var chart = new ApexCharts(document.querySelector("#Grafico"), options);
-            chart.render();
+            if (user[0]) { //Se variável de controle de usuário for verdadeira (significa que é gestor)
+                form_graph(serie_dt,cat_dt,"Grafico_ft",'Lançamento de Fichas Tempo da equipe por OS',650); //Gráfico do que foi lançado
+                form_graph(serie_wl,cat_wl,"Grafico_wl",'Workload planejado para a equipe no período selecionado',650); //Gráfico do workload
+
+                for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
+                    form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Workload de ${nome}`,180);
+                }
+            } else { //Sabe-se que é um colaborador e não gestor
+                for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
+                    if (nomes[nome] == user[1]){ //Exibe apenas o item cujo nome é o mesmo do usuário
+                        form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Olá ${nome}, esse é seu workload`,300);
+                    }
+                }
+            }
 
         </script>
     </body>

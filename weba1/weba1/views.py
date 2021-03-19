@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-☻
 Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
@@ -12,8 +11,6 @@ from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
-from datetime import datetime
-from json import loads
 from pandas import DataFrame
 
 from .task_test import go_to_sleep
@@ -27,10 +24,12 @@ from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds #Importa a cl
 from .a1ferramentas_a1templates import cria_template, get_campos
 from .models import (cons_tipos, update_task_worker, dashboards_data, get_history, cons_proj, cons_disc, cad_crops,
                      TbTemplates)
+
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
-from .a1hub.a1_hub import A1Hub
-from datetime import datetime
-from json import loads
+from .a1hub.a1_hub import task_wl_dash_p, task_wl_dash_os, task_consulta_dados
+from .a1hub.class_a1hub.class_work import Workload
+from datetime import datetime, timedelta
+from json import loads, dumps
 from .a1pro.tables import Table
 from .a1flex.a1flex_a1dim_lira import task_calc_vao
 from .a1flex.a1flex_a1vao import task_flex_vao
@@ -173,7 +172,7 @@ def manual(requests):
         file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse('Sem permissão para utilizar essa ferramenta ')
 
 
 def robodoc(requests):
@@ -196,7 +195,7 @@ def robodoc(requests):
                 task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, path=path)
             requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
         return render(requests, 'robodoc.html', {'doc':doc, 'task_id':None})
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def a1mat_list(requests):
@@ -293,7 +292,7 @@ def listdoc(requests):
 
         dict_values = {'os':list_os, 'tipo': list_tipo, 'task_id':None}
         return render(requests, 'listdoc.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def a1list(requests):
@@ -331,7 +330,7 @@ def dash(requests):
         dict_values = {'area_week': area_week, 'area_data': area_data, 'max_area': max(area_data), 'os':os_d,'time_now':agr,
                       'err_week':err_week, 'err_data':err_data, 'max_err':max(err_data), 'disc_data':list_disc}
         return render(requests, 'dashboards.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def robodoc_dash(requests):
@@ -357,11 +356,7 @@ def robodoc_dash(requests):
                        'bar_data_dif':bar_data_dif[-7:], 'bar_week':bar_week[-7:], 'max_bar':max(bar_data_in[-7:]),
                        'list_func':dict_filter['list_func'], 'list_type':dict_filter['list_type']}
         return render(requests, 'robodoc_dashboards.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-
-def a1pro(requests):
-    return render(requests, 'A1Pro.html')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def completa_tip(requests):
@@ -429,7 +424,7 @@ def up_template(requests):  # Realiza upload do template submetido ao dropzone
             user = requests.session.get('username')
 
             if button: #Enquanto não houver caminho completo
-                imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)  # Chama a tarefa que cria o template
+                imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina) # Chama a tarefa que cria o template
                 img_path = imagem.replace('\\', '/').split('weba1')[1]
                 requests.session['context'] = {'image': img_path, 'ambiente': ambiente, 'disciplina': disciplina,
                                                'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
@@ -462,44 +457,120 @@ def cad_templates(requests):
                 return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates_up.html', dict_values)
         return render(requests, 'a1templates.html', dict_values)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+
+
+def up_template_env(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc'):
+        cortes = loads(requests.POST.get('dict_coord'))
+        if cortes:  # Cadastra os cortes
+            id_template = requests.session.get('context')['id']
+            cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
+            return HttpResponse('Cortes enviados e cadastrados!')
+
+
+
+def a1pro_list_options(requests):
+    """
+    Lista as opções.
+    """
+    if requests.method == 'GET':
+        a1pro_dict = requests.session['a1pro']
+        columns = loads(requests.GET.get('columns'))
+        table = requests.GET.get('table')
+        key = requests.GET.get('key')
+        search = loads(requests.GET.get('search'))
+        if search:
+            # Busca o id na sessão.
+            for search_key, value in search.items():
+                new_value = a1pro_dict.get(value)
+                if new_value:
+                    search.update({search_key: new_value})
+        data = Table(table).create().create_select(columns, search)
+        a1pro_dict[key] = {x[data.columns[1]]: x[data.columns[0]] for idx, x in data.iterrows()}
+        requests.session['a1pro'] = a1pro_dict
+        return JsonResponse({idx:x.values for idx, x in data.iterrows()})
 
 
 def a1pro_select_insert(requests):
+    """
+    Obtém os dados da opção selecionada ou insere dados no banco.
+    """
+    a1pro_dict = requests.session['a1pro']
     if requests.method == 'GET':
-        search = loads(requests.GET.get('search'))
         columns = loads(requests.GET.get('columns'))
         table = requests.GET.get('table')
-        data = Table.create_table({}, table).create_select(columns, search)
+        key = requests.GET.get('key')
+        search = loads(requests.GET.get('search'))
+        if search:
+            # Busca o id na sessão.
+            for search_key, value in search.items():
+                new_value = a1pro_dict[key][value]
+                search.update({search_key : new_value})
+                a1pro_dict[key] = new_value
+        data = Table(table).create().create_select(columns, search)
+        requests.session['a1pro'] = a1pro_dict
         return JsonResponse({x:list(data[x]) for x in range(len(data))})
     elif requests.method == 'POST':
         data = loads(requests.POST.get('data'))
+        for data_key, value in data.items():
+            # Obter o id que está na sessão.
+            new_value = a1pro_dict.get(value)
+            if new_value:
+                data.update({data_key : new_value})
+        key = requests.POST.get('key')
         table = requests.POST.get('table')
-        status = Table.create_table(data, table).create_insert()
+        tb_data = Table(table).create().create_insert(data)
+        status = tb_data.create_insert()
+        a1pro_dict[key] = tb_data.id
+        requests.session['a1pro'] = a1pro_dict
         return JsonResponse({'status':status})
 
 
 def a1pro_exclude(requests):
+    """
+    Exclui o id selecionado.
+    """
     if requests.method == 'POST':
+        a1pro_dict = requests.session['a1pro']
+        key = requests.POST.get('key')
         table = requests.POST.get('table')
-        data = loads(requests.POST.get('data'))
-        status = Table.create_table(data, table).create_delete()
+        tb_data = Table(table).create().create_delete()
+        status = tb_data.create_delete()
+        if status == 'foi excluida':
+            del a1pro_dict[key]
+        requests.session['a1pro'] = a1pro_dict
         return JsonResponse({'status': status})
 
 
-def a1pro_export_data(requests):
+def a1pro_export_file(requests):
+    """
+    Obtém um arquivo com os dados do banco
+    """
     if requests.method == 'GET':
         table = requests.GET.get('table')
         search = requests.GET.get('search', {})
         if search:
             search = loads(search)
-        data = Table.create_table({}, table).create_select(search)
-        data = DataFrame({x:[y[x] for y in data] for x in range(len(data[0]))})
-        tmp = create_path()
-        file = ospath.join(tmp, 'query.xlsx')
-        data.to_excel(file, index=False, header=False)
-        file = open(file, 'rb')
-        return FileResponse(file)
+        file = Table(table).create().create_select(search=search, file=True)
+        return FileResponse(open(file, 'rb'))
+
+
+def a1pro_import_file(requests):
+    """
+    Obtém um arquivo com os dados do banco
+    """
+    if requests.method == 'POST':
+        table = requests.POST.get('table')
+        file = upload(requests.FILES.get('file'))
+        search = requests.POST.get('search', {})
+        if search:
+            search = loads(search)
+        data = Table(table).create().create_insert(file)
+        status = data['status'].value_counts()
+        status = ''.join((f'{key} : {status[key]}; ' for key in status.keys()))
+        return JsonResponse({'status': status})
 
 
 def a1pro(requests):
@@ -509,49 +580,121 @@ def a1pro(requests):
         #Recebe o formulário em forma de um dicionário.
         if requests.method == 'POST':
             pass
+        requests.session['a1pro'] = {}
         return render(requests, 'a1pro/a1pro.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def a1_hub_worload(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'): #Autoriza por grupo
-        dt,dados,list_os_gestor,rel_uid = A1Hub.__call__(A1Hub())
-        try:
-            id_cg = rel_uid[user_info[4]]
-        except:
-            #id_cg = 2691#2449
-            return HttpResponse(
-                'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
-        if id_cg:
-            colabs = {'col':[p for p in dados[id_cg]['Colaborador']]} # Lista de colaboradores daquele gestor
-            datas = {'fim':[d if d!=None else 'Fim de Contrato Indefinido' for d in dados[id_cg]['Data_Fim']]}  # Lista datas fim
-            horas_dia = {'horas':[h for h in dados[id_cg]['Horas Contrato']]}
-            return render(requests, 'a1hub_workload.html',{'pessoas':colabs['col'],'list_os':list_os_gestor['gestores_os'],
-                                                           'datas_fim':datas['fim'],'h_dia':horas_dia['horas']})
+    if user_info[2] in ('sea', 'doc', 'gestores'): #Autoriza por grupo
+        dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
 
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        id_cg = rel_uid[user_info[4]]
+
+        if id_cg in id_gestores.keys():
+            colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
+                              else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
+                              for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
+            id_colabs = {k: v for x in rel_sub for k, v in x.items()}
+            lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
+            # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
+            dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
+                                        for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
+
+            nw = datetime.now()
+            if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
+                week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
+                ano = nw.year
+                requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
+            else:  # Caso haja
+                ano = requests.session.get('context')['ano_ini']
+                week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
+
+            # Cria lista dos próximos sete domingos
+            doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
+            domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
+
+            return render(requests, 'a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
+                                                            'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
+                                                            'ini_wk': week_init['wk'], 'domingos': domings['dom']})
+
+        else:
+            n_gt = 'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH'
+            return HttpResponse(n_gt)
+
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+
+
+def a1_hub_worload_wl(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):  # Autoriza por grupo
+        if requests.method == 'POST':
+            if requests.POST.getlist('limpar'):  # Se na lista do post temos o atribulo 'limpar', continua
+                dados = loads(requests.POST.get('limpar'))['remover']  # Recebe os dados
+                if not (requests.session.get('context')):  # Se não houver registro da semana inicial
+                    week_init = {'wk': int(datetime.date(datetime.now()).strftime("%V"))}
+                    requests.session['context'] = {'week_ini': week_init, 'ano_ini': datetime.now().year}
+                else:  # Caso haja
+                    # Recebe a semana inicial gravada na sessão
+                    week_init = requests.session.get('context')['week_ini']['wk']
+                    ano_init = requests.session.get('context')['ano_ini']  # Recebe o ano da semana inicial
+
+                Workload.limpa_horas(dados, week_init, ano_init)  # Limpa os dados enviados do banco de dados
+
+            elif requests.POST.getlist('init'):
+                dts = requests.POST.getlist('init')[0].split('-')
+                sel_data = datetime.date(datetime(int(dts[0]), int(dts[1]), int(dts[2])))
+                week_sel = {'wk': int(sel_data.strftime("%V"))}
+                # Grava na sessão a semana inicial selecionada
+                requests.session['context'] = {'week_ini': week_sel, 'ano_ini': sel_data.year}
+
+            elif requests.POST.get('dict_wl'):
+                dados = loads(requests.POST.get('dict_wl'))['id_cg']  # decodifica o json recebido em dict_wl
+                Workload.insere_horas(dados[3], dados[0], dados[2], datetime.now().year, dados[1])  # Cadastra no banco de workloads
+
+    return render(requests, 'a1hub_workload.html')
+
 
 
 def a1_hub_dash(requests):
     user_info = verify_user(requests)
-    if user_info[2] in ('sea'):
-        dt, dados, list_os_gestor, rel_uid = A1Hub.__call__(A1Hub())
-        try:
-            id_cg = rel_uid[user_info[4]]
-        except:
-            id_cg = 2691
-            #return HttpResponse(
-            #    'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
-        if id_cg:
+    if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):
+        dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
+        id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
 
-            colabs = [p for p in dados[id_cg]['Colaborador']] # Lista de colaboradores daquele gestor
-            list_os = list(dict.fromkeys([os for os in dados[id_cg]['OS']])) #Cria lista d eOS removendo duplicadas
-            list_os_pessoas = list() #Lista de listas de pessoas
-            for p in colabs:
-                os_colab = list(dict.fromkeys([dt[4] for dt in dados[id_cg] if dt[0]==p])) #Os do colaborador em uestão
+        if id_pess:
+            if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
+                u = {'t': [1, id_pess, id_gestores[id_pess]]}  # Dicionário de controle
+                id_gestor = id_pess
+            else:
+                u = {'t': [0, id_pess]}  # Dicionário de controle
+                for id_gestor in [[[k for p in sb if id_pess in p] for k, sb in sbs.items()] for sbs in rel_sub]:
+                    if id_gestor[0]: id_gestor = id_gestor[0][0]; break
 
-        return render(requests, 'a1hub_dash.html', {'pessoas': colabs, 'list_os': list_os})
+            if requests.method == 'POST':
+                dia_inicial = requests.POST.get('dia_inicial')
+                dia_final = requests.POST.get('dia_final')
+                dt, dados, list_os_gestor, rel_uid, rel_sub, id_ge = task_consulta_dados(dia_inicial, dia_final)
+
+            week = int(datetime.date(datetime.now()).strftime("%V"))  # Semana atual
+            dict_dash = task_wl_dash_p(id_gestor, dt, week)
+
+            return render(requests, 'a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
+                                                                'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
+                                                                'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
+                                                                'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
+        else:
+            n_gt = 'Sem permissão para utilizar essa ferramenta por não ter id cadastrado! Consulte o Setor de RH'
+            return HttpResponse(n_gt)
+
+    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+
+
+def a1_hub_powerbi(requests):
+    user_info = verify_user(requests)
+    if user_info[2] in ('sea', 'doc', 'gestores'):
+        return render(requests, 'a1hub_powerbi.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -659,3 +802,4 @@ def a1_flex_sup(requests):  # Item 05 - Proposta 01 de flexibilidade
         return render(requests, 'a1flex/a1flex.html')
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
+    
