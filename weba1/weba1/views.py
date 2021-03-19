@@ -409,6 +409,9 @@ def up_template(requests):  # Realiza upload do template submetido ao dropzone
         list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
         list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
 
+        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc, 'err': 0,
+                       'task_id': None}
+
         if requests.method == 'POST':
             button = requests.POST.get('button')
             path = upload([file for key, file in requests.FILES.items()])
@@ -423,13 +426,13 @@ def up_template(requests):  # Realiza upload do template submetido ao dropzone
             if button: #Enquanto não houver caminho completo
                 imagem,id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina) # Chama a tarefa que cria o template
                 img_path = imagem.replace('\\', '/').split('weba1')[1]
-                requests.session['context'] = {'image': img_path,'ambiente': ambiente, 'disciplina': disciplina,
-                                               'tipo_it': tipo_item,'proj_os': num_os,'id':id_temp,'nome_doc': nome}
+                requests.session['context'] = {'image': img_path, 'ambiente': ambiente, 'disciplina': disciplina,
+                                               'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
+                                               'values': dict_values}
                 return redirect('/app/templates/')
 
-        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os,'disc':list_disc,'task_id': None}
-        return render(requests, 'a1templates_up.html',dict_values)
-    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+        return render(requests, 'a1templates_up.html', dict_values)
+    return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def cad_templates(requests):
@@ -440,12 +443,17 @@ def cad_templates(requests):
         tipo_item = requests.session.get('context')['tipo_it']
         id_template = requests.session.get('context')['id']
         cod_green = requests.session.get('context')['nome_doc']
-        atributos = get_campos(cod_green, tipo_item)
-        dict_values = {'image': template, 'campos': atributos}
+        try:
+            atributos = get_campos(cod_green, tipo_item)
+        except Exception as ex:
+            msg_err = f'Erro de código não encontrado no greendocs! {ex}'
+            requests.session.get('context')['values']['err'] = msg_err
+            return render(requests, 'a1templates_up.html', requests.session.get('context')['values'])
+        dict_values = {'image': template, 'campos': atributos, 'err': 0}
         if requests.method == 'POST':
             cortes = loads(requests.POST.get('dict_coord'))
             if cortes: #Cadastra os cortes
-                cad_crops(TbTemplates.objects.filter(id=id_template)[0],cortes['dict_cords'])
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
                 return HttpResponse('Cortes enviados e cadastrados!')
             return render(requests, 'a1templates_up.html', dict_values)
         return render(requests, 'a1templates.html', dict_values)

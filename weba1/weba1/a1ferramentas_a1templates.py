@@ -35,14 +35,16 @@ def cria_template(self,ambiente, os, path, nome, user, tipo_item,disciplina):
     return temp_loc,id #Retorna o caminho do template gerado em imagem e o ID para cadasto dos cortes
 
 
-def get_campos(nome,tipo_item):
+def get_campos(nome, tipo_item):
     gr_auth = 'login: api2@greendocs.net\nsenha: Greendocs@2020'
     authen = HTTPBasicAuth(str(gr_auth.split("\n")[0].split(":")[1].strip()),
                            str(gr_auth.split("\n")[1].split(":")[1].strip()))
     url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={nome}&TipoItem={tipo_item}'
     req = get(url, auth=authen)
-    #Retorna os campos cadastrados no greendocs
+
+    # Retorna os campos cadastrados no greendocs
     return [key for key in req.json().keys() if not('Metadados' in key)]
+
 
 def verify_initials(initial):
     """
