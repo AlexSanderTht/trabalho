@@ -24,10 +24,10 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-359','mic-279']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-359', 'mic-279']
 
 # Application definition
 INSTALLED_APPS = [
@@ -141,6 +141,7 @@ CELERY_TIMEZONE = timezone('America/Sao_Paulo')
 CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
 
 CELERY_BEAT_SCHEDULE = {
+
     'aniversario_rh': {
         'task': 'weba1.aniver',
         'schedule': crontab(minute=0, hour=6)
@@ -148,31 +149,31 @@ CELERY_BEAT_SCHEDULE = {
     'test-auto-bar': {
         'task': 'weba1.task_test.go_to_sleep',
         'schedule': crontab(minute=0, hour=1),
-        'args': (5,2)
+        'args': (5, 2)
     },
     'clear-temp': {
         'task': 'weba1.task_test.clear_temp',
         'schedule': crontab(minute=0, hour=0),
-        'args': (30e9,3)
+        'args': (30e9, 3)
     },
     'robodoc-auto-check': {
         'task': 'weba1.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
-        'args': (('robodoc', 'A1 teste', 'sea'), ),
-        'kwargs': {'tipo_item':30024},
-        'options':{'time_limit':960, 'expires':960}
+        'args': (('robodoc', 'A1 teste', 'sea'),),
+        'kwargs': {'tipo_item': 30024},
+        'options': {'time_limit': 960, 'expires': 960}
     },
     'update-history': {
         'task': 'weba1.models.update_history',
         'schedule': crontab(minute=0, hour=19)
     },
-    #'auto-verify-pnc': {
+    # 'auto-verify-pnc': {
     #    'task': 'weba1.task_verify_pnc',
     #    'schedule': crontab(minute=00, hour=0), #Exatamente meia noite cadastra tudo
-    #},
-    'listdoc-weekly-report':{
+    # },
+    'listdoc-weekly-report': {
         'task': 'weba1.a1ferramentas_a1listdoc.week_report',
-        'schedule': crontab(minute=00, hour=7,day_of_week=1), #Toda segunda-feira às 07h00 da manhã
+        'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
 
     }
 }

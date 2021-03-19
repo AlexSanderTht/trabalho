@@ -54,7 +54,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.11.12'
+    tool_version = '2.11.14'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -503,6 +503,7 @@ class Robodoc(ProgressTask):
                 if type(doc_list) != list:
                     doc_list = [doc_list]
                 for close_this in doc_list:
+                    close_this = close_this.GetPathName()
                     if close_this:
                         if base_name in close_this:
                             dsapp.CloseDocument(close_this, False)
@@ -973,7 +974,7 @@ class Robodoc(ProgressTask):
             return 'Done'
         update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         #Manda o email para a documentação com o report.
-        self.robodoc_emails(report_list, ['documentos@a1.ind.br', 'sivanei.granja@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
+        self.robodoc_emails(report_list, ['documentos@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
 
     def doc_info(self, nome_doc):
@@ -1114,7 +1115,7 @@ class Robodoc(ProgressTask):
             #Contabiliza o erro encontrado pelo A1Verify se houver.
             if a1verify_status:  # Se o status não for um dicionário vazio
                 status = 'Não Conforme'
-                reason = '-'
+                reason = 'não foram alterados.'
                 ratio_error += 1
                 text_error = a1verify_status
                 if a1verify_status.get(2):  # Caso o erro 2 seja retornado pelo status do verify
@@ -1134,7 +1135,7 @@ class Robodoc(ProgressTask):
                             flx = 'Verificacao_Documentacao'
                         status = 'OK'
                         text_error = {}
-                        reason = 'com sucesso'
+                        reason = 'atualizados com sucesso.'
                         url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
                                f'&AtividadeDestino={flx}&RevisaoDocumento={num_rev}')
                         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -1142,7 +1143,6 @@ class Robodoc(ProgressTask):
                             raise Exception('Erro 15: Falha ao alterar o fluxo.')
                         # Verifica se o documento já foi finalizado para subir revisão
                         campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
-                        up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}#upload de multiplos arquivos
                         if nome_atividade in atividades[2:]:
                             #Cria nova revisão.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
@@ -1151,9 +1151,7 @@ class Robodoc(ProgressTask):
                             request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                             if not request1.ok:
                                 raise Exception('Erro 16: Falha ao subir revisão')
-                            #Insere arquivo na nova revisão.
-                            urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-                            request1 = post(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                            method = post
                         else:
                             #Atualiza os campos.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
@@ -1161,26 +1159,29 @@ class Robodoc(ProgressTask):
                             request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                             if not request1.ok:
                                 raise Exception('Erro 17: Falha ao atualizar campo')
-                            #Atualiza o arquivo da revisão atual.
-                            urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
-                            request1 = put(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                            method = put
+                        #Upload do arquivo.
+                        up = {ospath.basename(files): open(files, 'rb') for files in dict_dir[key]}  # upload de multiplos arquivos
+                        urlf = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
+                        request1 = method(urlf,files=up,auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                         if not request1.ok:
                             raise Exception('Erro 18: Falha ao realizar o upload do arquivo.')
                         ratio_ok += 1
                         error = False
                     else:
                         status = 'Não Conforme'
-                        reason = '-'
+                        reason = 'não foram alterados.'
                         ratio_error += 1
                         text_error = {1:(f'Documento na atividade {nome_atividade}', f'Atividade esperada {atividades}')}
                         error = True
                 except Exception as err:
-                    reason = 'sem sucesso'
+                    reason = 'podem conter dados incorretos.'
                     status = 'Falhou'
                     ratio_fail += 1
                     text_error = {0: (err, '')}
                     error = True
-            else:
+            # Atribui o erro na lista.
+            if error:
                 # Documento não conforme
                 error_desc = ''
                 for key_error in text_error:
@@ -1194,13 +1195,13 @@ class Robodoc(ProgressTask):
             self.update_progress(c, 'Carregando arquivos')
             #Insere os dados no banco.
             dtime = timezone.localtime(timezone.now()) - time0
-            reason = f'Campos do greendocs atualizados {reason}'
+            reason = f'Campos do greendocs {reason}'
             new_document(report_id, ext, nome_doc, file, num_os, status, reason, disciplina, tipo_doc, nome_atividade, num_rev, dtime, text_error)
         # Manda o email para o usuário com o report dos documentos que não deram certo.
         if report_list:
             report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
                            'favor entrar em contato com a documentação para regularizar.<br><br>') + report_list
-            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br', 'sivanei.granja@a1.ind.br'],
+            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'],
                                 '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
         ratio_error /= tam
@@ -1208,10 +1209,10 @@ class Robodoc(ProgressTask):
         update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         return 'Done'
 
-@shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5)
+@shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_check_files(self, user, *args, **kwargs):
     return self.check_files(user)
 
-@shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5)
+@shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_upload_files(self, user, observation, *args, **kwargs):
     return self.upload_files(user, observation)

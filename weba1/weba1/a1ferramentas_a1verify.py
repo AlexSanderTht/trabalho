@@ -40,11 +40,19 @@ def verify_text(t,arquivo_pdf):
                 "Dreiwegventil", "Vanda", "Vinda", "Wivula", "Votuda", "Vohnda", "Véhuda", " Retenção ", "Vobvula",
                 "Vélvula", "Vólvula", "Volvda","Retenção", "Esfera", "Borboleta", "Alavanca", "vélvula", "Vólvua",
                 "vélvulo","Vélvulo","Válvulo","válvulo","Vólvulo","volvulo","vélyulo","Vélyulo","Vályulo","vályulo",
-                "Vólyulo","volyulo"]
+                "Vólyulo","volyulo","Strainer","trainer","StrainerT","élv","elvu","alvu","álvu","ólvu","olvu"]
+    try:
+        with open(r'P:\APL\SEA\virtualenv\a1_verify_palavras.txt', 'r') as permitidos:
+            for line in permitidos.readlines():
+                if len(line) > 3:
+                    lista_ex.append(line.replace('\n', ''))
+    except:
+        pass
+
+
     # Lista dos possiveis códigos zerados
     lista_z = ["000000000", "00000000", "0000000", "000000", "D00000", "0D000000", "00D00000", "0DOD000", "0DOOD00",
-               "0O00DOO", "O00000", "00000","OD0000", "00000D", "D0O0D", "OOO0D", "DDD0", "OD0OD", "00O0O", "D0D00",
-               "00D0D", "0OD00", "D00OD","00DO0", "D00DO", "D0D0", "O0O00"]
+               "0O00DOO", "O00000", "00000","OD0000", "00000D", "D0O0D", "OOO0D"]
     linhas = t.split("\n")
     for linha in linhas:  # Varre as linhas da legenda
 
@@ -54,7 +62,7 @@ def verify_text(t,arquivo_pdf):
                 ln = linha
 
                 for word in lista_ex:  # Para cada palavra na lista de exceções
-                    if (word in linha):  # Se houver uma das palavras permitidas na mesma linha do zero
+                    if (word in linha) or linha[0:5] == 'unset':  # Se houver uma das palavras permitidas na mesma linha do zero
                         break  # Quebra o loop das palavras indo para a próxima linha
                     elif word == lista_ex[-1]:  # Se varreu tudo e não achou:
                         err = f"cod errado na linha: {ln}"
