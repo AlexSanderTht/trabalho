@@ -124,63 +124,9 @@
         <div id="layoutSidenav_nav">
             <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                 <div class="sb-sidenav-menu">
-                    <div class="nav">
-                        <div class="sb-sidenav-menu-heading">área</div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
-                            <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
-                            Geral
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="/app/a1rev/">A1RevExcel</a>
-                                <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
-                            </nav>
-                        </div>
-                    </div>
-
-                    <div class="nav">
-                        <div class="sb-sidenav-menu-heading"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseEngenharia">
-
-                            <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
-                            Engenharia
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="/app/a1list/">A1Listas</a>
-                                <a class="nav-link" href="/app/a1mat_list/">A1MatList</a>
-                                <a class="nav-link" href="/app/a1tip/">A1Tip</a>
-                                <a class="nav-link" href="/app/convertdocs/">ConvertDoc</a>
-                            </nav>
-                        </div>
-                    </div>
-
-                    <div class="nav">
-                        <div class="sb-sidenav-menu-heading"></div>
-                        <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseDocumentacao">
-
-                            <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
-                            Documentação
-                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                        </a>
-                        <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
-                            <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="/app/listdoc/">ListDoc</a>
-                                <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
-                                <a class="nav-link" href="/app/dashboard/">DashBoards</a>
-                                <a class="nav-link" href="/app/templates_up/">Templates</a>
-                             </nav>
-                        </div>
-                    </div>
-                    <div class="nav">
-                        <div class="sb-sidenav-menu-heading"></div>
-                              <a class="nav-link" href="/app/manual/">
-                              <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
-                                  Manual
-                              </a>
-                    </div>
+                    {% include './nav_menu.html' %}
+                    {% block nav_menu %}
+                    {% endblock %}
                     <div >
                         <div class="small"></div>
                     </div>
@@ -201,22 +147,17 @@
                                     <form class="form-horizontal">
                                         <div class="form-group">
                                            <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
-                                           <h7>Botão "Selcione os Arquivos" Neste botão você irá selecionar ou arrastar doc. com extensão desejada </h7>
                                            <br><br>
-                                           <h7>Opção "Selcione OS" Nesta opção você irá selecionar a OS. </h7>
+                                           <h7>Opção "Selcione ambiente" Permite a escolha de qual ambiente do greendocs o documento se encontra. </h7>
                                            <br><br>
-                                           <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
+                                           <h7>Opção "Selecione o Tipo Item" Nessa opção o tipo item do documento é selecionado, facilitando a localização </h7>
                                            <br><br>
-                                           <h7>Botão "Gerar LD" Neste botão você irá realisar upload de todas as GRS selecionadas , doc. com extensão .zip. </h7>
+                                           <h7>Opção "Selcione OS" Nesta opção você irá selecionar a Ordem de Serviço do projeto OS. </h7>
                                            <br><br>
-                                           <h7>Botão "Upload NEW" Neste botão você irá realisar o cadastro dos documentos de revisão menor que se encontram na LD "REV_MENOR" , doc. com extensão xlsx.</h7>
+                                           <h7>Opção "Selecione a disciplina" Nesta opção você irá selecionar a disicplina do documento. </h7>
                                            <br><br>
-                                           <h7>Botão "Upload Letra" Neste botão você irá realisar o cadastro dos documentos comentados  que se encontram na LD "COMENTADOS" , doc. com extensão xlsx.</h7>
+                                           <h7>Botão "Enviar Template" Neste botão você irá enviar ao servidor o arquivo anexado à dropzone</h7>
                                            <br><br>
-                                           <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
-                                            <div class="col-sm-10">
-
-                                            </div>
                                         </div>
                                     </form>
                                 </div>
@@ -228,42 +169,145 @@
                         </ul>
                     </div>
                 </div>
-             <!--fim do botão direito-->
+                <!--fim do botão direito-->
                 
                 <!--inicio da interface -->
-               <br>
-               <center> <h1 class="display-4"><b>A1 Templates Upload</b></h1></center>
-              <br>
+                <br>
+                    <center> <h1 class="display-4"><b>A1 Templates Upload</b></h1></center>
+                <br>
+
                 <center>
                     <div style="width: 80vw">
-                        <form action="{% url 'a1templates_up' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 700px; border: 1px dashed black">
+                        <form action="{% url 'a1templates_up' %}" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 400px; border: 1px dashed black">
                             {% csrf_token %}
                             <div class="fallback" >
                             </div>
                         </form>
-                    </div>   
+                    </div>
+                </center>
+                <br>
+                <center>
+
+                    <div class="container py-5">
+                        <div id="nav-tab-card" class="tab-pane fade show active">
+
+                            <div class="card mb-4" style="background: #f5f5f5; border: none; width: 1500px; alignment: center">
+                                <div class="row">
+
+                                    <div class="row row-cols-auto" style="width: 300px">
+                                        <center>
+                                            <label for="username">Selecione o ambiente:</label>
+                                            <select name="projetos" class="form-control" style="width: 250px; alignment: center">
+                                                {% for nome, cod in projetos%}
+                                                    <option value={{ cod }}>{{ nome }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </center>
+                                    </div>
+
+                                    <div class="row row-cols-auto" style="width: 300px">
+                                        <center>
+                                            <label for="username">Selecione o tipo de documento:</label>
+                                            <select name="tipo" class="form-control" style="width: 250px; alignment: center">
+                                                {% for desc, num in tipo%}
+                                                    <option value={{ num }}>{{ desc }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </center>
+                                    </div>
+
+                                    <div class="row row-cols-auto" style="width: 300px">
+                                        <center>
+                                            <label for="item">  Selecione o Projeto (OS): </label>
+                                            <select id="item" name="os" class="form-control" style="width: 250px; alignment: center" >
+                                                {% for num_os in os%}
+                                                    <option value={{ num_os }}>{{ num_os }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </center>
+                                    </div>
+
+                                    <div class="row row-cols-auto" style="width: 300px">
+                                        <center>
+                                            <label for="item">  Selecione a disciplina: </label>
+                                            <select id="item" name="disc" class="form-control" style="width: 250px; alignment: center" >
+                                                {% for ds in disc%}
+                                                    <option value={{ ds }}>{{ ds }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </center>
+                                    </div>
+
+                                    <div class="row row-cols-auto" style="width: 300px">
+                                        <center>
+                                            <label for="item">  Nomeie o Template: </label>
+                                            <input id="nome" name="nome" class="form-control" style="width: 250px; alignment: center" >
+                                        </center>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Enviar Template</button>
                 </center>
 
+                <div id="agua"><!-- agua -->
+
+                    <div id="agua-modal" class="w3-modal">
+                        <div class="w3-modal-content modal-style"
+                             style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                            <div class="w3-container modal-value">
+                                <table>
+                                    <tr>
+                                        <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
+                                        <td><label id="agua-percent"></label></td>
+                                    </tr>
+                                </table>
+                                    <tr>
+                                        <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('template')"> SIM </button>
+                                        <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                                        <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                    </tr>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- agua -->
+                <br>
+                <br>
                 <div style="clear: both"></div>
-                <center><p>Dúvidas? Entrar em contato..</p></center>
+                <center><p>Dúvidas? Entrar em contato...</p></center>
                 <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
             </main><!-- fim da interface -->
-           
         </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-    <script src="{% static 'js/scripts.js' %}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
-    <script src="{% static "assets/demo/chart-area-demo.js"%}"></script>
-    <script src="{% static "assets/demo/chart-bar-demo.js"%}"></script>
     <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
-    <script src="{% static 'assets/demo/datatables-demo.js' %}"></script>
     <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
     <script type="text/javascript">
+
+        let err = "{{ err|safe }}";
+        if (err != '0'){
+            console.log(err);
+            document.getElementById('nome').style.borderColor = 'red';
+            document.getElementById('nome').style.borderStyle = 'solid';
+            document.createElement(`<div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                      <strong>Holy guacamole!</strong> You should check in on some of those fields below.
+                                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                      </button>
+                                    </div>`)
+        } else {
+            document.getElementById('nome').style.borderColor = '#ced4da';
+            document.getElementById('nome').style.borderStyle = 'solid';
+        }
+
         $(document).ready(function(){
             $('.sortable').sortable();
         });
@@ -308,7 +352,7 @@
 
         Dropzone.autoDiscover = false;
         var myDropzone = new Dropzone(".dropzone", {
-            autoProcessQueue: true,//Permite método GET automaticamente ao dropar o arquivo
+            autoProcessQueue: false,//Permite método GET automaticamente ao dropar o arquivo
             parallelUploads: 1,// Number of files process at a time (default 2)//
             maxFiles: 1, //Permite só um
             uploadMultiple: false,
@@ -319,10 +363,9 @@
                     $('.sortable').sortable('enable');
                 });
 
-                 this.on("queuecomplete", function () {
+                this.on("queuecomplete", function () {
                     window.location.href = '/app/templates/';
                 });
-
 
                 this.on("addedfile", function(file) {
                     if (this.files.length) {
@@ -341,8 +384,11 @@
 
         function clicked(button){
             myDropzone.on("sending", function (file, xhr, formData) {
-            formData.append('tipo_item', document.getElementsByName('tipo_item')[0].value);
-            formData.append('num_os', document.getElementsByName('num_os')[0].value);
+            formData.append('projetos', document.getElementsByName('projetos')[0].value);
+            formData.append('tipo', document.getElementsByName('tipo')[0].value);
+            formData.append('os', document.getElementsByName('os')[0].value);
+            formData.append('disc', document.getElementsByName('disc')[0].value);
+            formData.append('nome', document.getElementsByName('nome')[0].value);
             formData.append('button', button);});
             myDropzone.processQueue();
         }

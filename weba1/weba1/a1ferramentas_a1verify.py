@@ -28,21 +28,31 @@ def verify_text(t,arquivo_pdf):
         Status da verificação
     """
     # Lista das POUCAS exceções
-    lista_ex = ["Valvula", "Válvula", "Valv", "valv", "válv", "Instrumento", "Medidor", "Placa", "handhebel",
+    lista_ex = ["Valvula", "Válvula", "Valv", "valv", "válv", "Instrumento", "Medidor", "Placa", "handhebel","Vélvula",
                 "Handhebel", "Manometro", "Carretel","Klappe", "Schieberventil","Needlevalve", "Alavanca","Purgador",
                 "tomada", "manômetro", "Manômetro", "instrumento", "amostrador", "Amostrador", "placa", "klapppe",
                 "schieberventil", "medidor", "Sight", "sight", "Indicador", "indicador", "Indicator", "indicator",
                 "Pressure", " Air ", "TE, ", "Sifao", "CERLIC", "sifão", "sifao", "Sifão", "Temperature", "temperature",
                 "Sampling,BTG", "Conexão", "140BW", "conexao", "conexão", "Conexão", "Amostrador,BTG", "Purgador,T",
-                "Air_valve,FL,", "Purgador,FL,", "purgador,", "Filtro", "filtro", "Strainer,FL", "Strainer,T",
+                "Air_valve,FL,", "Purgador,FL,", "purgador,", "Filtro", "filtro", "Strainer,FL", "Strainer,T","vélvula",
                 "strainer", "Dreiwegventil","HandhebeL", "Venda","Purgador,W", "Tomada","Sampling,NOVE", "Vvula",
                 "Handratt,GS", "handrat", "dreiwegventil", "Vohuda", "Vélyula", "Véivula", "Vando", "Volvo", "Vhuda",
                 "Dreiwegventil", "Vanda", "Vinda", "Wivula", "Votuda", "Vohnda", "Véhuda", " Retenção ", "Vobvula",
-                "Vélvula", "Vólvula", "Volvda","Retenção", "Esfera", "Borboleta", "Alavanca", "vélvula", "Vólvua"]
+                "Vélvula", "Vólvula", "Volvda","Retenção", "Esfera", "Borboleta", "Alavanca", "vélvula", "Vólvua",
+                "vélvulo","Vélvulo","Válvulo","válvulo","Vólvulo","volvulo","vélyulo","Vélyulo","Vályulo","vályulo",
+                "Vólyulo","volyulo","Strainer","trainer","StrainerT","élv","elvu","alvu","álvu","ólvu","olvu"]
+    try:
+        with open(r'P:\APL\SEA\virtualenv\a1_verify_palavras.txt', 'r') as permitidos:
+            for line in permitidos.readlines():
+                if len(line) > 3:
+                    lista_ex.append(line.replace('\n', ''))
+    except:
+        pass
+
+
     # Lista dos possiveis códigos zerados
     lista_z = ["000000000", "00000000", "0000000", "000000", "D00000", "0D000000", "00D00000", "0DOD000", "0DOOD00",
-               "0O00DOO", "O00000", "00000","OD0000", "00000D", "D0O0D", "OOO0D", "DDD0", "OD0OD", "00O0O", "D0D00",
-               "00D0D", "0OD00", "D00OD","00DO0", "D00DO", "D0D0", "O0O00"]
+               "0O00DOO", "O00000", "00000","OD0000", "00000D", "D0O0D", "OOO0D"]
     linhas = t.split("\n")
     for linha in linhas:  # Varre as linhas da legenda
 
@@ -52,7 +62,7 @@ def verify_text(t,arquivo_pdf):
                 ln = linha
 
                 for word in lista_ex:  # Para cada palavra na lista de exceções
-                    if (word in linha):  # Se houver uma das palavras permitidas na mesma linha do zero
+                    if (word in linha) or linha[0:5] == 'unset':  # Se houver uma das palavras permitidas na mesma linha do zero
                         break  # Quebra o loop das palavras indo para a próxima linha
                     elif word == lista_ex[-1]:  # Se varreu tudo e não achou:
                         err = f"cod errado na linha: {ln}"

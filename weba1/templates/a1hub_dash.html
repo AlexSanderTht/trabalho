@@ -1,0 +1,329 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Acompanhar Workloads</title>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+
+        <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
+        <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+        <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
+        <link src="{% static 'css/apexcharts.css' %}">
+
+        <script src="{% static 'js/scripts.js' %}"></script>
+        <script src="{% static 'js/teste.js' %}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js" crossorigin="anonymous"></script>
+        <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+        <style type="text/css">
+
+            .sortable li {
+                display: flex;
+                float: left;
+                width: 240px;
+                height: 75px;
+                overflow:hidden;
+                margin:5px;
+                justify-content: left;
+                align-items: center;
+                background: #eeeeee;
+            }
+
+        </style>
+
+    </head>
+    <body style="background: #f5f5f5">
+        <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+            <a class="navbar-brand" href="/app" style="float: left; width: 160px; margin-left: 20px;"><img src="{% static 'a1teste.png' %}" alt="logo" ></a>
+            <button class="btn btn-link btn-sm order-1 order-lg-0" id="sidebarToggle" href="#"><i class="fas fa-bars"></i></button>
+            <!-- Navbar Search-->
+            <form class="d-none d-md-inline-block form-inline ml-auto mr-0 mr-md-3 my-2 my-md-0">
+               </form>
+            <!-- Navbar-->
+            <ul class="navbar-nav ml-auto ml-md-0">
+                <li class="nav-item dropdown"></li>
+                    <a class="nav-link dropdown-toggle" id="userDropdown" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="/">Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+        <div id="layoutSidenav">
+            <div id="layoutSidenav_nav">
+                <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                    <div class="sb-sidenav-menu">
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading">área</div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+                                <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                                Geral
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/a1rev/">A1RevExcel</a>
+                                    <a class="nav-link" href="/app/a1revpdf/">A1RevPDF</a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseEngenharia">
+
+                                <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                                Engenharia
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/a1list/">A1Listas</a>
+                                    <a class="nav-link" href="/app/a1mat_list/">A1MatList</a>
+                                    <a class="nav-link" href="/app/a1tip/">A1Tip</a>
+                                    <a class="nav-link" href="/app/convertdocs/">ConvertDoc</a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseDocumentacao">
+
+                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                Documentação
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/listdoc/">ListDoc</a>
+                                    <a class="nav-link" href="/app/robodoc/">RoboDoc</a>
+                                    <a class="nav-link" href="/app/dashboard/">DashBoards</a>
+                                    <a class="nav-link" href="/app/templates_up/">Templates</a>
+                                 </nav>
+                            </div>
+                        </div>
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+                            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsehub" aria-expanded="false" aria-controls="collapsehub">
+                                <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
+                                A1Hub
+                                <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                            </a>
+                            <div class="collapse" id="collapsehub" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                                <nav class="sb-sidenav-menu-nested nav">
+                                    <a class="nav-link" href="/app/hub_worload/">Lançar Workload</a>
+                                    <a class="nav-link" href="/app/hub_dash/">Dashboard Workload</a>
+                                     <a class="nav-link" href="/app/hub_powerbi/">Relatório do PowerBI</a>
+                                 </nav>
+                            </div>
+                        </div>
+                        <div class="nav">
+                            <div class="sb-sidenav-menu-heading"></div>
+
+                                <a class="nav-link" href="/app/manual/">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                                    Manual
+                                </a>
+                        </div>
+                        <div >
+                            <div class="small"></div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            <div id="layoutSidenav_content">
+                <!--inicio botão direito-->
+                <div id="style_switcher" style="margin-top: -30px">
+                    <a class="switcher_toggle" onclick="Colapse_Switcher();" style="padding-left:5px;">
+                        <img src="{% static 'pergunta.png'%}"    style="width: 25px; height: 25px; margin-top: -10px"  >
+                    </a>
+                    <div class="style_items">
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div>
+                                    <form class="form-horizontal">
+                                        <div class="form-group">
+                                           <b> <P>CENTRAL DE AJUDA  <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"  ></P></b>
+                                            <h7>Essa ferramenta permite visualizar as fichas-tempo lançadas pelos seus suboordinados e o comparativo entre esses dados e os workloads definidos nesses períodos</h7>
+                                           <br><br>
+                                            <h7>Botão <strong>"Consultar"</strong>, Realiza consulta ao banco de dados e retorna a relação de horas apontadas pelos subordinados no primeiro gráfico, os workloads no segundo e o comparativo em horas realizadas com as previstas no último gráfico</h7>
+                                           <br><br>
+                                            <h7>Se sentir falta de algum subordinado no gráfico, pode significar que: <br>1. Ele(a) não lançou horas no período selecionado; <br>2. O cadastro não está correto no RH; <br>3. A pessoa em questão não está cadastrada ou não está com o contrato ativo, favor consultar o setor de RH. </h7>
+                                           <br><br>
+                                            <div class="col-sm-10">
+
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <!--fim do botão direito-->
+
+                <!--inicio da interface -->
+                <div class="container" style="max-width: 1540px;padding-right: 100px;padding-left: 100px;">
+                    <center> <h1 class="display-4"><b>Visualizar Workload</b></h1></center>
+                    <br>
+
+
+                    <form id="formulario" action="{% url 'a1hub_dash' %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="card mb-4" style="background: #f5f5f5; alignment: center; border: none">
+                            <div class="row">
+                                <div class="col" style="alignment: center">
+                                    <div class="form-group mb-4" style= "align-items: center; text-align: center;">
+                                        <label for="dia-inicial">Data Inicial:</label><br>
+                                        <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+                                    </div>
+                                </div>
+
+                                <div class="col">
+                                    <div class="form-group" style= "align-items: center; text-align: center">
+                                        <label for="dia-final">Data Final:</label><br>
+                                        <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
+                                    </div>
+                                </div>
+                                <br>
+
+
+                                <div class="col">
+                                    <br>
+                                    <div class="form-group" style="alignment: center">
+                                        <center>
+                                            <button type="submit" style="background-color:#ffbe47; alignment: center" id="bot-anterior" class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+                                        </center>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </form>
+
+
+                    <div style="clear: both"></div>
+                        <center><p>Dúvidas? Entrar em contato..</p></center>
+                        <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                </div>
+
+            </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+        <script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+        <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+        <script type="text/javascript">
+            let user = {{ usr|safe }};
+            let serie_dt = {{ serie|safe }};
+            let cat_dt = {{ pessoas|safe }};
+            let serie_wl = {{ wl|safe }};
+            let cat_wl = {{ wl_p|safe }};
+            let wl_os = {{ wl_os|safe }};
+            let nomes = {{ rel_nome|safe }};
+            let form = document.getElementById('formulario');
+            let all_col = ['#46f0f0', '#05fa66', '#ffe119', '#74bdcb', '#f58231','#911eb4', '#4afbaa', '#ffa384', '#bcf60c',
+                           '#fa00be', '#008080', '#d2b06e', '#9a6324', '#afaa20', '#0CC', '#e6194b','#3cb44b', '#ff5819',
+                           '#8c7752', '#808080', '#aa82ff', '#FF6699'];
+
+            function form_graph(serie, categ, id_graph, desc, heig) {
+
+                let options = {
+                  series: serie,
+                  chart: {
+                  type: 'bar',
+                  height: heig,
+                  stacked: true,
+                  //stackType: '100%',
+                },
+                plotOptions: {
+                  bar: {
+                    borderRadius: 8,
+                    horizontal: true,
+                  },
+                },
+                stroke: {
+                  width: 1,
+                  colors: ['#fff']
+                },
+                colors: all_col,
+                title: {
+                  text: desc,
+                  position: 'Center',
+                },
+                xaxis: {
+                  categories: categ, // Lista com todas as OS
+                  labels: {
+                    formatter: function (val) {
+                      return val + " Horas"
+                    }
+                  }
+                },
+                yaxis: {
+                  title: {
+                    text: undefined
+                  },
+                },
+                tooltip: {
+                  y: {
+                    formatter: function (val) {
+                      return val + " Horas"
+                    }
+                  }
+                },
+                fill: {
+                  opacity: 1
+                },
+                legend: {
+                  position: 'top',
+                  horizontalAlign: 'left',
+                  offsetX: 40
+                }
+                };
+
+                form.insertAdjacentHTML('afterend', `<div id = ${id_graph}></div>`);
+
+                var chart = new ApexCharts(document.querySelector('#'+id_graph), options);
+                chart.render();
+
+            }
+
+            if (user[0]) { //Se variável de controle de usuário for verdadeira (significa que é gestor)
+                form_graph(serie_dt,cat_dt,"Grafico_ft",'Lançamento de Fichas Tempo da equipe por OS',650); //Gráfico do que foi lançado
+                form_graph(serie_wl,cat_wl,"Grafico_wl",'Workload planejado para a equipe no período selecionado',650); //Gráfico do workload
+
+                for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
+                    form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Workload de ${nome}`,180);
+                }
+            } else { //Sabe-se que é um colaborador e não gestor
+                for (nome in wl_os) { //VARRE A LISTA DE PESSOAS NO DICIONÁRIO
+                    if (nomes[nome] == user[1]){ //Exibe apenas o item cujo nome é o mesmo do usuário
+                        form_graph(wl_os[nome],['Ficha Tempo','Planejado'],`graph_${nomes[nome]}`,`Olá ${nome}, esse é seu workload`,300);
+                    }
+                }
+            }
+
+        </script>
+    </body>
+</html>
+

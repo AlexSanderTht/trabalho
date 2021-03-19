@@ -4,7 +4,7 @@ Created on Mon Oct 14 16:25:53 2019
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile, isnull
+from pandas import ExcelFile, isnull, DataFrame
 from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
@@ -19,7 +19,7 @@ def translate(template):
 
         pd_sheet = pd_wb.parse(sheet_name=0,skiprows=1, header=None)
         #Carrega o arquivo de faltantes.
-        #file = r'P:\TRANSF\PDMS\WET\071-AGUA_SELAGEM\PRIM\new_codes.txt'
+        #file = 'U:/new_codes-19-03-2021.txt'
         #file = "P:/TRANSF/ORTIZ/100320/new_codes.txt"
         #arq_rows = open(file).readlines()
         #rows = [[y.strip() for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
@@ -43,8 +43,10 @@ def translate(template):
                                                             tb_material_eng_tb_material_fk, tb_material_eng_tb_family_fk)
                                values ('{row[1]}','{row[2]}','{row[3]}', {material_id}, {family_id})""") 
             con.commit()
+            print(f'{row[0]} foi')
         else:
             not_list.append(row[0])
+            print(f'{row[0]} não foi')
     #Lista de suportes primários faltantes.
     for index, row in pd_sheet.iterrows():
         cursor.execute("select tb_psup_pk from tb_primary_suports where tb_psup_code =?", row[0])
@@ -56,15 +58,12 @@ def translate(template):
         peso = round(peso, 2)
         if not key:
             cursor.execute(f"""insert into tb_primary_suports (tb_psup_code, tb_psup_pt_desc, tb_psup_eng_desc,
-                                                            tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
-                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {
-                               (peso)}, '{row[6]}')""")
+                                tb_psup_h, tb_psup_l, tb_psup_weight, tb_psup_dimension)
+                               values ('{row[0]}','{row[1]}','{row[2]}', {int(row[3])}, {int(row[4])}, {(peso)}, '{row[6]}')""")
             
         else:
             cursor.execute(f"""update tb_primary_suports set tb_psup_pt_desc = '{row[1]}', 
-                           tb_psup_eng_desc = '{row[2]}',
-                           tb_psup_weight = {peso}
-                           where tb_psup_code = '{row[0]}'""") 
+                           tb_psup_eng_desc = '{row[2]}', tb_psup_weight = {peso} where tb_psup_code = '{row[0]}'""")
         con.commit()
     #Aba DC, insere o DC com peso e descrição.
     pd_sheet.dropna(subset=[0], inplace=True)

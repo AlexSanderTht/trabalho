@@ -1,0 +1,73 @@
+
+<B><h3 class="display-7"> Acessórios de Motores</h3></B>
+<br>
+
+<!--Inicio da Interface-->
+<div class="row">
+     <!--Inicio da barra -->
+     <div class="barra1">
+            <div>
+              <div class="col-sm-7" >
+              <div class="form-group mb-4">Acessórios(Geral)
+                
+
+                  <td><select multiple style="width: 150px" required class="form-control " id="acess-list" onclick="select_path(this.value)">
+                    <option value="P:">P:</option>
+                    <option value="Q:">Q:</option>
+                  </select>
+                  </td>
+
+        
+              </div>
+              </div>
+            
+            </div>
+            
+      </div>
+      <!--Fim da barra -->                    
+      <div class= "accs">
+        <!--Inicio campo acessorios do motor -->
+        <div class="col-sm-5">
+          <div class="form-group mb-4">
+            <div class="acss1">Acessórios do Motor
+
+              <td  >
+                <textarea required class="form-control" > </textarea>
+              
+              </td>
+            </div>
+          </div>
+        </div>
+         <!--Fim campo acessorios do motor -->
+
+         <!--Inicio Bandeja do cabo -->
+        <div class="col-sm-5" >
+          <div class="form-group mb-4">
+
+              <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir">Bandeja do Cabo
+
+              <input type="text"  required class="form-control" id="acess-bandeja-cabo" onkeypress="get_path(this.value)">
+            </td>
+            <br>
+              <button type="button"class="tablinks btn btn-secondary" onclick="openTool(event, 'Motores')">Atualizar </button>
+          </div>
+        </div>
+        <!--Fim Bandeja do cabo -->
+      </div>   
+      <!--Fim da Interface--> 
+
+      <!--Inicio do botão-->
+      <div class="buty" id="left-acess">
+
+        {% include './left_buttons.html' %}
+        {% block buttons11 %}
+        {% endblock %}
+    </div>
+
+    <div class="buty1" id="right-acess">
+
+        {% include './right_buttons.html' %}
+        {% block buttons12 %}
+        {% endblock %}
+    </div>
+     <!--Fim do botão-->

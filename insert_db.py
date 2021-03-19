@@ -4,10 +4,56 @@ Created on Thu Feb 13 14:22:47 2020
 
 @author: luiz.rocha
 """
-from pandas import ExcelFile
+from pandas import ExcelFile, DataFrame
 from pyodbc import connect
 
+def material_extra_1_weight(path):
+    pd_wb = ExcelFile(path)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None) #remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
 
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+
+    for row in pd_sheet.iterrows():
+        cursor.execute(f"SELECT * FROM db_materials_andritz.tb_material where material_code = '{row[1][0]}';")
+        if cursor.fetchone():
+            querry = f"update tb_material set material_extra_1 = '{row[1][1]}' where material_code = '{row[1][0]}'"
+            cursor.execute(querry)
+
+    con.commit()
+
+
+def consulta_verify(plan):
+    pd_wb = ExcelFile(plan)
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None) #remove a header
+    pd_sheet.fillna('-', inplace=True)
+    pd_sheet.drop_duplicates([0], keep="last", inplace=True)
+    pd_sheet.reset_index(drop=True, inplace=True)
+    #modo_up = True #Seleciona o modo update das informações
+
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    cursor = con.cursor()
+
+    for row in pd_sheet.iterrows():
+        cursor.execute(f"SELECT * FROM db_materials_andritz.tb_material where material_code = '{row[1][0]}';")
+        print(cursor.fetchone())
+        querry = f"update tb_material set material_extra_1 = '{row[1][7]}' where material_code = '{row[1][0]}'"
+        cursor.execute(querry)
+    con.commit()
+
+    
+def material_weight(path):  # Recebe códigos egera planilha no caminho fornecido
+    conn = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
+    cur = conn.cursor()
+    cur.execute("SELECT material_code,material_weight,material_extra_1 FROM tb_material")
+    codes = cur.fetchall()
+    codigos = [[code[2], code[1]] if (code[2] != '-' and code[2] != None) else [code[0],code[1]] for code in codes] #list Comprehension
+    df = DataFrame(codigos,columns=['material_code', 'material_weight'])
+    df.to_excel(path,index=False)
+    
 def material_code(plan):
     """
     Se já estiver cadastrado, não muda
@@ -18,32 +64,34 @@ def material_code(plan):
 
     """
     pd_wb = ExcelFile(plan)
-    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None) #remove a header
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None) #remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
     #modo_up = True #Seleciona o modo update das informações
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
         dim = row[1][4] if row[1][5] == '-' else row[1][4]+' X '+row[1][5]
         
-        cursor.execute(f"SELECT family_id FROM tb_family WHERE family_name = '{row[1][1]}'")
-        family = cursor.fetchone()[0]
-
-        mat = [row[1][0],row[1][2],row[1][3],'PÇ','PÇ',dim,row[1][6],'','',family,row[1][7],'','']
+        #cursor.execute(f"SELECT family_id FROM tb_family WHERE family_name = '{row[1][1]}'")
+        #if cursor.fetchone():
+        #    family = cursor.fetchone()
+        #else:
+        family = row[1][1]
+        mat = [row[1][0], row[1][2], row[1][3], 'PÇ', 'PÇ', dim, row[1][6], '', '', family, row[1][7], '', '']
         print(mat)
         cursor.execute(f"SELECT material_code FROM tb_material WHERE material_extra_1 = '{mat[10]}'")
         sups = cursor.fetchone()
         
-        if not(sups):
+        if len(sups) < 3:
             try:
                 cursor.execute(f"""INSERT INTO tb_material (material_code,material_long_desc,material_short_desc,material_unit,
                                material_unit_buy,material_dimension,material_weight,material_manufacturer,material_supplier,family_id,
                                material_extra_1,material_extra_2,material_extra_3) VALUES ('{mat[0]}','{mat[1]}','{mat[2]}','{mat[3]}','{mat[4]}','{mat[5]}',
-                                                                                           '{mat[6]}','{mat[7]}','{mat[8]}','{mat[9]}','{mat[10]}','{mat[11]}','{mat[12]}')""")
+                                                                                          '{mat[6]}','{mat[7]}','{mat[8]}','{mat[9]}','{mat[10]}','{mat[11]}','{mat[12]}')""")
             except Exception as Ex:
                 print(Ex)
                 print(row)
@@ -71,7 +119,7 @@ def material_code(plan):
     con.commit()
     
 
-def insert_mat(file,modo_up):
+def insert_mat(file):
     """
     
 
@@ -88,7 +136,7 @@ def insert_mat(file,modo_up):
 
     """
     pd_wb = ExcelFile(file)
-    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
@@ -108,6 +156,7 @@ def insert_mat(file,modo_up):
                 cursor.execute(f"""INSERT INTO tb_primary_suports (tb_psup_code,tb_psup_pt_desc,tb_psup_eng_desc,tb_psup_h,tb_psup_l,tb_psup_weight,
                                tb_psup_dimension) VALUES ('{suporte[0]}','{suporte[1]}','{suporte[2]}','{suporte[3]}','{suporte[4]}',
                                                          '{suporte[5]}','{suporte[6]}')""")
+                
             except Exception as Ex:
                 print(Ex)
     con.commit()
@@ -146,6 +195,8 @@ def update_db_materials(file,db):
             except Exception as Ex:
                 print(Ex)
         else:
+            continue #Não atualiza para não interferir em romaneios da fábrica
+            '''
             try:
                 querry = f"""update tb_material set
                         material_long_desc = '{s[1]}', 
@@ -164,12 +215,14 @@ def update_db_materials(file,db):
                 cursor.execute(querry)
             except Exception as Ex:
                 print(Ex)
+            '''
         
     con.commit()
+    con.close()
         
 def insert_db_materials(file):
     pd_wb = ExcelFile(file)
-    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=0, header=None)#remove a header
+    pd_sheet = pd_wb.parse(sheet_name=0, skiprows=1, header=None)#remove a header
     pd_sheet.fillna('-', inplace=True)
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
