@@ -11,7 +11,9 @@ import pyodbc
 import weba1.weba1.query as q
 from weba1.weba1.a1pro.tables import Table
 import weba1.weba1.a1pro.tables as t
-
+import pandas as pd
+from openpyxl import load_workbook
+#convert_colums ={ "MOTOR - ID":"tb_os_p_id","AREA":"tb_area_nome", "SUB_AREA":"tb_sub_area_nome"	"FUNÇÃO"	"SEQUENCIAL"	SERVIÇO_PORTUGUÊS	SERVIÇO_INGLÊS	FLUXOGRAMA	TAG_CLIENTE	POTENCIA (kW)	CORRENTE           (A)	TENSÃO         (V)	ROTAÇÃO (RPM)	Nº POLOS	TIPO        ROTOR	CARCAÇA	IP	IP / IN	FORMA CONSTRUTIVA	TIPO            PARTIDA	SINAIS DE CONTROLE	ACESSÓRIOS	TIPO MOTOR	FABRICANTE	FORNECEDOR	ALIMENTADOR	CUBÍCULO /       GAVETA	DETALHE TÍPICO	STATUS	OBSERVAÇÃO	REV.}
 
 def Importacao_os():
     my_sql_con = q.Query(DB_MYSQL)
@@ -59,6 +61,32 @@ def Importacao_os():
         os_dict['tb_os_p_cod_cliente'] = cod_cliente 
         table_os = Table.create_table(os_dict,'TbOsProjeto')
         table_os.create_insert()
+
+def import_motor():
+    path = "E:\motor_new.xlsx"
+    workbook = load_workbook("E:\motor_new.xlsx")
+
+    sheet = workbook.active
+    os = sheet["B1"].value
+
+    exc = pd.read_excel("E:\motor_new.xlsx", header=None, usecols="A:AE")
+    os = exc[1].iloc[0]
+    exc.columns = exc.iloc[6].values
+
+    t_os = Table.TbOsProjeto()
+    t_area = Table.TbArea()
+
+    select_os = t_os.table+ "." + t_os.primary_key
+    search_os = t_os.table + "." + t_os.unique_keys[0]
+
+    df_os = t_os.create_select([select_os],search={search_os: os})
+    id_os = df_os.values[0,0]
+    #t_area.
+    exc["tb_area_id_os_p"] = [id_os for i in range(0, exc.shape[0])]
+
+    xl = pd.ExcelFile(path)
+    df = xl.parse(0,6)
+
 
 
 def Importacao_area_sub():
