@@ -291,6 +291,23 @@
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
     <script type="text/javascript">
+
+        let err = "{{ err|safe }}";
+        if (err != '0'){
+            console.log(err);
+            document.getElementById('nome').style.borderColor = 'red';
+            document.getElementById('nome').style.borderStyle = 'solid';
+            document.createElement(`<div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                      <strong>Holy guacamole!</strong> You should check in on some of those fields below.
+                                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                      </button>
+                                    </div>`)
+        } else {
+            document.getElementById('nome').style.borderColor = '#ced4da';
+            document.getElementById('nome').style.borderStyle = 'solid';
+        }
+
         $(document).ready(function(){
             $('.sortable').sortable();
         });

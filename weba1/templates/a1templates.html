@@ -273,20 +273,14 @@
                             <div style="padding:10px;">
                                 <!--Recebe o caminho da imagem no servidor -->
                                 <div id="image-gallery">
-                                    <div class="image-container"></div>
+                                    <div class="image-container">
                                         <img id="cropbox1" src="{{ image }}"></img>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <br>
-                    <center>
-                        <br><br>
-                        <div id="container">
-                            <button id="zoomout" class="button"> Zoom Out </button>
-                            <button id="zoomin" class="button"> Zoom in </button>
-                        </div>
-                    </center>
                     <br>
                     <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
 
@@ -301,7 +295,7 @@
                         <tbody>
                           <tr>
                             <td>
-                              <select id="ex1" name="campos" class="form-control" style="width: 200px; alignment: center" required>
+                              <select id="ex1" name="campos" class="form-control" style="width: 200px; height: 60px; alignment: center" required>
                                 {% for campo in campos%}
                                     <option value={{ campo }}>{{ campo }}</option>
                                 {% endfor %}
@@ -364,6 +358,7 @@
             var num_campo = [];
             var dict_cords = {}; // Dicionário com as coordenadas
             var coords = []; /* Variável em lista que armazena as coordenadas */
+            var list_crops = [];
             scalex = 1;
             scaley = 1;
             //var size = []; // Tamanho do crop atual
@@ -373,43 +368,19 @@
 
             function clicked(){
                 dict_cords[$('#ex1').val()] = coords;//[$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
+                list_crops.push()
                 console.log(dict_cords);
             }
 
             $(function(){
                 // for sample 1
                 myJcrop = $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
-                            aspectRatio: 0,
-                            zoomable: true,
-                            onChange: updateCoords,
-                            onSelect: updateCoords
-                        });
+                                aspectRatio: 0,
+                                zoomable: true,
+                                onChange: updateCoords,
+                                onSelect: updateCoords
+                            });
 
-                $('#zoomin').click(function() {
-                    myJcrop.destroy();
-                    scalex = scalex + 0.05;
-                    scaley = scaley + 0.05;
-                    myJcrop = $.Jcrop('#cropbox1', {
-                        aspectRatio: scalex,
-                        onChange: updateCoords,
-                        onSelect: updateCoords,
-                        boxWidth: scalex,
-                        boxHeight: scaley
-                    });
-                    console.log([scalex,scaley]);
-                });
-                $('#zoomout').click(function() {
-                    scalex = scalex - 0.05;
-                    scaley = scaley - 0.05;
-                    myJcrop = $.Jcrop('#cropbox1', {
-                        aspectRatio: scalex,
-                        onChange: updateCoords,
-                        onSelect: updateCoords,
-                        boxWidth: scalex,
-                        boxHeight: scaley
-                    });
-                    console.log([scalex,scaley]);
-                });
             });
 
             function updateCoords(c) {

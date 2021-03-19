@@ -261,5 +261,5 @@ def task_rig_cil(self, *args, **kwargs):
 def task_rig_esf(self, *args, **kwargs):
     return self.calc_sup_flex(self, *args, **kwargs)
 
-CalculadoraCilindrica(400, 10, 273, 9.53, 400, 400, 200000).rodar_calulo_cilindrico()
-CalculadoraEsferica(600, 11.57, 273, 200000, 3, 600).rodar_calculo_esferico()
+#CalculadoraCilindrica(400, 10, 273, 9.53, 400, 400, 200000).rodar_calulo_cilindrico()
+#CalculadoraEsferica(600, 11.57, 273, 200000, 3, 600).rodar_calculo_esferico()
