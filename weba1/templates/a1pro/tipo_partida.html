@@ -1,4 +1,22 @@
+<!--
+TbTipoPartida
+
+tipo_partida = tb_tp_id
+
+tipo-partida-cod = tb_tipo_partida.tb_tp_nome
+tipo-partida-desc = tb_tipo_partida.tb_tp_desc
+tipo-partida-type = tb_tipo_partida.tb_tp_nome
+tipo-partida-type-list = tb_tipo_partida.tb_tp_nome
+tipo-partida-options = tb_tipo_partida.tb_tp_tipo
+
+tipo-partida-alert
+left-tipo-partida
+right-tipo-partida
+tipo-partida-form
+-->
 <B><h3 class="display-7"> Tipo de Partida</h3></B>
+<div id="tipo-partida-alert" class="time-trans">
+</div>
 <br>
  <div class="row"  >
      <div style="border-right: 2px solid rgb(161, 158, 158); width: 20vw; ">
@@ -27,9 +45,9 @@
                     <i class="fa fa-question-circle"></i>
                      <BR>
                      <br>
-                    <input type="radio" name="options" value=""><span class = "label-style">  Direta</span>
-                    <input type="radio" name="options" value=""><span class = "label-style">  Inversor</span>
-                    <input type="radio" name="options" value=""><span class = "label-style">  Soft Starter</span>
+                    <input type="radio" name="tipo-partida-options" value="Direta"><span class = "label-style">  Direta</span>
+                    <input type="radio" name="tipo-partida-options" value="Inversor"><span class = "label-style">  Inversor</span>
+                    <input type="radio" name="tipo-partida-options" value="Soft Starter"><span class = "label-style">  Soft Starter</span>
                 </div>
              </div>
              </div>
@@ -47,7 +65,7 @@
              <div class="form-group mb-4">
                 <td  for="tipo_os">
                          Pesquisa
-                     <input type="text" list="tipo-partida-type-list" name="tipo_os" id="tipo-partida-type" class="form-control" style="width:240 px;">
+                     <input type="text" list="tipo-partida-type-list" id="tipo-partida-type" class="form-control" style="width:240 px;" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
                      <datalist id="tipo-partida-type-list">
                      </datalist>
 
@@ -56,6 +74,10 @@
              </div>
          </div>
      </div>
+
+     <form action="{% url 'a1pro_export_file' %}" method="GET" id="tipo-partida-form" enctype="multipart/form-data">
+        {% csrf_token %}
+     </form>
 
      <div  style=" margin-left:10px; align-items: left;" id="left-tipo-partida">
 

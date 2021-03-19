@@ -17,13 +17,11 @@ from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
-<<<<<<< weba1/weba1/urls.py
 from .views import (home, manual, bar, render_task, download, robodoc, a1mat_list, a1rev,
                     a1revpdf, a1tip, listdoc, a1list, a1pro, dash, app, a1_hub_worload_wl, up_template_env,
-                    completa_tip, convertdocs, robodoc_dash, a1pro_select_insert, a1pro_exclude, a1pro,
-                    a1pro_export_data, cad_templates, up_template, a1_hub_worload, a1_hub_dash, a1_hub_powerbi,
+                    completa_tip, convertdocs, robodoc_dash, a1pro_list_options, a1pro_select_insert, a1pro_exclude, a1pro,
+                    a1pro_export_file, a1pro_import_file, cad_templates, up_template,a1_hub_worload,a1_hub_dash, a1_hub_powerbi,
                     a1_flex_vao, a1_flex_lira, a1_flex_rigidez, a1_flex_dil, a1_flex_sup, a1flex_calc)
-
 
 urlpatterns = [
     path('', home),
@@ -54,9 +52,11 @@ urlpatterns = [
     path('app/templates_up/env', up_template_env, name='a1templates_up_env'),
     path('app/templates/', cad_templates, name='a1templates'),
     path('app/a1pro/', a1pro, name='a1pro'),
+    path('app/a1pro/a1pro_list_options', a1pro_list_options, name='a1pro_list_options'),
     path('app/a1pro/a1pro_select_insert', a1pro_select_insert, name='a1pro_select_insert'),
     path('app/a1pro/a1pro_exclude', a1pro_exclude, name='a1pro_exclude'),
-    path('app/a1pro/a1pro_export_data', a1pro_export_data, name='a1pro_export_data'),
+    path('app/a1pro/a1pro_export_file', a1pro_export_file, name='a1pro_export_file'),
+    path('app/a1pro/a1pro_import_file', a1pro_import_file, name='a1pro_import_file'),
     path('app/hub_worload/', a1_hub_worload, name='a1hub_workload'),
     path('app/hub_worload/wl', a1_hub_worload_wl, name='a1hub_workload_wl'),
     path('app/hub_dash/', a1_hub_dash, name='a1hub_dash'),
@@ -68,10 +68,4 @@ urlpatterns = [
     path('app/a1flex/sup/', a1_flex_sup, name='flex_sup')
 ]
 
-TB CONCO
-
-CERTO, COMO DOU APPLY DESSAS ALTERAÇÕES INLINE?
-
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-
