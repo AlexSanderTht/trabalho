@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
-from .models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors, 
+from a1hub.models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors,
                      TbTipoItem, TbDisciplina, TbFinalidades, TbChaves, TbTemplates,
                      TbListDoc, TbListDocStatus, TbHistory, TbCrops, TbProjects)
 

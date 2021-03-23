@@ -4,9 +4,9 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
-from django.http import HttpResponse, FileResponse, JsonResponse
-from django.shortcuts import render, redirect
 from os import path as ospath
+from django.shortcuts import render, redirect
+from django.http import HttpResponse, FileResponse, JsonResponse
 from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from pyodbc import connect
@@ -322,11 +322,11 @@ def dash(requests):
             dia_inicial = requests.POST.get('dia_inicial')
             dia_final = requests.POST.get('dia_final')
             os_d = requests.POST.get('os')
-            
+
         agr = datetime.strftime(datetime.now(),'%H:%M:%S') #Tempo da atualização
         tool_data = dashboards_data(tool='A1_List_Doc', os_doc=os_d,description=function,
                                                                               data_inicial=dia_inicial,data_final=dia_final)
-        
+
         dict_values = {'area_week': tool_data['area_week'], 'area_data': tool_data['area_data'],
                        'max_area': max(tool_data['area_data']), 'os':os_d,'time_now':agr,
                       'err_week':tool_data['err_week'], 'err_data':tool_data['err_data'],
@@ -807,4 +807,4 @@ def a1_flex_sup(requests):  # Item 05 - Proposta 01 de flexibilidade
         return render(requests, 'a1flex/a1flex.html')
 
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
-    
+

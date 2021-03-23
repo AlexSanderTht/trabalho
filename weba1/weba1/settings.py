@@ -43,6 +43,12 @@ INSTALLED_APPS = [
     'django_celery_beat',
     'django_windows_tools',
     'media',
+    'a1hub',
+    'a1pro',
+    'documentacao',
+    'engenharia',
+    'flexibilidade',
+    'geral',
 ]
 
 MIDDLEWARE = [
