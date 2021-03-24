@@ -1,10 +1,9 @@
 from django.urls import path
-from .views import a1rev, a1revpdf
-from a1hub.views import download
+from .views import A1Rev, a1revpdf
+from a1hub.views import DownLoad
 
 urlpatterns = [
-    path('a1rev/', a1rev, name='a1rev'),
-    path('a1rev/bar', download, name='a1rev_bar'),
+    path('', DownLoad.as_view(), name='download'),
+    path('a1rev/', A1Rev.as_view(), name='a1rev'),
     path('a1revpdf/', a1revpdf, name='a1revpdf'),
-    path('a1revpdf/bar', download, name='a1revpdf_bar')
 ]

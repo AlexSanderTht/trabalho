@@ -154,7 +154,7 @@ class Query:
             Dados do elemento contendo como chave o nome da coluna e seu respectivo valor. {'tb_cd_col1':2, 'tb_cd_col2':'abc'}
         """
         # Verifica se tem o id e se ele não é 0 e nem NULL.
-        primary_key_status = row.get(self.primary_key) not in (0, 'NULL')
+        primary_key_status = row.get(self.primary_key, 0) not in (0, 'NULL')
         # Se o id não existir no banco então ele insere os dados.
         if primary_key_status:
             where_string = f'{self.primary_key} = {row[self.primary_key]}'

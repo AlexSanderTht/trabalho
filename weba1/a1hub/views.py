@@ -3,6 +3,7 @@ from django.http import HttpResponse, FileResponse
 from django.shortcuts import render, redirect
 from django.core.files.storage import FileSystemStorage
 from django_celery_results.models import TaskResult
+from django.views import View
 
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
@@ -97,31 +98,20 @@ def render_task(requests):
     return HttpResponse('Nenhuma tarefa na sessão.')
 
 
-def download(requests):
-    # Verifica o usuário
-    user_info = verify_user(requests)
-    if user_info:
-        context = requests.session.get('context')
-        if context:
-            task_id = context.get('task_id')
-        else:
-            task_id = None
-        url = requests.path.split('/')[2]
-        if requests.method == 'POST' and task_id:
+class DownLoad(View):
+    def get(self, request):
+        # Verifica o usuário
+        user_info = verify_user(request)
+        if user_info:
+            task_id = request.session.get('task_id')
             #Ao final do progresso fornece o arquivo para download.
             file = ospath.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-            del requests.session['context']
+            del request.session['task_id']
             if ospath.isfile(file):
                 report = open(file, 'rb')
                 return FileResponse(report, content_type='application/zip')
-        if not context:
-            #Redireciona para a o próprio aplicativo.
-            return redirect(f'/app/{url}')
-        else:
-            #Renderiza a barra de progresso.
-            return render(requests, f'{url}.html', context)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
+            return HttpResponse('Sem arquivos para download.')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta.')
 
 # Só acessa elementos com o atributo name.
 def home(requests):

@@ -260,7 +260,6 @@
         }
 
         {% if task_id %}
-            console.log('task')
             var progressUrl = "{% url 'celery_progress:task_status' task_id %}";
             function customResult(resultElement, result) {
             document.getElementById('auto-download').submit();
