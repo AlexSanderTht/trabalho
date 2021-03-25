@@ -12,37 +12,35 @@ from celery import shared_task
 from PIL import Image, ImageDraw, ImageFont
 from ldap3 import Server, Connection
 from pyodbc import connect
-from os import listdir, mkdir, remove, path as ospath
+from os import path as ospath
 from django.utils import timezone
 
-
-#time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
+# time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 dir = ospath.join(base_dir, 'rhdevel')
 
-dir_template_all_names =  ospath.join(dir, 'template_all_names.png')
-dir_template_only_name =  ospath.join(dir, 'template_only_name.png')
-dir_template_all_day =  ospath.join(dir,'template_all_day.png')
+dir_template_all_names = ospath.join(dir, 'template_all_names.png')
+dir_template_only_name = ospath.join(dir, 'template_only_name.png')
+dir_template_all_day = ospath.join(dir, 'template_all_day.png')
 Email_sender = "rh@a1.ind.br"
-path_mes =  ospath.join(dir, "mensal")
-path_dia =  ospath.join(dir, "diario")
-path_pessoa =  ospath.join(dir, "pessoal")
-dir_db =  ospath.join(dir, "data_db.txt")
-email_geral = [] #, "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
-                    #"claudemir.martinelli@a1.ind.br", "montagem@a1.ind.br"]
+path_mes = ospath.join(dir, "mensal")
+path_dia = ospath.join(dir, "diario")
+path_pessoa = ospath.join(dir, "pessoal")
+dir_db = ospath.join(dir, "data_db.txt")
+email_geral = []  # , "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
+# "claudemir.martinelli@a1.ind.br", "montagem@a1.ind.br"]
 
 subject_mes = "Aniversariantes do Mês"
 subject_dia = "Aniversariante do Dia"
 subject_pessoa = "Feliz Aniversário !!!"
-
-
 
 DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
 A1_CG_STATUS_ATIVO = 1
 A1_CG_STATUS_INATIVO = 2
 A1_CG_STATUS_DESLIGANDO = 3
 A1_CG_STATUS_AFASTADO = 4
+
 
 class Pessoa:
     """
@@ -56,6 +54,7 @@ class Pessoa:
     :atributo is_mes_aniv: variavel Booleana, True para caso ser o mes do aniversário
     :atributo is_dia_aniv: variavel Booleana, True para caso ser o dia do aniversário
     """
+
     def __init__(self, login, email, uidNumber, Nome, data_aniv, actual_date, cod_area):
         self.__login = login
         self.__email = email
@@ -140,17 +139,19 @@ class Pessoa:
         else:
             return False
 
-    def is_dia_aniversario(self,actual_date):
+    def is_dia_aniversario(self, actual_date):
         if self.is_mes_aniversario(actual_date):
             if self.__data_nascimento.day == actual_date.day:
                 return True
         return False
+
 
 class Query:
     """
     Classe Query
     Classe para abstrair as inserções e seleções no banco de dados
     """
+
     def __init__(self, con):
         self.__con = connect(con)
         self.__cursor = self.__con.cursor()
@@ -176,9 +177,12 @@ class Query:
     def execute(self, query):
         self.__cursor.execute(query)
 
+
 def month_to_string(number_of_month):
-    dict_month = {1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun', 7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov',12: 'Dez'}
+    dict_month = {1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun', 7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out',
+                  11: 'Nov', 12: 'Dez'}
     return dict_month[number_of_month]
+
 
 def login_to_name(string):
     """
@@ -190,23 +194,24 @@ def login_to_name(string):
         nome = string.split('.')[0].capitalize()
         sobrenome = string.split('.')[1].capitalize()
         return nome + " " + sobrenome
-    except: # se caso der algum problema, retorna só o primeiro nome
+    except:  # se caso der algum problema, retorna só o primeiro nome
         nome = string.split('.')[0].capitalize()
         return nome
 
-def gera_imagem_pessoa(Pessoa):
+
+def gera_imagem_pessoa(Pessoa, time_now):
     """
     A função gera a partir de um template uma mensagem de felicitação individual no dia do aníversário
     Função para a partir de uma Class Pessoa, gerar uma imagem com o nome da pessoa completo
     :param Pessoa: Class Pessoa é recebida como parametro
     :return: é uma lista com o Path da imagem que será anexada no email.
     """
-    #recebe o path
+    # recebe o path
     img_template_only_name = dir_template_only_name
-    #define o número máximo de caracteres
+    # define o número máximo de caracteres
     nome_len_max = 44
     title_text = Pessoa.Nome
-    #se o nome da pessoa for maior do que nome_len_max o nome é substituido pelo login da pessoa
+    # se o nome da pessoa for maior do que nome_len_max o nome é substituido pelo login da pessoa
     if len(title_text) >= nome_len_max:
         title_text = login_to_name(Pessoa.login)
 
@@ -215,21 +220,24 @@ def gera_imagem_pessoa(Pessoa):
     image = Image.open(img_template_only_name)
     title_font = ImageFont.truetype('tahoma', 80)
     sub_title_font = ImageFont.truetype('tahoma', 60)
-   #w_im, h_im são o comprimento e largura da imagem
+    # w_im, h_im são o comprimento e largura da imagem
     w_im, h_im = image.size
-   #w_tx, h_tx são o comprimento e largura do retangulo que o texto está inserido
+    # w_tx, h_tx são o comprimento e largura do retangulo que o texto está inserido
     w_tx, h_tx = title_font.getsize(title_text)
 
     image_editable = ImageDraw.Draw(image)
-    #(w_im - w_tx) / 2 -> centraliza o texto na imagem
+    # (w_im - w_tx) / 2 -> centraliza o texto na imagem
     image_editable.text(((w_im - w_tx) / 2, 700), title_text, (86, 86, 86), font=title_font)
     image_editable.text((40, h_im - 100), date_text, (86, 86, 86), font=sub_title_font)
-    #salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
-    image.save(path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png")
+    # salva a imagem em um determinado diretório e retorna esse diretório em formato de lista
+    image.save(
+        path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png")
 
-    return Pessoa.email, [path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png"]
+    return Pessoa.email, [
+        path_pessoa + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-login-{str(Pessoa.login)}.png"]
 
-def gera_list_pessoas_mes(list_pessoas):
+
+def gera_list_pessoas_mes(list_pessoas, time_now):
     """
     Função para criar as figuras a partir do template, função muito parecida com gera_list_pessoas_dia, foi separado
     em duas funções para possiveis atualizações nas imagens e alterações futuras.
@@ -238,71 +246,75 @@ def gera_list_pessoas_mes(list_pessoas):
     :param list_pessoas: lista de objetos Pessoa
     :return:é uma lista com o Path da(s) imagem(s) que será anexada no email
     """
-    #max_names_in_figure representa o número maximo de nomes que cabem na figura para o tamanho do texto de 40
+    # max_names_in_figure representa o número maximo de nomes que cabem na figura para o tamanho do texto de 40
     max_names_in_figure = 13.0
     list_images = list()
     size_list = len(list_pessoas)
     img = dir_template_all_names
-   #number_of_imagens representa quantas imagens vai gerar
-    number_of_imagens = math.ceil(size_list/max_names_in_figure)
-    #abre a imagem para começar a trabalhar
+    # number_of_imagens representa quantas imagens vai gerar
+    number_of_imagens = math.ceil(size_list / max_names_in_figure)
+    # abre a imagem para começar a trabalhar
     imagen_default = Image.open(img)
-    #cria-se uma lista de imagens para edição
+    # cria-se uma lista de imagens para edição
     for i in range(number_of_imagens):
         list_images.append(imagen_default.copy())
 
-    #definição das areas para montar a figura
+    # definição das areas para montar a figura
     height_default = 800
-    w_ini_area_1, w_fin_area_1 = (100,280)
-    w_ini_area_2, w_fin_area_2 = (330,700)
-    w_ini_area_3, w_fin_area_3 = (750,1000)
+    w_ini_area_1, w_fin_area_1 = (100, 280)
+    w_ini_area_2, w_fin_area_2 = (330, 700)
+    w_ini_area_3, w_fin_area_3 = (750, 1000)
     w_total_area_1 = w_fin_area_1 - w_ini_area_1
     w_total_area_2 = w_fin_area_2 - w_ini_area_2
     w_total_area_3 = w_fin_area_3 - w_ini_area_3
-    #espaços, em pixels, entre os textos
+    # espaços, em pixels, entre os textos
     h_space = 5
 
     title_font = ImageFont.truetype('tahoma', 40)
-    #cria-se uma lista de pessoas auxiliar para se poder excluir enquanto se percorre o for
+    # cria-se uma lista de pessoas auxiliar para se poder excluir enquanto se percorre o for
     list_pessoas_aux = list_pessoas.copy()
     num_of_images = 0
     list_path = list()
 
     for image in list_images:
-        #ht_index é a altura onde se colocará os textos na imagem, que varia conforme a inserção de novos textos
+        # ht_index é a altura onde se colocará os textos na imagem, que varia conforme a inserção de novos textos
         ht_index = height_default
         image_editable = ImageDraw.Draw(image)
-        #percorre list_p enquanto exclui list_pessoas_aux e atualiza a nova lista a cada nova imagem gerada
+        # percorre list_p enquanto exclui list_pessoas_aux e atualiza a nova lista a cada nova imagem gerada
         list_p = list_pessoas_aux.copy()
         cont = 0
         for pessoa in list_p:
-            #salva informações importantes para gerar a figura
+            # salva informações importantes para gerar a figura
             nascimento = pessoa.data_aniver_str
             nome = login_to_name(pessoa.login)
             area = pessoa.cod_area
-            #seleciona-se os tamanhos dos textos que serão inseridos
+            # seleciona-se os tamanhos dos textos que serão inseridos
             w_ns, h_ns = title_font.getsize(nascimento)
             w_nm, h_nm = title_font.getsize(nome)
             w_ar, h_ar = title_font.getsize(area)
 
-            image_editable.text((w_ini_area_1 + (w_total_area_1 - w_ns)/ 2, ht_index), nascimento, (86, 86, 86), font=title_font)
-            image_editable.text((w_ini_area_2 + (w_total_area_2 - w_nm)/ 2, ht_index), nome, (86, 86, 86), font=title_font)
-            image_editable.text((w_ini_area_3 + (w_total_area_3 - w_ar)/ 2, ht_index), area, (86, 86, 86), font=title_font)
-            #calcula uma nova altura para a proxima inserção
+            image_editable.text((w_ini_area_1 + (w_total_area_1 - w_ns) / 2, ht_index), nascimento, (86, 86, 86),
+                                font=title_font)
+            image_editable.text((w_ini_area_2 + (w_total_area_2 - w_nm) / 2, ht_index), nome, (86, 86, 86),
+                                font=title_font)
+            image_editable.text((w_ini_area_3 + (w_total_area_3 - w_ar) / 2, ht_index), area, (86, 86, 86),
+                                font=title_font)
+            # calcula uma nova altura para a proxima inserção
             ht_index = ht_index + h_ns + h_space
-            cont+=1
-            #remove as pessoas da lista conforme insere o nome delas nas imagens
+            cont += 1
+            # remove as pessoas da lista conforme insere o nome delas nas imagens
             list_pessoas_aux.remove(pessoa)
             if cont >= int(max_names_in_figure):
                 break
 
         num_of_images += 1
-        #salva o path onde a imagem está para retornar a lista com os paths
+        # salva o path onde a imagem está para retornar a lista com os paths
         image.save(path_mes + f"\\{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
         list_path.append(path_mes + f"\\{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
     return list_path
 
-def gera_list_pessoas_dia(list_pessoas):
+
+def gera_list_pessoas_dia(list_pessoas, time_now):
     """
     Função para criar as figuras a partir do template, função muito parecida com gera_list_pessoas_mes, foi separado
     em duas funções para possiveis atualizações nas imagens e alterações futuras.
@@ -317,9 +329,9 @@ def gera_list_pessoas_dia(list_pessoas):
     size_list = len(list_pessoas)
     img = dir_template_all_day
     # number_of_imagens representa quantas imagens vai gerar
-    number_of_imagens = math.ceil(size_list/max_names_in_figure)
+    number_of_imagens = math.ceil(size_list / max_names_in_figure)
     imagen_default = Image.open(img)
-    #cria-se uma lista de imagens para edição
+    # cria-se uma lista de imagens para edição
     for i in range(number_of_imagens):
         list_images.append(imagen_default.copy())
     # definição das areas para montar a figura
@@ -330,9 +342,9 @@ def gera_list_pessoas_dia(list_pessoas):
     w_total_area_1 = w_fin_area_1 - w_ini_area_1
     w_total_area_2 = w_fin_area_2 - w_ini_area_2
     w_total_area_3 = w_fin_area_3 - w_ini_area_3
-    #espaços, em pixels, entre os textos
+    # espaços, em pixels, entre os textos
     h_space = 5
-    #cria-se uma lista de pessoas auxiliar para se poder excluir enquanto se percorre o for
+    # cria-se uma lista de pessoas auxiliar para se poder excluir enquanto se percorre o for
     list_pessoas_aux = list_pessoas.copy()
     title_font = ImageFont.truetype('tahoma', 60)
 
@@ -343,7 +355,7 @@ def gera_list_pessoas_dia(list_pessoas):
         # ht_index é a altura onde se colocará os textos na imagem, que varia conforme a inserção de novos textos
         ht_index = height_default
         image_editable = ImageDraw.Draw(image)
-        #percorre list_p enquanto exclui list_pessoas_aux e atualiza a nova lista a cada nova imagem gerada
+        # percorre list_p enquanto exclui list_pessoas_aux e atualiza a nova lista a cada nova imagem gerada
         list_p = list_pessoas_aux.copy()
         cont = 0
         for pessoa in list_p:
@@ -351,27 +363,33 @@ def gera_list_pessoas_dia(list_pessoas):
             nascimento = pessoa.data_aniver_str
             nome = login_to_name(pessoa.login)
             area = pessoa.cod_area
-            #seleciona-se os tamanhos dos textos que serão inseridos
+            # seleciona-se os tamanhos dos textos que serão inseridos
             w_ns, h_ns = title_font.getsize(nascimento)
             w_nm, h_nm = title_font.getsize(nome)
             w_ar, h_ar = title_font.getsize(area)
 
-            image_editable.text((w_ini_area_1 + (w_total_area_1 - w_ns)/ 2, ht_index), nascimento, (86, 86, 86), font=title_font)
-            image_editable.text((w_ini_area_2 + (w_total_area_2 - w_nm)/ 2, ht_index), nome, (86, 86, 86), font=title_font)
-            image_editable.text((w_ini_area_3 + (w_total_area_3 - w_ar)/ 2, ht_index), area, (86, 86, 86), font=title_font)
-            #calcula uma nova altura para a proxima inserção
+            image_editable.text((w_ini_area_1 + (w_total_area_1 - w_ns) / 2, ht_index), nascimento, (86, 86, 86),
+                                font=title_font)
+            image_editable.text((w_ini_area_2 + (w_total_area_2 - w_nm) / 2, ht_index), nome, (86, 86, 86),
+                                font=title_font)
+            image_editable.text((w_ini_area_3 + (w_total_area_3 - w_ar) / 2, ht_index), area, (86, 86, 86),
+                                font=title_font)
+            # calcula uma nova altura para a proxima inserção
             ht_index = ht_index + h_ns + h_space
-            cont+=1
-            #remove as pessoas da lista conforme insere o nome delas nas imagens
+            cont += 1
+            # remove as pessoas da lista conforme insere o nome delas nas imagens
             list_pessoas_aux.remove(pessoa)
             if cont >= int(max_names_in_figure):
                 break
         num_of_images += 1
-        #salva o path onde a imagem está para retornar a lista com os paths
-        image.save(path_dia+ f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
-        list_path.append(path_dia+ f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
+        # salva o path onde a imagem está para retornar a lista com os paths
+        image.save(
+            path_dia + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
+        list_path.append(
+            path_dia + f"\\{str(time_now.day)}-{str(time_now.month)}-{str(time_now.year)}-Num{str(num_of_images)}.png")
     imagen_default.close()
     return list_path
+
 
 def insert_date(date_str):
     """
@@ -380,30 +398,31 @@ def insert_date(date_str):
     :param date_str: Data a ser inserida, dado deve ser enviado em formato string YYYY/MM/DD sem o \n
     :return: função retorna um booleano, Caso True a data já estava no banco, caso False a data não estava.
     """
-    #tenta abrir o arquivo, caso der um erro ele cria esse arquivo
+    # tenta abrir o arquivo, caso der um erro ele cria esse arquivo
     try:
-            files=open(dir_db,"r+")
+        files = open(dir_db, "r+")
     except FileNotFoundError:
-            files=open(dir_db,"w+")
-    #leitura das linhas do arquivo
-    files_names=files.readlines()
-    var_ctr=0
-    date_str=date_str+"\n"
-    #percorre a lista de datas e compara com a data recebida de parametro, caso forem iguais significa que está no banco
+        files = open(dir_db, "w+")
+    # leitura das linhas do arquivo
+    files_names = files.readlines()
+    var_ctr = 0
+    date_str = date_str + "\n"
+    # percorre a lista de datas e compara com a data recebida de parametro, caso forem iguais significa que está no banco
     for data in files_names:
-            if data==date_str:
-                    var_ctr=1
-                    break
+        if data == date_str:
+            var_ctr = 1
+            break
 
-    if var_ctr==0:
-            #Insere no banco
+    if var_ctr == 0:
+        # Insere no banco
         files.write(date_str)
 
     files.close()
-    if var_ctr == 1: #se var_ctr for 1 é porque esse arquivo ja foi para o banco, caso for zero é porque é novo
+    if var_ctr == 1:  # se var_ctr for 1 é porque esse arquivo ja foi para o banco, caso for zero é porque é novo
         return True
     else:
         return False
+
 
 def select_last_date():
     """
@@ -423,6 +442,7 @@ def select_last_date():
         files.close()
         return None
 
+
 def is_date_in_db(date_str):
     """
     Função para verificar se date_str recebida como parametro está no arquivo txt usado como banco.
@@ -430,27 +450,28 @@ def is_date_in_db(date_str):
     :return: Retorna Booleano Se True a data está no banco, Se False a data não está
     dir_db é variavel global, diz respeito ao caminho absoluto do arquivo utilizado como banco de dados.
     """
-    #tenta abrir o arquivo que está em dir_db como "r+", caso o arquivo não exista o programa apresenta o
-    #FileNotFoundError que é tratado pelo except abrindo o arquivo no formato "w+"
+    # tenta abrir o arquivo que está em dir_db como "r+", caso o arquivo não exista o programa apresenta o
+    # FileNotFoundError que é tratado pelo except abrindo o arquivo no formato "w+"
     try:
         files = open(dir_db, "r+")
     except FileNotFoundError:
         files = open(dir_db, "w+")
-    #lê as linhas do arquivo
+    # lê as linhas do arquivo
     files_names = files.readlines()
-    #se caso file_name for vazio o programa não entra no if
+    # se caso file_name for vazio o programa não entra no if
     if files_names:
         for data in files_names:
-            #Caso as datas tanto do arquivo quanto a recebida como paramentro forem iguais, significa que a data que
+            # Caso as datas tanto do arquivo quanto a recebida como paramentro forem iguais, significa que a data que
             # já está no banco
-            if datetime.strptime(data[:-1],"%Y/%m/%d") == datetime.strptime(date_str,"%Y/%m/%d"):
+            if datetime.strptime(data[:-1], "%Y/%m/%d") == datetime.strptime(date_str, "%Y/%m/%d"):
                 files.close()
                 return True
-    #retorna False caso a data não esteja no arquivo de banco de dados.
+    # retorna False caso a data não esteja no arquivo de banco de dados.
     files.close()
     return False
 
-def  email_sender(pnglist, email_to, subject):
+
+def email_sender(pnglist, email_to, subject):
     """
     Função para enviar um email contendo uma ou mais imagens anexadas no corpo do email
     :param pnglist: lista de caminhos absolutos para as imagens que serão enviadas pelo email
@@ -459,10 +480,8 @@ def  email_sender(pnglist, email_to, subject):
     :return: Sem retorno
     Email_sender é variavel global
     """
-    from email.utils import make_msgid
-    import mimetypes
 
-    #msg recebe Objeto para poder enviar emails
+    # msg recebe Objeto para poder enviar emails
     msg = EmailMessage()
     msg = MIMEMultipart('related')
     msg['Subject'] = subject
@@ -470,32 +489,32 @@ def  email_sender(pnglist, email_to, subject):
     msg['Bcc'] = ",".join(email_to)
     list_img = list()
     # for para percorrer pnglist, file contem o caminho absoluto para as imagens que serão anexadas
-    index_img =0
+    index_img = 0
     for file in pnglist:
         with open(file, 'rb') as fp:
             img_data = fp.read()
         list_img.append(img_data)
 
-        #msg.add_attachment(img_data, maintype='image',
+        # msg.add_attachment(img_data, maintype='image',
         #                    subtype=imghdr.what(None, img_data))
     text = ""
     if list_img:
-        for i in range(len(list_img)) :
+        for i in range(len(list_img)):
             index_img += 1
             text = text + f"""<br><img src="cid:image{str(index_img)}" width="800"><br>"""
 
         msg.attach(MIMEText(text, 'html'))
-        index_img =0
+        index_img = 0
         for image in list_img:
-            index_img+= 1
+            index_img += 1
             msg_img = MIMEImage(image)
             msg_img.add_header('Content-ID', f'<image{str(index_img)}>')
             msg.attach(msg_img)
 
-        #msg.attach(MIMEText(f"""<br><img src="cid:image{str(index_img)}" width="800"><br>""", 'html'))
-        #msg_img = MIMEImage(img_data)
-        #msg_img.add_header(f'Content-ID{str(index_img)}', f'<image{str(index_img)}>')
-        #msg.attach(msg_img)
+        # msg.attach(MIMEText(f"""<br><img src="cid:image{str(index_img)}" width="800"><br>""", 'html'))
+        # msg_img = MIMEImage(img_data)
+        # msg_img.add_header(f'Content-ID{str(index_img)}', f'<image{str(index_img)}>')
+        # msg.attach(msg_img)
 
     # conecta-se ao servidor smtp da a1 na porta 25 para poder enviar os e-mails
     with smtplib.SMTP("smtp.a1.ind.br", 25) as s:
@@ -507,6 +526,7 @@ def  email_sender(pnglist, email_to, subject):
             s.close()
         except smtplib.SMTPRecipientsRefused:
             return
+
 
 def is_date_valid(date_str, day=None):
     """
@@ -521,33 +541,34 @@ def is_date_valid(date_str, day=None):
     """
     # transforma a data no formato datetime
     date = datetime.strptime(date_str, "%Y/%m/%d")
-    #verifica se a data está no arquivo banco
+    # verifica se a data está no arquivo banco
     if is_date_in_db(date_str):
         return True
-    #seleciona a ultima data do arquivo banco
+    # seleciona a ultima data do arquivo banco
     date_db_str = select_last_date()
     if date_db_str:
         date_db = datetime.strptime(date_db_str[:-1], "%Y/%m/%d")
         if day is None:
-            #verificação para o Mês
-            if(date.year == date_db.year) & (date.month == date_db.month):
+            # verificação para o Mês
+            if (date.year == date_db.year) & (date.month == date_db.month):
                 return True
         else:
-            #verificação para o dia
+            # verificação para o dia
             if (date.year == date_db.year) & (date_db.month == date.month) & (date.day == date_db.day):
                 return True
     return False
 
-def fluxo_principal(gerado_mes):
+
+def fluxo_principal(gerado_mes, time_now):
     """
     Função de funcionamento geral
     :param gerado_mes: É uma variavel bolleana, caso for True o programa vai gerar a lista de aniversariantes do Mes
     :return: Sem retorno
     """
-    #conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
+    # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
     mysql_conn = Query(DB_MYSQL)
 
-    #conexão com o ldap da A1
+    # conexão com o ldap da A1
     server = Server('ad.a1.ind.br', 3268)
     conn = Connection(server, 'CN=intranet,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Intranet%..')
     conn.bind()
@@ -559,20 +580,19 @@ def fluxo_principal(gerado_mes):
     )
 
     list_pessoas = list()
-    #entry diz respeito aos grupos da a1, dentro de todos eles procura o grupo geral
+    # entry diz respeito aos grupos da a1, dentro de todos eles procura o grupo geral
     for entry in conn.entries:
 
         if entry.sAMAccountName.values[0] == "geral":
-            #procura dentro do grupo geralo nome de todas as pessoas e as informações e cria-se objetos Pessoas
+            # procura dentro do grupo geralo nome de todas as pessoas e as informações e cria-se objetos Pessoas
             for pessoa in entry.member.values:
 
                 login = pessoa.split(',')[0].split('=')[1]
 
-
                 conn.search(
                     search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
                     search_filter=f'(&(sAMAccountName={login}))',
-                    attributes=['uidnumber', 'userPrincipalName', 'name', 'displayName','mail']
+                    attributes=['uidnumber', 'userPrincipalName', 'name', 'displayName', 'mail']
                 )
                 if len(conn.entries) == 0:
                     conn.search(
@@ -581,7 +601,7 @@ def fluxo_principal(gerado_mes):
                         attributes=['uidnumber', 'userPrincipalName', 'name', 'displayName', 'mail']
                     )
 
-                uidN =0
+                uidN = 0
                 user_mail = None
                 login = None
                 nome = None
@@ -593,7 +613,7 @@ def fluxo_principal(gerado_mes):
                     user_mail = entry2.userPrincipalName.values[0]
                     login = entry2.name.values[0]
                     nome = entry2.displayName.values[0]
-                #a query é para filtrar tudo e formatar as areas conforme o gosto do RH
+                # a query é para filtrar tudo e formatar as areas conforme o gosto do RH
                 query = f"""
                     SELECT DISTINCT tb_cg_nascimento,  LEFT( 
                     CASE 
@@ -621,7 +641,7 @@ def fluxo_principal(gerado_mes):
                                END), ' DE ') <> 0
                        THEN CONCAT_WS('-',LEFT(AR.tb_area_descricao,3),
                            mid(AR.tb_area_descricao,INSTR(AR.tb_area_descricao,' DE ' )+4, 5))
-                           
+
                        WHEN INSTR(
                            left(AR.tb_area_descricao,
                                CASE 
@@ -630,7 +650,7 @@ def fluxo_principal(gerado_mes):
                                END), '-') <> 0
                        THEN CONCAT_WS('-',LEFT(AR.tb_area_descricao,3),
                            mid(AR.tb_area_descricao,INSTR(AR.tb_area_descricao,'-' )+1, 5))
-                       
+
                        WHEN INSTR(
                            left(AR.tb_area_descricao,
                                CASE 
@@ -639,14 +659,14 @@ def fluxo_principal(gerado_mes):
                                END), ' / ') <> 0
                        THEN CONCAT_WS('-',LEFT(AR.tb_area_descricao,3),
                            mid(AR.tb_area_descricao,INSTR(AR.tb_area_descricao,'/' )+ 2, 5))
-                           
+
                        ELSE 
                            left(AR.tb_area_descricao,
                                CASE 
                                    WHEN INSTR(AR.tb_area_descricao, ' (')  = 0 THEN 11
                                    ELSE INSTR(AR.tb_area_descricao, ' (')  
                                END)
-                       
+
                     END, 9) AS area_
                     FROM tb_cadastro_geral AS CG 
                     INNER JOIN tb_cg_contrato AS contrato 
@@ -669,7 +689,7 @@ def fluxo_principal(gerado_mes):
                     cod_area = result[1]
                     index_find_paretheses = cod_area.find("(")
                     if index_find_paretheses != -1:
-                        cod_area = cod_area[:index_find_paretheses-1]
+                        cod_area = cod_area[:index_find_paretheses - 1]
                     '''
                     index_find_paretheses = cod_area.find(" E ")
                     if index_find_paretheses != -1:
@@ -682,8 +702,8 @@ def fluxo_principal(gerado_mes):
                             cod_area = cod_area[:10]'''
 
                     try:
-                        #crio o objeto de Pessoa com todas as informações relacionadas a pessoa e coloco isso em uma
-                        #lista
+                        # crio o objeto de Pessoa com todas as informações relacionadas a pessoa e coloco isso em uma
+                        # lista
                         pessoa = Pessoa(login, user_mail, uidN, nome, data_nascimento, time_now, cod_area)
                         list_pessoas.append(pessoa)
 
@@ -697,38 +717,38 @@ def fluxo_principal(gerado_mes):
     for pessoas in list_pessoas:
         email_geral.append(pessoas.email)
         if pessoas.is_mes_aniv is True:
-            #cria-se uma lista de pessoas que fazem aniversário naquele mês
+            # cria-se uma lista de pessoas que fazem aniversário naquele mês
             list_aniversario_mes.append(pessoas)
-            list_aniversario_mes.sort(key= lambda Pessoa: Pessoa.data_aniver_str)
+            list_aniversario_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
             if pessoas.is_dia_aniv is True:
-                #cria-se uma lista de pessoas que fazer aniversário no dia
-                pessoa_list.append(gera_imagem_pessoa(pessoas))
+                # cria-se uma lista de pessoas que fazer aniversário no dia
+                pessoa_list.append(gera_imagem_pessoa(pessoas, time_now))
                 list_aniversario_dia.append(pessoas)
                 list_aniversario_dia.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
 
-    #se caso gerado_mes = False significa que eu já gerei essa lista
+    # se caso gerado_mes = False significa que eu já gerei essa lista
     if gerado_mes == False:
 
-        list_mes = gera_list_pessoas_mes(list_aniversario_mes)
+        list_mes = gera_list_pessoas_mes(list_aniversario_mes, time_now)
         if list_mes:
-            #envio o email para com os aniversáriantes do Mês
+            # envio o email para com os aniversáriantes do Mês
             email_sender(list_mes, email_geral, subject_mes)
 
-    list_dia = gera_list_pessoas_dia(list_aniversario_dia)
+    list_dia = gera_list_pessoas_dia(list_aniversario_dia, time_now)
     if list_dia:
-
         # envio o email para com os aniversáriantes do dia
-        email_sender(list_dia,email_geral, subject_dia)
+        email_sender(list_dia, email_geral, subject_dia)
 
     for email, path in pessoa_list:
-        #envia o email para a pessoa
+        # envia o email para a pessoa
         email_sender(path, [email], subject_pessoa)
+
 
 @shared_task(bind=True, name='weba1.aniver')
 def main(self):
     time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
-        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")))
+        fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now)
         insert_date(str(time_now.year) + "/" + str(time_now.month) + "/" + str(time_now.day))
         return f"fez  time_now = {time_now.strftime('%Y/%m/%d')} time_banco = `{select_last_date()}"
     else:
