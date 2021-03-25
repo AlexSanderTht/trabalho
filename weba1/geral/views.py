@@ -27,15 +27,19 @@ class A1Rev(View):
             return JsonResponse({'task_id': task.task_id})
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+class A1RevPdf(View):
+    def get(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            return render(request, 'geral/a1revpdf.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-def a1revpdf(requests):
-    user_info = verify_user(requests)
-    if user_info:
-        if requests.method == 'POST':
-            path1 = upload(requests.FILES.getlist('anterior'))
-            path2 = upload(requests.FILES.getlist('atual'))
+    def post(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            path1 = upload(request.FILES.getlist('anterior'))
+            path2 = upload(request.FILES.getlist('atual'))
             task = compare_path.delay(path1, path2)
-            requests.session['context'] = {'task_id': task.task_id}
-            return redirect('/app/geral/a1revpdf/bar')
-        return render(requests, 'geral/a1revpdf.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+            request.session['task_id'] = task.task_id
+            return JsonResponse({'task_id': task.task_id})
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')

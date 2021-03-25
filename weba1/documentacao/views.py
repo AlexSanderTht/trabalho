@@ -1,6 +1,7 @@
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from pyodbc import connect
+from django.views import View
 
 from a1hub.views import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
@@ -11,41 +12,51 @@ from a1hub.models import (cons_tipos, dashboards_data, get_history, cons_proj, c
 from datetime import datetime
 from json import loads
 
+class RoboDoc(View):
+    def get(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            if user_info[2] in ('sea', 'doc'):
+                doc = True
+            else:
+                doc = False
+            return render(request, 'documentacao/robodoc.html', {'doc': doc})
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
-def robodoc(requests):
-    #Verifica o usuário
-    user_info = verify_user(requests)
-    if user_info:
-        if user_info[2] in ('sea', 'doc'):
-            doc = True
-        else:
-            doc = False
-        #Recebe o formulário em forma de um dicionário.
-        if requests.method == 'POST':
-            path = upload([file for key, file in requests.FILES.items()])
-            tipo_item = int(requests.POST.get('tipo_item'))
-            button = requests.POST.get('button')
-            observation = requests.POST.get('obs')
+    def post(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            path = upload([file for key, file in request.FILES.items()])
+            tipo_item = int(request.POST.get('tipo_item'))
+            button = request.POST.get('button')
+            observation = request.POST.get('obs')
             if button == 'verify':
                 task = task_check_files.delay(user_info, tipo_item=tipo_item, path=path)
             else:
                 task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, path=path)
-            requests.session['context'] = {'task_id':task.task_id, 'doc':doc}
-        return render(requests, 'documentacao/robodoc.html', {'doc':doc, 'task_id':None})
-    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+            request.session['task_id'] = task.task_id
+            return JsonResponse({'task_id': task.task_id})
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
-def listdoc(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc'):
-        list_tipo = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
-        list_os = [2121, 2123, 2140]
-        if requests.method == 'POST':
-            path = upload([file for key, file in requests.FILES.items()])
-            button = requests.POST.get('button')
-            num_os = requests.POST.get('num_os')
-            tipo = requests.POST.get('tipo_item')
-            user = requests.session.get('username')
+class ListDoc(View):
+    def get(self, request):
+        user_info = verify_user(request)
+        if user_info[2] in ('sea', 'doc'):
+            list_tipo = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
+            list_os = [2121, 2123, 2140]
+            dict_values = {'os':list_os, 'tipo': list_tipo}
+            return render(request, 'documentacao/listdoc.html', dict_values)
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+
+    def post(self, request):
+        user_info = verify_user(request)
+        if user_info[2] in ('sea', 'doc'):
+            path = upload([file for key, file in request.FILES.items()])
+            button = request.POST.get('button')
+            num_os = request.POST.get('num_os')
+            tipo = request.POST.get('tipo_item')
+            user = request.session.get('username')
             ambiente = 'greendocs.a1.ind.br'
             if button == 'gerar_ld':
                 task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
@@ -53,12 +64,9 @@ def listdoc(requests):
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'rev')
             elif button == 'upload_new':
                 task = task_upload_lds.delay(num_os, tipo, path, ambiente, user, 'comm')
-            requests.session['context'] = {'task_id': task.task_id, 'os': list_os, 'tipo': list_tipo}
-            return redirect('/app/documentacao/listdoc/bar')
-
-        dict_values = {'os':list_os, 'tipo': list_tipo, 'task_id':None}
-        return render(requests, 'documentacao/listdoc.html', dict_values)
-    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+            request.session['task_id'] = task.task_id
+            return JsonResponse({'task_id': task.task_id})
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def listdoc_dash(requests):

@@ -84,6 +84,7 @@ def verify_user(requests):
             conn.unbind()
             return user_info
     return ''
+
 def bar(requests):
     task = go_to_sleep.delay(5,2)
     requests.session['task_id'] = task.task_id

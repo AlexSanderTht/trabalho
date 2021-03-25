@@ -143,6 +143,36 @@
                 })
             });
         }
+
+        function selectedFolder(e) {
+        var theFiles = e.target.files;
+        var files = '';
+        for (var i=0; i < theFiles.length; i++)
+            {
+                if (i > 3)
+                {
+                    files += 'e mais '+(theFiles.length-4).toString()+' arquivos';
+                    break;
+                }
+                else if (i == theFiles.length-1)
+                {
+                    files += i+theFiles[i].name;
+                }
+
+                else
+                {
+                    files += theFiles[i].name+', ';
+                }
+            }
+        if (1) {
+            $(`#text-folder`).text("pasta de materiais: " + files);
+          } else {
+            $(`#text-folder`).innerHTML = "Selecione os materiais.";
+        }
+        }
+
     </script>
+    {% block end %}
+    {% endblock %}
 </body>
 </html>
