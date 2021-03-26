@@ -519,7 +519,7 @@ def dashboards_data(tool=None, os_doc=None, disciplina=None, tipo_doc=None,  des
         date_range = [date_i, date_f]
         query = query.filter(report_id__report_time__range=date_range)
     query = query.order_by('report_id__report_time')
-    if not all:
+    if not all and query:
         date_f = query[len(query) - 1].report_id.report_time
         date_i = date_f - timedelta(weeks=4)
         date_range = [date_i, date_f]
@@ -628,7 +628,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
     else:
         query = TbHistory.objects.all().order_by('history_date')
-    if not all:
+    if not all and query:
         date_f = query[len(query) - 1].history_date
         date_i = date_f - timedelta(weeks=4)
         date_range = [date_i, date_f]
