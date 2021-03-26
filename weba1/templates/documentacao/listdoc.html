@@ -88,100 +88,16 @@
 
                         </div>
 
-
-                        <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'"> Gerar LD</button>
-                        <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua2-modal').style.display='block'"> Upload NEW</button>
-                        <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua3-modal').style.display='block'"> Upload Letra</button>
-
-                        <div id="agua"><!-- agua -->
-
-                            <div id="agua-modal" class="w3-modal">
-                                <div class="w3-modal-content modal-style"
-                                     style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                    <div class="w3-container modal-value">
-                                        <table>
-                                            <tr>
-                                                <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
-                                                <td><label id="agua-percent"></label></td>
-                                            </tr>
-                                        </table>
-
-                                            <tr>
-
-                                                <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('gerar_ld')"> SIM </button>
-                                                <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
-                                                <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
-                                            </tr>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div><!-- agua -->
-
-                        <div id="agua2"><!-- agua -->
-
-                            <div id="agua2-modal" class="w3-modal">
-                                <div class="w3-modal-content modal-style"
-                                     style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                    <div class="w3-container modal-value">
-                                        <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                        <table>
-                                            <tr>
-                                                <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
-                                                <td><label id="agua2-percent"></label></td>
-                                            </tr>
-                                        </table>
-
-                                            <tr>
-
-                                                <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('upload_new')"> SIM </button>
-                                                <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua2-modal').style.display='none'">NÃO</button></center>
-                                                <span onclick="document.getElementById('agua2-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
-                                            </tr>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div><!-- agua -->
-
-                        <div id="agua3"><!-- agua -->
-
-                            <div id="agua3-modal" class="w3-modal">
-                                <div class="w3-modal-content modal-style"
-                                     style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
-                                    <div class="w3-container modal-value">
-                                        <span onclick="document.getElementById('agua3-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                                        <table>
-                                            <tr>
-                                                <td><br><h6>Tem certeza que deseja continuar o envio destes Documentos?</h6></td>
-
-                                                <td><label id="agua3-percent"></label></td>
-                                            </tr>
-                                        </table>
-
-                                            <tr>
-
-                                                <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('upload_letra')"> SIM </button>
-                                                <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua3-modal').style.display='none'">NÃO</button></center>
-                                                <span onclick="document.getElementById('agua3-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-
-                                            </tr>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div><!-- agua -->
-
+                        <div class="form-group">
+                            <input type="radio" name="button" value="gerar_ld"><span class = "label-style">Gerar LD</span><br>
+                            <input type="radio" name="button" value="upload_new"><span class = "label-style">Upload NEW</span><br>
+                            <input type="radio" name="button" value="upload_letra"><span class = "label-style">Upload Letra</span><br>
+                        </div>
                     </form>
-                    <br>
                     <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                        <div class='progress-wrapper' ></div>
-                            <div id='progress-bar' class='progress-bar' style="border-radius: 10px; background: #6d6d6d; height: 10px">&nbsp;</div>
-                        <div id="progress-bar-message">Esperando a inicialização de uma tarefa...</div>
+                        {% include '../bar.html' %}
+                        {% block bar %}
+                        {% endblock %}
                     </div><!-- barra de progresso -->
 
                 </div>
