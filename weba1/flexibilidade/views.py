@@ -1,12 +1,307 @@
 from django.http import HttpResponse
 from django.shortcuts import render
 
-from a1hub.views import verify_user
+from ..a1hub.views import verify_user
 from .a1flex_a1dim_lira import task_calc_vao
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
 from .a1flex_a1rigidez import task_rig_cil, task_rig_esf
 from .a1flex_a1sup_flex import task_sup_flex
+
+from django.shortcuts import render
+from django.http import HttpResponse
+from .forms import UploadForm
+from .converterMDB import Converter, Limpar_E_Converter_BD
+from ..a1hub.models import Infoimports
+from django import forms
+from django.core.files.uploadedfile import TemporaryUploadedFile
+from django.views import View
+
+
+# Create your views here.
+class ListaSistemas(View):
+    def get(self, request):
+        dadosler = Infoimports.objects.order_by('sistema')
+        InfoImpDict = {'InfoImports_records': dadosler}
+        return render(request, 'LerDadosDB/LerDadosDB.html', context=InfoImpDict)
+
+
+class PesquisarSistemas(View):
+    def get(self, request):
+        dadosler = Infoimports.objects.order_by('sistema')
+        InfoImpDict = {'InfoImports_records': dadosler}
+        return render(request, 'LerDadosDB/PesquisarSistema.html', context=InfoImpDict)
+
+
+class DetalhesSistema(View):
+    def get(self, request, OS=None, Sistema=None, Rev=None):
+        infoImp = Infoimports()
+        infoImp.os = OS
+        infoImp.sistema = Sistema
+        infoImp.revisão = Rev
+        InfoImpDict = {'InfoImports_records': infoImp}
+        return render(request, 'LerDadosDB/DetalhesSistema.html', context=InfoImpDict)
+
+
+class MostrarModelo3D(View):
+    def get(self, request, OS=None, Sistema=None, Rev=None):
+        infoImp = Infoimports()
+        infoImp.os = OS
+        infoImp.sistema = Sistema
+        infoImp.revisão = Rev
+        InfoImpDict = {'InfoImports_records': infoImp}
+        return render(request, 'LerDadosDB/MostrarModelo3D.html', context=InfoImpDict)
+
+
+def ConfirmacaoUploadModelo(request):
+    form = UploadForm(request.POST)
+    if request.method == 'POST':
+        if request.is_ajax() or request.method == 'POST':
+            if form.is_valid():
+                print(form.cleaned_data["substituir"])
+                return render(request, 'LerDadosDB/ConfirmacaoUploadModelo.html', {'form': form})
+            else:
+                form = UploadForm()
+                return render(request, 'LerDadosDB/ConfirmacaoUploadModelo.html', {'form': form})
+
+    return render(request, 'LerDadosDB/ConfirmacaoUploadModelo.html', {'form': form})
+
+
+def UploadModelo(request):
+    task_id = 0
+    form = UploadForm(request.POST or None, request.FILES or None)
+    if request.is_ajax() or request.method == 'POST':
+        if form.is_valid():
+            # (0)Recebe os dados de uma primeira tentativa e verifica se já existe no banco de dados
+            if (Infoimports.objects.all().filter(os=form.cleaned_data['os']).filter(
+                    sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
+                print("c")
+                # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
+                Substituir = form.cleaned_data['substituir']
+                print("Já existe, Substituir? " + Substituir)
+                if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                    print("d")
+                    form.fields['os'].widget = forms.HiddenInput()
+                    form.fields['sistema'].widget = forms.HiddenInput()
+                    form.fields['revisao'].widget = forms.HiddenInput()
+
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form})
+                elif (Substituir == "Não"):  # (2)Retornar nova janela, não altera nada
+                    print("e")
+                    form = UploadForm()
+                    form.fields['image'].widget = forms.HiddenInput()
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form})
+                elif (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)):
+                    form.save()
+                    Substituir = form.cleaned_data['substituir']
+                    if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                        print("d1")
+                        TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                                          form.cleaned_data['revisao'],
+                                                          form.files['image'].name)
+                        task_id = TSK.task_id
+                        form.save()
+                    else:
+                        TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'], form.cleaned_data['revisao'],
+                                  form.files['image'].name, )
+                        task_id = TSK.task_id
+                        return render(request, 'LerDadosDB/UploadModeloCompleto.html',
+                                      {'form': form, 'task_id': task_id})
+                    form = UploadForm()
+                    form.fields['image'].widget = forms.HiddenInput()
+                    return render(request, 'LerDadosDB/UploadModeloCompleto.html', {'form': form, 'task_id': task_id })
+                else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
+                    print("f")
+                    form = UploadForm(request.POST or None, request.FILES or None)
+                    form.fields['image'].widget = forms.HiddenInput()
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form,
+                                                                            'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
+            else:
+                if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
+                    print("b")
+                    # print(form.cleaned_data['os'])
+                    # print(form.cleaned_data['sistema'])
+                    # print(form.cleaned_data['revisao'])
+                    # print( form.files['image'].name)
+                    form.save()
+                    Substituir = form.cleaned_data['substituir']
+                    if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                        print("d2")
+                        TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                                          form.cleaned_data['revisao'],
+                                                          form.files['image'].name)
+                        task_id = TSK.task_id
+                        print("TID:" + task_id)
+                        print(task_id)
+                        form.save()
+
+                    else:
+                        TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                              form.cleaned_data['revisao'],
+                                              form.files['image'].name, )
+                        task_id = TSK.task_id
+                        return render(request, 'LerDadosDB/UploadModeloCompleto.html',
+                                      {'form': form, 'task_id': task_id})
+                    form = UploadForm()
+                    form.fields['image'].widget = forms.HiddenInput()
+
+                else:
+                    form.fields['os'].widget = forms.HiddenInput()
+                    form.fields['sistema'].widget = forms.HiddenInput()
+                    form.fields['revisao'].widget = forms.HiddenInput()
+                    print("a")
+
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form, 'task_id': task_id})
+
+
+
+                # return JsonResponse({'message': 'Arquivo carregado'})
+
+    form.fields['image'].widget = forms.HiddenInput()
+    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form})
+
+
+# Create your views here.
+def ListaSistemas(request):
+    dadosler = Infoimports.objects.order_by('sistema')
+    InfoImpDict = {'InfoImports_records': dadosler}
+    return render(request, 'LerDadosDB/LerDadosDB.html', context=InfoImpDict)
+
+
+def PesquisarSistemas(request):
+    dadosler = Infoimports.objects.order_by('sistema')
+    InfoImpDict = {'InfoImports_records': dadosler}
+    return render(request, 'LerDadosDB/PesquisarSistema.html', context=InfoImpDict)
+
+
+def home(request):
+    return render(request, 'base.html')
+
+
+def DetalhesSistema(request, OS=None, Sistema=None, Rev=None):
+    infoImp = Infoimports()
+    infoImp.os = OS
+    infoImp.sistema = Sistema
+    infoImp.revisão = Rev
+    InfoImpDict = {'InfoImports_records': infoImp}
+    return render(request, 'LerDadosDB/DetalhesSistema.html', context=InfoImpDict)
+
+
+def MostrarModelo3D(request, OS=None, Sistema=None, Rev=None):
+    infoImp = Infoimports()
+    infoImp.os = OS
+    infoImp.sistema = Sistema
+    infoImp.revisão = Rev
+    InfoImpDict = {'InfoImports_records': infoImp}
+    return render(request, 'LerDadosDB/MostrarModelo3D.html', context=InfoImpDict)
+
+
+def ConfirmacaoUploadModelo(request):
+    form = UploadForm(request.POST)
+    if request.method == 'POST':
+        if request.is_ajax() or request.method == 'POST':
+            if form.is_valid():
+                print(form.cleaned_data["substituir"])
+                return render(request, 'LerDadosDB/ConfirmacaoUploadModelo.html', {'form': form})
+            else:
+                form = UploadForm()
+                return render(request, 'LerDadosDB/ConfirmacaoUploadModelo.html', {'form': form})
+
+    return render(request, 'LerDadosDB/ConfirmacaoUploadModelo.html', {'form': form})
+
+
+def UploadModelo(request):
+    task_id = 0
+    form = UploadForm(request.POST or None, request.FILES or None)
+    if request.is_ajax() or request.method == 'POST':
+        if form.is_valid():
+            # (0)Recebe os dados de uma primeira tentativa e verifica se já existe no banco de dados
+            if (Infoimports.objects.all().filter(os=form.cleaned_data['os']).filter(
+                    sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
+                print("c")
+                # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
+                Substituir = form.cleaned_data['substituir']
+                print("Já existe, Substituir? " + Substituir)
+                if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                    print("d")
+                    form.fields['os'].widget = forms.HiddenInput()
+                    form.fields['sistema'].widget = forms.HiddenInput()
+                    form.fields['revisao'].widget = forms.HiddenInput()
+
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form})
+                elif (Substituir == "Não"):  # (2)Retornar nova janela, não altera nada
+                    print("e")
+                    form = UploadForm()
+                    form.fields['image'].widget = forms.HiddenInput()
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form})
+                elif (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)):
+                    form.save()
+                    Substituir = form.cleaned_data['substituir']
+                    if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                        print("d1")
+                        TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                                          form.cleaned_data['revisao'],
+                                                          form.files['image'].name)
+                        task_id = TSK.task_id
+                        form.save()
+                    else:
+                        TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'], form.cleaned_data['revisao'],
+                                  form.files['image'].name, )
+                        task_id = TSK.task_id
+                        return render(request, 'LerDadosDB/UploadModeloCompleto.html',
+                                      {'form': form, 'task_id': task_id})
+                    form = UploadForm()
+                    form.fields['image'].widget = forms.HiddenInput()
+                    return render(request, 'LerDadosDB/UploadModeloCompleto.html', {'form': form, 'task_id': task_id })
+                else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
+                    print("f")
+                    form = UploadForm(request.POST or None, request.FILES or None)
+                    form.fields['image'].widget = forms.HiddenInput()
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form,
+                                                                            'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
+            else:
+                if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
+                    print("b")
+                    # print(form.cleaned_data['os'])
+                    # print(form.cleaned_data['sistema'])
+                    # print(form.cleaned_data['revisao'])
+                    # print( form.files['image'].name)
+                    form.save()
+                    Substituir = form.cleaned_data['substituir']
+                    if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                        print("d2")
+                        TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                                          form.cleaned_data['revisao'],
+                                                          form.files['image'].name)
+                        task_id = TSK.task_id
+                        print("TID:" + task_id)
+                        print(task_id)
+                        form.save()
+
+                    else:
+                        TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                              form.cleaned_data['revisao'],
+                                              form.files['image'].name, )
+                        task_id = TSK.task_id
+                        return render(request, 'LerDadosDB/UploadModeloCompleto.html',
+                                      {'form': form, 'task_id': task_id})
+                    form = UploadForm()
+                    form.fields['image'].widget = forms.HiddenInput()
+
+                else:
+                    form.fields['os'].widget = forms.HiddenInput()
+                    form.fields['sistema'].widget = forms.HiddenInput()
+                    form.fields['revisao'].widget = forms.HiddenInput()
+                    print("a")
+
+                    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form, 'task_id': task_id})
+
+
+
+                # return JsonResponse({'message': 'Arquivo carregado'})
+
+    form.fields['image'].widget = forms.HiddenInput()
+    return render(request, 'LerDadosDB/UploadModelo.html', {'form': form})
 
 
 # Create your models here.
