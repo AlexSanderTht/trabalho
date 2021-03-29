@@ -31,7 +31,7 @@ urlpatterns = [
     path('app/engenharia/', include('engenharia.urls')),
     path('app/flexibilidade/', include('flexibilidade.urls')),
     path('app/geral/', include('geral.urls')),
-    path('app/a1pro/', include('a1pro.urls')),
+    path('app/eletrica/', include('eletrica.urls')),
     path('app/a1hub/', include('a1hub.urls')),
 ]
 

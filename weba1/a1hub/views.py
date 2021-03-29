@@ -15,7 +15,7 @@ from os import path as ospath
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from .task_test import go_to_sleep
-from .ferramentas import Ferramentas
+from .utils import create_path
 
 
 def upload(path):
@@ -42,7 +42,7 @@ def upload(path):
     else:
         is_file = False
     # Cria a pasta temporária.
-    tmp = Ferramentas().create_path()
+    tmp = create_path()
     fs = FileSystemStorage(location=tmp)
     # Salva os arquivos localmente.
     for file in path:

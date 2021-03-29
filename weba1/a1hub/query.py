@@ -15,20 +15,23 @@ import numpy as np
 from django.db.models.query import QuerySet
 
 
-from .ferramentas import Ferramentas
+from .utils import create_path
 
 class Query:
-    def __init__(self, table):
+    def __init__(self, app, table):
         """
         Cria os objeto com os dados para manipulação do banco de dados.
 
         Parameters
         ----------
-        table : django.db.models.Model
-            Classe da tabela que será utilizada.
+        app : str
+            Nome do aplicativo onde a tabela está.
+        table : str
+            Nome da tabela que será utilizada.
 
         """
-        self.table = table
+        mod = __import__(f'{app}.models', fromlist=[table])
+        self.table = getattr(mod, table)
 
     def load_data(self, data):
         """
@@ -111,7 +114,7 @@ class Query:
         query = self.table.objects.filter(**kwargs)
         df_data = pd.DataFrame(query.values())
         if file:
-            tmp = Ferramentas().create_path()
+            tmp = create_path()
             file = ospath.join(tmp, 'query.xlsx')
             df_data.to_excel(file, index=False)
             return file
