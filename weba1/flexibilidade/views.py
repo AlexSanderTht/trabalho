@@ -47,7 +47,6 @@ class MostrarModelo3D(View):
         return render(request, 'flexibilidade/a1flx_mostrar_modelo_3d.html', context=InfoImpDict)
 
 
-
 class UploadModelo(View):
     def post(self, request):
         task_id = 0
@@ -124,16 +123,17 @@ class UploadModelo(View):
 
 
 # Create your models here.
-def a1flex_calc(requests):  # Interface principal do portal de cálculos do a1flex
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'gestores', 'flex'):
+class A1FlexCalc(View):
+    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'gestores', 'flex'):
 
-        if requests.method == 'POST':
+            if requests.method == 'POST':
+                return render(requests, 'a1flex/a1flex.html')
+
             return render(requests, 'a1flex/a1flex.html')
 
-        return render(requests, 'a1flex/a1flex.html')
-
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def a1_flex_vao(requests):  # Item 02 - Proposta 01 de flexibilidade
