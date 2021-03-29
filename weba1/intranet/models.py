@@ -20,7 +20,9 @@ class Portfolio(models.Model):
     img9 = models.CharField(max_length=255)
     img10 = models.CharField(max_length=255)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'portfolio'
@@ -43,7 +45,9 @@ class PortfolioEn(models.Model):
     img9 = models.CharField(max_length=255)
     img10 = models.CharField(max_length=255)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'portfolio_en'
@@ -53,7 +57,9 @@ class TbAreaNeg(models.Model):
     tb_aneg_id = models.AutoField(primary_key=True)
     tb_aneg_desc = models.CharField(unique=True, max_length=45)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_area_neg'
@@ -66,7 +72,9 @@ class TbAreas(models.Model):
     tb_area_exibir = models.CharField(max_length=3, blank=True, null=True)
     tb_area_exibir_cg = models.CharField(max_length=3, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_areas'
@@ -79,7 +87,9 @@ class TbAreasGrupo(models.Model):
     tb_area_grp_exibir = models.CharField(max_length=3)
     tb_area_grp_id_un_neg = models.IntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_areas_grupo'
@@ -95,7 +105,9 @@ class TbAtividade(models.Model):
     tb_atividade_id_a1doc_tipdoc = models.BigIntegerField(blank=True, null=True)
     tb_atividade_ativo = models.IntegerField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_atividade'
@@ -109,7 +121,9 @@ class TbBancoHoras(models.Model):
     tb_bh_obs = models.CharField(max_length=100, blank=True, null=True)
     tb_bh_inclusao_automatica = models.CharField(max_length=3)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_banco_horas'
@@ -172,7 +186,9 @@ class TbCadastroGeral(models.Model):
     tb_cg_valor_hora = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
     tb_cg_permissoes = models.BigIntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_cadastro_geral'
@@ -183,7 +199,9 @@ class TbCargoFuncao(models.Model):
     tb_cargo_func_id_cargo = models.BigIntegerField()
     tb_cargo_func_id_funcao = models.BigIntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_cargo_funcao'
@@ -198,7 +216,9 @@ class TbCargos(models.Model):
     tb_cargo_salarial_tipo = models.CharField(max_length=20, blank=True, null=True)
     tb_cargo_exibir = models.CharField(max_length=3, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_cargos'
@@ -221,7 +241,9 @@ class TbCgContrato(models.Model):
     tb_cg_c_status = models.CharField(max_length=1)
     tb_cg_c_id_protheus = models.CharField(max_length=45, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_cg_contrato'
@@ -239,7 +261,9 @@ class TbCgDoc(models.Model):
     tb_cg_doc_id_cg_upload = models.IntegerField(blank=True, null=True)
     tb_cg_doc_observacao = models.CharField(max_length=50, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_cg_doc'
@@ -250,7 +274,9 @@ class TbCgDocLista(models.Model):
     tb_cg_dl_sigla = models.CharField(max_length=10)
     tb_cg_dl_doc_desc = models.CharField(max_length=100)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_cg_doc_lista'
@@ -264,7 +290,9 @@ class TbCtto(models.Model):
     tb_ctto_id_pj = models.ForeignKey('TbPessoaJuridica', models.DO_NOTHING, db_column='tb_ctto_id_pj', blank=True, null=True)
     tb_ctto_obs = models.TextField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ctto'
@@ -276,7 +304,9 @@ class TbCttoNum(models.Model):
     tb_ctto_num_id_ctto = models.ForeignKey(TbCtto, models.DO_NOTHING, db_column='tb_ctto_num_id_ctto', blank=True, null=True)
     tb_ctto_num_id_tipo = models.ForeignKey('TbCttoNumTipo', models.DO_NOTHING, db_column='tb_ctto_num_id_tipo', blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ctto_num'
@@ -286,7 +316,9 @@ class TbCttoNumTipo(models.Model):
     tb_ctto_num_tipo_id = models.AutoField(primary_key=True)
     tb_ctto_num_tipo_nome = models.CharField(max_length=45, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ctto_num_tipo'
@@ -298,7 +330,9 @@ class TbDeleg(models.Model):
     tb_deleg_cg_id_delegado = models.BigIntegerField(blank=True, null=True)
     tb_deleg_int_perms = models.IntegerField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_deleg'
@@ -318,7 +352,9 @@ class TbEndereco(models.Model):
     tb_endereco_id_ctto = models.ForeignKey(TbCtto, models.DO_NOTHING, db_column='tb_endereco_id_ctto', blank=True, null=True)
     tb_endereco_id_pj = models.ForeignKey('TbPessoaJuridica', models.DO_NOTHING, db_column='tb_endereco_id_pj', blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_endereco'
@@ -338,7 +374,9 @@ class TbEscolaridade(models.Model):
     tb_esc_graduacao = models.CharField(max_length=50, blank=True, null=True)
     tb_esc_exibir = models.CharField(max_length=3, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_escolaridade'
@@ -355,7 +393,9 @@ class TbExpProf(models.Model):
     tb_exp_prof_fone = models.CharField(max_length=13, blank=True, null=True)
     tb_exp_prof_exibir = models.CharField(max_length=3, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_exp_prof'
@@ -373,7 +413,9 @@ class TbExpresso(models.Model):
     tb_x_tipo = models.CharField(max_length=2, blank=True, null=True)
     tb_x_exibir = models.TextField(blank=True, null=True)  # This field type is a guess.
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_expresso'
@@ -384,7 +426,9 @@ class TbFeriados(models.Model):
     tb_fer_data = models.DateField(unique=True)
     tb_fer_descricao = models.CharField(max_length=100, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_feriados'
@@ -419,7 +463,9 @@ class TbFichaTempo(models.Model):
     tb_ft_retrab = models.IntegerField()
     tb_ft_id_a1sys_adt = models.IntegerField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ficha_tempo'
@@ -433,7 +479,9 @@ class TbFichaTempoLog(models.Model):
     tb_ft_log_ref_mes_ano = models.DateField(blank=True, null=True)
     tb_ft_log_evento = models.TextField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ficha_tempo_log'
@@ -456,7 +504,9 @@ class TbFichaTempoMes(models.Model):
     tb_ft_mes_obs = models.TextField(blank=True, null=True)
     tb_ft_mes_tipo = models.CharField(max_length=1, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ficha_tempo_mes'
@@ -472,7 +522,9 @@ class TbFichaTempoObs(models.Model):
     tb_ft_obs_timestamp = models.DateTimeField()
     tb_ft_obs_mensal = models.CharField(max_length=3)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ficha_tempo_obs'
@@ -486,7 +538,9 @@ class TbFilesDownload(models.Model):
     tb_file_down_status = models.CharField(max_length=20)
     tb_file_down_exibir = models.CharField(max_length=3, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_files_download'
@@ -496,7 +550,9 @@ class TbFilesDownloadCateg(models.Model):
     tb_files_dow_categ_id = models.AutoField(primary_key=True)
     tb_files_dow_categ_nome = models.CharField(unique=True, max_length=30)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_files_download_categ'
@@ -508,7 +564,9 @@ class TbFuncoes(models.Model):
     tb_func_descricao = models.CharField(max_length=50)
     tb_func_exibir = models.CharField(max_length=3, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_funcoes'
@@ -526,7 +584,9 @@ class TbHist(models.Model):
     tb_hist_bool_newprop = models.IntegerField()
     tb_hist_bool_newobj = models.IntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_hist'
@@ -537,7 +597,9 @@ class TbHorario(models.Model):
     tb_horario_nome = models.CharField(max_length=45)
     tb_horario_obs = models.CharField(max_length=200, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_horario'
@@ -557,7 +619,9 @@ class TbHorarioDet(models.Model):
     tb_horario_det_h6 = models.TimeField(blank=True, null=True)
     tb_horario_det_obs = models.CharField(max_length=200, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_horario_det'
@@ -570,7 +634,9 @@ class TbIdiomas(models.Model):
     tb_idioma_nome = models.CharField(max_length=50, blank=True, null=True)
     tb_idioma_nivel = models.CharField(max_length=50, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_idiomas'
@@ -586,7 +652,9 @@ class TbItem(models.Model):
     tb_item_exibir = models.CharField(max_length=3)
     tb_item_viasoft = models.CharField(max_length=3)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_item'
@@ -598,7 +666,9 @@ class TbItemGroup(models.Model):
     tb_item_gp_cod = models.CharField(unique=True, max_length=5)
     tb_item_gp_descricao = models.CharField(max_length=50)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_item_group'
@@ -609,7 +679,9 @@ class TbItemPcf(models.Model):
     tb_item_id = models.BigIntegerField()
     tb_pcf_id = models.CharField(max_length=20)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_item_pcf'
@@ -621,7 +693,9 @@ class TbItemTipo(models.Model):
     tb_item_tipo_nome = models.CharField(max_length=30, blank=True, null=True)
     tb_item_tipo_exibir = models.IntegerField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_item_tipo'
@@ -634,7 +708,9 @@ class TbLimites(models.Model):
     tb_limites_valor = models.PositiveIntegerField()
     tb_limites_data = models.DateField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_limites'
@@ -650,7 +726,9 @@ class TbLog(models.Model):
     tb_log_time = models.DateTimeField()
     tb_log_tb_name = models.CharField(max_length=20, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_log'
@@ -660,7 +738,9 @@ class TbModalidade(models.Model):
     tb_mod_id = models.AutoField(primary_key=True)
     tb_mod_descricao = models.CharField(unique=True, max_length=50)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_modalidade'
@@ -680,7 +760,9 @@ class TbModt(models.Model):
     tb_modt_id_area = models.IntegerField(blank=True, null=True)
     tb_modt_mes = models.DateField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_modt'
@@ -691,7 +773,9 @@ class TbOeOnde(models.Model):
     tb_oe_onde_onde = models.CharField(unique=True, max_length=45)
     tb_oe_onde_exibir = models.CharField(max_length=1)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_oe_onde'
@@ -705,7 +789,9 @@ class TbOhead(models.Model):
     tb_oh_date = models.DateTimeField()
     tb_oh_comentario = models.CharField(max_length=255)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ohead'
@@ -719,7 +805,9 @@ class TbOheadItem(models.Model):
     tb_oh_item_categoria = models.CharField(max_length=3)
     tb_oh_item_valor = models.DecimalField(max_digits=15, decimal_places=8)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ohead_item'
@@ -735,7 +823,9 @@ class TbOndeestou(models.Model):
     tb_oe_obs = models.CharField(max_length=255, blank=True, null=True)
     tb_oe_timestamp = models.DateTimeField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ondeestou'
@@ -761,7 +851,9 @@ class TbOs(models.Model):
     tb_os_a1sys = models.IntegerField(blank=True, null=True)
     tb_os_ft_histograma = models.IntegerField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_os'
@@ -772,7 +864,9 @@ class TbOsAtividade(models.Model):
     tb_os_ativ_id_os = models.BigIntegerField()
     tb_os_ativ_id_atividade = models.BigIntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_os_atividade'
@@ -783,7 +877,9 @@ class TbOsItem(models.Model):
     tb_os_item_id_os = models.BigIntegerField()
     tb_os_item_id_item = models.BigIntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_os_item'
@@ -807,7 +903,9 @@ class TbOsLog(models.Model):
     tb_os_log_id_unnegpara = models.BigIntegerField(db_column='tb_os_log_id_unNegPara', blank=True, null=True)  # Field name made lowercase.
     tb_os_log_desc = models.CharField(max_length=20)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_os_log'
@@ -818,7 +916,9 @@ class TbOsPf(models.Model):
     tb_os_pf_id_os = models.BigIntegerField()
     tb_os_pf_id_cg = models.BigIntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_os_pf'
@@ -830,7 +930,9 @@ class TbOsUnidadeNegocio(models.Model):
     tb_os_un_neg_id_un_neg = models.BigIntegerField()
     tb_os_un_neg_percentual = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_os_unidade_negocio'
@@ -843,7 +945,9 @@ class TbOutrasInf(models.Model):
     tb_out_inf_outras_informacoes = models.TextField(blank=True, null=True)
     tb_out_inf_referencias = models.TextField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_outras_inf'
@@ -857,7 +961,9 @@ class TbOutrosCursos(models.Model):
     tb_out_curs_periodo_de = models.CharField(max_length=15, blank=True, null=True)
     tb_out_curs_periodo_ate = models.CharField(max_length=10, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_outros_cursos'
@@ -869,7 +975,9 @@ class TbPaises(models.Model):
     tb_paises_code = models.SmallIntegerField(blank=True, null=True)
     tb_paises_nome = models.CharField(max_length=255)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_paises'
@@ -888,7 +996,9 @@ class TbPessoaJuridica(models.Model):
     tb_pj_obs = models.TextField(blank=True, null=True)
     tb_pj_exibir = models.IntegerField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_pessoa_juridica'
@@ -916,7 +1026,9 @@ class TbPopecc(models.Model):
     tb_popecc_cond_viagem = models.CharField(max_length=3, blank=True, null=True)
     tb_popecc_cond_obs = models.TextField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc'
@@ -932,7 +1044,9 @@ class TbPopeccEventoPgto(models.Model):
     tb_popecc_ev_pgto_obs = models.TextField(blank=True, null=True)
     tb_popecc_ev_pgto_concluido = models.CharField(max_length=3)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_evento_pgto'
@@ -949,7 +1063,9 @@ class TbPopeccEventoPgtoExtrato(models.Model):
     tb_popecc_ev_pgto_ext_valor_fat = models.DecimalField(max_digits=11, decimal_places=2)
     tb_popecc_ev_pgto_ext_imposto = models.DecimalField(max_digits=11, decimal_places=2)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_evento_pgto_extrato'
@@ -963,7 +1079,9 @@ class TbPopeccEventoPrj(models.Model):
     tb_popecc_ev_prj_horas = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
     tb_popecc_ev_prj_tb = models.CharField(max_length=3)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_evento_prj'
@@ -977,7 +1095,9 @@ class TbPopeccEventoReprj(models.Model):
     tb_popecc_ev_reprj_horas = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
     tb_popecc_ev_reprj_tb = models.CharField(max_length=3)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_evento_reprj'
@@ -990,7 +1110,9 @@ class TbPopeccFd(models.Model):
     tb_popecc_fd_item = models.CharField(max_length=50)
     tb_popecc_fd_valor = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_fd'
@@ -1009,7 +1131,9 @@ class TbPopeccGrv(models.Model):
     tb_popecc_grv_precoparcial = models.DecimalField(db_column='tb_popecc_grv_precoParcial', max_digits=11, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
     tb_popecc_grv_precovenda = models.DecimalField(db_column='tb_popecc_grv_precoVenda', max_digits=11, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_grv'
@@ -1026,7 +1150,9 @@ class TbPopeccLog(models.Model):
     tb_popecc_log_popecc_rev = models.CharField(max_length=4, blank=True, null=True)
     tb_popecc_log_time = models.DateTimeField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_log'
@@ -1040,7 +1166,9 @@ class TbPopeccMarkup(models.Model):
     tb_popecc_mkp_desc = models.CharField(max_length=40)
     tb_popecc_mkp_valor = models.DecimalField(max_digits=15, decimal_places=8)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_markup'
@@ -1054,7 +1182,9 @@ class TbPopeccMd(models.Model):
     tb_popecc_md_custo_un = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
     tb_popecc_md_docs = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_md'
@@ -1068,7 +1198,9 @@ class TbPopeccMod(models.Model):
     tb_popecc_mod_custo_un = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
     tb_popecc_mod_docs = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_mod'
@@ -1081,7 +1213,9 @@ class TbPopeccOcv(models.Model):
     tb_popecc_ocv_item = models.CharField(max_length=50)
     tb_popecc_ocv_valor = models.DecimalField(max_digits=11, decimal_places=2, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_popecc_ocv'
@@ -1108,7 +1242,9 @@ class TbRep(models.Model):
     tb_rep_marglucroliq = models.DecimalField(db_column='tb_rep_margLucroLiq', max_digits=11, decimal_places=2)  # Field name made lowercase.
     tb_rep_tag = models.CharField(max_length=1)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_rep'
@@ -1121,7 +1257,9 @@ class TbRepItem(models.Model):
     tb_item_gp_id = models.BigIntegerField()
     tb_item_tipo_valor = models.DecimalField(max_digits=11, decimal_places=2)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_rep_item'
@@ -1134,7 +1272,9 @@ class TbRfep(models.Model):
     tb_rfep_item = models.CharField(max_length=10)
     tb_rfep_data = models.DateField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_rfep'
@@ -1147,7 +1287,9 @@ class TbRt(models.Model):
     tb_rt_regime = models.CharField(max_length=1)
     tb_rt_iml = models.DecimalField(max_digits=10, decimal_places=9, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_rt'
@@ -1160,7 +1302,9 @@ class TbTmpSp(models.Model):
     tb_ft_valor_total = models.FloatField(blank=True, null=True)
     rateio = models.FloatField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_tmp_sp'
@@ -1171,7 +1315,9 @@ class TbUf(models.Model):
     tb_uf_nome = models.CharField(max_length=30, blank=True, null=True)
     tb_uf_abreviado = models.CharField(max_length=2, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_uf'
@@ -1183,7 +1329,9 @@ class TbUnidadeMedida(models.Model):
     tb_un_med_cod = models.CharField(max_length=7)
     tb_un_med_descricao = models.CharField(max_length=100)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_unidade_medida'
@@ -1195,7 +1343,9 @@ class TbUnidadeNegocio(models.Model):
     tb_un_neg_cod = models.CharField(unique=True, max_length=20)
     tb_un_neg_exibir = models.CharField(max_length=3)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_unidade_negocio'
@@ -1215,7 +1365,9 @@ class TbVaga(models.Model):
     tb_vaga_exibir = models.IntegerField()
     tb_vaga_status = models.IntegerField()
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_vaga'
@@ -1225,7 +1377,9 @@ class TbViagemDespesa(models.Model):
     tb_viagem_despesa_id = models.AutoField(primary_key=True)
     tb_viagem_despesa_descricao = models.CharField(max_length=60)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_viagem_despesa'
@@ -1254,7 +1408,9 @@ class TbViagemFormulario(models.Model):
     tb_viagem_formulario_agencia = models.CharField(max_length=20, blank=True, null=True)
     tb_viagem_formulario_conta = models.CharField(max_length=20, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_viagem_formulario'
@@ -1268,7 +1424,9 @@ class TbViagemFormularioItem(models.Model):
     tb_viagem_formulario_item_custo_unitario = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     tb_viagem_formulario_item_total = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tb_viagem_formulario_item'
@@ -1280,7 +1438,9 @@ class TmpMat(models.Model):
     tb_list_mat_id_gen_list_mat = models.IntegerField(blank=True, null=True)
     tb_list_mat_quantidade = models.IntegerField(blank=True, null=True)
 
+    objects: models.Manager()
     class Meta:
+
         app_label = 'intranet'
         managed = False
         db_table = 'tmp_mat'

@@ -957,7 +957,7 @@ class TbAcess(models.Model):
     tb_acc_id = models.AutoField(primary_key=True)
     tb_acc_name = models.CharField(unique=True, max_length=100)
     tb_acc_desc = models.CharField(max_length=500)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -973,7 +973,7 @@ class TbDadosNormasGuiasCatalogos(models.Model):
     tb_dngc_sch = models.TextField(blank=True, null=True)
     tb_dngc_wall = models.FloatField(blank=True, null=True)
     tb_dngc_wpe = models.FloatField(blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -986,7 +986,7 @@ class TbEncode(models.Model):
     tb_enc_area_name = models.CharField(max_length=100)
     tb_enc_encode = models.CharField(max_length=4)
     tb_enc_area_num = models.CharField(max_length=4)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1005,7 +1005,7 @@ class TbGreendocs(models.Model):
     tb_gd_status = models.CharField(max_length=30, blank=True, null=True)
     tb_gd_acti = models.CharField(max_length=30, blank=True, null=True)
     tb_gd_time = models.DateTimeField(blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1028,7 +1028,7 @@ class TbListPipe(models.Model):
     tb_lp_sub_div_1 = models.CharField(max_length=100, blank=True, null=True)
     tb_lp_sub_div_2 = models.CharField(max_length=100, blank=True, null=True)
     tb_lp_sub_div_3 = models.CharField(max_length=100, blank=True, null=True)
-
+    objects : models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1045,7 +1045,7 @@ class TbLmt(models.Model):
     tb_lmt_dimension = models.CharField(max_length=20, blank=True, null=True)
     tb_lmt_total_qty = models.FloatField(blank=True, null=True)
     tb_lmt_total_weght = models.FloatField(blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1057,7 +1057,7 @@ class TbNameArc(models.Model):
     tb_na_id = models.AutoField(primary_key=True)
     tb_na_id_os = models.IntegerField()
     tb_na_name = models.CharField(max_length=100)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1072,7 +1072,7 @@ class TbPendency(models.Model):
     tb_pd_id_pp = models.IntegerField(blank=True, null=True)
     tb_pd_id_sf = models.IntegerField(blank=True, null=True)
     tb_pd_id_cg = models.IntegerField()
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1085,7 +1085,7 @@ class TbPendencyTime(models.Model):
     tb_pdt_id_pd = models.ForeignKey(TbPendency, models.DO_NOTHING, db_column='tb_pdt_id_pd')
     tb_pdt_time = models.DateTimeField()
     tb_pdt_status = models.CharField(max_length=12, blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1097,7 +1097,7 @@ class TbPeriod(models.Model):
     tb_per_id = models.AutoField(primary_key=True)
     tb_per_year = models.IntegerField()
     tb_per_week = models.IntegerField()
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1116,7 +1116,7 @@ class TbPipeFlex(models.Model):
     tb_pf_operation_pressure = models.CharField(max_length=5, blank=True, null=True)
     tb_pf_test_pressure = models.CharField(max_length=5, blank=True, null=True)
     tb_pf_remark = models.CharField(max_length=50, blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1132,7 +1132,7 @@ class TbPipeMain(models.Model):
     tb_pm_fluid = models.CharField(max_length=3)
     tb_pm_sequential = models.CharField(max_length=4)
     tb_pm_type = models.CharField(max_length=1, blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1149,7 +1149,7 @@ class TbPipePart(models.Model):
     tb_pp_spec = models.CharField(max_length=10)
     tb_pp_suffix = models.CharField(max_length=10, blank=True, null=True)
     tb_pp_doc_numb = models.CharField(max_length=40, blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1164,7 +1164,7 @@ class TbPipePartTime(models.Model):
     tb_ppt_time_update = models.DateTimeField()
     tb_ppt_id_cg = models.IntegerField(blank=True, null=True)
     tb_ppt_altern_name = models.CharField(max_length=100, blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1181,7 +1181,7 @@ class TbPropriedadesAsmeB313(models.Model):
     tb_pr_asme_tensao_ruptura = models.IntegerField(blank=True, null=True)
     tb_pr_asme_tensao_escoamento = models.IntegerField(blank=True, null=True)
     tb_pr_asme_densidade = models.IntegerField(blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1195,7 +1195,7 @@ class TbPropriedadesFrp(models.Model):
     tb_pro_frp_densidade = models.FloatField(blank=True, null=True)
     tb_pro_frp_modulo_elasticidade = models.FloatField(blank=True, null=True)
     tb_pro_frp_tensao_ruptura = models.FloatField(blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1210,7 +1210,7 @@ class TbStatus(models.Model):
     tb_st_percentual_advance = models.CharField(max_length=5)
     tb_st_type_of_ctrl = models.IntegerField()
     tb_st_weitgh = models.FloatField()
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1223,7 +1223,7 @@ class TbSystemFlex(models.Model):
     tb_sf_name = models.CharField(max_length=10)
     tb_sf_id_os = models.IntegerField()
     tb_sf_rev = models.IntegerField()
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1236,7 +1236,7 @@ class TbSystemFlexTime(models.Model):
     tb_sft_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_sft_id_st')
     tb_sft_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_sft_id_sf')
     tb_sft_time_update = models.DateTimeField()
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1248,7 +1248,7 @@ class TbTool(models.Model):
     tb_tool_id = models.AutoField(primary_key=True)
     tb_tool_name = models.CharField(unique=True, max_length=100)
     tb_tool_desc = models.CharField(max_length=500)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1260,7 +1260,7 @@ class TbToolAccess(models.Model):
     tb_to_ac_id_cg = models.IntegerField()
     tb_to_ac_id_tool = models.ForeignKey(TbTool, models.DO_NOTHING, db_column='tb_to_ac_id_tool')
     tb_to_ac_id_acc = models.ForeignKey(TbAcess, models.DO_NOTHING, db_column='tb_to_ac_id_acc')
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1273,7 +1273,7 @@ class TbTypeOfCtrl(models.Model):
     tb_toc_id_os = models.IntegerField()
     tb_toc_tub = models.IntegerField()
     tb_toc_flex = models.IntegerField()
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1319,7 +1319,7 @@ class TbVaoLira(models.Model):
     tb_vl_vao_maximo = models.FloatField(blank=True, null=True)
     tb_vl_flecha_meio_vao = models.FloatField(blank=True, null=True)
     tb_vl_carga_em_cada_apoio = models.FloatField(blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1343,7 +1343,7 @@ class TbWorkSystemFlex(models.Model):
     tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
     tb_wsf_notes = models.TextField(blank=True, null=True)
     tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -1356,7 +1356,7 @@ class TbWorkload(models.Model):
     tb_wl_id_cg = models.IntegerField()
     tb_wl_id_per = models.ForeignKey(TbPeriod, models.DO_NOTHING, db_column='tb_wl_id_per')
     tb_wl_percent = models.FloatField()
-
+    objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
