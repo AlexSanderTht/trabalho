@@ -27,7 +27,7 @@ SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 DEBUG = True
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-359', 'mic-279']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 # Application definition
 INSTALLED_APPS = [
@@ -44,12 +44,13 @@ INSTALLED_APPS = [
     'django_windows_tools',
     'media',
     'a1hub',
-    'a1pro',
+    'eletrica',
     'documentacao',
     'engenharia',
     'flexibilidade',
     'geral',
     'intranet',
+    'tubulacao',
 ]
 
 MIDDLEWARE = [
