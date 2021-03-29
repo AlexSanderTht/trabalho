@@ -15,7 +15,7 @@ from requests.auth import HTTPBasicAuth
 from django.core.files.storage import FileSystemStorage
 from django.conf import settings
 
-from .ferramentas import Ferramentas
+from .utils import create_path
 
 
 
@@ -323,7 +323,7 @@ def get_tool_db(tool_name, csv=False, full=True):
     else:
         return None
     if csv:
-        base_dir = Ferramentas().create_path()
+        base_dir = create_path()
         file = ospath.join(base_dir, f'{tool_name}_data.csv')
         df.to_csv(file, index=False)
         return file

@@ -60,9 +60,3 @@ def zip_path(tmp):
             if os.path.isfile(file):
                 my_zip.write(file, arcname=os.path.join(path, os.path.basename(file)))
     return zip_file
-
-def ar(m):
-    if int(m) < 10:
-        return "0" + str(int(m))
-    else:
-        return str(m)

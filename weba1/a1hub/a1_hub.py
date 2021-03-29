@@ -1,7 +1,7 @@
 from pyodbc import connect
 from pandas import DataFrame
 from datetime import datetime, timedelta, date
-from .ferramentas import Ferramentas
+from documentacao.a1ferramentas_a1verify_log import ar
 from celery import shared_task, Task
 from .class_a1hub.class_work import Workload
 from numpy import busday_count
@@ -121,7 +121,7 @@ class A1Hub(Task):
                     if not(h): #Se não tem informação de horas
                         continue#horas = '08:00' # Vai para o próximo subordinado
                     else:
-                        horas = Ferramentas().ar(h[1].hour-h[0].hour + h[3].hour-h[2].hour) + ':00' # + ar((h[3].minute-h[2].minute) + (h[1].minute-h[0].minute)) #Formata a hora em string
+                        horas = ar(h[1].hour-h[0].hour + h[3].hour-h[2].hour) + ':00' # + ar((h[3].minute-h[2].minute) + (h[1].minute-h[0].minute)) #Formata a hora em string
                     for ficha in fichas_tempo: # Para cada ficha tempo
                         list_subs.append([self.dict_nomes[user[0]], self.dict_os[ficha[1]], str(ficha[2]),horas, str(ficha[0])])
                     list_work.append([self.dict_nomes[user[0]], user[1], horas])
