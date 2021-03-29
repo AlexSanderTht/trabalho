@@ -120,6 +120,7 @@
         }
 
         function bar_trigger() {
+            document.getElementById('agua-modal-task').style.display='none';
             let formData = new FormData($("#form")[0]);
             $.ajax({
                 type: "POST",
@@ -143,7 +144,7 @@
             });
         }
 
-        function selectedFolder(e) {
+        function selectedFolder(e, text_id) {
         var theFiles = e.target.files;
         var files = '';
         for (var i=0; i < theFiles.length; i++)
@@ -155,7 +156,7 @@
                 }
                 else if (i == theFiles.length-1)
                 {
-                    files += i+theFiles[i].name;
+                    files += theFiles[i].name;
                 }
 
                 else
@@ -164,9 +165,9 @@
                 }
             }
         if (1) {
-            $(`#text-folder`).text("pasta de materiais: " + files);
+            $(`#${text_id}`).text("selecionados: " + files);
           } else {
-            $(`#text-folder`).innerHTML = "Selecione os materiais.";
+            $(`#${text_id}`).innerHTML = "Selecione os arquivos.";
         }
         }
 
