@@ -206,12 +206,12 @@ class TbCargos(models.Model):
 
 class TbCgContrato(models.Model):
     tb_cg_c_id = models.AutoField(primary_key=True)
-    tb_cg_c_id_cg = models.IntegerField()#models.ForeignKey('TbCadastroGeral', models.DO_NOTHING, db_column='tb_cg_c_id_cg')
+    tb_cg_c_id_cg = models.ForeignKey('TbCadastroGeral', models.DO_NOTHING, db_column='tb_cg_c_id_cg')
     tb_cg_c_id_pj = models.ForeignKey('TbPessoaJuridica', models.DO_NOTHING, db_column='tb_cg_c_id_pj')
     tb_cg_c_id_un_neg = models.ForeignKey('TbUnidadeNegocio', models.DO_NOTHING, db_column='tb_cg_c_id_un_neg')
     tb_cg_c_id_area = models.ForeignKey('TbAreas', models.DO_NOTHING, db_column='tb_cg_c_id_area')
     tb_cg_c_id_funcao = models.ForeignKey('TbFuncoes', models.DO_NOTHING, db_column='tb_cg_c_id_funcao')
-    tb_cg_c_id_cg_gestor = models.IntegerField()#models.ForeignKey('TbCadastroGeral', models.DO_NOTHING, db_column='tb_cg_c_id_cg_gestor')
+    tb_cg_c_id_cg_gestor = models.ForeignKey('TbCadastroGeral', models.DO_NOTHING, db_column='tb_cg_c_id_cg_gestor', related_name='tb_cg_gestor_id')
     tb_cg_c_id_modalidade = models.ForeignKey('TbModalidade', models.DO_NOTHING, db_column='tb_cg_c_id_modalidade')
     tb_cg_c_gerente_projeto = models.IntegerField()
     tb_cg_c_controle_contrato = models.IntegerField()
