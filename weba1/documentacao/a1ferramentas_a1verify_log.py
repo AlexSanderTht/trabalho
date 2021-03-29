@@ -12,14 +12,17 @@ from os import listdir
 from datetime import datetime
 from celery import shared_task
 
+
 def form_h(h):
     return ar(h.split(':')[0]) + ':' + ar(h.split(':')[1])
+
 
 def ar(m):
     if int(m) < 10:
         return "0" + str(int(m))
     else:
         return str(m)
+
 
 def inter_h(entrada, saida):
     """
@@ -51,6 +54,7 @@ def inter_h(entrada, saida):
 
     h_dia = ar(hora) + ":" + ar(minu)
     return h_dia, int(hora), int(minu)
+
 
 def cad_dia():
     """
@@ -241,6 +245,7 @@ def cad_dia():
     print(toc)
     conn.commit()
     conn.close()
+
 
 @shared_task(bind=True,name='weba1.a1ferramentas_a1_verify_pnc.task_verify_pnc')
 def task_verify_pnc(self):

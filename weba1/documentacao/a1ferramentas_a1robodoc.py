@@ -32,9 +32,9 @@ from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 
-from a1hub.ferramentas import Ferramentas
+from ..a1hub.ferramentas import Ferramentas
 from .a1ferramentas_a1verify import A1Verify
-from a1hub.models import  new_report, new_document, update_report, verify_doc_version, ProgressTask
+from .utils import new_report, new_document, update_report, verify_doc_version, ProgressTask
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'

@@ -1,5 +1,26 @@
 from django.db import models
-from ..a1hub.models import TbReports
+from ..a1hub.models import TbRegisters
+from django_celery_results.models import TaskResult
+from django.core.files.storage import FileSystemStorage
+from django.conf import settings
+from os import path as ospath
+
+fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templates'))
+
+
+class TbReports(models.Model):
+    register_id = models.ForeignKey(TbRegisters, on_delete=models.CASCADE)
+    report_time = models.DateTimeField()
+    report_duration = models.DurationField(null=True)
+    report_length = models.IntegerField(null=True)
+    report_ratio_ok = models.FloatField(null=True)  # Documento foi processado com sucesso e não foram encontrados erros
+    report_ratio_error = models.FloatField(null=True)#Documento foi processado com sucesso e erros foram encontrados
+    report_ratio_fail = models.FloatField(null=True)#Documento não foi processado por falha no programa
+    report_environment = models.CharField(max_length=30)
+    report_path = models.CharField(max_length=250, default="C:/Temp", editable=True) #Armazena o caminho completo para a pasta dos relatórios
+    task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
+    report_user = models.CharField(max_length=50)
+    report_desc = models.CharField(max_length=20)
 
 
 class TbDocuments(models.Model):
@@ -29,12 +50,6 @@ class TbListDoc(models.Model):
     list_doc_date = models.DateField()  # Data da gr
     list_doc_auth = models.CharField(max_length=50)  # Author do documento
 
-
-class TbErrors(models.Model):
-    document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
-    error_desc = models.CharField(max_length=250)
-    error_item = models.IntegerField()
-    error_expected_value = models.CharField(max_length=100)
 
 
 class TbTipoItem(models.Model):
@@ -115,4 +130,3 @@ class TbProjects(models.Model):
     """
     projeto_nome = models.CharField(max_length=50)  # Nome do projeto. Ex: WestRock né
     projeto_cod = models.IntegerField()  # Código do projeto. Ex: 30084
-

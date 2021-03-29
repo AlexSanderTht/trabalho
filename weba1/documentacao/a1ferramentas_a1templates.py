@@ -11,8 +11,8 @@ from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 from ldap3 import Server, Connection
 
-from a1hub.models import cad_templates
-from a1hub.ferramentas import Ferramentas
+from .utils import cad_templates
+from ..a1hub.ferramentas import Ferramentas
 from .a1ferramentas_a1verify import converte
 
 
