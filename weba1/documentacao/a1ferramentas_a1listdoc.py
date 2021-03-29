@@ -29,10 +29,10 @@ from celery_progress.backend import ProgressRecorder #Permite emular a barra de 
 from django.utils import timezone
 from celery import shared_task
 
-from a1hub.models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report, cons_week_err
+from .utils import list_doc_cons, ProgressTask, list_doc_cad, new_document, new_report, update_report, cons_week_err
 
 
-versao = "ListDoc v2.8.1 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.9.0 - WEB" # Novidade: Reestruturação em forma de app pelo branch Weba1 2.5.1
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):

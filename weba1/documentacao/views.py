@@ -3,14 +3,15 @@ from django.shortcuts import render, redirect
 from pyodbc import connect
 from django.views import View
 
-from a1hub.views import verify_user, upload
+from ..a1hub.views import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos
-from a1hub.models import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, TbTemplates)
+from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, TbTemplates)
 
 from datetime import datetime
 from json import loads
+
 
 class RoboDoc(View):
     def get(self, request):

@@ -11,8 +11,8 @@ from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 from ldap3 import Server, Connection
 
-from a1hub.models import cad_templates
-from engenharia.convertdocs import convert_pdf_jpeg
+from .utils import cad_templates
+from ..a1hub.ferramentas import Ferramentas
 from .a1ferramentas_a1verify import converte
 
 
@@ -23,9 +23,9 @@ def cria_template(self,ambiente, os, path, nome, user, tipo_item,disciplina):
     """
     if '.dwg' in path:
         pdf = converte(path)  # Converte o dwg enviado para pdf e depois para imagem
-        img_template = convert_pdf_jpeg(pdf[0],True)  # Converte o primeiro arquivo para jpeg
+        img_template = Ferramentas().convert_pdf_jpeg(pdf[0],True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in path:
-        img_template = convert_pdf_jpeg(path,True)  # Converte para arquivo jpeg
+        img_template = Ferramentas().convert_pdf_jpeg(path,True)  # Converte para arquivo jpeg
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
     temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\media\templates'))  # Local de salvamento do template

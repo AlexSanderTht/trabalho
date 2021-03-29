@@ -1,6 +1,6 @@
 from django.urls import path
 from .views import ListDoc, RoboDoc, ListDocDash, RobodocDash, UpTemplate, UpTemplateEnv, CadTemplates
-from a1hub.views import DownLoad
+from ..a1hub.views import DownLoad
 
 urlpatterns = [
     path('', DownLoad.as_view(), name='download'),
