@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'engenharia',
     'flexibilidade',
     'geral',
+    'intranet',
 ]
 
 MIDDLEWARE = [
@@ -89,7 +90,31 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
+    },
+    'a1hub_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1hub',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306'
+    },
+    'a1pro_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1pro',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306'
+    },
+    'intranet_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_intranet',
+        'USER': 'root',
+        'PASSWORD': 'lembrei',
+        'HOST': 'devel.a1.ind.br',
+        'PORT': '3306'
+    },
 }
 
 
@@ -183,3 +208,5 @@ CELERY_BEAT_SCHEDULE = {
 
     }
 }
+
+DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
