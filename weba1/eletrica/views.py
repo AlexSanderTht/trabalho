@@ -6,6 +6,7 @@ Created on Mon Mar  9 16:59:22 2020
 """
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
+from django.views import View
 from json import loads, dumps
 from .tables import Table
 

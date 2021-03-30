@@ -2,7 +2,7 @@ from win32com.client import Dispatch
 from os import listdir, path as ospath
 from PyPDF2 import PdfFileWriter, PdfFileReader
 from celery import shared_task
-from a1hub.ferramentas import Ferramentas
+from a1hub.utils import create_path, zip_path
 from celery_progress.backend import ProgressRecorder
 from pdf2image import convert_from_path
 
@@ -31,7 +31,7 @@ def dxf_to_dwg(self, path):
     dsapp = Dispatch('DraftSight.Application')
     dsapp.Visible = True
     c = 0
-    tmp = Ferramentas().create_path()
+    tmp = create_path()
     list_dir, path = path_format(path)
     progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     for file in list_dir:
@@ -45,7 +45,7 @@ def dxf_to_dwg(self, path):
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
         c += 1
         progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
-    zip_file = Ferramentas().zip_path(tmp)
+    zip_file = zip_path(tmp)
     return zip_file
 
 
@@ -56,7 +56,7 @@ def dwg_to_pdf(self, path):
     dsapp = Dispatch('DraftSight.Application')
     dsapp.Visible = True
     c = 0
-    tmp = Ferramentas().create_path()
+    tmp = create_path()
     list_dir, path = path_format(path)
     progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     for file in list_dir:
@@ -84,7 +84,7 @@ def dwg_to_pdf(self, path):
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
         c += 1
         progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
-    zip_file = Ferramentas().zip_path(tmp)
+    zip_file = zip_path(tmp)
     return zip_file
 
 
@@ -106,11 +106,11 @@ def pdf_merge(self, path):
         c+=1
         progress_recorder.set_progress(c, len(list_dir), 'Criando arquivo agrupado')
     progress_recorder.set_progress(0, 1, 'Salvando arquivo')
-    tmp = Ferramentas().create_path()
+    tmp = create_path()
     file_out = ospath.join(tmp, 'pdf_merged.pdf')
     with open(file_out, 'wb') as fh:  # Cria o book na pasta
         book.write(fh)
-    zip_file = Ferramentas().zip_path(tmp)
+    zip_file = zip_path(tmp)
     progress_recorder.set_progress(1, 1, 'Salvando arquivo')
     return zip_file
 

@@ -27,7 +27,7 @@ SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 DEBUG = True
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-359', 'mic-279']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 # Application definition
 INSTALLED_APPS = [
@@ -44,11 +44,13 @@ INSTALLED_APPS = [
     'django_windows_tools',
     'media',
     'a1hub',
-    'a1pro',
+    'eletrica',
     'documentacao',
     'engenharia',
     'flexibilidade',
     'geral',
+    'intranet',
+    'tubulacao',
 ]
 
 MIDDLEWARE = [
@@ -90,7 +92,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
     },
-    'PROPOSTA_02': {
+    'PROPOSTA_02': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'a1sys',
         'USER': 'root',
@@ -105,6 +107,30 @@ DATABASES = {
         'PASSWORD': 'a1listadcspw',
         'HOST': 'a1flx.a1.ind.br',
         'PORT': '3306',
+    },
+    'a1hub_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1hub',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306'
+    },
+    'a1pro_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1pro',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306'
+    },
+    'intranet_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_intranet',
+        'USER': 'root',
+        'PASSWORD': 'lembrei',
+        'HOST': 'devel.a1.ind.br',
+        'PORT': '3306'
     }
 }
 
@@ -199,3 +225,5 @@ CELERY_BEAT_SCHEDULE = {
 
     }
 }
+
+DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]

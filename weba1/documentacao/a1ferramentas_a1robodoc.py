@@ -32,7 +32,7 @@ from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 
-from a1hub.ferramentas import Ferramentas
+from a1hub.utils import create_path
 from .a1ferramentas_a1verify import A1Verify
 from .utils import new_report, new_document, update_report, verify_doc_version, ProgressTask
 
@@ -162,7 +162,7 @@ class Robodoc(ProgressTask):
             request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             # Faz o download dos arquivos
-            self.path = Ferramentas().create_path()
+            self.path = create_path()
             for request in [request1, request2]:
                 if request.reason == 'OK':
                     response = request.json()

@@ -42,12 +42,12 @@
             <div class="form-group">
 
                 <button type="button" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')"> Escolher</button>
-                <input type="file" id="anterior" hidden="hidden"  onchange="selectedFolder(event, this.name)" name="anterior" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
+                <input type="file" id="anterior" hidden="hidden"  onchange="selectedFolder(event, 'text-anterior')" name="anterior" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
                 <span id = "text-anterior"  class= "label-style"> Selecione a pasta da revisão anterior:</span>
                 <br>
                 <br>
                 <button type="button" style="background-color:#ffbe47;" id="bot-atual" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('atual')"> Escolher</button>
-                <input type="file" id="atual" hidden="hidden"  onchange="selectedFolder(event, this.name)" name="atual" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
+                <input type="file" id="atual" hidden="hidden"  onchange="selectedFolder(event, 'text-atual')" name="atual" webkitdirectory mozdirectory msdirectory odirectory directory multiple />
                 <span id = "text-atual"  class= "label-style"> Selecione a pasta da revisão atual:</span>
             </div>
             <div class="row">
