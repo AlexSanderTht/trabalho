@@ -791,7 +791,6 @@ class TbOhead(models.Model):
 
     objects: models.Manager()
     class Meta:
-
         app_label = 'intranet'
         managed = False
         db_table = 'tb_ohead'

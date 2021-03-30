@@ -1,10 +1,10 @@
-from django.db import models
-from django_celery_results.models import TaskResult
+
 from django.core.files.storage import FileSystemStorage
-from django.conf import settings
+from django.db import models
+from tubulacao.models import TbPipePart
+from a1hub.models import TbServiceOrder
 from os import path as ospath
-
-
+from weba1 import settings
 fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templates'))
 
 
@@ -28,7 +28,7 @@ class TbReports(models.Model):
     report_ratio_fail = models.FloatField(null=True)#Documento não foi processado por falha no programa
     report_environment = models.CharField(max_length=30)
     report_path = models.CharField(max_length=250, default="C:/Temp", editable=True) #Armazena o caminho completo para a pasta dos relatórios
-    task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
+    #task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=20)
 
@@ -151,8 +151,8 @@ class TbProjects(models.Model):
 
 class TbGreendocs(models.Model):
     tb_gd_id = models.AutoField(primary_key=True)
-    tb_gd_id_pp = models.ForeignKey('TbPipePart', models.DO_NOTHING, db_column='tb_gd_id_pp', blank=True, null=True)
-    tb_gd_id_os = models.IntegerField()
+    tb_gd_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_gd_id_pp', blank=True, null=True)
+    tb_gd_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_gd_id_so')
     tb_gd_rev = models.IntegerField()
     tb_gd_doc_num = models.CharField(unique=True, max_length=50)
     tb_gd_tag = models.CharField(max_length=50, blank=True, null=True)
@@ -161,6 +161,7 @@ class TbGreendocs(models.Model):
     tb_gd_acti = models.CharField(max_length=30, blank=True, null=True)
     tb_gd_time = models.DateTimeField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False

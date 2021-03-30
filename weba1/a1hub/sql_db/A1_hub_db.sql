@@ -1,8 +1,11 @@
 CREATE DATABASE IF NOT EXISTS db_a1hub;
 use db_a1hub;
+
+
+
 CREATE TABLE IF NOT EXISTS tb_list_pipe (
 	tb_lp_id INT NOT NULL AUTO_INCREMENT,
-	tb_lp_id_os INT NOT NULL,
+	tb_lp_id_so INT NOT NULL,
 	tb_lp_pid_no VARCHAR(40) NOT NULL,
 	tb_lp_tag_pipe VARCHAR(40) NOT NULL,
 	tb_lp_material VARCHAR(50),
@@ -17,7 +20,8 @@ CREATE TABLE IF NOT EXISTS tb_list_pipe (
 	tb_lp_sub_div_2 VARCHAR(100),
 	tb_lp_sub_div_3 VARCHAR(100),
 	PRIMARY KEY(tb_lp_id),
-	UNIQUE KEY(tb_lp_pid_no,tb_lp_tag_pipe, tb_lp_id_os)
+	UNIQUE KEY(tb_lp_pid_no,tb_lp_tag_pipe, tb_lp_id_so),
+	FOREIGN KEY (tb_lp_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_status(
@@ -35,14 +39,15 @@ CREATE TABLE IF NOT EXISTS tb_status(
 CREATE TABLE IF NOT EXISTS  tb_pipe_main (
 	tb_pm_id INT NOT NULL AUTO_INCREMENT,
 	tb_pm_id_lp INT,
-	tb_pm_id_os INT NOT NULL,
+	tb_pm_id_so INT NOT NULL,
 	tb_pm_area CHAR (4) NOT NULL,
 	tb_pm_fluid CHAR (3) NOT NULL,
 	tb_pm_sequential CHAR (4) NOT NULL,
 	tb_pm_type CHAR(1),
 	PRIMARY KEY(tb_pm_id),
-	UNIQUE KEY(tb_pm_area,tb_pm_fluid,tb_pm_sequential,tb_pm_type, tb_pm_id_os),
-	FOREIGN KEY (tb_pm_id_lp) REFERENCES tb_list_pipe (tb_lp_id)
+	UNIQUE KEY(tb_pm_area,tb_pm_fluid,tb_pm_sequential,tb_pm_type, tb_pm_id_so),
+	FOREIGN KEY (tb_pm_id_lp) REFERENCES tb_list_pipe (tb_lp_id),
+	FOREIGN KEY (tb_pm_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_pipe_part(
@@ -74,10 +79,12 @@ CREATE TABLE IF NOT EXISTS  tb_pipe_part_time(
 
 CREATE TABLE IF NOT EXISTS  tb_name_arc(
 	tb_na_id INT NOT NULL AUTO_INCREMENT,
-	tb_na_id_os INT NOT NULL,
+	tb_na_id_so INT NOT NULL,
 	tb_na_name VARCHAR(100) NOT NULL,
 	PRIMARY KEY(tb_na_id),
-	UNIQUE KEY(tb_na_name, tb_na_id_os)
+	UNIQUE KEY(tb_na_name, tb_na_id_so),
+	FOREIGN KEY (tb_na_id_so) REFERENCES tb_service_order(tb_so_id)
+
 );
 
 #--########################################## flex #####################################
@@ -85,10 +92,11 @@ CREATE TABLE IF NOT EXISTS  tb_name_arc(
 CREATE TABLE IF NOT EXISTS  tb_system_flex(
 	tb_sf_id INT NOT NULL AUTO_INCREMENT,
 	tb_sf_name VARCHAR(10) NOT NULL,
-	tb_sf_id_os INT NOT NULL,
+	tb_sf_id_so INT NOT NULL,
 	tb_sf_rev INT NOT NULL,
 	PRIMARY KEY(tb_sf_id),
-	UNIQUE KEY(tb_sf_name, tb_sf_id_os, tb_sf_rev)
+	UNIQUE KEY(tb_sf_name, tb_sf_id_so, tb_sf_rev),
+	FOREIGN KEY (tb_sf_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_pipe_flex(
@@ -144,7 +152,7 @@ CREATE TABLE IF NOT EXISTS  tb_system_flex_time(
 CREATE TABLE IF NOT EXISTS tb_greendocs(
 	tb_gd_id INT NOT NULL AUTO_INCREMENT,
 	tb_gd_id_pp INT,
-	tb_gd_id_os INT NOT NULL,
+	tb_gd_id_so INT NOT NULL,
 	tb_gd_rev INT NOT NULL,
 	tb_gd_doc_num VARCHAR(50) NOT NULL,
 	tb_gd_tag VARCHAR(50),
@@ -154,7 +162,8 @@ CREATE TABLE IF NOT EXISTS tb_greendocs(
 	tb_gd_time DATETIME,
 	PRIMARY KEY(tb_gd_id),
 	FOREIGN KEY (tb_gd_id_pp) REFERENCES tb_pipe_part(tb_pp_id),
-	UNIQUE KEY(tb_gd_doc_num)
+	UNIQUE KEY(tb_gd_doc_num),
+	FOREIGN KEY (tb_gd_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_lmt(
@@ -173,21 +182,23 @@ CREATE TABLE IF NOT EXISTS tb_lmt(
 
 CREATE TABLE IF NOT EXISTS  tb_encode(
 	tb_enc_id INT NOT NULL AUTO_INCREMENT,
-	tb_enc_id_os INT NOT NULL,
+	tb_enc_id_so INT NOT NULL,
 	tb_enc_area_name VARCHAR(100) NOT NULL,
 	tb_enc_encode CHAR(4) NOT NULL,
 	tb_enc_area_num CHAR(4) NOT NULL,
 	PRIMARY KEY(tb_enc_id),
-	UNIQUE KEY(tb_enc_id_os, tb_enc_area_name, tb_enc_encode, tb_enc_area_num)
+	UNIQUE KEY(tb_enc_id_so, tb_enc_area_name, tb_enc_encode, tb_enc_area_num),
+	FOREIGN KEY (tb_enc_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_type_of_ctrl(
 	tb_toc_id INT NOT NULL AUTO_INCREMENT,
-	tb_toc_id_os INT NOT NULL,
+	tb_toc_id_so INT NOT NULL,
 	tb_toc_tub INT NOT NULL,
 	tb_toc_flex INT NOT NULL,
 	PRIMARY KEY(tb_toc_id),
-	UNIQUE KEY(tb_toc_id_os, tb_toc_tub, tb_toc_flex)
+	UNIQUE KEY(tb_toc_id_so, tb_toc_tub, tb_toc_flex),
+	FOREIGN KEY (tb_toc_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_period(
@@ -200,24 +211,26 @@ CREATE TABLE IF NOT EXISTS  tb_period(
 
 CREATE TABLE IF NOT EXISTS  tb_workload(
 	tb_wl_id INT NOT NULL AUTO_INCREMENT,
-	tb_wl_id_os INT NOT NULL,
+	tb_wl_id_so INT NOT NULL,
 	tb_wl_id_cg INT NOT NULL,
 	tb_wl_id_per INT NOT NULL,
 	tb_wl_percent FLOAT NOT NULL,
 	PRIMARY KEY(tb_wl_id),
-	UNIQUE KEY(tb_wl_id_os, tb_wl_id_cg, tb_wl_id_per, tb_wl_percent),
-	FOREIGN KEY (tb_wl_id_per) REFERENCES tb_period(tb_per_id)
+	UNIQUE KEY(tb_wl_id_so, tb_wl_id_cg, tb_wl_id_per, tb_wl_percent),
+	FOREIGN KEY (tb_wl_id_per) REFERENCES tb_period(tb_per_id),
+	FOREIGN KEY (tb_wl_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_pendency(
 	tb_pd_id INT NOT NULL AUTO_INCREMENT,
-	tb_pd_id_os INT NOT NULL,
+	tb_pd_id_so INT NOT NULL,
 	tb_pd_id_area INT NOT NULL,
 	tb_pd_id_pp INT,
 	tb_pd_id_sf INT,
 	tb_pd_id_cg INT NOT NULL,
 	PRIMARY KEY(tb_pd_id),
-	UNIQUE KEY(tb_pd_id_os, tb_pd_id_area, tb_pd_id_pp, tb_pd_id_sf, tb_pd_id_cg)
+	UNIQUE KEY(tb_pd_id_so, tb_pd_id_area, tb_pd_id_pp, tb_pd_id_sf, tb_pd_id_cg),
+	FOREIGN KEY (tb_pd_id_so) REFERENCES tb_service_order(tb_so_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_pendency_time(

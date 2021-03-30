@@ -1,11 +1,11 @@
-import weba1.intranet.models as Table_int
+from intranet.models import TbCadastroGeral
 from django.db.models import Q
 
 class Person:
 
     def __init__(self, cpf):
         self.__data = {'tb_cg_cpf': cpf, 'tb_cg_nome':'NULL', 'tb_cg_iniciais':'NULL', 'tb_cg_id_login':'NULL'}
-        self.__cg = Table_int.TbCadastroGeral(tb_cg_cpf=cpf)
+        self.__cg = TbCadastroGeral.objects.filter(tb_cg_cpf=cpf)
         self.id = self.__cg.tb_cg_id
         self.cpf = cpf
 
@@ -22,13 +22,13 @@ class Person:
     @staticmethod
     def initials_to_cpf(initials, login):
 
-        tb_cadastro_geral = Table_int.TbCadastroGeral.objects.filter(tb_cg_initials=initials)
+        tb_cadastro_geral = TbCadastroGeral.objects.filter(tb_cg_initials=initials)
         cpf = tb_cadastro_geral.tb_cg_cpf
         if not cpf:
             if '.' in login:
                 login_split = login.split('.')
 
-                tb_cadastro_geral = Table_int.TbCadastroGeral.objects.filter(Q(tb_cg_nome__contains=login_split[0]) & Q(tb_cg_nome__contains=login_split[1]))
+                tb_cadastro_geral = TbCadastroGeral.objects.filter(Q(tb_cg_nome__contains=login_split[0]) & Q(tb_cg_nome__contains=login_split[1]))
                 cpf = tb_cadastro_geral.tb_cg_cpf
                 if not cpf:
                     return (login_split[0].capitalize() + ' ' + login_split[1].capitalize(),False)
