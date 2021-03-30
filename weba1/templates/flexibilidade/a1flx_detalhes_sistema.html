@@ -1,0 +1,79 @@
+
+{%extends 'base.html'%}
+
+{% load static %}
+
+{%block 'titulo'%}Detalhes do Sistema - {{ InfoImports_records.os }} - {{ InfoImports_records.sistema }} - {{ InfoImports_records.revisão }} {%endblock%}
+
+{%block 'conteudo' %}
+
+        
+      
+
+       
+
+        <div class="col-lg-7 mx-auto">
+            <div class="bg-white rounded-lg shadow-sm p-5">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                        <div>
+                        <div class="dochead"> 
+                           <span class="dhead">
+                                Detalhes sistema -  {{ InfoImports_records.os }} - {{ InfoImports_records.sistema }} - {{ InfoImports_records.revisão }} 
+                           </span>
+                         </div>
+                        <br/>
+                         <div class="document">
+                            <div class="docheadFilho">
+                                <span class="dheadFilho">Modelo 3D</span>
+                            </div>
+                            <div class="dcontent">
+                                Visualização 3D do modelo de cálculo, contendo informações gerais #melhorar texto.
+                                Sed imperdiet vestibulum nisi. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Vestibulum sollicitudin, ante molestie varius blandit, nibh mauris tincidunt diam, non lacinia mi enim sed nibh. Mauris eu nunc purus.
+                            </div>
+                            <div class="BotaoInfDireito" align="right">
+                                <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location.href='/MostrarModelo3D/{{InfoImports_records.os}}/{{InfoImports_records.sistema}}/{{InfoImports_records.revisão}}'">Acessar</button>
+                            </div>
+                           </br>
+                         </div>
+
+                            <br/>
+                            <div class="document">
+                            <div class="docheadFilho">
+                                <span class="dheadFilho">Informações do Cálculo</span>
+                            </div>
+                            <div class="dcontent">
+                              Sed ac finibus turpis, vel porta felis. Cras accumsan urna non velit pretium, non tincidunt nunc dapibus. Maecenas vitae nunc turpis. Quisque mattis iaculis elit, at vehicula ante eleifend eget. Nam aliquam interdum nibh. Aenean suscipit cursus laoreet. Aliquam erat volutpat. Proin sit amet ligula iaculis felis placerat ullamcorper vitae et velit. Proin molestie metus a metus accumsan dictum. 
+                            </div>
+                        
+                           </br>
+                         </div>
+
+                         
+
+               
+               
+
+                           
+                        </div>
+                    </div>        
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mx-auto">
+            <div class="bg-white rounded-lg shadow-sm p-5">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                        <div id="ResultadoPesquisa">
+                        </div>
+                    </div>        
+                </div>
+            </div>
+        </div>
+
+  
+    <link rel="stylesheet" href="{% static "css/a1flx.css" %}"/>
+      
+
+{%endblock%}

@@ -8,3 +8,4 @@ urlpatterns = [
     path('hub_dash/', a1_hub_dash, name='a1hub_dash'),
     path('hub_powerbi/', a1_hub_powerbi, name='a1hub_powerbi')
 ]
+|

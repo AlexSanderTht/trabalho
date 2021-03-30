@@ -17,6 +17,7 @@ from django.db.models.query import QuerySet
 
 from .utils import create_path
 
+
 class Query:
     def __init__(self, app, table):
         """
