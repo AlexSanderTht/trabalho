@@ -147,3 +147,21 @@ class TbProjects(models.Model):
     """
     projeto_nome = models.CharField(max_length=50)  # Nome do projeto. Ex: WestRock né
     projeto_cod = models.IntegerField()  # Código do projeto. Ex: 30084
+
+
+class TbGreendocs(models.Model):
+    tb_gd_id = models.AutoField(primary_key=True)
+    tb_gd_id_pp = models.ForeignKey('TbPipePart', models.DO_NOTHING, db_column='tb_gd_id_pp', blank=True, null=True)
+    tb_gd_id_os = models.IntegerField()
+    tb_gd_rev = models.IntegerField()
+    tb_gd_doc_num = models.CharField(unique=True, max_length=50)
+    tb_gd_tag = models.CharField(max_length=50, blank=True, null=True)
+    tb_gd_cod = models.CharField(max_length=30, blank=True, null=True)
+    tb_gd_status = models.CharField(max_length=30, blank=True, null=True)
+    tb_gd_acti = models.CharField(max_length=30, blank=True, null=True)
+    tb_gd_time = models.DateTimeField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_greendocs'

@@ -14,8 +14,8 @@ class UploadForm(forms.ModelForm):
             "os": "OS",
             "sistema": "Sistema",
             "revisao": "Revisão"
-
         }
+
     def __init__(self, *args, **kwargs):
         super(UploadForm, self).__init__(*args, **kwargs)
         self.fields['image'].required = False

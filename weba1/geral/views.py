@@ -2,7 +2,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.views import View
 
-from a1hub.views import verify_user, upload
+from a1hub.utils import verify_user, upload
 from .a1ferramentas_a1rev import rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 

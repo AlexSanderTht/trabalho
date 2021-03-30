@@ -1,7 +1,5 @@
 from celery import shared_task
-from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
-from time import sleep
 from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
 from pytz import timezone as tmz

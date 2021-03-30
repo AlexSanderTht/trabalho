@@ -26,20 +26,20 @@ route.register('RetornarOutputHangers', RetornarOutputHangers, 'A1FLXDjang')
 
 urlpatterns = [
     # POSPOSTA 01
-    path('app/flexibilidade/calc/', A1FlexCalc, name='a1flex'),
-    path('app/flexibilidade/vao/', A1FlexVao, name='flex_vao'),
-    path('app/flexibilidade/lira/', A1FlexLira, name='flex_lira'),
-    path('app/flexibilidade/rigidez/', A1FlexRigidez, name='flex_rigidez'),
-    path('app/flexibilidade/dil/', A1FlexDil, name='flex_dil'),
-    path('app/flexibilidade/sup/', A1FlexSup, name='flex_sup'),
+    path('calc/', A1FlexCalc.as_view(), name='a1flex'),
+    path('vao/', A1FlexVao.as_view(), name='flex_vao'),
+    path('lira/', A1FlexLira.as_view(), name='flex_lira'),
+    path('rigidez/', A1FlexRigidez.as_view(), name='flex_rigidez'),
+    path('dil/', A1FlexDil.as_view(), name='flex_dil'),
+    path('sup/', A1FlexSup.as_view(), name='flex_sup'),
     # PROPOSTA 02
-    path('app/flexibilidade/editar/<int:sistema_id>/', A1FlexEditar, name='editar'),
-    path('app/flexibilidade/atualizar/', A1FlexAtualizar, name='atualizar'),
+    path('editar/<int:sistema_id>/', A1FlexEditar.as_view(), name='editar'),
+    path('atualizar/', A1FlexAtualizar.as_view(), name='atualizar'),
     # PROPOSTA 03
-    path('app/flexibilidade/PesquisarSistemas/', A1FlexPesquisarSistemas, name='PesquisarSistemas'),
-    path('app/flexibilidade/PesquisarSistemas/', include(route.urls)),
-    path('app/flexibilidade/UploadModelo/', include(route.urls)),
-    path('app/flexibilidade/DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema, name='DetalhesSistema'),
-    path('app/flexibilidade/MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D, name='MostrarModelo3D'),
-    path('app/flexibilidade/UploadModelo/', A1FlexUploadModelo, name='UploadModelo')
+    path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
+    path('PesquisarSistemas/', include(route.urls)),
+    path('UploadModelo/', include(route.urls)),
+    path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema.as_view(), name='DetalhesSistema'),
+    path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D'),
+    path('UploadModelo/', A1FlexUploadModelo.as_view(), name='UploadModelo')
 ]

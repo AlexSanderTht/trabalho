@@ -1,21 +1,19 @@
 # Importações do Django
 from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
-from django.core.files.storage import FileSystemStorage
 from django_celery_results.models import TaskResult
 from django.views import View
 
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
 from json import loads, dumps
-from ldap3 import Server, Connection
 from os import path as ospath
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from .task_test import go_to_sleep
-from .utils import create_path
+from .utils import create_path, verify_user
 
 class Test(View):
     def get(self, request):
@@ -30,73 +28,6 @@ class Test(View):
             return JsonResponse({'test': 'abc'})
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-
-def upload(path):
-    """
-    Realiza o upload dos arquivos para a pasta temporária.
-
-    Parameters
-    ----------
-    path: list
-        Lista com django files.
-
-    Returns
-    -------
-    tmp : str
-        Caminho da pasta temporária, ou caminho do arquivo se só existir 1.
-
-    """
-    if not path:
-        return None
-    elif type(path) != list:
-        path = [path]
-    if len(path) == 1:
-        is_file = True
-    else:
-        is_file = False
-    # Cria a pasta temporária.
-    tmp = create_path()
-    fs = FileSystemStorage(location=tmp)
-    # Salva os arquivos localmente.
-    for file in path:
-        fs.save(file.name, file)
-        if is_file:
-            tmp = ospath.join(tmp, file.name)
-    return tmp
-
-
-def verify_user(requests):
-    # (fulano.tal, Fulano de Tal, geral)
-    username = requests.session.get('username')
-    password = requests.session.get('password')
-    if username and password:
-        server = Server('ad.a1.ind.br', 3268)
-        conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
-        if not conn.bind():
-            conn.unbind()
-            return None
-        else:
-            # user:a1ferramentas
-            conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
-                              'Jo2e5jhnzbgMzKSzN4rw')
-            conn.bind()
-            # Verifica qual o grupo do usuário.
-            for group in ('sea', 'doc', 'geral'):
-                if conn.search(
-                        search_base='DC=ad,DC=a1,DC=ind,DC=br',
-                        search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
-                        attributes=['cn', 'displayName', 'memberOf']
-                ):
-                    break
-            # Obtém as informações da pessoa.
-            conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
-                        attributes=['cn', 'displayName', 'memberOf', 'initials', 'uidNumber'])
-            dict_ldap = conn.entries[0].entry_attributes_as_dict
-            user_info = (
-            username, dict_ldap['displayName'][0], group, dict_ldap['initials'][0], dict_ldap['uidNumber'][0])
-            conn.unbind()
-            return user_info
-    return ''
 
 def bar(requests):
     task = go_to_sleep.delay(5,2)
@@ -201,10 +132,11 @@ class A1HubWorkload(View):
         return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
-def a1_hub_workload_wl(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):  # Autoriza por grupo
-        if requests.method == 'POST':
+class A1HubWorkloadWL(View):
+    def post(self, requests):
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):  # Autoriza por grupo
+
             if requests.POST.getlist('limpar'):  # Se na lista do post temos o atribulo 'limpar', continua
                 dados = loads(requests.POST.get('limpar'))['remover']  # Recebe os dados
                 if not (requests.session.get('context')):  # Se não houver registro da semana inicial
@@ -228,8 +160,7 @@ def a1_hub_workload_wl(requests):
                 dados = loads(requests.POST.get('dict_wl'))['id_cg']  # decodifica o json recebido em dict_wl
                 Workload.insere_horas(dados[3], dados[0], dados[2], datetime.now().year, dados[1])  # Cadastra no banco de workloads
 
-    return render(requests, 'a1hub/a1hub_workload.html')
-
+        return render(requests, 'a1hub/a1hub_workload.html')
 
 
 class A1HubDash(View):

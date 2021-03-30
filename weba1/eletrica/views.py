@@ -10,7 +10,7 @@ from django.views import View
 from json import loads, dumps
 from .tables import Table
 
-from a1hub.views import verify_user, upload
+from a1hub.utils import verify_user, upload
 
 def a1pro_list_options(requests):
     """

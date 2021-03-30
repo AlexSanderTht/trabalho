@@ -27,7 +27,7 @@ SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 DEBUG = True
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359']
 
 # Application definition
 INSTALLED_APPS = [
@@ -92,22 +92,24 @@ DATABASES = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
     },
-    'PROPOSTA_02': {  # Redefinir nome do banco
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'a1sys',
-        'USER': 'root',
-        'PASSWORD': '123456',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    },
-    'PROPOSTA_03': {  # Redefinir nome do banco
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'db_a1flx',
-        'USER': 'a1listadcs',
-        'PASSWORD': 'a1listadcspw',
-        'HOST': 'a1flx.a1.ind.br',
-        'PORT': '3306',
-    },
+
+    #'PROPOSTA_02': {  # Redefinir nome do banco
+    #    'ENGINE': 'django.db.backends.mysql',
+    #    'NAME': 'a1sys',
+    #   'USER': 'root',
+    #    'PASSWORD': '123456',
+    #    'HOST': 'localhost',
+    #    'PORT': '3306',
+    #},
+    #'PROPOSTA_03': {  # Redefinir nome do banco
+    #    'ENGINE': 'django.db.backends.mysql',
+    #    'NAME': 'db_a1flx',
+    #    'USER': 'a1listadcs',
+    #    'PASSWORD': 'a1listadcspw',
+    #    'HOST': 'a1flx.a1.ind.br',
+    #    'PORT': '3306',
+    #},
+
     'a1hub_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1hub',

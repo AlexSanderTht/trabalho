@@ -2,7 +2,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
 
-from a1hub.views import verify_user, upload
+from a1hub.utils import verify_user, upload
 
 from .a1ferramentas_a1mat_listas import lst_pri, mat_sec, lst_sec, lst_iso, mat_lst
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
@@ -80,6 +80,7 @@ class A1Tip(View):
             request.session['task_id'] = task.task_id
             return JsonResponse({'task_id': task.task_id})
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 class ConvertDocs(View):
     def get(self, request):

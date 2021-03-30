@@ -18,7 +18,7 @@ class A1FlexCalc(View):
     def get(self, requests):  # Interface principal do portal de cálculos do a1flex
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'a1flex/a1flex.html')
+            return render(requests, 'flexibilidade/a1flex_calc.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
