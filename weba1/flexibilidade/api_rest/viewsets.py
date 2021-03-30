@@ -1,6 +1,6 @@
 from rest_framework import viewsets
-from LerDadosDB.api.serialisers import *
-from LerDadosDB.models import *
+from .serialisers import *
+from ..models import *
 from rest_framework import generics
 
 class InfoImportsViewSet(viewsets.ModelViewSet):

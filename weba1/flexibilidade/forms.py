@@ -1,6 +1,7 @@
 from django import forms
 from .models import Upload
 
+
 class UploadForm(forms.ModelForm):
     class Meta:
         model = Upload
@@ -18,6 +19,7 @@ class UploadForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(UploadForm, self).__init__(*args, **kwargs)
         self.fields['image'].required = False
+
 
 class FormConfirmacaoArquivo(forms.Form):
     Confirmacao = forms.CharField()

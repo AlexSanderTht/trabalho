@@ -11,7 +11,7 @@ from os import path as ospath
 from pandas import ExcelFile
 from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbProjects, TbDisciplina, TbTemplates,
                      TbHistory, TbTipoItem, TbFinalidades, TbListDocStatus)
-from ..a1hub.models import TbTools, TbRegisters, TbErrors
+from .models import TbTools, TbRegisters, TbErrors
 
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):

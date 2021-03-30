@@ -3,11 +3,18 @@ import pyodbc
 from celery_progress.backend import ProgressRecorder
 from datetime import datetime
 from django.conf import settings
-from .models import Infoimports, Contents, Cversion, IbelData, InputAllowables, InputBends, InputControl, InputDisplmnt, InputEquipment, InputExpjt, InputFlanges, InputForcmnt, InputHangers, InputNodalCoordinates, InputNozzlesApi650, InputNozzlesCustom, InputNozzlesPd5500, InputNozzlesWrc297, InputOffsets, InputReducers, InputRestraints, InputRigids, InputSiftees, InputTitle, InputUniform, InputUnits, InputUserNodalCoordinates, InputWind, OutputComponentStresses, OutputDisplacements, OutputDnvComponent, OutputEquipment, OutputGlobalElementForces, OutputHangers, OutputLocalElementForces,OutputRestraints, OutputRestraintsSummary, OutputStress, RestraintExcludeTableUser, RestraintTypes, SifOrTeeType
+from .models import (Infoimports, Contents, Cversion, IbelData, InputAllowables, InputBends, InputControl, InputDisplmnt,
+                     InputEquipment, InputExpjt, InputFlanges, InputForcmnt, InputHangers, InputNodalCoordinates,
+                     InputNozzlesApi650, InputNozzlesCustom, InputNozzlesPd5500, InputNozzlesWrc297, InputOffsets,
+                     InputReducers, InputRestraints, InputRigids, InputSiftees, InputTitle, InputUniform, InputUnits,
+                     InputUserNodalCoordinates, InputWind, OutputComponentStresses, OutputDisplacements,
+                     OutputDnvComponent, OutputEquipment, OutputGlobalElementForces, OutputHangers,
+                     OutputLocalElementForces,OutputRestraints, OutputRestraintsSummary, OutputStress,
+                     RestraintExcludeTableUser, RestraintTypes, SifOrTeeType)
 from celery import shared_task
-from django.db import transaction
 
-#comando para executar o celery: celery -A A1FlXDjang worker -l info
+
+# comando para executar o celery: celery -A A1FlXDjang worker -l info
 @shared_task(bind=True)
 def Limpar_E_Converter_BD(self, OS, Sistema, Revisao, Arquivo):
     print("Limpando BD")

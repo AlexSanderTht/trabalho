@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from LerDadosDB.models import *
+from ..models import *
 
 class InfoImportsSerializer(serializers.ModelSerializer):
     class Meta:

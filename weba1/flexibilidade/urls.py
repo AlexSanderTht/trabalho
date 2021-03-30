@@ -1,5 +1,6 @@
 from django.urls import path, include
-from .views import a1_flex_lira, a1_flex_dil, a1_flex_rigidez, a1_flex_sup, a1_flex_vao, a1flex_calc, PesquisarSistemas, DetalhesSistema, MostrarModelo3D, UploadModelo
+from .views import (A1FlexCalc, A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, A1FlexPesquisarSistemas,
+                    A1FlexDetalhesSistema, A1FlexMostrarModelo3D, A1FlexUploadModelo, A1FlexEditar, A1FlexAtualizar)
 from rest_framework import routers
 from .api_rest.viewsets import *
 
@@ -24,17 +25,21 @@ route.register('RetornarInputHangers', RetornarInputHangers, 'A1FLXDjang')
 route.register('RetornarOutputHangers', RetornarOutputHangers, 'A1FLXDjang')
 
 urlpatterns = [
-    path('', a1flex_calc, name='a1flex'),
-    path('vao/', a1_flex_vao, name='flex_vao'),
-    path('lira/', a1_flex_lira, name='flex_lira'),
-    path('rigidez/', a1_flex_rigidez, name='flex_rigidez'),
-    path('dil/', a1_flex_dil, name='flex_dil'),
-    path('sup/', a1_flex_sup, name='flex_sup'),
-    path('PesquisarSistemas/', PesquisarSistemas, name='PesquisarSistemas'),
-    path('PesquisarSistemas/', include(route.urls)),
-    path('UploadModelo/', include(route.urls)),
-    path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', DetalhesSistema, name='DetalhesSistema'),
-    path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', MostrarModelo3D, name='MostrarModelo3D'),
-    path('UploadModelo/', UploadModelo, name='UploadModelo'),
-
+    # POSPOSTA 01
+    path('app/flexibilidade/calc/', A1FlexCalc, name='a1flex'),
+    path('app/flexibilidade/vao/', A1FlexVao, name='flex_vao'),
+    path('app/flexibilidade/lira/', A1FlexLira, name='flex_lira'),
+    path('app/flexibilidade/rigidez/', A1FlexRigidez, name='flex_rigidez'),
+    path('app/flexibilidade/dil/', A1FlexDil, name='flex_dil'),
+    path('app/flexibilidade/sup/', A1FlexSup, name='flex_sup'),
+    # PROPOSTA 02
+    path('app/flexibilidade/editar/<int:sistema_id>/', A1FlexEditar, name='editar'),
+    path('app/flexibilidade/atualizar/', A1FlexAtualizar, name='atualizar'),
+    # PROPOSTA 03
+    path('app/flexibilidade/PesquisarSistemas/', A1FlexPesquisarSistemas, name='PesquisarSistemas'),
+    path('app/flexibilidade/PesquisarSistemas/', include(route.urls)),
+    path('app/flexibilidade/UploadModelo/', include(route.urls)),
+    path('app/flexibilidade/DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema, name='DetalhesSistema'),
+    path('app/flexibilidade/MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D, name='MostrarModelo3D'),
+    path('app/flexibilidade/UploadModelo/', A1FlexUploadModelo, name='UploadModelo')
 ]

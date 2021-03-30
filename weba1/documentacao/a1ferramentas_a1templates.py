@@ -12,7 +12,7 @@ from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a aute
 from ldap3 import Server, Connection
 
 from .utils import cad_templates
-from ..a1hub.ferramentas import Ferramentas
+from a1hub.ferramentas import Ferramentas
 from .a1ferramentas_a1verify import converte
 
 

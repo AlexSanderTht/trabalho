@@ -4,27 +4,9 @@ from pandas import DataFrame
 from numpy import nan
 from django.core.files.storage import FileSystemStorage
 from django.conf import settings
-from ..documentacao.models import TbDocuments, TbReports
 from .ferramentas import Ferramentas
 
 fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templates'))
-
-
-class TbTools(models.Model):
-    tool_name = models.CharField(max_length=10)
-    tool_version = models.CharField(max_length=10)
-
-
-class TbRegisters(models.Model):
-    tool_id = models.ForeignKey(TbTools, on_delete=models.CASCADE)
-    register_date = models.DateField()
-
-
-class TbErrors(models.Model):
-    document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
-    error_desc = models.CharField(max_length=250)
-    error_item = models.IntegerField()
-    error_expected_value = models.CharField(max_length=100)
 
 
 def get_tool_db(tool_name, csv=False, full=True):
