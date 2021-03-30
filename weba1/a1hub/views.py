@@ -1,5 +1,5 @@
 # Importações do Django
-from django.http import HttpResponse, FileResponse
+from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.core.files.storage import FileSystemStorage
 from django_celery_results.models import TaskResult
@@ -16,6 +16,19 @@ from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from .task_test import go_to_sleep
 from .utils import create_path
+
+class Test(View):
+    def get(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            return render(request, 'test.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            return JsonResponse({'test': 'abc'})
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def upload(path):
