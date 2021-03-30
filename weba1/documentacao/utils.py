@@ -1,4 +1,4 @@
-from celery import shared_task, Task
+from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 from time import sleep
@@ -11,7 +11,8 @@ from os import path as ospath
 from pandas import ExcelFile
 from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbProjects, TbDisciplina, TbTemplates,
                      TbHistory, TbTipoItem, TbFinalidades, TbListDocStatus)
-from ..a1hub.models import TbTools, TbRegisters, TbErrors
+
+from .models import TbTools, TbRegisters, TbErrors
 
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):
@@ -704,66 +705,3 @@ def cons_week_err(tool_name, date_range):  # Consulta os erros do list doc na se
                 if err.error_item != 0:  # Se o item de erro for diferente de 0
                     query_week.exclude(document_id=doc.id)  # Retira o ID que não apresenta erro da Query
     return query_week  # Ao final do processo retorna a query com os documentos que apresentam erros
-
-
-class ProgressTask(Task):
-    def __call__(self, *args, **kwargs):
-        """In celery task this function call the run method, here you can
-        set some environment variable before the run of the task"""
-         # Variavéis de ambiente.
-        self.total = kwargs.get('total')
-        self.sleep_duration = kwargs.get('duration')
-        self.progress = ProgressRecorder(self)
-        self.start_task()
-         # Variáveis do celery.
-        return self.run(*args, **kwargs)
-        """
-        _task_stack.push(self)
-        self.push_request(args=args, kwargs=kwargs)
-        try:
-            return self.run(*args, **kwargs)
-        finally:
-            self.pop_request()
-            _task_stack.pop()
-        """
-
-    def start_task(self):
-        if not self.request.called_directly:
-            self.progress.set_progress(0, 1, 'iniciando a tarefa...')
-            task_id = self.request.id
-            query = TaskResult.objects.get(task_id=task_id)
-            if query:
-                self.progress.set_progress(1, 1, 'Tarefa iniciada.')
-                return True
-            else:
-                self.progress.set_progress(1, 1, 'Falha ao iniciar a tarefa.')
-                raise Exception('O id da tarefa não foi encontrado no banco de dados.')
-        else:
-            print('A tarefa não foi criada, o progresso será exibido no console.')
-            return False
-
-    def new_progress(self, total, sleep_duration=None):
-        self.total = total
-        self.sleep_duration = sleep_duration
-
-    def update_progress(self, current, description=''):
-        current = min(current, self.total)
-        if not self.request.called_directly:
-            self.progress.set_progress(current, self.total, description)
-        else:
-            print(f'status: {round(100*current/self.total, 2)}%, description: {description}')
-        if self.sleep_duration:
-            sleep(self.sleep_duration)
-        if current < self.total:
-            return current + 1
-        return self.total
-
-    def sleeping(self):
-         # self.new_progress(5,2)
-        for i in range(self.total):
-            self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
-        return 'Done'
-
-@shared_task(bind=True, base=ProgressTask, name='weba1.models.sleeping')
-def task_sleeping(self, *args, **kwargs):
-    return self.sleeping()

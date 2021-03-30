@@ -12,12 +12,12 @@ from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a aute
 from ldap3 import Server, Connection
 
 from .utils import cad_templates
-from ..a1hub.ferramentas import Ferramentas
+from a1hub.ferramentas import Ferramentas
 from .a1ferramentas_a1verify import converte
 
 
 @shared_task(bind=True)
-def cria_template(self,ambiente, os, path, nome, user, tipo_item,disciplina):
+def cria_template(self, ambiente, os, path, nome, user, tipo_item,disciplina):
     """
     Função que realiza upload do template
     """

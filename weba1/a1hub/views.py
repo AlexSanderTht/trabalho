@@ -1,5 +1,5 @@
 # Importações do Django
-from django.http import HttpResponse, FileResponse
+from django.http import HttpResponse, FileResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.core.files.storage import FileSystemStorage
 from django_celery_results.models import TaskResult
@@ -16,6 +16,19 @@ from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
 from .task_test import go_to_sleep
 from .utils import create_path
+
+class Test(View):
+    def get(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            return render(request, 'test.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, request):
+        user_info = verify_user(request)
+        if user_info:
+            return JsonResponse({'test': 'abc'})
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def upload(path):
@@ -146,45 +159,46 @@ def manual(requests):
     return HttpResponse('Sem permissão para utilizar essa ferramenta ')
 
 
-def a1_hub_workload(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc', 'gestores'): #Autoriza por grupo
-        dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
+class A1HubWorkload(View):
+    def get(self, requests):
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'doc', 'gestores'): #Autoriza por grupo
+            dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
 
-        id_cg = rel_uid[user_info[4]]
+            id_cg = rel_uid[user_info[4]]
 
-        if id_cg in id_gestores.keys():
-            colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
-                              else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
-                              for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
-            id_colabs = {k: v for x in rel_sub for k, v in x.items()}
-            lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
-            # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
-            dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
-                                        for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
+            if id_cg in id_gestores.keys():
+                colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
+                                  else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
+                                  for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
+                id_colabs = {k: v for x in rel_sub for k, v in x.items()}
+                lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
+                # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
+                dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
+                                            for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
-            nw = datetime.now()
-            if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
-                week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
-                ano = nw.year
-                requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
-            else:  # Caso haja
-                ano = requests.session.get('context')['ano_ini']
-                week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
+                nw = datetime.now()
+                if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
+                    week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
+                    ano = nw.year
+                    requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
+                else:  # Caso haja
+                    ano = requests.session.get('context')['ano_ini']
+                    week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
 
-            # Cria lista dos próximos sete domingos
-            doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
-            domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
+                # Cria lista dos próximos sete domingos
+                doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
+                domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
 
-            return render(requests, 'a1hub/a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
-                                                            'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
-                                                            'ini_wk': week_init['wk'], 'domingos': domings['dom']})
+                return render(requests, 'a1hub/a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
+                                                                'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
+                                                                'ini_wk': week_init['wk'], 'domingos': domings['dom']})
 
-        else:
-            n_gt = 'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH'
-            return HttpResponse(n_gt)
+            else:
+                n_gt = 'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH'
+                return HttpResponse(n_gt)
 
-    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
 def a1_hub_workload_wl(requests):
@@ -218,42 +232,44 @@ def a1_hub_workload_wl(requests):
 
 
 
-def a1_hub_dash(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):
-        dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
-        id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
+class A1HubDash(View):
+    def get(self, requests):
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):
+            dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
+            id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
 
-        if id_pess:
-            if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
-                u = {'t': [1, id_pess, id_gestores[id_pess]]}  # Dicionário de controle
-                id_gestor = id_pess
+            if id_pess:
+                if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
+                    u = {'t': [1, id_pess, id_gestores[id_pess]]}  # Dicionário de controle
+                    id_gestor = id_pess
+                else:
+                    u = {'t': [0, id_pess]}  # Dicionário de controle
+                    for id_gestor in [[[k for p in sb if id_pess in p] for k, sb in sbs.items()] for sbs in rel_sub]:
+                        if id_gestor[0]: id_gestor = id_gestor[0][0]; break
+
+                if requests.method == 'POST':
+                    dia_inicial = requests.POST.get('dia_inicial')
+                    dia_final = requests.POST.get('dia_final')
+                    dt, dados, list_os_gestor, rel_uid, rel_sub, id_ge = task_consulta_dados(dia_inicial, dia_final)
+
+                week = int(datetime.date(datetime.now()).strftime("%V"))  # Semana atual
+                dict_dash = task_wl_dash_p(id_gestor, dt, week)
+
+                return render(requests, 'a1hub/a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
+                                                                    'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
+                                                                    'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
+                                                                    'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
             else:
-                u = {'t': [0, id_pess]}  # Dicionário de controle
-                for id_gestor in [[[k for p in sb if id_pess in p] for k, sb in sbs.items()] for sbs in rel_sub]:
-                    if id_gestor[0]: id_gestor = id_gestor[0][0]; break
+                n_gt = 'Sem permissão para utilizar essa ferramenta por não ter id cadastrado! Consulte o Setor de RH'
+                return HttpResponse(n_gt)
 
-            if requests.method == 'POST':
-                dia_inicial = requests.POST.get('dia_inicial')
-                dia_final = requests.POST.get('dia_final')
-                dt, dados, list_os_gestor, rel_uid, rel_sub, id_ge = task_consulta_dados(dia_inicial, dia_final)
-
-            week = int(datetime.date(datetime.now()).strftime("%V"))  # Semana atual
-            dict_dash = task_wl_dash_p(id_gestor, dt, week)
-
-            return render(requests, 'a1hub/a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
-                                                                'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
-                                                                'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
-                                                                'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
-        else:
-            n_gt = 'Sem permissão para utilizar essa ferramenta por não ter id cadastrado! Consulte o Setor de RH'
-            return HttpResponse(n_gt)
-
-    return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
 
 
-def a1_hub_powerbi(requests):
-    user_info = verify_user(requests)
-    if user_info[2] in ('sea', 'doc', 'gestores'):
-        return render(requests, 'a1hub/a1hub_powerbi.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+class A1HubPowerbi(View):
+    def get(self, requests):
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'doc', 'gestores'):
+            return render(requests, 'a1hub/a1hub_powerbi.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')

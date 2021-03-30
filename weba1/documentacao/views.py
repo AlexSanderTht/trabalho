@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from pyodbc import connect
 from django.views import View
 
-from ..a1hub.views import verify_user, upload
+from a1hub.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos

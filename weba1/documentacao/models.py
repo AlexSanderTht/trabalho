@@ -1,11 +1,21 @@
 from django.db import models
-from ..a1hub.models import TbRegisters
 from django_celery_results.models import TaskResult
 from django.core.files.storage import FileSystemStorage
 from django.conf import settings
 from os import path as ospath
 
+
 fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templates'))
+
+
+class TbTools(models.Model):
+    tool_name = models.CharField(max_length=10)
+    tool_version = models.CharField(max_length=10)
+
+
+class TbRegisters(models.Model):
+    tool_id = models.ForeignKey(TbTools, on_delete=models.CASCADE)
+    register_date = models.DateField()
 
 
 class TbReports(models.Model):
@@ -37,6 +47,13 @@ class TbDocuments(models.Model):
     document_rev = models.CharField(max_length=7)  # Revisão cadastrada do documento
     document_time = models.DateTimeField()
     document_dtime = models.DurationField()  # Tempo total do documento
+
+
+class TbErrors(models.Model):
+    document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
+    error_desc = models.CharField(max_length=250)
+    error_item = models.IntegerField()
+    error_expected_value = models.CharField(max_length=100)
 
 
 class TbListDocStatus(models.Model):  # Armazena os status possíveis no documento

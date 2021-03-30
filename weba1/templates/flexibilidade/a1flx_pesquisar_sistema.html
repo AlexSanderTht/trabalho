@@ -1,0 +1,56 @@
+
+{%extends 'base.html'%}
+
+{% load static %}
+
+{%block 'titulo'%}Pesquisar Sistema{%endblock%}
+
+{%block 'conteudo' %}
+
+    {% if InfoImports_records %}
+    
+        <div><h1 style="text-align:center;"> Pesquisar Sistema </h1></div>
+
+        <div class="col-lg-7 mx-auto">
+            <div class="bg-white rounded-lg shadow-sm p-5">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                        <div>
+                            <table id="pesquisaSistema">
+                                <tr>
+                                    <th>OS</th>
+                                    <th>Sistema</th>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" style="width: 100%" id="PesquisarCampoOS" value="2120"/></td>
+                                    <td><input type="text" style="width: 100%" id="PesquisarCampoSistema" value="003"/></td>
+                                </tr>
+                            </table>
+
+                            <br/>
+
+                            <button value="Pesquisar" style="width: 100%" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" id="BotaoPesquisar">Pesquisar</button>
+                        </div>
+                    </div>        
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mx-auto">
+            <div class="bg-white rounded-lg shadow-sm p-5">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                        <div id="ResultadoPesquisa">
+                        </div>
+                    </div>        
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <p> NENHUM ITEM ENCONTRADO </p>
+    {% endif %}
+         <script src="{% static 'js/a1flx/pesquisar_sistemas.js' %}"></script>
+<link rel="stylesheet" href="{% static "css/a1flx.css" %}"/>
+
+{%endblock%}
