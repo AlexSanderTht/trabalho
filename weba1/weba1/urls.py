@@ -17,11 +17,11 @@ from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
-from .views import home, manual, bar, app
+from .views import Home, manual, bar, app
 
 
 urlpatterns = [
-    path('', home),
+    path('', Home.as_view()),
     path('app/', app),
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),

@@ -16,6 +16,7 @@ from pandas import DataFrame
 
 from a1hub.utils import create_path
 from a1hub.task_test import go_to_sleep
+from .utils import login
 
 
 def upload(path):
@@ -138,20 +139,15 @@ class DownLoad(View):
             return HttpResponse('Sem arquivos para download.')
         return HttpResponse('Sem permissão para utilizar essa ferramenta.')
 
-#Só acessa elementos com o atributo name.
-def home(requests):
-    if requests.method == 'POST':
-        requests.session['username'] = requests.POST.get('username')
-        requests.session['password'] = requests.POST.get('password')
-        user_info = verify_user(requests)
-        if user_info:
-            return redirect('/app')
-    else:
-        if requests.session.get('username'):
-            del requests.session['username']
-        if requests.session.get('password'):
-            del requests.session['password']
-    return render(requests, 'login.html')
+class Home(View):
+    @login
+    def post(self, request):
+        return redirect('/app')
+
+    def get(self, request):
+        if request.session.get('user_info'):
+            del request.session['user_info']
+        return render(request, 'login.html')
 
 def app(requests):
     user_info = verify_user(requests)
