@@ -1,7 +1,7 @@
 from django.urls import path, include
 from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, A1FlexVaso, A1FlexVasoExt, A1FlexDash,
                     A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D, A1FlexUploadModelo,
-                    A1FlexEditar, A1FlexAtualizar)
+                    A1FlexSis, A1FlexAtualizar, A1FlexEditar)
 from rest_framework import routers
 from .api_rest.viewsets import *
 
@@ -35,6 +35,7 @@ urlpatterns = [
     path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
+    path('sistemas/', A1FlexSis.as_view(), name='sistemas'),
     path('editar/<int:sistema_id>/', A1FlexEditar.as_view(), name='editar'),
     path('atualizar/', A1FlexAtualizar.as_view(), name='atualizar'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
