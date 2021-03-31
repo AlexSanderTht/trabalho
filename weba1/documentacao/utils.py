@@ -12,7 +12,6 @@ from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbPro
 
 from .models import TbTools, TbRegisters, TbErrors
 
-
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):
     if rep_path == None:
         base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))

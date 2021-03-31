@@ -2,7 +2,6 @@ CREATE DATABASE IF NOT EXISTS db_a1hub;
 use db_a1hub;
 
 
-
 CREATE TABLE IF NOT EXISTS tb_list_pipe (
 	tb_lp_id INT NOT NULL AUTO_INCREMENT,
 	tb_lp_id_so INT NOT NULL,
@@ -295,7 +294,7 @@ CREATE TABLE IF NOT EXISTS tb_propriedades_asme_b31_3(
     PRIMARY KEY(tb_pr_asme_id)
 );
 
-CREATE TABLE tb_propriedades_frp (
+CREATE TABLE IF NOT EXISTS tb_propriedades_frp (
     tb_pro_frp_id INT NOT NULL AUTO_INCREMENT,
     tb_pro_frp_material TEXT,
     tb_pro_frp_porcentagem_peso DOUBLE,
@@ -305,7 +304,7 @@ CREATE TABLE tb_propriedades_frp (
     PRIMARY KEY(tb_pro_frp_id)
 );
 
-CREATE TABLE tb_vao_lira(
+CREATE TABLE IF NOT EXISTS tb_vao_lira(
     tb_vl_id INT NOT NULL AUTO_INCREMENT,
     tb_vl_norma_dimensional TEXT,
     tb_vl_material TEXT,
@@ -345,3 +344,4 @@ CREATE TABLE tb_vao_lira(
     tb_vl_carga_em_cada_apoio DOUBLE,
     PRIMARY KEY(tb_vl_id)
 );
+

@@ -89,13 +89,18 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'db_django_ctrl',
-        'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
-        'PORT': '3306',
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
     },
+
+    #'default': {
+    #    'ENGINE': 'django.db.backends.mysql',
+    #    'NAME': 'db_django_ctrl',
+    #    'USER': 'root',
+    #    'PASSWORD': 'DLj5uA8qd!',
+    #    'HOST': '10.9.8.71',
+    #    'PORT': '3306',
+    #},
 
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',

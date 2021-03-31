@@ -5,6 +5,9 @@ from tubulacao.models import TbPipePart
 from a1hub.models import TbServiceOrder
 from os import path as ospath
 from weba1 import settings
+from django_celery_results.models import TaskResult
+
+
 fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templates'))
 
 
@@ -28,7 +31,7 @@ class TbReports(models.Model):
     report_ratio_fail = models.FloatField(null=True)#Documento não foi processado por falha no programa
     report_environment = models.CharField(max_length=30)
     report_path = models.CharField(max_length=250, default="C:/Temp", editable=True) #Armazena o caminho completo para a pasta dos relatórios
-    #task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
+    task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=20)
 
