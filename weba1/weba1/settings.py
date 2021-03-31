@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'celery_progress',
     'django_celery_beat',
     'django_windows_tools',
+    'rest_framework',
     'media',
     'a1hub',
     'eletrica',
@@ -51,6 +52,7 @@ INSTALLED_APPS = [
     'geral',
     'intranet',
     'tubulacao',
+
 ]
 
 MIDDLEWARE = [

@@ -1,7 +1,7 @@
 from django.urls import path
 
 from .views import A1MatList, A1List, A1Tip, ConvertDocs
-from a1hub.views import DownLoad
+from weba1.views import DownLoad
 
 urlpatterns = [
     path('', DownLoad.as_view(), name='download'),

@@ -17,7 +17,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
-from a1hub.views import home, manual, bar, app
+from .views import home, manual, bar, app
 
 
 urlpatterns = [

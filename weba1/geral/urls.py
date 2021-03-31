@@ -1,6 +1,6 @@
 from django.urls import path
 from .views import A1Rev, A1RevPdf
-from a1hub.views import DownLoad
+from weba1.views import DownLoad
 
 urlpatterns = [
     path('', DownLoad.as_view(), name='download'),
