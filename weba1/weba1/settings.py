@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'geral',
     'intranet',
     'tubulacao',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
