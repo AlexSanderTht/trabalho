@@ -147,8 +147,7 @@ class A1FlexSis(View):
         sistemas = Sistema.objects.all()
 
         dados = {'sistemas': sistemas}
-
-        return render(request, 'index.html', dados)
+        return render(request, 'flexibilidade/a1flx_p2_ctrl.html', dados)
 
 
 class A1FlexDash(View):
@@ -158,6 +157,10 @@ class A1FlexDash(View):
         dados = {'sistemas': sistemas}
 
         return render(request, 'index.html', dados)
+
+
+class A1FlexCtrl(View):
+
 
 
 class A1FlexEditar(View):
