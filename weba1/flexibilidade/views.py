@@ -14,18 +14,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 
 # PROPOSTA 01
-class A1FlexCalc(View):
-    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
-        user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/a1flex_calc.html')
-
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-    def post(self, requests):
-        return render(requests, 'flexibilidade/a1flex_calc.html')
-
-
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def get(self, requests):
         user_info = verify_user(requests)
@@ -129,6 +117,28 @@ class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
     def post(self, requests):
         # comprimento, perfil_escolhido, tag_suporte='INSERIR TAG', modulo_elasticidade=210):
         return render(requests, 'a1flex/a1flex.html')
+
+
+class A1FlexVaso(View):
+    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'gestores', 'flex'):
+            return render(requests, 'flexibilidade/a1flex_calc.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, requests):
+        return render(requests, 'flexibilidade/a1flex_calc.html')
+
+
+class A1FlexVasoExt(View):
+    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'gestores', 'flex'):
+            return render(requests, 'flexibilidade/a1flex_calc.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, requests):
+        return render(requests, 'flexibilidade/a1flex_calc.html')
 
 
 # PROPOSTA 02 - FLEX
