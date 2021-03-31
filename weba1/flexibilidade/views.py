@@ -151,6 +151,15 @@ class A1FlexSis(View):
         return render(request, 'index.html', dados)
 
 
+class A1FlexDash(View):
+    def get(self, request):
+        sistemas = Sistema.objects.all()
+
+        dados = {'sistemas': sistemas}
+
+        return render(request, 'index.html', dados)
+
+
 class A1FlexEditar(View):
     def get(self, request, sistema_id):
         sistema = get_object_or_404(Sistema, pk=sistema_id)
