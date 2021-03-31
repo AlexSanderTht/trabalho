@@ -17,16 +17,16 @@ from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
-from .views import Home, manual, bar, app
+from .views import Home, Manual, bar, AppPage
 
 
 urlpatterns = [
     path('', Home.as_view()),
-    path('app/', app),
+    path('app/', AppPage.as_view()),
     path('admin/', admin.site.urls),
     path('celery-progress/', include('celery_progress.urls')),
     path('app/bar/', bar, name='bar'),
-    path('app/manual/', manual),
+    path('app/manual/', Manual.as_view()),
     path('app/documentacao/', include('documentacao.urls')),
     path('app/engenharia/', include('engenharia.urls')),
     path('app/flexibilidade/', include('flexibilidade.urls')),

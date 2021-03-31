@@ -4,24 +4,22 @@ Created on Tue Jul  9 16:06:49 2019
 
 @author: luiz.rocha
 """
-from os import listdir, getcwd, remove, path as ospath
+from os import listdir, path as ospath
 from win32com.client import Dispatch
 from numpy import nan
 from pyodbc import connect
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side
 from pandas import ExcelFile, DataFrame
-from time import strftime, sleep
+from time import strftime
 from ezdxf import readfile
-from shutil import copyfile, rmtree
+from shutil import copyfile
 from pythoncom import CoInitialize
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
+from a1hub.utils import create_path, zip_path, revisar_excel
 
-from geral.a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor,
-                                             verificar_valores, create_path, zip_path,
-                                             revisar_excel)
 
 def arredondar(qtd):
     """

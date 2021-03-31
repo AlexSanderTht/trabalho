@@ -16,73 +16,7 @@ from pandas import DataFrame
 
 from a1hub.utils import create_path
 from a1hub.task_test import go_to_sleep
-from .utils import login
-
-
-def upload(path):
-    """
-    Realiza o upload dos arquivos para a pasta temporária.
-
-    Parameters
-    ----------
-    path: list
-        Lista com django files.
-
-    Returns
-    -------
-    tmp : str
-        Caminho da pasta temporária, ou caminho do arquivo se só existir 1.
-
-    """
-    if not path:
-        return None
-    elif type(path) != list:
-        path = [path]
-    if len(path) == 1:
-        is_file = True
-    else:
-        is_file = False
-    #Cria a pasta temporária.
-    tmp = create_path()
-    fs = FileSystemStorage(location=tmp)
-    #Salva os arquivos localmente.
-    for file in path:
-        fs.save(file.name, file)
-        if is_file:
-            tmp = ospath.join(tmp, file.name)
-    return tmp
-
-
-def verify_user(requests):
-    #(fulano.tal, Fulano de Tal, geral)
-    username = requests.session.get('username')
-    password = requests.session.get('password')
-    if username and password:
-        server = Server('ad.a1.ind.br', 3268)
-        conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
-        if not conn.bind():
-            conn.unbind()
-            return None
-        else:
-            #user:a1ferramentas
-            conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Jo2e5jhnzbgMzKSzN4rw')
-            conn.bind()
-            #Verifica qual o grupo do usuário.
-            for group in ('sea', 'doc', 'geral'):
-                if conn.search(
-                    search_base='DC=ad,DC=a1,DC=ind,DC=br',
-                    search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
-                    attributes=['cn', 'displayName', 'memberOf']
-                ):
-                    break
-            #Obtém as informações da pessoa.
-            conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
-                        attributes=['cn', 'displayName', 'memberOf','initials','uidNumber'])
-            dict_ldap = conn.entries[0].entry_attributes_as_dict
-            user_info = (username, dict_ldap['displayName'][0], group,dict_ldap['initials'][0],dict_ldap['uidNumber'][0])
-            conn.unbind()
-            return user_info
-    return ''
+from .utils import login, verify_user
 
 
 def bar(requests):
@@ -99,45 +33,18 @@ def render_task(requests):
     return HttpResponse('Nenhuma tarefa na sessão.')
 
 
-def download(requests):
-    # Verifica o usuário
-    user_info = verify_user(requests)
-    if user_info:
-        context = requests.session.get('context')
-        if context:
-            task_id = context.get('task_id')
-        else:
-            task_id = None
-        url = requests.path.split('/')[2]
-        if requests.method == 'POST' and task_id:
-            #Ao final do progresso fornece o arquivo para download.
-            file = ospath.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-            del requests.session['context']
-            if ospath.isfile(file):
-                report = open(file, 'rb')
-                return FileResponse(report, content_type='application/zip')
-        if not context:
-            #Redireciona para a o próprio aplicativo.
-            return redirect(f'/app/{url}')
-        else:
-            #Renderiza a barra de progresso.
-            return render(requests, f'{url}.html', context)
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 class DownLoad(View):
+    @verify_user()
     def get(self, request):
-        # Verifica o usuário
-        user_info = verify_user(request)
-        if user_info:
-            task_id = request.session.get('task_id')
-            #Ao final do progresso fornece o arquivo para download.
-            file = ospath.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
-            del request.session['task_id']
-            if ospath.isfile(file):
-                report = open(file, 'rb')
-                return FileResponse(report, content_type='application/zip')
-            return HttpResponse('Sem arquivos para download.')
-        return HttpResponse('Sem permissão para utilizar essa ferramenta.')
+        task_id = request.session.get('task_id')
+        #Ao final do progresso fornece o arquivo para download.
+        file = ospath.normpath(TaskResult.objects.get(task_id=task_id).result).replace('"', '')
+        del request.session['task_id']
+        if ospath.isfile(file):
+            report = open(file, 'rb')
+            return FileResponse(report, content_type='application/zip')
+        return HttpResponse('Sem arquivos para download.')
+
 
 class Home(View):
     @login
@@ -149,17 +56,16 @@ class Home(View):
             del request.session['user_info']
         return render(request, 'login.html')
 
-def app(requests):
-    user_info = verify_user(requests)
-    if user_info:
-        return render(requests, 'index.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+class AppPage(View):
+    @verify_user()
+    def get(self, request):
+        return render(request, 'index.html')
 
 
-def manual(requests):
-    user_info = verify_user(requests)
-    if user_info:
+class Manual(View):
+    @verify_user()
+    def get(self, request):
         file = ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static',
                             'A1-001-MUT-004 Manual A1 Ferramentas.pdf')
         return FileResponse(open(file, 'rb'), content_type='application/pdf')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta ')

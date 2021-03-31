@@ -12,7 +12,8 @@ from os import path as ospath
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
-from geral.a1ferramentas_a1rev import verificar_valores, verifica_valor, revisar_excel, create_path, zip_path
+from a1hub.utils import (create_path, zip_path, verifica_valor, verificar_valores,
+                         revisar_excel)
 
 
 def fstring(text):

@@ -15,11 +15,11 @@ from pyodbc import connect
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
-from geral.a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor,
-                                             verificar_valores, create_path, zip_path,
-                                             revisar_excel, f_float_string)
+from a1hub.utils import (create_path, zip_path, revisar_excel,
+                         verifica_valor, verificar_valores, format_dim,
+                         reformat_dim, f_float_string)
 
-version = '2.0.6'
+#version = '2.0.6'
 
 def new_revision(template, rev, tipo_lista):
     """

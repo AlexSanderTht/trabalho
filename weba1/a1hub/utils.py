@@ -11,6 +11,8 @@ from django.core.files.storage import FileSystemStorage
 from ldap3 import Server, Connection
 from documentacao.models import TbErrors, TbReports
 
+from geral.utils import *
+
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
 

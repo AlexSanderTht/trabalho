@@ -83,7 +83,7 @@ def login(func):
     return wrapper
 
 
-def veryfy_user(tool='all'):
+def verify_user(tool='all'):
     def decorator(func):
         def wrapper(*args, **kwargs):
             request = args[1]
