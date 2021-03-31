@@ -17,7 +17,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.contrib import admin
 from django.conf.urls.static import static
-from .views import Home, Manual, bar, AppPage
+from .views import Home, Manual, bar, AppPage, Test
 
 
 urlpatterns = [
@@ -27,6 +27,7 @@ urlpatterns = [
     path('celery-progress/', include('celery_progress.urls')),
     path('app/bar/', bar, name='bar'),
     path('app/manual/', Manual.as_view()),
+    path('app/test/', Test.as_view(), name='test'),
     path('app/documentacao/', include('documentacao.urls')),
     path('app/engenharia/', include('engenharia.urls')),
     path('app/flexibilidade/', include('flexibilidade.urls')),
