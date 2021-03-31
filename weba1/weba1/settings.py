@@ -42,7 +42,6 @@ INSTALLED_APPS = [
     'celery_progress',
     'django_celery_beat',
     'django_windows_tools',
-    'rest_framework',
     'media',
     'a1hub',
     'eletrica',
@@ -52,7 +51,6 @@ INSTALLED_APPS = [
     'geral',
     'intranet',
     'tubulacao',
-
 ]
 
 MIDDLEWARE = [
@@ -91,26 +89,22 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_django_ctrl',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306',
     },
 
-    #'PROPOSTA_02': {  # Redefinir nome do banco
-    #    'ENGINE': 'django.db.backends.mysql',
-    #    'NAME': 'a1sys',
-    #   'USER': 'root',
-    #    'PASSWORD': '123456',
-    #    'HOST': 'localhost',
-    #    'PORT': '3306',
-    #},
-    #'PROPOSTA_03': {  # Redefinir nome do banco
-    #    'ENGINE': 'django.db.backends.mysql',
-    #    'NAME': 'db_a1flx',
-    #    'USER': 'a1listadcs',
-    #    'PASSWORD': 'a1listadcspw',
-    #    'HOST': 'a1flx.a1.ind.br',
-    #    'PORT': '3306',
-    #},
+    'a1flx_db': {  # Redefinir nome do banco
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1flx',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306',
+    },
 
     'a1hub_db': {
         'ENGINE': 'django.db.backends.mysql',
