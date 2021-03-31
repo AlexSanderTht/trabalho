@@ -23,7 +23,7 @@ class A1FlexCalc(View):
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
-        return render(requests, 'a1flex/a1flex.html')
+        return render(requests, 'flexibilidade/a1flex_calc.html')
 
 
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
@@ -35,7 +35,7 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
                 result = task_flex_vao()
 
-                return render(requests, 'a1flex/a1flex.html', {'result':result})
+                return render(requests, 'a1flex/a1flex.html', {'result': result})
 
             return render(requests, 'a1flex/a1flex.html')
 
