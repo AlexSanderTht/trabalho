@@ -42,6 +42,10 @@ class Upload(models.Model):
     # image=models.ImageField(upload_to='images')
     def __str__(self):
         return str(self.pk)
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'UPLOAD_DB'
 
 class Contents(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
@@ -50,7 +54,8 @@ class Contents(models.Model):
     issue_no = models.TextField(db_column='ISSUE_NO', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'CONTENTS'
 
 
@@ -60,7 +65,8 @@ class Cversion(models.Model):
     version = models.TextField(db_column='VERSION', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'CVERSION'
 
 
@@ -87,9 +93,9 @@ class CargaPorApoioDados(models.Model):
     cargaemcadaapoio = models.FloatField(db_column='CargaEmCadaApoio', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'Carga_Por_Apoio_Dados'
-
 
 class IbelData(models.Model):
     id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
@@ -142,7 +148,8 @@ class IbelData(models.Model):
     wall_thick = models.FloatField(db_column='WALL_THICK')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'IBEL_DATA'
 
 
@@ -192,7 +199,8 @@ class InputAllowables(models.Model):
     yd = models.FloatField(db_column='YD')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_ALLOWABLES'
 
 
@@ -215,7 +223,8 @@ class InputBends(models.Model):
     fit_thick = models.FloatField(db_column='FIT_THICK')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_BENDS'
 
 
@@ -246,7 +255,8 @@ class InputControl(models.Model):
     north_z = models.FloatField(db_column='NORTH_Z')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_CONTROL'
 
 
@@ -265,7 +275,8 @@ class InputDisplmnt(models.Model):
     dz = models.FloatField(db_column='DZ')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_DISPLMNT'
 
 
@@ -299,7 +310,8 @@ class InputEquipment(models.Model):
     mz2 = models.FloatField(db_column='MZ2')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_EQUIPMENT'
 
 
@@ -314,7 +326,8 @@ class InputExpjt(models.Model):
     trans_stif = models.FloatField(db_column='TRANS_STIF')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_EXPJT'
 
 
@@ -388,7 +401,8 @@ class InputFlanges(models.Model):
     temperature9 = models.FloatField(db_column='TEMPERATURE9')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_FLANGES'
 
 
@@ -407,7 +421,8 @@ class InputForcmnt(models.Model):
     mz = models.FloatField(db_column='MZ')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_FORCMNT'
 
 
@@ -436,7 +451,8 @@ class InputHangers(models.Model):
     short_range = models.FloatField(db_column='SHORT_RANGE')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_HANGERS'
 
 
@@ -453,7 +469,8 @@ class InputNodalCoordinates(models.Model):
     to_node_z = models.FloatField(db_column='TO_NODE_Z')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_NODAL_COORDINATES'
 
 
@@ -476,7 +493,8 @@ class InputNozzlesApi650(models.Model):
     therm_exp_coeff = models.FloatField(db_column='THERM_EXP_COEFF')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_NOZZLES_API650'
 
 
@@ -502,7 +520,8 @@ class InputNozzlesCustom(models.Model):
     ves_wt = models.FloatField(db_column='VES_WT')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_NOZZLES_CUSTOM'
 
 
@@ -527,7 +546,8 @@ class InputNozzlesPd5500(models.Model):
     ves_wt = models.FloatField(db_column='VES_WT')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_NOZZLES_PD5500'
 
 
@@ -552,7 +572,8 @@ class InputNozzlesWrc297(models.Model):
     ves_wt = models.FloatField(db_column='VES_WT')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_NOZZLES_WRC297'
 
 
@@ -568,7 +589,8 @@ class InputOffsets(models.Model):
     toz = models.FloatField(db_column='TOZ')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_OFFSETS'
 
 
@@ -583,7 +605,8 @@ class InputReducers(models.Model):
     thickness2 = models.FloatField(db_column='THICKNESS2')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_REDUCERS'
 
 
@@ -605,7 +628,8 @@ class InputRestraints(models.Model):
     stiffness = models.FloatField(db_column='STIFFNESS')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_RESTRAINTS'
 
 
@@ -617,7 +641,8 @@ class InputRigids(models.Model):
     rigid_wgt = models.FloatField(db_column='RIGID_WGT')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_RIGIDS'
 
 
@@ -648,7 +673,8 @@ class InputSiftees(models.Model):
     weld_d = models.FloatField(db_column='WELD_d')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_SIFTEES'
 
 
@@ -658,7 +684,8 @@ class InputTitle(models.Model):
     title = models.TextField(db_column='TITLE', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_TITLE'
 
 
@@ -673,7 +700,8 @@ class InputUniform(models.Model):
     uz = models.FloatField(db_column='UZ')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_UNIFORM'
 
 
@@ -724,7 +752,8 @@ class InputUnits(models.Model):
     cthickness = models.FloatField(db_column='CTHICKNESS')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_UNITS'
 
 
@@ -737,7 +766,8 @@ class InputUserNodalCoordinates(models.Model):
     node_z = models.FloatField(db_column='NODE_Z')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_USER_NODAL_COORDINATES'
 
 
@@ -753,7 +783,8 @@ class InputWind(models.Model):
     wshap_wdrc = models.FloatField(db_column='WSHAP_WDRC')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'INPUT_WIND'
 
 
@@ -765,7 +796,8 @@ class Infoimports(models.Model):
     dataenvio = models.DateTimeField(db_column='DataEnvio', blank=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'InfoImports'
 
 
@@ -789,7 +821,8 @@ class OutputComponentStresses(models.Model):
     torsion_stressf = models.FloatField(db_column='TORSION_STRESSF')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_COMPONENT_STRESSES'
 
 
@@ -810,7 +843,8 @@ class OutputDisplacements(models.Model):
     runits = models.TextField(db_column='RUNITS', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_DISPLACEMENTS'
 
 
@@ -887,7 +921,8 @@ class OutputDnvComponent(models.Model):
     element_name = models.TextField(db_column='ELEMENT_NAME', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_DNV_COMPONENT'
 
 
@@ -928,7 +963,8 @@ class OutputEquipment(models.Model):
     munits = models.TextField(db_column='MUNITS', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_EQUIPMENT'
 
 
@@ -965,7 +1001,8 @@ class OutputGlobalElementForces(models.Model):
     element_name = models.TextField(db_column='ELEMENT_NAME', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_GLOBAL_ELEMENT_FORCES'
 
 
@@ -994,7 +1031,8 @@ class OutputHangers(models.Model):
     hgr_guid = models.TextField(db_column='HGR_GUID', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_HANGERS'
 
 
@@ -1023,7 +1061,8 @@ class OutputLocalElementForces(models.Model):
     element_name = models.TextField(db_column='ELEMENT_NAME', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_LOCAL_ELEMENT_FORCES'
 
 
@@ -1050,7 +1089,8 @@ class OutputRestraints(models.Model):
     res_guid = models.TextField(db_column='RES_GUID', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_RESTRAINTS'
 
 
@@ -1077,7 +1117,8 @@ class OutputRestraintsSummary(models.Model):
     res_guid = models.TextField(db_column='RES_GUID', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_RESTRAINTS_SUMMARY'
 
 
@@ -1115,7 +1156,8 @@ class OutputStress(models.Model):
     element_name = models.TextField(db_column='ELEMENT_NAME', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'OUTPUT_STRESS'
 
 
@@ -1125,7 +1167,8 @@ class RestraintExcludeTableUser(models.Model):
     node = models.IntegerField(db_column='NODE')  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'RESTRAINT_EXCLUDE_TABLE_USER'
 
 
@@ -1136,7 +1179,8 @@ class RestraintTypes(models.Model):
     res_type = models.TextField(db_column='RES_TYPE', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'RESTRAINT_TYPES'
 
 
@@ -1147,7 +1191,8 @@ class SifOrTeeType(models.Model):
     sif_tee_type = models.TextField(db_column='SIF_TEE_TYPE', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = 'SIF_OR_TEE_TYPE'
 
 
@@ -1156,97 +1201,10 @@ class Efmigrationshistory(models.Model):
     productversion = models.CharField(db_column='ProductVersion', max_length=32)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        app_label = 'flexibilidade'
+        managed = True
         db_table = '__EFMigrationsHistory'
 
-
-class Aspnetroleclaims(models.Model):
-    id = models.IntegerField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    roleid = models.ForeignKey('Aspnetroles', models.DO_NOTHING, db_column='RoleId')  # Field name made lowercase.
-    claimtype = models.TextField(db_column='ClaimType', blank=True, null=True)  # Field name made lowercase.
-    claimvalue = models.TextField(db_column='ClaimValue', blank=True, null=True)  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'aspnetroleclaims'
-
-
-class Aspnetroles(models.Model):
-    id = models.CharField(db_column='Id', primary_key=True, max_length=767)  # Field name made lowercase.
-    name = models.CharField(db_column='Name', max_length=256, blank=True, null=True)  # Field name made lowercase.
-    normalizedname = models.CharField(db_column='NormalizedName', unique=True, max_length=256, blank=True, null=True)  # Field name made lowercase.
-    concurrencystamp = models.TextField(db_column='ConcurrencyStamp', blank=True, null=True)  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'aspnetroles'
-
-
-class Aspnetuserclaims(models.Model):
-    id = models.IntegerField(db_column='Id', primary_key=True)  # Field name made lowercase.
-    userid = models.ForeignKey('Aspnetusers', models.DO_NOTHING, db_column='UserId')  # Field name made lowercase.
-    claimtype = models.TextField(db_column='ClaimType', blank=True, null=True)  # Field name made lowercase.
-    claimvalue = models.TextField(db_column='ClaimValue', blank=True, null=True)  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'aspnetuserclaims'
-
-
-class Aspnetuserlogins(models.Model):
-    loginprovider = models.CharField(db_column='LoginProvider', primary_key=True, max_length=128)  # Field name made lowercase.
-    providerkey = models.CharField(db_column='ProviderKey', max_length=128)  # Field name made lowercase.
-    providerdisplayname = models.TextField(db_column='ProviderDisplayName', blank=True, null=True)  # Field name made lowercase.
-    userid = models.ForeignKey('Aspnetusers', models.DO_NOTHING, db_column='UserId')  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'aspnetuserlogins'
-        unique_together = (('loginprovider', 'providerkey'),)
-
-
-class Aspnetuserroles(models.Model):
-    userid = models.OneToOneField('Aspnetusers', models.DO_NOTHING, db_column='UserId', primary_key=True)  # Field name made lowercase.
-    roleid = models.ForeignKey(Aspnetroles, models.DO_NOTHING, db_column='RoleId')  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'aspnetuserroles'
-        unique_together = (('userid', 'roleid'),)
-
-
-class Aspnetusers(models.Model):
-    id = models.CharField(db_column='Id', primary_key=True, max_length=767)  # Field name made lowercase.
-    username = models.CharField(db_column='UserName', max_length=256, blank=True, null=True)  # Field name made lowercase.
-    normalizedusername = models.CharField(db_column='NormalizedUserName', unique=True, max_length=256, blank=True, null=True)  # Field name made lowercase.
-    email = models.CharField(db_column='Email', max_length=256, blank=True, null=True)  # Field name made lowercase.
-    normalizedemail = models.CharField(db_column='NormalizedEmail', max_length=256, blank=True, null=True)  # Field name made lowercase.
-    emailconfirmed = models.TextField(db_column='EmailConfirmed')  # Field name made lowercase. This field type is a guess.
-    passwordhash = models.TextField(db_column='PasswordHash', blank=True, null=True)  # Field name made lowercase.
-    securitystamp = models.TextField(db_column='SecurityStamp', blank=True, null=True)  # Field name made lowercase.
-    concurrencystamp = models.TextField(db_column='ConcurrencyStamp', blank=True, null=True)  # Field name made lowercase.
-    phonenumber = models.TextField(db_column='PhoneNumber', blank=True, null=True)  # Field name made lowercase.
-    phonenumberconfirmed = models.TextField(db_column='PhoneNumberConfirmed')  # Field name made lowercase. This field type is a guess.
-    twofactorenabled = models.TextField(db_column='TwoFactorEnabled')  # Field name made lowercase. This field type is a guess.
-    lockoutend = models.DateTimeField(db_column='LockoutEnd', blank=True, null=True)  # Field name made lowercase.
-    lockoutenabled = models.TextField(db_column='LockoutEnabled')  # Field name made lowercase. This field type is a guess.
-    accessfailedcount = models.IntegerField(db_column='AccessFailedCount')  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'aspnetusers'
-
-
-class Aspnetusertokens(models.Model):
-    userid = models.OneToOneField(Aspnetusers, models.DO_NOTHING, db_column='UserId', primary_key=True)  # Field name made lowercase.
-    loginprovider = models.CharField(db_column='LoginProvider', max_length=128)  # Field name made lowercase.
-    name = models.CharField(db_column='Name', max_length=128)  # Field name made lowercase.
-    value = models.TextField(db_column='Value', blank=True, null=True)  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'aspnetusertokens'
-        unique_together = (('userid', 'loginprovider', 'name'),)
 
 
 

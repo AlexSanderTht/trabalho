@@ -1,0 +1,128 @@
+BEGIN;
+--
+-- Create model TbAcess
+--
+--
+-- Create model TbDadosNormasGuiasCatalogos
+--
+--
+-- Create model TbEncode
+--
+--
+-- Create model TbGreendocs
+--
+--
+-- Create model TbListPipe
+--
+--
+-- Create model TbLmt
+--
+--
+-- Create model TbNameArc
+--
+--
+-- Create model TbPendency
+--
+--
+-- Create model TbPendencyTime
+--
+--
+-- Create model TbPeriod
+--
+--
+-- Create model TbPipeFlex
+--
+--
+-- Create model TbPipeMain
+--
+--
+-- Create model TbPipePart
+--
+--
+-- Create model TbPipePartTime
+--
+--
+-- Create model TbPropriedadesAsmeB313
+--
+--
+-- Create model TbPropriedadesFrp
+--
+--
+-- Create model TbStatus
+--
+--
+-- Create model TbSystemFlex
+--
+--
+-- Create model TbSystemFlexTime
+--
+--
+-- Create model TbTool
+--
+--
+-- Create model TbToolAccess
+--
+--
+-- Create model TbTypeOfCtrl
+--
+--
+-- Create model TbVaoLira
+--
+--
+-- Create model TbWorkload
+--
+--
+-- Create model TbWorkSystemFlex
+--
+--
+-- Create model TbChaves
+--
+--
+-- Create model TbDisciplina
+--
+--
+-- Create model TbDocuments
+--
+--
+-- Create model TbFinalidades
+--
+--
+-- Create model TbHistory
+--
+--
+-- Create model TbListDocStatus
+--
+--
+-- Create model TbProjects
+--
+--
+-- Create model TbRegisters
+--
+--
+-- Create model TbTemplates
+--
+--
+-- Create model TbTipoItem
+--
+--
+-- Create model TbTools
+--
+--
+-- Create model TbReports
+--
+--
+-- Add field tool_id to tbregisters
+--
+--
+-- Create model TbListDoc
+--
+--
+-- Create model TbErrors
+--
+--
+-- Add field report_id to tbdocuments
+--
+--
+-- Create model TbCrops
+--
+COMMIT;

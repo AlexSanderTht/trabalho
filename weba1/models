@@ -1,0 +1,158 @@
+BEGIN;
+--
+-- Create model Upload
+--
+--
+-- Create model Aspnetroles
+--
+--
+-- Create model Aspnetusers
+--
+--
+-- Create model CargaPorApoioDados
+--
+--
+-- Create model Efmigrationshistory
+--
+--
+-- Create model Infoimports
+--
+--
+-- Create model Sistema
+--
+--
+-- Create model SifOrTeeType
+--
+--
+-- Create model RestraintTypes
+--
+--
+-- Create model RestraintExcludeTableUser
+--
+--
+-- Create model OutputStress
+--
+--
+-- Create model OutputRestraintsSummary
+--
+--
+-- Create model OutputRestraints
+--
+--
+-- Create model OutputLocalElementForces
+--
+--
+-- Create model OutputHangers
+--
+--
+-- Create model OutputGlobalElementForces
+--
+--
+-- Create model OutputEquipment
+--
+--
+-- Create model OutputDnvComponent
+--
+--
+-- Create model OutputDisplacements
+--
+--
+-- Create model OutputComponentStresses
+--
+--
+-- Create model InputWind
+--
+--
+-- Create model InputUserNodalCoordinates
+--
+--
+-- Create model InputUnits
+--
+--
+-- Create model InputUniform
+--
+--
+-- Create model InputTitle
+--
+--
+-- Create model InputSiftees
+--
+--
+-- Create model InputRigids
+--
+--
+-- Create model InputRestraints
+--
+--
+-- Create model InputReducers
+--
+--
+-- Create model InputOffsets
+--
+--
+-- Create model InputNozzlesWrc297
+--
+--
+-- Create model InputNozzlesPd5500
+--
+--
+-- Create model InputNozzlesCustom
+--
+--
+-- Create model InputNozzlesApi650
+--
+--
+-- Create model InputNodalCoordinates
+--
+--
+-- Create model InputHangers
+--
+--
+-- Create model InputForcmnt
+--
+--
+-- Create model InputFlanges
+--
+--
+-- Create model InputExpjt
+--
+--
+-- Create model InputEquipment
+--
+--
+-- Create model InputDisplmnt
+--
+--
+-- Create model InputControl
+--
+--
+-- Create model InputBends
+--
+--
+-- Create model InputAllowables
+--
+--
+-- Create model IbelData
+--
+--
+-- Create model Cversion
+--
+--
+-- Create model Contents
+--
+--
+-- Create model Aspnetuserclaims
+--
+--
+-- Create model Aspnetroleclaims
+--
+--
+-- Create model Aspnetusertokens
+--
+--
+-- Create model Aspnetuserlogins
+--
+--
+-- Create model Aspnetuserroles
+--
+COMMIT;
