@@ -27,7 +27,7 @@ SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 DEBUG = True
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359', 'mic-368']
 
 # Application definition
 INSTALLED_APPS = [
@@ -52,11 +52,13 @@ INSTALLED_APPS = [
     'intranet',
     'tubulacao',
     'rest_framework',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -231,3 +233,7 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
+
+CORS_ORIGIN_ALLOW_ALL = True #configuração cors para aceitar requisições REST
+CORS_ALLOW_CREDENTIALS = True
+ROOT_URLCONF = 'weba1.urls'

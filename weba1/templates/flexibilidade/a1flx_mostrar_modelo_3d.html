@@ -1,6 +1,7 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
+
     <title>Sistema 3D Flex</title>
     <style>
         table {
@@ -41,6 +42,9 @@
         table.dataTable thead {background-color:#A1A1A1}
         body { min-width: 1550px; }
     </style>
+<script type="text/javascript" src="{% static 'js/a1flx/jq_3.6.0.min.js' %}"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
 {% endblock %}
 {% block help %}
     <h7>Campo <strong>"OS"</strong>> Insira o código da Ordem de Serviço que se deseja pesquisar.</h7>
@@ -51,13 +55,25 @@
 {% endblock %}
 {% block main %}
 
-      <div class="Modelo3DView" style="float:left;">
-            <div id="unityContainer" style="width: 1200px; height: 750px; background-color: white;float:left;"></div>
-            <script src="{% static "js/unity/TemplateData/UnityProgress.js" %}"></script>
-            <script src="{% static "js/unity/Build/UnityLoader.js" %}"></script>
-            <script>
-                var unityInstance = UnityLoader.instantiate("unityContainer", "{% static "webgl/Build/webgl.json" %}", { onProgress: UnityProgress });
-            </script>
+
+  <script>var  unityGame;</script>
+      <div class="Modelo3DView" id="Mod3D" style="width: 1200px; height: 750px; background-color: white; float:left;">
+           <div id="unityContainer" >
+           <canvas id="unity-canvas" style="width: 100%; height: 100%; background: #000000" width="1200px" height="750px"></canvas>
+     </div>
+       <script src="{% static 'js/a1flx/unity/Build/unity.loader.js' %}"></script>
+    <script>
+      unityGame = createUnityInstance(document.querySelector("#unity-canvas"), {
+        dataUrl: "{% static 'js/a1flx/unity/Build/unity.data' %}",
+        frameworkUrl: "{% static 'js/a1flx/unity/Build/unity.framework.js' %}",
+        codeUrl: "{% static 'js/a1flx/unity/Build/unity.wasm' %}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "A1 Engenharia",
+        productName: "A1FLXWeb",
+        productVersion: "0.1",
+      }).then((unityInstance) => {
+      unityGame = unityInstance});
+    </script>
       </div>
       <div id="DadosLateraisMain" class="DadosLaterais" style="position: absolute; left: 1200px;float:left; width:300px;  text-align: center; overflow-y:auto; height: 750px; overflow-x: hidden;">
           <div id="TituloTabelaDadosLaterais" style="border-style: single;background-color: #A1A1A1;  width:300px"></div>
@@ -79,7 +95,7 @@
         {
               var Objeto = { os : '{{InfoImports_records.os}}', sistema : '{{InfoImports_records.sistema}}', rev : '{{InfoImports_records.revisão}}'  };
               var JsonStringRet = JSON.stringify(Objeto);
-              unityInstance.SendMessage('JavaFuncoes', 'CriarModelo', JsonStringRet);
+              unityGame.SendMessage('JavaFuncoes', 'CriarModelo', JsonStringRet);
               CarregarAbasInfo('{{InfoImports_records.os}}', '{{InfoImports_records.sistema}}', '{{InfoImports_records.revisão}}');
         }
         function PreencherBarraLateralBarras(BarraID, CasoCarga)
@@ -103,11 +119,12 @@
             ConstruirDadosHanger(HangerId, CasoCarga);
         }
     </script>
-    <script>
 
-    </script>
+    <script type="text/javascript" src="{% static 'js/bootstrap.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/carousel.js' %}"></script>
     <script src="{% static 'js/a1flx/mostrar_modelo_3d_aux.js' %}"></script>
     <script src="{% static 'js/a1flx/jstree.js' %}"></script>
-    <link rel="stylesheet" href="{% static "css/a1flx.css" %}"/>
+    <link rel="stylesheet" href='{% static "css/a1flx.css" %}'/>
+
 
 {%endblock%}

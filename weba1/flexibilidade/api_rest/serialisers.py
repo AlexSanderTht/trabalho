@@ -84,3 +84,28 @@ class OutputHangersSerializer(serializers.ModelSerializer):
     class Meta:
         model = OutputHangers
         fields = "__all__"
+
+class InputBendsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputBends
+        fields = "__all__"
+
+class InputDisplmntSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputDisplmnt
+        fields = "__all__"
+
+class InputReducersSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputReducers
+        fields = "__all__"
+
+class InputNodalCoordinatesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputNodalCoordinates
+        fields = "__all__"
+
+class InputRigidsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputRigids
+        fields = "__all__"

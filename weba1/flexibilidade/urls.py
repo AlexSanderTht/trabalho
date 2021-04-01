@@ -24,6 +24,11 @@ route.register('RetornarRestraintTypes', RetornarRestraintTypes, 'A1FLXDjang')
 route.register('RetornarEXPJoint', RetornarEXPJoint, 'A1FLXDjang')
 route.register('RetornarInputHangers', RetornarInputHangers, 'A1FLXDjang')
 route.register('RetornarOutputHangers', RetornarOutputHangers, 'A1FLXDjang')
+route.register('RetornarInputBends', RetornarInputBends, 'RetornarInputBends')
+route.register('RetornarInputDisplacements', RetornarInputDisplacements, 'RetornarInputDisplacements')
+route.register('RetornarInputReducers', RetornarInputReducers, 'RetornarInputReducers')
+route.register('RetornarNodalCoordinates', RetornarNodalCoordinates, 'RetornarNodalCoordinates')
+route.register('RetornarRigids', RetornarRigids, 'RetornarRigids')
 
 urlpatterns = [
     # POSPOSTA 01

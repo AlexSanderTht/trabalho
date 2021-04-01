@@ -1,4 +1,10 @@
-
+$( document ).ready(function() {
+$.noConflict();
+    head = document.getElementById("Mod3D").parentElement;
+    head.classList.remove("py-5");
+    head.classList.remove("container");
+});
+var head;
 var Stresses = [];
 var Displacements = [];
 var Restraints = [];
@@ -16,6 +22,13 @@ var InputHangers = [];
 var OutputHangers = [];
 var CasosDeCarga = [];
 var table; //variavel global para controlar o clique na linha
+
+    window.onbeforeunload = function() {
+        unityGame.Quit();
+        unityGame = null;
+            head.classList.add("py-5");
+            head.classList.add("container");
+      };
 
 function CheckSeCasoCargaExiste(Nome)
 {
@@ -53,7 +66,7 @@ function CarregarDadosCargas(OS, Sistema, Rev){
     var HTML = `<li style="font-size:75%;"><span class='caret'> Load Cases </span>
                 <ul class="nested">`;
     var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/PesquisarCasosCarga/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/PesquisarCasosCarga/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1155,7 +1168,8 @@ function CriarTabelaLateralRestraints(Node, CasoCarga){
 
       for(var i = 0; i < RestraintsSummary.length; i++)
       {
-          if(RestraintsSummary[i].node == Node){
+          if(RestraintsSummary[i].node == Node && RestraintsSummary[i].case.toLowerCase().indexOf("(exp)")===-1)
+          {
               arrFiltrada.push(RestraintsSummary[i]);
 
           }
@@ -1354,7 +1368,7 @@ function InicializarCarets()
 function RetornaStresses(OS, Sistema, Rev){
 var StressesTemp = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarOutputStresses/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarOutputStresses/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1371,7 +1385,7 @@ var StressesTemp = []
 function RetornaDisplacements(OS, Sistema, Rev){
 var DisplacementsTemp = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarOutputDisplacements/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarOutputDisplacements/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1393,14 +1407,14 @@ var DisplacementsTemp = []
 function RetornaInputHangers(OS, Sistema, Rev){
 var TableTemp = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarInputHangers/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarInputHangers/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
+
             TableTemp.push(Sist);
 
         })
-       // console.log(DisplacementsTemp);
 
     };
     request.send();
@@ -1409,7 +1423,7 @@ var TableTemp = []
 function RetornaOutputHangers(OS, Sistema, Rev){
 var TableTemp = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarOutputHangers/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarOutputHangers/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1426,7 +1440,7 @@ var TableTemp = []
 function RetornaRestraints(OS, Sistema, Rev){
 var RestraintsTemp = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarOutputRestraints/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarOutputRestraints/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1443,7 +1457,7 @@ var RestraintsTemp = []
 function RetornaRestraintsSummary(OS, Sistema, Rev){
 var RestraintsTemp = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarOutputRestraintsSummary/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarOutputRestraintsSummary/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1460,7 +1474,7 @@ var RestraintsTemp = []
 function RetornaIbelData(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarIbelData/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarIbelData/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1477,7 +1491,7 @@ var DataReturn = []
 function RetornaRigids(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarRigids/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarRigids/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1494,7 +1508,7 @@ var DataReturn = []
 function RetornaWRC297(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarWRC297/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarWRC297/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1511,7 +1525,7 @@ var DataReturn = []
 function RetornaSifTees(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarSifTees/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarSifTees/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1528,7 +1542,7 @@ var DataReturn = []
 function RetornaSifTeesTypes(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarSifTeesTypes/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarSifTeesTypes/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1545,7 +1559,7 @@ var DataReturn = []
 function RetornaUnits(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarUnits/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarUnits/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1562,7 +1576,7 @@ var DataReturn = []
 function RetornaInputRestraints(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarInputRestraints/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarInputRestraints/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1579,7 +1593,7 @@ var DataReturn = []
 function RetornaRestraintTypes(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarRestraintTypes/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarRestraintTypes/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1596,7 +1610,7 @@ var DataReturn = []
 function RetornaExpansionJoints(OS, Sistema, Rev){
 var DataReturn = []
   var request = new XMLHttpRequest();
-    request.open('GET', '/PesquisarSistemas/RetornarEXPJoint/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarEXPJoint/?os='+OS+'&sistema='+Sistema+'&revisao='+Rev, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1645,3 +1659,55 @@ function ConstruirDadosHanger(Hanger, Caso){
 
 };
 
+
+(function() {
+  /**
+   * Decimal adjustment of a number.
+   *
+   * @param {String}  type  The type of adjustment.
+   * @param {Number}  value The number.
+   * @param {Integer} exp   The exponent (the 10 logarithm of the adjustment base).
+   * @returns {Number} The adjusted value.
+   */
+  function decimalAdjust(type, value, exp) {
+    // If the exp is undefined or zero...
+    if (typeof exp === 'undefined' || +exp === 0) {
+      return Math[type](value);
+    }
+    value = +value;
+    exp = +exp;
+    // If the value is not a number or the exp is not an integer...
+    if (isNaN(value) || !(typeof exp === 'number' && exp % 1 === 0)) {
+      return NaN;
+    }
+    // If the value is negative...
+    if (value < 0) {
+      return -decimalAdjust(type, -value, exp);
+    }
+    // Shift
+    value = value.toString().split('e');
+    value = Math[type](+(value[0] + 'e' + (value[1] ? (+value[1] - exp) : -exp)));
+    // Shift back
+    value = value.toString().split('e');
+    return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
+  }
+
+  // Decimal round
+  if (!Math.round10) {
+    Math.round10 = function(value, exp) {
+      return decimalAdjust('round', value, exp);
+    };
+  }
+  // Decimal floor
+  if (!Math.floor10) {
+    Math.floor10 = function(value, exp) {
+      return decimalAdjust('floor', value, exp);
+    };
+  }
+  // Decimal ceil
+  if (!Math.ceil10) {
+    Math.ceil10 = function(value, exp) {
+      return decimalAdjust('ceil', value, exp);
+    };
+  }
+})();
