@@ -17,7 +17,7 @@ from weba1.utils import create_path, verify_user
 
 class A1HubWorkload(View):
     def get(self, requests):
-        user_info = verify_user(requests)
+        user_info = requests.session['user_info']
         if user_info[2] in ('sea', 'doc', 'gestores'): #Autoriza por grupo
             dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
 
@@ -59,8 +59,7 @@ class A1HubWorkload(View):
 
 class A1HubWorkloadWL(View):
     def post(self, requests):
-        user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):  # Autoriza por grupo
+        if requests.session['user_info'][2] in ('sea', 'doc', 'gestores', 'geral'):  # Autoriza por grupo
 
             if requests.POST.getlist('limpar'):  # Se na lista do post temos o atribulo 'limpar', continua
                 dados = loads(requests.POST.get('limpar'))['remover']  # Recebe os dados
@@ -90,7 +89,7 @@ class A1HubWorkloadWL(View):
 
 class A1HubDash(View):
     def get(self, requests):
-        user_info = verify_user(requests)
+        user_info = requests.session['user_info']
         if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):
             dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
             id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
@@ -125,7 +124,7 @@ class A1HubDash(View):
 
 class A1HubPowerbi(View):
     def get(self, requests):
-        user_info = verify_user(requests)
+        user_info = requests.session['user_info']
         if user_info[2] in ('sea', 'doc', 'gestores'):
             return render(requests, 'a1hub/a1hub_powerbi.html')
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
