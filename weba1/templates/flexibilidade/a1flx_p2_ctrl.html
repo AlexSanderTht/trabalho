@@ -47,57 +47,93 @@
 
           <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
             {% csrf_token %}
-            <div>
-              <!-- Campo 1-->
-              <!-- linha 1-->
-                <div class="form-group col-4">
-                    <select class="form-control bg-gray" id="estados">
-                        <option>Liberar</option>
-                        <option>Revisar Sistema</option>
-                    </select>
-                </div>
-
-                <!-- linha 2 -->
-                <div class="row">
-                  <div class="form-group marcador col-2">
-                      <label for="sistema">Sistema</label>
-                        <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
-                  </div> 
-                  <div class="form-group marcador col-2">
-                      <label for="revisao">Revisão</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+            <div class="row">
+                <div class="col-lg-4">
+                  <!-- Campo 1-->
+                  <!-- linha 1-->
+                  <div class="form-group col-12">
+                      <select class="form-control bg-gray" id="estados" readonly>
+                          <option>Liberar</option>
+                          <option>Revisar Sistema</option>
+                      </select>
                   </div>
-                </div>
-                <!-- linha 3 -->
-                <div class="custom-file marcador col-4">
-                    <input class="custom-file-input" type="file" id="arquivo">
-                    <label class="custom-file-label">Isométricos</label>
-                </div><br><br>
-                <!-- linha 4 -->
-                <div class="custom-file marcador col-4">
-                    <input class="custom-file-input" type="file" id="arquivo">
-                    <label class="custom-file-label">Arquivos PD2CII</label>
-                </div><br><br>
 
-                <!-- Campo 2-->
-                <div class="row">
-                  <div class="form-group marcador col-6">
-                    <label for="mensagem">Observações</label>
-                    <textarea class="form-control" id="mensagem" rows="3" placeholder="Alterações em relação à última revisão"></textarea>
+                  <!-- linha 2 -->
+                  <div class="row">
+                    <div class="form-group marcador col-6">
+                        <label for="sistema">Sistema</label>
+                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
+                    </div> 
+                    <div class="form-group marcador col-6">
+                        <label for="revisao">Revisão</label>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+                    </div>
                   </div>
+                  <!-- linha 3 -->
+                  <div class="custom-file marcador col-12">
+                      <input class="custom-file-input" type="file" id="arquivo">
+                      <label class="custom-file-label">Isométricos</label>
+                  </div><br><br>
+                  <!-- linha 4 -->
+                  <div class="custom-file marcador col-12">
+                      <input class="custom-file-input" type="file" id="arquivo">
+                      <label class="custom-file-label">Arquivos PD2CII</label>
+                  </div><br><br>
                 </div> 
                 <div class="valid-feedback">
                   Campo Obrigatório
                 </div>
-                
+                <!-- Campo 2-->
+                <div class="col-8">
+                      <div class="row">
+                        <div class="form-group marcador col-12">
+                          <label for="mensagem">Observações</label>
+                          <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                        </div>
+                      </div>
+                </div>
+                <table class="table">
+                  <table class="table table-striped table-bordered">
+                    <thead>
+                      <tr>
+                        <th>OS</th>
+                        <th>Item</th>
+                        <th>Status</th>
+                        <th>Área</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <tr>
+                        <td>2121</td>
+                        <td>1</td>
+                        <td>Tubulação Ajustada</td>
+                        <td>Marrom</td>
+                      </tr>
+                      <tr>
+                        <td>2121</td>
+                        <td>2</td>
+                        <td>Em análise</td>
+                        <td>Cozimento</td>
+                      </tr>
+                      <tr>
+                        <td>2120</td>
+                        <td>3</td>
+                        <td>Em análise</td>
+                        <td>Cozimento</td>
+                      </tr>
+                    </tbody>
+                  </table><br>
+              <div align="justfy-content-end" class="col-3">
+                <div class="progress-wrapper" >
+                  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
+                  <br>
+                </div>
+              </div>
             </div>
           </form>
           <!-- barra de progresso -->
-          <div style="margin-left: 0px; margin-right: 0px" >
-            {% include '../bar.html' %}
-            {% block bar %}
-            {% endblock %}
-          </div><!-- barra de progresso -->
+         
         </div>
         <!-- End -->
         <!-- End -->
