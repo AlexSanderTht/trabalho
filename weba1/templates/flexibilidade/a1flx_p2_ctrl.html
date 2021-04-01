@@ -23,21 +23,21 @@
 <!-- For demo purpose -->
 <div class="row mb-4">
   <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Flex Controle</b></h1>
+    <h1 class="display-4"><b>A1 Flex - Tela de Sistemas</b></h1>
   </div>
 </div>
 <!-- End -->
 
 <div class="row">
-  <div class="col-lg-7 mx-auto">
+  <div class="col-lg-12 mx-auto">
     <div class="bg-white rounded-lg shadow-sm p-5">
 
 
       <!-- Credit card form content -->
-      <div class="tab-content">
+      <div class="tab-content row">
 
         <!-- credit card info-->
-        <div id="nav-tab-card" class="tab-pane fade show active">
+        <div id="nav-tab-card" class="tab-pane fade show active col-12">
 
           <div>
             <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
@@ -47,43 +47,49 @@
 
           <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
             {% csrf_token %}
-            <div class="form-group">
-                <button type="button" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('anterior')"> Escolher</button>
-                <input type="file" id="anterior" hidden="hidden"  onchange="selectedFile(event, 'anterior')" name="anterior"/>
-                <span id = "text-anterior"  class= "label-style"> Selecione o arquivo da revisão anterior (xlsx):</span>
-                <br>
-                <br>
-                <button type="button" style="background-color:#ffbe47;" id="bot-atual" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('atual')"> Escolher</button>
-                <input type="file" id="atual" hidden="hidden"  onchange="selectedFile(event, 'atual')" name="atual" />
-                <span id = "text-atual"  class= "label-style"> Selecione o arquivo da revisão atual (xlsx):</span>
-
-            </div>
-
-            <div class="form-group">
-                <input type="radio" name="options" value="controladoria"><span class = "label-style"> Controladoria</span><br>
-                <input type="radio" name="options" value=""><span class = "label-style">  Outra lista</span><br>
-                <input type="checkbox" name="sequence" value="True"><span class = "label-style"> Revisar abas por posição</span><br>
-            </div>
-
-            <div class="row">
-
-              <div class="col-sm-4">
-                <div class="form-group mb-4">
-                  <label data-toggle="tooltip" title="Primeira coluna">Chave 1
-                                              <i class="fa fa-question-circle"></i>
-                                          </label>
-                  <input type="text" required class="form-control" name="key1">
+            <div>
+              <!-- Campo 1-->
+              <!-- linha 1-->
+                <div class="form-group col-4">
+                    <select class="form-control bg-gray" id="estados">
+                        <option>Liberar</option>
+                        <option>Revisar Sistema</option>
+                    </select>
                 </div>
-              </div>
-              <div class="col-sm-4">
-                <div class="form-group mb-4">
-                  <label placeholder="Digite aqui" data-toggle="tooltip" title="Segunda coluna">Chave 2
-                                              <i class="fa fa-question-circle"></i>
-                                          </label>
-                  <input type="text" required class="form-control" name="key2">
-                  <!-- chave 2 não é obrigatória -->
+
+                <!-- linha 2 -->
+                <div class="row">
+                  <div class="form-group marcador col-2">
+                      <label for="sistema">Sistema</label>
+                        <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
+                  </div> 
+                  <div class="form-group marcador col-2">
+                      <label for="revisao">Revisão</label>
+                        <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+                  </div>
                 </div>
-              </div>
+                <!-- linha 3 -->
+                <div class="custom-file marcador col-4">
+                    <input class="custom-file-input" type="file" id="arquivo">
+                    <label class="custom-file-label">Isométricos</label>
+                </div><br><br>
+                <!-- linha 4 -->
+                <div class="custom-file marcador col-4">
+                    <input class="custom-file-input" type="file" id="arquivo">
+                    <label class="custom-file-label">Arquivos PD2CII</label>
+                </div><br><br>
+
+                <!-- Campo 2-->
+                <div class="row">
+                  <div class="form-group marcador col-6">
+                    <label for="mensagem">Observações</label>
+                    <textarea class="form-control" id="mensagem" rows="3" placeholder="Alterações em relação à última revisão"></textarea>
+                  </div>
+                </div> 
+                <div class="valid-feedback">
+                  Campo Obrigatório
+                </div>
+                
             </div>
           </form>
           <!-- barra de progresso -->
