@@ -23,7 +23,7 @@
 <!-- For demo purpose -->
 <div class="row mb-4">
   <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Flex - Tela de Sistemas</b></h1>
+    <h1 class="display-4"><b>A1 Vão</b></h1>
   </div>
 </div>
 <!-- End -->
@@ -51,83 +51,126 @@
                 <div class="col-lg-4">
                   <!-- Campo 1-->
                   <!-- linha 1-->
-                  <div class="form-group col-12">
-                      <select class="form-control bg-gray" id="estados" readonly>
-                          <option>Liberar</option>
-                          <option>Revisar Sistema</option>
-                      </select>
-                  </div>
-
-                  <!-- linha 2 -->
                   <div class="row">
-                    <div class="form-group marcador col-6">
-                        <label for="sistema">Sistema</label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>
+                    <div class="form-group col-6">
+                          <label for="diametro">Diâmetro</label>
+                        <select class="form-control bg-gray" id="diametro" readonly>
+                            <option>Liberar</option>
+                        </select>
                     </div>
-                    <div class="form-group marcador col-6">
-                        <label for="revisao">Revisão</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>
+                    <div class="form-group col-6">
+                          <label for="sch">SCH</label>
+                        <select class="form-control bg-gray" id="sch" readonly>
+                            <option>Liberar</option>
+                        </select>
                     </div>
+                  </div>
+                  <!-- linha 2 -->
+                  <div class="form-group col-12">
+                      <label for="temperatura">Temperatura</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                   </div>
                   <!-- linha 3 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Isométricos</label>
-                  </div><br><br>
+                  <div class="row">
+                    <div class="form-group col-6">
+                          <label for="fluido">Fluido</label>
+                        <select class="form-control bg-gray" id="fluido" readonly>
+                            <option>Gás</option>
+                            <option>Líquido</option>
+                            <option>Sólido</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                      <label for="usuario">Usuário</label>
+                      <input class="form-control" type="text" id="usuario" placeholder="kg/m³">
+                    </div>
+                  </div>
                   <!-- linha 4 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Arquivos PD2CII</label>
-                  </div><br><br>
+                  <div class="form-group col-12">
+                          <label for="material">Material</label>
+                        <select class="form-control bg-gray" id="material" readonly>
+                            <option>A312 TP 316L</option>
+                        </select>
+                  </div>
+                  <!-- linha 5 -->
+                  <div class="form-group col-12">
+                      <label for="espessura">Espessura de Corrosão</label>
+                      <input class="form-control" type="text" id="espessura" placeholder="Espessura em mm">
+                  </div>
+                  <!-- linha 6 -->
+                  <div class="row">
+                    <div class="form-group col-6">
+                          <label for="isolamento">Isolamento</label>
+                        <select class="form-control bg-gray" id="isolamento" readonly>
+                            <option>Lã - 60</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                      <label for="usuario">Usuário</label>
+                      <input class="form-control" type="text" id="usuario" placeholder="kg/m³">
+                    </div>
+                  </div>
+                  <!-- linha 7 -->
+                  <div class="form-group col-12">
+                      <label for="espessuraiso">Espessura do Isolamento</label>
+                      <input class="form-control" type="text" id="espessuraiso" placeholder="Espessura em mm">
+                  </div>
+                  <!-- linha 8 -->
+                  <div class="row">
+                    <div class="form-group col-6">
+                          <label for="criterio">Critério flecha ( ζ )</label>
+                        <select class="form-control bg-gray" id="criterio" readonly>
+                            <option>DN ≥ 2"</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                      <label for="usuario">Usuário</label>
+                      <input class="form-control" type="text" id="usuario" placeholder="mm">
+                    </div>
+                  </div>
+                  <!-- linha 9 -->
+                  <div class="form-group col-12">
+                      <label for="sobrecarga">Sobrecarga Distribuída</label>
+                      <input class="form-control" type="text" id="sobrecarga" placeholder="Espessura em mm">
+                  </div>
                 </div>
                 <div class="valid-feedback">
                   Campo Obrigatório
                 </div>
                 <!-- Campo 2-->
                 <div class="col-8">
-                      <div class="row">
-                        <div class="form-group marcador col-12">
-                          <label for="mensagem">Observações</label>
-                          <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                    <div class="row">
+                         <div class="form-group marcador col-12">
+                            <div class="dropdown">
+                                <div align="right">
+                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Hipóteses e considerações
+                                    </button>
+                                      <div class="dropdown-menu dropdown-menu-right p-0">
+                                        <p class="p-4 shadow-sm"><i>
+                                          <b>1.</b> Tensão admissível para vão considerada como 1/2 da tensão admissível básica presente no Apêndice A da norma ASME B31.3.<br> 
+                                          <b>2.</b> Metodologias de cálculo de tensão e flecha conforme viga híbrida (média apoioada-ancoradada), conforme L.C.Peng pag. 54 cap. 2.<br> 
+                                          <b>3.</b> Vãos básicos para as seguintes condições: tubo reto, horizontal, sem acidentes e sem cargas concentradas.<br> 
+                                          <b>4.</b> Vãos básicos válidos apenas para tubulações sujeitas à pressão interna; não utilizar para tubulações submetidas à vácuo.<br> 
+                                          <b>5.</b> Valores de densidade do isolamento, densidade do fluido, flechas máximas e propriedades lâminas FRP podem ser modificados na aba Propriedades.<br>
+                                          <b>6.</b> Respeitadas orientações dos padrões Fibria NTI-TUB-004, NTI-TUB-055 e NTI-MEC-024. Para FRP, consideradas orientações e-mails NOV Fiberglass.<br> 
+                                          <b>7.</b> Tolerância de fabricação: 12,5%.</i>
+                                        </p>
+                                      </div>
+                                </div>
+                            </div>
+                            <div>
+                                <img src="">
+                            </div>
                         </div>
-                      </div>
+                    </div>
                 </div>
-                <table class="table">
-                  <table class="table table-striped table-bordered">
-                    <thead>
-                      <tr>
-                        <th>OS</th>
-                        <th>Item</th>
-                        <th>Status</th>
-                        <th>Área</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      <tr>
-                        <td>2121</td>
-                        <td>1</td>
-                        <td>Tubulação Ajustada</td>
-                        <td>Marrom</td>
-                      </tr>
-                      <tr>
-                        <td>2121</td>
-                        <td>2</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                      <tr>
-                        <td>2120</td>
-                        <td>3</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                    </tbody>
-                  </table><br>
-              <div align="justfy-content-end" class="col-3">
-                <div class="progress-wrapper" >
-                  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
-                  <br>
+                <br>
+              <div class="col-12">
+                <div align="right">
+                    <div class="col-4">
+                      <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Vão </button>
+                      <br>
+                    </div>
                 </div>
               </div>
             </div>
