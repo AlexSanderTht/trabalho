@@ -2,8 +2,169 @@ from django.db import models
 from tubulacao.models import TbStatus, TbPipePart
 from a1hub.models import TbServiceOrder
 
-# Classe da proposta 02 de flex
 
+# Tabelas controladas Flexbilidade Prposta 01
+class TbSystemFlex(models.Model):
+    tb_sf_id = models.AutoField(primary_key=True)
+    tb_sf_name = models.CharField(max_length=10)
+    tb_sf_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_sf_id_so')
+    tb_sf_rev = models.IntegerField()
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_system_flex'
+        unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
+
+
+class TbPipeFlex(models.Model):
+    tb_pf_id = models.AutoField(primary_key=True)
+    tb_pf_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_pf_id_sf')
+    tb_pf_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_pf_id_pp', blank=True, null=True)
+    tb_pf_tag_flex = models.CharField(max_length=50)
+    tb_pf_design_temperature = models.CharField(max_length=5, blank=True, null=True)
+    tb_pf_design_pressure = models.CharField(max_length=5, blank=True, null=True)
+    tb_pf_operation_temperature = models.CharField(max_length=5, blank=True, null=True)
+    tb_pf_operation_pressure = models.CharField(max_length=5, blank=True, null=True)
+    tb_pf_test_pressure = models.CharField(max_length=5, blank=True, null=True)
+    tb_pf_remark = models.CharField(max_length=50, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_pipe_flex'
+        unique_together = (('tb_pf_id_sf', 'tb_pf_tag_flex'),)
+
+
+class TbDadosNormasGuiasCatalogos(models.Model):
+    tb_dngc_id = models.AutoField(primary_key=True)
+    tb_dngc_norma_dimensional = models.TextField(blank=True, null=True)
+    tb_dngc_nps = models.TextField(blank=True, null=True)
+    tb_dngc_dn = models.TextField(blank=True, null=True)
+    tb_dngc_od = models.FloatField(blank=True, null=True)
+    tb_dngc_sch = models.TextField(blank=True, null=True)
+    tb_dngc_wall = models.FloatField(blank=True, null=True)
+    tb_dngc_wpe = models.FloatField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_dados_normas_guias_catalogos'
+
+
+class TbPropriedadesAsmeB313(models.Model):
+    tb_pr_asme_id = models.AutoField(primary_key=True)
+    tb_pr_asme_spec_grade = models.TextField(blank=True, null=True)
+    tb_pr_asme_temperatura = models.IntegerField(blank=True, null=True)
+    tb_pr_asme_tensao_admissivel = models.FloatField(blank=True, null=True)
+    tb_pr_asme_modulo_elasticidade = models.FloatField(blank=True, null=True)
+    tb_pr_asme_tensao_ruptura = models.IntegerField(blank=True, null=True)
+    tb_pr_asme_tensao_escoamento = models.IntegerField(blank=True, null=True)
+    tb_pr_asme_densidade = models.IntegerField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_propriedades_asme_b31_3'
+
+
+class TbPropriedadesFrp(models.Model):
+    tb_pro_frp_id = models.AutoField(primary_key=True)
+    tb_pro_frp_material = models.TextField(blank=True, null=True)
+    tb_pro_frp_porcentagem_peso = models.FloatField(blank=True, null=True)
+    tb_pro_frp_densidade = models.FloatField(blank=True, null=True)
+    tb_pro_frp_modulo_elasticidade = models.FloatField(blank=True, null=True)
+    tb_pro_frp_tensao_ruptura = models.FloatField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_propriedades_frp'
+
+
+class TbSystemFlexTime(models.Model):
+    tb_sft_id = models.AutoField(primary_key=True)
+    tb_sft_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_sft_id_st')
+    tb_sft_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_sft_id_sf')
+    tb_sft_time_update = models.DateTimeField()
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_system_flex_time'
+        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update'),)
+
+
+class TbVaoLira(models.Model):
+    tb_vl_id = models.AutoField(primary_key=True)
+    tb_vl_norma_dimensional = models.TextField(blank=True, null=True)
+    tb_vl_material = models.TextField(blank=True, null=True)
+    tb_vl_temperatura = models.FloatField(blank=True, null=True)
+    tb_vl_densidade_fluido = models.FloatField(blank=True, null=True)
+    tb_vl_nps = models.TextField(blank=True, null=True)
+    tb_vl_dn = models.FloatField(blank=True, null=True)
+    tb_vl_od = models.FloatField(blank=True, null=True)
+    tb_vl_sch = models.TextField(blank=True, null=True)
+    tb_vl_wall = models.FloatField(blank=True, null=True)
+    tb_vl_wpe = models.FloatField(blank=True, null=True)
+    tb_vl_espessura = models.FloatField(blank=True, null=True)
+    tb_vl_area_vazia = models.FloatField(blank=True, null=True)
+    tb_vl_area_metal = models.FloatField(blank=True, null=True)
+    tb_vl_momento_de_inercia = models.FloatField(blank=True, null=True)
+    tb_vl_momento_resistente = models.FloatField(blank=True, null=True)
+    tb_vl_densidade = models.FloatField(blank=True, null=True)
+    tb_vl_modulo_elasticidade = models.FloatField(blank=True, null=True)
+    tb_vl_tensao_admissivel_basica = models.FloatField(blank=True, null=True)
+    tb_vl_coeficiente_seguranca = models.FloatField(blank=True, null=True)
+    tb_vl_tensao_admissivel_vao = models.FloatField(blank=True, null=True)
+    tb_vl_area_secao_isolamento = models.FloatField(blank=True, null=True)
+    tb_vl_peso_fluido = models.FloatField(blank=True, null=True)
+    tb_vl_peso_tubo = models.FloatField(blank=True, null=True)
+    tb_vl_peso_isolamento = models.FloatField(blank=True, null=True)
+    tb_vl_peso_total_com_isolamento = models.FloatField(blank=True, null=True)
+    tb_vl_od_wall = models.FloatField(blank=True, null=True)
+    tb_vl_vao_maximo_criterio_de_tensao = models.FloatField(blank=True, null=True)
+    tb_vl_vao_maximo_criterio_de_flecha = models.FloatField(blank=True, null=True)
+    tb_vl_lcpeng = models.FloatField(blank=True, null=True)
+    tb_vl_petrobras_n_57_silva_telles = models.FloatField(blank=True, null=True)
+    tb_vl_jose_luiz_franca_filho = models.FloatField(blank=True, null=True)
+    tb_vl_viga_apoiada = models.FloatField(blank=True, null=True)
+    tb_vl_viga_ancorada = models.FloatField(blank=True, null=True)
+    tb_vl_vao_maximo = models.FloatField(blank=True, null=True)
+    tb_vl_flecha_meio_vao = models.FloatField(blank=True, null=True)
+    tb_vl_carga_em_cada_apoio = models.FloatField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vao_lira'
+
+
+class TbWorkSystemFlex(models.Model):
+    tb_wsf_id = models.AutoField(primary_key=True)
+    tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
+    tb_wsf_conn_sf = models.CharField(max_length=10, blank=True, null=True)
+    tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
+    tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
+    tb_wsf_project = models.CharField(max_length=15, blank=True, null=True)
+    tb_wsf_resp_analyze = models.CharField(max_length=15, blank=True, null=True)
+    tb_wsf_observ = models.TextField(blank=True, null=True)
+    tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
+    tb_wsf_hyd = models.CharField(max_length=5, blank=True, null=True)
+    tb_wsf_sus = models.CharField(max_length=5, blank=True, null=True)
+    tb_wsf_exp = models.CharField(max_length=5, blank=True, null=True)
+    tb_wsf_freq_1 = models.CharField(max_length=5, blank=True, null=True)
+    tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
+    tb_wsf_notes = models.TextField(blank=True, null=True)
+    tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_work_system_flex'
+
+
+# Classe da proposta 02 de flex
 class Sistema(models.Model):
     os = models.IntegerField()
     atividade_sistema = models.CharField(max_length=5)
@@ -1204,170 +1365,3 @@ class Efmigrationshistory(models.Model):
         app_label = 'flexibilidade'
         managed = True
         db_table = '__EFMigrationsHistory'
-
-
-
-
-
-
-####################################Tabelas controladas Flexbilidade#################################################
-class TbSystemFlex(models.Model):
-    tb_sf_id = models.AutoField(primary_key=True)
-    tb_sf_name = models.CharField(max_length=10)
-    tb_sf_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_sf_id_so')
-    tb_sf_rev = models.IntegerField()
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_system_flex'
-        unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
-
-
-class TbPipeFlex(models.Model):
-    tb_pf_id = models.AutoField(primary_key=True)
-    tb_pf_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_pf_id_sf')
-    tb_pf_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_pf_id_pp', blank=True, null=True)
-    tb_pf_tag_flex = models.CharField(max_length=50)
-    tb_pf_design_temperature = models.CharField(max_length=5, blank=True, null=True)
-    tb_pf_design_pressure = models.CharField(max_length=5, blank=True, null=True)
-    tb_pf_operation_temperature = models.CharField(max_length=5, blank=True, null=True)
-    tb_pf_operation_pressure = models.CharField(max_length=5, blank=True, null=True)
-    tb_pf_test_pressure = models.CharField(max_length=5, blank=True, null=True)
-    tb_pf_remark = models.CharField(max_length=50, blank=True, null=True)
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_pipe_flex'
-        unique_together = (('tb_pf_id_sf', 'tb_pf_tag_flex'),)
-
-class TbDadosNormasGuiasCatalogos(models.Model):
-    tb_dngc_id = models.AutoField(primary_key=True)
-    tb_dngc_norma_dimensional = models.TextField(blank=True, null=True)
-    tb_dngc_nps = models.TextField(blank=True, null=True)
-    tb_dngc_dn = models.TextField(blank=True, null=True)
-    tb_dngc_od = models.FloatField(blank=True, null=True)
-    tb_dngc_sch = models.TextField(blank=True, null=True)
-    tb_dngc_wall = models.FloatField(blank=True, null=True)
-    tb_dngc_wpe = models.FloatField(blank=True, null=True)
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_dados_normas_guias_catalogos'
-
-class TbPropriedadesAsmeB313(models.Model):
-    tb_pr_asme_id = models.AutoField(primary_key=True)
-    tb_pr_asme_spec_grade = models.TextField(blank=True, null=True)
-    tb_pr_asme_temperatura = models.IntegerField(blank=True, null=True)
-    tb_pr_asme_tensao_admissivel = models.FloatField(blank=True, null=True)
-    tb_pr_asme_modulo_elasticidade = models.FloatField(blank=True, null=True)
-    tb_pr_asme_tensao_ruptura = models.IntegerField(blank=True, null=True)
-    tb_pr_asme_tensao_escoamento = models.IntegerField(blank=True, null=True)
-    tb_pr_asme_densidade = models.IntegerField(blank=True, null=True)
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_propriedades_asme_b31_3'
-
-
-class TbPropriedadesFrp(models.Model):
-    tb_pro_frp_id = models.AutoField(primary_key=True)
-    tb_pro_frp_material = models.TextField(blank=True, null=True)
-    tb_pro_frp_porcentagem_peso = models.FloatField(blank=True, null=True)
-    tb_pro_frp_densidade = models.FloatField(blank=True, null=True)
-    tb_pro_frp_modulo_elasticidade = models.FloatField(blank=True, null=True)
-    tb_pro_frp_tensao_ruptura = models.FloatField(blank=True, null=True)
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_propriedades_frp'
-
-
-class TbSystemFlexTime(models.Model):
-    tb_sft_id = models.AutoField(primary_key=True)
-    tb_sft_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_sft_id_st')
-    tb_sft_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_sft_id_sf')
-    tb_sft_time_update = models.DateTimeField()
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_system_flex_time'
-        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update'),)
-
-
-
-
-class TbVaoLira(models.Model):
-    tb_vl_id = models.AutoField(primary_key=True)
-    tb_vl_norma_dimensional = models.TextField(blank=True, null=True)
-    tb_vl_material = models.TextField(blank=True, null=True)
-    tb_vl_temperatura = models.FloatField(blank=True, null=True)
-    tb_vl_densidade_fluido = models.FloatField(blank=True, null=True)
-    tb_vl_nps = models.TextField(blank=True, null=True)
-    tb_vl_dn = models.FloatField(blank=True, null=True)
-    tb_vl_od = models.FloatField(blank=True, null=True)
-    tb_vl_sch = models.TextField(blank=True, null=True)
-    tb_vl_wall = models.FloatField(blank=True, null=True)
-    tb_vl_wpe = models.FloatField(blank=True, null=True)
-    tb_vl_espessura = models.FloatField(blank=True, null=True)
-    tb_vl_area_vazia = models.FloatField(blank=True, null=True)
-    tb_vl_area_metal = models.FloatField(blank=True, null=True)
-    tb_vl_momento_de_inercia = models.FloatField(blank=True, null=True)
-    tb_vl_momento_resistente = models.FloatField(blank=True, null=True)
-    tb_vl_densidade = models.FloatField(blank=True, null=True)
-    tb_vl_modulo_elasticidade = models.FloatField(blank=True, null=True)
-    tb_vl_tensao_admissivel_basica = models.FloatField(blank=True, null=True)
-    tb_vl_coeficiente_seguranca = models.FloatField(blank=True, null=True)
-    tb_vl_tensao_admissivel_vao = models.FloatField(blank=True, null=True)
-    tb_vl_area_secao_isolamento = models.FloatField(blank=True, null=True)
-    tb_vl_peso_fluido = models.FloatField(blank=True, null=True)
-    tb_vl_peso_tubo = models.FloatField(blank=True, null=True)
-    tb_vl_peso_isolamento = models.FloatField(blank=True, null=True)
-    tb_vl_peso_total_com_isolamento = models.FloatField(blank=True, null=True)
-    tb_vl_od_wall = models.FloatField(blank=True, null=True)
-    tb_vl_vao_maximo_criterio_de_tensao = models.FloatField(blank=True, null=True)
-    tb_vl_vao_maximo_criterio_de_flecha = models.FloatField(blank=True, null=True)
-    tb_vl_lcpeng = models.FloatField(blank=True, null=True)
-    tb_vl_petrobras_n_57_silva_telles = models.FloatField(blank=True, null=True)
-    tb_vl_jose_luiz_franca_filho = models.FloatField(blank=True, null=True)
-    tb_vl_viga_apoiada = models.FloatField(blank=True, null=True)
-    tb_vl_viga_ancorada = models.FloatField(blank=True, null=True)
-    tb_vl_vao_maximo = models.FloatField(blank=True, null=True)
-    tb_vl_flecha_meio_vao = models.FloatField(blank=True, null=True)
-    tb_vl_carga_em_cada_apoio = models.FloatField(blank=True, null=True)
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_vao_lira'
-
-
-class TbWorkSystemFlex(models.Model):
-    tb_wsf_id = models.AutoField(primary_key=True)
-    tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
-    tb_wsf_conn_sf = models.CharField(max_length=10, blank=True, null=True)
-    tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
-    tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
-    tb_wsf_project = models.CharField(max_length=15, blank=True, null=True)
-    tb_wsf_resp_analyze = models.CharField(max_length=15, blank=True, null=True)
-    tb_wsf_observ = models.TextField(blank=True, null=True)
-    tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
-    tb_wsf_hyd = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_sus = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_exp = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_freq_1 = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_notes = models.TextField(blank=True, null=True)
-    tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
-    objects: models.Manager()
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_work_system_flex'
-
-

@@ -35,8 +35,8 @@ urlpatterns = [
     path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
-    path('sistemas/', A1FlexSis.as_view(), name='sistemas'),
     path('controle/', A1FlexCtrl.as_view(), name='flx_control'),
+    path('sistemas/', A1FlexSis.as_view(), name='sistemas'),
     path('editar/<int:sistema_id>/', A1FlexEditar.as_view(), name='editar'),
     path('atualizar/', A1FlexAtualizar.as_view(), name='atualizar'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
