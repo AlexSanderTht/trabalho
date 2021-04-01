@@ -1,4 +1,6 @@
 from ..tables import Table
+from ..models import TbWorkload, TbPeriod
+
 
 class Workload:
 
@@ -13,12 +15,12 @@ class Workload:
         @param semana: Informação da semana do numero da semana do ano INT
         """
 
-        dict_tb_per = Table.TbPeriod({}).create_dict(semana, ano)
-        period = Table.TbPeriod(dict_tb_per)
+        dict_tb_per = TbPeriod.objects.filter(semana, ano)
 
         if not period.id: #Se retornou dicionário vazio
             status, id_period = period.create_insert(dict_tb_per)
-        tb_workload_data = Table.TbWorkload({}).create_dict(id_num_os, id_cadastro_geral, period.id, horas)
+        tb_workload_data = TbWorkload.objects.filter(tb_wl_id_os=id_num_os, tb_wl_id_cg=id_cadastro_geral,
+                                                     tb_wl_id_per=id_period, tb_wl_percent=horas)
         Table.TbWorkload(tb_workload_data).create_insert()
 
 
