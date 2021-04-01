@@ -1,14 +1,28 @@
-
-{%extends 'base.html'%}
-
 {% load static %}
-
-{%block 'titulo'%}Pesquisar Sistema{%endblock%}
-
-{%block 'conteudo' %}
-
+{% extends '../base.html' %}
+{% block head %}
+<title>Tela de Controle - Proposta 02</title>
+{% endblock %}
+{% block help %}
+    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+    <br><br>
+    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+    <br><br>
+    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+    <br><br>
+    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+    <br><br>
+    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+    <br><br>
+    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+    <br><br>
+    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+    <br><br>
+    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+{% endblock %}
+{% block main %}
     {% if InfoImports_records %}
-    
+
         <div><h1 style="text-align:center;"> Pesquisar Sistema </h1></div>
 
         <div class="col-lg-7 mx-auto">
@@ -31,7 +45,7 @@
 
                             <button value="Pesquisar" style="width: 100%" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" id="BotaoPesquisar">Pesquisar</button>
                         </div>
-                    </div>        
+                    </div>
                 </div>
             </div>
         </div>
@@ -42,7 +56,7 @@
                     <div id="nav-tab-card" class="tab-pane fade show active">
                         <div id="ResultadoPesquisa">
                         </div>
-                    </div>        
+                    </div>
                 </div>
             </div>
         </div>
@@ -52,5 +66,4 @@
     {% endif %}
          <script src="{% static 'js/a1flx/pesquisar_sistemas.js' %}"></script>
 <link rel="stylesheet" href="{% static "css/a1flx.css" %}"/>
-
-{%endblock%}
+{% endblock %}

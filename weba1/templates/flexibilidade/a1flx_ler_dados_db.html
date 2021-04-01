@@ -1,0 +1,27 @@
+{%extends 'base.html'%}
+{%block 'titulo'%}Lista dos Sistemas{%endblock%}
+
+{%block 'conteudo' %}
+
+ {% if InfoImports_records %}
+
+        <table>
+                <thead>
+                    <th> OS </th>
+                    <th> Sistema </th>
+                </thead>
+        
+            
+                {% for imports in InfoImports_records %}
+                <tr>
+                <td> {{ imports.os }} </td>
+                <td> {{ imports.sistema }} </td>
+                </tr>
+                {% endfor %}
+        </table>
+
+ {% else %}
+        <p> NENHUM ITEM ENCONTRADO </p>
+ {% endif %}
+
+{%endblock%}

@@ -1,5 +1,5 @@
 <div class="nav">
-    <div class="sb-sidenav-menu-heading">área</div>
+    <div class="sb-sidenav-menu-heading" style="height: 5px">área</div>
     <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
         <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
         Geral
@@ -14,7 +14,7 @@
 </div>
 
 <div class="nav">
-    <div class="sb-sidenav-menu-heading"></div>
+    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
     <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEngenharia" aria-expanded="false" aria-controls="collapseEngenharia">
 
         <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
@@ -32,9 +32,8 @@
 </div>
 
 <div class="nav">
-    <div class="sb-sidenav-menu-heading"></div>
+    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
     <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseEletrica" aria-expanded="false" aria-controls="collapseEletrica">
-
         <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
         Elétrica
         <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
@@ -47,26 +46,71 @@
 </div>
 
 <div class="nav">
-    <div class="sb-sidenav-menu-heading"></div>
-    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlexibilidade" aria-expanded="false" aria-controls="collapseDocumentacao">
-
+    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
+    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlexibilidade" aria-expanded="false" aria-controls="collapseFlexibilidade">
         <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
         Flexibilidade
         <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
     </a>
     <div class="collapse" id="collapseFlexibilidade" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
-            <a class="nav-link" href="/app/flexibilidade/calc/">Cálculos Flex</a>
-            <a class="nav-link" href="/app/flexibilidade/p1">Proposta 2</a>
-            <a class="nav-link" href="/app/flexiblidade/p2">Proposta 3</a>
-         </nav>
+            <div class="nav">
+                <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlx01" aria-expanded="false" aria-controls="collapseFlx01">
+                    <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                    Proposta 01
+                    <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapseFlx01" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
+                    <nav class="sb-sidenav-menu-nested nav">
+                        <a class="nav-link" href="/app/flexibilidade/vao/">Cálculos de Vãos</a>
+                        <a class="nav-link" href="/app/flexibilidade/lira/">Cálculos de Liras</a>
+                        <a class="nav-link" href="/app/flexiblidade/rigidez/">Cálculos de Rigidez</a>
+                        <a class="nav-link" href="/app/flexiblidade/dil/">Cálculos de Dilatação</a>
+                        <a class="nav-link" href="/app/flexiblidade/sup/">Cálculos de Suporte</a>
+                        <a class="nav-link" href="/app/flexiblidade/vaso/">Cálculos de Vasos</a>
+                        <a class="nav-link" href="/app/flexiblidade/vasoext/">Cálculos de Vasos Ext</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="nav" style="padding: 0px">
+                <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlx02" aria-expanded="false" aria-controls="collapseFlx02">
+                    <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                    Proposta 02
+                    <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapseFlx02" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
+                    <nav class="sb-sidenav-menu-nested nav">
+                        <a class="nav-link" href="/app/flexibilidade/sistemas/">Tela de Sistemas</a>
+                        <a class="nav-link" href="/app/flexibilidade/atualizar/">Tela de Chamados</a>
+                        <a class="nav-link" href="/app/flexiblidade/flxdash/">Dashboards Flex</a>
+                    </nav>
+                </div>
+            </div>
+            <div class="nav" style="padding: 0px">
+                <div class="sb-sidenav-menu-heading" style="height: 5px" style="height: 10px"></div>
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseFlx03" aria-expanded="false" aria-controls="collapseFlx03">
+                    <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
+                    Proposta 03
+                    <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                </a>
+                <div class="collapse" id="collapseFlx03" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
+                    <nav class="sb-sidenav-menu-nested nav">
+                        <a class="nav-link" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Sistemas</a>
+                        <a class="nav-link" href="/app/flexibilidade/UploadModelo/">Upload Sistemas</a>
+                        <a class="nav-link" href="/app/flexiblidade/DetalhesSistema">Detalhes do Sistema</a>
+                        <a class="nav-link" href="/app/flexiblidade/MostrarModelo3D">Mostrar Modelo</a>
+                    </nav>
+                </div>
+            </div>
+        </nav>
     </div>
 </div>
 
 <div class="nav">
-    <div class="sb-sidenav-menu-heading"></div>
+    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
     <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseDocumentacao" aria-expanded="false" aria-controls="collapseDocumentacao">
-
         <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
         Documentação
         <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
@@ -83,7 +127,7 @@
 </div>
 
 <div class="nav">
-    <div class="sb-sidenav-menu-heading"></div>
+    <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
     <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsehub" aria-expanded="false" aria-controls="collapsehub">
         <div class="sb-nav-link-icon"><i class="fas fa-book-open"></i></div>
         A1Hub
@@ -98,7 +142,7 @@
 </div>
 
 <div class="nav">
-  <div class="sb-sidenav-menu-heading"></div>
+  <div class="sb-sidenav-menu-heading" style="height: 5px"></div>
 
         <a class="nav-link" href="/app/manual/">
             <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>

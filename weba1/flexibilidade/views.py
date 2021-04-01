@@ -14,18 +14,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 
 # PROPOSTA 01
-class A1FlexCalc(View):
-    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
-        user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/a1flex_calc.html')
-
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-    def post(self, requests):
-        return render(requests, 'a1flex/a1flex.html')
-
-
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def get(self, requests):
         user_info = verify_user(requests)
@@ -35,7 +23,7 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
                 result = task_flex_vao()
 
-                return render(requests, 'a1flex/a1flex.html', {'result':result})
+                return render(requests, 'a1flex/a1flex.html', {'result': result})
 
             return render(requests, 'a1flex/a1flex.html')
 
@@ -131,14 +119,43 @@ class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
         return render(requests, 'a1flex/a1flex.html')
 
 
+class A1FlexVaso(View):
+    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'gestores', 'flex'):
+            return render(requests, 'flexibilidade/a1flex_calc.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, requests):
+        return render(requests, 'flexibilidade/a1flex_calc.html')
+
+
+class A1FlexVasoExt(View):
+    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'gestores', 'flex'):
+            return render(requests, 'flexibilidade/a1flex_calc.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, requests):
+        return render(requests, 'flexibilidade/a1flex_calc.html')
+
+
 # PROPOSTA 02 - FLEX
 class A1FlexSis(View):
     def get(self, request):
         sistemas = Sistema.objects.all()
 
         dados = {'sistemas': sistemas}
+        return render(request, 'flexibilidade/a1flx_p2_ctrl.html', dados)
 
-        return render(request, 'index.html', dados)
+
+class A1FlexCtrl(View):
+    def get(self, request):
+        sistemas = Sistema.objects.all()
+
+        dados = {'sistemas': sistemas}
+        return render(request, 'flexibilidade/a1flx_p2_ctrl.html', dados)
 
 
 class A1FlexEditar(View):
@@ -147,7 +164,7 @@ class A1FlexEditar(View):
 
         sistema_a_exibir = {'sistema': sistema}
 
-        return render(request, 'editar.html', sistema_a_exibir)
+        return render(request, 'flexibilidade/.html', sistema_a_exibir)
 
 
 class A1FlexAtualizar(View):
@@ -166,12 +183,21 @@ class A1FlexAtualizar(View):
         return redirect('index')
 
 
+class A1FlexDash(View):
+    def get(self, request):
+        sistemas = Sistema.objects.all()
+
+        dados = {'sistemas': sistemas}
+
+        return render(request, 'flexibilidade/a1flx_dashboards.html', dados)
+
+
 # Classes da Proposta 03 de flexibilidade
 class A1FlexPesquisarSistemas(View):
     def get(self, request):
         dadosler = Infoimports.objects.order_by('sistema')
         InfoImpDict = {'InfoImports_records': dadosler}
-        return render(request, 'LerDadosDB/a1flx_pesquisar_sistema.html', context=InfoImpDict)
+        return render(request, 'flexibilidade/a1flx_pesquisar_sistema.html', context=InfoImpDict)
 
 
 class A1FlexDetalhesSistema(View):
@@ -208,11 +234,11 @@ class A1FlexUploadModelo(View):
                     form.fields['os'].widget = forms.HiddenInput()
                     form.fields['sistema'].widget = forms.HiddenInput()
                     form.fields['revisao'].widget = forms.HiddenInput()
-                    return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form})
+                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
                 elif (Substituir == "Não"):  # (2)Retornar nova janela, não altera nada
                     form = UploadForm()
                     form.fields['image'].widget = forms.HiddenInput()
-                    return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form})
+                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
                 elif (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)):
                     form.save()
                     Substituir = form.cleaned_data['substituir']
@@ -226,15 +252,15 @@ class A1FlexUploadModelo(View):
                         TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'], form.cleaned_data['revisao'],
                                   form.files['image'].name, )
                         task_id = TSK.task_id
-                        return render(request, 'LerDadosDB/UploadModeloCompleto.html',
+                        return render(request, 'flexibilidade/a1flx_upload_modelo.html',
                                       {'form': form, 'task_id': task_id})
                     form = UploadForm()
                     form.fields['image'].widget = forms.HiddenInput()
-                    return render(request, 'LerDadosDB/UploadModeloCompleto.html', {'form': form, 'task_id': task_id })
+                    return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id })
                 else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
                     form = UploadForm(request.POST or None, request.FILES or None)
                     form.fields['image'].widget = forms.HiddenInput()
-                    return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form,
+                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form,
                                                                             'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
             else:
                 if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
@@ -253,7 +279,7 @@ class A1FlexUploadModelo(View):
                                               form.cleaned_data['revisao'],
                                               form.files['image'].name, )
                         task_id = TSK.task_id
-                        return render(request, 'LerDadosDB/UploadModeloCompleto.html',
+                        return render(request, 'flexibilidade/UploadModeloCompleto.html',
                                       {'form': form, 'task_id': task_id})
                     form = UploadForm()
                     form.fields['image'].widget = forms.HiddenInput()
@@ -263,8 +289,7 @@ class A1FlexUploadModelo(View):
                     form.fields['sistema'].widget = forms.HiddenInput()
                     form.fields['revisao'].widget = forms.HiddenInput()
 
-                    return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id})
+                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id})
 
         form.fields['image'].widget = forms.HiddenInput()
-        return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form})
-
+        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
