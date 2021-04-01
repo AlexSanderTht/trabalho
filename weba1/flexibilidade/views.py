@@ -19,15 +19,15 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            if requests.method == 'POST':
-
-                result = task_flex_vao()
-
-                return render(requests, 'flexibilidade/calc_vao.html', {'result': result})
-
             return render(requests, 'flexibilidade/calc_vao.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+    def post(self, requests):
+        result = task_flex_vao()
+
+        return render(requests, 'flexibilidade/calc_vao.html', {'result': result})
 
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
@@ -120,7 +120,7 @@ class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
 
 
 class A1FlexVaso(View):
-    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
+    def get(self, requests): 
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
             return render(requests, 'flexibilidade/a1flex_vaso.html')
@@ -131,7 +131,7 @@ class A1FlexVaso(View):
 
 
 class A1FlexVasoExt(View):
-    def get(self, requests):  # Interface principal do portal de cálculos do a1flex
+    def get(self, requests): 
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
             return render(requests, 'flexibilidade/calc_flex_vaso.html')
@@ -143,6 +143,11 @@ class A1FlexVasoExt(View):
 
 # PROPOSTA 02 - FLEX
 class A1FlexSis(View):
+    """
+    Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências
+    Input:
+        View
+    """
     def get(self, request):
         sistemas = Sistema.objects.all()
 
@@ -185,11 +190,9 @@ class A1FlexAtualizar(View):
 
 class A1FlexDash(View):
     def get(self, request):
-        sistemas = Sistema.objects.all()
 
-        dados = {'sistemas': sistemas}
 
-        return render(request, 'flexibilidade/a1flx_dashboards.html', dados)
+        return render(request, 'flexibilidade/a1flx_dashboards.html')
 
 
 # Classes da Proposta 03 de flexibilidade
