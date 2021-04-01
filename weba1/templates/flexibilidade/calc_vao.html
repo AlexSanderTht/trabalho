@@ -1,4 +1,5 @@
 {% extends '../base.html' %}
+{% load static %}
 {% block head %}
 <title>Tela de Controle - Proposta 02</title>
 {% endblock %}
@@ -159,7 +160,8 @@
                                 </div>
                             </div>
                             <div>
-                                <img src="">
+                                <br><br> <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="height: 70px">
                             </div>
                         </div>
                     </div>
