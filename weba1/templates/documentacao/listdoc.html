@@ -165,8 +165,9 @@
             });
 
              this.on("queuecomplete", function () {
-                window.location.href = '/app/listdoc/bar';
-            });
+                 bar_trigger();
+                 //window.location.href = '/app/documentacao/listdoc';
+             });
 
 
             this.on("addedfile", function(file) {

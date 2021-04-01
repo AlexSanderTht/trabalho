@@ -153,8 +153,9 @@
             });
 
              this.on("queuecomplete", function () {
-                window.location.href = '/app/robodoc/bar';
-            });
+                bar_trigger();
+                //window.location.href = '/app/documentacao/robodoc';
+             });
 
             this.on("addedfile", function(file) {
                 if (this.files.length) {
