@@ -23,9 +23,9 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
                 result = task_flex_vao()
 
-                return render(requests, 'a1flex/a1flex.html', {'result': result})
+                return render(requests, 'flexibilidade/calc_vao.html', {'result': result})
 
-            return render(requests, 'a1flex/a1flex.html')
+            return render(requests, 'flexibilidade/calc_vao.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -46,7 +46,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'a1flex/a1flex.html', {'dados_input': self.dict_input})
+            return render(requests, 'flexibilidade/calc_lira.html', {'dados_input': self.dict_input})
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -59,7 +59,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         denst = requests.POST.get('dens')  # Desnidade do fluído transportado
         dict_rep = task_calc_vao(diametrot, temperaturat, materialt, comprimentot, schet, denst)  # Resultado
 
-        return render(requests, 'a1flex/a1flex.html', {'report': dict_rep, 'dados_input': self.dict_input})
+        return render(requests, 'flexibilidade/calc_lira.html', {'report': dict_rep, 'dados_input': self.dict_input})
 
 
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
@@ -67,12 +67,12 @@ class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'a1flex/a1flex.html')
+            return render(requests, 'flexibilidade/calc_rigidez_cil.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
-        return render(requests, 'a1flex/a1flex.html')
+        return render(requests, 'flexibilidade/calc_rigidez_cil.html')
 
 
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
@@ -88,7 +88,7 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
         if user_info[2] in ('sea', 'gestores', 'flex'):
             # lista de materiais que podem ser escolhidos
 
-            return render(requests, 'a1flex/a1flex.html', {'dados_input': self.list_mat})
+            return render(requests, 'flexibilidade/calc_dil.html', {'dados_input': self.list_mat})
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -103,42 +103,42 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
         report = task_calc_dil(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)  # Resultado
 
-        return render(requests, 'a1flex/a1flex.html', {'report': report, 'dados_input': self.list_mat})
+        return render(requests, 'flexibilidade/calc_dil.html', {'report': report, 'dados_input': self.list_mat})
 
 
 class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
     def get(self, requests):
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'a1flex/a1flex.html')
+            return render(requests, 'flexibilidade/calc_sup_flex.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
         # comprimento, perfil_escolhido, tag_suporte='INSERIR TAG', modulo_elasticidade=210):
-        return render(requests, 'a1flex/a1flex.html')
+        return render(requests, 'flexibilidade/calc_sup_flex.html')
 
 
 class A1FlexVaso(View):
     def get(self, requests):  # Interface principal do portal de cálculos do a1flex
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/a1flex_calc.html')
+            return render(requests, 'flexibilidade/a1flex_vaso.html')
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
-        return render(requests, 'flexibilidade/a1flex_calc.html')
+        return render(requests, 'flexibilidade/calc_flex_vaso.html')
 
 
 class A1FlexVasoExt(View):
     def get(self, requests):  # Interface principal do portal de cálculos do a1flex
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/a1flex_calc.html')
+            return render(requests, 'flexibilidade/calc_flex_vaso.html')
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
-        return render(requests, 'flexibilidade/a1flex_calc.html')
+        return render(requests, 'flexibilidade/calc_flex_vaso.html')
 
 
 # PROPOSTA 02 - FLEX
@@ -180,7 +180,7 @@ class A1FlexAtualizar(View):
         print('teste conferência')
         # sistema=Sistema.objects.create(horas_JB=horas_JB)
         # print(sistema,'ok')
-        return redirect('index')
+        return redirect('/flexibilidade/atualizar.')
 
 
 class A1FlexDash(View):
