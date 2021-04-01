@@ -55,7 +55,7 @@ def login(func):
             conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
             if not conn.bind():
                 conn.unbind()
-                return HttpResponse('Sem permissão para utilizar essa ferramenta')
+                return HttpResponse('Login ou senha errada')
             else:
                 # user:a1ferramentas
                 conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
@@ -73,13 +73,12 @@ def login(func):
                 conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
                             attributes=['cn', 'displayName', 'memberOf', 'initials', 'uidNumber'])
                 dict_ldap = conn.entries[0].entry_attributes_as_dict
-                user_info = {'user_name': username, 'display_name':dict_ldap['displayName'][0],
-                             'group': group, 'initials': dict_ldap['initials'][0],
-                             'uid_number': dict_ldap['uidNumber'][0]}
+                user_info = (username, dict_ldap['displayName'][0], group, dict_ldap['initials'][0],
+                             dict_ldap['uidNumber'][0])
                 conn.unbind()
                 request.session['user_info'] = user_info
                 return func(*args, **kwargs)
-        return HttpResponse('Login ou senha errada')
+        return HttpResponse('Login ou senha faltando')
     return wrapper
 
 

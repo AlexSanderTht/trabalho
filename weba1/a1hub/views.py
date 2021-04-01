@@ -12,7 +12,7 @@ from os import path as ospath
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
-from .utils import create_path, verify_user
+from weba1.utils import create_path, verify_user
 
 
 class A1HubWorkload(View):

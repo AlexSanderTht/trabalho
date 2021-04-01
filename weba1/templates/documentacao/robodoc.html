@@ -152,7 +152,7 @@
                 $('.sortable').sortable('enable');
             });
 
-             this.on("success", function (event, data) {
+            this.on("success", function (event, data) {
                 var progressUrl = `/celery-progress/${data["task_id"]}/`;
                 function customResult(resultElement, result) {
                 $( resultElement ).append(
@@ -163,7 +163,8 @@
                 CeleryProgressBar.initProgressBar(progressUrl, {
                     onResult: customResult,
                 })
-             });
+
+            });
 
             this.on("addedfile", function(file) {
                 if (this.files.length) {
