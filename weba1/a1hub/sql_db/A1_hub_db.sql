@@ -1,6 +1,39 @@
-CREATE DATABASE IF NOT EXISTS db_a1hub;
+CREATE SCHEMA IF NOT EXISTS db_a1hub;
 use db_a1hub;
 
+CREATE TABLE IF NOT EXISTS `tb_person` (
+  `tb_per_id` int(11) NOT NULL AUTO_INCREMENT,
+  `tb_per_id_cg` int(11) DEFAULT NULL,
+  `tb_per_id_proth` int(11) DEFAULT NULL,
+  `tb_per_status` int(11) DEFAULT NULL,
+  `tb_per_id_ldap` varchar(50) DEFAULT NULL,
+  `tb_per_name` varchar(100) NOT NULL,
+  `tb_per_initials` varchar(10) DEFAULT NULL,
+  `tb_per_gender` enum('M','F') DEFAULT NULL,
+  `tb_per_birthday` datetime DEFAULT NULL,
+  `tb_per_cpf` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`tb_per_id`),
+  UNIQUE KEY `tb_per_name` (`tb_per_name`,`tb_per_cpf`)
+);
+
+CREATE TABLE IF NOT EXISTS  `tb_service_order` (
+  `tb_so_id` int(11) NOT NULL AUTO_INCREMENT,
+  `tb_so_id_os` int(11) DEFAULT NULL,
+  `tb_so_num` varchar(20) DEFAULT NULL,
+  `tb_so_type` enum('OS','CC') DEFAULT NULL,
+  `tb_so_open_date` datetime DEFAULT NULL,
+  `tb_so_status` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`tb_so_id`),
+  UNIQUE KEY `tb_so_num` (`tb_so_num`,`tb_so_type`)
+);
+
+CREATE TABLE IF NOT EXISTS tb_discipline(
+    tb_disc_id INT NOT NULL AUTO_INCREMENT,
+    tb_disc_name VARCHAR(50) NOT NULL,
+    tb_disc_desc VARCHAR(200) NOT NULL,
+    PRIMARY KEY(tb_disc_id),
+    UNIQUE KEY(tb_disc_name)
+);
 
 CREATE TABLE IF NOT EXISTS tb_list_pipe (
 	tb_lp_id INT NOT NULL AUTO_INCREMENT,
@@ -25,14 +58,15 @@ CREATE TABLE IF NOT EXISTS tb_list_pipe (
 
 CREATE TABLE IF NOT EXISTS tb_status(
 	tb_st_id INT NOT NULL AUTO_INCREMENT,
-	tb_st_discipline VARCHAR (50) NOT NULL,
+	tb_st_id_disc INT NOT NULL,
 	tb_st_work_status VARCHAR(100) NOT NULL,
 	tb_st_description VARCHAR(1024) NOT NULL,
 	tb_st_percentual_advance VARCHAR(5) NOT NULL,
 	tb_st_type_of_ctrl INT NOT NULL,
 	tb_st_weitgh FLOAT NOT NULL,
 	PRIMARY KEY(tb_st_id),
-	UNIQUE KEY(tb_st_type_of_ctrl, tb_st_discipline, tb_st_work_status)
+	UNIQUE KEY(tb_st_type_of_ctrl, tb_st_id_disc, tb_st_work_status),
+	FOREIGN KEY (tb_st_id_disc) REFERENCES tb_discipline(tb_disc_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_pipe_main (
@@ -219,17 +253,28 @@ CREATE TABLE IF NOT EXISTS  tb_workload(
 	FOREIGN KEY (tb_wl_id_per) REFERENCES tb_period(tb_per_id),
 	FOREIGN KEY (tb_wl_id_so) REFERENCES tb_service_order(tb_so_id)
 );
+CREATE TABLE IF NOT EXISTS  tb_ctrl_pendency(
+    tb_ctrl_pd_id INT NOT NULL AUTO_INCREMENT,
+    tb_ctrl_pd_id_pp INT,
+    tb_ctrl_pd_id_sf INT,
+    PRIMARY KEY(tb_ctrl_pd_id),
+    FOREIGN KEY (tb_ctrl_pd_id_pp) REFERENCES tb_pipe_part(tb_pp_id),
+    FOREIGN KEY (tb_ctrl_pd_id_sf) REFERENCES tb_system_flex(tb_sf_id)
 
+);
 CREATE TABLE IF NOT EXISTS  tb_pendency(
 	tb_pd_id INT NOT NULL AUTO_INCREMENT,
 	tb_pd_id_so INT NOT NULL,
-	tb_pd_id_area INT NOT NULL,
-	tb_pd_id_pp INT,
-	tb_pd_id_sf INT,
-	tb_pd_id_cg INT NOT NULL,
+	tb_pd_id_disc_orig INT,
+	tb_pd_id_disc_dest INT,
+	tb_pd_desc TEXT,
+	tb_pd_id_ctrl_pd INT NOT NULL,
 	PRIMARY KEY(tb_pd_id),
-	UNIQUE KEY(tb_pd_id_so, tb_pd_id_area, tb_pd_id_pp, tb_pd_id_sf, tb_pd_id_cg),
-	FOREIGN KEY (tb_pd_id_so) REFERENCES tb_service_order(tb_so_id)
+	UNIQUE KEY(tb_pd_id_so, tb_pd_id_disc_orig, tb_pd_id_disc_dest, tb_pd_id_ctrl_pd),
+	FOREIGN KEY (tb_pd_id_so) REFERENCES tb_service_order(tb_so_id),
+	FOREIGN KEY (tb_pd_id_disc_orig) REFERENCES tb_discipline(tb_disc_id),
+	FOREIGN KEY (tb_pd_id_disc_dest) REFERENCES tb_discipline(tb_disc_id)
+
 );
 
 CREATE TABLE IF NOT EXISTS  tb_pendency_time(
@@ -237,9 +282,12 @@ CREATE TABLE IF NOT EXISTS  tb_pendency_time(
 	tb_pdt_id_pd INT NOT NULL,
 	tb_pdt_time DATETIME NOT NULL,
 	tb_pdt_status ENUM('NOVO', 'EM ANDAMENTO', 'CONCLUIDO', 'EM ESPERA', 'CANCELADO'),
+	tb_pdt_id_person INT NOT NULL,
+	tb_pdt_work_load FLOAT,
 	PRIMARY KEY(tb_pdt_id),
 	UNIQUE KEY(tb_pdt_id_pd, tb_pdt_time, tb_pdt_status),
-	FOREIGN KEY(tb_pdt_id_pd) REFERENCES tb_pendency(tb_pd_id)
+	FOREIGN KEY(tb_pdt_id_pd) REFERENCES tb_pendency(tb_pd_id),
+	FOREIGN KEY (tb_pdt_id_person) REFERENCES tb_person(tb_per_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_tool(
@@ -260,13 +308,14 @@ CREATE TABLE IF NOT EXISTS  tb_acess(
 
 CREATE TABLE IF NOT EXISTS  tb_tool_access(
 	tb_to_ac_id INT NOT NULL AUTO_INCREMENT,
-	tb_to_ac_id_cg INT NOT NULL,
+	tb_to_ac_id_per INT NOT NULL,
 	tb_to_ac_id_tool INT NOT NULL,
 	tb_to_ac_id_acc INT NOT NULL,
 	PRIMARY KEY(tb_to_ac_id),
-	UNIQUE KEY(tb_to_ac_id_cg, tb_to_ac_id_tool),
+	UNIQUE KEY(tb_to_ac_id_per, tb_to_ac_id_tool),
 	FOREIGN KEY (tb_to_ac_id_tool) REFERENCES tb_tool(tb_tool_id),
-	FOREIGN KEY (tb_to_ac_id_acc) REFERENCES tb_acess(tb_acc_id)
+	FOREIGN KEY (tb_to_ac_id_acc) REFERENCES tb_acess(tb_acc_id),
+	FOREIGN KEY (tb_to_ac_id_per) REFERENCES tb_person(tb_per_id)
 );
 
 #-- Flexibilidade tabelas de calculo-----------------------------------------

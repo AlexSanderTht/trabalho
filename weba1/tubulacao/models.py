@@ -1,10 +1,11 @@
 from django.db import models
+from a1hub.models import TbServiceOrder, TbDiscipline
 
 # Create your models here.
 
 class TbListPipe(models.Model):
     tb_lp_id = models.AutoField(primary_key=True)
-    tb_lp_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_lp_id_so')
+    tb_lp_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_lp_id_so')
     tb_lp_pid_no = models.CharField(max_length=40)
     tb_lp_tag_pipe = models.CharField(max_length=40)
     tb_lp_material = models.CharField(max_length=50, blank=True, null=True)
@@ -72,7 +73,7 @@ class TbPipePartTime(models.Model):
 
 class TbStatus(models.Model):
     tb_st_id = models.AutoField(primary_key=True)
-    tb_st_discipline = models.CharField(max_length=50)
+    tb_st_id_disc = models.ForeignKey(TbDiscipline, models.DO_NOTHING, db_column='tb_st_id_disc')
     tb_st_work_status = models.CharField(max_length=100)
     tb_st_description = models.CharField(max_length=1024)
     tb_st_percentual_advance = models.CharField(max_length=5)
@@ -83,4 +84,5 @@ class TbStatus(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_status'
-        unique_together = (('tb_st_type_of_ctrl', 'tb_st_discipline', 'tb_st_work_status'),)
+        unique_together = (('tb_st_type_of_ctrl', 'tb_st_id_disc', 'tb_st_work_status'),)
+

@@ -17,7 +17,7 @@ from pandas import DataFrame
 from a1hub.utils import create_path
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
-
+from tubulacao.utils.class_tub import Tubulacao
 
 def bar(requests):
     task = go_to_sleep.delay(5,2)
@@ -72,10 +72,13 @@ class Manual(View):
 
 
 class Test(View):
-    @verify_user()
+
     def get(self, request):
+        t = Tubulacao(2121)
+        t.import_list(r"C:\e\importacao\\")
+        t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
         return render(request, 'test.html')
 
-    @verify_user()
+
     def post(self, request):
         return JsonResponse({'test': 'abc'})

@@ -31,7 +31,7 @@ logging.basicConfig(
     level=logging.DEBUG,
     format='[%(asctime)-15s: %(levelname)-7.7s] %(message)s'
 )
-
+AUTH_USER_MODEL = 'a1hub.TbCtrlPendency'
 class CeleryService(win32serviceutil.ServiceFramework):
     _svc_name_ = f"{PROJECTNAME}Celeryd"
     _svc_display_name_ = f"{PROJECTNAME} Celery worker service"

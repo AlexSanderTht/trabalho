@@ -212,8 +212,8 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"#é o nome da linha não a ref do pipe
-        t_os = TbOs.objects.get(tb_os_num_os=num_os)
-        self.num_os_id = t_os.tb_os_id
+        self.t_os = TbOs.objects.get(tb_os_num_os=num_os)
+        self.num_os_id = self.t_os.tb_os_id
         self.person = None
         self.alternative_name = None
         self.pipe = None
@@ -235,8 +235,8 @@ class Tubulacao:
             df = pd.read_csv(diretorio + arc, encoding='latin-1', sep=";", header=0, error_bad_lines=False)
             df = df.fillna(value='NULL')
 
-            if not((self.PID_NO in df.columns) & (self.TAG_PIPE in df.columns) & (self.MATERIAL in df.columns) & \
-                    (self.PRESSURE_OPER in df.columns) & (self.TEMPERATURE_OPER in df.columns) & (self.TEMPERATURE_DESIGN in df.columns) & \
+            if not((self.PID_NO in df.columns) & (self.TAG_PIPE in df.columns) & (self.MATERIAL in df.columns) &
+                    (self.PRESSURE_OPER in df.columns) & (self.TEMPERATURE_OPER in df.columns) & (self.TEMPERATURE_DESIGN in df.columns) &
                     (self.TYPE in df.columns) & (self.SUB_DIV_1 in df.columns) & (self.SUB_DIV_2 in df.columns) & (self.SUB_DIV_3 in df.columns)) :
                 #verifica se as colunas estão presentes no arquivo que está abrindo, caso não tenha alguma das colunas então passa para o proximo arquivo
                 continue
@@ -249,7 +249,7 @@ class Tubulacao:
             for index, row in rows.iterrows():
                 tb_list_pipe = TbListPipe(
                     #insere no banco de dados
-                    tb_lp_id_os=id_os, tb_lp_pid_no=row[self.PID_NO], tb_lp_tag_pipe=row[self.TAG_PIPE],
+                    tb_lp_id_so=self.t_os, tb_lp_pid_no=row[self.PID_NO], tb_lp_tag_pipe=row[self.TAG_PIPE],
                     tb_lp_material=row[self.MATERIAL],tb_lp_temperature_oper=row[self.TEMPERATURE_OPER],
                     tb_lp_pressure_oper=row[self.PRESSURE_OPER], tb_lp_temperature_design=row[self.TEMPERATURE_DESIGN],
                     tb_lp_pressure_design=row[self.PRESSURE_DESIGN], tb_lp_type=row[self.TYPE], tb_lp_rev=row[self.REV],
@@ -354,5 +354,5 @@ class Tubulacao:
 
 if __name__ == "__main__":
     t =Tubulacao(2121)
-    t.import_list(r"E:\importacao\\")
-    #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
+    t.import_list(r"C:\e\importacao\\")
+    t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
