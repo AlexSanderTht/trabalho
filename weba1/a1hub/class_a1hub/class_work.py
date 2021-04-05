@@ -39,7 +39,7 @@ class Workload:
 
     @staticmethod
     def consulta_horas():
-        return TbWorkload().objects.all()  # Retorna TODOS os objetos
+        return TbWorkload.objects.all()  # Retorna TODOS os objetos
 
     @staticmethod
     def limpa_horas(dados, wk_ini, ano):
