@@ -309,5 +309,7 @@ class A1FlexUploadModelo(View):
 
                     return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id})
 
+    def get(self, request):
+        form = UploadForm()
         form.fields['image'].widget = forms.HiddenInput()
         return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})

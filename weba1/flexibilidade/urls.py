@@ -53,7 +53,6 @@ urlpatterns = [
     path('PesquisarLinhas/', A1FlexPesquisarLinhas.as_view(), name='PesquisarLinhas'),
     path('PesquisarSuportes/', A1FlexPesquisarSuportes.as_view(), name='PesquisarSuportes'),
     path('PesquisarSistemas/', include(route.urls)),
-    path('UploadModelo/', include(route.urls)),
     path('UploadModelo/', A1FlexUploadModelo.as_view(), name='UploadModelo'),
     path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema.as_view(), name='DetalhesSistema'),
     path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D')
