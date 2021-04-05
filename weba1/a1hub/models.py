@@ -29,6 +29,7 @@ class TbPerson(models.Model):
     tb_per_birthday = models.DateTimeField(blank=True, null=True)
     tb_per_cpf = models.CharField(max_length=20, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
