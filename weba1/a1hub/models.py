@@ -142,7 +142,7 @@ class TbTool(models.Model):
 
 class TbToolAccess(models.Model):
     tb_to_ac_id = models.AutoField(primary_key=True)
-    tb_to_ac_id_cg = models.IntegerField()
+    tb_to_ac_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_to_ac_id_per')
     tb_to_ac_id_tool = models.ForeignKey(TbTool, models.DO_NOTHING, db_column='tb_to_ac_id_tool')
     tb_to_ac_id_acc = models.ForeignKey(TbAcess, models.DO_NOTHING, db_column='tb_to_ac_id_acc')
     objects: models.Manager()
@@ -150,7 +150,7 @@ class TbToolAccess(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_tool_access'
-        unique_together = (('tb_to_ac_id_cg', 'tb_to_ac_id_tool'),)
+        unique_together = (('tb_to_ac_id_per', 'tb_to_ac_id_tool'),)
 
 
 class TbTypeOfCtrl(models.Model):
@@ -164,6 +164,7 @@ class TbTypeOfCtrl(models.Model):
         managed = False
         db_table = 'tb_type_of_ctrl'
         unique_together = (('tb_toc_id_so', 'tb_toc_tub', 'tb_toc_flex'),)
+
 
 
 class TbWorkload(models.Model):
