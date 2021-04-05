@@ -22,7 +22,7 @@ class A1HubWorkload(View):
             dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
 
             id_cg = rel_uid[user_info[4]]
-
+            id_cg = 2691
             if id_cg in id_gestores.keys():
                 colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
                                   else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
@@ -93,7 +93,7 @@ class A1HubDash(View):
         if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):
             dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
             id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
-
+            id_pess = 2691
             if id_pess:
                 if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
                     u = {'t': [1, id_pess, id_gestores[id_pess]]}  # Dicionário de controle
@@ -112,9 +112,9 @@ class A1HubDash(View):
                 dict_dash = task_wl_dash_p(id_gestor, dt, week)
 
                 return render(requests, 'a1hub/a1hub_dash.html', context={'serie':dict_dash['series'],'pessoas':dict_dash['pess'],
-                                                                    'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
-                                                                    'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
-                                                                    'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
+                                                                          'all_os': dict_dash['os_trab'], 'wl': dict_dash['s_wl'],
+                                                                          'wl_p': dict_dash['p_wl'], 'wl_os': dict_dash['wl_os'],
+                                                                          'rel_nome': dict_dash['dict_nomes'], 'usr': u['t']})
             else:
                 n_gt = 'Sem permissão para utilizar essa ferramenta por não ter id cadastrado! Consulte o Setor de RH'
                 return HttpResponse(n_gt)
