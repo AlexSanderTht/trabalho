@@ -12,6 +12,7 @@ from ldap3 import Server, Connection
 from documentacao.models import TbErrors, TbReports
 
 from geral.utils import *
+from .models import TbToolAccess
 
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
@@ -130,6 +131,24 @@ def update_task_worker(task_id, user='default'):
             query.save()
             return True
     return False
+
+
+def get_tool_acess(id_ldap=None, id_cg=None, cpf=None):
+    if id_ldap:
+        query = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=id_ldap)
+    elif id_cg:
+        query = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_cg=id_cg)
+    elif cpf:
+        query = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_cpf=cpf)
+    if not query:
+        return None
+    user_info = {x.tb_to_ac_id_tool.tb_tool_name
+                 :x.tb_to_ac_id_acc.tb_acc_id for x in query}
+    person = query[0].tb_to_ac_id_per
+    user_info.update({'name':person.tb_per_name,
+                      'username':person.tb_per_id_ldap,
+                      'initials':person.tb_per_initials})
+    return user_info
 
 
 class ProgressTask(Task):
