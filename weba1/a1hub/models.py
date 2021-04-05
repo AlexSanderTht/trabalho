@@ -139,26 +139,6 @@ class TbPeriod(models.Model):
         unique_together = (('tb_per_week', 'tb_per_year'),)
 
 
-class TbPerson(models.Model):
-    tb_per_id = models.AutoField(primary_key=True)
-    tb_per_id_cg = models.IntegerField(blank=True, null=True)
-    tb_per_id_proth = models.IntegerField(blank=True, null=True)
-    tb_per_status = models.IntegerField(blank=True, null=True)
-    tb_per_id_ldap = models.CharField(max_length=50, blank=True, null=True)
-    tb_per_name = models.CharField(max_length=100)
-    tb_per_initials = models.CharField(max_length=10, blank=True, null=True)
-    tb_per_gender = models.CharField(max_length=1, blank=True, null=True)
-    tb_per_birthday = models.DateTimeField(blank=True, null=True)
-    tb_per_cpf = models.CharField(max_length=20, blank=True, null=True)
-    objects: models.Manager()
-
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_person'
-        unique_together = (('tb_per_name', 'tb_per_cpf'),)
-
-
 class TbTool(models.Model):
     tb_tool_id = models.AutoField(primary_key=True)
     tb_tool_name = models.CharField(unique=True, max_length=100)
