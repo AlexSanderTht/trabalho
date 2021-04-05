@@ -203,6 +203,14 @@ class A1FlexPesquisarSistemas(View):
         return render(request, 'flexibilidade/a1flx_pesquisar_sistema.html', context=InfoImpDict)
 
 
+class A1FlexPesquisarLinhas(View):
+    def get(self, request):
+        return render(request, 'flexibilidade/a1flx_pesquisar_linhas.html')
+
+class A1FlexPesquisarSuportes(View):
+    def get(self, request):
+        return render(request, 'flexibilidade/a1flx_pesquisar_suportes.html')
+
 class A1FlexDetalhesSistema(View):
     def get(self, request, OS=None, Sistema=None, Rev=None):
         infoImp = Infoimports()

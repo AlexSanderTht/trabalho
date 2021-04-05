@@ -1,6 +1,7 @@
 from rest_framework import viewsets
 from .serialisers import *
 from ..models import *
+from django.db.models import Q
 from rest_framework import generics
 
 class InfoImportsViewSet(viewsets.ModelViewSet):
@@ -20,6 +21,47 @@ class InfoImportsViewSet(viewsets.ModelViewSet):
             return queryset
         else:
             queryset = Infoimports.objects.filter(os__contains=OS).filter(sistema__contains=Sistema)
+            return queryset
+
+class PesquisarLinha(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        Linha = self.request.query_params.get('linha')
+
+        if(Linha == '*'):
+            queryset = Infoimports.objects.all()
+            return queryset
+        else:
+            Linhas = IbelData.objects.filter(line_no__contains=Linha)
+            Linhas = [x.ddsid for x in Linhas]
+            LinhasIDUnico = sorted(list(dict.fromkeys(Linhas)))
+            queryset = []
+            for id in LinhasIDUnico:
+                infoimp = Infoimports.objects.filter(id=id.id)[0]
+                queryset.append(infoimp)
+
+            return queryset
+
+class PesquisarSuporte(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        Suporte = self.request.query_params.get('suporte')
+
+        if(Suporte == '*'):
+            queryset = Infoimports.objects.all()
+            return queryset
+        else:
+            query = Q(from_node_name__contains=Suporte)
+            query.add(Q(to_node_name__contains=Suporte), Q.OR)
+            LinhasTot = IbelData.objects.filter(query)
+            print(LinhasTot)
+            Linhas = [x.ddsid for x in LinhasTot]
+            LinhasIDUnico = list(dict.fromkeys(Linhas))
+            queryset = []
+            for id in LinhasIDUnico:
+                infoimp = Infoimports.objects.filter(id=id.id)[0]
+                queryset.append(infoimp)
+
             return queryset
 
 class ProcurarSistemaViewSet(viewsets.ModelViewSet):
