@@ -7,7 +7,7 @@ from pathlib import Path
 #os_lib.environ.setdefault('DJANGO_SETTINGS_MODULE', 'weba1.weba1.settings')
 #django.setup()
 from intranet.utils.class_person import Person
-from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime
+from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime, TbServiceOrder
 from a1hub.models import TbNameArc, TbTypeOfCtrl
 from intranet.models import TbOs
 
@@ -212,8 +212,8 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"#é o nome da linha não a ref do pipe
-        self.t_os = TbOs.objects.get(tb_os_num_os=num_os)
-        self.num_os_id = self.t_os.tb_os_id
+        self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
+        self.num_os_id = self.t_os.tb_so_id
         self.person = None
         self.alternative_name = None
         self.pipe = None
