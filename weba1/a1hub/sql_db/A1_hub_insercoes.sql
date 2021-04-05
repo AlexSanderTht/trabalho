@@ -1,44 +1,43 @@
 
 #--------------------- insercoes depende da criacao previa das funcoes ----------------------------
-INSERT INTO tb_type_of_ctrl VALUES (NULL, 2415, 1,2);
+#INSERT INTO tb_type_of_ctrl VALUES (NULL, 2415, 1,2);
 
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','P0','Linha criada vazia','5%',1,0.05);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','P1','Modelagem preliminar','20%',1, 0.20);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','P2','Suportação básica. Liberada para Imt preliminar','40%',1,0.40);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','P3','Modelagem certificada. Liberada para flexibilidade e review','70%',1,0.70);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','P4','Suportação certificada. Liverada para Imt para compra','95%',1,0.95);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','P5','Linha concluida','100%',1,1.0);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','P7','Linha existente','100%',1,1.0);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','NOT CONTROLLED','Não controlado','0%',1,0.0);
-INSERT INTO tb_status VALUES (NULL, 'TUBULAÇÃO','EXISTING PIPE','Linha existente','100%',1,1.0);
+INSERT INTO tb_discipline VALUES(NULL, "TUBULAÇÃO",(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO') );
+INSERT INTO tb_discipline VALUES(NULL, "FLEXIBILIDE", 'Flexibilidade');
 
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','E0','OK, estudo concluído','60%',2,0.6);
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','E1','Em estudo','60%',2,0.6);
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','F0','Aguardando Tubulação (F0)','5%',2,0.05);
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','F1.1','Liberado para cálculo (F1)','25%',2,0.25);
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','F1.2','Para revisão (F1)','50%',2,0.5);
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','F2','Em análise (F2)','60%',2,0.6);
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','F3','Calculado (F3)','95%',2,0.95);
-#--INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','F4','Tubulação ajustada (F4)','100%',2,1.0);
 
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','OK, estudo concluído','OK, estudo concluído','60%',2,0.6);
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','Em estudo','Em estudo','60%',2,0.6);
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','Aguardando Tubulação (F0)','Aguardando Tubulação','5%',2,0.05);
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','Liberado para cálculo (F1)','Liberado para cálculo','25%',2,0.25);
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','Para revisão (F1)','Para revisão','50%',2,0.5);
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','Em análise (F2)','Em análise','60%',2,0.6);
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','Calculado (F3)','Calculado','95%',2,0.95);
-INSERT INTO tb_status VALUES (NULL, 'FLEXIBILIDADE','Tubulação ajustada (F4)','Tubulação ajustada','100%',2,1.0);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'P0','Linha criada vazia','5%',1,0.05);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'P1','Modelagem preliminar','20%',1, 0.20);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'P2','Suportação básica. Liberada para Imt preliminar','40%',1,0.40);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'P3','Modelagem certificada. Liberada para flexibilidade e review','70%',1,0.70);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'P4','Suportação certificada. Liverada para Imt para compra','95%',1,0.95);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'P5','Linha concluida','100%',1,1.0);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'P7','Linha existente','100%',1,1.0);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'NOT CONTROLLED','Não controlado','0%',1,0.0);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO'),'EXISTING PIPE','Linha existente','100%',1,1.0);
+
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','E0','OK, estudo concluído','60%',2,0.6);
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','E1','Em estudo','60%',2,0.6);
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','F0','Aguardando Tubulação (F0)','5%',2,0.05);
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','F1.1','Liberado para cálculo (F1)','25%',2,0.25);
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','F1.2','Para revisão (F1)','50%',2,0.5);
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','F2','Em análise (F2)','60%',2,0.6);
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','F3','Calculado (F3)','95%',2,0.95);
+#--INSERT INTO tb_status VALUES (NULL, '(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE')','F4','Tubulação ajustada (F4)','100%',2,1.0);
+
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'OK, estudo concluído','OK, estudo concluído','60%',2,0.6);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'Em estudo','Em estudo','60%',2,0.6);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'Aguardando Tubulação (F0)','Aguardando Tubulação','5%',2,0.05);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'Liberado para cálculo (F1)','Liberado para cálculo','25%',2,0.25);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'Para revisão (F1)','Para revisão','50%',2,0.5);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'Em análise (F2)','Em análise','60%',2,0.6);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'Calculado (F3)','Calculado','95%',2,0.95);
+INSERT INTO tb_status VALUES (NULL, (select tb_disc_id from tb_discipline WHERE tb_disc_name = 'FLEXIBILIDADE'),'Tubulação ajustada (F4)','Tubulação ajustada','100%',2,1.0);
 
 INSERT INTO tb_acess VALUES (NULL, 'ADMIN', 'usuário para controle administrativo e de gerenciamento da ferramenta por completo');
 INSERT INTO tb_acess VALUES (NULL, 'GESTOR', 'usuário para controle do gestor para adicionar ou excluir usuários e fazer um controle da ferramenta');
 INSERT INTO tb_acess VALUES (NULL, 'OPERACIONAL', 'usuário para trabalhar com a ferramenta com algum privilégio porém sem acesso administrativo');
 INSERT INTO tb_acess VALUES (NULL, 'GUEST', 'usuário para visualização da ferramenta');
-
-
-
-
-
 
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'XXS',7.47,2.55);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'160',4.78,1.95);

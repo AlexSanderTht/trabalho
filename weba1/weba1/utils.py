@@ -8,7 +8,8 @@ from pyodbc import connect
 from django_celery_results.models import TaskResult
 from pandas import DataFrame
 
-from a1hub.utils import create_path
+from a1hub.utils import create_path, get_tool_acess
+
 
 def upload(path):
     """
@@ -51,34 +52,33 @@ def login(func):
         username = request.POST.get('username')
         password = request.POST.get('password')
         if username and password:
+            # Conecta com o login da ferramenta para pesquisar o dn da pessoa.
             server = Server('ad.a1.ind.br', 3268)
-            conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
-            if not conn.bind():
-                conn.unbind()
-                return HttpResponse('Login ou senha errada')
-            else:
-                # user:a1ferramentas
-                conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
-                                  'Jo2e5jhnzbgMzKSzN4rw')
-                conn.bind()
-                # Verifica qual o grupo do usuário.
-                for group in ('sea', 'doc', 'geral'):
-                    if conn.search(
-                            search_base='DC=ad,DC=a1,DC=ind,DC=br',
-                            search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
-                            attributes=['cn', 'displayName', 'memberOf']
-                    ):
-                        break
-                # Obtém as informações da pessoa.
-                conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
-                            attributes=['cn', 'displayName', 'memberOf', 'initials', 'uidNumber'])
-                dict_ldap = conn.entries[0].entry_attributes_as_dict
-                user_info = (username, dict_ldap['displayName'][0], group, dict_ldap['initials'][0],
-                             dict_ldap['uidNumber'][0])
-                conn.unbind()
-                request.session['user_info'] = user_info
-                return func(*args, **kwargs)
-        return HttpResponse('Login ou senha faltando')
+            conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                              'Jo2e5jhnzbgMzKSzN4rw')
+            conn.bind()
+            conn.search(
+                search_base='DC=ad,DC=a1,DC=ind,DC=br',
+                search_filter=f'(&(sAMAccountName={username})(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
+                attributes=['distinguishedName'])
+            # Verifica se o usuário está correto.
+            if conn.entries:
+                entries = conn.entries[0].entry_attributes_as_dict
+                distinguished_name = entries['distinguishedName'][0]
+                conn = Connection(server, distinguished_name, password)
+                # Verifica se a senha está correta.
+                if not conn.bind():
+                    conn.unbind()
+                    return HttpResponse('Senha errada.')
+                else:
+                    conn.unbind()
+                    user_info = get_tool_acess(id_ldap=username)
+                    if user_info:
+                        request.session['user_info'] = user_info
+                        return func(*args, **kwargs)
+                    HttpResponse('Usuário nõo está cadastrado no a1hub.')
+            return HttpResponse('Login errado.')
+        return HttpResponse('Login ou senha faltando.')
     return wrapper
 
 
