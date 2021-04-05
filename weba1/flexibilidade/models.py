@@ -1365,3 +1365,14 @@ class Efmigrationshistory(models.Model):
         app_label = 'flexibilidade'
         managed = True
         db_table = '__EFMigrationsHistory'
+
+class TbAdmissiveismaximossuporte(models.Model):
+    id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
+    diametro = models.FloatField(db_column='Diametro', blank=True, null=True)  # Field name made lowercase.
+    maximoforca = models.FloatField(db_column='MaximoForca', blank=True, null=True)  # Field name made lowercase.
+    maximomomento = models.FloatField(db_column='MaximoMomento', blank=True, null=True)  # Field name made lowercase.
+
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_admissiveismaximossuporte'
