@@ -6,7 +6,7 @@ from .a1flex_a1dil_term import task_calc_dil
 from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD
-from .models import Infoimports, Sistema
+from .models import Infoimports
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -144,15 +144,15 @@ class A1FlexVasoExt(View):
 # PROPOSTA 02 - FLEX
 class A1FlexSis(View):
     def get(self, request):
-        sistemas = Sistema.objects.all()
+        #sistemas = Sistema.objects.all()
 
-        dados = {'sistemas': sistemas}
+        dados = {'sistemas': 'sistemas'}
         return render(request, 'flexibilidade/a1flx_p2_ctrl.html', dados)
 
 
 class A1FlexCtrl(View):
     def get(self, request):
-        sistemas = Sistema.objects.all()
+        sistemas = 1  # Sistema.objects.all()
 
         dados = {'sistemas': sistemas}
         return render(request, 'flexibilidade/a1flx_p2_ctrl.html', dados)
@@ -160,7 +160,7 @@ class A1FlexCtrl(View):
 
 class A1FlexEditar(View):
     def get(self, request, sistema_id):
-        sistema = get_object_or_404(Sistema, pk=sistema_id)
+        sistema = 1  # get_object_or_404(Sistema, pk=sistema_id)
 
         sistema_a_exibir = {'sistema': sistema}
 
@@ -185,7 +185,7 @@ class A1FlexAtualizar(View):
 
 class A1FlexDash(View):
     def get(self, request):
-        sistemas = Sistema.objects.all()
+        sistemas = 1  # Sistema.objects.all()
 
         dados = {'sistemas': sistemas}
 

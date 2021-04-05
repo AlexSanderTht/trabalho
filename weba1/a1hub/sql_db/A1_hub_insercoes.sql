@@ -39,6 +39,32 @@ INSERT INTO tb_acess VALUES (NULL, 'GESTOR', 'usuário para controle do gestor p
 INSERT INTO tb_acess VALUES (NULL, 'OPERACIONAL', 'usuário para trabalhar com a ferramenta com algum privilégio porém sem acesso administrativo');
 INSERT INTO tb_acess VALUES (NULL, 'GUEST', 'usuário para visualização da ferramenta');
 
+INSERT INTO tb_tool VALUES (NULL, 'RoboDoc', 'Verifica se as informações do documento estão conforme cadastro no greendocs.');
+INSERT INTO tb_tool VALUES (NULL, 'A1RevExcel', 'Indica as células no excel onde houve alteração entre duas revisões.');
+INSERT INTO tb_tool VALUES (NULL, 'A1RevPdf', 'Encontra as diferenças entre duas revisões de arquivos pdf, marca em verde o que entrou e em vermelho o que saiu.');
+INSERT INTO tb_tool VALUES (NULL, 'A1Listas', 'Gera as listas de instrumentos, linhas, válvulas manuais e comprar a partir das querys do comos.');
+INSERT INTO tb_tool VALUES (NULL, 'A1MatList', 'Gera as listas de secundários, primários e isolamento.');
+INSERT INTO tb_tool VALUES (NULL, 'A1Tip', 'Gera a lista de típicos para a elétrica.');
+INSERT INTO tb_tool VALUES (NULL, 'ConvertDocs', 'Realiza a conversão de documentos de dxf para dwg, dwg para pdf e também mescla os pdfs.');
+INSERT INTO tb_tool VALUES (NULL, 'A1Pro', 'Auxilia nos projetos da elétrica.');
+INSERT INTO tb_tool VALUES (NULL, 'A1ListDoc', 'Ferramenta voltada ao cadastro de documentos externos, provenientes de guias de remessas (GRs), executando diversas verificações para validar revisões, datas, disciplinas, etc...');
+INSERT INTO tb_tool VALUES (NULL, 'A1Templates', 'Ferramenta utilizada pela documentação no mapeamento de templates de clientes.');
+INSERT INTO tb_tool VALUES (NULL, 'A1ListDocDash', 'Auxilia na visualização dos dados gerados pelo uso do ListDoc.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexVao', 'Calculadora de vãos para o setor de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexLira', 'Calculadora de liras em linhas de tubulações desenvolvida ao setor de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexRigidez', 'Calculadora de rigidez cilindrica e esférica em sistemas de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexDil', 'Calculadora de dilatação térmica em sistemas de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexSup', 'Calculadora de flexibilidade em suportes de tubulações.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexVaso', 'Calculadora de vassos de pressão seus relatórios de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexVasoExt', 'Calculadora de vassos de pressão externos e contempla relatórios detalhados de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexPend', 'Ferramenta para cadastro das pendências de flexibilidade - Uso interno.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexCtrl', 'Ferramenta para controle das tarefas do setor de flexibilidade - Uso interno.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexDash', 'Ferramenta para controle dos dados do setor de flexibilidade, com consultas a diversas fontes de dados afim de gerar um relatório unificado integrador.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexPesquisarSistemas', 'Ferramenta para pesquisa de sistemas de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexMostrarModelo3D', 'Ferramenta que apresenta a visualização tridimensional de linhas de tubulações em plugin da Unity.');
+INSERT INTO tb_tool VALUES (NULL, 'A1HubWorkload', 'Ferramenta para lançamento de workloads do gestor aos integrantes de sua equipe');
+
+
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'XXS',7.47,2.55);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'160',4.78,1.95);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','3/4','20',26.7,'XXS',7.82,3.64);

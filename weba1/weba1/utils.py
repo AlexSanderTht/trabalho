@@ -88,7 +88,7 @@ def verify_user(tool='all'):
             request = args[1]
             user_info = request.session.get('user_info')
             if user_info:
-                if tool =='all' or user_info.get(tool):
+                if tool == 'all' or user_info.get(tool):
                     return func(*args, **kwargs)
             return HttpResponse('Sem permissão para utilizar essa ferramenta')
         return wrapper
