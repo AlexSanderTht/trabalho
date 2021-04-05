@@ -13,3 +13,4 @@ celerybeat*
 *.log
 weba1/media/templates/
 weba1/static/templates/
+/venv/

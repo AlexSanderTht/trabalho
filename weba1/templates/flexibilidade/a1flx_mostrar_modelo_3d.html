@@ -41,17 +41,17 @@
         }
         table.dataTable thead {background-color:#A1A1A1}
         body { min-width: 1550px; }
+
+
     </style>
 <script type="text/javascript" src="{% static 'js/a1flx/jq_3.6.0.min.js' %}"></script>
     <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+    <script src="{% static 'js/a1flx/jscolor.js' %}"></script>
+
 {% endblock %}
 {% block help %}
-    <h7>Campo <strong>"OS"</strong>> Insira o código da Ordem de Serviço que se deseja pesquisar.</h7>
-    <br><br>
-    <h7>Campo <strong>"Sistema"</strong> Insira o Número inteiro do sistema de flexibilidade a ser pesquisado.</h7>
-    <br><br>
-    <h7>Botão <strong>"Pesquisar"</strong> Envia a requisição ao servidor e retorna o sistema de flexibilidade.</h7>
+
 {% endblock %}
 {% block main %}
 
@@ -118,11 +118,21 @@
         {
             ConstruirDadosHanger(HangerId, CasoCarga);
         }
+        function AdicionarCor(NomeLinha, Cores)
+        {
+            var Dados = Cores.split("¶");
+            AdicionarCorNaLista(NomeLinha, Dados[0], Dados[1], Dados[2]);
+        }
+           function AbrirAbaDeCores()
+        {
+            ConstuirTabelaCores();
+        }
     </script>
 
     <script type="text/javascript" src="{% static 'js/bootstrap.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'js/carousel.js' %}"></script>
     <script src="{% static 'js/a1flx/mostrar_modelo_3d_aux.js' %}"></script>
+
     <script src="{% static 'js/a1flx/jstree.js' %}"></script>
     <link rel="stylesheet" href='{% static "css/a1flx.css" %}'/>
 

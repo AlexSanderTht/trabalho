@@ -4,6 +4,7 @@ $.noConflict();
     head.classList.remove("py-5");
     head.classList.remove("container");
 });
+var Cores = [];
 var head;
 var Stresses = [];
 var Displacements = [];
@@ -74,18 +75,17 @@ function CarregarDadosCargas(OS, Sistema, Rev){
             HTML += `
                          <li><span class="caret">${Sist.case.replace('CASE', '')}</span>
                          <ul class="nested">
-                         <li onclick="CriarTabelaStresses('${Sist.case}', this)" style:"cursor:pointer">Stresses</li>
-                         <li onclick="CriarTabelaDisplacements('${Sist.case}', this)" style:"cursor:pointer">Displacements</li>
-                         <li onclick="CriarTabelaRestraints('${Sist.case}', this)" style:"cursor:pointer">Restraints</li>
+                         <li onclick="CriarTabelaStresses('${Sist.case}', this)" style="cursor:pointer">Stresses</li>
+                         <li onclick="CriarTabelaDisplacements('${Sist.case}', this)" style="cursor:pointer">Displacements</li>
+                         <li onclick="CriarTabelaRestraints('${Sist.case}', this)" style="cursor:pointer">Restraints</li>
                         </ul>
                         </li>
                     `;
         })
           HTML += "</ul></li>";
-          HTML += `<li style="font-size:75%;"><span class='caret'> Cargas nos Suportes</span>
+          HTML += `<li style="font-size:75%;"><span class='caret'> Suportes</span>
                 <ul class="nested">
-                <li onclick="CriarTabelaMaioresCargasSuportes(this)">Maiores Cargas</li>
-                <li>Cargas Em Operação</li>
+                <li onclick="CriarTabelaMaioresCargasSuportes(this)" style="cursor:pointer">Maiores Cargas e Nomes</li>
                 </ul></li>`;
          // console.log(HTML);
           $("#InferiorLateralEsq").html(HTML);
@@ -95,9 +95,8 @@ function CarregarDadosCargas(OS, Sistema, Rev){
     request.send();
 
 };
-function CriarTabelaMaioresCargasSuportes(el){
-
-
+function CriarTabelaMaioresCargasSuportes(el)
+{
         try
         {
             ElementoListaClicado.style.background = 'lightgray';
@@ -113,10 +112,11 @@ function CriarTabelaMaioresCargasSuportes(el){
    var munits = "";
 
     var arrNodes = [];
-    var ArrRestr = [];
-    for(var i = 0; i< RestraintsSummary.length; i++){
+    for(var i = 0; i< RestraintsSummary.length; i++)
+    {
         var NODE = RestraintsSummary[i].node;
         var ContemRigido = false;
+        var Diametro = 0;
         for(var j = 0; j < IbelData.length; j++)
         {
             if(IbelData[j].to_node == NODE && IbelData[j].rigid_ptr > 0)
@@ -124,41 +124,55 @@ function CriarTabelaMaioresCargasSuportes(el){
                 ContemRigido = true;
                 break;
             }
+            else
             if(IbelData[j].from_node == NODE && IbelData[j].rigid_ptr > 0)
             {
                 ContemRigido = true;
                 break;
+            }
+
+            if(IbelData[j].from_node == NODE || IbelData[j].to_node==NODE)
+            {
+                  Diametro= IbelData[j].diameter;
             }
         }
         if(ContemRigido == false)
         {
             if(!ContemNode(arrNodes, NODE))
             {
-                arrNodes.push(NODE);
+                arrNodes.push({NODE: NODE, Diameter: Diametro});
             }
-            //ArrRestr.push(RestraintsSummary[i]);
         }
     }
-      for(var i = 0; i< arrNodes.length; i++){
-        var FX, FY, FZ, MX, MY, MZ = 0;
 
+    var NodesEsfMaximo = [];
+
+      for(var i = 0; i< arrNodes.length; i++)
+      {
+        var FX =0, FY=0, FZ=0, MX=0, MY=0, MZ = 0;
+        var NomeSuporte = "";
+        var TipoSuporte = "";
         for(var j = 0; j < RestraintsSummary.length; j++)
         {
-            if(RestraintsSummary[j].node == arrNodes[i])
+            if(RestraintsSummary[j].node == arrNodes[i].NODE && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
             {
                 if(Math.abs(RestraintsSummary[j].fx) > Math.abs(FX)) FX = RestraintsSummary[j].fx;
+
                 if(Math.abs(RestraintsSummary[j].fy) > Math.abs(FX)) FY = RestraintsSummary[j].fy;
                 if(Math.abs(RestraintsSummary[j].fz) > Math.abs(FZ)) FZ = RestraintsSummary[j].fz;
                 if(Math.abs(RestraintsSummary[j].mx) > Math.abs(FX)) MX = RestraintsSummary[j].mx;
                 if(Math.abs(RestraintsSummary[j].my) > Math.abs(FX)) MY = RestraintsSummary[j].my;
                 if(Math.abs(RestraintsSummary[j].mz) > Math.abs(FZ)) MZ = RestraintsSummary[j].mz;
+                NomeSuporte = RestraintsSummary[j].node_name;
+                TipoSuporte = RestraintsSummary[j].type;
             }
         }
-
+        if(NomeSuporte == "") NomeSuporte = " - ";
+        NodesEsfMaximo.push({Nome: NomeSuporte, Node: arrNodes[i].NODE, Diametro: arrNodes[i].Diameter, FX: FX, FY:FY, FZ:FZ, MX:MX, MY:MY, MZ:MZ, type: TipoSuporte});
 
       }
 
-    console.log(arrNodes);
+
 
      if(RestraintsSummary.length > 0)
    {
@@ -168,9 +182,9 @@ function CriarTabelaMaioresCargasSuportes(el){
 
 
     var dataSetRestraintsSum = [];
-     for(var i = 0; i < ArrRestr.length; i++){
-            var Obj = ArrRestr[i];
-           dataSetRestraintsSum.push([Obj.node, Math.round10(Obj.fx, -2), Math.round10(Obj.fy, -2), Math.round10(Obj.fz, -2), Math.round10(Obj.resultantf, -2), Math.round10(Obj.mx, -2), Math.round10(Obj.my, -2), Math.round10(Obj.mz, -2), Math.round10(Obj.resultantm, -2), Obj.type]);
+     for(var i = 0; i < NodesEsfMaximo.length; i++){
+            var Obj = NodesEsfMaximo[i];
+           dataSetRestraintsSum.push([Obj.Nome, Obj.Node, Math.round10(Obj.FX, -2), Math.round10(Obj.FY, -2), Math.round10(Obj.FZ, -2), Math.round10(Obj.MX, -2), Math.round10(Obj.MY, -2), Math.round10(Obj.MZ, -2), Obj.Diametro, Obj.type]);
         }
 
 
@@ -186,22 +200,26 @@ function CriarTabelaMaioresCargasSuportes(el){
     $('#TabelaDados').DataTable( {
         data: dataSetRestraintsSum,
         columns: [
-            { title: "Node" },
+            { title: "Nome" },
+            { title: "Nó" },
             { title: "fX ("+funits+")" },
             { title: "fY ("+funits+")" },
             { title: "fZ ("+funits+")" },
-            { title: "Resultante F("+funits+")" },
             { title: "mX ("+munits+")" },
             { title: "mY ("+munits+")" },
             { title: "mZ ("+munits+")" },
-            { title: "Resultante M("+munits+")" },
+            { title: "Diâmetro" },
             { title: "Type" }
         ],
         "scrollY":    "275px",
         "scrollCollapse": true,
         "paging":         false,
          "info":     false,
-         "bFilter": false,
+         "searching": false,
+             language: {
+        search: "",
+        searchPlaceholder: "Pesquisar" }
+
     } );
     table = $('#TabelaDados').DataTable();
    /*  $('#TabelaDados tbody').on('click', 'tr', function () {
@@ -209,17 +227,19 @@ function CriarTabelaMaioresCargasSuportes(el){
         console.log("selecionar elemento " + data[0]);
 
     } );*/
-      $('#TabelaDados tbody').on( 'click', 'tr', function () {
+      $('#TabelaDados tbody').on( 'click', 'tr', function ()
+      {
 
             table.$('tr.selected').removeClass('selected');
             $(this).addClass('selected');
               var data = table.row( this ).data();
-              var JsonStringRet = JSON.stringify(data[0]);
-            unityInstance.SendMessage('JavaFuncoes', 'SelecionarSuporte', JsonStringRet);
+              var JsonStringRet = JSON.stringify(data[1]);
+            unityGame.SendMessage('JavaFuncoes', 'SelecionarSuporte', JsonStringRet);
 
     } );
 
-    $('#button').click( function () {
+    $('#button').click( function ()
+    {
         table.row('.selected').remove().draw( false );
     } );
 
@@ -229,7 +249,14 @@ function ContemCASE(value, caso){
     return value.case.includes(caso);
 }
 function ContemNode(value, nd){
-    return value.includes(nd);
+     for(var i = 0; i < value.length; i++)
+      {
+        if(value[i].NODE == nd)
+        {
+            return true;
+        }
+      }
+    return false;
 }
 
 function CriarTabelaStresses(Case, el){
@@ -304,7 +331,7 @@ function CriarTabelaStresses(Case, el){
             $(this).removeClass('selected');
             $(this).addClass('selected');
               var data = table.row( this ).data();
-            unityInstance.SendMessage('JavaFuncoes', 'SelecionarBarra', data[0]);
+            unityGame.SendMessage('JavaFuncoes', 'SelecionarBarra', data[0]);
 
     } );
 
@@ -386,7 +413,7 @@ function CriarTabelaDisplacements(Case, el){
             $(this).addClass('selected');
               var data = table.row( this ).data();
              var JsonStringRet = JSON.stringify(data[0]);
-            unityInstance.SendMessage('JavaFuncoes', 'SelecionarBarra', JsonStringRet);
+            unityGame.SendMessage('JavaFuncoes', 'SelecionarBarra', JsonStringRet);
 
     } );
 
@@ -469,7 +496,7 @@ function CriarTabelaRestraints(Case, el){
             $(this).addClass('selected');
               var data = table.row( this ).data();
               var JsonStringRet = JSON.stringify(data[0]);
-            unityInstance.SendMessage('JavaFuncoes', 'SelecionarSuporte', JsonStringRet);
+            unityGame.SendMessage('JavaFuncoes', 'SelecionarSuporte', JsonStringRet);
 
     } );
 
@@ -879,6 +906,118 @@ function CriarTabelaHangers(IdDt, CasoCarga){
 
 
 
+
+}
+
+function colorToHex(color) {
+    // Convert any CSS color to a hex representation
+    // Examples:
+    // colorToHex('red')            # '#ff0000'
+    // colorToHex('rgb(255, 0, 0)') # '#ff0000'
+    var rgba, hex;
+    rgba = colorToRGBA(color);
+    hex = [0,1,2].map(
+        function(idx) { return byteToHex(rgba[idx]); }
+        ).join('');
+    return "#" + hex;
+}
+function colorToRGBA(color) {
+    // Returns the color as an array of [r, g, b, a] -- all range from 0 - 255
+    // color must be a valid canvas fillStyle. This will cover most anything
+    // you'd want to use.
+    // Examples:
+    // colorToRGBA('red')  # [255, 0, 0, 255]
+    // colorToRGBA('#f00') # [255, 0, 0, 255]
+    var cvs, ctx;
+    cvs = document.createElement('canvas');
+    cvs.height = 1;
+    cvs.width = 1;
+    ctx = cvs.getContext('2d');
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    return ctx.getImageData(0, 0, 1, 1).data;
+}
+
+function byteToHex(num) {
+    // Turns a number (0-255) into a 2-character hex number (00-ff)
+    return ('0'+num.toString(16)).slice(-2);
+}
+function AtualizarCorElemento(picker, NomeLinha) {
+     for(var i = 0; i < Cores.length; i++)
+     {
+       if(Cores[i].NomeDaLinha == NomeLinha)
+       {
+       Cores[i].CorDaLinha = picker.toRGBString();
+       Cores[i].RGBA = picker.toRGBAString();
+       unityGame.SendMessage('JavaFuncoes', 'MudarCor', NomeLinha+"¶"+picker.channel('R')+"¶"+picker.channel('G')+"¶"+picker.channel('B'));
+       }
+     }
+    //document.querySelector(selector).style.background = picker.toBackground();
+
+}
+function CriarTabelaCores(){
+
+
+    $('#TituloTabelaDadosLaterais').html("<b>Cores das Linhas</b>");
+
+    var dataSet = [];
+     for(var i = 0; i < Cores.length; i++){
+
+        var ColorHex = colorToHex(Cores[i].CorDaLinha);
+        var NomeLinha = Cores[i].NomeDaLinha;
+        var JSColorConf = `data-jscolor="{value: \'${ColorHex}\', onChange: AtualizarCorElemento(this.jscolor, \'` + NomeLinha + `\')}"`;
+        htmlButton = "<button " + JSColorConf + "></button>";
+
+        var Html2 = `<input class="jscolor" onChange="AtualizarCorElemento(this.jscolor, '${NomeLinha}')" id="btnPicker${i}" value="${ColorHex}" style="width:20px" data-jscolor="{value: \'${ColorHex}\'}">`
+
+
+           dataSet.push([Html2, ColorHex, Cores[i].NomeDaLinha]);
+
+     }
+
+
+
+     if($( "#TabelaDadosLaterais" ).html() != "")
+    {
+       $('#TabelaDadosLaterais').DataTable().clear().destroy(false);
+       $('#TabelaDadosLaterais').empty();
+        $("#TabelaDadosLaterais tbody").empty();
+        $("#TabelaDadosLaterais thead").empty();
+    }
+
+    $('#TabelaDadosLaterais').DataTable( {
+        data: dataSet,
+        columns: [
+            { title: "Botao" },
+            { title: "Cor" },
+            { title: "Nome da Linha" }
+        ],
+        "scrollY":    false,
+        "scrollCollapse": true,
+        "paging":         false,
+         "info":     false,
+         "bFilter": false,
+         "ordering": false,
+    } );
+
+ for(var i = 0; i < Cores.length; i++){
+//document.getElementById('btnPicker'+i).addEventListener('change', function(e){AtualizarCorElemento(this.jscolor, Cores[i].NomeDaLinha);})
+}
+jscolor.presets.default = {
+	previewPadding: 0,               // make the picker a little narrower
+	previewSize: 42,          // make the color preview bigger
+
+};
+
+jscolor.trigger('input change');
+    jscolor.install();
+
+
+}
+function AdicionarCorNaLista(NomeLinha, R, G, B){
+            var color = "rgb(" + Math.floor(R) + "," + Math.floor(G) + "," + Math.floor(B) + ")";
+              var colorA = "rgba(" + Math.floor(R) + "," + Math.floor(G) + "," + Math.floor(B) + ",1)";
+            Cores.push({ NomeDaLinha : NomeLinha, CorDaLinha : color, RGBA: colorA});
 
 }
 function CriarTabelaIbelData(IdDt, CasoCarga){
@@ -1658,7 +1797,11 @@ function ConstruirDadosHanger(Hanger, Caso){
     CriarTabelaHangers(Hanger, Caso);
 
 };
+function ConstuirTabelaCores(){
+    //console.log("ID: " + Hanger);
+    CriarTabelaCores();
 
+};
 
 (function() {
   /**
@@ -1711,3 +1854,5 @@ function ConstruirDadosHanger(Hanger, Caso){
     };
   }
 })();
+
+

@@ -244,3 +244,9 @@ class RetornarRigids(viewsets.ModelViewSet):
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
         queryset = InputRigids.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
+
+class RetornarAdmissiveisMaximos(viewsets.ModelViewSet):
+    serializer_class = EsforcosAdmissiveisSerializer
+    def get_queryset(self):
+        queryset = TbAdmissiveismaximossuporte.objects.all()
+        return queryset

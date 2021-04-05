@@ -29,6 +29,7 @@ route.register('RetornarInputDisplacements', RetornarInputDisplacements, 'Retorn
 route.register('RetornarInputReducers', RetornarInputReducers, 'RetornarInputReducers')
 route.register('RetornarNodalCoordinates', RetornarNodalCoordinates, 'RetornarNodalCoordinates')
 route.register('RetornarRigids', RetornarRigids, 'RetornarRigids')
+route.register('RetornarAdmissiveisMaximos', RetornarAdmissiveisMaximos, 'RetornarAdmissiveisMaximos')
 
 urlpatterns = [
     # POSPOSTA 01

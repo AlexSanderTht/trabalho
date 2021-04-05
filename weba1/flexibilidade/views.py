@@ -6,7 +6,7 @@ from .a1flex_a1dil_term import task_calc_dil
 from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD
-from .models import Infoimports, Sistema
+from .models import *
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -209,7 +209,14 @@ class A1FlexDetalhesSistema(View):
         infoImp.os = OS
         infoImp.sistema = Sistema
         infoImp.revisão = Rev
-        InfoImpDict = {'InfoImports_records': infoImp}
+        Sistema =  Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Rev)[0];
+        IbelDatas = IbelData.objects.filter(ddsid=Sistema);
+        Linhas = [x.line_no for x in IbelDatas if x.rigid_ptr == 0]
+        LinhasUnico = sorted(list(dict.fromkeys(Linhas)))
+        InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0];
+
+
+        InfoImpDict = {'InfoImports_records': infoImp, "Linhas": LinhasUnico, "Controle": InputCtrl, "DataEnvio":Sistema.dataenvio}
         return render(request, 'flexibilidade/a1flx_detalhes_sistema.html', context=InfoImpDict)
 
 

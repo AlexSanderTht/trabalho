@@ -4,30 +4,25 @@
 <title>Detalhes do Sistema - {{ InfoImports_records.os }} - {{ InfoImports_records.sistema }} - {{ InfoImports_records.revisão }} </title>
 {% endblock %}
 {% block help %}
-    <h7>Campo <strong>"OS"</strong>> Insira o código da Ordem de Serviço que se deseja pesquisar.</h7>
-    <br><br>
-    <h7>Campo <strong>"Sistema"</strong> Insira o Número inteiro do sistema de flexibilidade a ser pesquisado.</h7>
-    <br><br>
-    <h7>Botão <strong>"Pesquisar"</strong> Envia a requisição ao servidor e retorna o sistema de flexibilidade.</h7>
+
 {% endblock %}
 {% block main %}
     <div class="col-lg-7 mx-auto">
         <div class="bg-white rounded-lg shadow-sm p-5">
             <div class="tab-content">
-                <div id="nav-tab-card" class="tab-pane fade show active">
+                <div id="nav-tab-card" class="tab-pane fade show active" >
                     <div class="dochead">
                        <span class="dhead">
-                            Detalhes sistema -  {{ InfoImports_records.os }} - {{ InfoImports_records.sistema }} - {{ InfoImports_records.revisão }}
+                            {{ InfoImports_records.os }} - {{ InfoImports_records.sistema }} - {{ InfoImports_records.revisão }}
                        </span>
                     </div>
                     <br/>
-                    <div class="document">
+                    <div class="nav-tab-card" style="background-color: #DDDADA">
                         <div class="docheadFilho">
                             <span class="dheadFilho">Modelo 3D</span>
                         </div>
                         <div class="dcontent">
-                            Visualização 3D do modelo de cálculo, contendo informações gerais #melhorar texto.
-                            Sed imperdiet vestibulum nisi. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Vestibulum sollicitudin, ante molestie varius blandit, nibh mauris tincidunt diam, non lacinia mi enim sed nibh. Mauris eu nunc purus.
+                            Visualização 3D do modelo de cálculo, onde podemos verificar as cargas nos suportes, deslocamentos no modelo devido à ação dos casos de carga, detalhes de suporte mola, juntas de expansão, etc.
                         </div>
                         <div class="BotaoInfDireito" align="right">
                             <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location.href='/app/flexibilidade/MostrarModelo3D/{{InfoImports_records.os}}/{{InfoImports_records.sistema}}/{{InfoImports_records.revisão}}'">Acessar</button>
@@ -35,12 +30,26 @@
                         </br>
                     </div>
                      <br/>
-                     <div class="document">
+                  <div class="nav-tab-card" style="background-color: #DDDADA">
                          <div class="docheadFilho">
                              <span class="dheadFilho">Informações do Cálculo</span>
                          </div>
                          <div class="dcontent">
-                           Colocar tipos de elementos, como suporte mola, junta de expansão, wrc, etc.
+                             <p>Software Utilizado: {{Controle.version}}</p>
+                             <p>Data do envio: {{DataEnvio}}</p>
+                             <p>Número de barras: {{Controle.numelt}}</p>
+                             <p>Quantidade de Suportes: {{Controle.numrest}}</p>
+                             <p>Quantidade de Suportes Mola: {{Controle.nohgrs}}</p>
+                             <p>Quantidade de Juntas de Expansão: {{Controle.numexpjnt}}</p>
+
+
+
+                           <p> Linhas no sistema:</p>
+                              <ul>
+                                  {% for linha in Linhas %}
+                                  <li>{{linha}}</li>
+                                  {% endfor %}
+                              </ul>
                          </div>
                          </br>
                      </div>

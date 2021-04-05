@@ -109,3 +109,8 @@ class InputRigidsSerializer(serializers.ModelSerializer):
     class Meta:
         model = InputRigids
         fields = "__all__"
+
+class EsforcosAdmissiveisSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAdmissiveismaximossuporte
+        fields = "__all__"
