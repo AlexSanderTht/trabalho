@@ -10,6 +10,7 @@ class TbServiceOrder(models.Model):
     tb_so_open_date = models.DateTimeField(blank=True, null=True)
     tb_so_status = models.CharField(max_length=50, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -22,10 +23,12 @@ class TbAcess(models.Model):
     tb_acc_name = models.CharField(unique=True, max_length=100)
     tb_acc_desc = models.CharField(max_length=500)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_acess'
+
 
 class TbEncode(models.Model):
     tb_enc_id = models.AutoField(primary_key=True)
@@ -34,6 +37,7 @@ class TbEncode(models.Model):
     tb_enc_encode = models.CharField(max_length=4)
     tb_enc_area_num = models.CharField(max_length=4)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -46,6 +50,7 @@ class TbNameArc(models.Model):
     tb_na_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_na_id_so')
     tb_na_name = models.CharField(max_length=100)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -61,6 +66,7 @@ class TbPendency(models.Model):
     tb_pd_id_sf = models.IntegerField(blank=True, null=True)
     tb_pd_id_cg = models.IntegerField()
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -74,17 +80,20 @@ class TbPendencyTime(models.Model):
     tb_pdt_time = models.DateTimeField()
     tb_pdt_status = models.CharField(max_length=12, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_pendency_time'
         unique_together = (('tb_pdt_id_pd', 'tb_pdt_time', 'tb_pdt_status'),)
 
+
 class TbPeriod(models.Model):
     tb_per_id = models.AutoField(primary_key=True)
     tb_per_year = models.IntegerField()
     tb_per_week = models.IntegerField()
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -104,17 +113,20 @@ class TbPerson(models.Model):
     tb_per_birthday = models.DateTimeField(blank=True, null=True)
     tb_per_cpf = models.CharField(max_length=20, blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_person'
         unique_together = (('tb_per_name', 'tb_per_cpf'),)
 
+
 class TbTool(models.Model):
     tb_tool_id = models.AutoField(primary_key=True)
     tb_tool_name = models.CharField(unique=True, max_length=100)
     tb_tool_desc = models.CharField(max_length=500)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -127,6 +139,7 @@ class TbToolAccess(models.Model):
     tb_to_ac_id_tool = models.ForeignKey(TbTool, models.DO_NOTHING, db_column='tb_to_ac_id_tool')
     tb_to_ac_id_acc = models.ForeignKey(TbAcess, models.DO_NOTHING, db_column='tb_to_ac_id_acc')
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
@@ -140,12 +153,12 @@ class TbTypeOfCtrl(models.Model):
     tb_toc_tub = models.IntegerField()
     tb_toc_flex = models.IntegerField()
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_type_of_ctrl'
         unique_together = (('tb_toc_id_so', 'tb_toc_tub', 'tb_toc_flex'),)
-
 
 
 class TbWorkload(models.Model):
@@ -155,11 +168,13 @@ class TbWorkload(models.Model):
     tb_wl_id_per = models.ForeignKey(TbPeriod, models.DO_NOTHING, db_column='tb_wl_id_per')
     tb_wl_percent = models.FloatField()
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_workload'
         unique_together = (('tb_wl_id_so', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_percent'),)
+
 
 class TbLmt(models.Model):
     tb_lmt_id = models.AutoField(primary_key=True)
@@ -171,6 +186,7 @@ class TbLmt(models.Model):
     tb_lmt_total_qty = models.FloatField(blank=True, null=True)
     tb_lmt_total_weght = models.FloatField(blank=True, null=True)
     objects: models.Manager()
+
     class Meta:
         app_label = 'a1hub'
         managed = False

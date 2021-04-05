@@ -5,7 +5,7 @@ from ..models import TbWorkload, TbPeriod
 class Workload:
 
     @staticmethod
-    def insere_horas(id_num_os, id_cadastro_geral, horas, ano, semana):
+    def insere_horas(id_num_os, id_cadastro_geral, per, ano, semana):
         """
         Função para inserir o workload
         @param id_num_os: Numero do id da tabela  tb_os na intranet
@@ -15,18 +15,23 @@ class Workload:
         @param semana: Informação da semana do numero da semana do ano INT
         """
 
-        dict_tb_per = TbPeriod.objects.filter(semana, ano)
+        qr_per = TbPeriod.objects.filter(tb_per_year=ano, tb_per_week=semana)
 
-        if not period.id: #Se retornou dicionário vazio
-            status, id_period = period.create_insert(dict_tb_per)
-        tb_workload_data = TbWorkload.objects.filter(tb_wl_id_os=id_num_os, tb_wl_id_cg=id_cadastro_geral,
-                                                     tb_wl_id_per=id_period, tb_wl_percent=horas)
-        Table.TbWorkload(tb_workload_data).create_insert()
+        if not qr_per: #Se retornou dicionário vazio
+            qr_per = TbPeriod(tb_per_year=ano, tb_per_week=semana)
+            qr_per.save()  # Salva a query executada
+
+        id_periodo = qr_per.values()[0]['tb_per_id']
+        tb_workload_data = TbWorkload.objects.filter(tb_wl_id_so=id_num_os, tb_wl_id_cg=id_cadastro_geral,
+                                                     tb_wl_id_per=id_periodo, tb_wl_percent=per)
+
+        if not tb_workload_data:
+            TbWorkload(tb_wl_id_so=id_num_os, tb_wl_id_cg=id_cadastro_geral, tb_wl_id_per=id_periodo, tb_wl_percent=per)
 
 
     @staticmethod
     def consulta_horas():
-        return Table.TbWorkload({}).create_select()
+        return TbWorkload().objects.filter()
 
     @staticmethod
     def limpa_horas(dados, wk_ini, ano):
@@ -41,7 +46,7 @@ class Workload:
                     # Recebe o id do período da semana em questão
                     if ctrl_ano and week < wk_ini:  # Se a semana for menor que a inicial e a var de controle for true
                         ano += 1  # Pula para o próximo ano
-                    dict_search = {'tb_period.tb_per_week': week, 'tb_period.tb_per_year': ano}
+                    id_per = {'tb_period.tb_per_week': week, 'tb_period.tb_per_year': ano}
                     id_per = Table.TbPeriod({}).create_select(['tb_per_id'], dict_search)[0][0]
                     print(id_per)
                     dict_per = {id_per: dados[id_p][dados[id_p].index(week)+1]}
