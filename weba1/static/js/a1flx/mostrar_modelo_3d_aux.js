@@ -157,12 +157,11 @@ function CriarTabelaMaioresCargasSuportes(el)
             if(RestraintsSummary[j].node == arrNodes[i].NODE && RestraintsSummary[j].case.toLowerCase().indexOf("(exp)")==-1)
             {
                 if(Math.abs(RestraintsSummary[j].fx) > Math.abs(FX)) FX = RestraintsSummary[j].fx;
-
-                if(Math.abs(RestraintsSummary[j].fy) > Math.abs(FX)) FY = RestraintsSummary[j].fy;
+                if(Math.abs(RestraintsSummary[j].fy) > Math.abs(FY)) FY = RestraintsSummary[j].fy;
                 if(Math.abs(RestraintsSummary[j].fz) > Math.abs(FZ)) FZ = RestraintsSummary[j].fz;
-                if(Math.abs(RestraintsSummary[j].mx) > Math.abs(FX)) MX = RestraintsSummary[j].mx;
-                if(Math.abs(RestraintsSummary[j].my) > Math.abs(FX)) MY = RestraintsSummary[j].my;
-                if(Math.abs(RestraintsSummary[j].mz) > Math.abs(FZ)) MZ = RestraintsSummary[j].mz;
+                if(Math.abs(RestraintsSummary[j].mx) > Math.abs(MX)) MX = RestraintsSummary[j].mx;
+                if(Math.abs(RestraintsSummary[j].my) > Math.abs(MY)) MY = RestraintsSummary[j].my;
+                if(Math.abs(RestraintsSummary[j].mz) > Math.abs(MZ)) MZ = RestraintsSummary[j].mz;
                 NomeSuporte = RestraintsSummary[j].node_name;
                 TipoSuporte = RestraintsSummary[j].type;
             }
@@ -971,7 +970,7 @@ function CriarTabelaCores(){
         var Html2 = `<input class="jscolor" onChange="AtualizarCorElemento(this.jscolor, '${NomeLinha}')" id="btnPicker${i}" value="${ColorHex}" style="width:20px" data-jscolor="{value: \'${ColorHex}\'}">`
 
 
-           dataSet.push([Html2, ColorHex, Cores[i].NomeDaLinha]);
+           dataSet.push([Html2, Cores[i].NomeDaLinha]);
 
      }
 
@@ -988,7 +987,6 @@ function CriarTabelaCores(){
     $('#TabelaDadosLaterais').DataTable( {
         data: dataSet,
         columns: [
-            { title: "Botao" },
             { title: "Cor" },
             { title: "Nome da Linha" }
         ],

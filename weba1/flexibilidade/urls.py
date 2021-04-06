@@ -2,7 +2,7 @@ from django.urls import path, include
 from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, A1FlexVaso, A1FlexVasoExt, A1FlexDash,
                     A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D, A1FlexUploadModelo,
                     A1FlexSis, A1FlexAtualizar, A1FlexEditar, A1FlexCtrl, A1FlexPesquisarLinhas, A1FlexRigidezEsf,
-                    A1FlexRigidezCil, A1FlexPesquisarSuportes)
+                    A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema)
 from rest_framework import routers
 from .api_rest.viewsets import *
 
@@ -58,5 +58,6 @@ urlpatterns = [
     path('PesquisarSistemas/', include(route.urls)),
     path('UploadModelo/', A1FlexUploadModelo.as_view(), name='UploadModelo'),
     path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema.as_view(), name='DetalhesSistema'),
+    path('RemoverSistema/<OS>/<Sistema>/<Rev>/', A1FlexRemoverSistema.as_view(), name='RemoverSistema'),
     path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D')
 ]

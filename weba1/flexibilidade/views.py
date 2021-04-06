@@ -5,7 +5,7 @@ from .a1flex_a1dil_term import task_calc_dil
 
 from django.http import HttpResponse
 from .forms import UploadForm
-from .converterMDB import Converter, Limpar_E_Converter_BD
+from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
@@ -253,6 +253,10 @@ class A1FlexDetalhesSistema(View):
         InfoImpDict = {'InfoImports_records': infoImp, "Linhas": LinhasUnico, "Controle": InputCtrl, "DataEnvio":Sistema.dataenvio}
         return render(request, 'flexibilidade/a1flx_detalhes_sistema.html', context=InfoImpDict)
 
+class A1FlexRemoverSistema(View):
+    def get(self, request, OS=None, Sistema=None, Rev=None):
+        RemoverSistema_BD(OS, Sistema, Rev)
+        return redirect('PesquisarSistemas')
 
 class A1FlexMostrarModelo3D(View):
     def get(self, request, OS=None, Sistema=None, Rev=None):

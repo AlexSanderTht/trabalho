@@ -15,6 +15,53 @@ from celery import shared_task
 
 
 # comando para executar o celery: celery -A A1FlXDjang worker -l info
+
+
+def RemoverSistema_BD(OS, Sistema, Revisao):
+    print("Limpando BD")
+    infoimps = Infoimports.objects.all().filter(os=OS).filter(
+        sistema=Sistema).filter(revisão=Revisao)
+    for inf in infoimps:
+        IbelData.objects.filter(ddsid=inf.id).delete()
+        InputAllowables.objects.filter(ddsid=inf.id).delete()
+        InputBends.objects.filter(ddsid=inf.id).delete()
+        InputControl.objects.filter(ddsid=inf.id).delete()
+        InputDisplmnt.objects.filter(ddsid=inf.id).delete()
+        InputEquipment.objects.filter(ddsid=inf.id).delete()
+        InputExpjt.objects.filter(ddsid=inf.id).delete()
+        InputFlanges.objects.filter(ddsid=inf.id).delete()
+        InputForcmnt.objects.filter(ddsid=inf.id).delete()
+        InputHangers.objects.filter(ddsid=inf.id).delete()
+        InputNodalCoordinates.objects.filter(ddsid=inf.id).delete()
+        InputNozzlesApi650.objects.filter(ddsid=inf.id).delete()
+        InputNozzlesCustom.objects.filter(ddsid=inf.id).delete()
+        InputNozzlesPd5500.objects.filter(ddsid=inf.id).delete()
+        InputNozzlesWrc297.objects.filter(ddsid=inf.id).delete()
+        InputOffsets.objects.filter(ddsid=inf.id).delete()
+        InputReducers.objects.filter(ddsid=inf.id).delete()
+        InputRestraints.objects.filter(ddsid=inf.id).delete()
+        InputRigids.objects.filter(ddsid=inf.id).delete()
+        InputSiftees.objects.filter(ddsid=inf.id).delete()
+        InputTitle.objects.filter(ddsid=inf.id).delete()
+        InputUniform.objects.filter(ddsid=inf.id).delete()
+        InputUnits.objects.filter(ddsid=inf.id).delete()
+        InputUserNodalCoordinates.objects.filter(ddsid=inf.id).delete()
+        InputWind.objects.filter(ddsid=inf.id).delete()
+        OutputComponentStresses.objects.filter(ddsid=inf.id).delete()
+        OutputDisplacements.objects.filter(ddsid=inf.id).delete()
+        OutputDnvComponent.objects.filter(ddsid=inf.id).delete()
+        OutputEquipment.objects.filter(ddsid=inf.id).delete()
+        OutputGlobalElementForces.objects.filter(ddsid=inf.id).delete()
+        OutputHangers.objects.filter(ddsid=inf.id).delete()
+        OutputLocalElementForces.objects.filter(ddsid=inf.id).delete()
+        OutputRestraints.objects.filter(ddsid=inf.id).delete()
+        OutputRestraintsSummary.objects.filter(ddsid=inf.id).delete()
+        OutputStress.objects.filter(ddsid=inf.id).delete()
+        RestraintExcludeTableUser.objects.filter(ddsid=inf.id).delete()
+        RestraintTypes.objects.filter(ddsid=inf.id).delete()
+        SifOrTeeType.objects.filter(ddsid=inf.id).delete()
+        Infoimports.objects.filter(id=inf.id).delete()
+
 @shared_task(bind=True)
 def Limpar_E_Converter_BD(self, OS, Sistema, Revisao, Arquivo):
     print("Limpando BD")
@@ -26,8 +73,6 @@ def Limpar_E_Converter_BD(self, OS, Sistema, Revisao, Arquivo):
 
     for inf in infoimps:
         progress_recorder.set_progress(1, etapas, "Excluindo Modelo Atual...")
-        Contents.objects.filter(ddsid=inf.id).delete()
-        Cversion.objects.filter(ddsid=inf.id).delete()
         IbelData.objects.filter(ddsid=inf.id).delete()
         InputAllowables.objects.filter(ddsid=inf.id).delete()
         InputBends.objects.filter(ddsid=inf.id).delete()
@@ -94,10 +139,10 @@ def Limpar_E_Converter_BD(self, OS, Sistema, Revisao, Arquivo):
     Importar_IBEL_DATA(InfoModelo, cursor)
 
     progress_recorder.set_progress(6, etapas, "Importando Contents...")
-    Importar_Contents(InfoModelo, cursor)
+    #Importar_Contents(InfoModelo, cursor)
 
     progress_recorder.set_progress(7, etapas, "Importando CVersion...")
-    Importar_CVersion(InfoModelo, cursor)
+    #Importar_CVersion(InfoModelo, cursor)
 
     progress_recorder.set_progress(8, etapas, "Importando Output Stresses...")
     Importar_Output_Stress(InfoModelo, cursor)
