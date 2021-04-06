@@ -5,6 +5,8 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema)
 from rest_framework import routers
 from .api_rest.viewsets import *
+from django.conf.urls.static import static
+from django.conf import settings
 
 route = routers.DefaultRouter()
 route.register('PesquisarSistema', InfoImportsViewSet, 'flexibilidade')
@@ -61,3 +63,4 @@ urlpatterns = [
     path('RemoverSistema/<OS>/<Sistema>/<Rev>/', A1FlexRemoverSistema.as_view(), name='RemoverSistema'),
     path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D')
 ]
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

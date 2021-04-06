@@ -269,77 +269,83 @@ class A1FlexMostrarModelo3D(View):
 
 
 class A1FlexUploadModelo(View):
+    def get(self, request):
+        form = UploadForm(request.POST or None, request.FILES or None)
+        form.fields['image'].widget = forms.HiddenInput()
+        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+
     def post(self, request):
         task_id = 0
         form = UploadForm(request.POST or None, request.FILES or None)
-        if request.is_ajax() and form.is_valid():
-            # (0)Recebe os dados de uma primeira tentativa e verifica se já existe no banco de dados
-            if (Infoimports.objects.all().filter(os=form.cleaned_data['os']).filter(
-                    sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
-                # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
-                Substituir = form.cleaned_data['substituir']
-                if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
-                    form.fields['os'].widget = forms.HiddenInput()
-                    form.fields['sistema'].widget = forms.HiddenInput()
-                    form.fields['revisao'].widget = forms.HiddenInput()
-                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
-                elif (Substituir == "Não"):  # (2)Retornar nova janela, não altera nada
-                    form = UploadForm()
-                    form.fields['image'].widget = forms.HiddenInput()
-                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
-                elif (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)):
-                    form.save()
+        if request.is_ajax() or request.method == 'POST':
+            if form.is_valid():
+                # (0)Recebe os dados de uma primeira tentativa e verifica se já existe no banco de dados
+                if (Infoimports.objects.all().filter(os=form.cleaned_data['os']).filter(
+                        sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
+                    # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
                     Substituir = form.cleaned_data['substituir']
-                    if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
-                        TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
-                                                          form.cleaned_data['revisao'],
-                                                          form.files['image'].name)
-                        task_id = TSK.task_id
+                    if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                        form.fields['os'].widget = forms.HiddenInput()
+                        form.fields['sistema'].widget = forms.HiddenInput()
+                        form.fields['revisao'].widget = forms.HiddenInput()
+                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+                    elif (Substituir == "Não"):  # (2)Retornar nova janela, não altera nada
+                        form = UploadForm()
+                        form.fields['image'].widget = forms.HiddenInput()
+                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+                    elif (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)):
                         form.save()
-                    else:
-                        TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'], form.cleaned_data['revisao'],
-                                  form.files['image'].name, )
-                        task_id = TSK.task_id
-                        return render(request, 'flexibilidade/a1flx_upload_modelo.html',
-                                      {'form': form, 'task_id': task_id})
-                    form = UploadForm()
-                    form.fields['image'].widget = forms.HiddenInput()
-                    return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id })
-                else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
-                    form = UploadForm(request.POST or None, request.FILES or None)
-                    form.fields['image'].widget = forms.HiddenInput()
-                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form,
-                                                                            'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
-            else:
-                if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
-                    form.save()
-                    Substituir = form.cleaned_data['substituir']
-                    if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
-                        TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
-                                                          form.cleaned_data['revisao'],
-                                                          form.files['image'].name)
-                        task_id = TSK.task_id
-                        print(task_id)
-                        form.save()
-
-                    else:
-                        TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
-                                              form.cleaned_data['revisao'],
-                                              form.files['image'].name, )
-                        task_id = TSK.task_id
-                        return render(request, 'flexibilidade/UploadModeloCompleto.html',
-                                      {'form': form, 'task_id': task_id})
-                    form = UploadForm()
-                    form.fields['image'].widget = forms.HiddenInput()
-
+                        Substituir = form.cleaned_data['substituir']
+                        if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                            TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                                              form.cleaned_data['revisao'],
+                                                              form.files['image'].name)
+                            task_id = TSK.task_id
+                            #form.save()
+                        else:
+                            TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'], form.cleaned_data['revisao'],
+                                      form.files['image'].name, )
+                            task_id = TSK.task_id
+                            return render(request, 'flexibilidade/a1flx_upload_modelo.html',
+                                          {'form': form, 'task_id': task_id})
+                        form = UploadForm()
+                        form.fields['image'].widget = forms.HiddenInput()
+                        return render(request, 'LerDadosDB/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id })
+                    else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
+                        form = UploadForm(request.POST or None, request.FILES or None)
+                        form.fields['image'].widget = forms.HiddenInput()
+                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form,
+                                                                                'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
                 else:
-                    form.fields['os'].widget = forms.HiddenInput()
-                    form.fields['sistema'].widget = forms.HiddenInput()
-                    form.fields['revisao'].widget = forms.HiddenInput()
+                    if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
+                        #form.save()
+                        Substituir = form.cleaned_data['substituir']
+                        if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                            TSK = Limpar_E_Converter_BD.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                                              form.cleaned_data['revisao'],
+                                                              form.files['image'].name)
+                            task_id = TSK.task_id
+                            print(task_id)
+                            form.save()
 
-                    return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id})
+                        else:
+                            TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'],
+                                                  form.cleaned_data['revisao'],
+                                                  form.files['image'].name, )
+                            task_id = TSK.task_id
+                            return render(request, 'flexibilidade/UploadModeloCompleto.html',
+                                          {'form': form, 'task_id': task_id})
+                        form = UploadForm()
+                        form.fields['image'].widget = forms.HiddenInput()
 
-    def get(self, request):
-        form = UploadForm()
-        form.fields['image'].widget = forms.HiddenInput()
-        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+                    else:
+                        form.fields['os'].widget = forms.HiddenInput()
+                        form.fields['sistema'].widget = forms.HiddenInput()
+                        form.fields['revisao'].widget = forms.HiddenInput()
+
+                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id})
+
+
+            form.fields['image'].widget = forms.HiddenInput()
+            return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+

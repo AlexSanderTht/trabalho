@@ -195,7 +195,7 @@ class Sistema(models.Model):
 
 ######### Classes da flexibilidade - Proposta 03
 class Upload(models.Model):
-    image = models.FileField(upload_to='mdb', blank=True)
+    image = models.FileField(upload_to='a1flx', blank=True)
     os = models.CharField(max_length=50)
     sistema = models.CharField(max_length=50)
     revisao = models.CharField(max_length=50)
