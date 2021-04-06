@@ -62,8 +62,9 @@ INSERT INTO tb_tool VALUES (NULL, 'A1FlexCtrl', 'Ferramenta para controle das ta
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexDash', 'Ferramenta para controle dos dados do setor de flexibilidade, com consultas a diversas fontes de dados afim de gerar um relatório unificado integrador.');
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexPesquisarSistemas', 'Ferramenta para pesquisa de sistemas de flexibilidade.');
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexMostrarModelo3D', 'Ferramenta que apresenta a visualização tridimensional de linhas de tubulações em plugin da Unity.');
-INSERT INTO tb_tool VALUES (NULL, 'A1HubWorkload', 'Ferramenta para lançamento de workloads do gestor aos integrantes de sua equipe');
-
+INSERT INTO tb_tool VALUES (NULL, 'A1HubWorkload', 'Ferramenta para lançamento de workloads do gestor aos integrantes de sua equipe.');
+INSERT INTO tb_tool VALUES (NULL, 'A1HubDash', 'Visualização gráfica dos dados do usuário.');
+INSERT INTO tb_tool VALUES (NULL, 'A1HubBI', 'Visualização gráfica dos dados do usuário.');
 
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'XXS',7.47,2.55);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'160',4.78,1.95);
