@@ -1,6 +1,7 @@
 {% extends '../base.html' %}
+{% load static %}
 {% block head %}
-<title>Tela de Controle - Proposta 02</title>
+<title>Calculos de Liras - Proposta 01</title>
 {% endblock %}
 {% block help %}
     <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
@@ -23,7 +24,7 @@
 <!-- For demo purpose -->
 <div class="row mb-4">
   <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Flex - Tela de Sistemas</b></h1>
+    <h1 class="display-4"><b>A1 Liras - Calculos de Liras</b></h1>
   </div>
 </div>
 <!-- End -->
@@ -48,89 +49,97 @@
           <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
             {% csrf_token %}
             <div class="row">
-                <div class="col-lg-4">
+                <div class="col-lg-3">
                   <!-- Campo 1-->
                   <!-- linha 1-->
-                  <div class="form-group col-12">
-                      <select class="form-control bg-gray" id="estados" readonly>
-                          <option>Liberar</option>
-                          <option>Revisar Sistema</option>
-                      </select>
-                  </div>
-
-                  <!-- linha 2 -->
                   <div class="row">
-                    <div class="form-group marcador col-6">
-                        <label for="sistema">Sistema</label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>
+                    <div class="form-group col-12">
+                      <label for="temperatura">Temperatura</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                     </div>
-                    <div class="form-group marcador col-6">
-                        <label for="revisao">Revisão</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>
+                    <div class="form-group col-12">
+                          <label for="diametro">Material</label>
+                        <select class="form-control bg-gray" id="diametro" readonly>
+                            <option>A312 TP 304L</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-12">
+                          <label for="diametro">NPS</label>
+                        <select class="form-control bg-gray" id="diametro" readonly>
+                            <option>10</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-12">
+                          <label for="sch">SCH</label>
+                        <select class="form-control bg-gray" id="sch" readonly>
+                            <option>20</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-12">
+                      <label for="temperatura">Comprimento do trecho</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em metros">
                     </div>
                   </div>
-                  <!-- linha 3 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Isométricos</label>
-                  </div><br><br>
-                  <!-- linha 4 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Arquivos PD2CII</label>
-                  </div><br><br>
                 </div>
-                <div class="valid-feedback">
-                  Campo Obrigatório
-                </div>
-                <!-- Campo 2-->
-                <div class="col-8">
+                <!-- fim da linha 1 -->  
+                <!-- linha 2 -->  
+                <div class="col-9">
                       <div class="row">
-                        <div class="form-group marcador col-12">
-                          <label for="mensagem">Observações</label>
-                          <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
-                        </div>
+                           <div class="form-group marcador col-12">
+                              <div>
+                                <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                <div align="right">
+                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Informações adicionais
+                                    </button>
+                                      <div class="dropdown-menu dropdown-menu-right p-0">
+                                        <div class="p-0 shadow-lg m-0">
+                                          <div class="form-group col-12">
+                                            <label for="vao_sup">Vão entre Suportes</label>
+                                            <input class="form-control" type="text" id="suportes" placeholder="Valor em metros">
+                                          </div>
+                                          <div class="form-group col-12">
+                                            <label for="num_ap">Número de apoios</label>
+                                            <input class="form-control" type="text" id="apoio" placeholder="Digite o número">
+                                          </div>
+                                          <div class="form-group col-12">
+                                            <label for="carga_ap">Carga estimada em cada apoio</label>
+                                            <input class="form-control" type="text" id="carga apoio" placeholder="Carga em N">
+                                          </div>
+                                          <div class="form-group col-12 m-0">
+                                            <label for="carga_anc">Carga estimada na ancoragem</label>
+                                            <input class="form-control" type="text" id="carga ancoragem" placeholder="Carga em N"><br>
+                                          </div>
+                                        </div> 
+                                      </div>
+                                </div>
+                                <div class="row mb-5" >
+                                  <div align="center" class="col-12">
+                                    <img class="position-relative " src="{% static 'a1_flex_images\a1_lira_img.png' %}" >
+                                  </div>
+                                      <div align="center" class="col-2 m-2">
+                                        <input class="form-control" type="text"  placeholder="W">
+                                      </div>
+                                      <div class=" align-middle col-2">
+                                        <input class="form-control" type="text"  placeholder="H">
+                                      </div>
+                                      <div class="align-bottom col-2">
+                                        <input class="form-control" type="text" placeholder="L">
+                                      </div>
+                                </div>
+                                <!--fim do bloco de imagem-->
+                              </div>
+                           </div>
                       </div>
                 </div>
-                <table class="table">
-                  <table class="table table-striped table-bordered">
-                    <thead>
-                      <tr>
-                        <th>OS</th>
-                        <th>Item</th>
-                        <th>Status</th>
-                        <th>Área</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      <tr>
-                        <td>2121</td>
-                        <td>1</td>
-                        <td>Tubulação Ajustada</td>
-                        <td>Marrom</td>
-                      </tr>
-                      <tr>
-                        <td>2121</td>
-                        <td>2</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                      <tr>
-                        <td>2120</td>
-                        <td>3</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                    </tbody>
-                  </table><br>
-              <div align="justfy-content-end" class="col-3">
-                <div class="progress-wrapper" >
-                  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
-                  <br>
+                <!--fim da linha 2-->
+                <div class="col-12">
+                <div align="center">
+                    <div class="col-8">
+                      <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Lira</button>
+                      <br>
+                    </div>
                 </div>
               </div>
-            </div>
           </form>
           <!-- barra de progresso -->
 
