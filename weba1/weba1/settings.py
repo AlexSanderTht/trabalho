@@ -216,7 +216,7 @@ CELERY_BEAT_SCHEDULE = {
         'options': {'time_limit': 960, 'expires': 960}
     },
     'update-history': {
-        'task': 'weba1.models.update_history',
+        'task': 'documentacao.utils.update_history',
         'schedule': crontab(minute=0, hour=19)
     },
     # 'auto-verify-pnc': {

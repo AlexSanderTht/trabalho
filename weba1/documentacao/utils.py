@@ -170,7 +170,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
     tz = tmz('America/Sao_Paulo')
     week = timedelta(days=7)
     day = timedelta(days=1)
-     #  Se o usuário informar a data inicial e final.
+    #  Busca os documentos com base no parâmetros passados..
     if data_inicial and data_final:
         data_inicial = [int(x) for x in data_inicial.split('-')]
         date_i = datetime(data_inicial[0], data_inicial[1], data_inicial[2], tzinfo=tz)
@@ -200,23 +200,22 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         data = {'bar_data_in': [0], 'bar_data_out': [0], 'bar_data_dif': [0], 'bar_week': [''], 'week_data_in': [0],
                 'week_data_out': [0], 'week_data_dif': [0], 'days': ['']}
         return data
-     #  Gráfico de barra com o histórico.
+    data = {'bar_data_in': [], 'bar_data_out': [], 'bar_data_dif': [], 'bar_week': [], 'week_data_in': [],
+            'week_data_out': [], 'week_data_dif': [], 'days': []}
+
+    # Contabiliza o histórico do mês.
     date_i = query[0].history_date
     date_f = query[len(query) - 1].history_date
-     # date_w sempre deve ser uma sexta feira. (4, Friday)
+    # date_w sempre deve ser uma sexta feira. (4, Friday)
     days = 5 - date_i.weekday()
     if days < 0:
-         # Caso a quantidade de dias seja um valor negativo.
+        # Caso a quantidade de dias seja um valor negativo.
         days = 7 + days
     date_w = date_i + timedelta(days=days)
-    data = {'bar_data_in': [], 'bar_data_out': [], 'bar_data_dif' : [], 'bar_week' : [], 'week_data_in' : [],
-            'week_data_out' : [], 'week_data_dif' : [], 'days' : []}
     documents_dif_history = {}
-    while True:
+    while date_i > date_f:
         if date_w > date_f:
             date_w = date_f
-        if date_i > date_f:
-            break
         date_range = [date_i, date_w]
         query_week = query.filter(history_date__range=date_range)
         data_in = query_week.filter(history_document_act__contains='Upload')
@@ -225,19 +224,19 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         documents_out = [x.history_document_name for x in data_out]
         len_data_in = len(data_in)
         len_data_out = len(data_out)
-         # Documentos em pendência essa semana acrescido dos documentos em pendência da semana passada.
+        # Documentos em pendência essa semana acrescido dos documentos em pendência da semana passada.
         documents_dif = [x for x in documents_in if x not in documents_out]
         documents_dif += [x for x in documents_dif_history if x not in documents_out]
         documents_dif_history = set(documents_dif)
-         # dados do mês
+        # dados do mês
         data['bar_data_in'].append(len_data_in)
         data['bar_data_out'].append(len_data_out)
         data['bar_data_dif'].append(len(documents_dif_history))
         data['bar_week'].append(date_i.strftime('%d/%m')+' - '+date_w.strftime('%d/%m'))
-         #  Próxima semana, date_i será sábado.
+        #  Próxima semana, date_i será sábado.
         date_i = date_w + day
         date_w += week
-     #  dados da ultima semana
+    # Contabiliza o histórico da semana.
     date_day = date_f - timedelta(days=6)
     date_range = [date_day, date_f]
     query_days = query.filter(history_date__range=date_range)
@@ -249,10 +248,11 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         documents_out = [x.history_document_name for x in data_out.filter(history_date=date_day)]
         len_week_in = len(documents_in)
         len_week_out = len(documents_out)
-         #
+        # Documentos em pendência hoje acrescido dos documentos em pendência durante essa semana.
         documents_dif = [x for x in documents_in if x not in documents_out]
         documents_dif += [x for x in documents_dif_history if x not in documents_out]
         documents_dif_history = set(documents_dif)
+        # dados da semana.
         data['week_data_in'].append(len_week_in)
         data['week_data_out'].append(len_week_out)
         data['week_data_dif'].append(len(documents_dif_history))
@@ -355,13 +355,13 @@ def update_history(self, date=None):
         today = time.date()
      # busca os documentos em cada atividade
     ambiente = 'greendocs.a1.ind.br'
-    busca = ((30020, 30024, 'Finalizado'), (30020, 30029, 'Finalizado EXT'),
-             (30020, 30024, 'Upload Responsável'), (30020, 30029, 'Upload Responsável EXT'))
-    for projeto, tipo_item, atividade in busca:
+    busca = ((30020, 30024, 'Finalizado', 'Data_Finalizado'), (30020, 30029, 'Finalizado EXT', 'Data_Finalizado'),
+             (30020, 30024, 'Upload Responsável', 'Entrega_realizada'), (30020, 30029, 'Upload Responsável EXT', 'Entrega_realizada'))
+    for projeto, tipo_item, atividade, campo in busca:
          # Verifica se precisa pegar todos os documentos ou somente os de hoje.
         url = (f"https://{ambiente}/api/v2/items?projeto={projeto}&idTipoItem={tipo_item}&"
                 "camposPesquisa={" f"16:'0|_|Docs de Projeto - {atividade}'"
-                f",'Entrega_realizada':'{date}'"
+                f",'{campo}':'{date}'"
                 "}&retornaMetadados=True")
         request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response_doc = request1.json()
@@ -371,9 +371,7 @@ def update_history(self, date=None):
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             document = request1.json()
             document_os, document_disciplina, document_type = document['Numero_da_OS'], document.get('Disciplina', '-'), document.get('Tipo_de_documento', '-')
-            entrega_realizada = document.get('Entrega_realizada')
-            history_date = datetime.strptime(entrega_realizada, '%d/%m/%Y %H:%M:%S').date()
-             #  Verifica se o documento já foi cadastrado.
+            #  Verifica se o documento já foi cadastrado.
             query = TbHistory.objects.filter(history_document_name=document_name,
                                              history_document_rev=document_rev,
                                              history_document_act=document_act)
@@ -386,34 +384,11 @@ def update_history(self, date=None):
                                   history_document_type=document_type,
                                   history_date=today)
                 query.save()
-                if 'Finalizado' in document_act:
-                     # Verifica se o documento finalizado já foi cadastrado como upload.
-                    if 'EXT' in atividade:
-                        atividade_upload = f'Upload Responsável EXT'
-                    else:
-                        atividade_upload = f'Upload Responsável'
-                    query = TbHistory.objects.filter(history_document_name=document_name,
-                                                     history_document_rev=document_rev,
-                                                     history_document_act=atividade_upload)
-                    if not query:
-                         # Cadastra o upload no dia da entrega realizada.
-                        query = TbHistory(history_document_name=document_name,
-                                          history_document_act=atividade_upload,
-                                          history_document_rev=document_rev,
-                                          history_document_os=document_os,
-                                          history_document_disciplina=document_disciplina,
-                                          history_document_type=document_type,
-                                          history_date=history_date)
-                        query.save()
-                    else:
-                         #  atualiza a data de upload
-                        query.history_date = history_date
-                        query.save()
-
-            elif 'Upload' in document_act:
-                 # Atualiza a data de upload
-                query.history_date = history_date
+            else:
+                # Atualiza a data enquanto o documento estiver na atividade.
+                query.history_date = today
                 query.save()
+
 
 def fix_history(days):
     time = timezone.localtime(timezone.now())
