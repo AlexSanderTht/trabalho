@@ -12,7 +12,7 @@ from ldap3 import Server, Connection
 from documentacao.models import TbErrors, TbReports
 
 from geral.utils import *
-from .models import TbToolAccess
+from . import models
 
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
@@ -133,13 +133,13 @@ def update_task_worker(task_id, user='default'):
     return False
 
 
-def get_tool_acess(id_ldap=None, id_cg=None, cpf=None):
+def get_tool_access(id_ldap=None, id_cg=None, cpf=None):
     if id_ldap:
-        query = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=id_ldap)
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=id_ldap)
     elif id_cg:
-        query = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_cg=id_cg)
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_cg=id_cg)
     elif cpf:
-        query = TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_cpf=cpf)
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_cpf=cpf)
     if not query:
         return None
     user_info = {x.tb_to_ac_id_tool.tb_tool_name
@@ -149,6 +149,21 @@ def get_tool_acess(id_ldap=None, id_cg=None, cpf=None):
                       'username':person.tb_per_id_ldap,
                       'initials':person.tb_per_initials})
     return user_info
+
+
+def cad_tool_access(person_filters={}, tool_filters={}, acc_id=3):
+    """
+    Concede permissão para todos os usuários filtrados nas ferramentas filtradas,
+    o padrão de acesso é o 3 para operacional.
+    """
+    people = models.TbPerson.objects.filter(**person_filters)
+    tools = models.TbTool.objects.filter(**tool_filters)
+    access = models.TbAcess.objects.get(tb_acc_id=acc_id)
+    objs = (models.TbToolAccess(tb_to_ac_id_per=person,
+                                tb_to_ac_id_tool=tool,
+                                tb_to_ac_id_acc=access)
+            for person in people for tool in tools)
+    models.TbToolAccess.objects.bulk_create(objs, 100, ignore_conflicts=True)
 
 
 class ProgressTask(Task):
