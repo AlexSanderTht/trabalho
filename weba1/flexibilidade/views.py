@@ -2,7 +2,7 @@ from a1hub.views import verify_user
 from .a1flex_a1dim_lira import task_calc_vao
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
-
+from weba1.utils import verify_user, upload
 from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
@@ -223,6 +223,7 @@ class A1FlexDash(View):
 
 # Classes da Proposta 03 de flexibilidade
 class A1FlexPesquisarSistemas(View):
+    @verify_user()
     def get(self, request):
         dadosler = Infoimports.objects.order_by('sistema')
         InfoImpDict = {'InfoImports_records': dadosler}
@@ -230,14 +231,17 @@ class A1FlexPesquisarSistemas(View):
 
 
 class A1FlexPesquisarLinhas(View):
+    @verify_user()
     def get(self, request):
         return render(request, 'flexibilidade/a1flx_pesquisar_linhas.html')
 
 class A1FlexPesquisarSuportes(View):
+    @verify_user()
     def get(self, request):
         return render(request, 'flexibilidade/a1flx_pesquisar_suportes.html')
 
 class A1FlexDetalhesSistema(View):
+    @verify_user()
     def get(self, request, OS=None, Sistema=None, Rev=None):
         infoImp = Infoimports()
         infoImp.os = OS
@@ -254,11 +258,13 @@ class A1FlexDetalhesSistema(View):
         return render(request, 'flexibilidade/a1flx_detalhes_sistema.html', context=InfoImpDict)
 
 class A1FlexRemoverSistema(View):
+    @verify_user()
     def get(self, request, OS=None, Sistema=None, Rev=None):
         RemoverSistema_BD(OS, Sistema, Rev)
         return redirect('PesquisarSistemas')
 
 class A1FlexMostrarModelo3D(View):
+    @verify_user()
     def get(self, request, OS=None, Sistema=None, Rev=None):
         infoImp = Infoimports()
         infoImp.os = OS
@@ -269,11 +275,13 @@ class A1FlexMostrarModelo3D(View):
 
 
 class A1FlexUploadModelo(View):
+    @verify_user()
     def get(self, request):
         form = UploadForm(request.POST or None, request.FILES or None)
         form.fields['image'].widget = forms.HiddenInput()
         return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
 
+    @verify_user()
     def post(self, request):
         task_id = 0
         form = UploadForm(request.POST or None, request.FILES or None)
@@ -306,7 +314,7 @@ class A1FlexUploadModelo(View):
                             TSK = Converter.delay(form.cleaned_data['os'], form.cleaned_data['sistema'], form.cleaned_data['revisao'],
                                       form.files['image'].name, )
                             task_id = TSK.task_id
-                            return render(request, 'flexibilidade/a1flx_upload_modelo.html',
+                            return render(request, 'flexibilidade/a1flx_upload_modelo_finalizado.html',
                                           {'form': form, 'task_id': task_id})
                         form = UploadForm()
                         form.fields['image'].widget = forms.HiddenInput()
@@ -333,7 +341,7 @@ class A1FlexUploadModelo(View):
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
                             task_id = TSK.task_id
-                            return render(request, 'flexibilidade/UploadModeloCompleto.html',
+                            return render(request, 'flexibilidade/a1flx_upload_modelo_finalizado.html',
                                           {'form': form, 'task_id': task_id})
                         form = UploadForm()
                         form.fields['image'].widget = forms.HiddenInput()
