@@ -7,7 +7,6 @@ from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
 from pandas import DataFrame
-
 from a1hub.utils import create_path
 
 def upload(path):

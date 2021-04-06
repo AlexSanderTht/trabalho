@@ -67,12 +67,38 @@ class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
 
+            return render(requests, 'flexibilidade/calc_rigidez.html')
+
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, requests):
+        return render(requests, 'flexibilidade/calc_rigidez.html')
+
+
+class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
+    def get(self, requests):
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'gestores', 'flex'):
+
             return render(requests, 'flexibilidade/calc_rigidez_cil.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
         return render(requests, 'flexibilidade/calc_rigidez_cil.html')
+
+
+class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
+    def get(self, requests):
+        user_info = verify_user(requests)
+        if user_info[2] in ('sea', 'gestores', 'flex'):
+
+            return render(requests, 'flexibilidade/calc_rigidez_esf.html')
+
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    def post(self, requests):
+        return render(requests, 'flexibilidade/calc_rigidez_esf.html')
 
 
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade

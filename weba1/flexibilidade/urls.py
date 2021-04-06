@@ -1,7 +1,8 @@
 from django.urls import path, include
 from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, A1FlexVaso, A1FlexVasoExt, A1FlexDash,
                     A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D, A1FlexUploadModelo,
-                    A1FlexSis, A1FlexAtualizar, A1FlexEditar, A1FlexCtrl, A1FlexPesquisarLinhas, A1FlexPesquisarSuportes)
+                    A1FlexSis, A1FlexAtualizar, A1FlexEditar, A1FlexCtrl, A1FlexPesquisarLinhas, A1FlexRigidezEsf,
+                    A1FlexRigidezCil, A1FlexPesquisarSuportes)
 from rest_framework import routers
 from .api_rest.viewsets import *
 
@@ -38,6 +39,8 @@ urlpatterns = [
     path('vao/', A1FlexVao.as_view(), name='flex_vao'),
     path('lira/', A1FlexLira.as_view(), name='flex_lira'),
     path('rigidez/', A1FlexRigidez.as_view(), name='flex_rigidez'),
+    path('rigidez_cil/', A1FlexRigidezCil.as_view(), name='flex_rigidez_cil'),
+    path('rigidez_esf/', A1FlexRigidezEsf.as_view(), name='flex_rigidez_esf'),
     path('dil/', A1FlexDil.as_view(), name='flex_dil'),
     path('sup/', A1FlexSup.as_view(), name='flex_sup'),
     path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
