@@ -172,19 +172,24 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
     day = timedelta(days=1)
     #  Busca os documentos com base no parâmetros passados..
     if data_inicial and data_final:
+        # Utiliza a data informada pelo usuário.
         data_inicial = [int(x) for x in data_inicial.split('-')]
         date_i = datetime(data_inicial[0], data_inicial[1], data_inicial[2], tzinfo=tz)
         data_final = [int(x) for x in data_final.split('-')]
         date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
         date_range = [date_i, date_f]
         query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
-    else:
-        query = TbHistory.objects.all().order_by('history_date')
-    if not all and query:
-        date_f = query[len(query) - 1].history_date
+    elif not all:
+        # Utiliza o dia de hoje como data final e o mês passado como data inicial.
+        date_f = timezone.localtime(timezone.now()).date()
         date_i = date_f - timedelta(weeks=4)
         date_range = [date_i, date_f]
-        query = query.filter(history_date__range=date_range)
+        query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
+    else:
+        # Utiliza do o histórico.
+        query = TbHistory.objects.all().order_by('history_date')
+        date_i = query[0].history_date
+        date_f = query[len(query) - 1].history_date
     if os_doc:
         query = query.filter(history_document_os=os_doc)
     if disciplina:
@@ -200,13 +205,10 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         data = {'bar_data_in': [0], 'bar_data_out': [0], 'bar_data_dif': [0], 'bar_week': [''], 'week_data_in': [0],
                 'week_data_out': [0], 'week_data_dif': [0], 'days': ['']}
         return data
+    # Contabiliza o histórico do mês.
     data = {'bar_data_in': [], 'bar_data_out': [], 'bar_data_dif': [], 'bar_week': [], 'week_data_in': [],
             'week_data_out': [], 'week_data_dif': [], 'days': []}
-
-    # Contabiliza o histórico do mês.
-    date_i = query[0].history_date
-    date_f = query[len(query) - 1].history_date
-    # date_w sempre deve ser uma sexta feira. (4, Friday)
+    # date_w sempre deve ser no sábado. (5, Saturday)
     days = 5 - date_i.weekday()
     if days < 0:
         # Caso a quantidade de dias seja um valor negativo.
