@@ -941,14 +941,14 @@ function byteToHex(num) {
     // Turns a number (0-255) into a 2-character hex number (00-ff)
     return ('0'+num.toString(16)).slice(-2);
 }
-function AtualizarCorElemento(picker, NomeLinha) {
+function AtualizarCorElemento(picker, IDCor) {
      for(var i = 0; i < Cores.length; i++)
      {
-       if(Cores[i].NomeDaLinha == NomeLinha)
+       if(Cores[i].id == IDCor)
        {
        Cores[i].CorDaLinha = picker.toRGBString();
        Cores[i].RGBA = picker.toRGBAString();
-       unityGame.SendMessage('JavaFuncoes', 'MudarCor', NomeLinha+"¶"+picker.channel('R')+"¶"+picker.channel('G')+"¶"+picker.channel('B'));
+       unityGame.SendMessage('JavaFuncoes', 'MudarCor', Cores[i].NomeDaLinha+"¶"+picker.channel('R')+"¶"+picker.channel('G')+"¶"+picker.channel('B'));
        }
      }
     //document.querySelector(selector).style.background = picker.toBackground();
@@ -964,13 +964,13 @@ function CriarTabelaCores(){
 
         var ColorHex = colorToHex(Cores[i].CorDaLinha);
         var NomeLinha = Cores[i].NomeDaLinha;
-        var JSColorConf = `data-jscolor="{value: \'${ColorHex}\', onChange: AtualizarCorElemento(this.jscolor, \'` + NomeLinha + `\')}"`;
+        var IDCor = Cores[i].id;
+        var JSColorConf = `data-jscolor='{value: \'${ColorHex}\', onChange: AtualizarCorElemento(this.jscolor, ` + IDCor + `)}'`;
         htmlButton = "<button " + JSColorConf + "></button>";
 
-        var Html2 = `<input class="jscolor" onChange="AtualizarCorElemento(this.jscolor, '${NomeLinha}')" id="btnPicker${i}" value="${ColorHex}" style="width:20px" data-jscolor="{value: \'${ColorHex}\'}">`
+        var Html2 = `<input class="jscolor" onChange="AtualizarCorElemento(this.jscolor, ${IDCor})" id="btnPicker${i}" value="${ColorHex}" style="width:20px" data-jscolor="{value: \'${ColorHex}\'}">`
 
-
-           dataSet.push([Html2, Cores[i].NomeDaLinha]);
+        dataSet.push([Html2, Cores[i].NomeDaLinha]);
 
      }
 
@@ -1015,7 +1015,7 @@ jscolor.trigger('input change');
 function AdicionarCorNaLista(NomeLinha, R, G, B){
             var color = "rgb(" + Math.floor(R) + "," + Math.floor(G) + "," + Math.floor(B) + ")";
               var colorA = "rgba(" + Math.floor(R) + "," + Math.floor(G) + "," + Math.floor(B) + ",1)";
-            Cores.push({ NomeDaLinha : NomeLinha, CorDaLinha : color, RGBA: colorA});
+            Cores.push({ id: Cores.length, NomeDaLinha : NomeLinha, CorDaLinha : color, RGBA: colorA});
 
 }
 function CriarTabelaIbelData(IdDt, CasoCarga){
