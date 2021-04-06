@@ -112,7 +112,7 @@ class RobodocDash(View):
                        'list_func': tool_data['list_func'], 'list_type': tool_data['list_type']}
         return render(request, 'documentacao/robodoc_dashboards.html', dict_values)
 
-    @verify_user
+    @verify_user()
     def post(self, request):
         dia_inicial = request.POST.get('dia_inicial')
         dia_final = request.POST.get('dia_final')
@@ -120,9 +120,8 @@ class RobodocDash(View):
         doc_disc = request.POST.get('disc')
         tipo_doc = request.POST.get('tipo_doc')
         description = request.POST.get('description')
-        tool_data = dashboards_data('Robodoc', os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final,
-                                    False)
-        history_data = get_history(os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final, False)
+        tool_data = dashboards_data('Robodoc', os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final, True)
+        history_data = get_history(os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final, True)
         dict_values = {'list_os': tool_data['list_os'], 'list_disc': tool_data['list_disc'],
                        'area_week': tool_data['area_week'], 'area_data': tool_data['area_data'],
                        'max_area': max(tool_data['area_data']), 'err_week': tool_data['err_week'],
