@@ -213,9 +213,11 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         days = 7 + days
     date_w = date_i + timedelta(days=days)
     documents_dif_history = {}
-    while date_i > date_f:
+    while True:
         if date_w > date_f:
             date_w = date_f
+        if date_i > date_f:
+            break
         date_range = [date_i, date_w]
         query_week = query.filter(history_date__range=date_range)
         data_in = query_week.filter(history_document_act__contains='Upload')
