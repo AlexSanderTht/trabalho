@@ -19,7 +19,7 @@ from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from tubulacao.utils.class_tub import Tubulacao
 from a1hub.intranet_hub import intranet_to_hub_os, intranet_to_hub_cg
-from flexibilidade.utils.class_flex import PigFlex
+from flexibilidade.utils import PigFlex
 
 def bar(requests):
     task = go_to_sleep.delay(5,2)
