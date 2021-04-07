@@ -122,5 +122,5 @@ def a1pro(requests):
         if requests.method == 'POST':
             pass
         requests.session['a1pro'] = {}
-        return render(requests, 'a1pro/a1pro.html')
+        return render(requests, 'eletrica/a1pro.html')
     return HttpResponse('Sem permissão para utilizar essa ferramenta')
