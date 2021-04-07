@@ -244,7 +244,7 @@ class TbPipePartTime(models.Model):
     tb_ppt_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_ppt_id_pp')
     tb_ppt_id_st = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_ppt_id_st')
     tb_ppt_time_update = models.DateTimeField()
-    tb_ppt_id_cg = models.IntegerField(blank=True, null=True)
+    tb_ppt_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_ppt_id_per', blank=True, null=True)
     tb_ppt_altern_name = models.CharField(max_length=100, blank=True, null=True)
 
     class Meta:
@@ -438,11 +438,11 @@ class TbWorkSystemFlex(models.Model):
 class TbWorkload(models.Model):
     tb_wl_id = models.AutoField(primary_key=True)
     tb_wl_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_wl_id_so')
-    tb_wl_id_cg = models.IntegerField()
+    tb_wl_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wl_id_person')
     tb_wl_id_per = models.ForeignKey(TbPeriod, models.DO_NOTHING, db_column='tb_wl_id_per')
     tb_wl_percent = models.FloatField()
 
     class Meta:
         managed = False
         db_table = 'tb_workload'
-        unique_together = (('tb_wl_id_so', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_percent'),)
+        unique_together = (('tb_wl_id_so', 'tb_wl_id_person', 'tb_wl_id_per', 'tb_wl_percent'),)

@@ -46,7 +46,7 @@ class TbDiscipline(models.Model):
         managed = False
         db_table = 'tb_discipline'
 
-class TbAcess(models.Model):
+class TbAccess(models.Model):
     tb_acc_id = models.AutoField(primary_key=True)
     tb_acc_name = models.CharField(unique=True, max_length=100)
     tb_acc_desc = models.CharField(max_length=500)
@@ -55,7 +55,7 @@ class TbAcess(models.Model):
     class Meta:
         app_label = 'a1hub'
         managed = False
-        db_table = 'tb_acess'
+        db_table = 'tb_access'
 
 
 class TbEncode(models.Model):
@@ -156,7 +156,7 @@ class TbToolAccess(models.Model):
     tb_to_ac_id = models.AutoField(primary_key=True)
     tb_to_ac_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_to_ac_id_per')
     tb_to_ac_id_tool = models.ForeignKey(TbTool, models.DO_NOTHING, db_column='tb_to_ac_id_tool')
-    tb_to_ac_id_acc = models.ForeignKey(TbAcess, models.DO_NOTHING, db_column='tb_to_ac_id_acc')
+    tb_to_ac_id_acc = models.ForeignKey(TbAccess, models.DO_NOTHING, db_column='tb_to_ac_id_acc')
     objects: models.Manager()
 
     class Meta:
@@ -179,20 +179,18 @@ class TbTypeOfCtrl(models.Model):
         db_table = 'tb_type_of_ctrl'
         unique_together = (('tb_toc_id_so', 'tb_toc_tub', 'tb_toc_flex'),)
 
-
 class TbWorkload(models.Model):
     tb_wl_id = models.AutoField(primary_key=True)
     tb_wl_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_wl_id_so')
-    tb_wl_id_cg = models.IntegerField()
+    tb_wl_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wl_id_person')
     tb_wl_id_per = models.ForeignKey(TbPeriod, models.DO_NOTHING, db_column='tb_wl_id_per')
     tb_wl_percent = models.FloatField()
     objects: models.Manager()
-
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_workload'
-        unique_together = (('tb_wl_id_so', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_percent'),)
+        unique_together = (('tb_wl_id_so', 'tb_wl_id_person', 'tb_wl_id_per', 'tb_wl_percent'),)
 
 
 class TbLmt(models.Model):

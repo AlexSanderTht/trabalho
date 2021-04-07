@@ -6,138 +6,139 @@
 {% block help %}
 {% endblock %}
 {% block main %}
-<div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Robodoc DashBoards</b></h1>
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4"><b>Robodoc DashBoards</b></h1>
+        </div>
     </div>
-</div>
-<div class="container-fluid">
-    <form action="{% url 'robodoc_dashboards' %}" method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="card mb-4" style="background: #f5f5f5; border: none">
-            <div class="row">
-                <div class="col-6 col-sm-1">
-                    <div class="form-group mb-4" style= "align-items: left; text-align: left;">
-                        <label for="dia-inicial">Data Inicial:</label><br>
-                        <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+    <div class="container-fluid">
+        <form action="{% url 'robodoc_dashboards' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="card mb-4" style="background: #f5f5f5; border: none">
+                <div class="row">
+                    <div class="col-6 col-sm-2">
+                        <div class="form-group mb-4" style= "align-items: left; text-align: left;">
+                            <label for="dia-inicial">Data Inicial:</label><br>
+                            <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 1px">
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-6 col-sm-2">
-                    <div class="form-group" style= "align-items: left; text-align: left">
-                        <label for="dia-final">Data Final:</label><br>
-                        <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
+                    <div class="col-6 col-sm-2">
+                        <div class="form-group" style= "align-items: left; text-align: left">
+                            <label for="dia-final">Data Final:</label><br>
+                            <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 1px">
+                        </div>
                     </div>
-                </div>
-                <br>
 
-                <div class="col-6 col-sm-2">
-                    <div class="form-group"style= "align-items: center; text-align: left;">
-                        <label for="os"> Ordem de Serviço: </label>
-                        <select id="os" name="os" class="form-control" style="width: 120px; margin-left: 1px ">
-                            <option value="">Todas</option>
-                            {% for x in list_os %}
-                                <option value={{ x }}>{{ x }}</option>
-                            {% endfor %}
-                        </select>
+                    <div class="col-6 col-sm-2">
+                        <div class="form-group"style= "align-items: center; text-align: left;">
+                            <label for="os"> Ordem de Serviço: </label>
+                            <select id="os" name="os" class="form-control" style="width: 120px; margin-left: 1px ">
+                                <option value="">Todas</option>
+                                {% for x in list_os %}
+                                    <option value={{ x }}>{{ x }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-6 col-sm-3">
-                    <div class="form-group"style= "align-items: left; text-align: left;">
-                        <label for="disc"> Disciplina: </label><br>
-                        <select id="disc" name="disc" class="form-control" style="width: 250px; margin-left: 1px ">
-                            <option value="">Todas</option>
-                            {% for x in list_disc %}
-                                <option value="{{ x }}">{{ x }}</option>
-                            {% endfor %}
-                        </select>
+                    <div class="col-6 col-sm-3">
+                        <div class="form-group"style= "align-items: left; text-align: left;">
+                            <label for="disc"> Disciplina: </label><br>
+                            <select id="disc" name="disc" class="form-control" style="width: 250px; margin-left: 1px ">
+                                <option value="">Todas</option>
+                                {% for x in list_disc %}
+                                    <option value="{{ x }}">{{ x }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-6 col-sm-2">
-                    <div class="form-group"style= "align-items: left; text-align: left;">
-                        <label for="description"> Função: </label><br>
-                        <select id="description" name="description" class="form-control" style="width: 180px; margin-left: 1px ">
-                            <option value="">Todas</option>
-                            {% for x in list_func %}
-                                <option value="{{ x }}">{{ x }}</option>
-                            {% endfor %}
-                        </select>
+                    <div class="col-6 col-sm-2">
+                        <div class="form-group"style= "align-items: left; text-align: left;">
+                            <label for="description"> Função: </label><br>
+                            <select id="description" name="description" class="form-control" style="width: 180px; margin-left: 1px ">
+                                <option value="">Todas</option>
+                                {% for x in list_func %}
+                                    <option value="{{ x }}">{{ x }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-6 col-sm-2">
-                    <div class="form-group"style= "align-items: left; text-align: left; ">
-                        <label for="tipo_doc"> Tipo de documento: </label>
-                        <input type="text" list="tipo_docs" name="tipo_doc" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
-                        <datalist id="tipo_docs">
-                            <option value="">Todas</option>
-                            {% for x in list_type %}
-                                <option value="{{ x }}">{{ x }}</option>
-                            {% endfor %}
-                        </datalist>
+                    <div class="col-6 col-sm-3">
+                        <div class="form-group"style= "align-items: left; text-align: left; ">
+                            <label for="tipo_doc"> Tipo de documento: </label>
+                            <input type="text" list="tipo_docs" name="tipo_doc" id="tipo_doc" class="form-control" style="width: 250px; margin-left: 1px ">
+                            <datalist id="tipo_docs">
+                                <option value="">Todas</option>
+                                {% for x in list_type %}
+                                    <option value="{{ x }}">{{ x }}</option>
+                                {% endfor %}
+                            </datalist>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-6 col-sm-2">
-                    <br>
-                    <div class="form-group">
-                        <button type="submit" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+                    <div class="col-6 col-sm-2">
+                        <br>
+                        <div class="form-group">
+                            <button type="submit" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+                        </div>
                     </div>
-                </div>
 
+                </div>
             </div>
+        </form>
+        <div class="card mb-4"><!-- inicio Área-->
+            <div class="card-header">
+                <i class="fas fa-chart-area mr-1"></i>
+                Documentos Processados Semanalmente
+            </div>
+
+            <div class="card-body"><canvas id="myAreaChart" width="100%" height="30"></canvas></div>
+        </div><!-- fim Área-->
+
+        <div class="row">
+            <div class="col-lg-6"><!-- inicio barra-->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        Falhas Semanais Encontradas
+                    </div>
+                    <div class="card-body"><canvas id="myBarChart" width="100%" height="50"></canvas></div>
+                </div>
+            </div><!-- fim barra-->
+
+            <div class="col-lg-6"><!-- inicio pizza-->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie mr-1"></i>
+                        Acumulado de Documentos por Disciplina
+                    </div>
+                    <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
+                </div>
+            </div><!-- fim pizza-->
+
         </div>
-    </form>
-    <div class="card mb-4"><!-- inicio Área-->
-        <div class="card-header">
-            <i class="fas fa-chart-area mr-1"></i>
-            Documentos Processados Semanalmente
-        </div>
 
-        <div class="card-body"><canvas id="myAreaChart" width="100%" height="30"></canvas></div>
-    </div><!-- fim Área-->
-
-    <div class="row">
-        <div class="col-lg-6"><!-- inicio barra-->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-bar mr-1"></i>
-                    Falhas Semanais Encontradas
-                </div>
-                <div class="card-body"><canvas id="myBarChart" width="100%" height="50"></canvas></div>
+        <div class="card mb-4"><!-- inicio barra2 -->
+            <div class="card-header">
+                <i class="fas fa-chart-bar mr-1"></i>
+                Relatório Acumulado Semanal
             </div>
-        </div><!-- fim barra-->
+            <div class="card-body"><canvas id="myBarChart2" width="100%" height="50"></canvas></div>
+        </div><!-- fim barra2 -->
 
-        <div class="col-lg-6"><!-- inicio pizza-->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-pie mr-1"></i>
-                    Número de Documentos por Disciplina
-                </div>
-                <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
+
+        <div class="card mb-4"><!-- inicio barra3-->
+            <div class="card-header">
+                <i class="fas fa-chart-bar mr-1"></i>
+                Relatório Acumulado Mensal
             </div>
-        </div><!-- fim pizza-->
-
+            <div class="card-body"><canvas id="myBarChart3" width="100%" height="50"></canvas></div>
+        </div><!-- fim barra3-->
     </div>
-
-    <div class="card mb-4"><!-- inicio barra2 -->
-        <div class="card-header">
-            <i class="fas fa-chart-bar mr-1"></i>
-            Histórico de documentos ultima semana
-        </div>
-        <div class="card-body"><canvas id="myBarChart2" width="100%" height="50"></canvas></div>
-    </div><!-- fim barra2 -->
-
-
-    <div class="card mb-4"><!-- inicio barra3-->
-        <div class="card-header">
-            <i class="fas fa-chart-bar mr-1"></i>
-            Histórico de documentos ultimo mês
-        </div>
-        <div class="card-body"><canvas id="myBarChart3" width="100%" height="50"></canvas></div>
-    </div><!-- fim barra3-->
 </div>
 {% endblock %}
 {% block end %}

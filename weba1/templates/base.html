@@ -14,8 +14,8 @@
     <script src="{% static 'celery_progress/celery_progress.js' %}"></script>
     <script src="{% static 'js/teste.js' %}"></script>
     <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-    <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"  rel="stylesheet" id="bootstrap-css">
-    <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css"    rel="stylesheet" id="bootstrap-css">
+    <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+    <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
     <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
     <link href="{% static 'css/styles.css' %} " rel="stylesheet" />
     <link href="{% static 'css/teste.css' %} " rel="stylesheet" />
@@ -83,14 +83,12 @@
                 </div>
                 <!-- fim do botão direito-->
                 <!-- inicio da interface    -->
-                <div class="container py-5">
-                    {% block main %}
-                    {% endblock %}
-                </div>
+                {% block main %}
+                {% endblock %}
                 <!-- fim da interface    -->
-            <div style="clear: both"></div>
-            <center><p>Dúvidas? Entrar em contato..</p></center>
-            <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
+                <div style="clear: both"></div>
+                <center><p>Dúvidas? Entrar em contato..</p></center>
+                <center><a href="http://helpdesk.a1.ind.br/"> TI </a> | <a href="http://sea.a1.ind.br/"> SEA  </a></center>
             </main>
 		</div>
     </div>

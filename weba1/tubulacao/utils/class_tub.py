@@ -7,8 +7,8 @@ from pathlib import Path
 #os_lib.environ.setdefault('DJANGO_SETTINGS_MODULE', 'weba1.weba1.settings')
 #django.setup()
 from intranet.utils.class_person import Person
-from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime, TbServiceOrder
-from a1hub.models import TbNameArc, TbTypeOfCtrl
+from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime
+from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson
 from intranet.models import TbOs
 
 #from django.utils import timezone
@@ -40,20 +40,32 @@ def month_string_to_number(string):
 class Pipe:
 
     def select_status_id(self):
-        #control_dict = #TbTypeOfCtrl.create_dict(self.os_id)
-        control = TbTypeOfCtrl(tb_toc_id_os = ' self.os_id')
-        type_of_ctrl = control.tb_toc_id
-        status = TbStatus(tb_st_type_of_ctrl=type_of_ctrl, tb_st_discipline=self.discipline,
-                                    tb_st_work_status=self.status)
-        #status = TbStatus()
-        id_status = status.tb_st_id
-        if id_status.size:
-            return id_status
+        #control_dict = #TbTypeOfCtrl.create_dict(self.tb_os)
+
+        status = TbStatus.objects.filter(Q(tb_st_type_of_ctrl=self.control) & Q(tb_st_id_disc=self.discipline) &
+                                    Q(tb_st_work_status=self.status))
+
+        if len(status):
+            status = status[0]
+            id_status = status.tb_st_id
+            return (status, id_status)
         else:
-            return None
+            return (None, None)
 
-    def __init__(self, tag_str, os_id, person=None, num_doc=None, Status=None, Date=None, discipline=None):
-
+    def __init__(self, control, tag_str, tb_os, person=None, num_doc=None, Status=None, Date=None, discipline=None):
+        """
+        Inicializa o objeto Pipe, se a inicialização não gerar nenhum rize significa que o TAG é valido
+        pode se optar por enviar somente control, tag_str e tb_os para só validar os dados, ou pode ser inserido todos os
+        parametros para Pipe conseguir inserir os dados no banco de dados.
+        @param control: int(), tipo de controle de avanço de linhas, no banco essa informação está em tb_type_of_ctrl
+        @param tag_str: str(), tag da linha XXXX-YYY-ZZZZ-A-BBBBB-Sufix necessita estar separado por -
+        @param tb_os: obj(), Instancia de tb_service_order
+        @param person: obj(),  Instancia de tb_person
+        @param num_doc: str(), Numero do documento na a1, não tem nenhum padrão, string até 50 caracteres
+        @param Status: str(), string que pode ser P0, P1, P2 ...
+        @param Date: str(), data no formato YYYY-MM-DD
+        @param discipline: obj(), instancia da taveba tb_discipline
+        """
         if type(tag_str) == str:
             self.__list = tag_str.split('-')  # aqui splita a linha
             self.__len_tag = len(self.__list)
@@ -63,14 +75,14 @@ class Pipe:
         if self.__len_tag<5:
             raise ValueError("Tag é inválido")
 
+        self.control = control
         self.tag = tag_str
         self.__tag_list = tag_str.split('-')
         self.__hav_t = 'T' in self.__tag_list
-
         self.__position_area = 0
         self.__position_fluid = 1
         self.__position_sequential = 2
-        self.os_id = os_id
+        self.tb_os = tb_os
 
         if self.__hav_t:
             self.__type = "T"
@@ -95,9 +107,11 @@ class Pipe:
         self.fluid = self.__tag_list[self.__position_fluid]
         self.sequential = self.__tag_list[self.__position_sequential]
 
-        self.tb_list_pipe_id = TbListPipe.objects.filter(Q (tb_lp_tag_pipe__contains = f'{self.area}-{self.fluid}-{self.sequential}') & Q(tb_lp_id_os=self.os_id))
-        if not self.tb_list_pipe_id:
-            self.tb_list_pipe_id = 'NULL'
+        self.tb_list_pipe = TbListPipe.objects.filter(Q(tb_lp_tag_pipe__icontains=f'{self.area}-{self.fluid}-{self.sequential}') & Q(tb_lp_id_so=self.tb_os))
+        if not self.tb_list_pipe:
+            self.tb_list_pipe = None
+        else:
+            self.tb_list_pipe = self.tb_list_pipe[0]
 
         self.diameter = self.__tag_list[self.__position_diameter]
         self.spec = self.__tag_list[self.__position_spec]
@@ -134,21 +148,25 @@ class Pipe:
             self.Date = Date
             self.discipline = discipline
 
-            self.status_id = self.select_status_id()
+            self.status, self.status_id = self.select_status_id()
             self.num_doc = num_doc
 
 
     def select_id_pipe(self):
+        """
+        Função que a partir da instancia de Pipe consegue encontrar o id do pipe
+        @return: retorna uma tupla (id_pipe_main, id_pipe_part)
+        """
         tb_pipe_main = TbPipeMain(tb_pm_area=self.area, tb_pm_fluid=self.fluid,
                                              tb_pm_sequential=self.sequential, tb_pm_type=self.__type,
-                                             tb_pm_id_lp=self.tb_list_pipe_id, tb_pm_id_os= self.os_id)
+                                             tb_pm_id_lp=self.tb_list_pipe, tb_pm_id_so=self.tb_os)
 
         if(tb_pipe_main.tb_pm_id):
             return (None,None)
 
 
-        tb_pipe_part = TbPipePart(tb_pp_id_pm=tb_pipe_main.tb_pm_id, tb_pp_diameter=self.diameter,
-                                        tb_pp_spec=self.spec,tb_pp_suffix=self.suffix, tb_pp_ref=self.tag,
+        tb_pipe_part = TbPipePart(tb_pp_id_pm=tb_pipe_main, tb_pp_diameter=self.diameter,
+                                        tb_pp_spec=self.spec, tb_pp_suffix=self.suffix, tb_pp_ref=self.tag,
                                         tb_pp_doc_numb=self.num_doc)
 
         if (tb_pipe_part.tb_pp_id):
@@ -160,34 +178,56 @@ class Pipe:
         return self.area+'-'+self.fluid+'-'+self.sequential+'-'+self.diameter+'-'+self.spec+'-'+self.suffix
 
     def insert(self):
+        """
+        insere no banco o pipe que foi instanciado
+        @return: sem retorno
+        """
+        pipe_main = TbPipeMain.objects.filter(tb_pm_area=self.area, tb_pm_fluid=self.fluid, tb_pm_sequential=self.sequential,
+                                        tb_pm_type=self.__type, tb_pm_id_lp=self.tb_list_pipe, tb_pm_id_so=self.tb_os)
+        if len(pipe_main):
+            tb_pipe_main=pipe_main[0]
+        else:
+            tb_pipe_main = TbPipeMain(tb_pm_area=self.area, tb_pm_fluid=self.fluid, tb_pm_sequential=self.sequential,
+                                        tb_pm_type=self.__type, tb_pm_id_lp=self.tb_list_pipe, tb_pm_id_so=self.tb_os)
 
-        tb_pipe_main = TbPipeMain(tb_pm_area=self.area, tb_pm_fluid=self.fluid, tb_pm_sequential=self.sequential,
-                                        tb_pm_type=self.__type, tb_pm_id_lp=self.tb_list_pipe_id, tb_pm_id_os=self.os_id)
-        tb_pipe_main.save()
+            tb_pipe_main.save()
 
-        tb_pipe_part= TbPipePart(tb_pp_id_pm=tb_pipe_main.tb_pm_id, tb_pp_diameter=self.diameter,
-                                             tb_pp_spec=self.spec, tb_pp_suffix=self.suffix,tb_pp_ref=self.tag,
+        pipe_part = TbPipePart.objects.filter(tb_pp_id_pm=tb_pipe_main, tb_pp_diameter=self.diameter,
+                                             tb_pp_spec=self.spec, tb_pp_suffix=self.suffix)
+        if len(pipe_part):
+            tb_pipe_part = pipe_part[0]
+        else:
+            tb_pipe_part = TbPipePart(tb_pp_id_pm=tb_pipe_main, tb_pp_diameter=self.diameter,
+                                             tb_pp_spec=self.spec, tb_pp_suffix=self.suffix, tb_pp_ref=self.tag,
                                              tb_pp_doc_numb=self.num_doc, tb_pp_status=1)
+            tb_pipe_part.save()
+        #verifica no banco a existencia de algum tb_pipe_part_time
+        list_ppt = TbPipePartTime.objects.filter(tb_ppt_id_pp=tb_pipe_part)
 
-        tb_pipe_part.save()
-
-        last_state = TbPipePartTime.objects.filter(tb_ppt_id_pp=tb_pipe_part.tb_pp_id)
-
-        if last_state != self.status_id:
-            if str(self.person).isdigit():
-                tb_pipe_part_time = TbPipePartTime(tb_ppt_id_pp=tb_pipe_part.tb_pp_id,
-                                                         tb_ppt_time_update=self.Date, tb_ppt_id_st=self.status_id,
-                                                         tb_ppt_id_cg=self.person, tb_ppt_altern_name='NULL')
+        if not list_ppt:
+            last_state = None
+        else:
+            list_ppt = list_ppt.latest('tb_ppt_time_update')
+            last_state = list_ppt.tb_ppt_id_st
+        #se caso o status for igual no banco ele não insere no banco
+        if last_state != self.status:
+            if type(self.person) == type(TbPerson()):
+                tb_pipe_part_time = TbPipePartTime(tb_ppt_id_pp=tb_pipe_part,
+                                                         tb_ppt_time_update=self.Date, tb_ppt_id_st=self.status,
+                                                         tb_ppt_id_per=self.person, tb_ppt_altern_name=None)
             else:
-                tb_pipe_part_time = TbPipePartTime(tb_ppt_id_pp=tb_pipe_part.tb_pp_id,
-                                                         tb_ppt_time_update=self.Date, tb_ppt_id_st=self.status_id,
-                                                         tb_ppt_id_cg='NULL', tb_ppt_altern_name= self.person)
+                tb_pipe_part_time = TbPipePartTime(tb_ppt_id_pp=tb_pipe_part,
+                                                         tb_ppt_time_update=self.Date, tb_ppt_id_st=self.status,
+                                                         tb_ppt_id_per=None, tb_ppt_altern_name= self.person)
             tb_pipe_part_time.save()
 
 class Tubulacao:
 
     def __init__(self, num_os):
-
+        """
+        Para se instanciar Tubulação é necessario se passar a os
+        @param num_os: str(), numero da os
+        """
         # nome cabeçalho da lista de linhas que é recebida pelo cliente, essa lista de linha é recebida e convertida em um template que o programa vai ler
         # esse template tem esses 5 campos abaixo.
         self.PID_NO = "PID_NO"
@@ -212,7 +252,9 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"#é o nome da linha não a ref do pipe
-        self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
+
+        self.control = TbTypeOfCtrl.objects.get(tb_toc_id_so=self.t_os).tb_toc_tub
+        self.discipline = TbDiscipline.objects.get(tb_disc_name='TUBULAÇÃO')
         self.num_os_id = self.t_os.tb_so_id
         self.person = None
         self.alternative_name = None
@@ -263,9 +305,9 @@ class Tubulacao:
 
     def import_reports(self, diretorio):
         """
-        Função que realiza os imports
-        @param diretorio:
-        @return:
+        Função que realiza a inserção dos reports de tubulação no banco de dados
+        @param diretorio: path onde estão os reports para uma os
+        @return: sem retorno
         """
         #dirt = "P:\\SEA\\Reports\\OS-2121"
 
@@ -287,11 +329,13 @@ class Tubulacao:
                 item = arc.split('-')[0]  # faço um split no nome do arquivo para verificar a data que ele foi gerado
             except:
                 continue
-            arquivo = TbNameArc(tb_na_id_os=self.num_os_id, tb_na_name=arc)
 
-            arquivo_id = arquivo.create_select([arquivo.primary_key], arquivo_dict)
-            arquivo_dict = {x: [arquivo_dict[x]] for x in arquivo_dict}
-            if (item == 'RELATORIO_TUB') & (not arquivo_id.size):  # se o arquivo do report é de tubulação e ele ainda não foi inserido no banco então eu insiro
+            try:
+                arquivo = TbNameArc.objects.get(tb_na_id_so=self.num_os_id, tb_na_name=arc)
+            except:
+                arquivo = TbNameArc()
+
+            if (item == 'RELATORIO_TUB') & (not arquivo.pk):  # se o arquivo do report é de tubulação e ele ainda não foi inserido no banco então eu insiro
                 print(arc)
                 print(datetime.now())
                 day = (arc.split('-')[-1]).split('.')[0]
@@ -320,8 +364,8 @@ class Tubulacao:
                             except:
                                 continue
 
-                    pipe_part_empty = TbPipePart()
-                    pipe_part_empty.update_status_pipe_zero(self.num_os_id)
+                    TbPipePart.objects.filter(tb_pp_id_pm__tb_pm_id_so__tb_so_num='2121').update(tb_pp_status=0)
+
                     cont = 0
                     for index, row in mat.iterrows():
                         status = row[STT]  # seleciono o status
@@ -330,29 +374,26 @@ class Tubulacao:
                         except AttributeError:
                             #arc_error_report(arc.split('.')[0], "/Linha corrompida")
                             continue
-                        cpf_or_name, verify = Person.initials_to_cpf(row[self.PERSON], row[self.LAST_USER])
+                        tb_person, altern_name = Person.initials_to_person(row[self.PERSON], row[self.LAST_USER])
 
-                        if not cpf_or_name:
-                            continue
-                        if verify:
-                            self.person = Person(cpf_or_name)
+                        if tb_person:
+                            self.person = tb_person
+                        elif altern_name:
+                            self.person = altern_name
                         else:
-                            self.alternative_name = cpf_or_name
+                            continue
                         try:
-                            self.pipe = Pipe(row[self.LINE][1:], self.num_os_id, person=self.person.id, Status=row[STT], Date=self.date, discipline= 'TUBULAÇÃO', num_doc=row[self.N_ISO_A1])
+                            self.pipe = Pipe(self.control, row[self.LINE][1:], self.t_os, person=self.person,
+                                             Status=row[STT], Date=self.date, discipline=self.discipline,
+                                             num_doc=row[self.N_ISO_A1])
                             self.pipe.insert()
-                            if cont == 6453:
-                                print("oi")
-                            cont +=1
-                            print(cont)
                         except ValueError:
                             continue
-                    arquivo.create_insert(arquivo_dict)
+
+
+
+                    arquivo = TbNameArc(tb_na_id_so=self.t_os, tb_na_name=arc)
+                    arquivo.save()
                         #TAG = line_2_tag(row[LINE], initials_To_name(row[PERSON], row[LAST_USER]), arc, status, date)
 
         #Select_id_from_os(2121)
-
-if __name__ == "__main__":
-    t =Tubulacao(2121)
-    t.import_list(r"C:\e\importacao\\")
-    t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")

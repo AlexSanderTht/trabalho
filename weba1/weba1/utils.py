@@ -8,7 +8,7 @@ from pyodbc import connect
 from django_celery_results.models import TaskResult
 from pandas import DataFrame
 
-from a1hub.utils import create_path, get_tool_acess
+from a1hub.utils import create_path, get_tool_access
 
 
 def upload(path):
@@ -72,11 +72,11 @@ def login(func):
                     return HttpResponse('Senha errada.')
                 else:
                     conn.unbind()
-                    user_info = get_tool_acess(id_ldap=username)
+                    user_info = get_tool_access(id_ldap=username)
                     if user_info:
                         request.session['user_info'] = user_info
                         return func(*args, **kwargs)
-                    HttpResponse('Usuário nõo está cadastrado no a1hub.')
+                    return HttpResponse('Usuário não está cadastrado no a1hub.')
             return HttpResponse('Login errado.')
         return HttpResponse('Login ou senha faltando.')
     return wrapper
