@@ -26,88 +26,91 @@
 <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1Mat List</b></h1>
+<div class="container py-5">
+    <!-- For demo purpose -->
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4"><b>A1Mat List</b></h1>
 
-  </div>
-</div>
-<!-- End -->
-
-
-<div class="row">
-  <div class="col-lg-7 mx-auto">
-    <div class="bg-white rounded-lg shadow-sm p-5">
-
-
-      <!-- Credit card form content -->
-      <div class="tab-content">
-
-        <!-- credit card info-->
-        <div id="nav-tab-card" class="tab-pane fade show active">
-
-          <div>
-            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                {% csrf_token %}
-            </form>
-          </div>
-
-          <form role="form" id="form" action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="form-group">
-
-                <button type="button" style="background-color:#ffbe47;" id="bot-folder"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('folder')"> Escolher</button>
-                <input type="file" id="folder" hidden="hidden"  onchange="selectedFolder(event, 'text-folder')" name="path" multiple />
-                <span id = "text-folder"  class= "label-style"> Selecione os materiais:</span>
-                <br>
-                <br>
-
-                <button type="button" style="background-color:#ffbe47;" id="bot-file" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('file')"> Escolher</button>
-                <input type="file" id="file" hidden="hidden"  onchange="selectedFile(event, 'file')" name="file" />
-                <span id = "text-file"  class= "label-style"> Selecione o template/revisão (xlsx):</span>
-
-            </div>
-
-            <div class="form-group">
-                <input type="radio" name="options" value="mat_sec"><span class = "label-style"> Materiais Secundários</span><br>
-                <input type="radio" name="options" value="lst_sec"><span class = "label-style">  Lista de Secundários</span><br>
-                <input type="radio" name="options" value="lst_pri"><span class = "label-style"> Lista de Primários</span><br>
-                <input type="radio" name="options" value="lst_iso"><span class = "label-style"> Lista de Isolamento </span><br>
-                <input type="radio" name="options" value="mat_lst"><span class = "label-style"> Materiais+Lista de secundários </span><br><br>
-
-
-                <input type="checkbox" name="english" value="True"><span class = "select-text"> English </span><br>
-                <label for="Rev">Selecione o número da revisão:</label>
-                <select id="rev_value" name="revision">
-                    <option value=0>0</option>
-                    <option value=1>1</option>
-                    <option value=2>2</option>
-                    <option value=3>3</option>
-                    <option value=4>4</option>
-                    <option value=5>5</option>
-                    <option value=6>6</option>
-                    <option value=7>7</option>
-                    <option value=8>8</option>
-                    <option value=9>9</option>
-                </select>
-            </div>
-
-            <div class="row">
-            </div>
-          </form>
-          <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-            {% include '../bar.html' %}
-            {% block bar %}
-            {% endblock %}
-        </div><!-- barra de progresso -->
-
-        <!-- End -->
-        <!-- End -->
       </div>
-      <!-- End -->
-
     </div>
-  </div>
+    <!-- End -->
+
+
+    <div class="row">
+      <div class="col-lg-7 mx-auto">
+        <div class="bg-white rounded-lg shadow-sm p-5">
+
+
+          <!-- Credit card form content -->
+          <div class="tab-content">
+
+            <!-- credit card info-->
+            <div id="nav-tab-card" class="tab-pane fade show active">
+
+              <div>
+                <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+                    {% csrf_token %}
+                </form>
+              </div>
+
+              <form role="form" id="form" action="{% url 'a1mat_list' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+
+                    <button type="button" style="background-color:#ffbe47;" id="bot-folder"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('folder')"> Escolher</button>
+                    <input type="file" id="folder" hidden="hidden"  onchange="selectedFolder(event, 'text-folder')" name="path" multiple />
+                    <span id = "text-folder"  class= "label-style"> Selecione os materiais:</span>
+                    <br>
+                    <br>
+
+                    <button type="button" style="background-color:#ffbe47;" id="bot-file" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="clicked('file')"> Escolher</button>
+                    <input type="file" id="file" hidden="hidden"  onchange="selectedFile(event, 'file')" name="file" />
+                    <span id = "text-file"  class= "label-style"> Selecione o template/revisão (xlsx):</span>
+
+                </div>
+
+                <div class="form-group">
+                    <input type="radio" name="options" value="mat_sec"><span class = "label-style"> Materiais Secundários</span><br>
+                    <input type="radio" name="options" value="lst_sec"><span class = "label-style">  Lista de Secundários</span><br>
+                    <input type="radio" name="options" value="lst_pri"><span class = "label-style"> Lista de Primários</span><br>
+                    <input type="radio" name="options" value="lst_iso"><span class = "label-style"> Lista de Isolamento </span><br>
+                    <input type="radio" name="options" value="mat_lst"><span class = "label-style"> Materiais+Lista de secundários </span><br><br>
+
+
+                    <input type="checkbox" name="english" value="True"><span class = "select-text"> English </span><br>
+                    <label for="Rev">Selecione o número da revisão:</label>
+                    <select id="rev_value" name="revision">
+                        <option value=0>0</option>
+                        <option value=1>1</option>
+                        <option value=2>2</option>
+                        <option value=3>3</option>
+                        <option value=4>4</option>
+                        <option value=5>5</option>
+                        <option value=6>6</option>
+                        <option value=7>7</option>
+                        <option value=8>8</option>
+                        <option value=9>9</option>
+                    </select>
+                </div>
+
+                <div class="row">
+                </div>
+              </form>
+              <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
+                {% include '../bar.html' %}
+                {% block bar %}
+                {% endblock %}
+            </div><!-- barra de progresso -->
+
+            <!-- End -->
+            <!-- End -->
+          </div>
+          <!-- End -->
+
+        </div>
+      </div>
+    </div>
+    </div>
 </div>
 {% endblock %}

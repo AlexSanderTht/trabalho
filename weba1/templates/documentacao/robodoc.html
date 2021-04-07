@@ -43,51 +43,53 @@
 <h7>O upload é limitado a no <strong>máximo 100 arquivos</strong>, sendo no <strong>máximo 512MB por arquivo</strong>.</h7>
 {% endblock %}
 {% block main %}
-<div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Robodoc</b></h1>
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4"><b>Robodoc</b></h1>
+        </div>
     </div>
-</div>
-<div class="row">
-    <div style="width: 80vw">
-        <center>
-        <form action="{% url 'robodoc' %}" id="form" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
-            {% csrf_token %}
-            <div class="fallback" >
-            </div>
-        </form>
-        </center>
+    <div class="row">
+        <div style="width: 80vw">
+            <center>
+            <form action="{% url 'robodoc' %}" id="form" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
+                {% csrf_token %}
+                <div class="fallback" >
+                </div>
+            </form>
+            </center>
+        </div>
     </div>
-</div>
-<br>
-<div class="row">
-    <div class="col-lg-7 mx-auto">
-        <div class="bg-white rounded-lg shadow-sm p-5">
-            <div class="tab-content">
-                <div id="nav-tab-card" class="tab-pane fade show active" style="height: 260px">
-                    <form role="form" id="form-aux">
-                        <div class="form-group">
-                        <label for="username">Selecione o tipo de documento:</label>
-                        <select id="item" name="tipo_item" class="form-control">
-                            <option value=30024>Documento de projeto - Interno</option>
-                            <option value=30029>Documento externo - Comentado</option>
-                        </select>
-                        <label for="obs"> Observação: </label>
-                        <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
-                        </div>
+    <br>
+    <div class="row">
+        <div class="col-lg-7 mx-auto">
+            <div class="bg-white rounded-lg shadow-sm p-5">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active" style="height: 260px">
+                        <form role="form" id="form-aux">
+                            <div class="form-group">
+                            <label for="username">Selecione o tipo de documento:</label>
+                            <select id="item" name="tipo_item" class="form-control">
+                                <option value=30024>Documento de projeto - Interno</option>
+                                <option value=30029>Documento externo - Comentado</option>
+                            </select>
+                            <label for="obs"> Observação: </label>
+                            <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
+                            </div>
 
-                        <div class="form-group">
-                            <input type="radio" name="button" value="upload"><span class = "label-style">Enviar</span><br>
-                            {% if doc %}
-                                <input type="radio" name="button" value="verify"><span class = "label-style">Verificação</span><br>
-                            {% endif %}
-                        </div>
-                    </form>
-                    <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                        {% include '../dropzone_bar.html' %}
-                        {% block bar %}
-                        {% endblock %}
-                    </div><!-- barra de progresso -->
+                            <div class="form-group">
+                                <input type="radio" name="button" value="upload"><span class = "label-style">Enviar</span><br>
+                                {% if doc %}
+                                    <input type="radio" name="button" value="verify"><span class = "label-style">Verificação</span><br>
+                                {% endif %}
+                            </div>
+                        </form>
+                        <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
+                            {% include '../dropzone_bar.html' %}
+                            {% block bar %}
+                            {% endblock %}
+                        </div><!-- barra de progresso -->
+                    </div>
                 </div>
             </div>
         </div>

@@ -46,65 +46,67 @@
 <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Listdoc</b></h1>
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4"><b>Listdoc</b></h1>
+        </div>
     </div>
-</div>
-<div class="row">
-    <div style="width: 80vw">
-        <center>
-        <form action="{% url 'listdoc' %}" id="form" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
-            {% csrf_token %}
-            <div class="fallback" >
-            </div>
-        </form>
-        </center>
+    <div class="row">
+        <div style="width: 80vw">
+            <center>
+            <form action="{% url 'listdoc' %}" id="form" method="POST" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
+                {% csrf_token %}
+                <div class="fallback" >
+                </div>
+            </form>
+            </center>
+        </div>
     </div>
-</div>
-<br>
-<div class="row">
-    <div class="col-lg-7 mx-auto" >
-        <div class="bg-white rounded-lg shadow-sm p-5" style="height: 320px">
-            <div class="tab-content">
-                <div id="nav-tab-card" class="tab-pane fade show active">
+    <br>
+    <div class="row">
+        <div class="col-lg-7 mx-auto" >
+            <div class="bg-white rounded-lg shadow-sm p-5" style="height: 320px">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
 
 
-                    <form role="form" id="form-aux">
-                        <div class="form-group">
-                        <label for="username">Selecione a OS:</label>
-                        <select name="num_os" class="form-control">
-                            {% for x in os%}
-                                <option value={{ x }}>{{ x }}</option>
-                            {% endfor %}
-                        </select>
+                        <form role="form" id="form-aux">
+                            <div class="form-group">
+                            <label for="username">Selecione a OS:</label>
+                            <select name="num_os" class="form-control">
+                                {% for x in os%}
+                                    <option value={{ x }}>{{ x }}</option>
+                                {% endfor %}
+                            </select>
 
-                        <label for="username">Selecione o tipo de documento:</label>
-                        <select name="tipo_item" class="form-control">
-                            {% for desc, num in tipo%}
-                                <option value={{ num }}>{{ desc }}</option>
-                            {% endfor %}
-                        </select>
+                            <label for="username">Selecione o tipo de documento:</label>
+                            <select name="tipo_item" class="form-control">
+                                {% for desc, num in tipo%}
+                                    <option value={{ num }}>{{ desc }}</option>
+                                {% endfor %}
+                            </select>
 
-                        </div>
+                            </div>
 
-                        <div class="form-group">
-                            <input type="radio" name="button" value="gerar_ld"><span class = "label-style">Gerar LD</span><br>
-                            <input type="radio" name="button" value="upload_new"><span class = "label-style">Upload NEW</span><br>
-                            <input type="radio" name="button" value="upload_letra"><span class = "label-style">Upload Letra</span><br>
-                        </div>
-                    </form>
-                    <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
-                        {% include '../dropzone_bar.html' %}
-                        {% block bar %}
-                        {% endblock %}
-                    </div><!-- barra de progresso -->
+                            <div class="form-group">
+                                <input type="radio" name="button" value="gerar_ld"><span class = "label-style">Gerar LD</span><br>
+                                <input type="radio" name="button" value="upload_new"><span class = "label-style">Upload NEW</span><br>
+                                <input type="radio" name="button" value="upload_letra"><span class = "label-style">Upload Letra</span><br>
+                            </div>
+                        </form>
+                        <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
+                            {% include '../dropzone_bar.html' %}
+                            {% block bar %}
+                            {% endblock %}
+                        </div><!-- barra de progresso -->
 
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</div>    
 {% endblock %}
 {% block end %}
 <script type="text/javascript">
