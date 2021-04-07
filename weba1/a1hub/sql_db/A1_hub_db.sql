@@ -102,12 +102,13 @@ CREATE TABLE IF NOT EXISTS  tb_pipe_part_time(
 	tb_ppt_id_pp INT NOT NULL,
 	tb_ppt_id_st INT NOT NULL,
 	tb_ppt_time_update DATETIME  NOT NULL,
-	tb_ppt_id_cg INT,
+	tb_ppt_id_per INT,
 	tb_ppt_altern_name VARCHAR(100),
 	PRIMARY KEY(tb_ppt_id),
 	UNIQUE KEY(tb_ppt_id_pp, tb_ppt_time_update),
 	FOREIGN KEY (tb_ppt_id_pp) REFERENCES tb_pipe_part(tb_pp_id),
-	FOREIGN KEY (tb_ppt_id_st) REFERENCES tb_status(tb_st_id)
+	FOREIGN KEY (tb_ppt_id_st) REFERENCES tb_status(tb_st_id),
+	FOREIGN KEY (tb_ppt_id_per) REFERENCES tb_person(tb_per_id)
 );
 
 CREATE TABLE IF NOT EXISTS  tb_name_arc(
@@ -245,14 +246,16 @@ CREATE TABLE IF NOT EXISTS  tb_period(
 CREATE TABLE IF NOT EXISTS  tb_workload(
 	tb_wl_id INT NOT NULL AUTO_INCREMENT,
 	tb_wl_id_so INT NOT NULL,
-	tb_wl_id_cg INT NOT NULL,
+	tb_wl_id_person INT NOT NULL,
 	tb_wl_id_per INT NOT NULL,
 	tb_wl_percent FLOAT NOT NULL,
 	PRIMARY KEY(tb_wl_id),
-	UNIQUE KEY(tb_wl_id_so, tb_wl_id_cg, tb_wl_id_per, tb_wl_percent),
+	UNIQUE KEY(tb_wl_id_so, tb_wl_id_person, tb_wl_id_per, tb_wl_percent),
 	FOREIGN KEY (tb_wl_id_per) REFERENCES tb_period(tb_per_id),
-	FOREIGN KEY (tb_wl_id_so) REFERENCES tb_service_order(tb_so_id)
+	FOREIGN KEY (tb_wl_id_so) REFERENCES tb_service_order(tb_so_id),
+	FOREIGN KEY(tb_wl_id_person) REFERENCES tb_person(tb_per_id)
 );
+
 CREATE TABLE IF NOT EXISTS  tb_ctrl_pendency(
     tb_ctrl_pd_id INT NOT NULL AUTO_INCREMENT,
     tb_ctrl_pd_id_pp INT,
