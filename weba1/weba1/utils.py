@@ -76,7 +76,7 @@ def login(func):
                     if user_info:
                         request.session['user_info'] = user_info
                         return func(*args, **kwargs)
-                    HttpResponse('Usuário nõo está cadastrado no a1hub.')
+                    return HttpResponse('Usuário não está cadastrado no a1hub.')
             return HttpResponse('Login errado.')
         return HttpResponse('Login ou senha faltando.')
     return wrapper

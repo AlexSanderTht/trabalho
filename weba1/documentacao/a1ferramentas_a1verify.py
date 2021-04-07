@@ -183,8 +183,8 @@ def text_img(file): #Função que extrai texto da imagem
     text_data = image_to_string(img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '')
     return text_data
 
-@shared_task(bind=True)
-def A1Verify(self, arq):
+@shared_task(bind=True, time_limit=60)
+def a1_verify(self, arq):
     '''
     Função de verificação dos códigos de materiais em isométricos
     Input: STR
