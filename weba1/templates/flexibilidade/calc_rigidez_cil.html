@@ -1,6 +1,7 @@
 {% extends '../base.html' %}
+{% load static %}
 {% block head %}
-<title>Cálculos de Rigidez - Proposta 01</title>
+<title>Tela de Controle - Proposta 02</title>
 {% endblock %}
 {% block help %}
     <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
@@ -23,7 +24,7 @@
 <!-- For demo purpose -->
 <div class="row mb-4">
   <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Rigidez - Cálculos de Rigidez</b></h1>
+    <h1 class="display-4"><b>A1 Rigidez - Cálculos de Rigide</b></h1>
   </div>
 </div>
 <!-- End -->
@@ -47,86 +48,74 @@
           <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
             {% csrf_token %}
             <div class="row">
-                <div class="col-lg-4">
+                <div class="col-6">
                   <!-- Campo 1-->
                   <!-- linha 1-->
-                  <div class="form-group col-12">
-                      <select class="form-control bg-gray" id="estados" readonly>
-                          <option>Liberar</option>
-                          <option>Revisar Sistema</option>
-                      </select>
+                  <div class="form-group col-6">
+                      <div class="col-12">
+                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      </div>
+                      <label class="col-12 col-form-label">Diâmetro Equipamento (∅ S)</label>
+                        
+                        
                   </div>
-
                   <!-- linha 2 -->
-                  <div class="row">
-                    <div class="form-group marcador col-6">
-                        <label for="sistema">Sistema</label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>
-                    </div>
-                    <div class="form-group marcador col-6">
-                        <label for="revisao">Revisão</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>
-                    </div>
+                  <div class="form-group col-4">
+                      <label for="temperatura">Espessura do Equipamento (T):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                   </div>
                   <!-- linha 3 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Isométricos</label>
-                  </div><br><br>
+                  <div class="form-group col-12">
+                      <label for="temperatura">Diâmetro do Bocal (∅ N):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
                   <!-- linha 4 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Arquivos PD2CII</label>
-                  </div><br><br>
-                </div>
-                <div class="valid-feedback">
-                  Campo Obrigatório
-                </div>
+                  <div class="form-group col-12">
+                      <label for="temperatura">Espessura do Bocal (t):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 5 -->
+                  <div class="form-group col-12">
+                      <label for="temperatura">Distância até o reforço (M):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 6 -->
+                  <div class="form-group col-12">
+                      <label for="temperatura">Distância até o reforço oposto (N):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 7 -->
+                  <div class="form-group col-6">
+                      <label for="espessuraiso">Módulo de Elasticidade do Material:</label>
+                      <input class="form-control" type="text" id="espessuraiso" placeholder="Espessura em mm">
+                  </div>
                 <!-- Campo 2-->
                 <div class="col-8">
-                      <div class="row">
-                        <div class="form-group marcador col-12">
-                          <label for="mensagem">Observações</label>
-                          <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                    <div class="row">
+                         <div class="form-group marcador col-12">
+                            <div class="dropdown">
+                                <div align="right">
+                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Hipóteses e considerações
+                                    </button>
+                                     
+                                </div>
+                            </div>
+                            <div>
+                                <br><br> <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> 
+                                <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="height: 70px">
+                            </div>
                         </div>
-                      </div>
+                    </div>
                 </div>
-                <table class="table">
-                  <table class="table table-striped table-bordered">
-                    <thead>
-                      <tr>
-                        <th>OS</th>
-                        <th>Item</th>
-                        <th>Status</th>
-                        <th>Área</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      <tr>
-                        <td>2121</td>
-                        <td>1</td>
-                        <td>Tubulação Ajustada</td>
-                        <td>Marrom</td>
-                      </tr>
-                      <tr>
-                        <td>2121</td>
-                        <td>2</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                      <tr>
-                        <td>2120</td>
-                        <td>3</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                    </tbody>
-                  </table><br>
-              <div align="justfy-content-end" class="col-3">
-                <div class="progress-wrapper" >
-                  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
-                  <br>
+                <br>
+                <!--Fim do campo 2-->
+              <div class="col-12">
+                <div align="right">
+                    <div class="col-4">
+                      <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Vão </button>
+                      <br>
+                    </div>
                 </div>
               </div>
             </div>

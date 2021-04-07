@@ -1,4 +1,5 @@
 {% extends '../base.html' %}
+{% load static %}
 {% block head %}
 <title>Escolha a calculadora de Rigidez</title>
 {% endblock %}
@@ -46,12 +47,15 @@
 
           <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
             {% csrf_token %}
-            <div class="col">
-                  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
+            <div class="row">
+              <div class="col-6">
+                  <a href="/app/flexibilidade/rigidez_cil"><img style="border-color: black;" src="{% static 'a1_flex_images\a1_rig_cil_img.png' %}"></a>
+              </div>
+              <div class="col-6">
+                    <a style="border-color: black;" href="/app/flexibilidade/rigidez_cil"><img style="border-color: black;" src="{% static 'a1_flex_images\a1_rig_esf_img.png' %}"></a>
+              </div>
             </div>
-            <div class="col">
-                  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
-            </div>
+            
           </form>
           <!-- barra de progresso -->
 
