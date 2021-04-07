@@ -27,7 +27,7 @@ SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 DEBUG = True
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-314', 'mic-359', 'mic-279']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359', 'mic-368']
 
 # Application definition
 INSTALLED_APPS = [
@@ -43,11 +43,22 @@ INSTALLED_APPS = [
     'django_celery_beat',
     'django_windows_tools',
     'media',
+    'a1hub',
+    'eletrica',
+    'documentacao',
+    'engenharia',
+    'flexibilidade',
+    'geral',
+    'intranet',
+    'tubulacao',
+    'rest_framework',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -83,6 +94,49 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+    },
+
+    #'default': {
+    #    'ENGINE': 'django.db.backends.mysql',
+    #    'NAME': 'db_django_ctrl',
+    #    'USER': 'root',
+    #    'PASSWORD': 'DLj5uA8qd!',
+    #    'HOST': '10.9.8.71',
+    #    'PORT': '3306',
+    #},
+
+    'a1flx_db': {  # Redefinir nome do banco
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1flx',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306',
+    },
+
+    'a1hub_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1hub',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306'
+    },
+    'a1pro_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1pro',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306'
+    },
+    'intranet_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_intranet',
+        'USER': 'root',
+        'PASSWORD': 'lembrei',
+        'HOST': 'devel.a1.ind.br',
+        'PORT': '3306'
     }
 }
 
@@ -177,3 +231,9 @@ CELERY_BEAT_SCHEDULE = {
 
     }
 }
+
+DATABASE_ROUTERS = ['routers.db_routers.CheckerRouter',]
+
+CORS_ORIGIN_ALLOW_ALL = True #configuração cors para aceitar requisições REST
+CORS_ALLOW_CREDENTIALS = True
+ROOT_URLCONF = 'weba1.urls'

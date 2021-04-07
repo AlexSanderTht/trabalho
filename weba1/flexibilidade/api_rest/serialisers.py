@@ -1,0 +1,116 @@
+from rest_framework import serializers
+from ..models import *
+
+class InfoImportsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Infoimports
+        fields = "__all__"
+
+
+class OutputStressesSerializerString(serializers.Serializer):
+        case = serializers.CharField(max_length=256)
+
+class OutputStressesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OutputStress
+        fields = "__all__"
+
+class OutputDisplacementsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OutputDisplacements
+        fields = "__all__"
+
+class OutputRestraintsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OutputRestraints
+        fields = "__all__"
+
+class OutputRestraintsSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OutputRestraintsSummary
+        fields = "__all__"
+
+class IbelDataSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = IbelData
+        fields = "__all__"
+
+class RigidsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputRigids
+        fields = "__all__"
+
+class WRC297Serializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputNozzlesWrc297
+        fields = "__all__"
+
+class SifTeesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputSiftees
+        fields = "__all__"
+
+class SifTeesTypesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SifOrTeeType
+        fields = "__all__"
+
+class InputUnitsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputUnits
+        fields = "__all__"
+
+class InputRestraintsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputRestraints
+        fields = "__all__"
+
+class InputRestraintsTypesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RestraintTypes
+        fields = "__all__"
+
+class ExpJSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputExpjt
+        fields = "__all__"
+
+class InputHangersSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputHangers
+        fields = "__all__"
+
+class OutputHangersSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OutputHangers
+        fields = "__all__"
+
+class InputBendsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputBends
+        fields = "__all__"
+
+class InputDisplmntSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputDisplmnt
+        fields = "__all__"
+
+class InputReducersSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputReducers
+        fields = "__all__"
+
+class InputNodalCoordinatesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputNodalCoordinates
+        fields = "__all__"
+
+class InputRigidsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InputRigids
+        fields = "__all__"
+
+class EsforcosAdmissiveisSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbAdmissiveismaximossuporte
+        fields = "__all__"

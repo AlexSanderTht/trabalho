@@ -1,0 +1,67 @@
+from django.urls import path, include
+from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, A1FlexVaso, A1FlexVasoExt, A1FlexDash,
+                    A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D, A1FlexUploadModelo,
+                    A1FlexSis, A1FlexAtualizar, A1FlexEditar, A1FlexCtrl, A1FlexPesquisarLinhas, A1FlexRigidezEsf,
+                    A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema)
+from rest_framework import routers
+from .api_rest.viewsets import *
+from django.conf.urls.static import static
+from django.conf import settings
+
+# Routes PROPOSTA 03
+route = routers.DefaultRouter()
+route.register('PesquisarSistema', InfoImportsViewSet, 'flexibilidade')
+route.register('PesquisarLinha', PesquisarLinha, 'flexibilidade')
+route.register('PesquisarSuporte', PesquisarSuporte, 'flexibilidade')
+route.register('CheckExistenciaSistema', ProcurarSistemaViewSet, 'flexibilidade')
+route.register('PesquisarCasosCarga', PesquisarCasosCarga, 'flexibilidade')
+route.register('RetornarOutputStresses', RetornarOutputStresses, 'flexibilidade')
+route.register('RetornarOutputDisplacements', RetornarOutputDisplacements, 'flexibilidade')
+route.register('RetornarOutputRestraints', RetornarOutputRestraints, 'flexibilidade')
+route.register('RetornarOutputRestraintsSummary', RetornarOutputRestraintsSummary, 'flexibilidade')
+route.register('RetornarIbelData', RetornarIbelData, 'flexibilidade')
+route.register('RetornarRigids', RetornarRigids, 'flexibilidade')
+route.register('RetornarWRC297', RetornarWRC297, 'flexibilidade')
+route.register('RetornarSifTees', RetornarSifTees, 'flexibilidade')
+route.register('RetornarSifTeesTypes', RetornarSifTeesTypes, 'flexibilidade')
+route.register('RetornarUnits', RetornarUnits, 'flexibilidade')
+route.register('RetornarInputRestraints', RetornarInputRestraints, 'flexibilidade')
+route.register('RetornarRestraintTypes', RetornarRestraintTypes, 'flexibilidade')
+route.register('RetornarEXPJoint', RetornarEXPJoint, 'flexibilidade')
+route.register('RetornarInputHangers', RetornarInputHangers, 'flexibilidade')
+route.register('RetornarOutputHangers', RetornarOutputHangers, 'flexibilidade')
+route.register('RetornarInputBends', RetornarInputBends, 'RetornarInputBends')
+route.register('RetornarInputDisplacements', RetornarInputDisplacements, 'RetornarInputDisplacements')
+route.register('RetornarInputReducers', RetornarInputReducers, 'RetornarInputReducers')
+route.register('RetornarNodalCoordinates', RetornarNodalCoordinates, 'RetornarNodalCoordinates')
+route.register('RetornarRigids', RetornarRigids, 'RetornarRigids')
+route.register('RetornarAdmissiveisMaximos', RetornarAdmissiveisMaximos, 'RetornarAdmissiveisMaximos')
+
+urlpatterns = [
+    # POSPOSTA 01
+    path('vao/', A1FlexVao.as_view(), name='flex_vao'),
+    path('lira/', A1FlexLira.as_view(), name='flex_lira'),
+    path('rigidez/', A1FlexRigidez.as_view(), name='flex_rigidez'),
+    path('rigidez_cil/', A1FlexRigidezCil.as_view(), name='flex_rigidez_cil'),
+    path('rigidez_esf/', A1FlexRigidezEsf.as_view(), name='flex_rigidez_esf'),
+    path('dil/', A1FlexDil.as_view(), name='flex_dil'),
+    path('sup/', A1FlexSup.as_view(), name='flex_sup'),
+    path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
+    path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
+    # PROPOSTA 02
+    path('controle/', A1FlexCtrl.as_view(), name='flx_control'),
+    path('sistemas/', A1FlexSis.as_view(), name='sistemas'),
+    path('editar/<int:sistema_id>/', A1FlexEditar.as_view(), name='editar'),
+    path('atualizar/', A1FlexAtualizar.as_view(), name='atualizar'),
+    path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
+    # PROPOSTA 03
+    path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
+    path('PesquisarLinhas/', A1FlexPesquisarLinhas.as_view(), name='PesquisarLinhas'),
+    path('PesquisarSuportes/', A1FlexPesquisarSuportes.as_view(), name='PesquisarSuportes'),
+    path('PesquisarSistemas/', include(route.urls)),
+    path('UploadModelo/', A1FlexUploadModelo.as_view(), name='UploadModelo'),
+    path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema.as_view(), name='DetalhesSistema'),
+    path('RemoverSistema/<OS>/<Sistema>/<Rev>/', A1FlexRemoverSistema.as_view(), name='RemoverSistema'),
+    path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D')
+]
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

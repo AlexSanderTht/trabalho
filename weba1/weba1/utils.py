@@ -1,0 +1,95 @@
+from os import path as ospath
+from django.views import View
+from django.shortcuts import render, redirect
+from django.http import HttpResponse, FileResponse, JsonResponse
+from django.core.files.storage import FileSystemStorage
+from ldap3 import Server, Connection
+from pyodbc import connect
+from django_celery_results.models import TaskResult
+from pandas import DataFrame
+from a1hub.utils import create_path
+
+def upload(path):
+    """
+    Realiza o upload dos arquivos para a pasta temporária.
+
+    Parameters
+    ----------
+    path: list
+        Lista com django files.
+
+    Returns
+    -------
+    tmp : str
+        Caminho da pasta temporária, ou caminho do arquivo se só existir 1.
+
+    """
+    if not path:
+        return None
+    elif type(path) != list:
+        path = [path]
+    if len(path) == 1:
+        is_file = True
+    else:
+        is_file = False
+    #Cria a pasta temporária.
+    tmp = create_path()
+    fs = FileSystemStorage(location=tmp)
+    #Salva os arquivos localmente.
+    for file in path:
+        fs.save(file.name, file)
+        if is_file:
+            tmp = ospath.join(tmp, file.name)
+    return tmp
+
+
+def login(func):
+    def wrapper(*args, **kwargs):
+        request = args[1]
+        # (fulano.tal, Fulano de Tal, geral)
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        if username and password:
+            server = Server('ad.a1.ind.br', 3268)
+            conn = Connection(server, f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', password)
+            if not conn.bind():
+                conn.unbind()
+                return HttpResponse('Sem permissão para utilizar essa ferramenta')
+            else:
+                # user:a1ferramentas
+                conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                                  'Jo2e5jhnzbgMzKSzN4rw')
+                conn.bind()
+                # Verifica qual o grupo do usuário.
+                for group in ('sea', 'doc', 'geral'):
+                    if conn.search(
+                            search_base='DC=ad,DC=a1,DC=ind,DC=br',
+                            search_filter=f'(&(objectClass=user)(cn={username})(memberOf=CN={group},CN=Users,DC=ad,DC=a1,DC=ind,DC=br))',
+                            attributes=['cn', 'displayName', 'memberOf']
+                    ):
+                        break
+                # Obtém as informações da pessoa.
+                conn.search(f'CN={username},CN=Users,DC=ad,DC=a1,DC=ind,DC=br', '(objectClass=*)',
+                            attributes=['cn', 'displayName', 'memberOf', 'initials', 'uidNumber'])
+                dict_ldap = conn.entries[0].entry_attributes_as_dict
+                user_info = {'user_name': username, 'display_name':dict_ldap['displayName'][0],
+                             'group': group, 'initials': dict_ldap['initials'][0],
+                             'uid_number': dict_ldap['uidNumber'][0]}
+                conn.unbind()
+                request.session['user_info'] = user_info
+                return func(*args, **kwargs)
+        return HttpResponse('Login ou senha errada')
+    return wrapper
+
+
+def verify_user(tool='all'):
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            request = args[1]
+            user_info = request.session.get('user_info')
+            if user_info:
+                if tool =='all' or user_info.get(tool):
+                    return func(*args, **kwargs)
+            return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        return wrapper
+    return decorator

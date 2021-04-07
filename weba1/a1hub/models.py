@@ -1,0 +1,178 @@
+from django.db import models
+
+
+############################# models a1hub ########################################################
+class TbServiceOrder(models.Model):
+    tb_so_id = models.AutoField(primary_key=True)
+    tb_so_id_os = models.IntegerField(blank=True, null=True)
+    tb_so_num = models.CharField(max_length=20, blank=True, null=True)
+    tb_so_type = models.CharField(max_length=2, blank=True, null=True)
+    tb_so_open_date = models.DateTimeField(blank=True, null=True)
+    tb_so_status = models.CharField(max_length=50, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_service_order'
+        unique_together = (('tb_so_num', 'tb_so_type'),)
+
+
+class TbAcess(models.Model):
+    tb_acc_id = models.AutoField(primary_key=True)
+    tb_acc_name = models.CharField(unique=True, max_length=100)
+    tb_acc_desc = models.CharField(max_length=500)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_acess'
+
+class TbEncode(models.Model):
+    tb_enc_id = models.AutoField(primary_key=True)
+    tb_enc_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_enc_id_so')
+    tb_enc_area_name = models.CharField(max_length=100)
+    tb_enc_encode = models.CharField(max_length=4)
+    tb_enc_area_num = models.CharField(max_length=4)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_encode'
+        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_area_num'),)
+
+
+class TbNameArc(models.Model):
+    tb_na_id = models.AutoField(primary_key=True)
+    tb_na_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_na_id_so')
+    tb_na_name = models.CharField(max_length=100)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_name_arc'
+        unique_together = (('tb_na_name', 'tb_na_id_so'),)
+
+
+class TbPendency(models.Model):
+    tb_pd_id = models.AutoField(primary_key=True)
+    tb_pd_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_pd_id_so')
+    tb_pd_id_area = models.IntegerField()
+    tb_pd_id_pp = models.IntegerField(blank=True, null=True)
+    tb_pd_id_sf = models.IntegerField(blank=True, null=True)
+    tb_pd_id_cg = models.IntegerField()
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_pendency'
+        unique_together = (('tb_pd_id_so', 'tb_pd_id_area', 'tb_pd_id_pp', 'tb_pd_id_sf', 'tb_pd_id_cg'),)
+
+
+class TbPendencyTime(models.Model):
+    tb_pdt_id = models.AutoField(primary_key=True)
+    tb_pdt_id_pd = models.ForeignKey(TbPendency, models.DO_NOTHING, db_column='tb_pdt_id_pd')
+    tb_pdt_time = models.DateTimeField()
+    tb_pdt_status = models.CharField(max_length=12, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_pendency_time'
+        unique_together = (('tb_pdt_id_pd', 'tb_pdt_time', 'tb_pdt_status'),)
+
+class TbPeriod(models.Model):
+    tb_per_id = models.AutoField(primary_key=True)
+    tb_per_year = models.IntegerField()
+    tb_per_week = models.IntegerField()
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_period'
+        unique_together = (('tb_per_week', 'tb_per_year'),)
+
+
+class TbPerson(models.Model):
+    tb_per_id = models.AutoField(primary_key=True)
+    tb_per_id_cg = models.IntegerField(blank=True, null=True)
+    tb_per_id_proth = models.IntegerField(blank=True, null=True)
+    tb_per_status = models.IntegerField(blank=True, null=True)
+    tb_per_id_ldap = models.CharField(max_length=50, blank=True, null=True)
+    tb_per_name = models.CharField(max_length=100)
+    tb_per_initials = models.CharField(max_length=10, blank=True, null=True)
+    tb_per_gender = models.CharField(max_length=1, blank=True, null=True)
+    tb_per_birthday = models.DateTimeField(blank=True, null=True)
+    tb_per_cpf = models.CharField(max_length=20, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_person'
+        unique_together = (('tb_per_name', 'tb_per_cpf'),)
+
+class TbTool(models.Model):
+    tb_tool_id = models.AutoField(primary_key=True)
+    tb_tool_name = models.CharField(unique=True, max_length=100)
+    tb_tool_desc = models.CharField(max_length=500)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_tool'
+
+
+class TbToolAccess(models.Model):
+    tb_to_ac_id = models.AutoField(primary_key=True)
+    tb_to_ac_id_cg = models.IntegerField()
+    tb_to_ac_id_tool = models.ForeignKey(TbTool, models.DO_NOTHING, db_column='tb_to_ac_id_tool')
+    tb_to_ac_id_acc = models.ForeignKey(TbAcess, models.DO_NOTHING, db_column='tb_to_ac_id_acc')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_tool_access'
+        unique_together = (('tb_to_ac_id_cg', 'tb_to_ac_id_tool'),)
+
+
+class TbTypeOfCtrl(models.Model):
+    tb_toc_id = models.AutoField(primary_key=True)
+    tb_toc_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_toc_id_so')
+    tb_toc_tub = models.IntegerField()
+    tb_toc_flex = models.IntegerField()
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_type_of_ctrl'
+        unique_together = (('tb_toc_id_so', 'tb_toc_tub', 'tb_toc_flex'),)
+
+
+
+class TbWorkload(models.Model):
+    tb_wl_id = models.AutoField(primary_key=True)
+    tb_wl_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_wl_id_so')
+    tb_wl_id_cg = models.IntegerField()
+    tb_wl_id_per = models.ForeignKey(TbPeriod, models.DO_NOTHING, db_column='tb_wl_id_per')
+    tb_wl_percent = models.FloatField()
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_workload'
+        unique_together = (('tb_wl_id_so', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_percent'),)
+
+class TbLmt(models.Model):
+    tb_lmt_id = models.AutoField(primary_key=True)
+    tb_lmt_id_pp = models.ForeignKey('TbPipePart', models.DO_NOTHING, db_column='tb_lmt_id_pp')
+    tb_lmt_code = models.CharField(max_length=30)
+    tb_lmt_description = models.TextField(blank=True, null=True)
+    tb_lmt_un = models.CharField(max_length=5, blank=True, null=True)
+    tb_lmt_dimension = models.CharField(max_length=20, blank=True, null=True)
+    tb_lmt_total_qty = models.FloatField(blank=True, null=True)
+    tb_lmt_total_weght = models.FloatField(blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_lmt'
+        unique_together = (('tb_lmt_id_pp', 'tb_lmt_code'),)
