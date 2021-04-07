@@ -19,6 +19,7 @@ from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from tubulacao.utils.class_tub import Tubulacao
 from a1hub.intranet_hub import intranet_to_hub_os, intranet_to_hub_cg
+from flexibilidade.utils.class_flex import PigFlex
 
 def bar(requests):
     task = go_to_sleep.delay(5,2)
@@ -77,9 +78,11 @@ class Test(View):
     def get(self, request):
         #intranet_to_hub_os()
         #intranet_to_hub_cg()
-        t = Tubulacao(2121)
+        #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
-        t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
+        #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
+        p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
+        p.import_sys_flex()
         return render(request, 'test.html')
 
     def post(self, request):
