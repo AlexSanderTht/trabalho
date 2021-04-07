@@ -32,7 +32,7 @@ from celery._state import _task_stack
 from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 
-from .a1ferramentas_a1verify import A1Verify
+from .a1ferramentas_a1verify import a1_verify
 from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
 
@@ -54,7 +54,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.12.0'
+    tool_version = '2.12.1'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -1098,7 +1098,14 @@ class Robodoc(ProgressTask):
             if num_os == '2121':
                 for sub_file in dict_dir[key]:
                     if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
-                        a1verify_status = A1Verify(sub_file)
+                        task = a1_verify.delay(sub_file)
+                        # Espera a tarefa terminar.
+                        while task.status == 'PROGRESS':
+                            pass
+                        if  task.status == 'SUCCESS':
+                            a1verify_status = task.result
+                        else:
+                            a1verify_status = {0: (f'Tempo limite excedido', '')}
                     elif '.zip' in sub_file: #Se for um arquivo zipado
                         zip_path = sub_file.replace('.zip','')
                         mkdir(zip_path)  # Cria um diretório a parte exclusivo para descompactar esse zip
@@ -1106,7 +1113,14 @@ class Robodoc(ProgressTask):
                             myzip.extractall(zip_path) #Extrai o arquivo no caminho geral
                         arqs = [ospath.join(zip_path,x) for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
                         for arq in arqs: #Verifica arquivo por arquivo
-                            a1verify_status = A1Verify(arq) #Chama a função verify
+                            task = a1_verify.delay(arq)
+                            # Espera a tarefa terminar.
+                            while task.status == 'PROGRESS':
+                                pass
+                            if task.status == 'SUCCESS':
+                                a1verify_status = task.result
+                            else:
+                                a1verify_status = {0: (f'Tempo limite excedido', '')}
                             if a1verify_status != {}: #Se o status não for OK, reprova o zip INTEIRO
                                 break #Se um arquivo for reprovado, todos são.
                     if a1verify_status != {}:  # Se o status não for OK, reprova o upload
@@ -1209,10 +1223,10 @@ class Robodoc(ProgressTask):
         update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
         return 'Done'
 
-@shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
+@shared_task(bind=True, base=Robodoc, name='documentacao.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_check_files(self, user, *args, **kwargs):
     return self.check_files(user)
 
-@shared_task(bind=True, base=Robodoc, name='weba1.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
+@shared_task(bind=True, base=Robodoc, name='documentacao.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_upload_files(self, user, observation, *args, **kwargs):
     return self.upload_files(user, observation)
