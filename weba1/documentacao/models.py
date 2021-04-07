@@ -71,7 +71,6 @@ class TbListDoc(models.Model):
     list_doc_auth = models.CharField(max_length=50)  # Author do documento
 
 
-
 class TbTipoItem(models.Model):
     """
     CLasse que cria a tabela dos tipos_item disponíveis
