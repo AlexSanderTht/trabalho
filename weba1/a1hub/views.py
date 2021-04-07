@@ -1,27 +1,23 @@
 # Importações do Django
-from django.http import HttpResponse, FileResponse, JsonResponse
-from django.shortcuts import render, redirect
-from django_celery_results.models import TaskResult
+from django.http import HttpResponse
+from django.shortcuts import render
 from django.views import View
-from django.core.files.storage import FileSystemStorage
 # Importações de bibliotecas back-end
 from datetime import datetime, timedelta
 from json import loads, dumps
-from os import path as ospath
 
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
-from weba1.utils import create_path, verify_user
 
 
 class A1HubWorkload(View):
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info[2] in ('sea', 'doc', 'gestores'): #Autoriza por grupo
+        if user_info['A1HubWorkload']: #Autoriza por grupo
             dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
 
-            id_cg = rel_uid[user_info[4]]
+            id_cg = rel_uid[user_info['initials']]
             id_cg = 2691
             if id_cg in id_gestores.keys():
                 colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
@@ -54,12 +50,12 @@ class A1HubWorkload(View):
                 n_gt = 'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH'
                 return HttpResponse(n_gt)
 
-        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta, consulte seu gestor ou o CTA1!')
 
 
 class A1HubWorkloadWL(View):
     def post(self, requests):
-        if requests.session['user_info'][2] in ('sea', 'doc', 'gestores', 'geral'):  # Autoriza por grupo
+        if requests.session['user_info']['A1HubWorkloadWL']:  # Autoriza por grupo
 
             if requests.POST.getlist('limpar'):  # Se na lista do post temos o atribulo 'limpar', continua
                 dados = loads(requests.POST.get('limpar'))['remover']  # Recebe os dados
@@ -90,9 +86,9 @@ class A1HubWorkloadWL(View):
 class A1HubDash(View):
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info[2] in ('sea', 'doc', 'gestores', 'geral'):
+        if user_info['A1HubDash']:
             dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
-            id_pess = rel_uid[int(user_info[4])]  # recebe o id da tb cadatro geral com o numero de ID do LDAP
+            id_pess = rel_uid[user_info['initials']]  # recebe o id da tb cadastro geral com o numero de ID do LDAP
             id_pess = 2691
             if id_pess:
                 if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
@@ -119,7 +115,7 @@ class A1HubDash(View):
                 n_gt = 'Sem permissão para utilizar essa ferramenta por não ter id cadastrado! Consulte o Setor de RH'
                 return HttpResponse(n_gt)
 
-        return HttpResponse(f'Sem permissão para utilizar essa ferramenta pois seu grupo no LDAP é: {user_info[2]}')
+        return HttpResponse(f'Sem permissão para utilizar essa ferramenta, consulte seu gestor ou o CTA1!')
 
 
 class A1HubPowerbi(View):

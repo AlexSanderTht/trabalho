@@ -66,6 +66,33 @@ INSERT INTO tb_tool VALUES (NULL, 'A1HubWorkload', 'Ferramenta para lançamento 
 INSERT INTO tb_tool VALUES (NULL, 'A1HubDash', 'Visualização gráfica dos dados do usuário.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HubBI', 'Visualização gráfica dos dados do usuário.');
 
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 1, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 2, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 3, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 4, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 5, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 6, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 7, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 8, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 9, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 10, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 11, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 12, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 13, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 14, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 15, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 16, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 17, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 18, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 19, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 20, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 21, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 22, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 23, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 24, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 25, 1);
+INSERT INTO tb_tool_access VALUES (NULL, 7179, 26, 1);
+
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'XXS',7.47,2.55);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'160',4.78,1.95);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','3/4','20',26.7,'XXS',7.82,3.64);
