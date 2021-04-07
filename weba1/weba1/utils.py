@@ -72,7 +72,7 @@ def login(func):
                     return HttpResponse('Senha errada.')
                 else:
                     conn.unbind()
-                    user_info = get_tool_acess(id_ldap=username)
+                    user_info = get_tool_access(id_ldap=username)
                     if user_info:
                         request.session['user_info'] = user_info
                         return func(*args, **kwargs)
