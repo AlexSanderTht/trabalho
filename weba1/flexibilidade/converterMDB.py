@@ -14,11 +14,11 @@ from .models import (Infoimports, Contents, Cversion, IbelData, InputAllowables,
 from celery import shared_task
 
 
-# comando para executar o celery: celery -A A1FlXDjang worker -l info
+# comando para executar o celery: celery -A weba1 worker -l info -P threads
 
 
 def RemoverSistema_BD(OS, Sistema, Revisao):
-    print("Limpando BD")
+    #print("Limpando BD")
     infoimps = Infoimports.objects.all().filter(os=OS).filter(
         sistema=Sistema).filter(revisão=Revisao)
     for inf in infoimps:
@@ -64,7 +64,7 @@ def RemoverSistema_BD(OS, Sistema, Revisao):
 
 @shared_task(bind=True)
 def Limpar_E_Converter_BD(self, OS, Sistema, Revisao, Arquivo):
-    print("Limpando BD")
+    #print("Limpando BD")
     progress_recorder = ProgressRecorder(self)
     infoimps = Infoimports.objects.all().filter(os=OS).filter(
         sistema=Sistema).filter(revisão=Revisao)
@@ -113,24 +113,18 @@ def Limpar_E_Converter_BD(self, OS, Sistema, Revisao, Arquivo):
         SifOrTeeType.objects.filter(ddsid=inf.id).delete()
         Infoimports.objects.filter(id=inf.id).delete()
 
-    print("Convertendo arquivo")
-    Caminho = os.path.join(settings.MEDIA_ROOT, "mdb/" + Arquivo)
+    #print("Convertendo arquivo")
+    Caminho = os.path.join(settings.MEDIA_ROOT, "a1flx/" + Arquivo)
     progress_recorder.set_progress(2, etapas, "Lendo Arquivo...")
     conn = pyodbc.connect("Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=" + str(Caminho) + ';')
 
     cursor = conn.cursor()
-    #for row in cursor.tables():
-    #    print(row)
 
-
-    # Sistema = Sistema + "TESTENAOUSAR"
     progress_recorder.set_progress(3, etapas, "Criando novo info de modelo...")
     InfoModelo = Criar_Info_Modelo(OS, Sistema, Revisao)
     InfoModelo.save()
 
-    # print(InfoModelo.id)
-    print(
-        "OS: " + InfoModelo.os + " Sistema: " + InfoModelo.sistema + " Revisão: " + InfoModelo.revisão + " Data: " + InfoModelo.dataenvio)
+    #print("OS: " + InfoModelo.os + " Sistema: " + InfoModelo.sistema + " Revisão: " + InfoModelo.revisão + " Data: " + InfoModelo.dataenvio)
 
     progress_recorder.set_progress(4, etapas, "Importando Input Units...")
     Importar_Units(InfoModelo, cursor)
@@ -1088,28 +1082,24 @@ def Criar_Info_Modelo(OS, Sistema, Revisao):
     infomodelo.dataenvio = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     return infomodelo
 
-#comando para executar o celery: celery -A A1FlXDjang worker -l info
+#comando para executar o celery: celery -A weba1 worker -l info -P threads
+
 @shared_task(bind=True)
 def Converter(self, OS, Sistema, Revisao, Arquivo):
-    print("Convertendo arquivo")
+    #print("Convertendo arquivo")
     etapas = 38
     progress_recorder = ProgressRecorder(self)
-    Caminho = os.path.join(settings.MEDIA_ROOT, "mdb/" + Arquivo)
+    Caminho = os.path.join(settings.MEDIA_ROOT, "a1flx/" + Arquivo)
     progress_recorder.set_progress(2, etapas, "Lendo Arquivo...")
     conn = pyodbc.connect("Driver={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=" + str(Caminho) + ';')
 
     cursor = conn.cursor()
-    # for row in cursor.tables():
-    #    print(row)
 
-    # Sistema = Sistema + "TESTENAOUSAR"
     progress_recorder.set_progress(3, etapas, "Criando novo info de modelo...")
     InfoModelo = Criar_Info_Modelo(OS, Sistema, Revisao)
     InfoModelo.save()
 
-    # print(InfoModelo.id)
-    print(
-        "OS: " + InfoModelo.os + " Sistema: " + InfoModelo.sistema + " Revisão: " + InfoModelo.revisão + " Data: " + InfoModelo.dataenvio)
+    #print("OS: " + InfoModelo.os + " Sistema: " + InfoModelo.sistema + " Revisão: " + InfoModelo.revisão + " Data: " + InfoModelo.dataenvio)
 
     progress_recorder.set_progress(4, etapas, "Importando Input Units...")
     Importar_Units(InfoModelo, cursor)
@@ -1118,10 +1108,10 @@ def Converter(self, OS, Sistema, Revisao, Arquivo):
     Importar_IBEL_DATA(InfoModelo, cursor)
 
     progress_recorder.set_progress(6, etapas, "Importando Contents...")
-    Importar_Contents(InfoModelo, cursor)
+    #Importar_Contents(InfoModelo, cursor)
 
     progress_recorder.set_progress(7, etapas, "Importando CVersion...")
-    Importar_CVersion(InfoModelo, cursor)
+    #Importar_CVersion(InfoModelo, cursor)
 
     progress_recorder.set_progress(8, etapas, "Importando Output Stresses...")
     Importar_Output_Stress(InfoModelo, cursor)
