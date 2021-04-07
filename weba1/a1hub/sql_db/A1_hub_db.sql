@@ -301,7 +301,7 @@ CREATE TABLE IF NOT EXISTS  tb_tool(
 	UNIQUE KEY(tb_tool_name)
 	);
 
-CREATE TABLE IF NOT EXISTS  tb_acess(
+CREATE TABLE IF NOT EXISTS  tb_access(
 	tb_acc_id INT NOT NULL AUTO_INCREMENT,
 	tb_acc_name VARCHAR(100) NOT NULL,
 	tb_acc_desc VARCHAR(500) NOT NULL,

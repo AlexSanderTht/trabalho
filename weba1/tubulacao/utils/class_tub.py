@@ -153,6 +153,10 @@ class Pipe:
 
 
     def select_id_pipe(self):
+        """
+        Função que a partir da instancia de Pipe consegue encontrar o id do pipe
+        @return: retorna uma tupla (id_pipe_main, id_pipe_part)
+        """
         tb_pipe_main = TbPipeMain(tb_pm_area=self.area, tb_pm_fluid=self.fluid,
                                              tb_pm_sequential=self.sequential, tb_pm_type=self.__type,
                                              tb_pm_id_lp=self.tb_list_pipe, tb_pm_id_so=self.tb_os)
@@ -174,6 +178,10 @@ class Pipe:
         return self.area+'-'+self.fluid+'-'+self.sequential+'-'+self.diameter+'-'+self.spec+'-'+self.suffix
 
     def insert(self):
+        """
+        insere no banco o pipe que foi instanciado
+        @return: sem retorno
+        """
         pipe_main = TbPipeMain.objects.filter(tb_pm_area=self.area, tb_pm_fluid=self.fluid, tb_pm_sequential=self.sequential,
                                         tb_pm_type=self.__type, tb_pm_id_lp=self.tb_list_pipe, tb_pm_id_so=self.tb_os)
         if len(pipe_main):
@@ -193,7 +201,7 @@ class Pipe:
                                              tb_pp_spec=self.spec, tb_pp_suffix=self.suffix, tb_pp_ref=self.tag,
                                              tb_pp_doc_numb=self.num_doc, tb_pp_status=1)
             tb_pipe_part.save()
-
+        #verifica no banco a existencia de algum tb_pipe_part_time
         list_ppt = TbPipePartTime.objects.filter(tb_ppt_id_pp=tb_pipe_part)
 
         if not list_ppt:
@@ -201,7 +209,7 @@ class Pipe:
         else:
             list_ppt = list_ppt.latest('tb_ppt_time_update')
             last_state = list_ppt.tb_ppt_id_st
-
+        #se caso o status for igual no banco ele não insere no banco
         if last_state != self.status:
             if type(self.person) == type(TbPerson()):
                 tb_pipe_part_time = TbPipePartTime(tb_ppt_id_pp=tb_pipe_part,
@@ -216,7 +224,10 @@ class Pipe:
 class Tubulacao:
 
     def __init__(self, num_os):
-
+        """
+        Para se instanciar Tubulação é necessario se passar a os
+        @param num_os: str(), numero da os
+        """
         # nome cabeçalho da lista de linhas que é recebida pelo cliente, essa lista de linha é recebida e convertida em um template que o programa vai ler
         # esse template tem esses 5 campos abaixo.
         self.PID_NO = "PID_NO"
@@ -241,7 +252,7 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"#é o nome da linha não a ref do pipe
-        self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
+
         self.control = TbTypeOfCtrl.objects.get(tb_toc_id_so=self.t_os).tb_toc_tub
         self.discipline = TbDiscipline.objects.get(tb_disc_name='TUBULAÇÃO')
         self.num_os_id = self.t_os.tb_so_id

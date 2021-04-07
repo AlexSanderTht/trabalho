@@ -1300,8 +1300,6 @@ class TbSystemFlexTime(models.Model):
         unique_together = (('tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update'),)
 
 
-
-
 class TbVaoLira(models.Model):
     tb_vl_id = models.AutoField(primary_key=True)
     tb_vl_norma_dimensional = models.TextField(blank=True, null=True)
