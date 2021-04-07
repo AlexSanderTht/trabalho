@@ -1100,8 +1100,9 @@ class Robodoc(ProgressTask):
                     if 'ISO' in sub_file and ('.dwg' in sub_file or '.pdf' in sub_file):
                         task = a1_verify.delay(sub_file)
                         # Espera a tarefa terminar.
-                        while task.status == 'PROGRESS':
-                            pass
+                        while True:
+                            if task.status not in ('PROGRESS', 'PENDING'):
+                                break
                         if  task.status == 'SUCCESS':
                             a1verify_status = task.result
                         else:
@@ -1115,8 +1116,9 @@ class Robodoc(ProgressTask):
                         for arq in arqs: #Verifica arquivo por arquivo
                             task = a1_verify.delay(arq)
                             # Espera a tarefa terminar.
-                            while task.status == 'PROGRESS':
-                                pass
+                            while True:
+                                if task.status not in ('PROGRESS', 'PENDING'):
+                                    break
                             if task.status == 'SUCCESS':
                                 a1verify_status = task.result
                             else:
