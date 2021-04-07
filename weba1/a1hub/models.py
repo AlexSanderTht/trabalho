@@ -179,20 +179,18 @@ class TbTypeOfCtrl(models.Model):
         db_table = 'tb_type_of_ctrl'
         unique_together = (('tb_toc_id_so', 'tb_toc_tub', 'tb_toc_flex'),)
 
-
 class TbWorkload(models.Model):
     tb_wl_id = models.AutoField(primary_key=True)
     tb_wl_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_wl_id_so')
-    tb_wl_id_cg = models.IntegerField()
+    tb_wl_id_person = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wl_id_person')
     tb_wl_id_per = models.ForeignKey(TbPeriod, models.DO_NOTHING, db_column='tb_wl_id_per')
     tb_wl_percent = models.FloatField()
     objects: models.Manager()
-
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_workload'
-        unique_together = (('tb_wl_id_so', 'tb_wl_id_cg', 'tb_wl_id_per', 'tb_wl_percent'),)
+        unique_together = (('tb_wl_id_so', 'tb_wl_id_person', 'tb_wl_id_per', 'tb_wl_percent'),)
 
 
 class TbLmt(models.Model):

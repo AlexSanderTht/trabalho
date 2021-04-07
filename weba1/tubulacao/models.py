@@ -1,5 +1,5 @@
 from django.db import models
-from a1hub.models import TbServiceOrder, TbDiscipline
+from a1hub.models import TbServiceOrder, TbDiscipline, TbPerson
 
 # Create your models here.
 
@@ -29,7 +29,7 @@ class TbListPipe(models.Model):
 class TbPipeMain(models.Model):
     tb_pm_id = models.AutoField(primary_key=True)
     tb_pm_id_lp = models.ForeignKey(TbListPipe, models.DO_NOTHING, db_column='tb_pm_id_lp', blank=True, null=True)
-    tb_pm_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_pm_id_so')
+    tb_pm_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_pm_id_so')
     tb_pm_area = models.CharField(max_length=4)
     tb_pm_fluid = models.CharField(max_length=3)
     tb_pm_sequential = models.CharField(max_length=4)
@@ -57,12 +57,13 @@ class TbPipePart(models.Model):
         db_table = 'tb_pipe_part'
         unique_together = (('tb_pp_id_pm', 'tb_pp_diameter', 'tb_pp_spec', 'tb_pp_suffix'),)
 
+
 class TbPipePartTime(models.Model):
     tb_ppt_id = models.AutoField(primary_key=True)
     tb_ppt_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_ppt_id_pp')
     tb_ppt_id_st = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_ppt_id_st')
     tb_ppt_time_update = models.DateTimeField()
-    tb_ppt_id_cg = models.IntegerField(blank=True, null=True)
+    tb_ppt_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_ppt_id_per', blank=True, null=True)
     tb_ppt_altern_name = models.CharField(max_length=100, blank=True, null=True)
     objects: models.Manager()
     class Meta:

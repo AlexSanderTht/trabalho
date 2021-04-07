@@ -78,7 +78,7 @@ class Test(View):
         #intranet_to_hub_os()
         #intranet_to_hub_cg()
         t = Tubulacao(2121)
-        t.import_list(r"C:\e\importacao\\")
+        #t.import_list(r"C:\e\importacao\\")
         t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
         return render(request, 'test.html')
 

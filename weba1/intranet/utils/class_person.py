@@ -1,40 +1,30 @@
 from intranet.models import TbCadastroGeral
+from a1hub.models import TbPerson
 from django.db.models import Q
 
 class Person:
 
-    def __init__(self, cpf):
-        self.__data = {'tb_cg_cpf': cpf, 'tb_cg_nome':'NULL', 'tb_cg_iniciais':'NULL', 'tb_cg_id_login':'NULL'}
-        self.__cg = TbCadastroGeral.objects.filter(tb_cg_cpf=cpf)
-        self.id = self.__cg.tb_cg_id
-        self.cpf = cpf
-
-        self.name = self.__cg.tb_cg_nome
-        self.initials = self.__cg.tb_cg_iniciais
-        self.uid = self.__cg.tb_cg_id_login
-
-    def __str__(self):
-        return self.name + '-' + self.initials + '-' + str(self.uid)
-
-    def __eq__(self, Other_person):
-        return self.cpf == Other_person.cpf
 
     @staticmethod
-    def initials_to_cpf(initials, login):
+    def initials_to_person(initials, login):
 
-        tb_cadastro_geral = TbCadastroGeral.objects.filter(tb_cg_initials=initials)
-        cpf = tb_cadastro_geral.tb_cg_cpf
-        if not cpf:
+        tb_person = TbPerson.objects.filter(tb_per_initials=initials)
+        len_person = len(tb_person)
+        if not len_person:
             if '.' in login:
                 login_split = login.split('.')
 
-                tb_cadastro_geral = TbCadastroGeral.objects.filter(Q(tb_cg_nome__contains=login_split[0]) & Q(tb_cg_nome__contains=login_split[1]))
-                cpf = tb_cadastro_geral.tb_cg_cpf
-                if not cpf:
-                    return (login_split[0].capitalize() + ' ' + login_split[1].capitalize(),False)
+                tb_person = TbPerson.objects.filter(Q(tb_per_name__icontains=login_split[0]) & Q(tb_per_name__icontains=login_split[1]))
+                len_person = len(tb_person)
+
+                if not len_person:
+                    return (None, login_split[0].capitalize() + ' ' + login_split[1].capitalize())
                 else:
-                    return (cpf,True)
+                    tb_person=tb_person[0]
+                    return (tb_person,True)
             else:
-                return (None ,False)
+                return (None ,None)
         else:
-            return (cpf, True)
+            tb_person = tb_person[0]
+
+            return (tb_person, True)
