@@ -349,8 +349,14 @@ def Importar_Output_Hangers(InfoModelo, cursor):
         tabela = OutputHangers()
         tabela.ddsid = InfoModelo
         tabela.ac_install_load = row.AC_INSTALL_LOAD
+        if (tabela.ac_install_load == None):
+            tabela.ac_install_load = 0;
         tabela.load_units = row.LOAD_UNITS
+        if (tabela.load_units == None):
+            tabela.load_units = 0;
         tabela.load_variation = row.LOAD_VARIATION
+        if (tabela.load_variation == None):
+            tabela.load_variation = 0;
         tabela.manuf = row.MANUF
         tabela.movement_units = row.MOVEMENT_UNITS
         tabela.node = row.NODE
@@ -360,14 +366,32 @@ def Importar_Output_Hangers(InfoModelo, cursor):
         tabela.design_info = row.DESIGN_INFO
         tabela.hgr_tag = row.HGR_TAG
         tabela.hor_movement = row.HOR_MOVEMENT
+        if (tabela.hor_movement == None):
+            tabela.hor_movement = 0;
         tabela.hor_movement_lateral = row.HOR_MOVEMENT_LATERAL
+        if (tabela.hor_movement_lateral == None):
+            tabela.hor_movement_lateral = 0;
         tabela.hor_movement_axial = row.HOR_MOVEMENT_AXIAL
+        if (tabela.hor_movement_axial == None):
+            tabela.hor_movement_axial = 0;
         tabela.hot_load = row.HOT_LOAD
+        if (tabela.hot_load == None):
+            tabela.hot_load = 0;
         tabela.size = row.SIZE
+        if (tabela.size == None):
+            tabela.size = 0;
         tabela.spring_rate = row.SPRING_RATE
+        if (tabela.spring_rate == None):
+            tabela.spring_rate = 0;
         tabela.spring_units = row.SPRING_UNITS
+        if (tabela.spring_units == None):
+            tabela.spring_units = 0;
         tabela.th_install_load = row.TH_INSTALL_LOAD
+        if (tabela.th_install_load == None):
+            tabela.th_install_load = 0;
         tabela.vert_movement = row.VERT_MOVEMENT
+        if (tabela.vert_movement == None):
+            tabela.vert_movement = 0;
         list.append(tabela)
     OutputHangers.objects.bulk_create(list)
 
