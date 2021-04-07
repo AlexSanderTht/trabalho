@@ -55,7 +55,7 @@ class TbAccess(models.Model):
     class Meta:
         app_label = 'a1hub'
         managed = False
-        db_table = 'tb_acess'
+        db_table = 'tb_access'
 
 
 class TbEncode(models.Model):

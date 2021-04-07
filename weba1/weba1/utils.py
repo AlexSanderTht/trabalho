@@ -8,7 +8,7 @@ from pyodbc import connect
 from django_celery_results.models import TaskResult
 from pandas import DataFrame
 
-from a1hub.utils import create_path, get_tool_acess
+from a1hub.utils import create_path, get_tool_access
 
 
 def upload(path):
