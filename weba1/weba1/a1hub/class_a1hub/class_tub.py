@@ -1,0 +1,320 @@
+
+import pandas as pd
+import os as os_lib
+import csv
+import sys
+from pathlib import Path
+
+#from datetime import datetime, timedelta
+
+from ..tables import Table, Person
+
+#from django.utils import timezone
+from datetime import datetime
+from pyodbc import connect
+import pyodbc
+
+def month_string_to_number(string):
+    # função que converte o mes literal em numeral.
+    m = {
+        'jan': 1,
+        'feb': 2,
+        'mar': 3,
+        'apr': 4,
+        'may': 5,
+        'jun': 6,
+        'jul': 7,
+        'aug': 8,
+        'sep': 9,
+        'oct': 10,
+        'nov': 11,
+        'dec': 12}
+    s = string.strip()[:3].lower()
+    try:
+        out = m[s]
+        return out
+    except:
+        raise ValueError('Not a month')
+
+class Pipe:
+
+    def select_status_id(self):
+
+        controle = Table.TbTypeOfCtrl({'tb_toc_id_os': self.os_id})
+        type_of_ctrl = \
+        controle.create_select(['tb_type_of_ctrl.tb_toc_tub'], {'tb_type_of_ctrl.tb_toc_id_os': self.os_id})[0][0]
+        status = Table.TbStatus({'tb_st_type_of_ctrl': type_of_ctrl, 'tb_st_discipline': self.discipline, 'tb_st_work_status': self.status})
+
+        return status.id
+
+    def __init__(self, tag_str, os_id, person=None, num_doc=None, Status=None, Date=None, discipline=None):
+
+        if type(tag_str) == str:
+            self.__list = tag_str.split('-')  # aqui splita a linha
+            self.__len_tag = len(self.__list)
+        else:
+            #arc_error_report(arc.split('.')[0],TAG_STR + "/TAG inválido")  # se der algum erro no split eu nem continuo e coloco o erro em um log local
+            raise ValueError("Nao foi possivel fazer um split no tag da linha")
+        if self.__len_tag<5:
+            raise ValueError("Tag é inválido")
+
+        self.tag = tag_str
+        self.__tag_list = tag_str.split('-')
+        self.__hav_t = 'T' in self.__tag_list
+
+        self.__position_area = 0
+        self.__position_fluid = 1
+        self.__position_sequential = 2
+        self.os_id = os_id
+
+        if self.__hav_t:
+            self.__type = "T"
+            self.__position_diameter = 4
+            self.__position_spec = 5
+        else:
+            self.__type = 'NULL'
+            self.__position_diameter = 3
+            self.__position_spec = 4
+        if len(self.__tag_list) == 5 and self.__hav_t:
+            raise ValueError("Tag Inválido")
+        if (not self.__tag_list[self.__position_area].isdigit()) | (not self.__tag_list[self.__position_sequential].isdigit()):
+            raise ValueError("Problema com o numero da area")
+        if (len(self.__tag_list[self.__position_fluid]) > 3):  # se o fluido não tiver um tamanho de até 3 caracteres então o tag não é válido
+            #arc_error_report(arc.split('.')[0], TAG_STR + "/ Fluido inválido")
+            raise ValueError("Problema com o nome do fluido")
+        if (len(self.__tag_list[self.__position_spec]) > 10):  # se a spec for maior do que 10 caracteres então a tag é inválida
+            #arc_error_report(arc.split('.')[0], TAG_STR + "/ Spec Inválida")
+            raise ValueError("Spec inválida")
+
+        self.area = self.__tag_list[self.__position_area]
+        self.fluid = self.__tag_list[self.__position_fluid]
+        self.sequential = self.__tag_list[self.__position_sequential]
+        self.tb_list_pipe_id = Table.TbListPipe.select_id(self.area, self.fluid, self.sequential, self.os_id)
+        if self.tb_list_pipe_id:
+            self.tb_list_pipe_id = self.tb_list_pipe_id[0]
+        else:
+            self.tb_list_pipe_id = 'NULL'
+
+        self.diameter = self.__tag_list[self.__position_diameter]
+        self.spec = self.__tag_list[self.__position_spec]
+
+        self.__list_suffix = list()
+        index = self.__position_spec + 1
+
+        while index < len(self.__tag_list):
+            self.__list_suffix.append(self.__tag_list[index])
+            index += 1
+
+        self.suffix = '-'.join(self.__list_suffix)
+        if (len(self.suffix) > 10):  # seo sufixo for maior do que 10 caracteres então a tag é inválida
+            #arc_error_report(arc.split('.')[0], TAG_STR + "/ sufixo Inválido")
+            raise ValueError("Sufixo inválido")
+
+
+        self.Date = None
+        self.discipline = None
+
+        self.status_id = None
+        self.num_doc = None
+
+        if person:
+            self.person = person
+            if Status:
+                if(Status[0:1] == 'P'):
+                    self.status = Status[0:2]
+                else:
+                    self.status = Status
+            else:
+                raise ValueError("Status inválido")
+
+            self.Date = Date
+            self.discipline = discipline
+
+            self.status_id = self.select_status_id()
+            self.num_doc = num_doc
+
+
+    def select_id_pipe(self):
+        tb_pipe_main_dict = Table.TbPipeMain.create_dict(self.area, self.fluid, self.sequential,
+                                                         self.__type, self.tb_list_pipe_id, self.os_id)
+        pipe_main = Table.TbPipeMain(tb_pipe_main_dict)
+
+        tb_pipe_part_dict = Table.TbPipePart.create_dict(pipe_main.id, self.diameter, self.spec, 
+                                                         self.suffix, self.tag, self.num_doc)
+        pipe_part = Table.TbPipePart(tb_pipe_part_dict)
+        return (pipe_main.id, pipe_part.id)
+
+    def __str__(self):
+        return self.area+'-'+self.fluid+'-'+self.sequential+'-'+self.diameter+'-'+self.spec+'-'+self.suffix
+
+    def insert(self):
+
+        tb_pipe_main_dict = Table.TbPipeMain.create_dict(self.area, self.fluid, self.sequential, self.__type, self.tb_list_pipe_id,self.os_id)
+        pipe_main = Table.TbPipeMain(tb_pipe_main_dict)
+        if not pipe_main.id:
+            pipe_main.create_insert()
+        tb_pipe_part_dict = Table.TbPipePart.create_dict(pipe_main.id, self.diameter, self.spec, self.suffix,
+                                                                              self.tag, self.num_doc)
+        pipe_part = Table.TbPipePart(tb_pipe_part_dict)
+
+        if not pipe_part.id:
+            pipe_part.create_insert()
+
+        pipe_part.update_status_pipe_one()
+
+        last_state = Table.TbPipePartTime.select_last_status(pipe_part.id)
+        if last_state:
+            last_state = last_state[0]
+        if last_state != self.status_id:
+            if str(self.person).isdigit():
+                tb_pipe_part_time = Table.TbPipePartTime.create_dict(pipe_part.id, self.Date.strftime("%Y%m%d"), self.status_id,
+                                                                     self.person, 'NULL')
+            else:
+                tb_pipe_part_time = Table.TbPipePartTime.create_dict(pipe_part.id, self.Date.strftime("%Y%m%d"),
+                                                                     self.status_id, 'NULL', self.person)
+            pipe_part_time = Table.TbPipePartTime(tb_pipe_part_time)
+
+            if not pipe_part_time.id:
+                pipe_part_time.create_insert()
+
+class Tubulacao:
+    def __init__(self, num_os):
+
+        # nome cabeçalho da lista de linhas que é recebida pelo cliente, essa lista de linha é recebida e convertida em um template que o programa vai ler
+        # esse template tem esses 5 campos abaixo.
+        self.PID_NO = "PID_NO"
+        self.TAG_PIPE = "TAG_PIPE"
+        self.MATERIAL = "MATERIAL"
+        self.PRESSURE_OPER = "PRESSURE_OPER"
+        self.PRESSURE_DESIGN = "PRESSURE_DESIGN"
+        self.TEMPERATURE_DESIGN = "TEMPERATURE_DESIGN"
+        self.TEMPERATURE_OPER = "TEMPERATURE_OPER"
+        self.TYPE = "TYPE"
+        self.SUB_DIV_1 = "SUB_DIV_1"
+        self.SUB_DIV_2 = "SUB_DIV_2"
+        self.SUB_DIV_3 = "SUB_DIV_3"
+        self.REV = "REV"
+
+        # nome dos campos que são usados para importar dos reports no pdms#
+        self.LINE = "LINHA"
+        self.STATUS = ":ABL STATUS DESCRIPTION"
+        self.STATUS_2 = "ABL DESCRIPTION"#não será utilizado
+        self.STATUS_3 = "ABL %"#não será utilizado
+        self.PERSON = ":DESIGN"
+        self.N_ISO_A1 = ":NUMA1"
+        self.LAST_USER = "LAST USER MODIFIED STATUS"
+        self.REF = "REF"#é o nome da linha não a ref do pipe
+        self.num_os_id = Table.TbOsIntranet({'tb_os_num_os': num_os}).id
+        self.person = None
+        self.alternative_name = None
+        self.pipe = None
+        self.date = datetime.now()
+
+    def import_list(self, diretorio):
+
+        list_dir = os_lib.listdir(diretorio)
+        for arc in list_dir:
+            df = pd.read_csv(diretorio + arc, encoding='latin-1', sep=";", header=0, error_bad_lines=False)
+            df = df.fillna(value='NULL')
+            rows = df[[self.PID_NO, self.TAG_PIPE, self.MATERIAL, self.PRESSURE_OPER, self.TEMPERATURE_OPER,
+                       self.TEMPERATURE_DESIGN, self.PRESSURE_DESIGN, self.TYPE, self.SUB_DIV_1, self.SUB_DIV_2,
+                       self.SUB_DIV_3, self.REV]]
+
+            id_os = self.num_os_id
+
+            for index, row in rows.iterrows():
+                data_list = Table.TbListPipe.create_dict(
+                    id_os, row[self.PID_NO], row[self.TAG_PIPE], row[self.MATERIAL],
+                    row[self.TEMPERATURE_OPER], row[self.PRESSURE_OPER], row[self.TEMPERATURE_DESIGN],
+                    row[self.PRESSURE_DESIGN], row[self.TYPE], row[self.REV],'NULL', row[self.SUB_DIV_1],
+                    row[self.SUB_DIV_2], row[self.SUB_DIV_3])
+                table_list_pipe = Table.TbListPipe(data_list)
+                try:
+                    table_list_pipe.create_insert()
+                except:
+                    continue
+
+    def import_reports(self, diretorio):
+        #dirt = "P:\\SEA\\Reports\\OS-2121"
+
+        list_dirt = (sorted(Path(diretorio).iterdir(), key=os_lib.path.getmtime))
+        list_dirt_sort = list()
+        len_dir = len(diretorio) + 1  # faço isso para ordernar o a lista pela data
+        # ordenamento pela data.
+
+        for i in range(len(list_dirt)):
+            try:
+                list_dirt_sort.append(
+                    str(list_dirt[i])[len_dir:])  # list_dirt_sort.append(list_dirt[i].replace("C:\\Planejamento\\", ''))
+            except:
+                continue
+
+        for arc in list_dirt_sort:  # pego a lista que foi ordenada la em cima e faço um for em cima dela
+
+            try:
+                item = arc.split('-')[0]  # faço um split no nome do arquivo para verificar a data que ele foi gerado
+            except:
+                continue
+            arquivo_dict = Table.TbNameArc.create_dict(self.num_os_id, arc)
+            arquivo = Table.TbNameArc(arquivo_dict)
+
+            if (item == 'RELATORIO_TUB') & (not arquivo.id):  # se o arquivo do report é de tubulação e ele ainda não foi inserido no banco então eu insiro
+                print(arc)
+                print(datetime.now())
+                day = (arc.split('-')[-1]).split('.')[0]
+                month = month_string_to_number(arc.split('-')[-2])
+                year = arc.split('-')[-3]
+                date = datetime(int(year), int(month), int(day), 0, 0, 0)
+                date_initial = datetime(2020, 1, 3, 0, 0, 0)
+                if (date > date_initial):
+                    self.date = date
+                    print((diretorio + "\\" + arc))  # "C:\Planejamento\RELATORIO_TUB-STAR-3-2020-Jan-7-.csv" RELATORIO_TUB-STAR-3-2020-Apr-1-
+
+                    df = pd.read_csv((diretorio + "\\" + arc), encoding='latin-1', sep=";", header=0,
+                                     error_bad_lines=False)
+                    try:
+                        mat = df[[self.STATUS, self.LINE, self.N_ISO_A1, self.PERSON, self.LAST_USER,
+                                  self.REF]]  # seleciono so os campos que vou utilizar no arquivo
+                        STT = self.STATUS
+                    except KeyError:
+                        try:
+                            mat = df[[self.STATUS_2, self.LINE, self.N_ISO_A1, self.PERSON, self.LAST_USER, self.REF]]
+                            STT = self.STATUS_2
+                        except KeyError:
+                            try:
+                                mat = df[[self.STATUS_3, self.LINE, self.N_ISO_A1, self.PERSON, self.LAST_USER, self.REF]]
+                                STT = self.STATUS_3
+                            except:
+                                continue
+                    pipe_part_empty = Table.TbPipePart({})
+                    pipe_part_empty.update_status_pipe_zero(self.num_os_id)
+                    for index, row in mat.iterrows():
+                        status = row[STT]  # seleciono o status
+                        try:
+                            N_A1 = str(row[self.N_ISO_A1].translate({ord(i): None for i in '\''}))  # função para tirar possiveis aspas que tenham
+                        except AttributeError:
+                            #arc_error_report(arc.split('.')[0], "/Linha corrompida")
+                            continue
+                        cpf_or_name, verify = Person.initials_to_cpf(row[self.PERSON], row[self.LAST_USER])
+
+                        if not cpf_or_name:
+                            continue
+                        if verify:
+                            self.person = Person(cpf_or_name)
+                        else:
+                            self.alternative_name = cpf_or_name
+                        try:
+                            self.pipe = Pipe(row[self.LINE][1:], self.num_os_id, person=self.person.id, Status=row[STT], Date=self.date, discipline= 'TUBULAÇÃO', num_doc=row[self.N_ISO_A1])
+                            self.pipe.insert()
+
+                        except ValueError:
+                            continue
+                    arquivo.create_insert()
+                        #TAG = line_2_tag(row[LINE], initials_To_name(row[PERSON], row[LAST_USER]), arc, status, date)
+
+        #Select_id_from_os(2121)
+
+if __name__ == "__main__":
+    t =Tubulacao(2121)
+    #t.import_list(r"E:\importacao\\")
+    t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
