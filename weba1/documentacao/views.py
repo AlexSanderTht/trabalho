@@ -14,12 +14,15 @@ from json import loads
 
 
 class RoboDoc(View):
-    @verify_user()
+    @verify_user(tool='RoboDoc')
     def get(self, request):
-        doc = True
+        if request.session.get('user_info')['RoboDoc'] <= 1:
+            doc = True
+        else:
+            doc = False
         return render(request, 'documentacao/robodoc.html', {'doc': doc})
 
-    @verify_user()
+    @verify_user(tool='RoboDoc')
     def post(self, request):
         user_info = request.session.get('user_info')
         path = upload([file for key, file in request.FILES.items()])
@@ -93,7 +96,7 @@ class ListDocDash(View):
 
 
 class RobodocDash(View):
-    @verify_user()
+    @verify_user(tool='RoboDoc')
     def get(self, request):
         dia_inicial, dia_final, os_doc, doc_disc, tipo_doc, description = None, None, None, None, None, None
         tool_data = dashboards_data('Robodoc', os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final, False)
@@ -112,7 +115,7 @@ class RobodocDash(View):
                        'list_func': tool_data['list_func'], 'list_type': tool_data['list_type']}
         return render(request, 'documentacao/robodoc_dashboards.html', dict_values)
 
-    @verify_user()
+    @verify_user(tool='RoboDoc')
     def post(self, request):
         dia_inicial = request.POST.get('dia_inicial')
         dia_final = request.POST.get('dia_final')

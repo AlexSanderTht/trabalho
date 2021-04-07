@@ -6,83 +6,85 @@
 {% block help %}
 {% endblock %}
 {% block main %}
-<div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>ListDoc DashBoards</b></h1>
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4"><b>ListDoc DashBoards</b></h1>
+        </div>
     </div>
-</div>
-<div class="container-fluid">
-    <form action="{% url 'listdoc_dashboards' %}" method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="card mb-4" style="background: #f5f5f5; border: none">
-            <div class="row">
-                <div class="col-6 col-sm-3">
-                    <div class="form-group mb-4" style= "align-items: center; text-align: center;">
-                        <label for="dia-inicial">Data Inicial:</label><br>
-                        <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 40px">
+    <div class="container-fluid">
+        <form action="{% url 'listdoc_dashboards' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="card mb-4" style="background: #f5f5f5; border: none">
+                <div class="row">
+                    <div class="col-6 col-sm-3">
+                        <div class="form-group mb-4" style= "align-items: center; text-align: center;">
+                            <label for="dia-inicial">Data Inicial:</label><br>
+                            <input type="date" id="dia-inicial" name="dia_inicial" style="width: 120px; margin-left: 40px">
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-6 col-sm-3">
-                    <div class="form-group" style= "align-items: center; text-align: center">
-                        <label for="dia-final">Data Final:</label><br>
-                        <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 45px">
+                    <div class="col-6 col-sm-3">
+                        <div class="form-group" style= "align-items: center; text-align: center">
+                            <label for="dia-final">Data Final:</label><br>
+                            <input type="date" id="dia-final" name="dia_final" style="width: 120px; margin-left: 45px">
+                        </div>
                     </div>
-                </div>
-                <br>
-
-                <div class="col-6 col-sm-3">
-                    <div class="form-group"style= "align-items: center; text-align: center;">
-                        <label for="item">  Selecione a Ordem de Serviço: </label>
-                        <select id="item" name="os" class="form-control" style="width: 120px; margin-left: 87px ">
-                            <option value="">Todas</option>
-                            <option value="2120">2120</option>
-                            <option value="2121">2121</option>
-                            <option value="2123">2123</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="col-6 col-sm-3">
                     <br>
-                    <div class="form-group">
-                        <button type="submit" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+
+                    <div class="col-6 col-sm-3">
+                        <div class="form-group"style= "align-items: center; text-align: center;">
+                            <label for="item">  Selecione a Ordem de Serviço: </label>
+                            <select id="item" name="os" class="form-control" style="width: 120px; margin-left: 87px ">
+                                <option value="">Todas</option>
+                                <option value="2120">2120</option>
+                                <option value="2121">2121</option>
+                                <option value="2123">2123</option>
+                            </select>
+                        </div>
                     </div>
-                </div>
 
-            </div>
-        </div>
-    </form>
-    <div class="card mb-4"><!-- inicio Área-->
-        <div class="card-header">
-            <i class="fas fa-chart-area mr-1"></i>
-            Documentos Cadastrados Semanalmente
-        </div>
+                    <div class="col-6 col-sm-3">
+                        <br>
+                        <div class="form-group">
+                            <button type="submit" style="background-color:#ffbe47;" id="bot-anterior"  class="subscribe btn btn-warning  rounded-pill shadow-sm">Consultar</button>
+                        </div>
+                    </div>
 
-        <div class="card-body"><canvas id="myAreaChart" width="100%" height="30"></canvas></div>
-        <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
-    </div><!-- fim Área-->
-    <div class="row">
-        <div class="col-lg-6"><!-- inicio barra-->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-bar mr-1"></i>
-                    Falhas Semanais Encontradas
                 </div>
-                <div class="card-body"><canvas id="myBarChart" width="100%" height="50"></canvas></div>
-                <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
             </div>
-        </div><!-- fim barra-->
-        <div class="col-lg-6"><!-- inicio pizza-->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-pie mr-1"></i>
-                    Número de Documentos por Disciplina
+        </form>
+        <div class="card mb-4"><!-- inicio Área-->
+            <div class="card-header">
+                <i class="fas fa-chart-area mr-1"></i>
+                Documentos Cadastrados Semanalmente
+            </div>
+
+            <div class="card-body"><canvas id="myAreaChart" width="100%" height="30"></canvas></div>
+            <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
+        </div><!-- fim Área-->
+        <div class="row">
+            <div class="col-lg-6"><!-- inicio barra-->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar mr-1"></i>
+                        Falhas Semanais Encontradas
+                    </div>
+                    <div class="card-body"><canvas id="myBarChart" width="100%" height="50"></canvas></div>
+                    <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
                 </div>
-                <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
-                <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
-            </div>
-        </div><!-- fim pizza-->
+            </div><!-- fim barra-->
+            <div class="col-lg-6"><!-- inicio pizza-->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie mr-1"></i>
+                        Número de Documentos por Disciplina
+                    </div>
+                    <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
+                    <div class="card-footer small text-muted">Atualizado em {{ time_now }}</div>
+                </div>
+            </div><!-- fim pizza-->
+        </div>
     </div>
 </div>
 {% endblock %}
