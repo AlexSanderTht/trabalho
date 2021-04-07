@@ -3,7 +3,7 @@ from .views import (a1pro, a1pro_list_options, a1pro_select_insert, a1pro_exclud
                    a1pro_import_file)
 
 urlpatterns = [
-    path('a1pro', a1pro, name='a1pro'),
+    path('a1pro/', a1pro, name='a1pro'),
     path('a1pro/list_options', a1pro_list_options, name='list_options'),
     path('a1pro/select_insert', a1pro_select_insert, name='select_insert'),
     path('a1pro/exclude', a1pro_exclude, name='exclude'),
