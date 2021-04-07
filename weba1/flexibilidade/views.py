@@ -301,7 +301,6 @@ class A1FlexUploadModelo(View):
                         form.fields['image'].widget = forms.HiddenInput()
                         return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
                     elif (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)):
-                        print("4");
                         form.save()
                         Substituir = form.cleaned_data['substituir']
                         if (Substituir == "Sim"):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
@@ -344,7 +343,6 @@ class A1FlexUploadModelo(View):
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
                             task_id = TSK.task_id
-                            print("5");
                         return render(request, 'flexibilidade/a1flx_upload_modelo_finalizado.html',
                                           {'form': form, 'task_id': task_id, "os": form.cleaned_data['os'], "sistema" : form.cleaned_data['sistema'],
                                                               "revisao" : form.cleaned_data['revisao'],})
