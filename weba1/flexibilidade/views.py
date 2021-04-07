@@ -16,10 +16,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 # PROPOSTA 01
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def get(self, requests):
-        user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
+        #user_info = verify_user(requests)
+        #if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_vao.html')
+        return render(requests, 'flexibilidade/calc_vao.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -43,10 +43,10 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         self.dict_input = {'diametros': list_diametro, 'materiais': list_mat, 'schs': list_sch, 'fluidos': list_fluido}
 
     def get(self, requests):
-        user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
+        #user_info = verify_user(requests)
+        #if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_lira.html', {'dados_input': self.dict_input})
+        return render(requests, 'flexibilidade/calc_lira.html', {'dados_input': self.dict_input})
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -64,10 +64,10 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     def get(self, requests):
-        user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
+        #user_info = verify_user(requests)
+        #if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_rigidez.html')
+        return render(requests, 'flexibilidade/calc_rigidez.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -104,10 +104,9 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
     def __init__(self):
-        self.list_mat = ['AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)',
-                         'AÇO INOX (309, 310, 315, XM-19)',
-                         'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)', 'SMO 254', 'A355 gr. P91',
-                         'A335 gr. P11/P22']
+        self.list_mat = ['AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)', 'A335 gr. P11/P22',
+                         'AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)',
+                         'SMO 254', 'A355 gr. P91']
 
     def get(self, requests):
         user_info = verify_user(requests)
