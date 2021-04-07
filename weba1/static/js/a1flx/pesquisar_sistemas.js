@@ -24,7 +24,7 @@ document.getElementById("BotaoPesquisar").onclick = function ()
             HtmlPesquisa += '<td>'  + Sist.sistema + '</td > '
             HtmlPesquisa += " <td>" + Sist.os + " </td >";
             HtmlPesquisa += " <td>" + Sist.revisão + " </td >";
-            HtmlPesquisa += '<td> <button value="Pesquisar" style="width: 100%" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location.href=' + "'/DetalhesSistema/" + Sist.os + '/' + Sist.sistema + '/'+Sist.revisão+ "'" + '">Acessar</button>' + " </td >";
+            HtmlPesquisa += '<td> <button value="Pesquisar" style="width: 100%" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location.href=' + "'/app/flexibilidade/DetalhesSistema/" + Sist.os + '/' + Sist.sistema + '/'+Sist.revisão+ "'" + '">Acessar</button>' + " </td >";
             HtmlPesquisa += "</tr >";
         })
         HtmlPesquisa += "</table>";
@@ -32,3 +32,4 @@ document.getElementById("BotaoPesquisar").onclick = function ()
     };
     request.send();
 };
+

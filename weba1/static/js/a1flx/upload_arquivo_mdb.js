@@ -1,4 +1,8 @@
+window.onload = function() {
+$.noConflict();
+$('#id_image').attr('accept', ".mdb");
 
+};
 
 
 const uploadForm = document.getElementById("upload-form")
@@ -19,7 +23,7 @@ const csrf = document.getElementsByName("csrfmiddlewaretoken")
 
 //console.log(csrf)
 
-$('#id_image').attr('accept', ".mdb");
+
 input.classList.add("subscribe"); //btn btn-warning  rounded-pill shadow-sm");
 input.classList.add("btn");
 input.classList.add("btn-warning");
@@ -83,7 +87,7 @@ input.addEventListener('change', ()=> {
             return xhr
         },
 
-        success: function(response){
+        done: function(response){
 
             alertBox.innerHTML = `<div class="alert alert-success" role="alert">
                                         Arquivo carregado com sucesso
@@ -92,7 +96,7 @@ input.addEventListener('change', ()=> {
 
 
         },
-        error: function(error){
+        fail: function(error){
             console.log(error)
             alertBox.innerHTML = `<div class="alert alert-danger" role="alert">
            Algo de errado aconteceu

@@ -1,51 +1,133 @@
-{% block analise_cilidrica %}
-<B><h3 class="display-7"> Análise Cilíndrica </h3></B>
-<div id="os-alert" class="time-trans"></div>
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>Tela de Controle - Proposta 02</title>
+{% endblock %}
+{% block help %}
+    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+    <br><br>
+    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+    <br><br>
+    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+    <br><br>
+    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+    <br><br>
+    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+    <br><br>
+    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+    <br><br>
+    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+    <br><br>
+    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+{% endblock %}
+{% block main %}
+<!-- For demo purpose -->
+<div class="row mb-4">
+  <div class="col-lg-8 mx-auto text-center">
+    <h1 class="display-4"><b>A1 Rigidez - Cálculos de Rigide</b></h1>
+  </div>
+</div>
+<!-- End -->
 
-    <div class="row"  ><!-- dentro do area-->
+<div class="row">
+  <div class="col-lg-12 mx-auto">
+    <div class="bg-white rounded-lg shadow-sm p-5">
 
-        <div style="border-right: 2px solid rgb(161, 158, 158);  padding-right: 5px;">
+      <!-- Credit card form content -->
+      <div class="tab-content row">
 
-            <div>
-                <div class="col-sm-8" style="float: left;">
-                <div class="form-group mb-4">
-                    <td data-toggle="tooltip" title="Inserir codigo ">Diâmetro Equipamento ( ∅ S)
+        <!-- credit card info-->
+        <div id="nav-tab-card" class="tab-pane fade show active col-12">
 
-                    <input type="text" required class="form-control" id="dia_equi" >
-                    </td>
+          <div>
+            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+                {% csrf_token %}
+            </form>
+          </div>
+
+          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-6">
+                  <!-- Campo 1-->
+                  <!-- linha 1-->
+                  <div class="form-group col-6">
+                      <div class="col-12">
+                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      </div>
+                      <label class="col-12 col-form-label">Diâmetro Equipamento (∅ S)</label>
+                        
+                        
+                  </div>
+                  <!-- linha 2 -->
+                  <div class="form-group col-4">
+                      <label for="temperatura">Espessura do Equipamento (T):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 3 -->
+                  <div class="form-group col-12">
+                      <label for="temperatura">Diâmetro do Bocal (∅ N):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 4 -->
+                  <div class="form-group col-12">
+                      <label for="temperatura">Espessura do Bocal (t):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 5 -->
+                  <div class="form-group col-12">
+                      <label for="temperatura">Distância até o reforço (M):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 6 -->
+                  <div class="form-group col-12">
+                      <label for="temperatura">Distância até o reforço oposto (N):</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                  </div>
+                  <!-- linha 7 -->
+                  <div class="form-group col-6">
+                      <label for="espessuraiso">Módulo de Elasticidade do Material:</label>
+                      <input class="form-control" type="text" id="espessuraiso" placeholder="Espessura em mm">
+                  </div>
+                <!-- Campo 2-->
+                <div class="col-8">
+                    <div class="row">
+                         <div class="form-group marcador col-12">
+                            <div class="dropdown">
+                                <div align="right">
+                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Hipóteses e considerações
+                                    </button>
+                                     
+                                </div>
+                            </div>
+                            <div>
+                                <br><br> <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> 
+                                <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="height: 70px">
+                            </div>
+                        </div>
+                    </div>
                 </div>
+                <br>
+                <!--Fim do campo 2-->
+              <div class="col-12">
+                <div align="right">
+                    <div class="col-4">
+                      <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Vão </button>
+                      <br>
+                    </div>
                 </div>
+              </div>
             </div>
+          </form>
+          <!-- barra de progresso -->
 
-            <div class="col-sm-12" style="float: left;">
-                <div class="form-group mb-4">
-
-                    <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-
-                    <input type="text"  required class="form-control" id="area-desc" >
-                    </td>
-                </div>
-            </div>
         </div>
-
-        <div >
-            <div class="col-sm-9" style="float: left;">
-                <div class="form-group mb-4">
-                        <td  for="area-type">
-                            Áreas Cadastradas
-                        <input type="text" list="area-type-list" id="area-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                        <datalist id="area-type-list">
-                        </datalist>
-
-                    </td>
-
-                </div>
-            </div>
-        </div>
-
-
+        <!-- End -->
+        <!-- End -->
+      </div>
+      <!-- End -->
     </div>
-
-
+  </div>
 </div>
 {% endblock %}

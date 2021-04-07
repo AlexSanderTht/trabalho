@@ -163,9 +163,9 @@ class TbWorkSystemFlex(models.Model):
         db_table = 'tb_work_system_flex'
 
 
-# Classes da flexibilidade - Proposta 03
+######### Classes da flexibilidade - Proposta 03
 class Upload(models.Model):
-    image = models.FileField(upload_to='mdb', blank=True)
+    image = models.FileField(upload_to='a1flx', blank=True)
     os = models.CharField(max_length=50)
     sistema = models.CharField(max_length=50)
     revisao = models.CharField(max_length=50)
@@ -1335,3 +1335,15 @@ class Efmigrationshistory(models.Model):
         app_label = 'flexibilidade'
         managed = True
         db_table = '__EFMigrationsHistory'
+
+
+class TbAdmissiveismaximossuporte(models.Model):
+    id = models.AutoField(db_column='Id', primary_key=True)  # Field name made lowercase.
+    diametro = models.FloatField(db_column='Diametro', blank=True, null=True)  # Field name made lowercase.
+    maximoforca = models.FloatField(db_column='MaximoForca', blank=True, null=True)  # Field name made lowercase.
+    maximomomento = models.FloatField(db_column='MaximoMomento', blank=True, null=True)  # Field name made lowercase.
+
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = False
+        db_table = 'tb_admissiveismaximossuporte'

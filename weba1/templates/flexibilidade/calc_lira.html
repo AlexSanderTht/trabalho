@@ -1,122 +1,154 @@
-{% block cadastro_os %}
-<B><h3 class="display-7"> Cadastro de OS</h3></B>
-<div id="os-alert" class="time-trans">
+{% extends '../base.html' %}
+{% load static %}
+{% block head %}
+<title>Calculos de Liras - Proposta 01</title>
+{% endblock %}
+{% block help %}
+    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+    <br><br>
+    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+    <br><br>
+    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+    <br><br>
+    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+    <br><br>
+    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+    <br><br>
+    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+    <br><br>
+    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+    <br><br>
+    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+{% endblock %}
+{% block main %}
+<!-- For demo purpose -->
+<div class="row mb-4">
+  <div class="col-lg-8 mx-auto text-center">
+    <h1 class="display-4"><b>A1 Liras - Calculos de Liras</b></h1>
+  </div>
 </div>
+<!-- End -->
+
+<div class="row">
+  <div class="col-lg-12 mx-auto">
+    <div class="bg-white rounded-lg shadow-sm p-5">
 
 
-<div class="row"  ><!-- dentro do cadastra_os-->
-    
+      <!-- Credit card form content -->
+      <div class="tab-content row">
 
+        <!-- credit card info-->
+        <div id="nav-tab-card" class="tab-pane fade show active col-12">
 
-    <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:25px; ">
-        <div>
+          <div>
+            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+                {% csrf_token %}
+            </form>
+          </div>
 
-            <div class="col-sm-7" style="float: left;">
-            <div class="form-group mb-4">
-
-                
-                <td data-toggle="tooltip" title="Inserir número da os"  >Número
-
-                <input type="text" id="os-num" required class="form-control" style="width:80%;" >
-            </td>
-            </div>
-            </div>
-
-
-            <div class="col-sm-4" style="float: left;">
-            <div class="form-group ">
-
-                <td placeholder="Digite aqui" data-toggle="tooltip"> Separador
-                <i class="fa fa-question-circle"  title="Inserir o Caracter que  separa o TAG do motor"></i>
-                <input type="text" required class="form-control" id="os-sep"  >
-                </td>
-
-            </div>
-            </div>
-            <div style="clear: both;"></div>
-
+          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-lg-3">
+                  <!-- Campo 1-->
+                  <!-- linha 1-->
+                  <div class="row">
+                    <div class="form-group col-12">
+                      <label for="temperatura">Temperatura</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                    </div>
+                    <div class="form-group col-12">
+                          <label for="diametro">Material</label>
+                        <select class="form-control bg-gray" id="diametro" readonly>
+                            <option>A312 TP 304L</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-12">
+                          <label for="diametro">NPS</label>
+                        <select class="form-control bg-gray" id="diametro" readonly>
+                            <option>10</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-12">
+                          <label for="sch">SCH</label>
+                        <select class="form-control bg-gray" id="sch" readonly>
+                            <option>20</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-12">
+                      <label for="temperatura">Comprimento do trecho</label>
+                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em metros">
+                    </div>
+                  </div>
+                </div>
+                <!-- fim da linha 1 -->  
+                <!-- linha 2 -->  
+                <div class="col-9">
+                      <div class="row">
+                           <div class="form-group marcador col-12">
+                              <div>
+                                <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                <div align="right">
+                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Informações adicionais
+                                    </button>
+                                      <div class="dropdown-menu dropdown-menu-right p-0">
+                                        <div class="p-0 shadow-lg m-0">
+                                          <div class="form-group col-12">
+                                            <label for="vao_sup">Vão entre Suportes</label>
+                                            <input class="form-control" type="text" id="suportes" placeholder="Valor em metros">
+                                          </div>
+                                          <div class="form-group col-12">
+                                            <label for="num_ap">Número de apoios</label>
+                                            <input class="form-control" type="text" id="apoio" placeholder="Digite o número">
+                                          </div>
+                                          <div class="form-group col-12">
+                                            <label for="carga_ap">Carga estimada em cada apoio</label>
+                                            <input class="form-control" type="text" id="carga apoio" placeholder="Carga em N">
+                                          </div>
+                                          <div class="form-group col-12 m-0">
+                                            <label for="carga_anc">Carga estimada na ancoragem</label>
+                                            <input class="form-control" type="text" id="carga ancoragem" placeholder="Carga em N"><br>
+                                          </div>
+                                        </div> 
+                                      </div>
+                                </div>
+                                <div class="row mb-5" >
+                                  <div align="center" class="col-12">
+                                    <img class="position-relative " src="{% static 'a1_flex_images\a1_lira_img.png' %}" >
+                                  </div>
+                                      <div align="center" class="col-2 m-2">
+                                        <input class="form-control" type="text"  placeholder="W">
+                                      </div>
+                                      <div class=" align-middle col-2">
+                                        <input class="form-control" type="text"  placeholder="H">
+                                      </div>
+                                      <div class="align-bottom col-2">
+                                        <input class="form-control" type="text" placeholder="L">
+                                      </div>
+                                </div>
+                                <!--fim do bloco de imagem-->
+                              </div>
+                           </div>
+                      </div>
+                </div>
+                <!--fim da linha 2-->
+                <div class="col-12">
+                <div align="center">
+                    <div class="col-8">
+                      <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Lira</button>
+                      <br>
+                    </div>
+                </div>
+              </div>
+          </form>
+          <!-- barra de progresso -->
 
         </div>
-
-
-        <div class="col-sm-11">
-            <div class="form-group mb-4">
-
-                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Cliente
-
-                <input type="text"  required class="form-control" id="os-client" style="width:100%;" >
-            </td>
-            </div>
-        </div>
-
-
-        <div class="col-sm-11" >
-            <div class="form-group mb-4">
-
-                <td placeholder="Digite aqui" data-toggle=""  title="Inserir o projeto">Projeto
-
-                <input type="text" required class="form-control" id="os-project" >
-            </td>
-            </div>
-        </div>
-
-        <div>
-            <div class="col-sm-7" style="float: left;">
-            <div class="form-group mb-4">
-
-                <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">N° Projeto
-
-                <input type="text" required class="form-control" id="os-project-num" >
-            </td>
-            </div>
-            </div>
-
-            <div class="col-sm-4" style="float: left;">
-            <div class="form-group mb-4">
-
-                <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Sigla Cliente
-
-                <input type="text" required class="form-control" id="os-client-initials" >
-            </td>
-            </div>
-            </div>
-            <div style="clear: both;"></div>
-        </div>
-
-        <div class="col-sm-11">
-        <div class="form-group mb-4">
-
-            <td placeholder="Digite aqui"   data-toggle="" title="Inserir unidade fabril">Unid. Fabril
-
-            <input type="text" required class="form-control" id="os-unid-fabril" >
-        </td>
-        </div>
-        </div>
-
-        <div class="col-sm-11">
-        <div class="form-group mb-4">
-            <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Pasta da O.S
-                <input type="text" required class="form-control" id="os-path" >
-            </td>
-        </div>
-        </div>
-
+        <!-- End -->
+        <!-- End -->
+      </div>
+      <!-- End -->
     </div>
-
-    <div>
-        <div class="col-sm-9" style="float: left;">
-            <div class="form-group mb-4">
-                    <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
-                    <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                    <datalist id="os-type-list">
-                    </datalist>
-            </label>
-
-            </div>
-        </div>
-    </div>
-    <br>
-    <br>
-
+  </div>
 </div>
 {% endblock %}

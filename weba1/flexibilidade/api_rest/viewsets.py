@@ -1,6 +1,7 @@
 from rest_framework import viewsets
 from .serialisers import *
 from ..models import *
+from django.db.models import Q
 from rest_framework import generics
 
 class InfoImportsViewSet(viewsets.ModelViewSet):
@@ -8,7 +9,6 @@ class InfoImportsViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
-        # print('OS:|',OS,'| Sistema:|',Sistema,'|')
 
         if(OS == '*' and Sistema == '*'):
             queryset = Infoimports.objects.all()
@@ -23,13 +23,53 @@ class InfoImportsViewSet(viewsets.ModelViewSet):
             queryset = Infoimports.objects.filter(os__contains=OS).filter(sistema__contains=Sistema)
             return queryset
 
+class PesquisarLinha(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        Linha = self.request.query_params.get('linha')
+
+        if(Linha == '*'):
+            queryset = Infoimports.objects.all()
+            return queryset
+        else:
+            Linhas = IbelData.objects.filter(line_no__contains=Linha)
+            Linhas = [x.ddsid for x in Linhas]
+            LinhasIDUnico = sorted(list(dict.fromkeys(Linhas)))
+            queryset = []
+            for id in LinhasIDUnico:
+                infoimp = Infoimports.objects.filter(id=id.id)[0]
+                queryset.append(infoimp)
+
+            return queryset
+
+class PesquisarSuporte(viewsets.ModelViewSet):
+    serializer_class = InfoImportsSerializer
+    def get_queryset(self):
+        Suporte = self.request.query_params.get('suporte')
+
+        if(Suporte == '*'):
+            queryset = Infoimports.objects.all()
+            return queryset
+        else:
+            query = Q(from_node_name__contains=Suporte)
+            query.add(Q(to_node_name__contains=Suporte), Q.OR)
+            LinhasTot = IbelData.objects.filter(query)
+            print(LinhasTot)
+            Linhas = [x.ddsid for x in LinhasTot]
+            LinhasIDUnico = list(dict.fromkeys(Linhas))
+            queryset = []
+            for id in LinhasIDUnico:
+                infoimp = Infoimports.objects.filter(id=id.id)[0]
+                queryset.append(infoimp)
+
+            return queryset
+
 class ProcurarSistemaViewSet(viewsets.ModelViewSet):
     serializer_class = InfoImportsSerializer
     def get_queryset(self):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        # print('OS:|',OS,'| Sistema:|',Sistema,'|')
         queryset = Infoimports.objects.filter(os=OS).filter(sistema=Sistema).filter(revisão=Revisao)
         return queryset
 
@@ -39,15 +79,12 @@ class PesquisarCasosCarga(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = OutputStress.objects.filter(ddsid=InfoImportSelecionado.id)
         listacases = []
         for x in queryset:
             if(( {'case': x.case} in listacases)==False):
                 listacases.append({'case': x.case})
-        #print(listacases)
         return listacases
 
 class RetornarOutputStresses(viewsets.ModelViewSet):
@@ -56,9 +93,7 @@ class RetornarOutputStresses(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = OutputStress.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
     
@@ -68,9 +103,7 @@ class RetornarOutputDisplacements(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = OutputDisplacements.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -80,9 +113,7 @@ class RetornarOutputRestraints(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = OutputRestraints.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -92,9 +123,7 @@ class RetornarInputRestraints(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = InputRestraints.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -104,9 +133,7 @@ class RetornarRestraintTypes(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = RestraintTypes.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -116,9 +143,7 @@ class RetornarOutputRestraintsSummary(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = OutputRestraintsSummary.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -128,9 +153,7 @@ class RetornarIbelData(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = IbelData.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -140,9 +163,7 @@ class RetornarRigids(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = InputRigids.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -152,9 +173,7 @@ class RetornarWRC297(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = InputNozzlesWrc297.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -164,9 +183,7 @@ class RetornarSifTees(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = InputSiftees.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -176,9 +193,7 @@ class RetornarSifTeesTypes(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = SifOrTeeType.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -188,9 +203,7 @@ class RetornarUnits(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = InputUnits.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -200,9 +213,7 @@ class RetornarEXPJoint(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = InputExpjt.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -212,9 +223,7 @@ class RetornarInputHangers(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = InputHangers.objects.filter(ddsid=InfoImportSelecionado.id)
         return queryset
 
@@ -224,8 +233,62 @@ class RetornarOutputHangers(viewsets.ModelViewSet):
         OS = self.request.query_params.get('os')
         Sistema = self.request.query_params.get('sistema')
         Revisao = self.request.query_params.get('revisao')
-        #print('OS:|',OS,'| Sistema:|',Sistema,'| Revisão: ', Revisao )
         InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
-        #print(InfoImportSelecionado.id)
         queryset = OutputHangers.objects.filter(ddsid=InfoImportSelecionado.id)
+        return queryset
+
+class RetornarInputBends(viewsets.ModelViewSet):
+    serializer_class = InputBendsSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        Sistema = self.request.query_params.get('sistema')
+        Revisao = self.request.query_params.get('revisao')
+        InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
+        queryset = InputBends.objects.filter(ddsid=InfoImportSelecionado.id)
+        return queryset
+
+class RetornarInputDisplacements(viewsets.ModelViewSet):
+    serializer_class = InputDisplmntSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        Sistema = self.request.query_params.get('sistema')
+        Revisao = self.request.query_params.get('revisao')
+        InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
+        queryset = InputDisplmnt.objects.filter(ddsid=InfoImportSelecionado.id)
+        return queryset
+
+class RetornarInputReducers(viewsets.ModelViewSet):
+    serializer_class = InputReducersSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        Sistema = self.request.query_params.get('sistema')
+        Revisao = self.request.query_params.get('revisao')
+        InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
+        queryset = InputReducers.objects.filter(ddsid=InfoImportSelecionado.id)
+        return queryset
+
+class RetornarNodalCoordinates(viewsets.ModelViewSet):
+    serializer_class = InputNodalCoordinatesSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        Sistema = self.request.query_params.get('sistema')
+        Revisao = self.request.query_params.get('revisao')
+        InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
+        queryset = InputNodalCoordinates.objects.filter(ddsid=InfoImportSelecionado.id)
+        return queryset
+
+class RetornarRigids(viewsets.ModelViewSet):
+    serializer_class = InputRigidsSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        Sistema = self.request.query_params.get('sistema')
+        Revisao = self.request.query_params.get('revisao')
+        InfoImportSelecionado = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Revisao)[0]
+        queryset = InputRigids.objects.filter(ddsid=InfoImportSelecionado.id)
+        return queryset
+
+class RetornarAdmissiveisMaximos(viewsets.ModelViewSet):
+    serializer_class = EsforcosAdmissiveisSerializer
+    def get_queryset(self):
+        queryset = TbAdmissiveismaximossuporte.objects.all()
         return queryset

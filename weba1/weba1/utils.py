@@ -7,9 +7,13 @@ from ldap3 import Server, Connection
 from pyodbc import connect
 from django_celery_results.models import TaskResult
 from pandas import DataFrame
+<<<<<<< HEAD
 
 from a1hub.utils import create_path, get_tool_access
 
+=======
+from a1hub.utils import create_path
+>>>>>>> a1_flex_0.4.0
 
 def upload(path):
     """
