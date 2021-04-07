@@ -73,7 +73,7 @@ class A1Hub(Task):
         else: # Se não veio gestor no argumento, retorna dicionário com todos
             self.list_rel = [{g: [(p[0], p[2]) for p in cons if p[1] == g]} for g in gestores]  # Lista das pessoas por gestor
         self.dict_nomes = {nome[1]: nome[0] for nome in self.query_intra("SELECT tb_cg_nome,tb_cg_id FROM db_intranet.tb_cadastro_geral")} # Dicionário com nomes no valor e id na chave
-        self.rel_uid = {n[1]: n[0] for n in self.query_intra("SELECT tb_cg_id,tb_cg_id_login FROM db_intranet.tb_cadastro_geral")} # Variável de relação entre ID
+        self.rel_uid = {n[1]: n[0] for n in self.query_intra("SELECT tb_cg_id,tb_cg_iniciais FROM db_intranet.tb_cadastro_geral WHERE tb_cg_iniciais <> ''")} # Variável de relação entre ID
         self.dict_os = {os[0]: os[1] for os in self.query_intra("SELECT tb_os_id,tb_os_num_os FROM db_intranet.tb_os")} # Recebe todos os IDs de OS e suas OSs e cria dicionário das OSs
         self.dict_g = {g: self.dict_nomes[g] for g in gestores}  # Dicionário dos gestores id é chave e nome valor
 
