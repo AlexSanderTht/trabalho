@@ -880,8 +880,8 @@ class Robodoc(ProgressTask):
 
         Parameters
         ----------
-        user : tuple
-            Tupla contendo (usuario, Nome usuario, grupo).
+        user : dict
+            Dicionário contendo as informações do usuário como username, name e initials
 
         Returns
         -------
@@ -896,7 +896,7 @@ class Robodoc(ProgressTask):
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         if list_docs:
             # Inicia o relatório no banco de dados.
-            report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
+            report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user['username'],
                                    f'verify {self.tipo_doc}')
             # Faz a verificação em cada documento.
             if auto_check:
@@ -1050,13 +1050,13 @@ class Robodoc(ProgressTask):
 
         Parameters
         ----------
-        user : tuple
-            Tupla contendo (usuario, Nome Usuario, grupo ao qual pertence).
+        user : dict
+            Dicionário contendo as informações do usuário como username, name e initials
         observation: str
             Observação que será inserida no greendocs.
 
         """
-        report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user[0],
+        report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user['username'],
                                f'upload {self.tipo_doc}')
         if not self.path:
             raise Exception('Erro 14: Pasta não foi informada')
@@ -1158,7 +1158,7 @@ class Robodoc(ProgressTask):
                         if not request1.ok:
                             raise Exception('Erro 15: Falha ao alterar o fluxo.')
                         # Verifica se o documento já foi finalizado para subir revisão
-                        campos = f'"Usuario_elaborador":"{user[1]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
+                        campos = f'"Usuario_elaborador":"{user["name"]}", "Entrega_realizada":"{strftime("%d/%m/%Y %H:%M:%S")}", "Observacao":"{observation}"'
                         if nome_atividade in atividades[2:]:
                             #Cria nova revisão.
                             url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
@@ -1217,7 +1217,7 @@ class Robodoc(ProgressTask):
         if report_list:
             report_list = ('Olá!<br><br>' 'Segue abaixo os documentos que acusaram <b>erro</b> na tentativa de envio, ' 
                            'favor entrar em contato com a documentação para regularizar.<br><br>') + report_list
-            self.robodoc_emails(report_list, [f'{user[0]}@a1.ind.br', 'documentos@a1.ind.br'],
+            self.robodoc_emails(report_list, [f'{user["username"]}@a1.ind.br', 'documentos@a1.ind.br'],
                                 '[RoboDoc] Erro no envio de documentos')
         ratio_ok /= tam
         ratio_error /= tam
