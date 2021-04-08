@@ -149,7 +149,7 @@ class TbCells(models.Model):
     """
     cells_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
     cells_atributo = models.CharField(max_length=50)  # Atributo daquele campo em questão
-    cells_plan = models.CharField(max_length=60)  # planilha em questão, que foi mapeada
+    cells_plan = models.CharField(max_length=250)  # caminho da planilha em questão, que foi mapeada
     cells_cel = models.CharField(max_length=10)  # Posição da célula com o atriguto destacado
 
 
