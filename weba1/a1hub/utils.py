@@ -233,6 +233,6 @@ class ProgressTask(Task):
             self.update_progress(i, f'Aguarde {self.sleep_duration * (self.total - i)} segundos')
         return 'Done'
 
-@shared_task(bind=True, base=ProgressTask, name='weba1.models.sleeping')
+@shared_task(bind=True, base=ProgressTask, name='a1hub.utils.sleeping')
 def task_sleeping(self, *args, **kwargs):
     return self.sleeping()

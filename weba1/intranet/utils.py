@@ -2,6 +2,7 @@ from intranet.models import TbCadastroGeral
 from a1hub.models import TbPerson
 from django.db.models import Q
 
+
 class Person:
 
 
