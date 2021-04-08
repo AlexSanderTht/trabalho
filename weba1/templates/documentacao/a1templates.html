@@ -205,52 +205,18 @@
     <br>
     <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
     <br>
-    <div class="container testimonial-group" style="margin-left: 2px; margin-right: 10px">
-        <div class="row" id="zoom_area" style="width:87vw; height: 80vh; alignment: center">
-            <div style="padding:10px;">
-                <!--Recebe o caminho da imagem no servidor -->
-                <div id="image-gallery">
-                    <div class="image-container">
-                        <img id="cropbox1" src="{{ image }}"></img>
-                    </div>
-                </div>
-            </div>
+    <!--
+    <div class="container testimonial-group" style="width:82vw; height: 50vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: scroll">
+    </div>
+    -->
+    <div class="container testimonial-group" style="width:82vw; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: scroll">
+        <div id="image-gallery">
+            <img id="cropbox1" src="{{ image }}">
         </div>
     </div>
-    <br>
-    <br>
-    <table id="myTable" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460">
 
-        <thead>
-          <tr>
-            <th>Atributo</th>
-            <th>Corte Atual</th>
-            <th>Adicionar Atributo</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <select id="ex1" name="campos" class="form-control" style="width: 200px; height: 60px; alignment: center" required>
-                {% for campo in campos%}
-                    <option value={{ campo }}>{{ campo }}</option>
-                {% endfor %}
-              </select>
-            </td>
-            <td>
-              <div id = "prev" style="overflow: hidden; width: 200px; height: 200px;">
-                <img id="preview" src="{{ image }}">
-              </div>
-            </td>
-            <td>
-              <button class="btn btn-outline-success" id="addrow" class="addnew" onclick="create_new_row()" style="width: 120px"> Add </button>
-            </td>
-          </tr>
-        </tbody>
-    </table>
     <br>
-    <br>
+    <table id="crop_table" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460"></table>
     <br>
     <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
     <br>
@@ -287,73 +253,133 @@
         <br>
     </div>
 
+
     <script>
         var campos = [];
         var num_campo = [];
         var dict_cords = {}; // Dicionário com as coordenadas
         var coords = []; /* Variável em lista que armazena as coordenadas */
-        var list_crops = [];
-        scalex = 1;
-        scaley = 1;
+        var prev_crop = 0;  //Variável com o índice da última linha do crop
+        var aux_crop = 0;
+        let table = document.getElementById('crop_table');
+        var options = '';
+        var img_path = "{{ image|safe }}";
+
+        table.insertAdjacentHTML('afterbegin',`<thead>
+                                                  <tr>
+                                                    <th style="text-align: center">Atributo</th>
+                                                    <th style="text-align: center">Área selecionada</th>
+                                                    <th style="text-align: center">Adicionar Atributo</th>
+                                                  </tr>
+                                                </thead>`);
+
         //var size = []; // Tamanho do crop atual
         {% for x in campos %}
             campos.push("{{ x }}"); // Popula lista de campos
         {% endfor %}
 
-        function create_new_row(){
-            if(coords){
-                dict_cords[$('#ex1').val()] = coords;//[$('#x').val(), $('#y').val(), $('#x2').val(), $('#y2').val()];
-                list_crops.push()
-                console.log(dict_cords);
+        // Cria opções da combobox
+        for(campo in campos) { options += `<option value=${campos[campo]}>${campos[campo]}</option>`; }
+
+        function make_crop(btn_id){
+            if (Object.keys(dict_cords).includes($(`#campos_${btn_id.split('_')[1]}`).val())) {
+                dict_cords[$(`#campos_${btn_id.split('_')[1]}`).val()] = coords; //Recria chave com novas coords
+                aux_crop = prev_crop;
+                prev_crop = btn_id.split('_')[1];
+                updateCoords(coords); // Altera a figura recordata da linha em questão
+                prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
+            } else { // Incrementa e cria mais uma linha
+                prev_crop += 1;
+                dict_cords[$(`#campos_${prev_crop-1}`).val()] = coords;
+                cria_linha(); // Cria uma linha após acrescentar os dados à lista
             }
         }
 
-        function create_crop_box(){
+        function cria_crop_box(){
             // for sample 1
             myJcrop = $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
-                            aspectRatio: 0,
-                            zoomable: true,
-                            onChange: updateCoords,
-                            onSelect: updateCoords
+                          aspectRatio: 0, // Permite independência entre tamanho x e y
+                          zoomable: true,
+                          // Basic Settings
+                          allowSelect: true,
+                          allowMove: true,
+                          allowResize: true,
+                          trackDocument: true,
+                          // Styling Options
+                          baseClass: 'jcrop',
+                          addClass: null,
+                          bgColor: 'black',
+                          bgOpacity: 0.6,
+                          bgFade: false,
+                          borderOpacity: 0.4,
+                          handleOpacity: 0.5,
+
+                          // Callbacks / Event Handlers
+                          onClick: function () {
+                                console.log('Clicked');
+                          },
+                          onChange: updateCoords,
+                          onSelect: updateCoords
                         });
-        };
+        }
 
         function updateCoords(c) {
-            $('#x').val(c.x);
-            $('#y').val(c.y);
-            $('#w').val(c.w);
-            $('#h').val(c.h);
-            $('#x2').val(c.x2);
-            $('#y2').val(c.y2);
-            coords = [c.x,c.y,c.x2,c.y2]; // Alimenta a lista de coordenadas
+                coords = [c.x,c.y,c.x2,c.y2]; // Alimenta a lista de coordenadas
+                $(`#prev_${prev_crop}`).width(c.w);
+                $(`#prev_${prev_crop}`).height(c.h);
 
-            var wd = $("#cropbox1").width();//3309;
-            var ht = $("#cropbox1").height();//2339;
-            $('#prev').width(c.w);
-            $('#prev').height(c.h);
+                var wd = $("#cropbox1").width();//3309;
+                var ht = $("#cropbox1").height();//2339;
 
-            $('#preview').css({
-                width: wd + 'px',
-                height: ht + 'px',
-                marginLeft: '-' + c.x + 'px',
-                marginTop: '-' + c.y + 'px'
-            });
-
+                $(`#preview_${prev_crop}`).css({
+                    width: wd + 'px',
+                    height: ht + 'px',
+                    marginLeft: '-' + c.x + 'px',
+                    marginTop: '-' + c.y + 'px'
+                });
         };
+
+
+        function cria_linha() {
+            var row = table.insertRow(-1); // Acrescenta ao FINAL da tabela novas linhas
+            row.id = `row_view_${prev_crop}`;
+            for (let i = 0; i < 3; i++) {
+                var cell_i = row.insertCell(i);
+                if (i == 0) { // Combobox com o dado em questão
+                    cell_i.id = `cell_sel_${prev_crop}`;
+                    cell_i.innerHTML = `<select id="campos_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${options}</select>`;
+                    cell_i.style.width = '15vw';
+                } else if (i == 1) { // Preview da imagem em questão, TODO alinhar ao centro da célula a imagem ou div abaixo
+                    cell_i.innerHTML = `<div id = "prev_${prev_crop}" style="overflow: hidden; width: 200px; height: 100px">
+                                            <img id="preview_${prev_crop}" src="${img_path}">
+                                        </div>`;
+                    cell_i.id = `cell_prev_${prev_crop}`;
+                    cell_i.style.width = '70vw';
+                    cell_i.className = "centered";
+                } else { // Botão de acrescentar linha
+                    cell_i.id = `cell_btn_${prev_crop}`;
+                    cell_i.style.width = '15vw';
+                    let btn_id = `btn_${prev_crop}`;
+                    cell_i.innerHTML = `<button id="${btn_id}" class="btn btn-outline-success" onclick="make_crop('${btn_id}')" style="width: 120px"> Add </button>`
+                }
+                cell_i.style.verticalAlign = "center"; // Alinha todas as células ao centro
+            }
+        }
 
         function envia_temp(token){
             document.getElementById('agua-modal').style.display='none';
             $.ajax({
                     type: "POST",
-                    url: "",
+                    url: "env", //url + /app/templates_up/ + env/
                     dataType: 'json',
                     data: {'dict_coord':JSON.stringify({'dict_cords':dict_cords}),
                            'csrfmiddlewaretoken': token},
-                    success: window.location.href = '/app/documentacao/templates_up/'
+                success: window.location.href = '/app/templates_up/'
                 });
-        }
+        };
 
-        create_crop_box()
+        cria_linha(); // Cria a primeira linha ao iniciar a tela
+        cria_crop_box(); // Cria a cropbox na imagem
 
     </script>
 

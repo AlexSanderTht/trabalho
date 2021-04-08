@@ -65,6 +65,7 @@ INSERT INTO tb_tool VALUES (NULL, 'A1FlexMostrarModelo3D', 'Ferramenta que apres
 INSERT INTO tb_tool VALUES (NULL, 'A1HubWorkload', 'Ferramenta para lançamento de workloads do gestor aos integrantes de sua equipe.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HubDash', 'Visualização gráfica dos dados do usuário.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HubBI', 'Visualização gráfica dos dados do usuário.');
+INSERT INTO tb_tool VALUES (NULL, 'A1HubCadUsr', 'Permite aos gestores cadastrar níveis de permissão aos seus subordinados.');
 
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 1, 1);
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 2, 1);

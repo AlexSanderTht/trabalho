@@ -143,6 +143,16 @@ class TbCrops(models.Model):
     crop_y2 = models.IntegerField()  # Posição final em Y (Vertical) do corte
 
 
+class TbCells(models.Model):
+    """
+    Tabela para armazenamento de posição das células das planilhas em função dos atributos
+    """
+    cells_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
+    cells_atributo = models.CharField(max_length=50)  # Atributo daquele campo em questão
+    cells_plan = models.CharField(max_length=60)  # planilha em questão, que foi mapeada
+    cells_cel = models.CharField(max_length=10)  # Posição da célula com o atriguto destacado
+
+
 class TbProjects(models.Model):
     """
     Tabela que armazena os projetos e seus respectivos números

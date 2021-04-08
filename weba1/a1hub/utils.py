@@ -171,7 +171,7 @@ def update_tool_access(access_filter={}, acc_id=3):
     Atualiza permissão para todos os usuários filtrados nas ferramentas filtradas,
     o padrão de acesso é o 3 para operacional.
     """
-    access = models.TbAcess.objects.get(tb_acc_id=acc_id)
+    access = models.TbAccess.objects.get(tb_acc_id=acc_id)
     models.TbToolAccess.objects.filter(**access_filter).update(tb_to_ac_id_acc=access)
 
 
