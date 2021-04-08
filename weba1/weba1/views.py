@@ -20,6 +20,7 @@ from .utils import login, verify_user
 from tubulacao.utils import Tubulacao
 from flexibilidade.utils import PigFlex
 from a1hub.class_a1hub.class_lmt import Lmt
+
 def bar(requests):
     task = go_to_sleep.delay(5,2)
     requests.session['task_id'] = task.task_id
