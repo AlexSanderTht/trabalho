@@ -6,7 +6,7 @@ from django.db.models import Q
 from pathlib import Path
 #os_lib.environ.setdefault('DJANGO_SETTINGS_MODULE', 'weba1.weba1.settings')
 #django.setup()
-from intranet.utils.class_person import Person
+from intranet.utils import Person
 from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime
 from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson
 from intranet.models import TbOs

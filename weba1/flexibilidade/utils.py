@@ -303,11 +303,16 @@ class ctrl_pendency:
         self.tb_discipline_orig = obj_discipline_orig
         self.tb_discipline_dest = obj_discipline_dest
         self.tb_person = obj_person
+        self.tb_ctrl_pend = self.select_ctrl_pend()
 
     def select_ctrl_pend(self):
 
         if isinstance(self.obj_pend, TbPipePart):
-            tb_ctrl_pend = TbCtrlPendency.objects.filter(self.obj_pend)
+            tb_ctrl_pend = TbCtrlPendency.objects.filter(tb_toc_tub=self.obj_pend.tb_pp_id)
+            if not tb_ctrl_pend:
+                tb_ctrl_pend = TbCtrlPendency(tb_toc_tub=self.obj_pend.tb_pp_id)
+                tb_ctrl_pend.save()
+
 
 
 class PigFlex:
