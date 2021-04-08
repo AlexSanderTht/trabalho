@@ -5,10 +5,12 @@ from django.utils import timezone
 from datetime import datetime
 
 from tubulacao.utils import Pipe
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime
+from a1hub.models import TbPerson
 from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime
-from tubulacao.models import TbStatus
+from tubulacao.models import TbStatus, TbPipePart
 from intranet.models import TbOs
+from intranet.utils import Person
 
 class Table:
     pass
@@ -285,6 +287,29 @@ class Flexibilidade:
         data = Table.TbWorkSystemFlex({}).create_select()
         return data
 
+class ctrl_pendency:
+
+    def __init__(self, obj_os, obj_pend, obj_discipline_orig, obj_discipline_dest, obj_person, num_hour=None, date_time=None):
+        if not isinstance(obj_os, TbServiceOrder):
+            raise TypeError("num_os não é um objeto de TbServiceOrder")
+        if (not isinstance(obj_discipline_orig, TbDiscipline)) | (not isinstance(obj_discipline_dest, TbDiscipline)):
+            raise TypeError("obj_discipline_orig ou obj_discipline_dest não são objetos de TbDiscipline")
+        if not isinstance(obj_person, TbPerson):
+            raise TypeError("obj_person não é um objeto de TbPerson")
+        if not isinstance(obj_pend, (TbPipePart, TbSystemFlexTime)):
+            raise TypeError("obj_pend não é um objeto válido")
+        self.tb_os = obj_os
+        self.obj_pend = obj_pend
+        self.tb_discipline_orig = obj_discipline_orig
+        self.tb_discipline_dest = obj_discipline_dest
+        self.tb_person = obj_person
+
+    def select_ctrl_pend(self):
+
+        if isinstance(self.obj_pend, TbPipePart):
+            tb_ctrl_pend = TbCtrlPendency.objects.filter(self.obj_pend)
+
+
 class PigFlex:
 
     def __init__(self, path, num_os):
@@ -311,6 +336,16 @@ class PigFlex:
         self.pg1_rework = 8
         self.pg1_f2_d = 9
         self.pg1_f3_d = 10
+
+        self.pg1_TDSO = 11
+        self.pg1_JB = 12
+        self.pg1_LAC = 13
+        self.pg1_VSO = 14
+        self.pg1_FHT = 15
+        self.pg1_BCH = 16
+        self.pg1_RSI = 17
+        self.pg1_GB = 18
+
         self.pg1_f4_d = 19
         self.pg1_actual_state = 20
         self.pg1_cii_o = 21
@@ -319,6 +354,15 @@ class PigFlex:
         self.pg1_exp_o = 24
         self.pg1_f1_o = 25
         self.pg1_coment_o = 26
+
+        TDSO = Person.initials_to_person('TDASO', 'thiago.oliveira')
+        JB = Person.initials_to_person('JB', 'jean.balbinoti')
+        LAC = Person.initials_to_person('VSO', 'vinicius.oliveira')
+        VSO = Person.initials_to_person('LAC', 'lucas.carvalho')
+        FHT = Person.initials_to_person('FHT', 'fernando.teixeira')
+        BCH = Person.initials_to_person('BCH', 'bernardo.henn')
+        RSI = Person.initials_to_person('RSI', 'rafael.inacio')
+        GB = Person.initials_to_person('GB', 'gelson.bieber')
 
         df = pd.ExcelFile(path)
         date = datetime.today().strftime('%Y-%m-%dT%H:%M:%S')
@@ -329,6 +373,8 @@ class PigFlex:
         self.df_1.replace("'", "`", inplace=True, regex=True)
         self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
         self.discipline = TbDiscipline.objects.get(tb_disc_name='FLEXIBILIDADE')
+
+
 
     def import_sys_flex(self):
         f1_st = TbStatus.objects.filter(tb_st_type_of_ctrl=2, tb_st_work_status='Liberado para cálculo (F1)',
@@ -361,6 +407,12 @@ class PigFlex:
                     continue
             else:
                 sys_flex_data = sys_flex_data[0]
+
+            tb_ctrl_control = TbCtrlPendency.objects.filter(tb_ctrl_pd_id_sf=sys_flex_data)
+
+            if not tb_ctrl_control:
+                tb_ctrl_control = TbCtrlPendency(tb_ctrl_pd_id_sf=sys_flex_data)
+                tb_ctrl_control.save()
 
             work_sys_data = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=sys_flex_data, tb_wsf_total_lines=row[self.pg1_total_lines],
                             tb_wsf_calc_lines=row[self.pg1_calc_lines], tb_wsf_project=row[self.pg1_project], tb_wsf_resp_analyze=row[self.pg1_resp_analise], tb_wsf_observ=row[self.pg1_obs],
