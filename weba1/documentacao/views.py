@@ -16,7 +16,7 @@ from json import loads
 class RoboDoc(View):
     @verify_user(tool='RoboDoc')
     def get(self, request):
-        if request.session.get('user_info')['RoboDoc'] <= 1:
+        if request.session.get('user_info')['RoboDoc'] <= 2:
             doc = True
         else:
             doc = False
