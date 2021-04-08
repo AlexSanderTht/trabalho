@@ -9,9 +9,11 @@ from json import loads, dumps
 # Importações de classes e objetos prórpios
 from .a1_hub import task_wl_dash_p, task_consulta_dados
 from .class_a1hub.class_work import Workload
+from weba1.utils import verify_user
 
 
 class A1HubWorkload(View):
+    @verify_user(tool='A1Templates')
     def get(self, requests):
         user_info = requests.session['user_info']
         if user_info['A1HubWorkload']: #Autoriza por grupo
@@ -119,8 +121,21 @@ class A1HubDash(View):
 
 
 class A1HubPowerbi(View):
+    @verify_user('A1HubPowerbi')
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info[2] in ('sea', 'doc', 'gestores'):
+        if user_info['A1HubPowerbi'] <= 2:
+            return render(requests, 'a1hub/a1hub_powerbi.html')
+        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+
+class A1HubCadUsr(View):
+    """
+    Tela para cadastro de permissões para usuários
+    """
+    @verify_user('A1HubCadUsr')
+    def get(self, requests):
+        user_info = requests.session['user_info']
+        if user_info['A1HubCadUsr'] <= 2:
             return render(requests, 'a1hub/a1hub_powerbi.html')
         return HttpResponse('Sem permissão para utilizar essa ferramenta')

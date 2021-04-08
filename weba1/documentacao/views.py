@@ -16,7 +16,7 @@ from json import loads
 class RoboDoc(View):
     @verify_user(tool='RoboDoc')
     def get(self, request):
-        if request.session.get('user_info')['RoboDoc'] <= 1:
+        if request.session.get('user_info')['RoboDoc'] <= 2:
             doc = True
         else:
             doc = False
@@ -38,14 +38,14 @@ class RoboDoc(View):
 
 
 class ListDoc(View):
-    @verify_user()
+    @verify_user(tool='A1ListDoc')
     def get(self, request):
         list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
         list_os = [2121, 2123, 2140]
         dict_values = {'os':list_os, 'tipo': list_tipo}
         return render(request, 'documentacao/listdoc.html', dict_values)
 
-    @verify_user()
+    @verify_user(tool='A1ListDoc')
     def post(self, request):
         path = upload([file for key, file in request.FILES.items()])
         button = request.POST.get('button')
@@ -64,7 +64,7 @@ class ListDoc(View):
 
 
 class ListDocDash(View):
-    @verify_user()
+    @verify_user(tool='A1ListDocDash')
     def get(self, request):
         dia_inicial, dia_final, os_d, user, function = None, None, None, None, None
         agr = datetime.strftime(datetime.now(), '%H:%M:%S')  # Tempo da atualização
@@ -77,7 +77,7 @@ class ListDocDash(View):
                        'max_err': max(tool_data['err_data']), 'disc_data': tool_data['list_disc']}
         return render(request, 'documentacao/dashboards.html', dict_values)
 
-    @verify_user
+    @verify_user(tool='A1ListDocDash')
     def post(self, request):
         user, function = None, None
         dia_inicial = request.POST.get('dia_inicial')
@@ -141,7 +141,7 @@ class RobodocDash(View):
 
 
 class UpTemplate(View):
-    @verify_user()
+    @verify_user(tool='A1Templates')
     def get(self, request):  # Realiza upload do template submetido ao dropzone
         list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
         list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
@@ -156,7 +156,7 @@ class UpTemplate(View):
                        'task_id': None}
         return render(request, 'documentacao/a1templates_up.html', dict_values)
 
-    @verify_user()
+    @verify_user(tool='A1Templates')
     def post(self, request):  # Realiza upload do template submetido ao dropzone
         list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
         list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
@@ -191,7 +191,7 @@ class UpTemplate(View):
 
 
 class CadTemplates(View):
-    @verify_user()
+    @verify_user(tool='A1Templates')
     def get(self, request):
         template = request.session.get('context')['image']
         ambiente = request.session.get('context')['ambiente']
@@ -207,7 +207,7 @@ class CadTemplates(View):
         dict_values = {'image': template, 'campos': atributos, 'err': 0}
         return render(request, 'documentacao/a1templates.html', dict_values)
 
-    @verify_user()
+    @verify_user(tool='A1Templates')
     def post(self, request):
         template = request.session.get('context')['image']
         ambiente = request.session.get('context')['ambiente']
@@ -229,7 +229,7 @@ class CadTemplates(View):
 
 
 class UpTemplateEnv(View):
-    @verify_user()
+    @verify_user(tool='A1Templates')
     def post(self, request):
         cortes = loads(request.POST.get('dict_coord'))
         if cortes:  # Cadastra os cortes
