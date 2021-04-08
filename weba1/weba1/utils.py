@@ -82,6 +82,7 @@ def login(func):
 
 
 def verify_user(tool='all'):
+    # se a pessoa não pode usar uma ferramenta então ela não terá cadastro nessa ferramenta.
     def decorator(func):
         def wrapper(*args, **kwargs):
             request = args[1]
