@@ -67,7 +67,7 @@ class ListDocDash(View):
     @verify_user(tool='A1ListDocDash')
     def get(self, request):
         dia_inicial, dia_final, os_d, user, function = None, None, None, None, None
-        agr = datetime.strftime(datetime.now(), '%H:%M:%S')  # Tempo da atualização
+        agr = datetime.strftime(datetime.now(), '%H:%M:%S')  # Momento da atualização
         tool_data = dashboards_data(tool='A1_List_Doc', os_doc=os_d, description=function,
                                     data_inicial=dia_inicial, data_final=dia_final)
 
