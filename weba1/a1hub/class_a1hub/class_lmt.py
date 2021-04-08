@@ -1,10 +1,17 @@
-from weba1.weba1.a1hub.tables import Table
-from weba1.weba1.a1hub.class_a1hub.class_tub import Pipe
+
+from a1hub.models import TbServiceOrder, TbLmt
+from tubulacao.utils import Pipe
 import pandas as pd
 
 class Lmt():
 
     def __init__(self, path, num_os):
+        """
+        Função para iniciar um objeto lmt, ele abre um arquivo de lmt e seleciona algumas colunas, cria um dataframe a
+        partir desse excel
+        @param path: str() uma string com o path do arquivo"c:\temp\arquivo.xml"
+        @param num_os: str() string com o número da os desejada.
+        """
 
         self.__LMT_pg4_pipe = 0
         self.__LMT_pg4_code = 1
@@ -17,23 +24,30 @@ class Lmt():
         Data_Frame = df.parse(4, skiprows=10)
         Data_Frame.fillna('NULL', inplace=True)
         self.__df = Data_Frame
-        self.os_id = Table.create_table({'tb_os_num_os': num_os}, 'TbOsIntranet').id
+        self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
 
     def import_lmt(self):
 
         for index, row in self.__df.iterrows():
             try:
-                p = Pipe(row[self.__LMT_pg4_pipe], self.os_id)
+                p = Pipe(row[self.__LMT_pg4_pipe], self.t_os)
             except ValueError:
                 continue
-            id_main, id_part = p.select_id_pipe()
-            if id_part:
-                lmt_data = Table.create_table({}, 'TbLmt').create_dict(id_part, row[self.__LMT_pg4_code], row[self.__LMT_pg4_description],
-                                                                       row[self.__LMT_pg4_un], row[self.__LMT_pg4_dimensions],
-                                                                       row[self.__LMT_pg4_total_qly], row[self.__LMT_pg4_total_weight])
-                lmt = Table.create_table(lmt_data, 'TbLmt')
-                lmt.create_insert()
+            tb_main, tb_part = p.select_id_pipe()
+            if tb_part:
+                lmt_data = TbLmt.objects.filter(tb_lmt_id_pp=tb_part, tb_lmt_code=row[self.__LMT_pg4_code], tb_lmt_description=row[self.__LMT_pg4_description],
+                                                                       tb_lmt_un=row[self.__LMT_pg4_un], tb_lmt_dimension=row[self.__LMT_pg4_dimensions],
+                                                                       tb_lmt_total_qty=row[self.__LMT_pg4_total_qly], tb_lmt_total_weght=row[self.__LMT_pg4_total_weight])
+                if lmt_data:
+                    lmt_data=lmt_data[0]
+                    tb_lmt = TbLmt(tb_lmt_id=lmt_data.tb_lmt_id ,tb_lmt_id_pp=tb_part, tb_lmt_code=row[self.__LMT_pg4_code], tb_lmt_description=row[self.__LMT_pg4_description],
+                                                                       tb_lmt_un=row[self.__LMT_pg4_un], tb_lmt_dimension=row[self.__LMT_pg4_dimensions],
+                                                                       tb_lmt_total_qty=row[self.__LMT_pg4_total_qly], tb_lmt_total_weght=row[self.__LMT_pg4_total_weight])
+                else:
+                    tb_lmt = TbLmt(tb_lmt_id_pp=tb_part, tb_lmt_code=row[self.__LMT_pg4_code], tb_lmt_description=row[self.__LMT_pg4_description],
+                                                                       tb_lmt_un=row[self.__LMT_pg4_un], tb_lmt_dimension=row[self.__LMT_pg4_dimensions],
+                                                                       tb_lmt_total_qty=row[self.__LMT_pg4_total_qly], tb_lmt_total_weght=row[self.__LMT_pg4_total_weight])
 
-if __name__ == '__main__':
-    l = Lmt(r"E:\LMT\LMT-30-11-2020.xlsx", 2121)
-    l.import_lmt()
+                tb_lmt.save()
+
+

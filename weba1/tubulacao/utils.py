@@ -52,7 +52,7 @@ class Pipe:
         else:
             return (None, None)
 
-    def __init__(self, control, tag_str, tb_os, person=None, num_doc=None, Status=None, Date=None, discipline=None):
+    def __init__(self,  tag_str, tb_os, control=None, person=None, num_doc=None, Status=None, Date=None, discipline=None):
         """
         Inicializa o objeto Pipe, se a inicialização não gerar nenhum rize significa que o TAG é valido
         pode se optar por enviar somente control, tag_str e tb_os para só validar os dados, ou pode ser inserido todos os
@@ -155,24 +155,26 @@ class Pipe:
     def select_id_pipe(self):
         """
         Função que a partir da instancia de Pipe consegue encontrar o id do pipe
-        @return: retorna uma tupla (id_pipe_main, id_pipe_part)
+        @return: retorna uma tupla (tb_pipe_main, tb_pipe_part)
         """
-        tb_pipe_main = TbPipeMain(tb_pm_area=self.area, tb_pm_fluid=self.fluid,
+        tb_pipe_main = TbPipeMain.objects.filter(tb_pm_area=self.area, tb_pm_fluid=self.fluid,
                                              tb_pm_sequential=self.sequential, tb_pm_type=self.__type,
                                              tb_pm_id_lp=self.tb_list_pipe, tb_pm_id_so=self.tb_os)
 
-        if(tb_pipe_main.tb_pm_id):
+        if not tb_pipe_main:
             return (None,None)
-
-
-        tb_pipe_part = TbPipePart(tb_pp_id_pm=tb_pipe_main, tb_pp_diameter=self.diameter,
-                                        tb_pp_spec=self.spec, tb_pp_suffix=self.suffix, tb_pp_ref=self.tag,
-                                        tb_pp_doc_numb=self.num_doc)
-
-        if (tb_pipe_part.tb_pp_id):
-            return (tb_pipe_main.tb_pm_id, None)
         else:
-            return (tb_pipe_main.tb_pm_id, tb_pipe_part.tb_pp_id)
+            tb_pipe_main=tb_pipe_main[0]
+
+
+        tb_pipe_part = TbPipePart.objects.filter(tb_pp_id_pm=tb_pipe_main, tb_pp_diameter=self.diameter,
+                                        tb_pp_spec=self.spec, tb_pp_suffix=self.suffix)
+
+        if not tb_pipe_part:
+            return (tb_pipe_main, None)
+        else:
+            tb_pipe_part = tb_pipe_part[0]
+            return (tb_pipe_main, tb_pipe_part)
 
     def __str__(self):
         return self.area+'-'+self.fluid+'-'+self.sequential+'-'+self.diameter+'-'+self.spec+'-'+self.suffix
@@ -252,7 +254,7 @@ class Tubulacao:
         self.N_ISO_A1 = ":NUMA1"
         self.LAST_USER = "LAST USER MODIFIED STATUS"
         self.REF = "REF"#é o nome da linha não a ref do pipe
-
+        self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
         self.control = TbTypeOfCtrl.objects.get(tb_toc_id_so=self.t_os).tb_toc_tub
         self.discipline = TbDiscipline.objects.get(tb_disc_name='TUBULAÇÃO')
         self.num_os_id = self.t_os.tb_so_id
@@ -383,7 +385,7 @@ class Tubulacao:
                         else:
                             continue
                         try:
-                            self.pipe = Pipe(self.control, row[self.LINE][1:], self.t_os, person=self.person,
+                            self.pipe = Pipe(row[self.LINE][1:], self.t_os, control=self.control, person=self.person,
                                              Status=row[STT], Date=self.date, discipline=self.discipline,
                                              num_doc=row[self.N_ISO_A1])
                             self.pipe.insert()

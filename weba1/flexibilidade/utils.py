@@ -4,10 +4,11 @@ from os import path as ospath
 from django.utils import timezone
 from datetime import datetime
 
-from tubulacao.utils.class_tub import Pipe
+from tubulacao.utils import Pipe
 from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline
 from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime
 from tubulacao.models import TbStatus
+from intranet.models import TbOs
 
 class Table:
     pass

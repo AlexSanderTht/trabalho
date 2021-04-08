@@ -17,10 +17,9 @@ from pandas import DataFrame
 from a1hub.utils import create_path
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
-from tubulacao.utils.class_tub import Tubulacao
-from a1hub.intranet_hub import intranet_to_hub_os, intranet_to_hub_cg
+from tubulacao.utils import Tubulacao
 from flexibilidade.utils import PigFlex
-
+from a1hub.class_a1hub.class_lmt import Lmt
 def bar(requests):
     task = go_to_sleep.delay(5,2)
     requests.session['task_id'] = task.task_id
@@ -81,8 +80,10 @@ class Test(View):
         #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
-        p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
-        p.import_sys_flex()
+        #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
+        #p.import_sys_flex()
+        l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
+        l.import_lmt()
         return render(request, 'test.html')
 
     def post(self, request):
