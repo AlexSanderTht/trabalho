@@ -30,7 +30,7 @@ from .models import list_doc_cons, ProgressTask, list_doc_cad, new_document, new
 from django.utils import timezone
 from celery import shared_task
 
-versao = "ListDoc v2.8.1 - WEB" #Novidade: Relatórios semanais
+versao = "ListDoc v2.8.2 - WEB" #Novidade: Relatórios semanais
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -216,6 +216,8 @@ class A1FerListDoc(ProgressTask):
                     rev_gd_char = True
     
                 if rev_char and rev_gd_char: #Se ambas forem Char
+                    rev = rev.replace(' ', '')
+                    rev_gd = rev_gd.replace(' ', '')
                     if (65 <= int(ord(rev)) <= 90): #Se a revisão for um char maiúsculo
                         if (65 <= int(ord(rev_gd)) <= 90): #Se a revisão do greendocs for char maiúsculo
                             if rev_com:
@@ -951,7 +953,7 @@ class A1FerListDoc(ProgressTask):
                                 n_doc = self.update_progress(n_doc, f"Barra de Progresso: {percent}%, Quantidade de GRs Processadas: {gr_ok}/{qtd_gr}") #Atualiza a barra de progresso
                                 
                                 #Tratando as revisões com formatação errônea
-                                rev_doc = str(lis_doc.cell(rowx=i,colx=10).value)
+                                rev_doc = str(lis_doc.cell(rowx=i, colx=10).value).replace(' ','')  # E Retira os espaços!
                                 #Comentário na revisão que indica se é ou não comentado
                                 comentado = (("Com" in rev_doc) or ("com" in rev_doc) or ("COMM" in rev_doc) or
                                              ("Comm" in rev_doc) or ("*" in rev_doc) or ("CMM" in rev_doc))
