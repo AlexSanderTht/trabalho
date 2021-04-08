@@ -188,7 +188,7 @@ def cons_it(pasta,destino,txt,cur,conn):
     
     while True:
         try:
-            r = get(url,auth=auth_gd())
+            r = get(url, auth=auth_gd())
             list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json()] #Cria lista a partir do objeto json recebido
             revs_gd = [rev[1] for rev in list_docs] #Revisões do greendocs
             docs_gd = [doc[2] for doc in list_docs] #Nomes do arquivo vindos do greendocs

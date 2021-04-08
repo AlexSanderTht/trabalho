@@ -19,7 +19,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info[2] in ('sea', 'gestores', 'flex'):
+        if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
             return render(requests, 'flexibilidade/calc_vao.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')

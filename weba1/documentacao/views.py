@@ -40,7 +40,7 @@ class RoboDoc(View):
 class ListDoc(View):
     @verify_user()
     def get(self, request):
-        list_tipo = [(tipo.desc,tipo.num) for tipo in cons_tipos()][0:-1]
+        list_tipo = [(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]
         list_os = [2121, 2123, 2140]
         dict_values = {'os':list_os, 'tipo': list_tipo}
         return render(request, 'documentacao/listdoc.html', dict_values)
@@ -167,8 +167,7 @@ class UpTemplate(View):
                           AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
         list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
         list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
-        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc,
-                       'err': 0,
+        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc, 'err': 0,
                        'task_id': None}
         button = request.POST.get('button')
         path = upload([file for key, file in request.FILES.items()])
@@ -178,17 +177,17 @@ class UpTemplate(View):
         num_os = request.POST.get('os')
         nome = request.POST.get('nome')
         # nome = ospath.basename(path).replace('.'+ospath.basename(path).split('.')[-1],'') #Nome do arquivo
-        user = request.session.get('user_info')[0]
-        if button:  # Enquanto não houver caminho completo
-            imagem, id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item,
-                                            disciplina)  # Chama a tarefa que cria o template
-            img_path = imagem.replace('\\', '/').split('weba1')[1]
-            request.session['context'] = {'image': img_path, 'ambiente': ambiente, 'disciplina': disciplina,
-                                          'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp,
-                                          'nome_doc': nome,
-                                          'values': dict_values}
-            return redirect('/app/documentacao/templates/')
-        return render(request, 'documentacao/a1templates_up.html', dict_values)
+        user = request.session.get('user_info')['name']
+        #if button:  # Enquanto não houver caminho completo
+        imagem, id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item,
+                                        disciplina)  # Chama a tarefa que cria o template
+        img_path = imagem.replace('\\', '/').split('weba1')[1]
+        request.session['context'] = {'image': img_path, 'ambiente': ambiente, 'disciplina': disciplina,
+                                      'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
+                                      'values': dict_values}
+        return redirect('/app/documentacao/templates/')
+        #else:
+        #    return render(request, 'documentacao/a1templates_up.html', dict_values)
 
 
 class CadTemplates(View):

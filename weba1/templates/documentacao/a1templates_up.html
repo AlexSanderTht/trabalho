@@ -141,7 +141,7 @@
                         </tr>
                     </table>
                         <tr>
-                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="clicked('template')"> SIM </button>
+                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="env_template('template')"> SIM </button>
                             <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
                             <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
                         </tr>
@@ -255,7 +255,8 @@
             }
         });
 
-        function clicked(button){
+        function env_template(button){
+            console.log('Enviou');
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('projetos', document.getElementsByName('projetos')[0].value);
             formData.append('tipo', document.getElementsByName('tipo')[0].value);

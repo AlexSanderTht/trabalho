@@ -8,7 +8,48 @@ from pandas import ExcelFile, DataFrame
 from pyodbc import connect
 from datetime import datetime
 from weba1.geral.utils import verifica_valor
+from requests import get
+from a1ferramentas_a1listdoc import auth_gd
 
+def download(Nome,path,tipo_item): # Realiza o download dos documentos compactados
+    
+    url = f"https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={Nome}&TipoItem={tipo_item}"
+    req = get(url,auth=auth_gd()) # Tenta download do item no greendocs qualidade
+    #print(req.text) #Imprime no console o status
+    
+    if req.status_code == 200 or req.status_code == 204: #Se deu boa, faz download
+        url = f'https://greendocs.a1.ind.br/api/v2/items?NomeDocumento={Nome}&TipoItem={tipo_item}'
+        request1 = get(url, auth=auth_gd()) #Requisição para consulta do nome do documento
+        
+        #if ".zip" in request1.json()['Arquivos'][0]['Nome_Arquivo']:
+        arq = path+"/"+request1.json()['Arquivos'][0]['Nome_Arquivo']
+        try:
+            with open(arq, 'wb') as f:
+                f.write(req.content) #Escreve o conteúdo do arquivo no zip selecionado
+        except Exception as Ex:
+            print(Ex)
+        print("Nome do arquivo: " + str(arq))
+        return True #Encerra e retorna que deu certo
+    
+    else: #Se não funcionou o download retorna o nome e a função é chamada novamente para tentar com nome diferente
+        print(f"Errado Code: {Nome} e status: {req.status_code}")
+
+def download_greendocs(arq):
+    with open(arq) as tx:
+        arqs = tx.readlines()
+    arqs = [arq.replace('\n','') for arq in arqs if len(arq) > 5]
+        
+        
+    tipo_item = "30024" #Tipo item dos isométricos de projeto
+    num_os = "2121" #Os selecionada para os isométricos que se desejam obter
+    campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{num_os}"' #Campos dos isométricos por os
+    url = "https://greendocs.a1.ind.br/api/v2/items?projeto=30024&idTipoItem="+tipo_item+"&camposPesquisa={"+campos+"}&retornaMetadados=1" 
+    
+    r = get(url,auth=auth_gd())
+    list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json() if x['Numero_do_cliente'] in arqs]
+
+    for doc in list_docs:
+        download(doc[0],r'P:\TRANSF\MFF',30024)
 
 def insert_new_codes(path):  # Função para cadastrar os 'new_codes' em listas de primários
     if '.xlsx' in path:
