@@ -240,6 +240,6 @@ def cad_dia():
     conn.commit()
     conn.close()
 
-@shared_task(bind=True,name='weba1.a1ferramentas_a1_verify_pnc.task_verify_pnc')
+@shared_task(bind=True,name='engenharia.a1ferramentas_a1_verify_pnc.task_verify_pnc')
 def task_verify_pnc(self):
     return self.cad_dia()
