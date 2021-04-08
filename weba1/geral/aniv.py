@@ -744,7 +744,7 @@ def fluxo_principal(gerado_mes, time_now):
         email_sender(path, [email], subject_pessoa)
 
 
-@shared_task(bind=True, name='weba1.aniver')
+@shared_task(bind=True, name='geral.aniver')
 def main(self):
     time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:

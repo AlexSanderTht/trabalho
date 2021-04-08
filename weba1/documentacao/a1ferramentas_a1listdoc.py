@@ -1521,7 +1521,7 @@ def task_gera_ld(self, *args, **kwargs):
 def task_upload_lds(self, *args, **kwargs):
     return self.upload_lds()
 
-@shared_task(bind=True,name='weba1.a1ferramentas_a1listdoc.week_report')
+@shared_task(bind=True,name='documentacao.a1ferramentas_a1listdoc.week_report')
 def week_report(self):
     """
     Cria relatórios semanais de quantos documentos chegaram e

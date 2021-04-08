@@ -197,16 +197,16 @@ CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas
 CELERY_BEAT_SCHEDULE = {
 
     'aniversario_rh': {
-        'task': 'weba1.aniver',
+        'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
     'test-auto-bar': {
-        'task': 'weba1.task_test.go_to_sleep',
+        'task': 'a1hub.task_test.go_to_sleep',
         'schedule': crontab(minute=0, hour=1),
         'args': (5, 2)
     },
     'clear-temp': {
-        'task': 'weba1.task_test.clear_temp',
+        'task': 'a1hub.task_test.clear_temp',
         'schedule': crontab(minute=0, hour=0),
         'args': (30e9, 3)
     },
@@ -226,7 +226,7 @@ CELERY_BEAT_SCHEDULE = {
     #    'schedule': crontab(minute=00, hour=0), #Exatamente meia noite cadastra tudo
     # },
     'listdoc-weekly-report': {
-        'task': 'weba1.a1ferramentas_a1listdoc.week_report',
+        'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
         'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
 
     }
