@@ -13,6 +13,14 @@ from documentacao.models import TbErrors, TbReports
 
 from geral.utils import *
 from . import models
+
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime
+from tubulacao.models import TbStatus, TbPipePart
+from intranet.utils import Person
+from django.utils import timezone
+from flexibilidade.models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime
+from a1hub.models import TbPerson
+
 status_ctrl = {1: 'NOVO', 2: 'EM ANDAMENTO', 3: 'CONCLUIDO', 4: 'EM ESPERA', 5: 'CANCELADO'}
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
@@ -236,3 +244,146 @@ class ProgressTask(Task):
 @shared_task(bind=True, base=ProgressTask, name='a1hub.utils.sleeping')
 def task_sleeping(self, *args, **kwargs):
     return self.sleeping()
+
+class CtrlPendency:
+
+    def __init__(self, obj_os, obj_pend, obj_discipline_dest, obj_person, num_hour=None,
+                 date_time=None, pend_descrip=None, status=None):
+        """
+        Objeto para criar inserções de pendencias e também para retirar informações de pendencias do banco
+
+        @param obj_os: obj() deve ser uma instancia de TbServiceOrder, gera um raise caso não for
+        @param obj_pend: obj() deve ser uma instancia de TbPipePart ou TbSystemFlexTime, gera um raise se não for
+        @param obj_discipline_dest: obj() deve ser uma instancia de TbDiscipline, gera um raise se não for
+        @param obj_person: obj() deve ser uma instancia de TbPerson, gera um raise se não for
+        @param num_hour: float() (opcional), quantidade de horas que a pessoa inseriu
+        @param date_time: datetime() (opcional), caso não for passado o date_time é inserido o datetime.now() no lugar
+        @param pend_descrip: str() (opicional) , descrição da pendencia
+        @param status: str(), (opicional) deve ser um dos valores de status_ctrl em a1hub.utils, se caso não for passado
+        será considerado status = status_ctrl[0], aconselha-se passar esse parametro.
+        """
+        if not isinstance(obj_os, TbServiceOrder):
+            raise TypeError("num_os não é um objeto de TbServiceOrder")
+        if (not isinstance(obj_discipline_dest, TbDiscipline)):
+            raise TypeError("obj_discipline_dest não é objeto de TbDiscipline")
+        if not isinstance(obj_person, TbPerson):
+            raise TypeError("obj_person não é um objeto de TbPerson")
+        if not isinstance(obj_pend, (TbPipePart, TbSystemFlex)):
+            raise TypeError("obj_pend não é um objeto válido")
+
+        self.tb_os = obj_os
+        self.obj_pend = obj_pend
+        self.tb_discipline_orig = self.select_obj_orig()
+        self.tb_discipline_dest = obj_discipline_dest
+        self.tb_person = obj_person
+        self.num_hour = num_hour
+        self.date_time = date_time
+        self.pend_desc = pend_descrip
+        self.status = status
+        self.__tb_ctrl_pend = self.select_ctrl_pend()
+        self.__tb_pend = self.select_pend()
+
+    def select_obj_orig(self):
+        """
+        Função para selecionar o objeto de origem
+        @return: retrone uma instancia de TbDiscipline
+        """
+        if(isinstance(self.obj_pend, TbPipePart)):
+            return TbDiscipline.objects.filter(tb_disc_name='TUBULAÇÃO')[0]
+        if (isinstance(self.obj_pend, TbSystemFlex)):
+            return TbDiscipline.objects.filter(tb_disc_name='FLEXIBILIDADE')[0]
+
+    def select_ctrl_pend(self):
+        """
+        Função para criar uma instancia de TbCtrlPendency, se caso não existir no banco um dado referente aos
+        valores passados na instancia de CtrlPendency é feito uma inserção no banco
+        @return: retorna uma instancia de TbCtrlPendency
+        """
+        tb_ctrl_pend = None
+        if isinstance(self.obj_pend, TbPipePart):
+            tb_ctrl_pend = TbCtrlPendency.objects.filter(tb_ctrl_pd_id_pp=self.obj_pend.tb_pp_id)
+
+            if not tb_ctrl_pend:
+                tb_ctrl_pend = TbCtrlPendency(tb_ctrl_pd_id_pp=self.obj_pend.tb_pp_id)
+                tb_ctrl_pend.save()
+            else:
+                tb_ctrl_pend = tb_ctrl_pend[0]
+
+        if isinstance(self.obj_pend, TbSystemFlex):
+            tb_ctrl_pend = TbCtrlPendency.objects.filter(tb_ctrl_pd_id_sf=self.obj_pend)
+
+            if not tb_ctrl_pend:
+                tb_ctrl_pend = TbCtrlPendency(tb_ctrl_pd_id_sf=self.obj_pend)
+                tb_ctrl_pend.save()
+            else:
+                tb_ctrl_pend = tb_ctrl_pend[0]
+
+        return tb_ctrl_pend
+
+    def select_pend(self):
+        """
+        Função para criar uma instancia de TbPendency, se caso não existir no banco um dado referente aos
+        valores passados na instancia de CtrlPendency é feito uma inserção no banco
+        @return: retorna uma instancia de TbPendency
+        """
+        tb_pend = TbPendency.objects.filter(tb_pd_id_so=self.tb_os, tb_pd_id_disc_orig= self.tb_discipline_orig,
+                                            tb_pd_id_disc_dest=self.tb_discipline_dest, tb_pd_id_ctrl_pd=self.__tb_ctrl_pend,
+                                            tb_pd_desc=self.pend_desc)
+        if not tb_pend:
+            tb_pend = TbPendency(tb_pd_id_so=self.tb_os, tb_pd_id_disc_orig= self.tb_discipline_orig,
+                                            tb_pd_id_disc_dest=self.tb_discipline_dest, tb_pd_id_ctrl_pd=self.__tb_ctrl_pend,
+                                            tb_pd_desc=self.pend_desc)
+            tb_pend.save()
+        else:
+            tb_pend = tb_pend[0]
+        return tb_pend
+
+    def selec_last_pend_time(self):
+        """
+        Função para criar ouma instancia de TbPendencyTime a partir do banco de dados
+        @return: retorna uma instancia de TbPendencyTime ou None caso não haja dados referentes no banco
+        """
+
+        pend_time = TbPendencyTime.objects.filter(tb_pdt_id_pd=self.__tb_pend)
+        if not pend_time:
+            last_pend_time = None
+        else:
+            last_pend_time = pend_time.latest('tb_pdt_work_load')
+
+        return last_pend_time
+
+    def insert_pend_time(self):
+        """
+        Função para inserir dados em TbPendencyTime
+        @return: (1) caso a inserção seja bem sucedida, (0) caso seja feita um update no banco
+        """
+        last_pend_time = self.selec_last_pend_time()
+        time_now = timezone.localtime(timezone.now())
+
+        if not self.date_time:
+            self.date_time = time_now
+
+        if (not self.status) | (not (self.status in status_ctrl.values())):
+            self.status = status_ctrl[1]
+
+        if not self.num_hour:
+            self.num_hour = 0
+
+        if not last_pend_time:
+            tb_pend_time = TbPendencyTime(tb_pdt_id_pd=self.__tb_pend, tb_pdt_time=self.date_time, tb_pdt_status=self.status,
+                                            tb_pdt_id_person=self.tb_person, tb_pdt_work_load=self.num_hour)
+            tb_pend_time.save()
+            return 1
+        else:
+            if self.status != last_pend_time.tb_pdt_status:
+                tb_pend_time = TbPendencyTime(tb_pdt_id_pd=self.__tb_pend, tb_pdt_time=self.date_time,
+                                              tb_pdt_status=self.status, tb_pdt_id_person=self.tb_person,
+                                              tb_pdt_work_load=self.num_hour)
+                tb_pend_time.save()
+                return 1
+            else:
+                tb_pend_time = TbPendencyTime(tb_pdt_id=last_pend_time.tb_pdt_id, tb_pdt_id_pd=self.__tb_pend,
+                                              tb_pdt_time=self.date_time, tb_pdt_status=self.status,
+                                              tb_pdt_id_person=self.tb_person, tb_pdt_work_load=self.num_hour)
+                tb_pend_time.save()
+                return 0
