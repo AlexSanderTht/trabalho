@@ -8,13 +8,8 @@ from os import path as ospath
 from django.views import View
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
-from django.core.files.storage import FileSystemStorage
-from ldap3 import Server, Connection
-from pyodbc import connect
 from django_celery_results.models import TaskResult
-from pandas import DataFrame
 
-from a1hub.utils import create_path
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from tubulacao.utils import Tubulacao
