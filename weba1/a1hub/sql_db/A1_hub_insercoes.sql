@@ -62,6 +62,14 @@ INSERT INTO tb_tool VALUES (NULL, 'A1FlexCtrl', 'Ferramenta para controle das ta
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexDash', 'Ferramenta para controle dos dados do setor de flexibilidade, com consultas a diversas fontes de dados afim de gerar um relatório unificado integrador.');
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexPesquisarSistemas', 'Ferramenta para pesquisa de sistemas de flexibilidade.');
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexMostrarModelo3D', 'Ferramenta que apresenta a visualização tridimensional de linhas de tubulações em plugin da Unity.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexPesquisarLinhas', 'Ferramenta para pesquisa de sistemas de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexPesquisarSuportes', 'Ferramenta para pesquisa de sistemas de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexRemoverSistema', 'Ferramenta para pesquisa de sistemas de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1FlexUploadModelo', 'Ferramenta para pesquisa de sistemas de flexibilidade.');
+INSERT INTO tb_tool VALUES (NULL, 'A1HubWorkload', 'Ferramenta para lançamento de workloads do gestor aos integrantes de sua equipe.');
+INSERT INTO tb_tool VALUES (NULL, 'A1HubDash', 'Visualização gráfica dos dados do usuário.');
+INSERT INTO tb_tool VALUES (NULL, 'A1HubBI', 'Visualização gráfica dos dados do usuário.');
+
 INSERT INTO tb_tool VALUES (NULL, 'A1HubWorkload', 'Ferramenta para lançamento de workloads do gestor aos integrantes de sua equipe.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HubDash', 'Visualização gráfica dos dados do usuário.');
 INSERT INTO tb_tool VALUES (NULL, 'A1HubBI', 'Visualização gráfica dos dados do usuário.');
