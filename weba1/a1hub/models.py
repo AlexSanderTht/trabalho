@@ -85,22 +85,6 @@ class TbNameArc(models.Model):
         db_table = 'tb_name_arc'
         unique_together = (('tb_na_name', 'tb_na_id_so'),)
 
-class TbPendency(models.Model):
-    tb_pd_id = models.AutoField(primary_key=True)
-    tb_pd_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_pd_id_so')
-    tb_pd_id_disc_orig = models.IntegerField()#models.ForeignKey(TbDiscipline, models.DO_NOTHING, db_column='tb_pd_id_disc_orig', blank=True, null=True)
-    tb_pd_id_disc_dest = models.IntegerField()#models.ForeignKey(TbDiscipline, models.DO_NOTHING, db_column='tb_pd_id_disc_dest', blank=True, null=True)
-    tb_pd_desc = models.TextField(blank=True, null=True)
-    tb_pd_id_ctrl_pd = models.IntegerField()
-    objects: models.Manager()
-
-    class Meta:
-        app_label = 'a1hub'
-        managed = False
-        db_table = 'tb_pendency'
-        unique_together = (('tb_pd_id_so', 'tb_pd_id_disc_orig', 'tb_pd_id_disc_dest', 'tb_pd_id_ctrl_pd'),)
-
-
 class TbCtrlPendency(models.Model):
     tb_ctrl_pd_id = models.AutoField(primary_key=True)
     tb_ctrl_pd_id_pp = models.ForeignKey('TbPipePart', models.DO_NOTHING, db_column='tb_ctrl_pd_id_pp', blank=True, null=True)
@@ -110,6 +94,21 @@ class TbCtrlPendency(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_ctrl_pendency'
+
+class TbPendency(models.Model):
+    tb_pd_id = models.AutoField(primary_key=True)
+    tb_pd_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_pd_id_so')
+    tb_pd_id_disc_orig = models.ForeignKey(TbDiscipline, models.DO_NOTHING, db_column='tb_pd_id_disc_orig', blank=True, null=True, related_name='tb_disc_orig_id')
+    tb_pd_id_disc_dest = models.ForeignKey(TbDiscipline, models.DO_NOTHING, db_column='tb_pd_id_disc_dest', blank=True, null=True, related_name='tb_disc_dest_id')
+    tb_pd_desc = models.TextField(blank=True, null=True)
+    tb_pd_id_ctrl_pd = models.ForeignKey(TbCtrlPendency, models.DO_NOTHING, db_column='tb_pd_id_ctrl_pd')
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_pendency'
+        unique_together = (('tb_pd_id_so', 'tb_pd_id_disc_orig', 'tb_pd_id_disc_dest', 'tb_pd_id_ctrl_pd'),)
+
 
 class TbPendencyTime(models.Model):
     tb_pdt_id = models.AutoField(primary_key=True)

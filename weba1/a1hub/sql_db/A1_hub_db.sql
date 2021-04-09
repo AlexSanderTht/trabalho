@@ -276,7 +276,8 @@ CREATE TABLE IF NOT EXISTS  tb_pendency(
 	UNIQUE KEY(tb_pd_id_so, tb_pd_id_disc_orig, tb_pd_id_disc_dest, tb_pd_id_ctrl_pd),
 	FOREIGN KEY (tb_pd_id_so) REFERENCES tb_service_order(tb_so_id),
 	FOREIGN KEY (tb_pd_id_disc_orig) REFERENCES tb_discipline(tb_disc_id),
-	FOREIGN KEY (tb_pd_id_disc_dest) REFERENCES tb_discipline(tb_disc_id)
+	FOREIGN KEY (tb_pd_id_disc_dest) REFERENCES tb_discipline(tb_disc_id),
+	FOREIGN KEY (tb_pd_id_ctrl_pd) REFERENCES tb_ctrl_pendency(tb_ctrl_pd_id)
 
 );
 

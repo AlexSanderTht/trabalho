@@ -13,7 +13,7 @@ from documentacao.models import TbErrors, TbReports
 
 from geral.utils import *
 from . import models
-
+status_ctrl = {1: 'NOVO', 2: 'EM ANDAMENTO', 3: 'CONCLUIDO', 4: 'EM ESPERA', 5: 'CANCELADO'}
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
 

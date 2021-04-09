@@ -81,10 +81,12 @@ class Test(View):
         #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
-        #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
-        #p.import_sys_flex()
-        l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
-        l.import_lmt()
+
+        p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
+        p.import_sys_flex()
+
+        #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
+        #l.import_lmt()
         return render(request, 'test.html')
 
     def post(self, request):
