@@ -200,7 +200,7 @@ class A1FlexReq(View):
         sistemas = 1  # Sistema.objects.all()
 
         dados = {'sistemas': sistemas}
-        return render(request, 'flexibilidade/a1flx_p2_ctrl.html', dados)
+        return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
 class A1FlexEditar(View):
@@ -257,6 +257,7 @@ class A1FlexPesquisarSuportes(View):
     def get(self, request):
         return render(request, 'flexibilidade/a1flx_p3_pesquisar_suportes.html')
 
+
 class A1FlexDetalhesSistema(View):
     @verify_user(tool='A1FlexDetalhesSistema')
     def get(self, request, OS=None, Sistema=None, Rev=None):
@@ -268,8 +269,7 @@ class A1FlexDetalhesSistema(View):
         IbelDatas = IbelData.objects.filter(ddsid=Sistema);
         Linhas = [x.line_no for x in IbelDatas if x.rigid_ptr == 0]
         LinhasUnico = sorted(list(dict.fromkeys(Linhas)))
-        InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0];
-
+        InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0]
 
         InfoImpDict = {'InfoImports_records': infoImp, "Linhas": LinhasUnico, "Controle": InputCtrl, "DataEnvio":Sistema.dataenvio}
         return render(request, 'flexibilidade/a1flx_p3_detalhes_sistema.html', context=InfoImpDict)
@@ -311,7 +311,8 @@ class A1FlexUploadModelo(View):
                         sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
                     # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
                     Substituir = form.cleaned_data['substituir']
-                    if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                    # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                    if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):
                         form.fields['os'].widget = forms.HiddenInput()
                         form.fields['sistema'].widget = forms.HiddenInput()
                         form.fields['revisao'].widget = forms.HiddenInput()
