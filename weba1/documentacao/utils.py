@@ -692,7 +692,7 @@ class GreenDocs:
         self.os_num = os_num
         self.os_id = TbServiceOrder.objects.get(tb_so_num=os_num)
         if not self.os_id:
-            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados da intranet')
+            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados')
         self.ambiente = 'greendocs.a1.ind.br'
         self.projeto = 30020
         self.tipo_item = 30024
@@ -734,8 +734,8 @@ class GreenDocs:
                 df_docs.rename(columns=self.data_columns, inplace=True)
                 df_docs['tb_gd_id_pp'] = [self.get_pipe_part_id(x) for x in df_docs['tb_gd_tag']]
                 df_docs['tb_gd_id_so'] = [self.os_id for _ in range(len(df_docs))]
-                df_docs['tb_gd_time'] = [datetime.strptime('21/09/1994', '%d/%m/%Y').replace(tzinfo=tz)
-                                         if x else '' for x in df_docs['tb_gd_time']]
+                df_docs['tb_gd_time'] = [datetime.strptime(x, '%d/%m/%Y').replace(tzinfo=tz)
+                                         if x else None for x in df_docs['tb_gd_time']]
                 df_docs.replace(np.nan, None, inplace=True)
                 return df_docs
         return pd.DataFrame({})

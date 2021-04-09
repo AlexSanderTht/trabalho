@@ -24,57 +24,19 @@ class Flexibilidade:
 
     def __init__(self, os_num):
         self.os_num = os_num
-        self.os_id = Table.TbOsIntranet({'tb_os_num_os': os_num}).id
-        if self.os_id == None:
-            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados da intranet')
-
-    def split_columns(self, string_columns):
-        """
-        Separa as colunas em uma lista.
-
-        Parameters
-        ----------
-        string_columns : str
-            String com as letras separadas por vírgula podendo ter slice com dois pontos. 'A,B,C:E'
-
-        Returns
-        -------
-        columns_list : list
-            Lista com as letras. ['A', 'B', 'C', 'D', 'E']
-
-        """
-        default_columns = string.ascii_uppercase
-        columns_list = []
-        first_list = string_columns.split(',')
-        for column in first_list:
-            columns = column.split(':')
-            first_column = columns[0]
-            last_column = columns[-1]
-            first_idx = default_columns.index(first_column)
-            last_idx = default_columns.index(last_column)
-            columns_list += [default_columns[i] for i in range(first_idx, last_idx + 1)]
-        return columns_list
+        self.os_id = TbServiceOrder.objects.get(tb_so_num=os_num)
+        if not self.os_id:
+            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados')
 
     def get_pipe_part_id(self, tag_str):
         """
-        Obtém o id de pipe part por meio da tag informada.
-
-        Parameters
-        ----------
-        tag_str : str
-            String com a tag do pipe.
-
-        Returns
-        -------
-        pipe_part_id : int
-            Id do pipe.
-
+        Obtém o id do pipe part
         """
         try:
             pipe = Pipe(tag_str, self.os_id)
             pipe_part_id = pipe.select_id_pipe()[1]
         except:
-            pipe_part_id = 'NULL'
+            pipe_part_id = None
         return pipe_part_id
 
     def import_system_and_work(self, flex_data):
