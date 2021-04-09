@@ -20,7 +20,7 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def get(self, requests):
         user_info = requests.session['user_info']
         if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/calc_vao.html')
+            return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -28,7 +28,7 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def post(self, requests):
         result = task_flex_vao()
 
-        return render(requests, 'flexibilidade/calc_vao.html', {'result': result})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', {'result': result})
 
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
@@ -47,7 +47,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         user_info = requests.session['user_info']
         if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_lira.html', {'dados_input': self.dict_input})
+            return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html', {'dados_input': self.dict_input})
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -60,18 +60,18 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         denst = requests.POST.get('dens')  # Desnidade do fluído transportado
         dict_rep = task_calc_vao(diametrot, temperaturat, materialt, comprimentot, schet, denst)  # Resultado
 
-        return render(requests, 'flexibilidade/calc_lira.html', {'report': dict_rep, 'dados_input': self.dict_input})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html', {'report': dict_rep, 'dados_input': self.dict_input})
 
 
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     def get(self, requests):
 
-        return render(requests, 'flexibilidade/calc_rigidez.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_rigidez.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
 
 class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
@@ -79,12 +79,12 @@ class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_rigidez_cil.html')
+            return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_rigidez_cil.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
 
 
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
@@ -92,12 +92,12 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
         user_info = verify_user(requests)
         if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_rigidez_esf.html')
+            return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_rigidez_esf.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
 
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
@@ -112,7 +112,7 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
         if user_info[2] in ('sea', 'gestores', 'flex'):
             # lista de materiais que podem ser escolhidos
 
-            return render(requests, 'flexibilidade/calc_dil.html', {'dados_input': self.list_mat})
+            return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
