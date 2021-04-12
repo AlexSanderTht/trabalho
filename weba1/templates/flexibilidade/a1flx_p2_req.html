@@ -48,10 +48,10 @@
           <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
             {% csrf_token %}
             <div class="row">
-                <div class="col-lg-4">
+                <div class="col-lg-6">
                   <!-- Campo 1-->
                   <!-- linha 1-->
-                  <div class="form-group col-12">
+                  <div class="form-group col-12 p-0 " >
                       <select class="form-control bg-gray" id="estados" readonly>
                           <option>Liberar</option>
                           <option>Revisar Sistema</option>
@@ -84,7 +84,7 @@
                   Campo Obrigatório
                 </div>
                 <!-- Campo 2-->
-                <div class="col-8">
+                <div class="col-5">
                       <div class="row">
                         <div class="form-group marcador col-12">
                           <label for="mensagem">Observações</label>
