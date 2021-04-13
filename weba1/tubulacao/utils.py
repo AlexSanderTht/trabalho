@@ -10,9 +10,10 @@ from intranet.utils import Person
 from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime
 from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson, TbPendency, TbCtrlPendency
 from a1hub.models import TbPendencyTime, TbPerson
-
+import pandas as pd
 from intranet.models import TbOs
 from flexibilidade.models import TbSystemFlex, TbSystemFlexTime, TbWorkSystemFlex, TbHourPersonFlex
+
 #from django.utils import timezone
 from datetime import datetime
 
@@ -419,6 +420,19 @@ class HourPerson:
     def add_hour(self, hour):
         self.hour = self.hour + float(hour)
 
+
+def sft_to_date(sft:TbSystemFlexTime):
+    if sft:
+        return sft.tb_sft_time_update
+    else:
+        return None
+
+def last_status(sys:TbSystemFlex):
+    sft = TbSystemFlexTime.objects.filter(tb_sft_id_sf=sys).latest('tb_sft_id')
+    if sft:
+        return sys.tbsysflextime
+    else:
+        return None
 def Funcao(num_os):
 
     t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
@@ -428,27 +442,43 @@ def Funcao(num_os):
     status_3 = TbStatus.objects.get(tb_st_work_status='Calculado (F3)')
     status_4 = TbStatus.objects.get(tb_st_work_status='Tubulação ajustada (F4)')
 
+    columns = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
+              'F1', 'F2', 'F3', 'F4', 'status_atual', 'conexao', 'obs', 'rev', 'hyd', 'sus', 'ope', 'freq',
+              'notes', 'link_relatorio', 'Horas_pesssoas', ]
+
+
+
+    df = pd.DataFrame(columns=columns)
+
     for sys in sys_flex:
-        a = sys.__dict__
-        b = sys.tbworksystemflex.__dict__
-        c1 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_1)).first()
-        c2 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_2)).first()
-        c3 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_3)).first()
-        c4 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_4)).first()
+        last = last_status(sys)
+        sys_flex = sys
+        wsf = sys.tbworksystemflex
+        D_F1 = sft_to_date(TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_1)).first())
+        D_F2 = sft_to_date(TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_2)).first())
+        D_F3 = sft_to_date(TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_3)).first())
+        D_F4 = sft_to_date(TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_4)).first())
 
-        ctr_pend = TbCtrlPendency.objects.filter(tb_ctrl_pd_id_sf=sys).first()
-        pend = TbPendency.objects.filter(tb_pd_id_ctrl_pd=ctr_pend).first()
 
-        pend_time = TbPendencyTime.objects.filter(tb_pdt_id_pd=pend)
-        list_person = list()
-        for pd_tm in pend_time:
-            H_per = HourPerson(pd_tm.tb_pdt_id_person, pd_tm.tb_pdt_work_load)
-            if H_per not in list_person:
-                list_person.append(H_per)
-            else:
-                index = list_person.index(H_per)
-                list_person[index].add_hour(pd_tm.tb_pdt_work_load)
+        hpf = TbHourPersonFlex.objects.filter(tb_hpf_id_sf=sys)
+        list_per = [].copy()
+        dict_person = {}
+        for itens in hpf:
+            person = itens.tb_hpf_id_per
+            hour = itens.tb_hpf_hour
+            dict_person['Nome'] = person.tb_per_name
+            dict_person['Iniciais'] = person.tb_per_initials
+            dict_person['horas'] = hour
+            list_per.append(dict_person)
 
-                pass
+        line_in_dataframe = [sys.tb_sf_name, wsf.tb_wsf_total_lines, wsf.tb_wsf_calc_lines, wsf.tb_wsf_project,
+                             wsf.tb_wsf_resp_analyze, wsf.tb_wsf_rework, D_F1, D_F2, D_F3, D_F4, last, wsf.tb_wsf_conn_sf,
+                             wsf.tb_wsf_observ, sys.tb_sf_rev, wsf.tb_wsf_hyd, wsf.tb_wsf_sus, wsf.tb_wsf_ope,
+                             wsf.tb_wsf_freq_1, wsf.tb_wsf_notes, wsf.tb_wsf_link, list_per]
+
+        df.append(line_in_dataframe)
+
         print(sys)
+
+
 

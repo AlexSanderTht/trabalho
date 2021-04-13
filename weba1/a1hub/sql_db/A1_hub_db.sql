@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS  tb_system_flex_time(
 	tb_sft_id_sf INT NOT NULL,
 	tb_sft_time_update DATETIME NOT NULL,
 	PRIMARY KEY(tb_sft_id),
-	UNIQUE KEY(tb_sft_id_st, tb_sft_id_sf, tb_sft_time_update),
+	UNIQUE KEY(tb_sft_id_st, tb_sft_id_sf),
 	FOREIGN KEY (tb_sft_id_st) REFERENCES tb_status(tb_st_id),
 	FOREIGN KEY (tb_sft_id_sf) REFERENCES tb_system_flex(tb_sf_id)
 );

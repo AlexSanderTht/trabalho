@@ -90,7 +90,7 @@ class TbSystemFlexTime(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_system_flex_time'
-        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update'),)
+        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf'),)
 
 
 class TbHourPersonFlex(models.Model):
