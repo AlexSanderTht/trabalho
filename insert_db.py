@@ -34,7 +34,7 @@ def download(Nome,path,tipo_item): # Realiza o download dos documentos compactad
     else: #Se não funcionou o download retorna o nome e a função é chamada novamente para tentar com nome diferente
         print(f"Errado Code: {Nome} e status: {req.status_code}")
 
-def download_greendocs(arq):
+def download_greendocs(arq, destino):
     with open(arq) as tx:
         arqs = tx.readlines()
     arqs = [arq.replace('\n','') for arq in arqs if len(arq) > 5]
@@ -49,7 +49,8 @@ def download_greendocs(arq):
     list_docs = [(x['Nome_Documento'], x['NumeroRevisao'], x['Numero_do_cliente']) for x in r.json() if x['Numero_do_cliente'] in arqs]
 
     for doc in list_docs:
-        download(doc[0],r'P:\TRANSF\MFF',30024)
+        download(doc[0],destino,30024)
+        
 
 def insert_new_codes(path):  # Função para cadastrar os 'new_codes' em listas de primários
     if '.xlsx' in path:
@@ -68,7 +69,7 @@ def insert_new_codes(path):  # Função para cadastrar os 'new_codes' em listas 
     # Caminho para dumps: P:\APL\SEA\Dumps\db_materials_tb_material_del_07_04_2021.sql
     if input('Fez o dump? (Y/N)') == 'Y':
         # Deixar server 'devel' para testes antes de enviar ao servidor não esqueça de fazer DUMP do banco
-        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
         cursor = con.cursor()
     
         #Lista de suportes primários faltantes.

@@ -10,6 +10,8 @@ from celery import shared_task
 from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 from ldap3 import Server, Connection
+from pandas import ExcelFile
+from numpy import nan
 
 from .utils import cad_templates
 from engenharia.convertdocs import convert_pdf_jpeg
@@ -17,10 +19,11 @@ from .a1ferramentas_a1verify import converte
 
 
 @shared_task(bind=True)
-def cria_template(self, ambiente, os, path, nome, user, tipo_item,disciplina):
+def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     """
     Função que realiza upload do template
     """
+    temp_type = 'img'  # Tipo padrão é imagem
     if '.dwg' in path:
         pdf = converte(path)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
@@ -28,13 +31,17 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item,disciplina):
         img_template = convert_pdf_jpeg(path, True)  # Converte para arquivo jpeg
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
+    elif '.xls' in path or '.docx' in path:  # Se for uma planilha
+        img_template = path
+        temp_type = 'plan'
+
     temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\media\templates'))  # Local de salvamento do template
     mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
     temp_loc = ospath.join(temp_dir, ospath.basename(img_template))
     move(img_template, temp_loc)
 
     id = cad_templates(ambiente, os, temp_loc, nome, user, tipo_item, disciplina)
-    return temp_loc, id  # Retorna o caminho do template gerado em imagem e o ID para cadasto dos cortes
+    return temp_loc, id, temp_type  # Retorna o caminho do template gerado em imagem, ID para cadasto dos cortes e o tipo
 
 
 def get_campos(nome, tipo_item):
@@ -55,7 +62,19 @@ def verify_initials(initial):
     server = Server('ad.a1.ind.br', 3268)
     conn = Connection(server, 'CN=A1 Ferramentas,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Jo2e5jhnzbgMzKSzN4rw')
     conn.bind()
-    return conn.search(
-        search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
-        search_filter=f'(&(initials={initial}))'
-    )
+    return conn.search(search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br', search_filter=f'(&(initials={initial}))')
+
+
+def excel_to_dict(arq):
+    """
+    Essa função transforma uma planilha em um dicionário com todas as planilhas em forma de listas para leitura
+    """
+    dict_plan = dict()  # Dicionário com as planilhas do arquivo excel informado formatadas em HTML
+    plans = ExcelFile('../weba1'+arq)
+    for plan in plans.sheet_names:
+        dt = plans.parse(plan)
+        plan = plan.lower().replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('ú', 'u').replace('í', 'i')
+        list_df = [row.tolist() for i, row in dt.iterrows()]; list_df.insert(0, dt.columns.to_list())
+        dict_plan[plan] = list_df
+
+    return dict_plan
