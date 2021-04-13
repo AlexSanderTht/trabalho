@@ -85,7 +85,8 @@ class Test(View):
 
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
         #p.import_sys_flex()
-        Funcao(2121)
+        df = Funcao(2121)
+        print(df)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()
         return render(request, 'test.html')

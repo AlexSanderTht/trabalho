@@ -4,7 +4,7 @@ import pandas as pd
 class Query:
     def __init__(self):
 
-        self.conn = conn = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1hub2;USER=sa;PASSWORD=Tecnomm3"
+        self.conn = conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=10.9.8.71;DATABASE=db_a1hub;USER=root;PASSWORD=DLj5uA8qd!"
         self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
 
     def execute(self, query, intra=None):

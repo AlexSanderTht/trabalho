@@ -10,12 +10,76 @@ from intranet.utils import Person
 from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime
 from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson, TbPendency, TbCtrlPendency
 from a1hub.models import TbPendencyTime, TbPerson
-import pandas as pd
+from pandas.io.sql import read_sql
 from intranet.models import TbOs
 from flexibilidade.models import TbSystemFlex, TbSystemFlexTime, TbWorkSystemFlex, TbHourPersonFlex
 
 #from django.utils import timezone
 from datetime import datetime
+from pyodbc import connect, IntegrityError
+import pandas as pd
+
+class Query:
+    def __init__(self):
+
+        self.conn = conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=10.9.8.71;DATABASE=db_a1hub;USER=root;PASSWORD=DLj5uA8qd!"
+        self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+
+    def execute(self, query, intra=None):
+        """
+        Executa a query fornecida.
+        """
+        if not intra:
+            con = connect(self.conn)
+        else:
+            con = connect(self.conn_intra)
+
+        cursor = con.cursor()
+        try:
+            cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha ao executar a query: {query}', e)
+        con.commit()  #
+        con.close()
+
+    def select_one(self, query, intra=None):
+        """
+        Retorna uma linha do dado encontrado.
+        """
+        if not intra:
+            con = connect(self.conn)
+        else:
+            con = connect(self.conn_intra)
+
+        cursor = con.cursor()
+        try:
+            cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha ao executar a query: {query}', e)
+        data = cursor.fetchone()  #
+        con.close()
+        return data
+
+    def select_all(self, query, intra=None, data_frame = False):
+        """
+        Retorna todas as linhas do dado encontrado.
+        """
+        if not intra:
+            con = connect(self.conn)
+        else:
+            con = connect(self.conn_intra)
+        if not data_frame:
+            cursor = con.cursor()
+            try:
+                cursor.execute(query)
+            except Exception as e:
+                raise Exception(f'Falha ao executar a query: {query}', e)
+
+            data = cursor.fetchall()  #
+            con.close()
+            return data
+        else:
+            return read_sql(query, con)
 
 
 def month_string_to_number(string):
@@ -428,13 +492,19 @@ def sft_to_date(sft:TbSystemFlexTime):
         return None
 
 def last_status(sys:TbSystemFlex):
-    sft = TbSystemFlexTime.objects.filter(tb_sft_id_sf=sys).latest('tb_sft_id')
+
+    try:
+        sft = TbSystemFlexTime.objects.filter(tb_sft_id_sf=sys).latest('tb_sft_time_update')
+    except:
+        return None
+
     if sft:
-        return sys.tbsysflextime
+        return sft.tb_sft_id_st.tb_st_work_status
     else:
         return None
-def Funcao(num_os):
 
+def Funcao(num_os):
+    """
     t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
     sys_flex = TbSystemFlex.objects.filter(tb_sf_id_so=t_os).select_related()
     status_1 = TbStatus.objects.get(tb_st_work_status='Liberado para cálculo (F1)')
@@ -444,7 +514,7 @@ def Funcao(num_os):
 
     columns = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
               'F1', 'F2', 'F3', 'F4', 'status_atual', 'conexao', 'obs', 'rev', 'hyd', 'sus', 'ope', 'freq',
-              'notes', 'link_relatorio', 'Horas_pesssoas', ]
+              'notes', 'link_relatorio', 'Horas_pesssoas']
 
 
 
@@ -453,7 +523,12 @@ def Funcao(num_os):
     for sys in sys_flex:
         last = last_status(sys)
         sys_flex = sys
-        wsf = sys.tbworksystemflex
+
+        try:
+            wsf = sys.tbworksystemflex
+        except:
+            wsf = None
+
         D_F1 = sft_to_date(TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_1)).first())
         D_F2 = sft_to_date(TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_2)).first())
         D_F3 = sft_to_date(TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_3)).first())
@@ -470,15 +545,72 @@ def Funcao(num_os):
             dict_person['Iniciais'] = person.tb_per_initials
             dict_person['horas'] = hour
             list_per.append(dict_person)
+        if wsf:
 
-        line_in_dataframe = [sys.tb_sf_name, wsf.tb_wsf_total_lines, wsf.tb_wsf_calc_lines, wsf.tb_wsf_project,
-                             wsf.tb_wsf_resp_analyze, wsf.tb_wsf_rework, D_F1, D_F2, D_F3, D_F4, last, wsf.tb_wsf_conn_sf,
-                             wsf.tb_wsf_observ, sys.tb_sf_rev, wsf.tb_wsf_hyd, wsf.tb_wsf_sus, wsf.tb_wsf_ope,
-                             wsf.tb_wsf_freq_1, wsf.tb_wsf_notes, wsf.tb_wsf_link, list_per]
+            line_in_dataframe = [sys.tb_sf_name, wsf.tb_wsf_total_lines, wsf.tb_wsf_calc_lines, wsf.tb_wsf_project,
+                                 wsf.tb_wsf_resp_analyze, wsf.tb_wsf_rework, D_F1, D_F2, D_F3, D_F4, last, wsf.tb_wsf_conn_sf,
+                                 wsf.tb_wsf_observ, sys.tb_sf_rev, wsf.tb_wsf_hyd, wsf.tb_wsf_sus, wsf.tb_wsf_ope,
+                                 wsf.tb_wsf_freq_1, wsf.tb_wsf_notes, wsf.tb_wsf_link, list_per]
+        else:
+            line_in_dataframe = [sys.tb_sf_name, None, None, None, None, None, D_F1, D_F2, D_F3, D_F4, last,
+                                 None, None, sys.tb_sf_rev, None, None, None, None, None, None, list_per]
 
-        df.append(line_in_dataframe)
+        dict_data = {columns[i]: line_in_dataframe[i] for i in range(len(columns))}
+        df.append(pd.DataFrame.from_dict(dict_data), ignore_index=True)
 
-        print(sys)
-
-
-
+    return df
+    """
+    query = f"""
+        SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
+        wsf.tb_wsf_project as projeto, wsf.tb_wsf_resp_analyze as responsavel, wsf.tb_wsf_rework as retrabalho, wsf.tb_wsf_conn_sf as conexao,
+        per.tb_per_name as Nome, per.tb_per_initials as Iniciais, hpf.tb_hpf_hour,
+        wsf.tb_wsf_observ as obs, sf.tb_sf_rev as rev, wsf.tb_wsf_hyd as hyd, wsf.tb_wsf_sus as sus, wsf.tb_wsf_ope as ope, wsf.tb_wsf_freq_1 as freq,
+        wsf.tb_wsf_notes as notes, wsf.tb_wsf_link as link, F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, F4.date_f4 as tub_ajust_F4,
+        F3.date_f3 as calculado_F3, F2.date_f2 as analise_F2, F1.date_f1  as liberado_F1
+        FROM tb_system_flex as sf
+        INNER JOIN tb_work_system_flex as wsf
+        on wsf.tb_wsf_id_sf = sf.tb_sf_id
+        INNER JOIN tb_service_order as so
+        on so.tb_so_id = sf.tb_sf_id_so
+        left JOIN tb_hour_person_flex as hpf ON sf.tb_sf_id = hpf.tb_hpf_id 
+        left JOIN tb_person as per ON per.tb_per_id = hpf.tb_hpf_id_per
+        LEFT JOIN 
+        (select sf.tb_sf_id as id_sf_f1, sft.tb_sft_time_update as date_f1 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+        on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+        where st.tb_st_work_status = 'Liberado para cálculo (F1)') AS F1
+        ON F1.id_sf_f1 = sf.tb_sf_id
+        LEFT JOIN
+        (select sf.tb_sf_id as id_sf_f2, sft.tb_sft_time_update as date_f2 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+        on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+        where st.tb_st_work_status = 'Em análise (F2)') AS F2
+        ON F2.id_sf_f2 = sf.tb_sf_id
+        LEFT JOIN
+        (select sf.tb_sf_id as id_sf_f3, sft.tb_sft_time_update as date_f3 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+        on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+        where st.tb_st_work_status = 'Calculado (F3)') AS F3
+        ON F3.id_sf_f3 = sf.tb_sf_id
+        LEFT JOIN
+        (select sf.tb_sf_id as id_sf_f4, sft.tb_sft_time_update as date_f4 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+        on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+        where st.tb_st_work_status = 'Tubulação ajustada (F4)') AS F4
+        ON F4.id_sf_f4 = sf.tb_sf_id
+        LEFT JOIN
+        (select sf.tb_sf_id as id_sf_f1_2, sft.tb_sft_time_update as date_f1_2 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+        on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+        where st.tb_st_work_status = 'Para revisão (F1)') AS F5
+        ON F5.id_sf_f1_2 = sf.tb_sf_id
+        LEFT JOIN
+        (select sf.tb_sf_id as id_sf_f0, sft.tb_sft_time_update as date_f0 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+        on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+        where st.tb_st_work_status = 'OK, estudo concluído') AS F6
+        ON F6.id_sf_f0 = sf.tb_sf_id
+        LEFT JOIN
+        (select sf.tb_sf_id as id_sf_f0_1, sft.tb_sft_time_update as date_f0_1 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+        on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+        where st.tb_st_work_status = 'Em estudo') AS F7
+        ON F7.id_sf_f0_1 = sf.tb_sf_id
+        WHERE so.tb_so_num = '{num_os}' order by sf.tb_sf_name;
+    """
+    q = Query()
+    list = q.select_all(query, data_frame=True)
+    return list
