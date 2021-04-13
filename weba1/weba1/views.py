@@ -12,8 +12,13 @@ from django_celery_results.models import TaskResult
 
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
+<<<<<<< Updated upstream
 from tubulacao.utils import Tubulacao, Funcao
 from flexibilidade.utils import PigFlex
+=======
+from tubulacao.utils import Tubulacao
+from flexibilidade.utils import Flexibilidade
+>>>>>>> Stashed changes
 from a1hub.class_a1hub.class_lmt import Lmt
 
 def bar(requests):
@@ -71,6 +76,7 @@ class Manual(View):
 class Test(View):
 
     def get(self, request):
+        Flexibilidade(2121).import_lines(r'U:\Programas\A1hub\flexibilidade\novo.xlsm')
         #intranet_to_hub_os()
         #intranet_to_hub_cg()
         #t = Tubulacao(2121)
