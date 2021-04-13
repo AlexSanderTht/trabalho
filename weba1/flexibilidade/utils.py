@@ -6,7 +6,7 @@ from datetime import datetime
 
 from tubulacao.utils import Pipe
 from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime
-
+from a1hub.models import TbPerson
 from a1hub.utils import status_ctrl
 from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime
 from tubulacao.models import TbStatus, TbPipePart
@@ -14,6 +14,7 @@ from intranet.models import TbOs
 from intranet.utils import Person
 from django.utils import timezone
 from a1hub.utils import CtrlPendency
+from flexibilidade.models import TbHourPersonFlex
 class Table:
     pass
 
@@ -401,7 +402,7 @@ class PigFlex:
                            (self.FHT, row[self.pg1_FHT]), (self.BCH, row[self.pg1_BCH]),
                            (self.RSI, row[self.pg1_RSI]), (self.GB, row[self.pg1_GB])]
 
-            self.create_pendency(list_person, sys_flex_data)
+            self.insert_hour_person(sys_flex_data, list_person)
 
     def Round_value(self, value):
         try:
@@ -409,6 +410,16 @@ class PigFlex:
         except:
             return 0
 
+    def insert_hour_person(self, sys_flex: TbSystemFlex, list_person):
+        for obj_person, num_hour in list_person:
+            if num_hour:
+                if num_hour != 'NULL':
+                    try:
+                        tb_hpf = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=obj_person,tb_hpf_hour=num_hour)
+                        tb_hpf.save()
+                    except:
+                        return False
+    '''
     def create_pendency(self, list_person, system_flex):
 
         for obj_person, num_hour in list_person:
@@ -421,7 +432,7 @@ class PigFlex:
                         d.insert_pend_time()
                     except:
                         continue
-
+    '''
     def insert_pipe_flex(self):
         for index, row in self.df_2.iterrows():
 
