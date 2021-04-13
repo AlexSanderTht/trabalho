@@ -8,9 +8,11 @@ from pathlib import Path
 #django.setup()
 from intranet.utils import Person
 from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime
-from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson
-from intranet.models import TbOs
+from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson, TbPendency, TbCtrlPendency
+from a1hub.models import TbPendencyTime, TbPerson
 
+from intranet.models import TbOs
+from flexibilidade.models import TbSystemFlex, TbSystemFlexTime, TbWorkSystemFlex, TbHourPersonFlex
 #from django.utils import timezone
 from datetime import datetime
 
@@ -399,3 +401,54 @@ class Tubulacao:
                         #TAG = line_2_tag(row[LINE], initials_To_name(row[PERSON], row[LAST_USER]), arc, status, date)
 
         #Select_id_from_os(2121)
+
+    def retun_pipe(self, Tag):
+        try:
+            return Pipe(Tag, self.t_os)
+        except ValueError:
+            return None
+
+class HourPerson:
+    def __init__(self, per: TbPerson, hour):
+        self.person = per
+        self.hour = float(hour)
+
+    def __eq__(self, other_per):
+        return self.person.tb_per_id == other_per.tb_per_id
+
+    def add_hour(self, hour):
+        self.hour = self.hour + float(hour)
+
+def Funcao(num_os):
+
+    t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
+    sys_flex = TbSystemFlex.objects.filter(tb_sf_id_so=t_os).select_related()
+    status_1 = TbStatus.objects.get(tb_st_work_status='Liberado para cálculo (F1)')
+    status_2 = TbStatus.objects.get(tb_st_work_status='Em análise (F2)')
+    status_3 = TbStatus.objects.get(tb_st_work_status='Calculado (F3)')
+    status_4 = TbStatus.objects.get(tb_st_work_status='Tubulação ajustada (F4)')
+
+    for sys in sys_flex:
+        a = sys.__dict__
+        b = sys.tbworksystemflex.__dict__
+        c1 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_1)).first()
+        c2 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_2)).first()
+        c3 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_3)).first()
+        c4 = TbSystemFlexTime.objects.filter(Q(tb_sft_id_sf=sys) & Q(tb_sft_id_st=status_4)).first()
+
+        ctr_pend = TbCtrlPendency.objects.filter(tb_ctrl_pd_id_sf=sys).first()
+        pend = TbPendency.objects.filter(tb_pd_id_ctrl_pd=ctr_pend).first()
+
+        pend_time = TbPendencyTime.objects.filter(tb_pdt_id_pd=pend)
+        list_person = list()
+        for pd_tm in pend_time:
+            H_per = HourPerson(pd_tm.tb_pdt_id_person, pd_tm.tb_pdt_work_load)
+            if H_per not in list_person:
+                list_person.append(H_per)
+            else:
+                index = list_person.index(H_per)
+                list_person[index].add_hour(pd_tm.tb_pdt_work_load)
+
+                pass
+        print(sys)
+

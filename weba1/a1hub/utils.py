@@ -387,3 +387,10 @@ class CtrlPendency:
                                               tb_pdt_id_person=self.tb_person, tb_pdt_work_load=self.num_hour)
                 tb_pend_time.save()
                 return 0
+
+
+def get_sys_flex():
+    t_os = TbServiceOrder.objects.get(tb_so_num=2121)
+    list_system_flex = TbSystemFlex.objects.filter(tb_sf_id_so=t_os)
+    for sys_flex in list_system_flex:
+        pass

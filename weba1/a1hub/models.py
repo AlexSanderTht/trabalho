@@ -191,7 +191,6 @@ class TbWorkload(models.Model):
         db_table = 'tb_workload'
         unique_together = (('tb_wl_id_so', 'tb_wl_id_person', 'tb_wl_id_per', 'tb_wl_percent'),)
 
-
 class TbLmt(models.Model):
     tb_lmt_id = models.AutoField(primary_key=True)
     tb_lmt_id_pp = models.ForeignKey('TbPipePart', models.DO_NOTHING, db_column='tb_lmt_id_pp')

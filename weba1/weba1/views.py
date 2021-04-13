@@ -12,7 +12,7 @@ from django_celery_results.models import TaskResult
 
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
-from tubulacao.utils import Tubulacao
+from tubulacao.utils import Tubulacao, Funcao
 from flexibilidade.utils import PigFlex
 from a1hub.class_a1hub.class_lmt import Lmt
 
@@ -77,9 +77,9 @@ class Test(View):
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
 
-        p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
-        p.import_sys_flex()
-
+        #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
+        #p.import_sys_flex()
+        Funcao(2121)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()
         return render(request, 'test.html')

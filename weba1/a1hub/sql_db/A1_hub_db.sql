@@ -398,3 +398,13 @@ CREATE TABLE IF NOT EXISTS tb_vao_lira(
     PRIMARY KEY(tb_vl_id)
 );
 
+CREATE TABLE IF NOT EXISTS tb_hour_person_flex(
+    tb_hpf_id INT NOT NULL AUTO_INCREMENT,
+    tb_hpf_id_sf INT NOT NULL,
+    tb_hpf_id_per INT NOT NULL,
+    tb_hpf_hour FLOAT NOT NULL,
+    PRIMARY KEY (tb_hpf_id),
+    FOREIGN KEY (tb_hpf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
+    FOREIGN KEY (tb_hpf_id_per) REFERENCES tb_person(tb_per_id),
+    UNIQUE KEY (tb_hpf_id_sf, tb_hpf_id_per, tb_hpf_hour)
+);

@@ -1,6 +1,6 @@
 from django.db import models
 from tubulacao.models import TbStatus, TbPipePart
-from a1hub.models import TbServiceOrder
+from a1hub.models import TbServiceOrder, TbPerson
 
 
 ####################################Tabelas controladas Flexbilidade#################################################
@@ -91,6 +91,19 @@ class TbSystemFlexTime(models.Model):
         managed = False
         db_table = 'tb_system_flex_time'
         unique_together = (('tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update'),)
+
+
+class TbHourPersonFlex(models.Model):
+    tb_hpf_id = models.AutoField(primary_key=True)
+    tb_hpf_id_sf = models.ForeignKey('TbSystemFlex', models.DO_NOTHING, db_column='tb_hpf_id_sf')
+    tb_hpf_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_hpf_id_per')
+    tb_hpf_hour = models.FloatField()
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_hour_person_flex'
+        unique_together = (('tb_hpf_id_sf', 'tb_hpf_id_per', 'tb_hpf_hour'),)
 
 
 class TbVaoLira(models.Model):
