@@ -12,14 +12,12 @@ from django_celery_results.models import TaskResult
 
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
-<<<<<<< Updated upstream
-from tubulacao.utils import Tubulacao, Funcao
+from tubulacao.utils import Tubulacao
 from flexibilidade.utils import PigFlex
-=======
 from tubulacao.utils import Tubulacao
 from flexibilidade.utils import Flexibilidade
->>>>>>> Stashed changes
 from a1hub.class_a1hub.class_lmt import Lmt
+from flexibilidade.utils import Flexibilidade
 
 def bar(requests):
     task = go_to_sleep.delay(5,2)
@@ -76,7 +74,7 @@ class Manual(View):
 class Test(View):
 
     def get(self, request):
-        Flexibilidade(2121).import_lines(r'U:\Programas\A1hub\flexibilidade\novo.xlsm')
+        #Flexibilidade(2121).import_lines(r'U:\Programas\A1hub\flexibilidade\novo.xlsm')
         #intranet_to_hub_os()
         #intranet_to_hub_cg()
         #t = Tubulacao(2121)
@@ -85,7 +83,8 @@ class Test(View):
 
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
         #p.import_sys_flex()
-        df = Funcao(2121)
+        flex = Flexibilidade(2121)
+        df = flex.get_dataframe()
         print(df)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()

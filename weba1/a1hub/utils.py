@@ -20,7 +20,7 @@ from intranet.utils import Person
 from django.utils import timezone
 from flexibilidade.models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime
 from a1hub.models import TbPerson
-
+from pandas.io.sql import read_sql
 status_ctrl = {1: 'NOVO', 2: 'EM ANDAMENTO', 3: 'CONCLUIDO', 4: 'EM ESPERA', 5: 'CANCELADO'}
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
@@ -394,3 +394,68 @@ def get_sys_flex():
     list_system_flex = TbSystemFlex.objects.filter(tb_sf_id_so=t_os)
     for sys_flex in list_system_flex:
         pass
+
+from pyodbc import connect, IntegrityError
+import pandas as pd
+
+class Query:
+    def __init__(self):
+
+        self.conn = conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=10.9.8.71;DATABASE=db_a1hub;USER=root;PASSWORD=DLj5uA8qd!"
+        self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+
+    def execute(self, query, intra=None):
+        """
+        Executa a query fornecida.
+        """
+        if not intra:
+            con = connect(self.conn)
+        else:
+            con = connect(self.conn_intra)
+
+        cursor = con.cursor()
+        try:
+            cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha ao executar a query: {query}', e)
+        con.commit()  #
+        con.close()
+
+    def select_one(self, query, intra=None):
+        """
+        Retorna uma linha do dado encontrado.
+        """
+        if not intra:
+            con = connect(self.conn)
+        else:
+            con = connect(self.conn_intra)
+
+        cursor = con.cursor()
+        try:
+            cursor.execute(query)
+        except Exception as e:
+            raise Exception(f'Falha ao executar a query: {query}', e)
+        data = cursor.fetchone()  #
+        con.close()
+        return data
+
+    def select_all(self, query, intra=None, data_frame = False):
+        """
+        Retorna todas as linhas do dado encontrado.
+        """
+        if not intra:
+            con = connect(self.conn)
+        else:
+            con = connect(self.conn_intra)
+        if not data_frame:
+            cursor = con.cursor()
+            try:
+                cursor.execute(query)
+            except Exception as e:
+                raise Exception(f'Falha ao executar a query: {query}', e)
+
+            data = cursor.fetchall()  #
+            con.close()
+            return data
+        else:
+            return read_sql(query, con)

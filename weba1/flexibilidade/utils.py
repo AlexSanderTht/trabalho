@@ -13,7 +13,7 @@ from tubulacao.models import TbStatus, TbPipePart
 from intranet.models import TbOs
 from intranet.utils import Person
 from django.utils import timezone
-from a1hub.utils import CtrlPendency
+from a1hub.utils import CtrlPendency, Query
 from flexibilidade.models import TbHourPersonFlex
 class Table:
     pass
@@ -278,6 +278,92 @@ class Flexibilidade:
         data = Table.TbWorkSystemFlex({}).create_select()
         return data
 
+    def insert_pipe_flex(self):
+        for index, row in self.df_2.iterrows():
+
+            system = row[self.pg2_system]
+            design_temp = self.Round_value(row[self.pg2_design_temp])
+            oper_temp = self.Round_value(row[self.pg2_oper_temp])
+            design_press = self.Round_value(row[self.pg2_design_press])
+            oper_press = self.Round_value(row[self.pg2_oper_press])
+            test_press = self.Round_value(row[self.pg2_test_press])
+            remark = row[self.pg2_remark]
+            line = row[self.pg2_line]
+            print(system, line, sep='--')
+            sys_id = Table.create_table({}, 'TbSystemFlex').select_last(system)
+            if not sys_id or sys_id == 'NULL':
+                continue
+            try:
+                pipe = Pipe(line,self.os_id).select_id_pipe()[1]
+                if not pipe:
+                    pipe = 'NULL'
+            except:
+                pipe = 'NULL'
+            pipe_flex_data = Table.create_table({}, 'TbPipeFlex').create_dict(sys_id, pipe, line, design_temp, design_press, oper_temp, oper_press, test_press, remark)
+            pipe_flex = Table.create_table(pipe_flex_data, 'TbPipeFlex')
+            pipe_flex.create_insert()
+
+    def get_dataframe(self):
+        """
+        Função que recebe a partir do número de OS  devolve um dataframe dos dados de flexibilidade
+        @return: Dataframe [atividade, total_linhas, linhas_calculadas, projeto, responsavel, retrabalho, conexao, nome,
+        iniciais, horas, obs, rev, hyd, sus, ope, frequencia, notes, link, data_estudo, data_estudo_ok, data_f1_revisao,
+         dataF4, dataF3, dataF2, dataF1]
+        """
+        query = f"""
+            SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
+            wsf.tb_wsf_project as projeto, wsf.tb_wsf_resp_analyze as responsavel, wsf.tb_wsf_rework as retrabalho, wsf.tb_wsf_conn_sf as conexao,
+            per.tb_per_name as Nome, per.tb_per_initials as Iniciais, hpf.tb_hpf_hour as horas,
+            wsf.tb_wsf_observ as obs, sf.tb_sf_rev as rev, wsf.tb_wsf_hyd as hyd, wsf.tb_wsf_sus as sus, wsf.tb_wsf_ope as ope, wsf.tb_wsf_freq_1 as freq,
+            wsf.tb_wsf_notes as notes, wsf.tb_wsf_link as link, F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, F4.date_f4 as tub_ajust_F4,
+            F3.date_f3 as calculado_F3, F2.date_f2 as analise_F2, F1.date_f1  as liberado_F1
+            FROM tb_system_flex as sf
+            INNER JOIN tb_work_system_flex as wsf
+            on wsf.tb_wsf_id_sf = sf.tb_sf_id
+            INNER JOIN tb_service_order as so
+            on so.tb_so_id = sf.tb_sf_id_so
+            left JOIN tb_hour_person_flex as hpf ON sf.tb_sf_id = hpf.tb_hpf_id 
+            left JOIN tb_person as per ON per.tb_per_id = hpf.tb_hpf_id_per
+            LEFT JOIN 
+            (select sf.tb_sf_id as id_sf_f1, sft.tb_sft_time_update as date_f1 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+            where st.tb_st_work_status = 'Liberado para cálculo (F1)') AS F1
+            ON F1.id_sf_f1 = sf.tb_sf_id
+            LEFT JOIN
+            (select sf.tb_sf_id as id_sf_f2, sft.tb_sft_time_update as date_f2 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+            where st.tb_st_work_status = 'Em análise (F2)') AS F2
+            ON F2.id_sf_f2 = sf.tb_sf_id
+            LEFT JOIN
+            (select sf.tb_sf_id as id_sf_f3, sft.tb_sft_time_update as date_f3 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+            where st.tb_st_work_status = 'Calculado (F3)') AS F3
+            ON F3.id_sf_f3 = sf.tb_sf_id
+            LEFT JOIN
+            (select sf.tb_sf_id as id_sf_f4, sft.tb_sft_time_update as date_f4 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+            where st.tb_st_work_status = 'Tubulação ajustada (F4)') AS F4
+            ON F4.id_sf_f4 = sf.tb_sf_id
+            LEFT JOIN
+            (select sf.tb_sf_id as id_sf_f1_2, sft.tb_sft_time_update as date_f1_2 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+            where st.tb_st_work_status = 'Para revisão (F1)') AS F5
+            ON F5.id_sf_f1_2 = sf.tb_sf_id
+            LEFT JOIN
+            (select sf.tb_sf_id as id_sf_f0, sft.tb_sft_time_update as date_f0 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+            where st.tb_st_work_status = 'OK, estudo concluído') AS F6
+            ON F6.id_sf_f0 = sf.tb_sf_id
+            LEFT JOIN
+            (select sf.tb_sf_id as id_sf_f0_1, sft.tb_sft_time_update as date_f0_1 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
+            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
+            where st.tb_st_work_status = 'Em estudo') AS F7
+            ON F7.id_sf_f0_1 = sf.tb_sf_id
+            WHERE so.tb_so_num = '{self.os_num}' order by sf.tb_sf_name;
+        """
+        q = Query()
+        list = q.select_all(query, data_frame=True)
+        return list
 
 class PigFlex:
 
@@ -459,27 +545,3 @@ class PigFlex:
                     except:
                         continue
     '''
-    def insert_pipe_flex(self):
-        for index, row in self.df_2.iterrows():
-
-            system = row[self.pg2_system]
-            design_temp = self.Round_value(row[self.pg2_design_temp])
-            oper_temp = self.Round_value(row[self.pg2_oper_temp])
-            design_press = self.Round_value(row[self.pg2_design_press])
-            oper_press = self.Round_value(row[self.pg2_oper_press])
-            test_press = self.Round_value(row[self.pg2_test_press])
-            remark = row[self.pg2_remark]
-            line = row[self.pg2_line]
-            print(system, line, sep='--')
-            sys_id = Table.create_table({}, 'TbSystemFlex').select_last(system)
-            if not sys_id or sys_id == 'NULL':
-                continue
-            try:
-                pipe = Pipe(line,self.os_id).select_id_pipe()[1]
-                if not pipe:
-                    pipe = 'NULL'
-            except:
-                pipe = 'NULL'
-            pipe_flex_data = Table.create_table({}, 'TbPipeFlex').create_dict(sys_id, pipe, line, design_temp, design_press, oper_temp, oper_press, test_press, remark)
-            pipe_flex = Table.create_table(pipe_flex_data, 'TbPipeFlex')
-            pipe_flex.create_insert()
