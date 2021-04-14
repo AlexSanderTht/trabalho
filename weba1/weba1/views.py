@@ -8,18 +8,16 @@ from os import path as ospath
 from django.views import View
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, FileResponse, JsonResponse
-from django.core.files.storage import FileSystemStorage
-from ldap3 import Server, Connection
-from pyodbc import connect
 from django_celery_results.models import TaskResult
-from pandas import DataFrame
 
-from a1hub.utils import create_path
 from a1hub.task_test import go_to_sleep
 from .utils import login, verify_user
 from tubulacao.utils import Tubulacao
 from flexibilidade.utils import PigFlex
+from tubulacao.utils import Tubulacao
+from flexibilidade.utils import Flexibilidade
 from a1hub.class_a1hub.class_lmt import Lmt
+from flexibilidade.utils import Flexibilidade
 
 def bar(requests):
     task = go_to_sleep.delay(5,2)
@@ -76,15 +74,20 @@ class Manual(View):
 class Test(View):
 
     def get(self, request):
+        #Flexibilidade(2121).import_lines(r'U:\Programas\A1hub\flexibilidade\novo.xlsm')
         #intranet_to_hub_os()
         #intranet_to_hub_cg()
         #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
+
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
         #p.import_sys_flex()
-        l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
-        l.import_lmt()
+        flex = Flexibilidade(2121)
+        df = flex.get_dataframe()
+        print(df)
+        #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
+        #l.import_lmt()
         return render(request, 'test.html')
 
     def post(self, request):

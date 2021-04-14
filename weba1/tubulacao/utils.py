@@ -8,8 +8,11 @@ from pathlib import Path
 #django.setup()
 from intranet.utils import Person
 from tubulacao.models import TbStatus, TbListPipe, TbPipeMain, TbPipePart, TbPipePartTime
-from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson
+from a1hub.models import TbNameArc, TbTypeOfCtrl, TbServiceOrder, TbDiscipline, TbPerson, TbPendency, TbCtrlPendency
+from a1hub.models import TbPendencyTime, TbPerson
+
 from intranet.models import TbOs
+from flexibilidade.models import TbSystemFlex, TbSystemFlexTime, TbWorkSystemFlex, TbHourPersonFlex
 
 #from django.utils import timezone
 from datetime import datetime
@@ -399,3 +402,11 @@ class Tubulacao:
                         #TAG = line_2_tag(row[LINE], initials_To_name(row[PERSON], row[LAST_USER]), arc, status, date)
 
         #Select_id_from_os(2121)
+
+    def retun_pipe(self, Tag):
+        try:
+            return Pipe(Tag, self.t_os)
+        except ValueError:
+            return None
+
+

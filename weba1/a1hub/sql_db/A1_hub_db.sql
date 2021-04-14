@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS  tb_system_flex_time(
 	tb_sft_id_sf INT NOT NULL,
 	tb_sft_time_update DATETIME NOT NULL,
 	PRIMARY KEY(tb_sft_id),
-	UNIQUE KEY(tb_sft_id_st, tb_sft_id_sf, tb_sft_time_update),
+	UNIQUE KEY(tb_sft_id_st, tb_sft_id_sf),
 	FOREIGN KEY (tb_sft_id_st) REFERENCES tb_status(tb_st_id),
 	FOREIGN KEY (tb_sft_id_sf) REFERENCES tb_system_flex(tb_sf_id)
 );
@@ -276,7 +276,8 @@ CREATE TABLE IF NOT EXISTS  tb_pendency(
 	UNIQUE KEY(tb_pd_id_so, tb_pd_id_disc_orig, tb_pd_id_disc_dest, tb_pd_id_ctrl_pd),
 	FOREIGN KEY (tb_pd_id_so) REFERENCES tb_service_order(tb_so_id),
 	FOREIGN KEY (tb_pd_id_disc_orig) REFERENCES tb_discipline(tb_disc_id),
-	FOREIGN KEY (tb_pd_id_disc_dest) REFERENCES tb_discipline(tb_disc_id)
+	FOREIGN KEY (tb_pd_id_disc_dest) REFERENCES tb_discipline(tb_disc_id),
+	FOREIGN KEY (tb_pd_id_ctrl_pd) REFERENCES tb_ctrl_pendency(tb_ctrl_pd_id)
 
 );
 
@@ -397,3 +398,13 @@ CREATE TABLE IF NOT EXISTS tb_vao_lira(
     PRIMARY KEY(tb_vl_id)
 );
 
+CREATE TABLE IF NOT EXISTS tb_hour_person_flex(
+    tb_hpf_id INT NOT NULL AUTO_INCREMENT,
+    tb_hpf_id_sf INT NOT NULL,
+    tb_hpf_id_per INT NOT NULL,
+    tb_hpf_hour FLOAT NOT NULL,
+    PRIMARY KEY (tb_hpf_id),
+    FOREIGN KEY (tb_hpf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
+    FOREIGN KEY (tb_hpf_id_per) REFERENCES tb_person(tb_per_id),
+    UNIQUE KEY (tb_hpf_id_sf, tb_hpf_id_per, tb_hpf_hour)
+);

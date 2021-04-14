@@ -161,7 +161,7 @@ class TbProjects(models.Model):
     projeto_cod = models.IntegerField()  # Código do projeto. Ex: 30084
 
 
-class TbGreendocs(models.Model):
+class TbGreenDocs(models.Model):
     tb_gd_id = models.AutoField(primary_key=True)
     tb_gd_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_gd_id_pp', blank=True, null=True)
     tb_gd_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_gd_id_so')
