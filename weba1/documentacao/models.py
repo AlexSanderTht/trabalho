@@ -152,7 +152,6 @@ class TbCells(models.Model):
     cells_plan = models.CharField(max_length=250)  # caminho da planilha em questão, que foi mapeada
     cells_cel = models.CharField(max_length=10)  # Posição da célula com o atributo destacado
 
-
 class TbProjects(models.Model):
     """
     Tabela que armazena os projetos e seus respectivos números
