@@ -6,7 +6,7 @@ from django.views import View
 from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds # Importa a classe do list_doc
-from .a1ferramentas_a1templates import cria_template, get_campos
+from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
 from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, TbTemplates)
 
 from datetime import datetime
@@ -169,7 +169,6 @@ class UpTemplate(View):
         list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
         dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc, 'err': 0,
                        'task_id': None}
-        button = request.POST.get('button')
         path = upload([file for key, file in request.FILES.items()])
         ambiente = request.POST.get('projetos')
         disciplina = request.POST.get('disc')
@@ -178,34 +177,40 @@ class UpTemplate(View):
         nome = request.POST.get('nome')
         # nome = ospath.basename(path).replace('.'+ospath.basename(path).split('.')[-1],'') #Nome do arquivo
         user = request.session.get('user_info')['name']
-        #if button:  # Enquanto não houver caminho completo
-        imagem, id_temp = cria_template(ambiente, num_os, path, nome, user, tipo_item,
-                                        disciplina)  # Chama a tarefa que cria o template
-        img_path = imagem.replace('\\', '/').split('weba1')[1]
-        request.session['context'] = {'image': img_path, 'ambiente': ambiente, 'disciplina': disciplina,
+        ## Chama a tarefa que cria o template
+        imagem, id_temp, template_type = cria_template(ambiente, num_os, path, nome, user, tipo_item, disciplina)
+        temp_path = imagem.replace('\\', '/').split('weba1')[1]
+        request.session['context'] = {'image': temp_path, 'ambiente': ambiente, 'disciplina': disciplina,
                                       'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
-                                      'values': dict_values}
-        return redirect('/app/documentacao/templates/')
-        #else:
-        #    return render(request, 'documentacao/a1templates_up.html', dict_values)
+                                      'values': dict_values, 'type': template_type}
+        if template_type == 'img':  # Se for uma imagem
+            return render(request, 'documentacao/a1templates.html', dict_values)
+        elif template_type == 'plan':  # Caso seja planilha ou docx
+            dict_values.update({'dict_plans': excel_to_dict(temp_path)})
+            return render(request, 'documentacao/a1templates_plan.html', dict_values)
+        else:
+            return render(request, 'documentacao/a1templates_up.html', dict_values)
 
 
 class CadTemplates(View):
     @verify_user(tool='A1Templates')
     def get(self, request):
         template = request.session.get('context')['image']
-        ambiente = request.session.get('context')['ambiente']
         tipo_item = request.session.get('context')['tipo_it']
-        id_template = request.session.get('context')['id']
         cod_green = request.session.get('context')['nome_doc']
         try:
             atributos = get_campos(cod_green, tipo_item)
         except Exception as ex:
             msg_err = f'Erro de código não encontrado no greendocs! {ex}'
             request.session.get('context')['values']['err'] = msg_err
-            return render(request, 'documentacao/a1templates_up.html', request.session.get('context')['values'])
-        dict_values = {'image': template, 'campos': atributos, 'err': 0}
-        return render(request, 'documentacao/a1templates.html', dict_values)
+            return render(request, 'documentacao/a1templates_up.html', context=request.session.get('context')['values'])
+
+        if request.session.get('context')['type'] == 'plan':
+            dict_values = {'dict_plans': excel_to_dict(template), 'campos': atributos, 'err': 0}
+            return render(request, 'documentacao/a1templates_plan.html', context=dict_values)
+        else:
+            dict_values = {'image': template, 'campos': atributos, 'err': 0}
+            return render(request, 'documentacao/a1templates.html', context=dict_values)
 
     @verify_user(tool='A1Templates')
     def post(self, request):
@@ -221,6 +226,7 @@ class CadTemplates(View):
             request.session.get('context')['values']['err'] = msg_err
             return render(request, 'documentacao/a1templates_up.html', request.session.get('context')['values'])
         dict_values = {'image': template, 'campos': atributos, 'err': 0}
+
         cortes = loads(request.POST.get('dict_coord'))
         if cortes: #Cadastra os cortes
             cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
@@ -231,8 +237,15 @@ class CadTemplates(View):
 class UpTemplateEnv(View):
     @verify_user(tool='A1Templates')
     def post(self, request):
-        cortes = loads(request.POST.get('dict_coord'))
-        if cortes:  # Cadastra os cortes
-            id_template = request.session.get('context')['id']
-            cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
-            return HttpResponse('Cortes enviados e cadastrados!')
+        try:
+            cortes = loads(request.POST.get('dict_coord'))
+            if cortes:  # Cadastra os cortes
+                id_template = request.session.get('context')['id']
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
+                return HttpResponse('Cortes enviados e cadastrados!')
+        except:
+            cortes = loads(request.POST.get('dict_plans'))
+            if cortes:  # Cadastra os cortes
+                id_template = request.session.get('context')['id']
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plans'])
+                return HttpResponse('Cortes enviados e cadastrados!')

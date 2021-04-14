@@ -1,0 +1,245 @@
+{% extends '../base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html>
+{% block head %}
+    <title>Cadastra Templates Plan</title>
+
+    <link href="https://cdn.alloyui.com/3.1.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jexcel/2.1.0/js/jquery.jexcel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jexcel/2.1.0/css/jquery.jexcel.min.css" type="text/css" />
+
+    <style type="text/css">
+
+        .reset-this {
+        all: initial;
+        }
+
+        .label-style {
+            font-size: 15px;
+            font-family: Tahoma;
+            color: black;
+        }
+
+        .custom-button {
+            padding: 2px;
+            color: black;
+            background-color: white;
+            border: 1px solid #000;
+            border-radius: 5px;
+            cursor: pointer;
+            height: 45px;
+            font-size: 15px;
+            font-family: Tahoma;
+        }
+
+        .custom-button:hover {
+            background: #f58c32;
+            color: black
+        }
+
+        #container {
+          overflow: hidden;
+          background: #f5f5f5;
+          height: 50px;
+          width: 250px;
+        }
+
+        .button {
+          width: 100px;
+          height: 30px;
+          background: #ffbe47;
+          color: black;
+        }
+
+    </style>
+{% endblock %}
+{% block help %}
+   <b> <P>CENTRAL DE AJUDA <img src="{% static 'atencao.png'%}"   style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px" ></P></b>
+   <h7>Botão "Zoom Out" aumenta o detalhamento da imagem na tela</h7>
+   <br><br>
+   <h7>Botão "Zoom Out" diminui o detalhamento da imagem na tela </h7>
+   <br><br>
+   <h7>Opção "Selecione O tipo de documento" Nesta opção você irá selecionar o tipo de documento. </h7>
+   <br><br>
+{% endblock %}
+{% block main %}
+
+    <!--inicio da interface -->
+    <br>
+    <center> <h1 class="display-4"><b>A1 Templates Plan</b></h1></center>
+    <br>
+    <!--
+
+    -->
+    <div id="carousel_plan" class="carousel slide" data-ride="carousel">
+
+      <div id = "show_tables" class="carousel-inner">
+
+      </div>
+      <a class="carousel-control-prev" href="#carousel_plan" role="button" data-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="sr-only">Previous</span>
+      </a>
+      <a class="carousel-control-next" href="#carousel_plan" role="button" data-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="sr-only">Next</span>
+      </a>
+    </div>
+
+    <br>
+    <table id="cell_table" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460"></table>
+    <br>
+    <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
+    <br>
+    <div id="agua"><!-- agua -->
+
+        <div id="agua-modal" class="w3-modal">
+            <div class="w3-modal-content modal-style"
+                 style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+                <div class="w3-container modal-value">
+                    <br>
+                    <table>
+                        <tr>
+                            <td><br><h6>Tem certeza que deseja enviar os cortes realizados?</h6></td>
+                            <td><label id="agua-percent"></label></td>
+                        </tr>
+                    </table>
+                        <tr>
+                            <center><button type="button"; class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="envia_temp('{{ csrf_token }}')"> SIM </button>
+                            <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='none'">NÃO</button></center>
+                            <span onclick="document.getElementById('agua-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                        </tr>
+                </div>
+            </div>
+        </div>
+    </div><!-- agua -->
+
+    <script>
+        var campos = [];
+        var num_campo = [];
+        var dict_plan = {}; // Dicionário com as coordenadas
+        var prev_crop = 0;  //Variável com o índice da última linha do crop
+        var aux_crop = 0;
+        let table = document.getElementById('cell_table');
+        var options = '';
+        let nan = '';
+        let dict_plans = {{ dict_plans|safe }};
+        let plans = Object.keys(dict_plans);
+        var html_plans = [];
+
+        table.insertAdjacentHTML('afterbegin',`<thead>
+                                                  <tr>
+                                                    <th style="text-align: left">Atributo</th>
+                                                    <th style="text-align: left">Planilha selecionada</th>
+                                                    <th style="text-align: left">Célula</th>
+                                                    <th style="text-align: left">Adicionar Atributo</th>
+                                                  </tr>
+                                               </thead>`);
+
+        for (p in plans){
+            let cls = 'class="active"';
+            let atv = 'active';
+            if (p != 0){ cls = ''; atv = ''}
+            document.getElementById('show_tables').insertAdjacentHTML('afterbegin', `
+                                                                                     <div id = "car_${p}" class="carousel-item ${atv}" style="align-items: center">
+                                                                                         <div id = "${plans[p]}" style="text-align: center; alignment: center">Planilha ${plans[p]}</div>
+                                                                                     </div>`);
+            let widths = [];
+            for (col in dict_plans[plans[p]][0]){  //Cria vetor com as larguras das colunas
+                if (dict_plans[plans[p]][0][col] > 0){
+                    widths.push(dict_plans[plans[p]][0][col].length*12);  // Largura varia conforme header
+                } else {
+                    widths.push(120);  // Largura varia conforme header
+                }
+
+            }
+            $(`#${plans[p]}`).jexcel({
+                data: dict_plans[plans[p]],
+                csvHeaders:true,
+                tableOverflow:true,
+                colWidths: widths,
+                tableHeight:'50vh'
+            });
+        }
+
+        $('#carousel_plan').carousel({  //Deveria fazer o carousel
+          interval: false
+        });
+
+        //var size = []; // Tamanho do crop atual
+        {% for x in campos %}
+            campos.push("{{ x }}"); // Popula lista de campos
+        {% endfor %}
+
+        // Cria opções dos comboboxes
+        for(campo in campos) { options += `<option value=${campos[campo]}>${campos[campo]}</option>`; }
+        for(plan in plans) { html_plans += `<option value=${plans[plan]}>${plans[plan]}</option>`; }
+
+
+        function make_cell(btn_id){
+
+            if (Object.keys(dict_plan).includes($(`#campos_${btn_id.split('_')[1]}`).val())) {
+                dict_plan[$(`#campos_${prev_crop}`).val()] = [$(`#plans_${prev_crop}`).val(), $(`cell_${prev_crop}`).val()]; //Recria chave com a planilha e célula em questão
+                aux_crop = prev_crop;
+                prev_crop = btn_id.split('_')[1];
+                prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
+            } else { // Incrementa e cria mais uma linha
+                dict_plan[$(`#campos_${prev_crop}`).val()] = [$(`#plans_${prev_crop}`).val(), $(`cell_${prev_crop}`).val()]; //Recria chave com a planilha e célula em questão
+                prev_crop += 1;
+                nova_linha(); // Cria uma linha após acrescentar os dados à lista
+            }
+        }
+
+        function nova_linha() {
+            var row = table.insertRow(1); // Acrescenta ao FINAL da tabela novas linhas
+            row.id = `row_view_${prev_crop}`;
+            for (let i = 0; i < 4; i++) {
+                var cell_i = row.insertCell(i);
+                if (i == 0) { // Combobox com os atributos
+                    cell_i.id = `cell_sel_${prev_crop}`;
+                    cell_i.innerHTML = `<select id="campos_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${options}</select>`;
+                    cell_i.style.width = '10vw';
+                } else if (i == 1) { // Planilha selecionada
+                    cell_i.innerHTML = `<select id="plans_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${html_plans}</select>`;
+                    cell_i.id = `cell_plan_${prev_crop}`;
+                    cell_i.style.width = '15vw';
+                    cell_i.className = "centered";
+                } else if (i == 2) { // Preview da imagem em questão
+                    cell_i.innerHTML = `<input type="text" id="cell_${prev_crop}" name="Linha" required minlength="1" maxlength="4">`;
+                    cell_i.id = `cell_prev_${prev_crop}`;
+                    cell_i.style.width = '15vw';
+                    cell_i.className = "centered";
+                } else { // Botão de acrescentar linha
+                    cell_i.id = `cell_btn_${prev_crop}`;
+                    cell_i.style.width = '10vw';
+                    let btn_id = `btn_${prev_crop}`;
+                    cell_i.innerHTML = `<button id="${btn_id}" class="btn btn-outline-success" onclick="make_cell('${btn_id}')" style="width: 120px"> Add </button>`
+                }
+                cell_i.style.verticalAlign = "center"; // Alinha todas as células ao centro
+            }
+        }
+
+        function envia_temp(token){
+            document.getElementById('agua-modal').style.display='none';
+            $.ajax({
+                    type: "POST",
+                    url: "env",
+                    dataType: 'json',
+                    data: {'dict_plans':JSON.stringify({'dict_plan':dict_plan}),
+                           'csrfmiddlewaretoken': token},
+                success: window.location.href = '/app/documentacao/templates_up/'
+                });
+        };
+
+        nova_linha(); // Cria a primeira linha ao iniciar a tela
+
+    </script>
+
+{% endblock %}
+
+

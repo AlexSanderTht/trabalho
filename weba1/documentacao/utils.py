@@ -301,12 +301,30 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
     qr.save()   #  Salva a query executada
     return qr.id  # Retorna o ID
 
-def cad_crops(id,cortes):  # Cadastra vários crops usando o ID e os cortes
+
+def cad_plans(id_temp, dict_plans):
+    """
+    Cadastra as células das planilhas fornecidas pelo usuário tendo como base os inputs: (Parameters)
+    ----------
+    id_temp: STR
+        Id do template cadastrado relacionado ao arquivo que contém as planilhas cadastradas
+    dict_plans : STR
+        Código da ordem de serviço escolhido pelo usuário.
+    Returns
+    -------
+    None
+    """
+    for atr in dict_plans.keys():  # Varre o dicionário recebido com os dados para cadastro da planilha
+        qr = TbCells(cells_id=id_temp, cells_atributo=atr, cells_plan=dict_plans[atr][0], cells_cell=dict_plans[atr][1])
+        qr.save()  # Salva a querie executada
+
+def cad_crops(id, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
         for corte in cortes.keys():  # Para cada atributo relacionado ao corte
-            cad_crop(id,corte,cortes[corte])
+            cad_crop(id, corte, cortes[corte])
 
-def cad_crop(tem_id,atributo,pos):
+
+def cad_crop(tem_id, atributo, pos):
     """
     Cadastra o corte em questão tendo como base os inputs: (Parameters)
     ----------
@@ -320,12 +338,12 @@ def cad_crop(tem_id,atributo,pos):
     -------
     None
     """
-    qr = TbCrops(crop_id=tem_id,crop_atributo=atributo,crop_x1=pos[0],crop_y1=pos[1],crop_x2=pos[2],crop_y2=pos[3])
-    qr.save()   #  Salva a query executada
+    qr = TbCrops(crop_id=tem_id, crop_atributo=atributo, crop_x1=pos[0], crop_y1=pos[1], crop_x2=pos[2], crop_y2=pos[3])
+    qr.save()   # Salva a query executada
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def cons_template(os,ambiente,nome_template):
+def cons_template(os, ambiente, nome_template):
     """
     Essa função retorna um dicionário do template selecionado para verificação
     """
@@ -336,7 +354,8 @@ def cons_template(os,ambiente,nome_template):
     coords = list() # Cria lista de coordenadas em que o corte se ajusta
     for crop in cons_crops:
         atributos.append(crop.crop_atributo)
-        coords.append([crop.crop_x1,crop.crop_y1,crop.crop_x2,crop.crop_y2])  # Incrementa uma lista na lista de posições
+        # Incrementa uma lista na lista de posições
+        coords.append([crop.crop_x1, crop.crop_y1, crop.crop_x2, crop.crop_y2])
 
     dict_cortes = {};i = 0  # Cria dicionário dos cortes
     for atrib in atributos:
