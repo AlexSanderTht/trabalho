@@ -96,7 +96,7 @@ class ListDocDash(View):
 
 
 class RobodocDash(View):
-    @verify_user(tool='RoboDoc')
+    @verify_user(tool='RobodocDash')
     def get(self, request):
         dia_inicial, dia_final, os_doc, doc_disc, tipo_doc, description = None, None, None, None, None, None
         tool_data = dashboards_data('Robodoc', os_doc, doc_disc, tipo_doc, description, dia_inicial, dia_final, False)
@@ -115,7 +115,7 @@ class RobodocDash(View):
                        'list_func': tool_data['list_func'], 'list_type': tool_data['list_type']}
         return render(request, 'documentacao/robodoc_dashboards.html', dict_values)
 
-    @verify_user(tool='RoboDoc')
+    @verify_user(tool='RobodocDash')
     def post(self, request):
         dia_inicial = request.POST.get('dia_inicial')
         dia_final = request.POST.get('dia_final')

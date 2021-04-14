@@ -17,18 +17,19 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 # PROPOSTA 01
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
+    @verify_user(tool='A1FlexVao')
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/calc_vao.html')
+        #if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html')
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-
+    @verify_user(tool='A1FlexVao')
     def post(self, requests):
         result = task_flex_vao()
 
-        return render(requests, 'flexibilidade/calc_vao.html', {'result': result})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', {'result': result})
 
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
@@ -43,14 +44,16 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         list_fluido = ["Líquido (1 g/cm^3)", "Gás (0 g/cm^3)"]
         self.dict_input = {'diametros': list_diametro, 'materiais': list_mat, 'schs': list_sch, 'fluidos': list_fluido}
 
+    @verify_user(tool='A1FlexLira')
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info[2] in ('sea', 'gestores', 'flex'):
+        #if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_lira.html', {'dados_input': self.dict_input})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html', {'dados_input': self.dict_input})
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+    @verify_user(tool='A1FlexLira')
     def post(self, requests):
         diametrot = requests.POST.get('diam')  # Recebe o diâmetro inserido pelo usuário
         temperaturat = requests.POST.get('temp')  # Recebe a temperatura informada pelo usuário
@@ -60,44 +63,47 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         denst = requests.POST.get('dens')  # Desnidade do fluído transportado
         dict_rep = task_calc_vao(diametrot, temperaturat, materialt, comprimentot, schet, denst)  # Resultado
 
-        return render(requests, 'flexibilidade/calc_lira.html', {'report': dict_rep, 'dados_input': self.dict_input})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html', {'report': dict_rep, 'dados_input': self.dict_input})
 
 
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
+    @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
 
-        return render(requests, 'flexibilidade/calc_rigidez.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+    @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_rigidez.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
 
 class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
+    @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_rigidez_cil.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+    @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_rigidez_cil.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
 
 
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
+    @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
         user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
 
-            return render(requests, 'flexibilidade/calc_rigidez_esf.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+    @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_rigidez_esf.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
 
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
@@ -107,15 +113,15 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
                          'AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)',
                          'SMO 254', 'A355 gr. P91']
 
+    @verify_user(tool='A1FlexDil')
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info[2] in ('sea', 'gestores', 'flex'):
-            # lista de materiais que podem ser escolhidos
 
-            return render(requests, 'flexibilidade/calc_dil.html', {'dados_input': self.list_mat})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+    @verify_user(tool='A1FlexDil')
     def post(self, requests):
         temp_ambiente = requests.POST.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
         temp_design = requests.POST.get('temp_design')  # Recebe a temperatura informada pelo usuário
@@ -127,44 +133,50 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
         report = task_calc_dil(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)  # Resultado
 
-        return render(requests, 'flexibilidade/calc_dil.html', {'report': report, 'dados_input': self.list_mat})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'report': report, 'dados_input': self.list_mat})
 
 
 class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
+    @verify_user(tool='A1FlexSup')
     def get(self, requests):
         user_info = requests.session['user_info']
-        if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/calc_sup_flex.html')
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html')
 
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
+    @verify_user(tool='A1FlexSup')
     def post(self, requests):
         # comprimento, perfil_escolhido, tag_suporte='INSERIR TAG', modulo_elasticidade=210):
-        return render(requests, 'flexibilidade/calc_sup_flex.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html')
 
 
 class A1FlexVaso(View):
 
+    @verify_user(tool='A1FlexVaso')
     def get(self, requests): 
         user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/a1flex_vaso.html')
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        #if user_info[2] in ('sea', 'gestores', 'flex'):
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso.html')
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+    @verify_user(tool='A1FlexVaso')
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_flex_vaso.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso.html')
 
 
 class A1FlexVasoExt(View):
 
+    @verify_user(tool='A1FlexVasoExt')
     def get(self, requests): 
         user_info = verify_user(requests)
-        if user_info[2] in ('sea', 'gestores', 'flex'):
-            return render(requests, 'flexibilidade/calc_flex_vaso.html')
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        #if user_info[2] in ('sea', 'gestores', 'flex'):
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso_ext.html')
+        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+    @verify_user(tool='A1FlexVasoExt')
     def post(self, requests):
-        return render(requests, 'flexibilidade/calc_flex_vaso.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso_ext.html')
 
 
 # PROPOSTA 02 - FLEX
@@ -174,33 +186,39 @@ class A1FlexSis(View):
     Input:
         View
     """
+
+    @verify_user(tool='A1FlexSis')
     def get(self, request):
         #sistemas = Sistema.objects.all()
         dados = {'sistemas': 'sistemas'}
-        return render(request, 'flexibilidade/a1flx_pesquisar_sistema.html', dados)
+        return render(request, 'flexibilidade/a1flx_p2_pesquisar_sistema.html', dados)
 
 
-class A1FlexCtrl(View):
+class A1FlexReq(View):
+    @verify_user(tool='A1FlexReq')
     def get(self, request):
         sistemas = 1  # Sistema.objects.all()
 
         dados = {'sistemas': sistemas}
-        return render(request, 'flexibilidade/a1flx_p2_ctrl.html', dados)
+        return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
 class A1FlexEditar(View):
+    @verify_user(tool='A1FlexEditar')
     def get(self, request, sistema_id):
         sistema = 1  # get_object_or_404(Sistema, pk=sistema_id)
 
         sistema_a_exibir = {'sistema': sistema}
 
-        return render(request, 'flexibilidade/Flex_control_editar.html', sistema_a_exibir)
+        return render(request, 'flexibilidade/Flex_p2_control_editar.html', sistema_a_exibir)
 
 
 class A1FlexAtualizar(View):
+    @verify_user(tool='A1FlexAtualizar')
     def get(self, request):
         return render(request, 'index')
 
+    @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
         horas_jb = request.POST['horas_JB']
         print(horas_jb, 'abc')
@@ -214,32 +232,34 @@ class A1FlexAtualizar(View):
 
 
 class A1FlexDash(View):
+    @verify_user(tool='A1FlexDash')
     def get(self, request):
 
-        return render(request, 'flexibilidade/a1flx_dashboards.html')
+        return render(request, 'flexibilidade/a1flx_p2_dashboards.html')
 
 
 # Classes da Proposta 03 de flexibilidade
 class A1FlexPesquisarSistemas(View):
-    @verify_user()
+    @verify_user(tool='A1FlexPesquisarSistemas')
     def get(self, request):
         dadosler = Infoimports.objects.order_by('sistema')
         InfoImpDict = {'InfoImports_records': dadosler}
-        return render(request, 'flexibilidade/a1flx_pesquisar_sistema.html', context=InfoImpDict)
+        return render(request, 'flexibilidade/a1flx_p3_pesquisar_sistema.html', context=InfoImpDict)
 
 
 class A1FlexPesquisarLinhas(View):
-    @verify_user()
+    @verify_user(tool='A1FlexPesquisarLinhas')
     def get(self, request):
-        return render(request, 'flexibilidade/a1flx_pesquisar_linhas.html')
+        return render(request, 'flexibilidade/a1flx_p3_pesquisar_linhas.html')
 
 class A1FlexPesquisarSuportes(View):
-    @verify_user()
+    @verify_user(tool='A1FlexPesquisarSuportes')
     def get(self, request):
-        return render(request, 'flexibilidade/a1flx_pesquisar_suportes.html')
+        return render(request, 'flexibilidade/a1flx_p3_pesquisar_suportes.html')
+
 
 class A1FlexDetalhesSistema(View):
-    @verify_user()
+    @verify_user(tool='A1FlexDetalhesSistema')
     def get(self, request, OS=None, Sistema=None, Rev=None):
         infoImp = Infoimports()
         infoImp.os = OS
@@ -249,37 +269,38 @@ class A1FlexDetalhesSistema(View):
         IbelDatas = IbelData.objects.filter(ddsid=Sistema);
         Linhas = [x.line_no for x in IbelDatas if x.rigid_ptr == 0]
         LinhasUnico = sorted(list(dict.fromkeys(Linhas)))
-        InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0];
-
+        InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0]
 
         InfoImpDict = {'InfoImports_records': infoImp, "Linhas": LinhasUnico, "Controle": InputCtrl, "DataEnvio":Sistema.dataenvio}
-        return render(request, 'flexibilidade/a1flx_detalhes_sistema.html', context=InfoImpDict)
+        return render(request, 'flexibilidade/a1flx_p3_detalhes_sistema.html', context=InfoImpDict)
+
 
 class A1FlexRemoverSistema(View):
-    @verify_user()
+    @verify_user(tool='A1FlexRemoverSistema')
     def get(self, request, OS=None, Sistema=None, Rev=None):
         RemoverSistema_BD(OS, Sistema, Rev)
         return redirect('PesquisarSistemas')
 
+
 class A1FlexMostrarModelo3D(View):
-    @verify_user()
+    @verify_user(tool='A1FlexMostrarModelo3D')
     def get(self, request, OS=None, Sistema=None, Rev=None):
         infoImp = Infoimports()
         infoImp.os = OS
         infoImp.sistema = Sistema
         infoImp.revisão = Rev
         InfoImpDict = {'InfoImports_records': infoImp}
-        return render(request, 'flexibilidade/a1flx_mostrar_modelo_3d.html', context=InfoImpDict)
+        return render(request, 'flexibilidade/a1flx_p3_mostrar_modelo_3d.html', context=InfoImpDict)
 
 
 class A1FlexUploadModelo(View):
-    @verify_user()
+    @verify_user(tool='A1FlexUploadModelo')
     def get(self, request):
         form = UploadForm(request.POST or None, request.FILES or None)
         form.fields['image'].widget = forms.HiddenInput()
-        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form})
 
-    @verify_user()
+    @verify_user(tool='A1FlexUploadModelo')
     def post(self, request):
         task_id = 0
         form = UploadForm(request.POST or None, request.FILES or None)
@@ -290,15 +311,16 @@ class A1FlexUploadModelo(View):
                         sistema=form.cleaned_data['sistema']).filter(revisão=form.cleaned_data['revisao']).count() > 0):
                     # (0)Já existe, o que fazer? enviar um form para pegar o valor de substituir
                     Substituir = form.cleaned_data['substituir']
-                    if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):  # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                    # (2)Recebemos o valor de substituir e é sim, limpar BD e inserir novos dados
+                    if (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)==False):
                         form.fields['os'].widget = forms.HiddenInput()
                         form.fields['sistema'].widget = forms.HiddenInput()
                         form.fields['revisao'].widget = forms.HiddenInput()
-                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form})
                     elif (Substituir == "Não"):  # (2)Retornar nova janela, não altera nada
                         form = UploadForm()
                         form.fields['image'].widget = forms.HiddenInput()
-                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form})
                     elif (Substituir == "Sim" and isinstance(form.cleaned_data['image'], TemporaryUploadedFile)):
                         form.save()
                         Substituir = form.cleaned_data['substituir']
@@ -313,17 +335,17 @@ class A1FlexUploadModelo(View):
                                       form.files['image'].name, )
                             task_id = TSK.task_id
 
-                        return render(request, 'flexibilidade/a1flx_upload_modelo_finalizado.html',
+                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
                                       {'form': form, 'task_id': task_id, "os": form.cleaned_data['os'],
                                        "sistema": form.cleaned_data['sistema'],
                                        "revisao": form.cleaned_data['revisao'], })
                         form = UploadForm()
                         form.fields['image'].widget = forms.HiddenInput()
-                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id })
+                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form, 'task_id': task_id })
                     else:  # (1)Enviando form para pegar o valor de substituir, dizendo que já existe BD com os dados informados
                         form = UploadForm(request.POST or None, request.FILES or None)
                         form.fields['image'].widget = forms.HiddenInput()
-                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form,
+                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form,
                                                                                 'erro': 'Já existe um modelo carregado com essas informações, deseja substituir?'})
                 else:
                     if isinstance(form.cleaned_data['image'], TemporaryUploadedFile):
@@ -342,7 +364,7 @@ class A1FlexUploadModelo(View):
                                                   form.cleaned_data['revisao'],
                                                   form.files['image'].name, )
                             task_id = TSK.task_id
-                        return render(request, 'flexibilidade/a1flx_upload_modelo_finalizado.html',
+                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo_finalizado.html',
                                           {'form': form, 'task_id': task_id, "os": form.cleaned_data['os'], "sistema" : form.cleaned_data['sistema'],
                                                               "revisao" : form.cleaned_data['revisao'],})
                         form = UploadForm()
@@ -353,9 +375,8 @@ class A1FlexUploadModelo(View):
                         form.fields['sistema'].widget = forms.HiddenInput()
                         form.fields['revisao'].widget = forms.HiddenInput()
 
-                        return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form, 'task_id': task_id})
-
+                        return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form, 'task_id': task_id})
 
             form.fields['image'].widget = forms.HiddenInput()
-            return render(request, 'flexibilidade/a1flx_upload_modelo.html', {'form': form})
+            return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form})
 

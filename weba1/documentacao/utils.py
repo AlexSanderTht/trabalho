@@ -2,15 +2,19 @@ from celery import shared_task
 from django.utils import timezone
 from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
+from pandas import DataFrame
 from pytz import timezone as tmz
 from requests import get
 from requests.auth import HTTPBasicAuth
 from os import path as ospath
-from pandas import ExcelFile
-from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbProjects, TbDisciplina, TbTemplates,
-                     TbHistory, TbTipoItem, TbFinalidades, TbListDocStatus, TbCells)
+import pandas as pd
+import numpy as np
 
-from .models import TbTools, TbRegisters, TbErrors
+from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbProjects, TbDisciplina, TbTemplates,
+                     TbHistory, TbTipoItem, TbFinalidades, TbListDocStatus, TbTools, TbRegisters, TbErrors, TbGreenDocs)
+from a1hub.models import TbServiceOrder
+from tubulacao.utils import Pipe
+
 
 def new_report(tool_name, version, environment, task_id, user_name, desc, rep_path=None):
     if rep_path == None:
@@ -518,7 +522,7 @@ def update_key(conjunto, bomba):  # Atualiza a tabela das chaves com conjunto e 
 
 
 def cadastra_list_doc():
-    ldocs = ExcelFile(
+    ldocs = pd.ExcelFile(
         ospath.join(ospath.dirname(ospath.dirname(ospath.abspath(__file__))), 'static', 'a1_list_doc.xlsx'))
     disp = ldocs.parse(sheet_name=1)  # Carrega as disciplinas
     tipos = ldocs.parse(sheet_name=2)  # Carrega os tipos itens disponíveis
@@ -700,3 +704,90 @@ def cons_week_err(tool_name, date_range):  # Consulta os erros do list doc na se
                 if err.error_item != 0:  # Se o item de erro for diferente de 0
                     query_week.exclude(document_id=doc.id)  # Retira o ID que não apresenta erro da Query
     return query_week  # Ao final do processo retorna a query com os documentos que apresentam erros
+
+
+class GreenDocs:
+    def __init__(self, os_num):
+        self.os_num = os_num
+        self.os_id = TbServiceOrder.objects.get(tb_so_num=os_num)
+        if not self.os_id:
+            raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados')
+        self.ambiente = 'greendocs.a1.ind.br'
+        self.projeto = 30020
+        self.tipo_item = 30024
+        self.data_columns = {'Numero_do_cliente':'tb_gd_id_pp', 'Numero_da_OS': 'tb_gd_id_so',
+                             'NumeroRevisao':'tb_gd_rev', 'Nome_Documento':'tb_gd_doc_num', 'TAG':'tb_gd_tag',
+                             'GR_Referenciada':'tb_gd_cod', 'Situacao':'tb_gd_status', 'NomeAtividade':'tb_gd_acti',
+                             'Entrega_realizada':'tb_gd_time'}
+
+    def get_pipe_part_id(self, tag_str):
+        """
+        Obtém o id do pipe part
+        """
+        try:
+            pipe = Pipe(tag_str, self.os_id)
+            pipe_part_id = pipe.select_id_pipe()[1]
+        except:
+            pipe_part_id = None
+        return pipe_part_id
+
+    def get_documents(self):
+        """
+        Obtém os dados do greendocs.
+
+        Returns
+        -------
+        df_docs : DataFrame
+            DataFrame com os dados da OS informada.
+
+        """
+        tz = tmz('America/Sao_Paulo')
+        campos = f'"Tipo_de_documento":"ISO - Desenho de Isométrico","Numero_da_OS":"{self.os_num}"'  # Campos dos isométricos por os
+        url = (f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}' '&camposPesquisa={' + campos + '}'
+               '&retornaMetadados=1')
+        request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        if request1.ok:
+            response_doc = request1.json()
+            if response_doc:
+                df_docs: DataFrame = pd.DataFrame(response_doc, columns=self.data_columns.keys())
+                df_docs.rename(columns=self.data_columns, inplace=True)
+                df_docs['tb_gd_id_pp'] = [self.get_pipe_part_id(x) for x in df_docs['tb_gd_tag']]
+                df_docs['tb_gd_id_so'] = [self.os_id for _ in range(len(df_docs))]
+                df_docs['tb_gd_time'] = [datetime.strptime(x, '%d/%m/%Y').replace(tzinfo=tz)
+                                         if x else None for x in df_docs['tb_gd_time']]
+                df_docs.replace(np.nan, None, inplace=True)
+                return df_docs
+        return pd.DataFrame({})
+
+    def import_data(self):
+        """
+        Cadastra os documentos no banco de dados
+
+        Returns
+        -------
+        status : str
+            Status da operação.
+
+        """
+        df_docs = self.get_documents()
+        if df_docs.empty:
+            status = f'nenhum documento encontrado na os {self.os_num}'
+        else:
+            objs = (TbGreenDocs(**row) for index, row in df_docs.iterrows())
+            TbGreenDocs.objects.bulk_create(objs, 100)
+            status = f'{len(df_docs)} documentos cadastrados na os {self.os_num}'
+        return status
+
+    def export_data(self):
+        """
+        Extrai os dados do banco da tabela tb_greendocs.
+
+        Returns
+        -------
+        df_docs : DataFrame
+            DataFrame com os dados da OS informada.
+
+        """
+        query = TbGreenDocs.objects.filter(tb_gd_id_so=self.os_id)
+        df_docs = pd.DataFrame(query.values())
+        return df_docs
