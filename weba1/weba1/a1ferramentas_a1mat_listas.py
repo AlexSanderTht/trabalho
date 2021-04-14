@@ -8,7 +8,7 @@ from os import remove, listdir, path as ospath
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, isnull, ExcelFile
+from pandas import DataFrame, isnull, ExcelFile, ExcelWriter
 from numpy import nan
 from time import strftime
 from pyodbc import connect
@@ -19,7 +19,7 @@ from .a1ferramentas_a1rev import (format_dim, reformat_dim, verifica_valor,
                                              verificar_valores, create_path, zip_path,
                                              revisar_excel, f_float_string)
 
-version = '2.0.6'
+version = '2.0.7'
 
 def new_revision(template, rev, tipo_lista):
     """
@@ -95,6 +95,8 @@ def new_revision(template, rev, tipo_lista):
             rev_column-=1
             pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
     #Cria a coluna dos IDS nas listas  de primários e de isolamento.
+    bk_template = template.replace('.xlsx', '_bk.xlsx')
+    pd_writer = ExcelWriter(bk_template, engine='openpyxl')
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         if rev != 0:
@@ -141,10 +143,20 @@ def new_revision(template, rev, tipo_lista):
                     pyxl_sheet.cell(row=12,column=j).value = '-'
                 except:
                     pass
-    bk_template = template.replace('.xlsx', '_bk.xlsx')
-    pyxl_wb.save(bk_template)
+        df = DataFrame(pyxl_sheet.values)
+        if tipo_lista == 'lst_pri':
+            #Remove os duplicados.
+            if title == title_list[0]:
+                agg_dict = {x:('sum' if x in [9, 10, 11] else 'first') for x in range(37)}
+                df = df.groupby(36, as_index=False).agg(agg_dict)
+            elif title == title_list[1]:
+                sum_columns = [x for x in range(9, rev_column-1)]
+                agg_dict = {x:('sum' if x in sum_columns else 'first') for x in range(30)}
+                df = df.groupby(29, as_index=False).agg(agg_dict)        
+        
+        df.to_excel(pd_writer, sheet_name=title, index=False, header=None)
+    pd_writer.save()
     pd_wb = ExcelFile(bk_template)
-    remove(bk_template)
     #Remove as linhas.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -663,6 +675,10 @@ def input_lst_prim(file, eng=False):
         rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
         arq_rows = DataFrame(rows[:], columns=header)
+        arq_rows.replace('mm', '', regex=True, inplace=True)
+        arq_rows['QTD'] = arq_rows['QTD'].astype(float)
+        agg_dict = {x:('sum' if x=='QTD' else 'first') for x in arq_rows.columns}
+        arq_rows = arq_rows.groupby('CODE', as_index=False).agg(agg_dict)
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
@@ -925,7 +941,7 @@ def lst_pri(self, path, template, rev, eng=False):
             pd_sheet = DataFrame(columns=[x for x in range(37)])
         if title == title_list[0]:
             df3 = output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=eng)
-        elif title == title_list[1]:
+        elif title == title_list[1]:       
             output_lst_pri_sheet1(df, pyxl_sheet, pd_sheet, rev_column)
         elif title == title_list[2]:
             output_lst_pri_sheet2(df2, pyxl_sheet)
@@ -1508,8 +1524,8 @@ def lst_iso(self, in_file, template, rev, eng=False):
        progress_recorder.set_progress(c, tam, 'Atualizando as abas do documento')
        c += 1
     dict_keys = {0:[13,13], 1:[9,9], 2:[5,5]}
-    pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
-                            title_list=title_list, tipo_lista='lst_iso')
+    #pyxl_wb = revisar_excel(pyxl_wb, pd_wb, 'A', None, rev, eng=eng, dict_keys=dict_keys, linha_inicial=12,
+    #                        title_list=title_list, tipo_lista='lst_iso')
     new_template = ospath.join(tmp, f'rev{rev}-'+ospath.split(template)[-1])
     pyxl_wb.save(new_template)
     # Faz um zip da pasta com os reports
