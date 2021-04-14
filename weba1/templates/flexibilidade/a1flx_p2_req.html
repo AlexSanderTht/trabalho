@@ -1,6 +1,6 @@
 {% extends '../base.html' %}
 {% block head %}
-<title>Tela de Controle - Proposta 02</title>
+<title>Tela de Requisições</title>
 {% endblock %}
 {% block help %}
     <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
@@ -23,13 +23,13 @@
 <!-- For demo purpose -->
 <div class="row mb-4">
   <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Flex - Tela de Sistemas</b></h1>
+    <h1 class="display-4"><b>Tela de Requeisições</b></h1>
   </div>
 </div>
 <!-- End -->
 
 <div class="row">
-  <div class="col-lg-12 mx-auto">
+  <div class="col-lg-10 mx-auto">
     <div class="bg-white rounded-lg shadow-sm p-5">
 
 
@@ -48,10 +48,10 @@
           <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
             {% csrf_token %}
             <div class="row">
-                <div class="col-lg-4">
+                <div class="col-lg-6">
                   <!-- Campo 1-->
                   <!-- linha 1-->
-                  <div class="form-group col-12">
+                  <div class="form-group col-12 p-0 " >
                       <select class="form-control bg-gray" id="estados" readonly>
                           <option>Liberar</option>
                           <option>Revisar Sistema</option>
@@ -62,11 +62,11 @@
                   <div class="row">
                     <div class="form-group marcador col-6">
                         <label for="sistema">Sistema</label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>
-                    </div>
+                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
+                    </div> 
                     <div class="form-group marcador col-6">
                         <label for="revisao">Revisão</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
                     </div>
                   </div>
                   <!-- linha 3 -->
@@ -79,12 +79,12 @@
                       <input class="custom-file-input" type="file" id="arquivo">
                       <label class="custom-file-label">Arquivos PD2CII</label>
                   </div><br><br>
-                </div>
+                </div> 
                 <div class="valid-feedback">
                   Campo Obrigatório
                 </div>
                 <!-- Campo 2-->
-                <div class="col-8">
+                <div class="col-6">
                       <div class="row">
                         <div class="form-group marcador col-12">
                           <label for="mensagem">Observações</label>
@@ -124,7 +124,7 @@
                       </tr>
                     </tbody>
                   </table><br>
-              <div align="justfy-content-end" class="col-3">
+              <div class="col-3">
                 <div class="progress-wrapper" >
                   <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
                   <br>
@@ -133,7 +133,7 @@
             </div>
           </form>
           <!-- barra de progresso -->
-
+         
         </div>
         <!-- End -->
         <!-- End -->
