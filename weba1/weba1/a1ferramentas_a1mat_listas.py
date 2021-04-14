@@ -640,7 +640,6 @@ def input_lst_prim_linhas(file):
     df2["CODE"] = [f"{row['NAME']}-{row['ID']}-{row['TIPO']}-{row['DIM']}-{row['H']}-{row['L']}-{row['DESP']}"
                    for index, row in df2.iterrows()]
     df2.dropna(subset=["CODE"], inplace=True)
-    df2.drop_duplicates('CODE', inplace=True)
     df2.sort_values(by=["CODE"], inplace=True)
     df2.reset_index(inplace=True, drop=True)
     return df2
