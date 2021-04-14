@@ -23,6 +23,7 @@ var InputHangers = [];
 var OutputHangers = [];
 var CasosDeCarga = [];
 var table; //variavel global para controlar o clique na linha
+var AdmissiveisSuporte = [];
 
     window.onbeforeunload = function() {
         unityGame.Quit();
@@ -44,6 +45,7 @@ function CheckSeCasoCargaExiste(Nome)
 }
 
 function CarregarAbasInfo(OS, Sistema, Rev){
+    AdmissiveisSuporte = RetornaAdmissiveisSuporte().sort(dynamicSort("diametro"));
     Stresses = RetornaStresses(OS, Sistema, Rev);
     Displacements = RetornaDisplacements(OS, Sistema, Rev);
     Restraints = RetornaRestraints(OS, Sistema, Rev);
@@ -60,6 +62,7 @@ function CarregarAbasInfo(OS, Sistema, Rev){
     ExpansionJoints = RetornaExpansionJoints(OS, Sistema, Rev);
     InputHangers = RetornaInputHangers(OS, Sistema, Rev);
     OutputHangers = RetornaOutputHangers(OS, Sistema, Rev);
+
 }
 
 var ElementoListaClicado = $("#Iaaaa");
@@ -166,6 +169,8 @@ function CriarTabelaMaioresCargasSuportes(el)
                 TipoSuporte = RestraintsSummary[j].type;
             }
         }
+
+
         if(NomeSuporte == "") NomeSuporte = " - ";
         NodesEsfMaximo.push({Nome: NomeSuporte, Node: arrNodes[i].NODE, Diametro: arrNodes[i].Diameter, FX: FX, FY:FY, FZ:FZ, MX:MX, MY:MY, MZ:MZ, type: TipoSuporte});
 
@@ -183,7 +188,89 @@ function CriarTabelaMaioresCargasSuportes(el)
     var dataSetRestraintsSum = [];
      for(var i = 0; i < NodesEsfMaximo.length; i++){
             var Obj = NodesEsfMaximo[i];
-           dataSetRestraintsSum.push([Obj.Nome, Obj.Node, Math.round10(Obj.FX, -2), Math.round10(Obj.FY, -2), Math.round10(Obj.FZ, -2), Math.round10(Obj.MX, -2), Math.round10(Obj.MY, -2), Math.round10(Obj.MZ, -2), Obj.Diametro, Obj.type]);
+
+            var AdmSelecionado = AdmissiveisSuporte[0];
+            for(var j = 0; j < AdmissiveisSuporte.length; j++)
+            {
+                if(Obj.Diametro < AdmissiveisSuporte[j].diametro)
+                {
+                    AdmSelecionado = AdmissiveisSuporte[j];
+                       break;
+                }
+
+
+            }
+           // console.log("Diam tub: " + Obj.Diametro + " - Diam ADm:" + AdmSelecionado.diametro);
+            var Divisor = 0;
+
+            if((Math.abs(Obj.FX) / AdmSelecionado.maximoforca) > Divisor && Obj.FX != 0)
+            {
+               Divisor = Math.abs(Obj.FX) / AdmSelecionado.maximoforca ;
+            }
+            if((Math.abs(Obj.FY) / AdmSelecionado.maximoforca) > Divisor && Obj.FY != 0)
+            {
+               Divisor = Math.abs(Obj.FY) / AdmSelecionado.maximoforca ;
+            }
+            if((Math.abs(Obj.FZ) / AdmSelecionado.maximoforca) > Divisor && Obj.FZ != 0)
+            {
+               Divisor = Math.abs(Obj.FZ) / AdmSelecionado.maximoforca ;
+            }
+             if((Math.abs(Obj.MX) / AdmSelecionado.maximomomento) > Divisor && Obj.MX != 0)
+            {
+               Divisor = Math.abs(Obj.MX) / AdmSelecionado.maximomomento ;
+            }
+               if((Math.abs(Obj.MY) / AdmSelecionado.maximomomento) > Divisor && Obj.MY != 0)
+            {
+               Divisor = Math.abs(Obj.MY) / AdmSelecionado.maximomomento ;
+            }
+               if((Math.abs(Obj.MZ) / AdmSelecionado.maximomomento) > Divisor && Obj.MZ != 0)
+            {
+               Divisor = Math.abs(Obj.MZ) / AdmSelecionado.maximomomento ;
+            }
+
+
+            var HtmlFX = `<div style="Color: blue">${Math.round10(Obj.FX, -2)}</div>`;
+            if( Math.abs(Obj.FX) > AdmSelecionado.maximoforca)
+            {
+                HtmlFX = `<div style="Color: red">${Math.round10(Obj.FX, -2)}</div>`;
+            }
+             var HtmlFY = `<div style="Color: blue">${Math.round10(Obj.FY, -2)}</div>`;
+            if( Math.abs(Obj.FY) > AdmSelecionado.maximoforca)
+            {
+                HtmlFY = `<div style="Color: red">${Math.round10(Obj.FY, -2)}</div>`;
+            }
+              var HtmlFZ = `<div style="Color: blue">${Math.round10(Obj.FZ, -2)}</div>`;
+            if( Math.abs(Obj.FZ) > AdmSelecionado.maximoforca)
+            {
+                HtmlFZ = `<div style="Color: red">${Math.round10(Obj.FZ, -2)}</div>`;
+            }
+            
+            var HtmlMX = `<div style="Color: blue">${Math.round10(Obj.MX, -2)}</div>`;
+            if( Math.abs(Obj.MX) > AdmSelecionado.maximomomento)
+            {
+                HtmlMX = `<div style="Color: red">${Math.round10(Obj.MX, -2)}</div>`;
+            }
+            
+             var HtmlMY = `<div style="Color: blue">${Math.round10(Obj.MY, -2)}</div>`;
+            if( Math.abs(Obj.MY) > AdmSelecionado.maximomomento)
+            {
+                HtmlMY = `<div style="Color: red">${Math.round10(Obj.MY, -2)}</div>`;
+            }
+            
+             var HtmlMZ = `<div style="Color: blue">${Math.round10(Obj.MZ, -2)}</div>`;
+            if( Math.abs(Obj.MZ) > AdmSelecionado.maximomomento)
+            {
+                HtmlMZ = `<div style="Color: red">${Math.round10(Obj.MZ, -2)}</div>`;
+            }
+
+
+            var HtmlDivisor = `<div style="Color: blue">${Math.round10(Divisor, -2)}</div>`;
+            if(Divisor > 1)
+            HtmlDivisor = `<div style="Color: red">${Math.round10(Divisor, -2)}</div>`;
+
+
+
+           dataSetRestraintsSum.push([Obj.Nome, Obj.Node, HtmlFX, HtmlFY, HtmlFZ, HtmlMX, HtmlMY, HtmlMZ, HtmlDivisor, Obj.Diametro, Obj.type]);
         }
 
 
@@ -207,6 +294,7 @@ function CriarTabelaMaioresCargasSuportes(el)
             { title: "mX ("+munits+")" },
             { title: "mY ("+munits+")" },
             { title: "mZ ("+munits+")" },
+            { title: "Ratio Adm." },
             { title: "Diâmetro" },
             { title: "Type" }
         ],
@@ -1591,6 +1679,23 @@ var RestraintsTemp = []
     return RestraintsTemp;
 }
 
+function RetornaAdmissiveisSuporte(){
+var RestraintsTemp = []
+  var request = new XMLHttpRequest();
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/RetornarAdmissiveisMaximos/', true);
+    request.onload = function () {
+        var data = JSON.parse(this.response)
+            data.forEach((Sist) => {
+            RestraintsTemp.push(Sist);
+
+        })
+        // console.log(RestraintsTemp);
+
+    };
+    request.send();
+    return RestraintsTemp;
+}
+
 function RetornaRestraintsSummary(OS, Sistema, Rev){
 var RestraintsTemp = []
   var request = new XMLHttpRequest();
@@ -1852,5 +1957,19 @@ function ConstuirTabelaCores(){
     };
   }
 })();
+function dynamicSort(property) {
+    var sortOrder = 1;
+    if(property[0] === "-") {
+        sortOrder = -1;
+        property = property.substr(1);
+    }
+    return function (a,b) {
+        /* next line works with strings and numbers,
+         * and you may want to customize it to your needs
+         */
+        var result = (a[property] < b[property]) ? -1 : (a[property] > b[property]) ? 1 : 0;
+        return result * sortOrder;
+    }
+}
 
 
