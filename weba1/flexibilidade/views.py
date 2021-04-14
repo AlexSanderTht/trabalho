@@ -5,10 +5,9 @@ from .a1flex_a1dil_term import task_calc_dil
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse
 from .forms import UploadForm
-from .converterMDB import Converter, Limpar_E_Converter_BD
-from .models import Infoimports
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
+from .utils import Flexibilidade
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -189,12 +188,37 @@ class A1FlexSis(View):
 
     @verify_user(tool='A1FlexSis')
     def get(self, request):
-        #sistemas = Sistema.objects.all()
-        dados = {'sistemas': 'sistemas'}
+        num_os = 2121
+        df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
+
+        # Recebe os sistemas flex sem informações duplicadas
+        all_atv_sis = df[['atividade_sistema', 'rev']].drop_duplicates()
+        list_df = [row.tolist() for i, row in all_atv_sis.iterrows()]
+
+        # Cria a lista da equipe de flexibilidade, para controle das colunas
+        eq_flex = [name for name in df['responsavel'].drop_duplicates().to_list() if not(name in (None, 'NULL'))]
+        col_eq = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in eq_flex]
+        ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
+        df.drop(['horas'], axis=1)  # Remove a coluna de horas
+        for p in range(len(eq_flex)):
+            df.insert(ix, eq_flex[p], col_eq[p])
+            ix += 1
+
+        plan = [row.to_list() for i, row in df.iterrows()]
+        plan.insert(0, df.columns.to_list())
+
+        dados = {'sistemas': plan}
         return render(request, 'flexibilidade/a1flx_p2_pesquisar_sistema.html', dados)
 
 
 class A1FlexReq(View):
+    """
+    Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências e o usuário pode criar
+    requisições ao setor
+    Input:
+        View
+    """
+
     @verify_user(tool='A1FlexReq')
     def get(self, request):
         sistemas = 1  # Sistema.objects.all()
