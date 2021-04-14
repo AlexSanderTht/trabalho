@@ -247,5 +247,5 @@ class UpTemplateEnv(View):
             cortes = loads(request.POST.get('dict_plans'))
             if cortes:  # Cadastra os cortes
                 id_template = request.session.get('context')['id']
-                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plans'])
                 return HttpResponse('Cortes enviados e cadastrados!')

@@ -140,49 +140,19 @@
         .testimonial-group > .row {
           overflow-x: auto;
           white-space: nowrap;
+          max-width: 100vh;
         }
         .testimonial-group > .row > .col-xs-4 {
           display: inline-block;
           float: none;
+          max-width: 100vh;
         }
         #image-gallery {
-          width: 100%;
+          width: max-content;
+          max-width: max-content;
           position: relative;
           height: 650px;
           background: #000;
-        }
-        #image-gallery .image-container {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 50px;
-        }
-        #image-gallery .prev,
-        #image-gallery .next {
-          position: absolute;
-          height: 32px;
-          margin-top: -66px;
-          top: 50%;
-        }
-        #image-gallery .prev {
-          left: 20px;
-        }
-        #image-gallery .next {
-          right: 20px;
-          cursor: pointer;
-        }
-        #image-gallery .footer-info {
-          position: absolute;
-          height: 50px;
-          width: 100%;
-          left: 0;
-          bottom: 0;
-          line-height: 50px;
-          font-size: 24px;
-          text-align: center;
-          color: white;
-          border-top: 1px solid #FFF;
         }
 
     </style>
@@ -202,11 +172,8 @@
     <br>
     <center> <h1 class="display-4"><b>A1 Templates</b></h1></center>
     <br>
-    <!--
-    <div class="container testimonial-group" style="width:82vw; height: 50vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: scroll">
-    </div>
-    -->
-    <div class="container testimonial-group" style="width:82vw; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: scroll">
+
+    <div class="container testimonial-group" style="max-width: 87vw; width: max-content; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: scroll">
         <div id="image-gallery">
             <img id="cropbox1" src="{{ image }}">
         </div>

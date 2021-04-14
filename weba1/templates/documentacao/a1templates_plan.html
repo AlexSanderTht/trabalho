@@ -182,12 +182,14 @@
 
 
         function make_cell(btn_id){
-            dict_plan[$(`#campos_${prev_crop}`).val()] = [$(`#plans_${prev_crop}`).val(), $(`cell_${prev_crop}`).val()]; //Recria chave com a planilha e célula em questão
+
             if (Object.keys(dict_plan).includes($(`#campos_${btn_id.split('_')[1]}`).val())) {
+                dict_plan[$(`#campos_${prev_crop}`).val()] = [$(`#plans_${prev_crop}`).val(), $(`cell_${prev_crop}`).val()]; //Recria chave com a planilha e célula em questão
                 aux_crop = prev_crop;
                 prev_crop = btn_id.split('_')[1];
                 prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
             } else { // Incrementa e cria mais uma linha
+                dict_plan[$(`#campos_${prev_crop}`).val()] = [$(`#plans_${prev_crop}`).val(), $(`cell_${prev_crop}`).val()]; //Recria chave com a planilha e célula em questão
                 prev_crop += 1;
                 nova_linha(); // Cria uma linha após acrescentar os dados à lista
             }
