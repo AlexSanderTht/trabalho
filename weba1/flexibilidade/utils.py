@@ -366,6 +366,17 @@ class Flexibilidade:
         df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
         return df
 
+    def get_list_status(self):
+        """
+        Função para retornar uma lista com todos os status da Flexibilidade
+        @return: list() lista com status da flexibilidade
+        """
+        discipline = TbDiscipline.objects.get(tb_disc_name="FLEXIBILIDADE")
+        list_status = TbStatus.objects.filter(tb_st_id_disc=discipline)
+        list_a1 = list()
+        for status in list_status:
+            list_a1.append(status.tb_st_work_status)
+        return list_a1
 
 class PigFlex:
 

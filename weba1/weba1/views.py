@@ -83,7 +83,7 @@ class Test(View):
 
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
         #p.insert_pipe_flex()
-        list = flex.get_list_pipe()
+        list = flex.get_list_status()
         #flex = Flexibilidade(2121)
         #df = flex.get_dataframe()
         #print(df)
