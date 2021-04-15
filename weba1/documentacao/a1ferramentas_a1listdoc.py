@@ -32,7 +32,7 @@ from celery import shared_task
 from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update_report, cons_week_err
 from a1hub.utils import ProgressTask
 
-versao = "ListDoc v2.9.0 - WEB" # Novidade: Reestruturação em forma de app pelo branch Weba1 2.5.1
+versao = "ListDoc v2.9.0 - WEB"
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
@@ -682,14 +682,14 @@ class A1FerListDoc(ProgressTask):
                         self.relatorio.append(f"O código do documento da linha em questão é: {cod}")
                         if len(cod)>0: #Se o nome excluso não for vazio    
                             #PLOAD dos documentos
-                            revs = str(ld_new_xlrd.cell(rowx=i,colx=3).value)
+                            revs = str(ld_new_xlrd.cell(rowx=i,colx=3).value).replace(' ', '')  # Remove espaços da rev
                             #Update da informação
                             hoje = str(date.today()).replace("-","/")+" 00:00:00"
                             hj = hoje[8:10]+hoje[4:8]+hoje[0:4]+hoje[10:]
                             prazo = str(date.today() + timedelta(days=7)).replace("-","/")+" 00:00:00"
                             pz = prazo[8:10]+prazo[4:8]+prazo[0:4]+prazo[10:]
-                            rev_doc = str(ld_new_xlrd.cell(rowx=i,colx=1).value)
-                            rev_doc2 = str(ld_new_xlrd.cell(rowx=i,colx=5).value)
+                            rev_doc = str(ld_new_xlrd.cell(rowx=i,colx=1).value).replace(' ', '')  # Remove espaços da rev
+                            rev_doc2 = str(ld_new_xlrd.cell(rowx=i,colx=5).value).replace(' ', '')  # Remove espaços da rev
                             data_gr = str(ld_new_xlrd.cell(rowx=i,colx=9).value)
                             n_cliente_1 = str(ld_new_xlrd.cell(rowx=i,colx=2).value)
                             n_cliente_2 = str(ld_new_xlrd.cell(rowx=i,colx=4).value)
