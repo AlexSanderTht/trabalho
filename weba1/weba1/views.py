@@ -74,7 +74,7 @@ class Manual(View):
 class Test(View):
 
     def get(self, request):
-        #Flexibilidade(2121).import_lines(r'U:\Programas\A1hub\flexibilidade\novo.xlsm')
+        flex = Flexibilidade(2121)
         #intranet_to_hub_os()
         #intranet_to_hub_cg()
         #t = Tubulacao(2121)
@@ -82,10 +82,11 @@ class Test(View):
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
 
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
-        #p.import_sys_flex()
-        flex = Flexibilidade(2121)
-        df = flex.get_dataframe()
-        print(df)
+        #p.insert_pipe_flex()
+        list = flex.get_list_pipe()
+        #flex = Flexibilidade(2121)
+        #df = flex.get_dataframe()
+        #print(df)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()
         return render(request, 'test.html')

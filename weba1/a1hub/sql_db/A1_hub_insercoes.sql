@@ -1,6 +1,7 @@
 
 #--------------------- insercoes depende da criacao previa das funcoes ----------------------------
-#INSERT INTO tb_type_of_ctrl VALUES (NULL, 2415, 1,2);
+#INSERT INTO tb_type_of_ctrl VALUES (NULL, 2380, 1,2);
+
 
 INSERT INTO tb_discipline VALUES(NULL, "TUBULAÇÃO",(select tb_disc_id from tb_discipline WHERE tb_disc_name = 'TUBULAÇÃO') );
 INSERT INTO tb_discipline VALUES(NULL, "FLEXIBILIDE", 'Flexibilidade');
@@ -78,6 +79,12 @@ INSERT INTO tb_tool VALUES (NULL, 'A1HubBI', 'Visualização gráfica dos dados 
 INSERT INTO tb_tool VALUES (NULL, 'A1HubCadUsr', 'Permite aos gestores cadastrar níveis de permissão aos seus subordinados.');
 INSERT INTO tb_tool VALUES (NULL, 'A1FlexDetalhesSistema', 'Ferramenta para visualização dos detalhes de sistemas de flexibilidade.');
 
+INSERT INTO tb_encode VALUES(NULL, 2380, "Branqueamento", "[3][1][2]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
+INSERT INTO tb_encode VALUES(NULL, 2380, "Cozimento", "[3][1][3]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
+INSERT INTO tb_encode VALUES(NULL, 2380, "Marrom", "[3][1][4]\\d{1}-[a-zA-Z]{3}-\\d{4}", 1 );
+INSERT INTO tb_encode VALUES(NULL, 2380, "Comum", "\\d{3}[0]-[a-zA-Z]{3}-\\d{4}", 2 );
+INSERT INTO tb_encode VALUES(NULL, 2380, "A", "\\d{3}[13]-[a-zA-Z]{3}-\\d{4}", 2 );
+INSERT INTO tb_encode VALUES(NULL, 2380, "B", "\\d{3}[24]-[a-zA-Z]{3}-\\d{4}", 2 );
 
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 1, 1);
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 2, 1);
@@ -105,6 +112,7 @@ INSERT INTO tb_tool_access VALUES (NULL, 7179, 23, 1);
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 24, 1);
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 25, 1);
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 26, 1);
+
 
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'XXS',7.47,2.55);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'160',4.78,1.95);

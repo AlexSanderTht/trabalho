@@ -1,20 +1,18 @@
-import pandas as pd
 import string
 from os import path as ospath
-from django.utils import timezone
-from datetime import datetime
 
-from tubulacao.utils import Pipe
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime
-from a1hub.models import TbPerson
-from a1hub.utils import status_ctrl
-from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime, TbPipeFlex
-from tubulacao.models import TbStatus, TbPipePart
-from intranet.models import TbOs
-from intranet.utils import Person
+import pandas as pd
+from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
+from a1hub.utils import Query, return_regex, regex_to_area
 from django.utils import timezone
-from a1hub.utils import CtrlPendency, Query
 from flexibilidade.models import TbHourPersonFlex
+from intranet.utils import Person
+from tubulacao.models import TbStatus
+from tubulacao.utils import Pipe
+
+from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime, TbPipeFlex
+
+
 class Table:
     pass
 
@@ -278,30 +276,7 @@ class Flexibilidade:
         data = Table.TbWorkSystemFlex({}).create_select()
         return data
 
-    def insert_pipe_flex(self):
-        for index, row in self.df_2.iterrows():
 
-            system = row[self.pg2_system]
-            design_temp = self.Round_value(row[self.pg2_design_temp])
-            oper_temp = self.Round_value(row[self.pg2_oper_temp])
-            design_press = self.Round_value(row[self.pg2_design_press])
-            oper_press = self.Round_value(row[self.pg2_oper_press])
-            test_press = self.Round_value(row[self.pg2_test_press])
-            remark = row[self.pg2_remark]
-            line = row[self.pg2_line]
-            print(system, line, sep='--')
-            sys_id = Table.create_table({}, 'TbSystemFlex').select_last(system)
-            if not sys_id or sys_id == 'NULL':
-                continue
-            try:
-                pipe = Pipe(line,self.os_id).select_id_pipe()[1]
-                if not pipe:
-                    pipe = 'NULL'
-            except:
-                pipe = 'NULL'
-            pipe_flex_data = Table.create_table({}, 'TbPipeFlex').create_dict(sys_id, pipe, line, design_temp, design_press, oper_temp, oper_press, test_press, remark)
-            pipe_flex = Table.create_table(pipe_flex_data, 'TbPipeFlex')
-            pipe_flex.create_insert()
 
     def get_dataframe(self):
         """
@@ -365,6 +340,32 @@ class Flexibilidade:
         list = q.select_all(query, data_frame=True)
         return list
 
+
+    def get_list_pipe(self):
+        """
+
+        @return:
+        """
+        dict_encode = return_regex(self.os_id, 1)
+
+        list_pipe_flex = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=self.os_id)
+        Q = list_pipe_flex.values("tb_pf_tag_flex", "tb_pf_design_temperature", "tb_pf_id_sf__tb_sf_name",
+                                  "tb_pf_id_pp__tb_pp_ref", "tb_pf_design_pressure",
+                                  "tb_pf_operation_temperature",
+                                  "tb_pf_test_pressure", "tb_pf_remark")
+
+        dict_rename={"tb_pf_tag_flex":"TAG_FLEX", "tb_pf_design_temperature":"Temperatura_design",
+                    "tb_pf_id_sf__tb_sf_name":"Sistema_flex", "tb_pf_id_pp__tb_pp_ref":"TAG_PIPE",
+                     "tb_pf_design_pressure":"Pressao_design", "tb_pf_operation_temperature":"Temperatura_operacao",
+                    "tb_pf_operation_pressure":"Pressao_operacao", "tb_pf_test_pressure":"Pressao_teste",
+                     "tb_pf_remark": "Remark"}
+
+        df = pd.DataFrame.from_records(Q)
+        df = df.rename(columns=dict_rename)
+        df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
+        return df
+
+
 class PigFlex:
 
     def __init__(self, path, num_os):
@@ -420,12 +421,12 @@ class PigFlex:
         self.GB = Person.initials_to_person('GB', 'gelson.bieber')[0]
 
         df = pd.ExcelFile(path)
-        date = datetime.today().strftime('%Y-%m-%dT%H:%M:%S')
+
         self.df_1 = df.parse(0, None, skiprows=12)
         self.df_2 = df.parse(1, None, skiprows=14)
-        self.df_1.fillna('NULL', inplace=True)
-        self.df_2.fillna('NULL', inplace=True)
         self.df_1.replace("'", "`", inplace=True, regex=True)
+        self.df_1 = self.df_1.where(pd.notnull(self.df_1), None)
+        self.df_2 = self.df_2.where(pd.notnull(self.df_2), None)
         self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
         self.discipline = TbDiscipline.objects.get(tb_disc_name='FLEXIBILIDADE')
 
@@ -531,6 +532,40 @@ class PigFlex:
                         tb_hpf.save()
                     except:
                         return False
+
+    def insert_pipe_flex(self):
+        sys_flex = TbSystemFlex.objects.filter(tb_sf_id_so=self.t_os)
+        for index, row in self.df_2.iterrows():
+
+            system = row[self.pg2_system]
+            design_temp = self.Round_value(row[self.pg2_design_temp])
+            oper_temp = self.Round_value(row[self.pg2_oper_temp])
+            design_press = self.Round_value(row[self.pg2_design_press])
+            oper_press = self.Round_value(row[self.pg2_oper_press])
+            test_press = self.Round_value(row[self.pg2_test_press])
+            remark = row[self.pg2_remark]
+            line = row[self.pg2_line]
+            try:
+                obj_sys = sys_flex.filter(tb_sf_name=system).latest('tb_sf_rev')
+            except:
+                continue
+
+            try:
+                pipe = Pipe(line,self.t_os).select_id_pipe()[1]
+                if not pipe:
+                    pipe = None
+            except:
+                pipe = None
+
+
+            try:
+                pipe_flex = TbPipeFlex(tb_pf_id_sf=obj_sys, tb_pf_id_pp=pipe, tb_pf_tag_flex=line,
+                                       tb_pf_design_temperature=design_temp, tb_pf_design_pressure=design_press,
+                                       tb_pf_operation_temperature=oper_temp, tb_pf_operation_pressure=oper_press,
+                                       tb_pf_test_pressure=test_press, tb_pf_remark=remark)
+                pipe_flex.save()
+            except:
+                continue
     '''
     def create_pendency(self, list_person, system_flex):
 
