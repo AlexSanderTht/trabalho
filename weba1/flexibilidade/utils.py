@@ -281,7 +281,7 @@ class Flexibilidade:
     def get_dataframe(self):
         """
         Função que recebe a partir do número de OS  devolve um dataframe dos dados de flexibilidade
-        @return: Dataframe [atividade, total_linhas, linhas_calculadas, projeto, responsavel, retrabalho, conexao, nome,
+        @return: Dataframe() columns=[atividade, total_linhas, linhas_calculadas, projeto, responsavel, retrabalho, conexao, nome,
         iniciais, horas, obs, rev, hyd, sus, ope, frequencia, notes, link, data_estudo, data_estudo_ok, data_f1_revisao,
          dataF4, dataF3, dataF2, dataF1]
         """
@@ -343,8 +343,9 @@ class Flexibilidade:
 
     def get_list_pipe(self):
         """
-
-        @return:
+        Seleciona as informações de list pipe na forma de um dataframe
+        @return: dataframe() columns=[TAG_FLEX, Temperatura_design, Sistema_flex, TAG_PIPE, Pressao_design, Temperatura_operacao,
+        Pressao_operacao, Pressao_teste, Remark, area]
         """
         dict_encode = return_regex(self.os_id, 1)
 
