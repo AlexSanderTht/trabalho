@@ -9,7 +9,7 @@ from .a1ferramentas_a1rev_pdf import compare_path
 class A1Rev(View):
     @verify_user()
     def get(self, request):
-        return render(request, 'geral/a1rev.html')
+        return render(request, 'geral/a1rev.html', context={'user_info':request.session['user_info']})
 
     @verify_user()
     def post(self, request):
