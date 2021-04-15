@@ -57,13 +57,13 @@ class TbEncode(models.Model):
     tb_enc_id = models.AutoField(primary_key=True)
     tb_enc_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_enc_id_so')
     tb_enc_area_name = models.CharField(max_length=100)
-    tb_enc_encode = models.CharField(max_length=4)
-    tb_enc_area_num = models.CharField(max_length=4)
+    tb_enc_encode = models.CharField(max_length=500)
+    tb_enc_type = models.IntegerField()
 
     class Meta:
         managed = False
         db_table = 'tb_encode'
-        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_area_num'),)
+        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_type'),)
 
 
 class TbGreendocs(models.Model):
@@ -343,7 +343,7 @@ class TbSystemFlexTime(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_system_flex_time'
-        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf', 'tb_sft_time_update'),)
+        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf'),)
 
 
 class TbTool(models.Model):

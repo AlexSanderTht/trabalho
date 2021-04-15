@@ -14,7 +14,7 @@ from documentacao.models import TbErrors, TbReports
 from geral.utils import *
 from . import models
 
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode
 from tubulacao.models import TbStatus, TbPipePart
 from intranet.utils import Person
 from django.utils import timezone
@@ -24,7 +24,7 @@ from pandas.io.sql import read_sql
 status_ctrl = {1: 'NOVO', 2: 'EM ANDAMENTO', 3: 'CONCLUIDO', 4: 'EM ESPERA', 5: 'CANCELADO'}
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
-
+import re
 
 def create_path(make_dir=True):
     """
@@ -459,3 +459,32 @@ class Query:
             return data
         else:
             return read_sql(query, con)
+
+def return_regex(t_os, type):
+    """
+    Função para retornar os regex que estão no banco de dados que informarão a area
+    @param t_os: obj() Instancia de TbServiceOrder
+    @param type: int() Tipo de controle começa em 1 e vai subindo, depende da OS
+    @return: dict() retorna um dicionário com chave sendo o regex e o valor sendo a area para o tipo cadastrado
+    """
+    dict_encode = dict()
+    t_encode = TbEncode.objects.filter(tb_enc_id_so=t_os, tb_enc_type=type)
+    for code in t_encode:
+        dict_encode[code.tb_enc_encode] = code.tb_enc_area_name
+
+    if dict_encode:
+        return dict_encode
+    else:
+        return None
+
+def regex_to_area(dict_encode_area, tag_area):
+    """
+    FUnção para converter o padrão de encode regex para area
+    @param dict_encode_area: dict() recebe um dicionário que contém a espressão regular como chave e a area como valor
+    @param tag_area:A tag da area que será aplicado o regex
+    @return: Retorna a area que contem na informaçao da tag, caso não seja encontrada a informação retorna None
+    """
+    for encode in dict_encode_area:
+        if re.search(encode, tag_area):
+            return dict_encode_area[encode]
+    return None

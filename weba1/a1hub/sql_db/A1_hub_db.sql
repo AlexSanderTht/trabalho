@@ -218,12 +218,13 @@ CREATE TABLE IF NOT EXISTS  tb_encode(
 	tb_enc_id INT NOT NULL AUTO_INCREMENT,
 	tb_enc_id_so INT NOT NULL,
 	tb_enc_area_name VARCHAR(100) NOT NULL,
-	tb_enc_encode CHAR(4) NOT NULL,
-	tb_enc_area_num CHAR(4) NOT NULL,
+	tb_enc_encode VARCHAR(500) NOT NULL,
+	tb_enc_type INT NOT NULL,
 	PRIMARY KEY(tb_enc_id),
-	UNIQUE KEY(tb_enc_id_so, tb_enc_area_name, tb_enc_encode, tb_enc_area_num),
+	UNIQUE KEY(tb_enc_id_so, tb_enc_area_name, tb_enc_encode, tb_enc_type),
 	FOREIGN KEY (tb_enc_id_so) REFERENCES tb_service_order(tb_so_id)
 );
+
 
 CREATE TABLE IF NOT EXISTS  tb_type_of_ctrl(
 	tb_toc_id INT NOT NULL AUTO_INCREMENT,
