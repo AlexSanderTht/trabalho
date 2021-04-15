@@ -8,7 +8,7 @@ from os import remove, listdir, path as ospath
 from openpyxl import load_workbook
 from openpyxl.styles import Border, Alignment, Side, Font
 from openpyxl.utils import get_column_letter as gcl
-from pandas import DataFrame, isnull, ExcelFile
+from pandas import DataFrame, isnull, ExcelFile, ExcelWriter
 from numpy import nan
 from time import strftime
 from pyodbc import connect
@@ -19,7 +19,7 @@ from a1hub.utils import (create_path, zip_path, revisar_excel,
                          verifica_valor, verificar_valores, format_dim,
                          reformat_dim, f_float_string)
 
-#version = '2.0.6'
+#version = '2.0.7'
 
 def new_revision(template, rev, tipo_lista):
     """
@@ -95,6 +95,8 @@ def new_revision(template, rev, tipo_lista):
             rev_column-=1
             pyxl_sheet.cell(row=11, column=rev_column).value = f"REV. {rev} {strftime('%d/%m/%y')}"
     #Cria a coluna dos IDS nas listas  de primários e de isolamento.
+    bk_template = template.replace('.xlsx', '_bk.xlsx')
+    pd_writer = ExcelWriter(bk_template, engine='openpyxl')
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
         if rev != 0:
@@ -141,8 +143,19 @@ def new_revision(template, rev, tipo_lista):
                     pyxl_sheet.cell(row=12,column=j).value = '-'
                 except:
                     pass
-    bk_template = template.replace('.xlsx', '_bk.xlsx')
-    pyxl_wb.save(bk_template)
+        df = DataFrame(pyxl_sheet.values)
+        if tipo_lista == 'lst_pri':
+            # Remove os duplicados.
+            if title == title_list[0]:
+                agg_dict = {x: ('sum' if x in [9, 10, 11] else 'first') for x in range(37)}
+                df = df.groupby(36, as_index=False).agg(agg_dict)
+            elif title == title_list[1]:
+                sum_columns = [x for x in range(9, rev_column - 1)]
+                agg_dict = {x: ('sum' if x in sum_columns else 'first') for x in range(30)}
+                df = df.groupby(29, as_index=False).agg(agg_dict)
+
+        df.to_excel(pd_writer, sheet_name=title, index=False, header=None)
+    pd_writer.save()
     pd_wb = ExcelFile(bk_template)
     remove(bk_template)
     #Remove as linhas.
@@ -663,6 +676,10 @@ def input_lst_prim(file, eng=False):
         rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
         header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
         arq_rows = DataFrame(rows[:], columns=header)
+        arq_rows.replace('mm', '', regex=True, inplace=True)
+        arq_rows['QTD'] = arq_rows['QTD'].astype(float)
+        agg_dict = {x: ('sum' if x == 'QTD' else 'first') for x in arq_rows.columns}
+        arq_rows = arq_rows.groupby('CODE', as_index=False).agg(agg_dict)
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
