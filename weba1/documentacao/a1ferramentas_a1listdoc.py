@@ -403,9 +403,9 @@ class A1FerListDoc(ProgressTask):
             id_rev = req_sim.text.split('ID_Revisao":')[1].split(",")[0].strip('"')
             req_rev = get(f"https://{self.main_url}/api/v2/items?ID_Revisao={id_rev}&TipoItem={self.tipo_item}&retornaMetadados=SIM", auth=self.authen)
             if "No document with ID" in req_rev.text: #Se não encontrou usa num cliente mesmo
-                rev_gd = req_sim.text.split('Revisao_do_cliente":')[1].split(",")[0].strip('"')
+                rev_gd = req_sim.text.split('Revisao_do_cliente":')[1].split(",")[0].strip('"').replace(' ', '')
             else: #Se por algum MILAGRE encontrar, então a revisão correta é retornada
-                rev_gd = req_rev.text.split('"Numero_Revisao":')[1].split(",")[0].strip('"')
+                rev_gd = req_rev.text.split('"Numero_Revisao":')[1].split(",")[0].strip('"').replace(' ', '')
             slash = "-----------------ANT-----------------"
             self.relatorio.append(f'\n{slash}\nREV DO GREENDOCS = {rev_gd}\nREV GR = {revis} \n{slash}')
             return rev_gd
