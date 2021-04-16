@@ -36,6 +36,7 @@ class TbPerson(models.Model):
         db_table = 'tb_person'
         unique_together = (('tb_per_name', 'tb_per_cpf'),)
 
+
 class TbDiscipline(models.Model):
     tb_disc_id = models.AutoField(primary_key=True)
     tb_disc_name = models.CharField(unique=True, max_length=50)
@@ -45,6 +46,7 @@ class TbDiscipline(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_discipline'
+
 
 class TbAccess(models.Model):
     tb_acc_id = models.AutoField(primary_key=True)
