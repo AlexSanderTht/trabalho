@@ -201,12 +201,12 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(minute=0, hour=6)
     },
     'cg_to_per': {
-        'task': 'geral.intranet_to_hub_cg',
-        'schedule': crontab(minute=15),
+        'task': 'a1hub.intranet_to_hub_cg',
+        'schedule': crontab(minute=33, hour=17),
     },
     'os_to_so': {
-        'task': 'geral.intranet_to_hub_cg',
-        'schedule':  crontab(minute=15),
+        'task': 'a1hub.intranet_to_hub_os',
+        'schedule':  crontab(minute=34, hour=17),
     },
     'test-auto-bar': {
         'task': 'a1hub.task_test.go_to_sleep',
