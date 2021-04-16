@@ -18,31 +18,33 @@ class A1HubWorkload(View):
         user_info = requests.session['user_info']
         dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
         id_cg = rel_uid[user_info['initials']]
-        colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
-                          else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
-                          for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
-        id_colabs = {k: v for x in rel_sub for k, v in x.items()}
-        lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
-        # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
-        dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
-                                    for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
+        if id_cg in id_gestores.keys():
+            colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
+                              else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
+                              for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
+            id_colabs = {k: v for x in rel_sub for k, v in x.items()}
+            lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
+            # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
+            dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
+                                        for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
-        nw = datetime.now()
-        if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
-            week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
-            ano = nw.year
-            requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
-        else:  # Caso haja
-            ano = requests.session.get('context')['ano_ini']
-            week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
+            nw = datetime.now()
+            if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
+                week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
+                ano = nw.year
+                requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
+            else:  # Caso haja
+                ano = requests.session.get('context')['ano_ini']
+                week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
 
-        # Cria lista dos próximos sete domingos
-        doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
-        domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
+            # Cria lista dos próximos sete domingos
+            doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
+            domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
 
-        return render(requests, 'a1hub/a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
-                                                        'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
-                                                        'ini_wk': week_init['wk'], 'domingos': domings['dom']})
+            return render(requests, 'a1hub/a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
+                                                            'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
+                                                            'ini_wk': week_init['wk'], 'domingos': domings['dom']})
+        return HttpResponse('Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH')
 
 
 class A1HubWorkloadWL(View):
