@@ -22,49 +22,53 @@
 {% endblock %}
 {% block main %}
 <!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>Escolha a calculadora de Rigidez</b></h1>
+<div class="container py-5">
+
+  <!-- For demo purpose -->
+  <div class="row mb-4">
+    <div class="col-lg-8 mx-auto text-center">
+      <h1 class="display-4"><b>Escolha</b></h1>
+    </div>
   </div>
-</div>
-<!-- End -->
+  <!-- End -->
 
-<div class="row">
-  <div class="col-lg-5 mx-auto">
-    <div class="bg-white rounded-lg shadow-sm p-5">
+  <div class="row">
+    <div class="col-lg-7 mx-auto">
+      <div class="bg-white rounded-lg shadow-sm p-5">
 
-      <!-- Credit card form content -->
-      <div class="tab-content row">
+        <!-- Credit card form content -->
+        <div class="tab-content row">
 
-        <!-- credit card info-->
-        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+          <!-- credit card info-->
+          <div id="nav-tab-card" class="tab-pane fade show active col-12">
 
-          <div>
-            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                {% csrf_token %}
-            </form>
-          </div>
-
-          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-            {% csrf_token %}
-            <div class="row">
-              <div class="col-6">
-                  <a href="/app/flexibilidade/rigidez_cil"><img style="border-color: black; float: left; height: 230px;" src="{% static 'a1_flex_images\a1_rig_cil_img.png' %}"></a>
-              </div>
-              <div class="col-6">
-                    <a style="border-color: black;" href="/app/flexibilidade/rigidez_esf"><img style="border-color: black; float: right ;" src="{% static 'a1_flex_images\a1_rig_esf_img.png' %}"></a>
-              </div>
+            <div>
+              <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+                  {% csrf_token %}
+              </form>
             </div>
-            
-          </form>
-          <!-- barra de progresso -->
 
+            <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+              {% csrf_token %}
+              <div class="row">
+                <div class="col-6">
+                    <a href="/app/flexibilidade/rigidez_cil"><img style="border-color: black; float: left; height: 230px;" src="{% static 'a1_flex_images\a1_rig_cil_img.png' %}"></a>
+                </div>
+                <div class="col-6">
+                      <a style="border-color: black;" href="/app/flexibilidade/rigidez_esf"><img style="border-color: black; float: right ;" src="{% static 'a1_flex_images\a1_rig_esf_img.png' %}"></a>
+                </div>
+              </div>
+              
+            </form>
+            <!-- barra de progresso -->
+
+          </div>
+          <!-- End -->
+          <!-- End -->
         </div>
         <!-- End -->
-        <!-- End -->
       </div>
-      <!-- End -->
     </div>
   </div>
 </div>
-{% endblock %}
+  {% endblock %}

@@ -10480,3 +10480,57 @@ body {
   margin-top: 150px;
 
 }
+
+.btncalc{
+  text-align: center;
+  
+  float: right;
+
+}
+
+.efeito{
+  border: none;
+  color: rgb(58, 58, 58);
+  padding: 10px;
+  margin: 5px;
+  width: 120px;
+  font-family: sans-serif;
+  font-size:16px;
+  line-height: 20px;
+  border-radius: 5px;
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  transition: all 400ms ease;
+  box-shadow: none;
+  
+
+ }
+
+ .efeito:focus{
+  outline: none;
+  box-shadow: none;
+ }
+
+.efeito-1{
+ background-color:#ffbe47;
+
+} 
+
+.efeito:before{
+content: '';
+position: absolute;
+top: 0px;
+left: 0px;
+width: 0px;
+height: 64px;
+background: rgba(255, 255, 255, 0.3);
+border-radius: 10px;
+transition: all 2s ease;
+}
+
+.efeito-1:hover::before{
+   width: 100%;
+}
+
+
