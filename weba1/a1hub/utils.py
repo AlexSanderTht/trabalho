@@ -141,20 +141,22 @@ def update_task_worker(task_id, user='default'):
     return False
 
 
-def get_tool_access(id_ldap=None, id_cg=None, cpf=None):
-    if id_ldap:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=id_ldap)
-    elif id_cg:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_cg=id_cg)
-    elif cpf:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_cpf=cpf)
-    if not query:
+def get_tool_access(**kwargs):
+    # Verifica se o usuário está cadastrado, se não cadastra.
+    if kwargs.get('user_name'):
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['user_name'])
+    else:
         return None
+    if not query:
+        models.TbPerson.get_create(tb_per_id_ldap=kwargs['user_name'],
+                                   defaults={'tb_per_name':kwargs.get('display_name'),
+                                             'tb_per_initials':kwargs.get('initial')})
+        pass
     user_info = {x.tb_to_ac_id_tool.tb_tool_name
                  :x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
     user_info.update({'name':person.tb_per_name,
-                      'username':person.tb_per_id_ldap,
+                      'user_name':person.tb_per_id_ldap,
                       'initials':person.tb_per_initials})
     return user_info
 

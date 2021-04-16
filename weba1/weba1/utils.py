@@ -59,11 +59,13 @@ def login(func):
             conn.search(
                 search_base='DC=ad,DC=a1,DC=ind,DC=br',
                 search_filter=f'(&(sAMAccountName={username})(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
-                attributes=['distinguishedName'])
+                attributes=['distinguishedName', 'displayName', 'initials'])
             # Verifica se o usuário está correto.
             if conn.entries:
                 entries = conn.entries[0].entry_attributes_as_dict
                 distinguished_name = entries['distinguishedName'][0]
+                display_name = entries['displayName'][0]
+                initials = entries['initials'][0]
                 conn = Connection(server, distinguished_name, password)
                 # Verifica se a senha está correta.
                 if not conn.bind():
@@ -71,7 +73,8 @@ def login(func):
                     return HttpResponse('Senha errada.')
                 else:
                     conn.unbind()
-                    user_info = get_tool_access(id_ldap=username)
+                    user_info = get_tool_access(user_name=username, display_name=display_name,
+                                                initials=initials)
                     if user_info:
                         request.session['user_info'] = user_info
                         return func(*args, **kwargs)

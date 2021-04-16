@@ -10,11 +10,11 @@ from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
 
 class A1MatList(View):
-    @verify_user()
+    @verify_user(tool='A1MatList')
     def get(self, request):
         return render(request, 'engenharia/a1mat_list.html')
 
-    @verify_user()
+    @verify_user(tool='A1MatList')
     def post(self, request):
         path = upload(request.FILES.getlist('path'))
         template = upload(request.FILES.get('file'))
@@ -36,11 +36,11 @@ class A1MatList(View):
 
 
 class A1List(View):
-    @verify_user()
+    @verify_user(tool='A1List')
     def get(self, request):
         return render(request, 'engenharia/a1list.html')
 
-    @verify_user()
+    @verify_user(tool='A1List')
     def post(self, request):
         file1 = upload(request.FILES.get('template'))
         file2 = upload(request.FILES.get('query'))
@@ -55,11 +55,11 @@ class A1List(View):
 
 
 class A1Tip(View):
-    @verify_user()
+    @verify_user(tool='A1Tip')
     def get(self, request):
         return render(request, 'engenharia/a1tip.html')
 
-    @verify_user()
+    @verify_user(tool='A1Tip')
     def post(self, request):
         path = upload(request.FILES.getlist('path'))
         template = upload(request.FILES.get('file'))
@@ -72,11 +72,11 @@ class A1Tip(View):
 
 
 class ConvertDocs(View):
-    @verify_user()
+    @verify_user(tool='ConvertDocs')
     def get(self, request):
         return render(request, 'engenharia/convertdocs.html')
 
-    @verify_user()
+    @verify_user(tool='ConvertDocs')
     def post(self, request):
         path = upload(request.FILES.getlist('path'))
         # Opção conforme a entrada do arquivo.
