@@ -13,46 +13,42 @@ from weba1.utils import verify_user
 
 
 class A1HubWorkload(View):
-    @verify_user(tool='A1Templates')
+    @verify_user(tool='A1HubWorkload')
     def get(self, requests):
         user_info = requests.session['user_info']
         if user_info['A1HubWorkload']: #Autoriza por grupo
-            dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
 
-            id_cg = rel_uid[user_info['initials']]
-            id_cg = 2691
-            if id_cg in id_gestores.keys():
-                colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
-                                  else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
-                                  for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
-                id_colabs = {k: v for x in rel_sub for k, v in x.items()}
-                lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
-                # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
-                dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
-                                            for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
+        dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
+        id_cg = rel_uid[user_info['initials']]
+        if id_cg in id_gestores.keys():
+            colabs = {'col': [(row["Colaborador"], row["Data_Fim"], row["Horas Contrato"]) if row["Data_Fim"]
+                              else (row["Colaborador"], 'Fim de Contrato Indefinido', row["Horas Contrato"])
+                              for i, row in dados[id_cg].iterrows()]}  # Lista de colaboradores daquele gestor
+            id_colabs = {k: v for x in rel_sub for k, v in x.items()}
+            lanc = Workload.consulta_horas()  # Faz a primeira consulta para o mês presente por padrão
+            # Dicionário de todos os worloads lançados para aqueles colaboradores dentro de três loops for, aceite.
+            dict_wl_lanc = {'workload':{wl[2]:{f'w{wk[7]}_{wk[2]}':[[os[1],os[4]] for os in lanc if wk[2] == os[2] and wk[3] == os[3]]
+                                        for wk in lanc if wl[2] == wk[2]} for wl in lanc if wl[2] in [l[0] for l in id_colabs[id_cg]]}}
 
-                nw = datetime.now()
-                if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
-                    week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
-                    ano = nw.year
-                    requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
-                else:  # Caso haja
-                    ano = requests.session.get('context')['ano_ini']
-                    week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
+            nw = datetime.now()
+            if not('week_ini' in requests.session.get('context').keys()):  # Se não houver registro da semana inicial
+                week_init = {'wk': int(datetime.date(nw).strftime("%V"))}
+                ano = nw.year
+                requests.session['context'] = {'week_ini': week_init, 'ano_ini': ano}
+            else:  # Caso haja
+                ano = requests.session.get('context')['ano_ini']
+                week_init = requests.session.get('context')['week_ini']  # Recebe a semana inicial gravada na sessão
 
-                # Cria lista dos próximos sete domingos
-                doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
-                domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
+            # Cria lista dos próximos sete domingos
+            doming = datetime.strptime(f"{ano}-W{week_init['wk']}-1", "%Y-W%W-%w")
+            domings = {'dom': [datetime.strftime(doming+timedelta(d), '%d/%m/%Y') for d in [0, 7, 14, 21]]}
 
-                return render(requests, 'a1hub/a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
-                                                                'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
-                                                                'ini_wk': week_init['wk'], 'domingos': domings['dom']})
-
-            else:
-                n_gt = 'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH'
-                return HttpResponse(n_gt)
-
-        return HttpResponse(f'Sem permissão para utilizar essa ferramenta, consulte seu gestor ou o CTA1!')
+            return render(requests, 'a1hub/a1hub_workload.html', {'pessoas': colabs['col'], 'list_os': list_os_gestor['gestores_os'],
+                                                            'ids': id_colabs[id_cg], 'workload': dumps(dict_wl_lanc['workload']),
+                                                            'ini_wk': week_init['wk'], 'domingos': domings['dom']})
+        else:
+            n_gt = 'Sem permissão para utilizar essa ferramenta por não ser Gestor de Projeto! Consulte o Setor de RH'
+            return HttpResponse(n_gt)
 
 
 class A1HubWorkloadWL(View):
@@ -91,7 +87,6 @@ class A1HubDash(View):
         if user_info['A1HubDash']:
             dt, dados, list_os_gestor, rel_uid, rel_sub, id_gestores = task_consulta_dados()
             id_pess = rel_uid[user_info['initials']]  # recebe o id da tb cadastro geral com o numero de ID do LDAP
-            id_pess = 2691
             if id_pess:
                 if id_pess in id_gestores.keys():  # Se o usuário que acessou é gestor
                     u = {'t': [1, id_pess, id_gestores[id_pess]]}  # Dicionário de controle
