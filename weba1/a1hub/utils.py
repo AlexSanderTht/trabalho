@@ -159,11 +159,34 @@ def get_tool_access(id_ldap=None, id_cg=None, cpf=None):
     return user_info
 
 
-def cad_tool_access(person_filters={}, tool_filters={}, acc_id=3):
+def cad_tool_access(user_name_list, tool_name_list, acc_id):
     """
     Concede permissão para todos os usuários filtrados nas ferramentas filtradas,
     o padrão de acesso é o 3 para operacional.
+
+    @param user_name_list: list() lista com os ids do ldap ['nome.sobrenome1', 'nome.sobrenome2'], gera raise se estiver
+    vazio
+    @param tool_name_list: list() lista com o nome das ferramentas ['A1ListDoc','A1Templates'], gera raise se estiver
+    vazio
+    @param acc_id: int() acessos dos usuários cadastrados nas ferramentas, 1:ADMIN, 2:GESTOR, 3:OPERACIONAL, 4:GUEST
+    @return: Sem Retorno
     """
+
+    if type(user_name_list) is not list:
+        raise ValueError("user_name_list não é uma lista")
+    elif not user_name_list:
+        raise ValueError("user_name_list não possui usuários")
+    if type(tool_name_list) is not list:
+        raise ValueError("tool_name_list não é uma lista")
+    elif not tool_name_list:
+        raise ValueError("tool_name_list não possui Ferramentas")
+    if type(acc_id) is not int:
+        raise ValueError("acc_id não é um int")
+    elif acc_id >= 5 or acc_id <= 0:
+        raise ValueError("acc_id não está fora do range")
+
+    person_filters = {'tb_per_id_ldap__in': user_name_list}
+    tool_filters = {'tb_tool_name__in': tool_name_list}
     people = models.TbPerson.objects.filter(**person_filters)
     tools = models.TbTool.objects.filter(**tool_filters)
     access = models.TbAccess.objects.get(tb_acc_id=acc_id)
@@ -174,11 +197,36 @@ def cad_tool_access(person_filters={}, tool_filters={}, acc_id=3):
     models.TbToolAccess.objects.bulk_create(objs, 100, ignore_conflicts=True)
 
 
-def update_tool_access(access_filter={}, acc_id=3):
+def update_tool_access(user_name_list, tool_name_list, acc_id):
     """
     Atualiza permissão para todos os usuários filtrados nas ferramentas filtradas,
     o padrão de acesso é o 3 para operacional.
+
+    @param user_name_list: list() lista com os ids do ldap ['nome.sobrenome1', 'nome.sobrenome2'], gera raise se estiver
+    vazio
+    @param tool_name_list: list() lista com o nome das ferramentas ['A1ListDoc','A1Templates'], gera raise se estiver
+    vazio
+    @param acc_id: int() acessos dos usuários cadastrados nas ferramentas, 1:ADMIN, 2:GESTOR, 3:OPERACIONAL, 4:GUEST
+    @return: Sem Retorno
     """
+
+    if type(user_name_list) is not list:
+        raise ValueError("user_name_list não é uma lista")
+    elif not user_name_list:
+        raise ValueError("user_name_list não possui usuários")
+    if type(tool_name_list) is not list:
+        raise ValueError("tool_name_list não é uma lista")
+    elif not tool_name_list:
+        raise ValueError("tool_name_list não possui Ferramentas")
+
+    if type(acc_id) is not int:
+        raise ValueError("acc_id não é um int")
+    elif acc_id >= 5 or acc_id <= 0:
+        raise ValueError("acc_id não está fora do range")
+
+    access_filter = {'tb_to_ac_id_per__tb_per_id_ldap__in': user_name_list,
+                     'tb_to_ac_id_tool__tb_tool_name__in': tool_name_list}
+
     access = models.TbAccess.objects.get(tb_acc_id=acc_id)
     models.TbToolAccess.objects.filter(**access_filter).update(tb_to_ac_id_acc=access)
 
