@@ -51,7 +51,7 @@ class ListDoc(View):
         button = request.POST.get('button')
         num_os = request.POST.get('num_os')
         tipo = request.POST.get('tipo_item')
-        user = request.session.get('user_info')[0]
+        user = request.session.get('user_info')['name']
         ambiente = 'greendocs.a1.ind.br'
         if button == 'gerar_ld':
             task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
