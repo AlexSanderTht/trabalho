@@ -9,4 +9,20 @@
 <br><br>
 {% endblock %}
 {% block main %}
+<div class="container py-5">
+    <div class="row">
+      <div class="col-lg-7 mx-auto">
+        <div class="bg-white rounded-lg shadow-sm p-5">
+            <form role="form" action="{% url 'test' %}" method="POST" enctype="multipart/form-data" id="form">
+                {% csrf_token %}
+            </form>
+            <div style="margin-left: 0px; margin-right: 0px" >
+                {% include './bar.html' %}
+                {% block bar %}
+                {% endblock %}
+            </div><!-- barra de progresso -->
+        </div>
+      </div>
+    </div>
+</div>
 {% endblock %}
