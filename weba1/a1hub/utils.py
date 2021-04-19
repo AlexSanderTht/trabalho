@@ -145,15 +145,22 @@ def update_task_worker(task_id, user='default'):
     return False
 
 
-def get_tool_access(id_ldap=None, id_cg=None, cpf=None):
-    if id_ldap:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=id_ldap)
-    elif id_cg:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_cg=id_cg)
-    elif cpf:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_cpf=cpf)
+def get_tool_access(**kwargs):
+    # Verifica se o usuário está cadastrado, se não cadastra.
+    if kwargs.get('username'):
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
+    else:
+        raise Exception('Chave username é obrigatória.')
     if not query:
-        return None
+        if not kwargs.get('display_name') or not kwargs.get('initials'):
+            raise Exception('Chaves display_name e initials são obrigatórias')
+        models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'],
+                                   defaults={'tb_per_name':kwargs['display_name'],
+                                             'tb_per_initials':kwargs['initials']})
+        cad_tool_access([kwargs['username']], ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList',
+                                                'A1Tip', 'ConvertDocs'], 3)
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
+    # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name
                  :x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per

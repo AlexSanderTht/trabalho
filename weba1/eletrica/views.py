@@ -114,14 +114,7 @@ def a1pro_import_file(requests):
         return JsonResponse({'status': status})
 
 
-def a1pro(requests):
-    # Verifica o usuário
-    #user_info = verify_user(requests)
-    user_info = True
-    if user_info:
-        # Recebe o formulário em forma de um dicionário.
-        if requests.method == 'POST':
-            pass
-        requests.session['a1pro'] = {}
-        return render(requests, 'eletrica/a1pro.html')
-    return HttpResponse('Sem permissão para utilizar essa ferramenta')
+class A1Pro(View):
+    @verify_user(tool='A1Pro')
+    def get(self, request):
+        return render(request, 'eletrica/a1pro.html')
