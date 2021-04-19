@@ -73,7 +73,7 @@ def login(func):
                     return HttpResponse('Senha errada.')
                 else:
                     conn.unbind()
-                    user_info = get_tool_access(user_name=username, display_name=display_name,
+                    user_info = get_tool_access(username=username, display_name=display_name,
                                                 initials=initials)
                     if user_info:
                         request.session['user_info'] = user_info
