@@ -1,19 +1,91 @@
-{# Load the tag library #}
-{% load bootstrap4 %}
-
-{# Load CSS and JavaScript #}
-{% bootstrap_css %}
-{% bootstrap_javascript jquery='full' %}
-
+{% extends '../base.html' %}
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Flexibilidade</title>
-</head>
-<body>
-    <h1>Tabela de controle</h1>
-</body>
-    {% include 'partials/tabela_sistema.html'%}
-</html>
+<html>
+{% load static %}
+{% block head %}
+<title>Tela de Controle</title>
+{% endblock %}
+{% block help %}
+    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+    <br><br>
+    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+    <br><br>
+    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+    <br><br>
+    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+    <br><br>
+    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+    <br><br>
+    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+    <br><br>
+    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+    <br><br>
+    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+{% endblock %}
+{% block main %}
+
+    <link href="https://cdn.alloyui.com/3.1.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+
+    <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
+    <script src="https://jsuites.net/v4/jsuites.js"></script>
+    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
+    <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+
+    <style>
+    div.scroll {
+                margin: 4px, 4px;
+                padding: 4px;
+                background-color: #08c708;
+                width: 300px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                white-space: nowrap;
+            }
+    </style>
+
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4"><b>Tela de Controle de Flexibilidade OS: {{ os|safe }}</b></h1>
+      </div>
+    </div>
+
+    <div id = "plan_sis" style="text-align: center; alignment: center; width: 80vh"></div>
+
+    <script>
+        var num_campo = [];
+        var dict_plan = {}; // Dicionário com as coordenadas
+        let nan = '';
+        let None = '';
+        let NaT = '';
+        let dict_plans = {{ sis|safe }};
+        let header = {{ header|safe }};
+        let plans = Object.keys(dict_plans);
+
+        for (p in plans){
+
+            let widths = [130, 90, 100, 60, 90, 100, 80, 350, 40, 55, 55, 55, 55, 55, 55, 40, 40, 45, 450, 90, 100, 100, 100, 100, 100];
+
+            var changed = function(instance, cell, x, y, value) {
+                var cellName = jexcel.getColumnNameFromId([x,y]);
+                console.log('New change on cell ' + cellName + ' to: ' + value + ' X: ' + x + ' Y: ' + y);
+            };
+
+            $(`#plan_sis`).jexcel({
+                data: dict_plans[plans[p]],
+                csvHeaders:true,
+                colHeaders:header,
+                onchange:changed,
+                tableOverflow:true,
+                colWidths: widths,
+                tableHeight:'74vh',
+                tableWidth: '88vw',
+                allowInsertRow: false,
+                allowManualInsertRow: false,
+            });
+        }
+
+    </script>
+
+{% endblock %}

@@ -36,6 +36,7 @@ class TbPerson(models.Model):
         db_table = 'tb_person'
         unique_together = (('tb_per_name', 'tb_per_cpf'),)
 
+
 class TbDiscipline(models.Model):
     tb_disc_id = models.AutoField(primary_key=True)
     tb_disc_name = models.CharField(unique=True, max_length=50)
@@ -45,6 +46,7 @@ class TbDiscipline(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_discipline'
+
 
 class TbAccess(models.Model):
     tb_acc_id = models.AutoField(primary_key=True)
@@ -57,20 +59,18 @@ class TbAccess(models.Model):
         managed = False
         db_table = 'tb_access'
 
-
 class TbEncode(models.Model):
     tb_enc_id = models.AutoField(primary_key=True)
-    tb_enc_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_enc_id_so')
+    tb_enc_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_enc_id_so')
     tb_enc_area_name = models.CharField(max_length=100)
-    tb_enc_encode = models.CharField(max_length=4)
-    tb_enc_area_num = models.CharField(max_length=4)
+    tb_enc_encode = models.CharField(max_length=500)
+    tb_enc_type = models.IntegerField()
     objects: models.Manager()
-
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_encode'
-        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_area_num'),)
+        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_type'),)
 
 
 class TbNameArc(models.Model):

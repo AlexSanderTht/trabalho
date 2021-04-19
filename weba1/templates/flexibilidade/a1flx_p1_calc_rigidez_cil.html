@@ -1,133 +1,216 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
-<title>Tela de Controle - Proposta 02</title>
+
+<title>A1vão</title>
 {% endblock %}
 {% block help %}
-    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
-    <br><br>
-    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
-    <br><br>
-    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
-    <br><br>
-    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
-    <br><br>
-    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
-    <br><br>
-    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
-    <br><br>
-    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
-    <br><br>
-    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+<h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
+<br><br>
+<h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+<br><br>
+<h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+<br><br>
+<h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+<br><br>
+<h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+<br><br>
+<h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+<br><br>
+<h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+<br><br>
+<h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-lg-5 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Rigidez - Cálculos de Rigide</b></h1>
-  </div>
-</div>
-<!-- End -->
+<div class="container py-5">
 
-<div class="row">
-  <div class="col-lg-9 mx-auto">
-    <div class="bg-white rounded-lg shadow-sm p-5">
-
-      <!-- Credit card form content -->
-      <div class="tab-content row">
-
-        <!-- credit card info-->
-        <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
-          <div>
-            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+    <!-- For demo purpose -->
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4"><b>A1 Rigidez - Cálculos de Rigidez</b></h1>
+      </div>
+    </div>
+    <!-- End -->
+    
+    <div class="row">
+      <div class="col-lg-12 mx-auto">
+        <div class="bg-white rounded-lg shadow-sm p-5">
+    
+    
+          <!-- Credit card form content -->
+          <div class="tab-content row">
+    
+            <!-- credit card info-->
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
+    
+              <div>
+                <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+                    {% csrf_token %}
+                </form>
+              </div>
+    
+              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
                 {% csrf_token %}
-            </form>
-          </div>
+                <div class="row">
+                    <div class="col-lg-4">
+                      <!-- Campo 1-->
+                      <!-- linha 1-->
+                      <div class="row">
+                        <div class="form-group col-12">
+                              <label for="diametro">Diâmetro Equipamento (∅ S):</label>
+                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        </div>
 
-          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-            {% csrf_token %}
-            <div class="row">
-                <div class="col-6">
-                  <!-- Campo 1-->
-                  <!-- linha 1-->
-                  <div class="form-group col-6">
-                      <div class="col-12">
+                        <div class="form-group col-12">
+                          <label for="diametro">Espessura do Equipamento (T):</label>
+                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        </div>
+
+                        <div class="form-group col-12">
+                          <label for="diametro">Diâmetro do Bocal (∅ N):</label>
+                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        </div>
+                        
+                      </div>
+                      <!-- linha 2 -->
+                      <div class="form-group col-12 p-0">
+                          <label for="temperatura">Espessura do Bocal (t):</label>
                           <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                       </div>
-                      <label class="col-12 col-form-label">Diâmetro Equipamento (∅ S)</label>
-                        
-                        
-                  </div>
-                  <!-- linha 2 -->
-                  <div class="form-group col-4">
-                      <label for="temperatura">Espessura do Equipamento (T):</label>
+
+                      <div class="form-group col-12 p-0">
+                        <label for="temperatura">Distância até o reforço (M):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                    </div>
+                    <div class="form-group col-12 p-0">
+                      <label for="temperatura">Módulo de Elasticidade do Material:</label>
                       <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                   </div>
-                  <!-- linha 3 -->
-                  <div class="form-group col-12">
-                      <label for="temperatura">Diâmetro do Bocal (∅ N):</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                  </div>
-                  <!-- linha 4 -->
-                  <div class="form-group col-12">
-                      <label for="temperatura">Espessura do Bocal (t):</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                  </div>
-                  <!-- linha 5 -->
-                  <div class="form-group col-12">
-                      <label for="temperatura">Distância até o reforço (M):</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                  </div>
-                  <!-- linha 6 -->
-                  <div class="form-group col-12">
-                      <label for="temperatura">Distância até o reforço oposto (N):</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                  </div>
-                  <!-- linha 7 -->
-                  <div class="form-group col-6">
-                      <label for="espessuraiso">Módulo de Elasticidade do Material:</label>
-                      <input class="form-control" type="text" id="espessuraiso" placeholder="Espessura em mm">
-                  </div>
-                <!-- Campo 2-->
-                <div class="col-8">
-                    <div class="row">
-                         <div class="form-group marcador col-12">
-                            <div class="dropdown">
-                                <div align="right">
-                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Hipóteses e considerações
-                                    </button>
-                                     
+                      <!-- linha 3 -->
+                      
+                      <!-- linha 4 -->
+                      <div class="form-group col-12 p-0">
+                              <label for="material">Material</label>
+                            <select class="form-control bg-gray" id="material" readonly>
+                                <option>A312 TP 316L</option>
+                            </select>
+                      </div>
+                      <!-- linha 5 -->
+                      <div class="form-group col-12 p-0">
+                          <label for="espessura">Espessura de Corrosão</label>
+                          <input class="form-control" type="text" id="espessura" placeholder="Espessura em mm">
+                      </div>
+                      <!-- linha 6 -->
+                      <div class="row">
+                        <div class="form-group col-6">
+                              <label for="isolamento">Isolamento</label>
+                            <select class="form-control bg-gray" id="isolamento" readonly>
+                                <option>Lã - 60</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-6">
+                          <label for="usuario">Usuário</label>
+                          <input class="form-control" type="text" id="usuario" placeholder="kg/m³">
+                        </div>
+                      </div>
+                      <!-- linha 7 -->
+                      <div class="form-group col-12 p-0">
+                          <label for="espessuraiso">Espessura do Isolamento</label>
+                          <input class="form-control" type="text" id="espessuraiso" placeholder="Espessura em mm">
+                      </div>
+                      <!-- linha 8 -->
+                      <div class="row">
+                        <div class="form-group col-6">
+                              <label for="criterio">Critério flecha ( ζ )</label>
+                            <select class="form-control bg-gray" id="criterio" readonly>
+                                <option>DN ≥ 2"</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-6">
+                          <label for="usuario">Usuário</label>
+                          <input class="form-control" type="text" id="usuario" placeholder="mm">
+                        </div>
+                      </div>
+                      <!-- linha 9 -->
+                      <div class="form-group col-12 p-0">
+                          <label for="sobrecarga">Sobrecarga Distribuída</label>
+                          <input class="form-control" type="text" id="sobrecarga" placeholder="Espessura em mm">
+                      </div>
+                    </div>
+                    <div class="valid-feedback">
+                      Campo Obrigatório
+                    </div>
+                    <!-- Campo 2-->
+                    <div class="col-8">
+                        <div class="row">
+                             <div class="form-group marcador col-12">
+                                <div class="dropdown">
+                                    <div align="right">
+
+                                      
+                                        <button class="btn btn-warning" style="align-items: left;" type="button" data-toggle="collapse" data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+                                          Hipóteses e considerações
+                                        </button>
+                                    </div>  
+                                      <div class="collapse" id="collapseExample">
+                                        <div >
+                                          <p class="p-4 shadow-sm m-0"><i>
+                                            <b>1.</b> Tensão admissível para vão considerada como 1/2 da tensão admissível básica presente no Apêndice A da norma ASME B31.3.
+                                            <br> 
+                                            <b>2.</b> Metodologias de cálculo de tensão e flecha conforme viga híbrida (média apoioada-ancoradada), conforme L.C.Peng pag. 54 cap. 2.<br> 
+                                            <b>3.</b> Vãos básicos para as seguintes condições: tubo reto, horizontal, sem acidentes e sem cargas concentradas.<br> 
+                                            <b>4.</b> Vãos básicos válidos apenas para tubulações sujeitas à pressão interna; não utilizar para tubulações submetidas à vácuo.<br> 
+                                            <b>5.</b> Valores de densidade do isolamento, densidade do fluido, flechas máximas e propriedades lâminas FRP podem ser modificados na aba Propriedades.<br>
+                                            <b>6.</b> Respeitadas orientações dos padrões Fibria NTI-TUB-004, NTI-TUB-055 e NTI-MEC-024. Para FRP, consideradas orientações e-mails NOV Fiberglass.<br> 
+                                            <b>7.</b> Tolerância de fabricação: 12,5%.</i>
+                                          </p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div>
-                                <br><br> <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> <br><br> 
-                                <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="height: 70px">
+                                <br><br><br>
+                               
+
+                                <div class="col-sm-4">
+                                  <div class="form-group col-12 p-0" >
+                                    <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                    <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="width: 35vw ; margin-top: 70px;">
+                                  </div> 
+                                </div>
+                                <div class="form-group col-1" style="margin-top: 60px; margin-left: 85%;" >
+                                 <label>res</label> 
+                                </div>
+
+                                <div class="form-group col-1" style="margin-top: 35px; margin-left: 25%;" >
+                                  <label>res</label> 
+                                </div>
+                                
+                                <div class="form-group col-1" style="margin-top: -60px; margin-left: 95%;" >
+                                  <label>res</label> 
+                                </div>
+
+                                <div class="form-group col-3" style="float: right;">
+                                  <label for="usuario">Vão usuário L</label>
+                                  <input class="form-control" type="number" id="usuario" placeholder=""  title= "Valor menor que L=9,90 m
+                                  " required>
+                                </div>
+
+                              <div>
                             </div>
                         </div>
-                    </div>
+                     </div>
+                      <div class="btncalc">
+                        <button type="button" class="efeito efeito-1">Calcular Vão</button>
+                      </div>  
                 </div>
-                <br>
-                <!--Fim do campo 2-->
-              <div class="col-12">
-                <div align="right">
-                    <div class="col-4">
-                      <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Vão </button>
-                      <br>
-                    </div>
-                </div>
+              </form>
+                
               </div>
             </div>
-          </form>
-          <!-- barra de progresso -->
-
+            <!-- End -->
+          </div>
         </div>
-        <!-- End -->
-        <!-- End -->
       </div>
-      <!-- End -->
-    </div>
-  </div>
+        
 </div>
+<br>
 {% endblock %}

@@ -7,24 +7,29 @@ from time import sleep
 from django_celery_results.models import TaskResult
 from pandas import DataFrame
 from numpy import nan
-from django.core.files.storage import FileSystemStorage
-from ldap3 import Server, Connection
+from pytz import timezone as tmz
+import pytz
 from documentacao.models import TbErrors, TbReports
 
 from geral.utils import *
 from . import models
 
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode
 from tubulacao.models import TbStatus, TbPipePart
-from intranet.utils import Person
+
 from django.utils import timezone
 from flexibilidade.models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime
-from a1hub.models import TbPerson
+
 from pandas.io.sql import read_sql
 status_ctrl = {1: 'NOVO', 2: 'EM ANDAMENTO', 3: 'CONCLUIDO', 4: 'EM ESPERA', 5: 'CANCELADO'}
 BASE_DIR = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 POPPLER_PATH = ospath.join(BASE_DIR, 'poppler-0.68.0', 'bin')
 
+from intranet.models import TbOs, TbCadastroGeral, TbCgContrato
+from a1hub.models import TbServiceOrder, TbPerson
+from ldap3 import Server, Connection
+from datetime import datetime
+import re
 
 def create_path(make_dir=True):
     """
@@ -141,15 +146,22 @@ def update_task_worker(task_id, user='default'):
     return False
 
 
-def get_tool_access(id_ldap=None, id_cg=None, cpf=None):
-    if id_ldap:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=id_ldap)
-    elif id_cg:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_cg=id_cg)
-    elif cpf:
-        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_cpf=cpf)
+def get_tool_access(**kwargs):
+    # Verifica se o usuário está cadastrado, se não cadastra.
+    if kwargs.get('username'):
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
+    else:
+        raise Exception('Chave username é obrigatória.')
     if not query:
-        return None
+        if not kwargs.get('display_name') or not kwargs.get('initials'):
+            raise Exception('Chaves display_name e initials são obrigatórias')
+        models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'],
+                                   defaults={'tb_per_name':kwargs['display_name'],
+                                             'tb_per_initials':kwargs['initials']})
+        cad_tool_access([kwargs['username']], ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList',
+                                                'A1Tip', 'ConvertDocs'], 3)
+        query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
+    # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name
                  :x.tb_to_ac_id_acc.tb_acc_id for x in query}
     person = query[0].tb_to_ac_id_per
@@ -507,3 +519,123 @@ class Query:
             return data
         else:
             return read_sql(query, con)
+
+
+@shared_task(bind=True, name='a1hub.intranet_to_hub_os')
+def intranet_to_hub_os(self):
+    time_zone = tmz('America/Sao_Paulo')
+    os_intra = TbOs.objects.all()
+
+    for os in os_intra:
+        t_os_hub = TbServiceOrder.objects.filter(tb_so_num=os.tb_os_num_os)
+
+        try:
+            date = datetime.combine(os.tb_os_data_abertura, datetime.min.time(),time_zone)
+        except:
+            date=None
+
+        if not t_os_hub:
+            t_service_order = TbServiceOrder(tb_so_id_os=os.tb_os_id, tb_so_num=os.tb_os_num_os,
+                                             tb_so_type=os.tb_os_tipo, tb_so_open_date=date,
+                                             tb_so_status=os.tb_os_status)
+        else:
+            t_os_hub = t_os_hub[0]
+            t_service_order = TbServiceOrder(tb_so_id=t_os_hub.tb_so_id, tb_so_id_os=os.tb_os_id, tb_so_num=os.tb_os_num_os,
+                                             tb_so_type=os.tb_os_tipo, tb_so_open_date=date,
+                                             tb_so_status=os.tb_os_status)
+
+        t_service_order.save()
+    return "Migrado de intranet para o a1hub"
+
+
+@shared_task(bind=True, name='a1hub.intranet_to_hub_cg')
+def intranet_to_hub_cg(self):
+    time_zone = tmz('America/Sao_Paulo')
+    tb_cg = TbCadastroGeral.objects.all()
+    server = Server('ad.a1.ind.br', 3268)
+    conn = Connection(server, 'CN=intranet,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Intranet%..')
+    conn.bind()
+
+    for person in tb_cg:
+
+        if not person.tb_cg_id_login:
+            uidnumb = 0
+        else:
+            uidnumb = person.tb_cg_id_login
+
+        conn.search(
+            search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
+            search_filter=f'(&(uidNumber={uidnumb}))',
+            attributes=['sAMAccountName']
+        )
+
+        if not conn.entries:
+            conn.search(
+                search_base='OU=UsersFab,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                search_filter=f'(&(uidNumber={uidnumb}))',
+                attributes=['sAMAccountName'])
+
+        sAMAccountName = None
+        if conn.entries:
+            for result in conn.entries:
+                sAMAccountName = result.sAMAccountName.values[0]
+
+        tb_per = TbPerson.objects.filter(tb_per_id_cg=person.tb_cg_id)
+
+        contrato = TbCgContrato.objects.filter(tb_cg_c_id_cg=person.tb_cg_id, tb_cg_c_status__in= ['1','3','4'])
+
+        if contrato:
+            status = 1
+        else:
+            status = 0
+
+        try:
+            date = datetime.combine(person.tb_cg_nascimento, datetime.min.time(),time_zone)
+        except:
+            date=None
+
+        if not tb_per:
+            t_per = TbPerson(tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None, tb_per_status=status, tb_per_id_ldap=sAMAccountName,
+                             tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais, tb_per_gender=person.tb_cg_sexo,
+                             tb_per_birthday=date, tb_per_cpf=person.tb_cg_cpf)
+        else:
+            tb_per=tb_per[0]
+            t_per = TbPerson(tb_per_id=tb_per.tb_per_id, tb_per_id_cg=person.tb_cg_id, tb_per_id_proth=None, tb_per_status=status, tb_per_id_ldap=sAMAccountName,
+                             tb_per_name=person.tb_cg_nome, tb_per_initials=person.tb_cg_iniciais, tb_per_gender=person.tb_cg_sexo,
+                             tb_per_birthday=date, tb_per_cpf=person.tb_cg_cpf)
+        try:
+            t_per.save()
+        except:
+            continue
+    return "Migrado de intranet para o a1hub"
+
+
+def return_regex(t_os, type):
+    """
+    Função para retornar os regex que estão no banco de dados que informarão a area
+    @param t_os: obj() Instancia de TbServiceOrder
+    @param type: int() Tipo de controle começa em 1 e vai subindo, depende da OS
+    @return: dict() retorna um dicionário com chave sendo o regex e o valor sendo a area para o tipo cadastrado
+    """
+    dict_encode = dict()
+    t_encode = TbEncode.objects.filter(tb_enc_id_so=t_os, tb_enc_type=type)
+    for code in t_encode:
+        dict_encode[code.tb_enc_encode] = code.tb_enc_area_name
+
+    if dict_encode:
+        return dict_encode
+    else:
+        return None
+
+
+def regex_to_area(dict_encode_area, tag_area):
+    """
+    FUnção para converter o padrão de encode regex para area
+    @param dict_encode_area: dict() recebe um dicionário que contém a espressão regular como chave e a area como valor
+    @param tag_area:A tag da area que será aplicado o regex
+    @return: Retorna a area que contem na informaçao da tag, caso não seja encontrada a informação retorna None
+    """
+    for encode in dict_encode_area:
+        if re.search(encode, tag_area):
+            return dict_encode_area[encode]
+    return None

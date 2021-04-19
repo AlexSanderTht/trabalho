@@ -7,11 +7,11 @@ from .a1ferramentas_a1rev import rev_xlsx
 from .a1ferramentas_a1rev_pdf import compare_path
 
 class A1Rev(View):
-    @verify_user()
+    @verify_user(tool='A1RevExcel')
     def get(self, request):
-        return render(request, 'geral/a1rev.html', context={'user_info':request.session['user_info']})
+        return render(request, 'geral/a1rev.html')
 
-    @verify_user()
+    @verify_user(tool='A1RevExcel')
     def post(self, request):
         arq1 = upload(request.FILES.get('anterior'))
         arq2 = upload(request.FILES.get('atual'))
@@ -25,11 +25,11 @@ class A1Rev(View):
 
 
 class A1RevPdf(View):
-    @verify_user()
+    @verify_user(tool='A1RevPdf')
     def get(self, request):
         return render(request, 'geral/a1revpdf.html')
 
-    @verify_user()
+    @verify_user(tool='A1RevPdf')
     def post(self, request):
         path1 = upload(request.FILES.getlist('anterior'))
         path2 = upload(request.FILES.getlist('atual'))

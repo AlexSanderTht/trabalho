@@ -136,6 +136,9 @@ DATABASES = {
         'USER': 'root',
         'PASSWORD': 'lembrei',
         'HOST': 'devel.a1.ind.br',
+        'OPTIONS': {
+            'sql_mode': 'traditional',  # Remove o erro 'sql strict no servidor
+        },
         'PORT': '3306'
     }
 }
@@ -200,6 +203,14 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'geral.aniver',
         'schedule': crontab(minute=0, hour=6)
     },
+    'cg_to_per': {
+        'task': 'a1hub.intranet_to_hub_cg',
+        'schedule': crontab(minute=0, hour=3, day_of_week=1),
+    },
+    'os_to_so': {
+        'task': 'a1hub.intranet_to_hub_os',
+        'schedule':  crontab(minute=0, hour=3, day_of_week=1),
+    },
     'test-auto-bar': {
         'task': 'a1hub.task_test.go_to_sleep',
         'schedule': crontab(minute=0, hour=1),
@@ -228,7 +239,6 @@ CELERY_BEAT_SCHEDULE = {
     'listdoc-weekly-report': {
         'task': 'documentacao.a1ferramentas_a1listdoc.week_report',
         'schedule': crontab(minute=00, hour=7, day_of_week=1),  # Toda segunda-feira às 07h00 da manhã
-
     }
 }
 

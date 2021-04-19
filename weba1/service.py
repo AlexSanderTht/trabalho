@@ -19,7 +19,7 @@ BASEDIR = os.path.dirname(os.path.abspath(__file__))
 # The path of python
 # Usually it is in path_to/venv.
 #PYTHONPATH = r'C:\Users\luiz.rocha\.conda\envs\weba1_venv'
-#PYTHONPATH = r'C:\ProgramData\Anaconda3\envs\a1_fer_venv'
+#PYTHONPATH = r'C:\ProgramData\Anaconda3\envs\A1_ferrametas'
 PYTHONPATH = r'C:\Program Files\Python37'
 # The directory name of django project
 # Note: it is the directory at the same level of manage.py
@@ -30,8 +30,9 @@ logging.basicConfig(
     filename= os.path.join(BASEDIR , 'logs', 'service.log'),
     level=logging.DEBUG,
     format='[%(asctime)-15s: %(levelname)-7.7s] %(message)s'
+    
 )
-AUTH_USER_MODEL = 'a1hub.TbCtrlPendency'
+#AUTH_USER_MODEL = 'a1hub.TbCtrlPendency'
 class CeleryService(win32serviceutil.ServiceFramework):
     _svc_name_ = f"{PROJECTNAME}Celeryd"
     _svc_display_name_ = f"{PROJECTNAME} Celery worker service"
