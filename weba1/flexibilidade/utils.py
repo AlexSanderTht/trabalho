@@ -287,7 +287,7 @@ class Flexibilidade:
         """
         query = f"""
             SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
-            wsf.tb_wsf_project as projeto, wsf.tb_wsf_resp_analyze as responsavel, wsf.tb_wsf_rework as retrabalho, wsf.tb_wsf_conn_sf as conexao,
+            wsf.tb_wsf_id_per_request as projeto, wsf.tb_wsf_id_per_resp_analyze as responsavel, wsf.tb_wsf_rework as retrabalho, wsf.tb_wsf_conn_sf as conexao,
             per.tb_per_name as Nome, per.tb_per_initials as Iniciais, hpf.tb_hpf_hour as horas,
             wsf.tb_wsf_observ as obs, sf.tb_sf_rev as rev, wsf.tb_wsf_hyd as hyd, wsf.tb_wsf_sus as sus, wsf.tb_wsf_ope as ope, wsf.tb_wsf_freq_1 as freq,
             wsf.tb_wsf_notes as notes, wsf.tb_wsf_link as link, F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, F4.date_f4 as tub_ajust_F4,
@@ -334,7 +334,7 @@ class Flexibilidade:
             on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
             where st.tb_st_work_status = 'Em estudo') AS F7
             ON F7.id_sf_f0_1 = sf.tb_sf_id
-            WHERE so.tb_so_num = '{self.os_num}' order by sf.tb_sf_name;
+            WHERE so.tb_so_num = 2121 order by sf.tb_sf_name;
         """
         q = Query()
         list = q.select_all(query, data_frame=True)
