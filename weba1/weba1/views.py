@@ -20,19 +20,6 @@ from a1hub.class_a1hub.class_lmt import Lmt
 from a1hub.utils import intranet_to_hub_cg, intranet_to_hub_os
 from flexibilidade.utils import Flexibilidade
 
-def bar(requests):
-    task = go_to_sleep.delay(5,2)
-    requests.session['task_id'] = task.task_id
-    return render(requests, 'bar.html', {'task_id': task.task_id})
-
-
-def render_task(requests):
-    #POST com ajax o render não funciona, tem q utilizar window.location.href = '/render_task/' dentro do javascript.
-    task_id = requests.session.get('task_id')
-    if task_id:
-        return render(requests, 'bar.html', {'task_id': task_id})
-    return HttpResponse('Nenhuma tarefa na sessão.')
-
 
 class DownLoad(View):
     @verify_user()
@@ -73,11 +60,11 @@ class Manual(View):
 
 
 class Test(View):
-
+    @verify_user()
     def get(self, request):
-        flex = Flexibilidade(2121)
+        #flex = Flexibilidade(2121)
         #intranet_to_hub_os()
-        intranet_to_hub_os()
+        #intranet_to_hub_os()
         #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
@@ -85,7 +72,7 @@ class Test(View):
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
 
         #p.insert_pipe_flex()
-        list = flex.get_list_status()
+        #list = flex.get_list_status()
 
         #flex = Flexibilidade(2121)
         #df = flex.get_dataframe()
@@ -95,4 +82,6 @@ class Test(View):
         return render(request, 'test.html')
 
     def post(self, request):
-        return JsonResponse({'test': 'abc'})
+        task = go_to_sleep.delay(5, 2)
+        request.session['task_id'] = task.task_id
+        return JsonResponse({'task_id': task.task_id})

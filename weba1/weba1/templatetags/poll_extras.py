@@ -14,3 +14,7 @@ def to_json(value):
 @register.filter(name='format')
 def format(value):
     return value.replace(' ', '%')
+
+@register.simple_tag(name='verify_tool', takes_context=True)
+def verify_tool(context):
+    return context.request.session['user_info']
