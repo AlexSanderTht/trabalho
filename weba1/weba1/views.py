@@ -75,20 +75,20 @@ class Manual(View):
 class Test(View):
 
     def get(self, request):
-        flex = Flexibilidade(2121)
+        #flex = Flexibilidade(2121)
         #intranet_to_hub_os()
-        intranet_to_hub_os()
+        #intranet_to_hub_os()
         #t = Tubulacao(2121)
         #t.import_list(r"C:\e\importacao\\")
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
 
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
-
+        #p.import_sys_flex()
         #p.insert_pipe_flex()
-        list = flex.get_list_status()
+        #list = flex.get_list_status()
 
-        #flex = Flexibilidade(2121)
-        #df = flex.get_dataframe()
+        flex = Flexibilidade(2121)
+        df = flex.get_dataframe()
         #print(df)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()

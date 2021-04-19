@@ -287,7 +287,9 @@ class Flexibilidade:
         """
         query = f"""
             SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
-            wsf.tb_wsf_id_per_request as projeto, wsf.tb_wsf_id_per_resp_analyze as responsavel, wsf.tb_wsf_rework as retrabalho, wsf.tb_wsf_conn_sf as conexao,
+            per_req.tb_per_initials as projeto,
+            per_resp.tb_per_initials as responsavel,
+            wsf.tb_wsf_rework as retrabalho, wsf.tb_wsf_conn_sf as conexao,
             per.tb_per_name as Nome, per.tb_per_initials as Iniciais, hpf.tb_hpf_hour as horas,
             wsf.tb_wsf_observ as obs, sf.tb_sf_rev as rev, wsf.tb_wsf_hyd as hyd, wsf.tb_wsf_sus as sus, wsf.tb_wsf_ope as ope, wsf.tb_wsf_freq_1 as freq,
             wsf.tb_wsf_notes as notes, wsf.tb_wsf_link as link, F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, F4.date_f4 as tub_ajust_F4,
@@ -299,6 +301,8 @@ class Flexibilidade:
             on so.tb_so_id = sf.tb_sf_id_so
             left JOIN tb_hour_person_flex as hpf ON sf.tb_sf_id = hpf.tb_hpf_id 
             left JOIN tb_person as per ON per.tb_per_id = hpf.tb_hpf_id_per
+            LEFT JOIN tb_person as per_req on wsf.tb_wsf_id_per_request = per_req.tb_per_id
+            LEFT JOIN tb_person as per_resp on wsf.tb_wsf_id_per_resp_analyze = per_resp.tb_per_id
             LEFT JOIN 
             (select sf.tb_sf_id as id_sf_f1, sft.tb_sft_time_update as date_f1 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
             on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
@@ -335,6 +339,7 @@ class Flexibilidade:
             where st.tb_st_work_status = 'Em estudo') AS F7
             ON F7.id_sf_f0_1 = sf.tb_sf_id
             WHERE so.tb_so_num = 2121 order by sf.tb_sf_name;
+
         """
         q = Query()
         list = q.select_all(query, data_frame=True)
@@ -482,14 +487,35 @@ class PigFlex:
                 tb_ctrl_control = TbCtrlPendency(tb_ctrl_pd_id_sf=sys_flex_data)
                 tb_ctrl_control.save()
 
+            if row[self.pg1_resp_analise] == 'TDSO':
+                resp_analise = self.TDSO
+            elif row[self.pg1_resp_analise] == 'JB':
+                resp_analise = self.JB
+            elif row[self.pg1_resp_analise] == 'LAC':
+                resp_analise = self.LAC
+            elif row[self.pg1_resp_analise] == 'VSO':
+                resp_analise = self.VSO
+            elif row[self.pg1_resp_analise] == 'FHT':
+                resp_analise = self.FHT
+            elif row[self.pg1_resp_analise] == 'BCH':
+                resp_analise = self.BCH
+            elif row[self.pg1_resp_analise] == 'RSI':
+                resp_analise = self.RSI
+            elif row[self.pg1_resp_analise] == 'GB':
+                resp_analise = self.GB
+
+            request = Person.initials_to_person(row[self.pg1_project], '')[0]
+
+
+
             work_sys_data = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=sys_flex_data, tb_wsf_total_lines=row[self.pg1_total_lines],
-                            tb_wsf_calc_lines=row[self.pg1_calc_lines], tb_wsf_project=row[self.pg1_project], tb_wsf_resp_analyze=row[self.pg1_resp_analise], tb_wsf_observ=row[self.pg1_obs],
+                            tb_wsf_calc_lines=row[self.pg1_calc_lines], tb_wsf_id_per_request=request, tb_wsf_id_per_resp_analyze=resp_analise, tb_wsf_observ=row[self.pg1_obs],
                             tb_wsf_rework=row[self.pg1_rework], tb_wsf_hyd=row[self.pg1_hyd_o], tb_wsf_sus=row[self.pg1_sus_o], tb_wsf_exp=row[self.pg1_exp_o], tb_wsf_freq_1=row[self.pg1_f1_o],
                             tb_wsf_notes=row[self.pg1_coment_o])
 
             if not work_sys_data:
                 work_sys_data = TbWorkSystemFlex(tb_wsf_id_sf=sys_flex_data, tb_wsf_total_lines=row[self.pg1_total_lines],
-                            tb_wsf_calc_lines=row[self.pg1_calc_lines], tb_wsf_project=row[self.pg1_project], tb_wsf_resp_analyze=row[self.pg1_resp_analise], tb_wsf_observ=row[self.pg1_obs],
+                            tb_wsf_calc_lines=row[self.pg1_calc_lines], tb_wsf_id_per_request=request, tb_wsf_id_per_resp_analyze=resp_analise, tb_wsf_observ=row[self.pg1_obs],
                             tb_wsf_rework=row[self.pg1_rework], tb_wsf_hyd=row[self.pg1_hyd_o], tb_wsf_sus=row[self.pg1_sus_o], tb_wsf_exp=row[self.pg1_exp_o], tb_wsf_freq_1=row[self.pg1_f1_o],
                             tb_wsf_notes=row[self.pg1_coment_o])
                 try:
@@ -592,3 +618,16 @@ class PigFlex:
                     except:
                         continue
     '''
+
+class PendFlex():
+
+    def __init__(self, num_os):
+        self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
+
+    def request_flex(self, req_flex):
+        """
+
+        @param req_flex: list() [id_sys_flex, isometrico, arquivo_pd2c, observacao]
+        @return:
+        """
+    pass

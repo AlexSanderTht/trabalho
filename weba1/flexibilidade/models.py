@@ -69,8 +69,8 @@ class TbWorkSystemFlex(models.Model):
     tb_wsf_conn_sf = models.CharField(max_length=10, blank=True, null=True)
     tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
     tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
-    tb_wsf_project = models.CharField(max_length=15, blank=True, null=True)
-    tb_wsf_resp_analyze = models.CharField(max_length=15, blank=True, null=True)
+    tb_wsf_id_per_request = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_request', blank=True, null=True, related_name='person_request')
+    tb_wsf_id_per_resp_analyze = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_resp_analyze', blank=True, null=True, related_name='person_resp_analyze')
     tb_wsf_observ = models.TextField(blank=True, null=True)
     tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
     tb_wsf_hyd = models.CharField(max_length=5, blank=True, null=True)
@@ -80,6 +80,8 @@ class TbWorkSystemFlex(models.Model):
     tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
     tb_wsf_notes = models.TextField(blank=True, null=True)
     tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
+    tb_wsf_path_iso = models.CharField(max_length=2048, blank=True, null=True)
+    tb_wsf_path_pd2 = models.CharField(max_length=2048, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
