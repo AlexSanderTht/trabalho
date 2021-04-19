@@ -159,6 +159,31 @@ class TbPendency(models.Model):
         unique_together = (('tb_pd_id_so', 'tb_pd_id_disc_orig', 'tb_pd_id_disc_dest', 'tb_pd_id_ctrl_pd'),)
 
 
+class TbPendencyFlex(models.Model):
+    tb_pdf_id = models.AutoField(primary_key=True)
+    tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
+    tb_pdf_path_iso = models.IntegerField()
+    tb_pdf_path_pd2 = models.IntegerField()
+    tb_pdf_status = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_pendency_flex'
+
+
+class TbPendencyFlexLogs(models.Model):
+    tb_pdf_log_id = models.IntegerField(primary_key=True)
+    tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
+    tb_pdf_log_id_pdf_log = models.IntegerField(blank=True, null=True)
+    tb_pdf_log_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per')
+    tb_pdf_log_time = models.DateTimeField()
+    tb_pdf_log_obs = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_pendency_flex_logs'
+
+
 class TbPendencyTime(models.Model):
     tb_pdt_id = models.AutoField(primary_key=True)
     tb_pdt_id_pd = models.ForeignKey(TbPendency, models.DO_NOTHING, db_column='tb_pdt_id_pd')
