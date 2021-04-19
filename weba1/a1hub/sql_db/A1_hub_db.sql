@@ -156,8 +156,8 @@ CREATE TABLE IF NOT EXISTS  tb_work_system_flex(
 	tb_wsf_conn_sf VARCHAR(10),
 	tb_wsf_total_lines INT,
 	tb_wsf_calc_lines INT,
-	tb_wsf_project VARCHAR(15),
-	tb_wsf_resp_analyze VARCHAR(15),
+	tb_wsf_id_per_request INT,
+	tb_wsf_id_per_resp_analyze INT,
 	tb_wsf_observ TEXT,
 	tb_wsf_rework VARCHAR(50),
 	tb_wsf_hyd VARCHAR(5),
@@ -167,8 +167,12 @@ CREATE TABLE IF NOT EXISTS  tb_work_system_flex(
 	tb_wsf_ope VARCHAR(5),
 	tb_wsf_notes TEXT,
 	tb_wsf_link VARCHAR(1024),
+	tb_wsf_path_iso VARCHAR(2048),
+	tb_wsf_path_pd2 VARCHAR(2048),
 	PRIMARY KEY(tb_wsf_id),
 	FOREIGN KEY (tb_wsf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
+	FOREIGN KEY (tb_wsf_id_per_request) REFERENCES tb_person(tb_per_id),
+	FOREIGN KEY (tb_wsf_id_per_resp_analyze) REFERENCES tb_person(tb_per_id),
 	UNIQUE KEY(tb_wsf_id_sf)
 );
 
@@ -181,6 +185,30 @@ CREATE TABLE IF NOT EXISTS  tb_system_flex_time(
 	UNIQUE KEY(tb_sft_id_st, tb_sft_id_sf),
 	FOREIGN KEY (tb_sft_id_st) REFERENCES tb_status(tb_st_id),
 	FOREIGN KEY (tb_sft_id_sf) REFERENCES tb_system_flex(tb_sf_id)
+);
+
+
+CREATE TABLE IF NOT EXISTS tb_pendency_flex(
+    tb_pdf_id INT NOT NULL AUTO_INCREMENT,
+    tb_pdf_id_sf INT NOT NULL,
+    tb_pdf_path_iso INT NOT NULL,
+    tb_pdf_path_pd2 INT NOT NULL,
+    tb_pdf_status BOOL NOT NULL,
+    PRIMARY KEY (tb_pdf_id),
+    FOREIGN KEY (tb_pdf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
+    UNIQUE KEY (tb_pdf_id_sf)
+);
+
+CREATE TABLE IF NOT EXISTS tb_pendency_flex_logs(
+    tb_pdf_log_id INT NOT NULL,
+    tb_pdf_log_id_pdf INT NOT NULL,
+    tb_pdf_log_id_pdf_log INT,
+    tb_pdf_log_id_per INT NOT NULL,
+    tb_pdf_log_time DATETIME NOT NULL,
+    tb_pdf_log_obs TEXT,
+    PRIMARY KEY (tb_pdf_log_id),
+    FOREIGN KEY (tb_pdf_log_id_pdf) REFERENCES tb_pendency_flex(tb_pdf_id),
+    FOREIGN KEY (tb_pdf_log_id_per) REFERENCES tb_person(tb_per_id)
 );
 
 CREATE TABLE IF NOT EXISTS tb_greendocs(
@@ -218,12 +246,13 @@ CREATE TABLE IF NOT EXISTS  tb_encode(
 	tb_enc_id INT NOT NULL AUTO_INCREMENT,
 	tb_enc_id_so INT NOT NULL,
 	tb_enc_area_name VARCHAR(100) NOT NULL,
-	tb_enc_encode CHAR(4) NOT NULL,
-	tb_enc_area_num CHAR(4) NOT NULL,
+	tb_enc_encode VARCHAR(500) NOT NULL,
+	tb_enc_type INT NOT NULL,
 	PRIMARY KEY(tb_enc_id),
-	UNIQUE KEY(tb_enc_id_so, tb_enc_area_name, tb_enc_encode, tb_enc_area_num),
+	UNIQUE KEY(tb_enc_id_so, tb_enc_area_name, tb_enc_encode, tb_enc_type),
 	FOREIGN KEY (tb_enc_id_so) REFERENCES tb_service_order(tb_so_id)
 );
+
 
 CREATE TABLE IF NOT EXISTS  tb_type_of_ctrl(
 	tb_toc_id INT NOT NULL AUTO_INCREMENT,

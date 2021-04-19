@@ -30,6 +30,7 @@ logging.basicConfig(
     filename= os.path.join(BASEDIR , 'logs', 'service.log'),
     level=logging.DEBUG,
     format='[%(asctime)-15s: %(levelname)-7.7s] %(message)s'
+    
 )
 AUTH_USER_MODEL = 'a1hub.TbCtrlPendency'
 class CeleryService(win32serviceutil.ServiceFramework):

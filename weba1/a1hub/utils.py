@@ -14,7 +14,7 @@ from documentacao.models import TbErrors, TbReports
 from geral.utils import *
 from . import models
 
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode
 from tubulacao.models import TbStatus, TbPipePart
 
 from django.utils import timezone
@@ -29,6 +29,7 @@ from intranet.models import TbOs, TbCadastroGeral, TbCgContrato
 from a1hub.models import TbServiceOrder, TbPerson
 from ldap3 import Server, Connection
 from datetime import datetime
+import re
 
 def create_path(make_dir=True):
     """
@@ -608,3 +609,33 @@ def intranet_to_hub_cg(self):
             continue
     return "Migrado de intranet para o a1hub"
 
+
+def return_regex(t_os, type):
+    """
+    Função para retornar os regex que estão no banco de dados que informarão a area
+    @param t_os: obj() Instancia de TbServiceOrder
+    @param type: int() Tipo de controle começa em 1 e vai subindo, depende da OS
+    @return: dict() retorna um dicionário com chave sendo o regex e o valor sendo a area para o tipo cadastrado
+    """
+    dict_encode = dict()
+    t_encode = TbEncode.objects.filter(tb_enc_id_so=t_os, tb_enc_type=type)
+    for code in t_encode:
+        dict_encode[code.tb_enc_encode] = code.tb_enc_area_name
+
+    if dict_encode:
+        return dict_encode
+    else:
+        return None
+
+
+def regex_to_area(dict_encode_area, tag_area):
+    """
+    FUnção para converter o padrão de encode regex para area
+    @param dict_encode_area: dict() recebe um dicionário que contém a espressão regular como chave e a area como valor
+    @param tag_area:A tag da area que será aplicado o regex
+    @return: Retorna a area que contem na informaçao da tag, caso não seja encontrada a informação retorna None
+    """
+    for encode in dict_encode_area:
+        if re.search(encode, tag_area):
+            return dict_encode_area[encode]
+    return None

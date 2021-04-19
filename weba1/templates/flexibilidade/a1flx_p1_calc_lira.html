@@ -21,17 +21,19 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-8 col-sm-4 col-md-6 col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Liras - Calculos de Liras</b></h1>
+<div class="container py-5">
+
+  <!-- For demo purpose -->
+  <div class="row mb-4">
+    <div class="col-lg-8 mx-auto text-center">
+      <h1 class="display-4"><b>A1 Liras - Cálculos de Liras</b></h1>
+    </div>
   </div>
-</div>
-<!-- End -->
-<!--Inicio do cartão-->
-<div class="row">
-  <div class="col-lg-8 mx-auto">
-    <div class="bg-white rounded-lg shadow-sm p-5">
+  <!-- End -->
+  
+  <div class="row">
+    <div class="col-lg-12 mx-auto">
+      <div class="bg-white rounded-lg shadow-sm p-5">
 
 
       <!-- Credit card form content -->
@@ -93,10 +95,12 @@
                               <div>
                                 <!-- Carregar os estaticos com load static puxa a referência da pasta -->
                                 <div align="right">
-                                    <button  type="button" class="subscribe btn btn-block btn-warning dropdown-toggle align rounded-pill shadow-sm col-4"  data-toggle="dropdown" align="left" style="background-color:#ffbe47">Informações adicionais
+                                    <button  type="button" class="btn btn-warning" style="background-color: #ffbe47;" data-toggle="dropdown"  >Informações adicionais
                                     </button>
+                                    <br>
                                       <div class="dropdown-menu dropdown-menu-right p-0">
                                         <div class="p-0 shadow-lg m-0">
+                                          <br>
                                           <div class="form-group col-12">
                                             <label for="vao_sup">Vão entre Suportes</label>
                                             <input class="form-control" type="text" id="suportes" placeholder="Valor em metros">
@@ -152,11 +156,10 @@
                 </div>
                 <!--fim da linha 2-->
                 <div class="col-12">
-                  <div align="center">
-                      <div class="col-lg-6">
-                        <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Calcular Lira</button>
-                        <br>
-                      </div>
+                  <div align="right">
+                    <div class="btncalc">
+                      <button type="button" class="efeito efeito-1">Calcular Lira</button>
+                    </div> 
                   </div>
               </div>
             </div>
@@ -166,6 +169,7 @@
       </div>
       <!-- End -->
     </div>
+    <br>
   </div>
 </div>  
 {% endblock %}

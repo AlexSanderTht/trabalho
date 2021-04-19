@@ -5,14 +5,14 @@ from .a1flex_a1dil_term import task_calc_dil
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse
 from .forms import UploadForm
-from .converterMDB import Converter, Limpar_E_Converter_BD
-from .models import Infoimports
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
+from .utils import Flexibilidade
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
 from django.shortcuts import render, redirect, get_object_or_404
+from pandas import isnull
 
 
 # PROPOSTA 01
@@ -189,12 +189,37 @@ class A1FlexSis(View):
 
     @verify_user(tool='A1FlexSis')
     def get(self, request):
-        #sistemas = Sistema.objects.all()
-        dados = {'sistemas': 'sistemas'}
-        return render(request, 'flexibilidade/a1flx_p2_pesquisar_sistema.html', dados)
+        num_os = 2121
+        df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
+
+        # Cria a lista da equipe de flexibilidade, para controle das colunas
+        eq_flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not(name in (None, 'NULL'))]
+        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in eq_flex]
+        ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
+        df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'], axis=1)  # Remove a coluna de horas
+        for p in range(len(eq_flex)):
+            df.insert(ix, eq_flex[p], col_horas[p])
+            ix += 1
+
+        # Trata colunas em timestamp
+        for c in df.columns.to_list()[-4:]:
+            df[c].update([f'{d.day}/{d.month}/{d.year}' if not(isnull(d)) else '' for d in df[c]])
+
+        plan = [[r if not(isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
+        plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+
+        return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': {'Sis_Flex': plan}, 'os': num_os,
+                                                                       'header': df.columns.to_list()})
 
 
 class A1FlexReq(View):
+    """
+    Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências e o usuário pode criar
+    requisições ao setor
+    Input:
+        View
+    """
+
     @verify_user(tool='A1FlexReq')
     def get(self, request):
         sistemas = 1  # Sistema.objects.all()

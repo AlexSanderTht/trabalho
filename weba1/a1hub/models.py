@@ -59,20 +59,18 @@ class TbAccess(models.Model):
         managed = False
         db_table = 'tb_access'
 
-
 class TbEncode(models.Model):
     tb_enc_id = models.AutoField(primary_key=True)
-    tb_enc_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_enc_id_so')
+    tb_enc_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_enc_id_so')
     tb_enc_area_name = models.CharField(max_length=100)
-    tb_enc_encode = models.CharField(max_length=4)
-    tb_enc_area_num = models.CharField(max_length=4)
+    tb_enc_encode = models.CharField(max_length=500)
+    tb_enc_type = models.IntegerField()
     objects: models.Manager()
-
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_encode'
-        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_area_num'),)
+        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_type'),)
 
 
 class TbNameArc(models.Model):

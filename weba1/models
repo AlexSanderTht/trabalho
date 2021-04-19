@@ -330,6 +330,7 @@ class TbEscolaridade(models.Model):
         db_table = 'tb_escolaridade'
 
 
+<<<<<<< HEAD
 class TbExpProf(models.Model):
     tb_exp_prof_id = models.AutoField(primary_key=True)
     tb_exp_prof_id_cg = models.IntegerField(blank=True, null=True)
@@ -344,6 +345,19 @@ class TbExpProf(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_exp_prof'
+=======
+class TbEncode(models.Model):
+    tb_enc_id = models.AutoField(primary_key=True)
+    tb_enc_id_so = models.ForeignKey('TbServiceOrder', models.DO_NOTHING, db_column='tb_enc_id_so')
+    tb_enc_area_name = models.CharField(max_length=100)
+    tb_enc_encode = models.CharField(max_length=500)
+    tb_enc_type = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_encode'
+        unique_together = (('tb_enc_id_so', 'tb_enc_area_name', 'tb_enc_encode', 'tb_enc_type'),)
+>>>>>>> a1_flex_0.6.0
 
 
 class TbExpresso(models.Model):
@@ -479,11 +493,46 @@ class TbFilesDownloadCateg(models.Model):
         db_table = 'tb_files_download_categ'
 
 
+<<<<<<< HEAD
 class TbFuncoes(models.Model):
     tb_func_id = models.AutoField(primary_key=True)
     tb_func_tipo = models.CharField(max_length=50)
     tb_func_descricao = models.CharField(max_length=50)
     tb_func_exibir = models.CharField(max_length=3, blank=True, null=True)
+=======
+class TbPendencyFlex(models.Model):
+    tb_pdf_id = models.AutoField(primary_key=True)
+    tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
+    tb_pdf_path_iso = models.IntegerField()
+    tb_pdf_path_pd2 = models.IntegerField()
+    tb_pdf_status = models.IntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_pendency_flex'
+
+
+class TbPendencyFlexLogs(models.Model):
+    tb_pdf_log_id = models.IntegerField(primary_key=True)
+    tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
+    tb_pdf_log_id_pdf_log = models.IntegerField(blank=True, null=True)
+    tb_pdf_log_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per')
+    tb_pdf_log_time = models.DateTimeField()
+    tb_pdf_log_obs = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_pendency_flex_logs'
+
+
+class TbPendencyTime(models.Model):
+    tb_pdt_id = models.AutoField(primary_key=True)
+    tb_pdt_id_pd = models.ForeignKey(TbPendency, models.DO_NOTHING, db_column='tb_pdt_id_pd')
+    tb_pdt_time = models.DateTimeField()
+    tb_pdt_status = models.CharField(max_length=12, blank=True, null=True)
+    tb_pdt_id_person = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdt_id_person')
+    tb_pdt_work_load = models.FloatField(blank=True, null=True)
+>>>>>>> a1_flex_0.6.0
 
     class Meta:
         managed = False
@@ -670,8 +719,13 @@ class TbOhead(models.Model):
 
     class Meta:
         managed = False
+<<<<<<< HEAD
         db_table = 'tb_ohead'
         unique_together = (('tb_oh_tb_un_neg_id', 'tb_oh_date', 'tb_oh_id_popecc'),)
+=======
+        db_table = 'tb_system_flex_time'
+        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf'),)
+>>>>>>> a1_flex_0.6.0
 
 
 class TbOheadItem(models.Model):

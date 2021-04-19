@@ -136,6 +136,9 @@ DATABASES = {
         'USER': 'root',
         'PASSWORD': 'lembrei',
         'HOST': 'devel.a1.ind.br',
+        'OPTIONS': {
+            'sql_mode': 'traditional',  # Remove o erro 'sql strict no servidor
+        },
         'PORT': '3306'
     }
 }
