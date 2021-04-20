@@ -10,7 +10,7 @@ from os import path as ospath
 import pandas as pd
 import numpy as np
 
-from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbProjects, TbDisciplina, TbTemplates,
+from .models import (TbCrops, TbListDoc, TbDocuments, TbReports, TbChaves, TbProjects, TbDisciplina, TbTemplates, TbCells,
                      TbHistory, TbTipoItem, TbFinalidades, TbListDocStatus, TbTools, TbRegisters, TbErrors, TbGreenDocs)
 from a1hub.models import TbServiceOrder
 from tubulacao.utils import Pipe
@@ -315,13 +315,15 @@ def cad_plans(id_temp, dict_plans):
     None
     """
     for atr in dict_plans.keys():  # Varre o dicionário recebido com os dados para cadastro da planilha
-        qr = TbCells(cells_id=id_temp, cells_atributo=atr, cells_plan=dict_plans[atr][0], cells_cell=dict_plans[atr][1])
-        qr.save()  # Salva a querie executada
+        for cell in dict_plans[atr]:
+            qr = TbCells(cells_id=id_temp, cells_atributo=atr, cells_plan=cell[0], cells_cel=cell[1])
+            qr.save()  # Salva a querie executada
 
 def cad_crops(id, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
-        for corte in cortes.keys():  # Para cada atributo relacionado ao corte
-            cad_crop(id, corte, cortes[corte])
+        for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
+            for corte in cortes[atrib]:
+                cad_crop(id, atrib, corte)
 
 
 def cad_crop(tem_id, atributo, pos):
