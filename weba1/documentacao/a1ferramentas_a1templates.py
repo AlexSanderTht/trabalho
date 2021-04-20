@@ -73,9 +73,9 @@ def excel_to_dict(arq):
     plans = ExcelFile('../weba1'+arq)  # Encontra a planilha na pasta de models
     for plan in plans.sheet_names:  # Varre todas as planilhas do arquivo excel
         dt = plans.parse(plan)  #
-        plan = plan.lower().replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('ú', 'u').replace('í', 'i')
+        plan = plan.lower().replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('ú', 'u').replace('í', 'i').replace('(', '').replace(')', '')
         list_df = [row.tolist() for i, row in dt.iterrows()]
-        list_df.insert(0, [h if not('Unnamed:' in h) else '' for h in dt.columns.to_list()])
+        list_df.insert(0, [h.replace('(', '').replace(')', '') if not('Unnamed:' in h) else '' for h in dt.columns.to_list()])
         dict_plan[plan] = list_df
 
     return dict_plan

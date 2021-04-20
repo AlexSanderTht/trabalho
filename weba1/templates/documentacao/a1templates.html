@@ -231,9 +231,9 @@
 
         table.insertAdjacentHTML('afterbegin',`<thead>
                                                   <tr>
-                                                    <th style="text-align: center">Atributo</th>
-                                                    <th style="text-align: center">Área selecionada</th>
-                                                    <th style="text-align: center">Adicionar Atributo</th>
+                                                    <th style="text-align: left">Atributo</th>
+                                                    <th style="text-align: left">Área selecionada</th>
+                                                    <th style="text-align: left">Adicionar Atributo</th>
                                                   </tr>
                                                 </thead>`);
 
@@ -246,15 +246,23 @@
         for(campo in campos) { options += `<option value=${campos[campo]}>${campos[campo]}</option>`; }
 
         function make_crop(btn_id){
-            if (Object.keys(dict_cords).includes($(`#campos_${btn_id.split('_')[1]}`).val())) {
-                dict_cords[$(`#campos_${btn_id.split('_')[1]}`).val()] = coords; //Recria chave com novas coords
-                aux_crop = prev_crop;
-                prev_crop = btn_id.split('_')[1];
-                updateCoords(coords); // Altera a figura recordata da linha em questão
-                prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
+            if (Object.keys(dict_cords).includes($(`#campos_${btn_id.split('_')[1]}`).val())) { // Se o campo já contém algum valor
+                let confirme = confirm("Esse campo já foi associado a uma área, deseja adicionar à lista?");
+
+                if (confirme) {
+                    dict_cords[$(`#campos_${btn_id.split('_')[1]}`).val()].push(coords); //Acrescenta novas coordenadas à chave
+                    console.log(dict_cords);
+                    aux_crop = prev_crop;
+                    prev_crop = btn_id.split('_')[1];
+                    updateCoords(coords); // Altera a figura recordata da linha em questão
+                    prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
+                    cria_linha(); // Cria uma linha após acrescentar os dados à lista
+                }
+
+
             } else { // Incrementa e cria mais uma linha
                 prev_crop += 1;
-                dict_cords[$(`#campos_${prev_crop-1}`).val()] = coords;
+                dict_cords[$(`#campos_${prev_crop-1}`).val()] = [coords];
                 cria_linha(); // Cria uma linha após acrescentar os dados à lista
             }
         }
@@ -262,6 +270,7 @@
         function cria_crop_box(){
             // for sample 1
             myJcrop = $('#cropbox1').Jcrop({ // we linking Jcrop to our image with id=cropbox1
+                          viewMode: 3,
                           aspectRatio: 0, // Permite independência entre tamanho x e y
                           zoomable: true,
                           // Basic Settings
@@ -277,7 +286,7 @@
                           bgFade: false,
                           borderOpacity: 0.4,
                           handleOpacity: 0.5,
-
+                          zoomOnWheel: true,
                           // Callbacks / Event Handlers
                           onClick: function () {
                                 console.log('Clicked');
