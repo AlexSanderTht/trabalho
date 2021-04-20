@@ -21,6 +21,7 @@ from PyPDF2 import PdfFileReader
 from ezdxf import readfile
 from numpy import array
 from pandas import ExcelFile
+from openpyxl import load_workbook
 from pdf2image import convert_from_path
 from pytesseract import image_to_string, pytesseract
 from pythoncom import CoInitialize
@@ -33,8 +34,10 @@ from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 
 from .a1ferramentas_a1verify import a1_verify
+from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf
 from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
+from . import models
 
 #ambiente = 'a1.hom.greendocs.net'
 #ambiente = 'greendocs.a1.ind.br'
@@ -54,7 +57,7 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.12.1'
+    tool_version = '2.13.0'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -69,6 +72,7 @@ class Robodoc(ProgressTask):
         self.path = kwargs.get('path', None)
         self.ambiente = self.ambiente_map.get(greendocs, None)
         self.put_info = kwargs.get('put_info', True)
+        self.template = kwargs.get('template')
         self.send_email = kwargs.get('send_email', True)
         if self.tipo_item == 30024:
             self.tipo_doc = 'projeto'
@@ -114,9 +118,12 @@ class Robodoc(ProgressTask):
             file.write(request2.content)
         return arq
 
-    def get_docs(self):
+    def get_docs(self, auto_check):
         """
         Verifica os documentos que estão em pendência e faz o download.
+
+        auto_check : bool
+            Opção para verificar automáticamente, caso True verifica os documentos me pendência.
 
         Raises
         ------
@@ -129,36 +136,38 @@ class Robodoc(ProgressTask):
             Lista com contendo a tupla (caminho do arquivo, nome do arquivo).
 
         """
-        self.new_progress(2)
-        self.update_progress(0, 'Verifica se tem documentos em pendência.')
-        try:
-            request1 = get(f"https://{self.ambiente}", timeout=15, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        except:
-            raise Exception('Erro 3: Falha na conexão com o greendocs')
-        self.update_progress(1, 'Verifica se tem documentos em pendência.')
-        if self.tipo_item == 30083:
-            #Westrock
-            url1 = (f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa='
-                    '{16:"0|_|Documentos - Verificação DH - Execução"}')
-            url2 = (f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa='
-                    '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
-            os1, os2 = 2094, 2094
-        elif self.tipo_item == 30024:
-            #Bracell
-            os1, os2 = 2123, 2121
-            url1 = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                    "camposPesquisa={" f"'Numero_da_OS':'{os1}',16:'0|_|Docs de Projeto - Verificação Documentação'" 
-                    "}&retornaMetadados=True")
-            url2 = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                    "camposPesquisa={" f"'Numero_da_OS':'{os2}',16:'0|_|Docs de Projeto - Verificação Documentação'"
-                    "}&retornaMetadados=True")
-        self.update_progress(2, 'Verifica se tem documentos em pendência.')
+
         #Carrega a lista de documentos
         list_dir = []
-        auto_check = False
-        if not self.path:
+        if auto_check:
             # Verifica se o documento está em pendência.
-            auto_check = True
+            self.new_progress(2)
+            self.update_progress(0, 'Verifica se tem documentos em pendência.')
+            try:
+                request1 = get(f"https://{self.ambiente}", timeout=15,
+                               auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            except:
+                raise Exception('Erro 3: Falha na conexão com o greendocs')
+            self.update_progress(1, 'Verifica se tem documentos em pendência.')
+            if self.tipo_item == 30083:
+                # Westrock
+                url1 = (
+                    f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa='
+                    '{16:"0|_|Documentos - Verificação DH - Execução"}')
+                url2 = (
+                    f'https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&camposPesquisa='
+                    '{16:"0|_|Documentos - Verificação DH - Classificação do grupo OI"}')
+                os1, os2 = 2094, 2094
+            elif self.tipo_item == 30024:
+                # Bracell
+                os1, os2 = 2123, 2121
+                url1 = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                        "camposPesquisa={" f"'Numero_da_OS':'{os1}',16:'0|_|Docs de Projeto - Verificação Documentação'"
+                        "}&retornaMetadados=True")
+                url2 = (f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                        "camposPesquisa={" f"'Numero_da_OS':'{os2}',16:'0|_|Docs de Projeto - Verificação Documentação'"
+                        "}&retornaMetadados=True")
+            self.update_progress(2, 'Verifica se tem documentos em pendência.')
             request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             # Faz o download dos arquivos
@@ -220,7 +229,7 @@ class Robodoc(ProgressTask):
                     list_docs.append((file, nome_doc,''))
             c += 1
             self.update_progress(c, 'Listando os documentos.')
-        return list_docs, auto_check
+        return list_docs
 
     def get_response(self, nome_doc, ext=None):
         """
@@ -248,6 +257,32 @@ class Robodoc(ProgressTask):
             Número da OS que o documento está cadastrado.
         """
         key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
+        if self.template:
+            # Busca no banco os campos que serão verificados caso u número do template tenha sido fornecido.
+            request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            if request1.reason != 'OK':
+                campos = f'"Numero_do_cliente":"{nome_doc}"'
+                request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                                "camposPesquisa={" + campos + "}&retornaMetadados=1"),
+                               auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                response_doc = request1.json()
+                if not response_doc:
+                    raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+                else:
+                    if type(response_doc) == list:
+                        response_doc = response_doc[0]
+            else:
+                response_doc = request1.json()
+            # Obtém o número da revisão.
+            request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            response_id = request2.json()
+            response_doc.update({'Numero_Revisao': response_id['Numero_Revisao']})
+            # Obtém os dados que serão verificados.
+            crops = models.TbCrops.objects.filter(crop_id__template_name=self.template)
+            keys = [crop.crop_atributo for crop in crops]
+            greendocs_data = key_filter(response_doc, keys)
         if self.tipo_item == 30083:
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -258,7 +293,6 @@ class Robodoc(ProgressTask):
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             response_id  = request2.json()
             response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
-            os_doc = response_doc.get('Numero_da_OS', 'not found')
             greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento',
                                       'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor',
                                       'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))
@@ -313,7 +347,6 @@ class Robodoc(ProgressTask):
                 response_id  = request2.json()
                 response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
             #Possibilidade de não ter alguma chave.
-            os_doc = response_doc.get('Numero_da_OS', 'not found')
             greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                        'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
             greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
@@ -341,7 +374,6 @@ class Robodoc(ProgressTask):
             if number == '0000':
                 del greendocs_data['Titulo_Doc_Projeto']
                 del greendocs_data['Titulo']
-            nome_doc = greendocs_data['Nome_Documento']
         #Utiliza caixa baixa em todos os textos.
         for key in greendocs_data:
             if not greendocs_data[key]:
@@ -350,10 +382,14 @@ class Robodoc(ProgressTask):
                 greendocs_data[key] = greendocs_data[key].lower()
             else:
                 greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
-        disciplina = response_doc.get('Disciplina', '-')
-        tipo_doc = response_doc.get('Tipo_de_documento', '-')
-        nome_atividade = response_doc.get('NomeAtividade')
-        return greendocs_data, nome_doc, os_doc, disciplina, tipo_doc, nome_atividade
+        # Campos para cadastro do documento.
+        meta = {'nome_doc':response_doc['Nome_Documento'],
+                'rev':response_doc['Numero_Revisao'],
+                'os_doc':response_doc.get('Numero_da_OS', 'not found'),
+                'disciplina':response_doc.get('Disciplina', '-'),
+                'tipo_doc':response_doc.get('Tipo_de_documento', '-'),
+                'nome_atividade':response_doc.get('NomeAtividade')}
+        return greendocs_data, meta
 
     def text_from_file(self, file):
         """
@@ -428,7 +464,7 @@ class Robodoc(ProgressTask):
                 #Imagem com 4677x6622 (YxX), A1 Expandido com 300dpi
                 img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
                 img = array(img)
-                #remove(jpg_file)
+                remove(jpg_file)
                 #Considera valor menor de 220 como zero e maior igual que 220 como 1
                 #Faz a busca pela posição da segunda passagem por zero da direita para a esquerda.
                 xf = 6622
@@ -582,10 +618,75 @@ class Robodoc(ProgressTask):
         text_data = text_data.strip().lower()
         return text_data
 
-
-    def get_doc_info(self, nome_doc):
+    def data_from_file(self, file):
         """
-        Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o número da última revisão.
+        Converte o formato do arquivo para obter o dicionário.
+
+        Parameters
+        ----------
+        file : str
+            Caminho do arquivo.
+
+        Raises
+        ------
+        Exception
+            Em caso do formato do arquivo não seja suportado.
+
+        Returns
+        -------
+        text_data : str
+            Texto obtido.
+
+        """
+        base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
+        pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
+        # Converte os arquivos.
+        if '.dwg' in file.lower():
+            # Converte dwg em pdf.
+            file = copyfile(file, file.replace(file[-4:], 'bk' + file[-4:]))
+            zip_file = dwg_to_pdf(file)
+            file = ospath.join(zip_file.replace('.zip', ''), ospath.basename(file).replace(file[-4:], ".pdf"))
+        elif '.doc' in file:
+            # Converte doc e docx em xlsx.
+            file = copyfile(file, file.replace(file[-5:], '.zip'))
+            path = file.replace('.zip', '')
+            mkdir(path)
+            with ZipFile(file) as myzip:
+                myzip.extractall(path)
+            file = path
+            for sub in ('word', 'embeddings', 'Microsoft_Excel_Worksheet.xlsx'):
+                if sub in listdir(file):
+                    file = ospath.join(file, sub)
+        # Obtém os dados
+        if '.xls' in file:
+            # Dados do xlsx, xls.
+            cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
+            file = copyfile(file, file.replace('.xls', 'bk.xls'))
+            pyxl_wb = load_workbook(file)
+            data_file = {}
+            for cell in cells:
+                pyxl_sheet = pyxl_wb[cell.cells_plan]
+                text = pyxl_sheet[cell.cells_cel].lower()
+                data_file.update({cells.cells_atributo: text})
+        elif '.pdf' in file:
+            # Dados do pdf.
+            crops = models.TbCrops(crop_id__template_nome=self.template)
+            file = copyfile(file, file.replace('.pdf', 'bk.pdf'))
+            jpg_file = convert_pdf_jpeg(file, True)
+            img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
+            img = array(img)
+            data_file = {}
+            for crop in crops:
+                slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
+                text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
+                data_file.update({crop.crop_atributo: text})
+        else:
+            raise Exception('Erro 8: Formato não suportado')
+        return data_file
+
+    def get_status(self, nome_doc):
+        """
+        Faz uma busca no greendocs pelo nome_doc e tipo_item, ao final retorna o status do documento.
 
         Parameters
         ----------
@@ -644,15 +745,15 @@ class Robodoc(ProgressTask):
             ftext = ftext[st:nd]
         return ftext
 
-    def get_text_error(self, text_data, greendocs_data, file):
+    def get_text_error(self, file_data, greendocs_data, file):
         """
         Faz uma varredura no dicionário fornecido verificando se cada valor está no texto,
         inclui o erro a lista caso o valor não seja encontrado.
 
         Parameters
         ----------
-        text_data : str
-            Texto completo com as informações do arquivo.
+        file_data : str, dict
+            Informações do documento em forma de string ou dicionário.
         greendocs_data : dict
             Dicionário com as informações do greendocs.
         file : str
@@ -704,8 +805,15 @@ class Robodoc(ProgressTask):
                 }
         error_list = []
         tipo_erros = erros.get(self.tipo_item)
-        rev = int(greendocs_data['Numero_Revisao'])
-        if tipo_erros:
+        if self.template:
+            #{id: (error, default)}
+            for key in greendocs_data:
+                if greendocs_data[key] != file_data.get(key):
+                    crop_id = models.TbCrops.objects.get(crop_id__template_nome=self.template,
+                                                         crop_atributo=key).id
+                    error_list.append(((crop_id, f'Valor de {key} está diferente do greendocs.'), greendocs_data[key]))
+        elif tipo_erros:
+            rev = int(greendocs_data['Numero_Revisao'])
             for key in greendocs_data:
                 erro = False
                 if self.tipo_item == 30083:
@@ -715,7 +823,7 @@ class Robodoc(ProgressTask):
                             erro = True
                     else:
                         #Verifica se o valor está no documento.
-                        if greendocs_data[key] not in text_data:
+                        if greendocs_data[key] not in file_data:
                             erro = True
                 elif self.tipo_item == 30024:
                     if key == 'Arquivos':
@@ -724,7 +832,7 @@ class Robodoc(ProgressTask):
                             erro = True
                     elif key == 'Finalidade_do_documento':
                         #Seleciona o texto que contém a finalidade.
-                        fin_str = self.filter_str(text_data.replace('\n', ' '),
+                        fin_str = self.filter_str(file_data.replace('\n', ' '),
                                              [('rev.', None), (f' {rev} ', None)])
                         ind_str = -1
                         for i in range(6):
@@ -734,24 +842,24 @@ class Robodoc(ProgressTask):
                     elif key == 'Numero_Revisao':
                         # Seleciona o texto que contém o número da revisão.
                         if '.dwg' in file:
-                            rev_str = self.filter_str(text_data, [('review', None)])
+                            rev_str = self.filter_str(file_data, [('review', None)])
                         else:
-                            rev_str = self.filter_str(text_data, [('rev.', 'andritz')])
+                            rev_str = self.filter_str(file_data, [('rev.', 'andritz')])
                         rev_str = [int(x) if x.isdigit() else x for x in rev_str.replace('\n', ' ').split(' ')]
                         if int(greendocs_data[key]) not in rev_str:
                             erro = True
                     elif key == 'Titulo' and greendocs_data['Numero_do_cliente']:
                         # Só verifica o titulo se tiver numero do cliente.
                         #Verifica se o titulo é comum ou outro.
-                        if greendocs_data[key][0] not in text_data and greendocs_data[key][1] not in text_data:
+                        if greendocs_data[key][0] not in file_data and greendocs_data[key][1] not in file_data:
                             erro = True
                     elif key == 'Titulo_Doc_Projeto' and greendocs_data['Numero_do_cliente']:
                         #Só verifica o titulo do documento do projeto se tiver numero do cliente.
-                        if greendocs_data[key] not in text_data:
+                        if greendocs_data[key] not in file_data:
                             erro = True
                     else:
                         # Verifica se o valor está no documento.
-                        if greendocs_data[key] not in text_data:
+                        if greendocs_data[key] not in file_data:
                             erro = True
                 if erro:
                     #Tupla contendo o erro e o valor esperado conforme greendocs.
@@ -812,7 +920,7 @@ class Robodoc(ProgressTask):
             text = f'{file_name} : {status}'
         elif clear == 'Last':
             # Pega o status e a descrição dos erros que estão no greendocs
-            status_gdocs, desc_gdocs = self.get_doc_info(nome_doc)
+            status_gdocs, desc_gdocs = self.get_status(nome_doc)
             # Concatena a descrição do erro
             text = f'{desc_gdocs}\n\n{file_name} : {status}'
             # Mantém o status de maior prioridade Falhou > Não Conforme > Verificação OK
@@ -873,7 +981,7 @@ class Robodoc(ProgressTask):
             server.starttls(context=context)  # Secure the connection
             server.sendmail(env_email, emails, corpo.encode('utf-8'))
 
-    def check_files(self, user):
+    def check_files(self, user, auto_check):
         """
         Verifica os documentos que estão em pendência faz o download e verifica se as informações estão corretas,
         ao final retorna um relatório do que foi revisado.
@@ -882,6 +990,8 @@ class Robodoc(ProgressTask):
         ----------
         user : dict
             Dicionário contendo as informações do usuário como username, name e initials
+        auto_check : bool
+            Opção para verificar automáticamente, caso True verifica os documentos me pendência.
 
         Returns
         -------
@@ -891,7 +1001,7 @@ class Robodoc(ProgressTask):
         """
         elapsed_time0 = time()
         #Cria a lista de documentos
-        list_docs, auto_check = self.get_docs()
+        list_docs = self.get_docs(auto_check)
         #Faz a verificação se existir documentos.
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         if list_docs:
@@ -915,24 +1025,26 @@ class Robodoc(ProgressTask):
                 c = 0
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 ext = ospath.splitext(file)[-1].lower()
-                greendocs_data, nome_doc, os_doc, disciplina, tipo_doc, nome_atividade = self.get_response(nome_doc, ext)#Corrigir para outros ambientes.
+                greendocs_data, meta = self.get_response(nome_doc, ext)
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 #Verifica o tipo de arquivo para obter os textos.
                 try:
-                    text_data, text_error = self.text_from_file(file), {}
+                    if self.template:
+                        file_data, text_error = self.data_from_file(file), {}
+                    else:
+                        file_data, text_error = self.text_from_file(file), {}
                 except Exception as err:
-                    text_data, text_error = None, {0: (str(err), '')}
+                    file_data, text_error = None, {0: (str(err), '')}
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 #Caso o template tenha a tag.
                 if not text_error:
-                    if text_data:
-                        text_error = self.get_text_error(text_data, greendocs_data, file)#Corrigir para outros ambientes.
+                    if file_data:
+                        text_error = self.get_text_error(file_data, greendocs_data, file)
                     else:
                         text_error = {0: ('Nenhuma informação foi encontrada dentro do arquivo.', '')}
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
-                rev = int(greendocs_data['Numero_Revisao'])
                 if self.put_info:
-                    reason, status = self.put_text(text_error, nome_doc, rev, ospath.basename(file), clear)#Corrigir para outros ambientes.
+                    reason, status = self.put_text(text_error, meta['nome_doc'], meta['rev'], ospath.basename(file), clear)
                 else:
                     if not text_error:
                         status = 'Verificação OK'
@@ -946,14 +1058,15 @@ class Robodoc(ProgressTask):
                 for x in text_error:
                     report_text += f'   ● {x}: {text_error[x][0]} referência: {text_error[x][1]}<br>'
                 report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
-                                f'Nome Documento: {nome_doc}<br>Arquivo: {ospath.basename(file)}<br>Ambiente: {self.ambiente}<br>OS: {os_doc}<br><br>'
-                                f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
+                               f'Nome Documento: {meta["nome_doc"]}<br>Arquivo: {ospath.basename(file)}<br>Ambiente: '
+                               f'{self.ambiente}<br>OS: {meta["os_doc"]}<br><br>'
+                               f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
                 report_list += report_text
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 #Cadastro no banco de dados.
                 dtime = timezone.localtime(timezone.now()) - time0
-                new_document(report_id, ext, nome_doc, file, os_doc, status, reason, disciplina, tipo_doc,
-                             nome_atividade, rev, dtime, text_error)
+                new_document(report_id, ext, meta['nome_doc'], file, meta['os_doc'], status, reason, meta['disciplina'],
+                             meta['tipo_doc'], meta['nome_atividade'], meta['rev'], dtime, text_error)
                 if status == 'Verificação OK':
                     ratio_ok += 1
                 elif status == 'Não Conforme':
@@ -1226,8 +1339,8 @@ class Robodoc(ProgressTask):
         return 'Done'
 
 @shared_task(bind=True, base=Robodoc, name='documentacao.a1ferramentas_a1robodoc.check_files', max_retries=2, default_retry_delay=5, time_limit=14400)
-def task_check_files(self, user, *args, **kwargs):
-    return self.check_files(user)
+def task_check_files(self, user, auto_check, *args, **kwargs):
+    return self.check_files(user, auto_check)
 
 @shared_task(bind=True, base=Robodoc, name='documentacao.a1ferramentas_a1robodoc.upload_files', max_retries=2, default_retry_delay=5, time_limit=14400)
 def task_upload_files(self, user, observation, *args, **kwargs):

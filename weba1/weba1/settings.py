@@ -24,7 +24,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359', 'mic-368']
@@ -92,19 +92,13 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_django_ctrl',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306',
     },
-
-    #'default': {
-    #    'ENGINE': 'django.db.backends.mysql',
-    #    'NAME': 'db_django_ctrl',
-    #    'USER': 'root',
-    #    'PASSWORD': 'DLj5uA8qd!',
-    #    'HOST': '10.9.8.71',
-    #    'PORT': '3306',
-    #},
-
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1flx',
@@ -113,7 +107,6 @@ DATABASES = {
         'HOST': '10.9.8.71',
         'PORT': '3306',
     },
-
     'a1hub_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1hub',
