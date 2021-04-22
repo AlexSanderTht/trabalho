@@ -812,11 +812,9 @@ class Robodoc(ProgressTask):
         tipo_erros = erros.get(self.tipo_item)
         if self.template:
             #{id: (error, default)}
-            for key in greendocs_data:
+            for index, key in enumerate(greendocs_data):
                 if greendocs_data[key] != file_data.get(key):
-                    crop_id = models.TbCrops.objects.get(crop_id__template_nome=self.template,
-                                                         crop_atributo=key).id
-                    error_list.append(((crop_id, f'Valor de {key} está diferente do greendocs.'), greendocs_data[key]))
+                    error_list.append(((index, f'Valor de {key} está diferente do greendocs.'), greendocs_data[key]))
         elif tipo_erros:
             rev = int(greendocs_data['Numero_Revisao'])
             for key in greendocs_data:

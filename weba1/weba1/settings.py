@@ -24,7 +24,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359', 'mic-368']
@@ -188,6 +188,8 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
+#CELERY_TIMEZONE = 'UTC'
+#CELERY_ENABLE_UTC = True
 CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
 
 CELERY_BEAT_SCHEDULE = {
@@ -217,7 +219,7 @@ CELERY_BEAT_SCHEDULE = {
     'robodoc-auto-check': {
         'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
-        'args': (('robodoc', 'A1 teste', 'sea'),),
+        'args': (('robodoc', 'A1 teste', 'sea'), True),
         'kwargs': {'tipo_item': 30024},
         'options': {'time_limit': 960, 'expires': 960}
     },
