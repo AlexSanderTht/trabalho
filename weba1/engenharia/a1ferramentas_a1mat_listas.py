@@ -145,6 +145,8 @@ def new_revision(template, rev, tipo_lista):
                     pass
         df = DataFrame(pyxl_sheet.values)
         if tipo_lista == 'lst_pri':
+            df_header = df.iloc[:11]
+            df = df.iloc[11:]
             # Remove os duplicados.
             if title == title_list[0]:
                 agg_dict = {x: ('sum' if x in [9, 10, 11] else 'first') for x in range(37)}
@@ -153,7 +155,8 @@ def new_revision(template, rev, tipo_lista):
                 sum_columns = [x for x in range(9, rev_column - 1)]
                 agg_dict = {x: ('sum' if x in sum_columns else 'first') for x in range(30)}
                 df = df.groupby(29, as_index=False).agg(agg_dict)
-
+            df = df_header.append(df, ignore_index=True)
+            df.reset_index(drop=True, inplace=True)
         df.to_excel(pd_writer, sheet_name=title, index=False, header=None)
     pd_writer.save()
     pd_wb = ExcelFile(bk_template)
@@ -937,7 +940,7 @@ def lst_pri(self, path, template, rev, eng=False):
     c = 0
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
         if pd_sheet.empty:
             pd_sheet = DataFrame(columns=[x for x in range(37)])
         if title == title_list[0]:
