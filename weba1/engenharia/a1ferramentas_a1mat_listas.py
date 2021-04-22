@@ -19,7 +19,7 @@ from a1hub.utils import (create_path, zip_path, revisar_excel,
                          verifica_valor, verificar_valores, format_dim,
                          reformat_dim, f_float_string)
 
-#version = '2.0.7'
+#version = '2.0.9'
 
 def new_revision(template, rev, tipo_lista):
     """
@@ -157,7 +157,7 @@ def new_revision(template, rev, tipo_lista):
         df.to_excel(pd_writer, sheet_name=title, index=False, header=None)
     pd_writer.save()
     pd_wb = ExcelFile(bk_template)
-    remove(bk_template)
+    #remove(bk_template)
     #Remove as linhas.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
@@ -937,7 +937,7 @@ def lst_pri(self, path, template, rev, eng=False):
     c = 0
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
-        pd_sheet = pd_wb.parse(sheet_name=title, skiprows=11, header=None)
+        pd_sheet = pd_wb.parse(sheet_name=title, header=None)
         if pd_sheet.empty:
             pd_sheet = DataFrame(columns=[x for x in range(37)])
         if title == title_list[0]:
