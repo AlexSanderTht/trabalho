@@ -23,8 +23,9 @@ class Flexibilidade:
 
     def __init__(self, os_num):
         self.os_num = os_num
-        self.os_id = TbServiceOrder.objects.get(tb_so_num=os_num)
-        if not self.os_id:
+        try:
+            self.os_id = TbServiceOrder.objects.get(tb_so_num=os_num)
+        except:
             raise Exception(f'A os {self.os_num} não foi encontrada no banco de dados')
 
     def get_pipe_part_id(self, tag_str):

@@ -13,6 +13,8 @@ from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
 from django.shortcuts import render, redirect, get_object_or_404
 from pandas import isnull
+from pyodbc import connect
+from json import loads
 
 
 # PROPOSTA 01
@@ -180,7 +182,7 @@ class A1FlexVasoExt(View):
 
 
 # PROPOSTA 02 - FLEX
-class A1FlexSis(View):
+class A1FlexSisOs(View):
     """
     Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências
     Input:
@@ -189,23 +191,74 @@ class A1FlexSis(View):
 
     @verify_user(tool='A1FlexSis')
     def get(self, request):
-        num_os = 2121
+        con = connect(
+            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+        cursor = con.cursor()
+        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
+                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
+        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
+        return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
+
+
+class A1FlexSis(View):
+    """
+    Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências
+    Input:
+        View
+    """
+
+    def __init__(self):
+        self.num_
+
+    @verify_user(tool='A1FlexSis')
+    def get(self, request):
+
+        num_os = loads(request.POST.get('num_os'))['num_os']
+
+        num_os = 2121 #loads(request.POST.get('num_os'))['num_os'] # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
 
         # Cria a lista da equipe de flexibilidade, para controle das colunas
-        eq_flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not(name in (None, 'NULL'))]
+        eq_flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
         col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in eq_flex]
         ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-        df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'], axis=1)  # Remove a coluna de horas
+        df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'],
+                     axis=1)  # Remove a coluna de horas
         for p in range(len(eq_flex)):
             df.insert(ix, eq_flex[p], col_horas[p])
             ix += 1
 
         # Trata colunas em timestamp
         for c in df.columns.to_list()[-4:]:
-            df[c].update([f'{d.day}/{d.month}/{d.year}' if not(isnull(d)) else '' for d in df[c]])
+            df[c].update([f'{d.day}/{d.month}/{d.year}' if not (isnull(d)) else '' for d in df[c]])
 
-        plan = [[r if not(isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
+        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
+        plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+
+        return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': {'Sis_Flex': plan}, 'os': num_os,
+                                                                       'header': df.columns.to_list()})
+
+
+    @verify_user(tool='A1FlexSis')
+    def post(self, request):
+        num_os = loads(request.POST.get('num_os'))['num_os']  # Unico item recebido da tela get
+        df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
+
+        # Cria a lista da equipe de flexibilidade, para controle das colunas
+        eq_flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in eq_flex]
+        ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
+        df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'],
+                     axis=1)  # Remove a coluna de horas
+        for p in range(len(eq_flex)):
+            df.insert(ix, eq_flex[p], col_horas[p])
+            ix += 1
+
+        # Trata colunas em timestamp
+        for c in df.columns.to_list()[-4:]:
+            df[c].update([f'{d.day}/{d.month}/{d.year}' if not (isnull(d)) else '' for d in df[c]])
+
+        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
         plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': {'Sis_Flex': plan}, 'os': num_os,
