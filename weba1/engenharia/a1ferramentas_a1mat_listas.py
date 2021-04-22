@@ -19,7 +19,7 @@ from a1hub.utils import (create_path, zip_path, revisar_excel,
                          verifica_valor, verificar_valores, format_dim,
                          reformat_dim, f_float_string)
 
-#version = '2.0.7'
+#version = '2.0.9'
 
 def new_revision(template, rev, tipo_lista):
     """
@@ -145,6 +145,8 @@ def new_revision(template, rev, tipo_lista):
                     pass
         df = DataFrame(pyxl_sheet.values)
         if tipo_lista == 'lst_pri':
+            df_header = df.iloc[:11]
+            df = df.iloc[11:]
             # Remove os duplicados.
             if title == title_list[0]:
                 agg_dict = {x: ('sum' if x in [9, 10, 11] else 'first') for x in range(37)}
@@ -153,11 +155,12 @@ def new_revision(template, rev, tipo_lista):
                 sum_columns = [x for x in range(9, rev_column - 1)]
                 agg_dict = {x: ('sum' if x in sum_columns else 'first') for x in range(30)}
                 df = df.groupby(29, as_index=False).agg(agg_dict)
-
+            df = df_header.append(df, ignore_index=True)
+            df.reset_index(drop=True, inplace=True)
         df.to_excel(pd_writer, sheet_name=title, index=False, header=None)
     pd_writer.save()
     pd_wb = ExcelFile(bk_template)
-    remove(bk_template)
+    #remove(bk_template)
     #Remove as linhas.
     for title in title_list:
         pyxl_sheet = pyxl_wb[title]
