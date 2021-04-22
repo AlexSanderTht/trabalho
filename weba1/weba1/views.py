@@ -18,7 +18,7 @@ from tubulacao.utils import Tubulacao
 from flexibilidade.utils import Flexibilidade
 from a1hub.class_a1hub.class_lmt import Lmt
 from a1hub.utils import intranet_to_hub_cg, intranet_to_hub_os
-from flexibilidade.utils import Flexibilidade
+from flexibilidade.utils import Flexibilidade, PendFlex
 
 def bar(requests):
     task = go_to_sleep.delay(5,2)
@@ -87,9 +87,16 @@ class Test(View):
         #p.insert_pipe_flex()
         #list = flex.get_list_status()
 
-        flex = Flexibilidade(2121)
-        df = flex.get_dataframe()
-        #print(df)
+        #flex = Flexibilidade(2121)
+        #df = flex.get_dataframe()
+        pf = PendFlex(2121)
+        #req_flex = (1, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
+        #pf.request_flex_request(req_flex)
+
+        #solv_flex = (1, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
+        #pf.solver_flex(solv_flex)
+        req_flex = (560, 'doglas.anjos')
+        pf.request_flex_final(req_flex)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()
         return render(request, 'test.html')

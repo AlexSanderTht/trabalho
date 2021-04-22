@@ -640,7 +640,7 @@ class SysFlexCtrl:
     def last_status(self):
         sys_flex_time = TbSystemFlexTime.objects.filter(tb_sft_id_sf=self.sys_flex).latest('tb_sft_time_update')
         if sys_flex_time:
-            return sys_flex_time.values('tb_sft_id_st__tb_st_work_status')
+            return sys_flex_time.tb_sft_id_st.tb_st_work_status
 
     def status_foward(self):
         timenow = datetime.now()
@@ -686,7 +686,7 @@ class SysFlexCtrl:
             self.wsf = TbWorkSystemFlex(tb_wsf_id_sf=self.sys_flex, tb_wsf_conn_sf=self.wsf.tb_wsf_conn_sf,
                                         tb_wsf_total_lines=self.wsf.tb_wsf_total_lines,
                                         tb_wsf_calc_lines=self.wsf.tb_wsf_calc_lines,
-                                        tb_tb_wsf_id_per_request=self.wsf.tb_wsf_id_per_request,
+                                        tb_wsf_id_per_request=self.wsf.tb_wsf_id_per_request,
                                         tb_wsf_id_per_resp_analyze=self.wsf.tb_wsf_id_per_resp_analyze)
             self.wsf.save()
 
@@ -749,13 +749,14 @@ class PendFlex:
             if not pend_flex_bank:
                 status_pend_flex = TbStatusPendencyFlex.objects.get(tb_spf_nome='NOVO')
                 pend_flex_bank = TbPendencyFlex(tb_pdf_id_sf=tb_sys_flex, tb_pdf_path_iso=isometrico,
-                                                tb_pdf_path_pd2=arquivo_pd2c, tb_pdf_status=0, tb_pdf_demand=demanda,
+                                                tb_pdf_path_pd2=arquivo_pd2c, tb_pdf_demand=demanda,
                                                 tb_pdf_id_spf=status_pend_flex)
                 pend_flex_bank.save()
-                pend_log = TbPendencyFlexLogs(tb_pdf_log_id_pdf=pend_flex_bank, tb_pdf_log_id_per_reques=person,
+                pend_log = TbPendencyFlexLogs(tb_pdf_log_id_pdf=pend_flex_bank, tb_pdf_log_id_per_request=person,
                                               tb_pdf_log_time_request=timenow, tb_pdf_log_obs_request=observacao,
                                               tb_pdf_log_obs_rev_log=0)
                 pend_log.save()
+
                 return 'Pendencia inserida com sucesso!'
             else:
                 pend_flex_bank = pend_flex_bank[0]
@@ -765,18 +766,24 @@ class PendFlex:
             if status_pend.tb_spf_nome == 'NOVO':# status de Pendencia ja inserida anteriormente
                 return 'Não foi possivel inserir, pendência aguardando resposta da flexibilidade'
 
-            elif status_pend.tb_spf_nome == 'REJEITADO': # status de pendencia fechada e rejeitada.
+            elif status_pend.tb_spf_nome == 'REJEITADO':# status de pendencia fechada e rejeitada.
+
                 last_pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend_flex_bank).latest('tb_pdf_log_obs_rev_log')
                 actual_rev = last_pend_log.tb_pdf_log_obs_rev_log + 1
-                pend_log = TbPendencyFlexLogs(tb_pdf_log_id_pdf=pend_flex_bank, tb_pdf_log_id_per_reques=person,
+
+                pend_log = TbPendencyFlexLogs(tb_pdf_log_id_pdf=pend_flex_bank, tb_pdf_log_id_per_request=person,
                                               tb_pdf_log_time_request=timenow, tb_pdf_log_obs_request=observacao,
                                               tb_pdf_log_obs_rev_log=actual_rev)
                 pend_log.save()
+
+                status_pend_flex = TbStatusPendencyFlex.objects.get(tb_spf_nome='NOVO')
+                pend_flex_bank.tb_pdf_id_spf = status_pend_flex
+                pend_flex_bank.save()
                 return 'Pendencia inserida com sucesso!'
             else:# caso a pendencia já foi aceita ou já foi atendida os comentários
                 return "Não foi possivel inserir mais pendências para essa revisão"
         else:
-            return "Necessário finalizar a revisãoanterior"
+            return "Necessário finalizar a revisão anterior"
 
     def solver_flex(self, solv_flex):
 
@@ -789,7 +796,11 @@ class PendFlex:
         tb_sys_flex = TbSystemFlex.objects.get(tb_sf_id=id_sys_flex)
         work_sys_flex = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=tb_sys_flex)
 
-        pend_flex = TbPendencyFlex.objects.get(tb_pdf_id_sf__tb_sf_id=id_sys_flex)
+        pend_flex = TbPendencyFlex.objects.filter(tb_pdf_id_sf=tb_sys_flex)
+        if pend_flex:
+            pend_flex = pend_flex[0]
+        else:
+            return "Não há pendencias para esse sistema de flexibilidade"
         last_pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend_flex).latest(
             'tb_pdf_log_obs_rev_log')
         status_pend_flex_novo = TbStatusPendencyFlex.objects.get(tb_spf_nome='NOVO')
@@ -798,7 +809,7 @@ class PendFlex:
         if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)':
             if pend_flex.tb_pdf_id_spf == status_pend_flex_novo:
                 if status == 'ACEITO':
-                    pend_flex.tb_pdf_status = TbStatusPendencyFlex.objects.get(tb_spf_nome='ACEITO')
+                    pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_nome='ACEITO')
                     pend_flex.save()
                     ObjSFCtrl.status_foward()
 
@@ -808,7 +819,7 @@ class PendFlex:
                     work_sys_flex.save()
 
                 else:  #status == 'REJEITADO'
-                    pend_flex.tb_pdf_status = TbStatusPendencyFlex.objects.get(tb_spf_nome='REJEITADO')
+                    pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_nome='REJEITADO')
                     pend_flex.save()
                 last_pend_log.tb_pdf_log_obs_solver = observacao
                 last_pend_log.tb_pdf_log_time_solver = timenow
@@ -826,11 +837,11 @@ class PendFlex:
 
         ObjSFCtrl = SysFlexCtrl(tb_sys_flex)
         last_status_pend_flex = ObjSFCtrl.last_status()
-        pend_flex = TbPendencyFlex.objects.get(tb_pdf_id_sf__tb_sf_id=id_sys_flex)
 
+        pend_flex = TbPendencyFlex.objects.get(tb_pdf_id_sf=tb_sys_flex)
 
         if last_status_pend_flex == 'Calculado (F3)':
-            pend_flex.tb_pdf_status = TbStatusPendencyFlex.objects.get(tb_spf_nome='ATENDIDO')
+            pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_nome='ATENDIDO')
             pend_flex.save()
             ObjSFCtrl.status_foward()
             return True
@@ -841,7 +852,7 @@ class PendFlex:
     def list_pend_flex_to_flex(self):
         list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os)
         Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name', 'tb_pdf_log_id_pdf__tb_pdf_path_iso',
-                                  'tb_pdf_log_id_pdf__tb_pdf_path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_status',
+                                  'tb_pdf_log_id_pdf__tb_pdf_path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf',
                                   'tb_pdf_log_id_pdf__tb_sft_demand', 'tb_pdf_log_id_per_request',
                                   'tb_pdf_log_time_request', 'tb_pdf_log_obs_request', 'tb_pdf_log_id_per_solver',
                                   'tb_pdf_log_time_solver', 'tb_pdf_log_obs_solver', 'tb_pdf_log_obs_rev_log')

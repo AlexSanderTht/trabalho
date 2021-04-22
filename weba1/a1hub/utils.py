@@ -31,6 +31,15 @@ from ldap3 import Server, Connection
 from datetime import datetime
 import re
 
+import smtplib#ssl #Permite envio automágico de emails
+#from email import encoders
+from email.mime.multipart import MIMEMultipart
+from email.mime.base import MIMEBase
+from email.mime.text import MIMEText
+from email import encoders
+
+email = "listdoc@a1.ind.br" #Email de automação da ferramenta
+
 def create_path(make_dir=True):
     """
     Cria uma pasta temporária.
@@ -639,3 +648,47 @@ def regex_to_area(dict_encode_area, tag_area):
         if re.search(encode, tag_area):
             return dict_encode_area[encode]
     return None
+
+
+def env_mail(emails, subject, texto, fer_mail=None, path=None, versao=None):
+    """
+    Envia e-mail utilizando os seguintes argumentos:
+    1. emails: São os endereços de e-mail dos receptores;
+    2. subject: Assunto do e-mail, string de linha única;
+    3. texto: Texto da mensagem que deseja ser disparada no email;
+    4. path: Caminho onde estão os arquivos para upload, o padrão é None.
+    """
+    if fer_mail is None:
+        fer_mail = email
+
+    port = 25  # Porta de envio dos emails automágicos
+    smtp_server = "smtp.a1.ind.br"  # Servidor A1
+    # Cria uma mensagem com várias partes, assunto, etc...
+    message = MIMEMultipart()
+    message["From"] = fer_mail
+    message["To"] = ", ".join(emails)  # Cria lista de e-mails separada por vírgulas
+    message["Subject"] = subject
+    message["Organization"] = "A1 Engenharia"
+    message["Auto-Submitted"] = "yes"
+    message["X-Auto-Response-Suppress"] = "OOF, DR, NDR, RN, NRN"
+    message["Procedence"] = "bulk"
+    message["X-A1-App"] = versao
+    message.attach(MIMEText(texto, "plain"))  # Anexa a mensagem ao e-mail
+
+    if path:
+        arqs = listdir(path)
+        arqs.sort()
+        for arq in arqs:
+            if 'Lista_Doc_' in arq or '.txt' in arq:
+                arqi = ospath.join(path, arq)
+                part = MIMEBase('application', "octet-stream")
+                with open(arqi, 'rb') as file:
+                    part.set_payload(file.read())
+                encoders.encode_base64(part)  # Codifica o arquivo para base 64
+                part.add_header('Content-Disposition', f'attachment; filename={arq}')  # Anexa no cabeçalho
+                message.attach(part)  # Anexa o documento ao email
+
+    # context = ssl.create_default_context()
+    corpo = message.as_string()
+    with smtplib.SMTP(smtp_server, port) as server:
+        server.sendmail(fer_mail, emails, corpo.encode("utf-8"))

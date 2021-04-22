@@ -103,10 +103,10 @@ class TbStatusPendencyFlex(models.Model):
 class TbPendencyFlex(models.Model):
     tb_pdf_id = models.AutoField(primary_key=True)
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
-    tb_pdf_path_iso = models.IntegerField()
-    tb_pdf_path_pd2 = models.IntegerField()
+    tb_pdf_path_iso = models.CharField(max_length=1024)
+    tb_pdf_path_pd2 = models.CharField(max_length=1024)
     tb_pdf_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_id_spf')
-    tb_sft_demand = models.CharField(max_length=13)
+    tb_pdf_demand = models.CharField(max_length=13)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -115,15 +115,15 @@ class TbPendencyFlex(models.Model):
 
 
 class TbPendencyFlexLogs(models.Model):
-    tb_pdf_log_id = models.IntegerField(primary_key=True)
+    tb_pdf_log_id = models.AutoField(primary_key=True)
     tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
     tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request', related_name='per_request')
     tb_pdf_log_time_request = models.DateTimeField()
     tb_pdf_log_obs_request = models.TextField(blank=True, null=True)
-    tb_pdf_log_id_per_solver = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_solver', related_name='per_solver')
-    tb_pdf_log_time_solver = models.DateTimeField()
+    tb_pdf_log_id_per_solver = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_solver', blank=True, null=True, related_name='per_solver')
+    tb_pdf_log_time_solver = models.DateTimeField(blank=True, null=True)
     tb_pdf_log_obs_solver = models.TextField(blank=True, null=True)
-    tb_pdf_log_obs_rev_log = models.IntegerField()
+    tb_pdf_log_obs_rev_log = models.IntegerField(blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
