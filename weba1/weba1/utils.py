@@ -70,7 +70,7 @@ def login(func):
                 # Verifica se a senha está correta.
                 if not conn.bind():
                     conn.unbind()
-                    return HttpResponse('Senha errada.')
+                    return render(request, 'login.html', context={'messages': ['Senha incorreta!']})
                 else:
                     conn.unbind()
                     user_info = get_tool_access(username=username, display_name=display_name,
@@ -78,9 +78,9 @@ def login(func):
                     if user_info:
                         request.session['user_info'] = user_info
                         return func(*args, **kwargs)
-                    return HttpResponse('Usuário não está cadastrado no a1hub.')
-            return HttpResponse('Login errado.')
-        return HttpResponse('Login ou senha faltando.')
+                    return render(request, 'login.html', context={'messages': ['Este usuário não está cadastrado no a1hub!']})
+            return render(request, 'login.html', context={'messages': ['Login incorreto!']})
+        return render(request, 'login.html', context={'messages': ['É obrigatório inserir login e senha!']})
     return wrapper
 
 
@@ -93,6 +93,6 @@ def verify_user(tool='all'):
             if user_info:
                 if tool == 'all' or user_info.get(tool):
                     return func(*args, **kwargs)
-            return HttpResponse('Sem permissão para utilizar essa ferramenta')
+            return render(request, 'error.html')
         return wrapper
     return decorator

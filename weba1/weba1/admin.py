@@ -16,7 +16,7 @@ class ErrorsAdmin(admin.ModelAdmin):
     def link_tbdocuments(self, row_error):
         row_id = row_error.document_id.id
         # url = reverse("admin:weba1_documents", args=(row_id,))  # model name has to be lowercase
-        url = f'/admin/weba1/tbdocuments/?id={row_id}'
+        url = f'/admin/documentacao/tbdocuments/?id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
 
@@ -32,7 +32,7 @@ class ReportsAdmin(admin.ModelAdmin):
     def link_tbdocuments(self, row_report):
         row_id = row_report.id
         #url = reverse("admin:weba1_documents", args=(row_id,))  # model name has to be lowercase
-        url = f'/admin/weba1/tbdocuments/?report_id__id={row_id}'
+        url = f'/admin/documentacao/tbdocuments/?report_id__id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
     def task(self, row_report):
@@ -61,18 +61,18 @@ class DocumentsAdmin(admin.ModelAdmin):
     def link_tbreports(self, row_document):
         report_id = row_document.report_id.id
         #url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
-        url = f'/admin/weba1/tbreports/?id={report_id}'
+        url = f'/admin/documentacao/tbreports/?id={report_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbreports')
 
     def link_tberrors(self, row_document):
         row_id = row_document.id
         # url = reverse("admin:weba1_tbreports_change", args=(report_id.id,))  # model name has to be lowercase
-        url = f'/admin/weba1/tberrors/?document_id__id={row_id}'
+        url = f'/admin/documentacao/tberrors/?document_id__id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tberrors')
 
     def link_tblistdoc(self, row_document):
         doc_id = row_document.id
-        url = f'/admin/weba1/tblistdoc/?list_doc_id={doc_id}'
+        url = f'/admin/documentacao/tblistdoc/?list_doc_id={doc_id}'
         return format_html('<a href="{}">{}</a>', url, 'tblistdoc')
 
 
@@ -86,7 +86,7 @@ class TbListDocAdmin(admin.ModelAdmin):
 
     def link_tbdocuments(self, row_list_doc): #
         row_id = row_list_doc.list_doc_id.id #Recebe o ID do documento, na tabela listdoc
-        url = f'/admin/weba1/tbdocuments/?id={row_id}'
+        url = f'/admin/documentacao/tbdocuments/?id={row_id}'
         return format_html('<a href="{}">{}</a>', url, 'tbdocuments')
 
 
