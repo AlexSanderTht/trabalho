@@ -1,144 +1,225 @@
 {% extends '../base.html' %}
+{% load static %}
 {% block head %}
-<title>Tela de Controle - Proposta 02</title>
+
+<title>A1 Rigidez - Cálculos de Rigidez</title>
 {% endblock %}
 {% block help %}
-    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
-    <br><br>
-    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
-    <br><br>
-    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
-    <br><br>
-    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
-    <br><br>
-    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
-    <br><br>
-    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
-    <br><br>
-    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
-    <br><br>
-    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
+<h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
+<br><br>
+<h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
+<br><br>
+<h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
+<br><br>
+<h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
+<br><br>
+<h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
+<br><br>
+<h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
+<br><br>
+<h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
+<br><br>
+<h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
 <div class="container py-5">
-
-    
+  <!-- Titulo -->
   <div class="row mb-4">
     <div class="col-lg-8 mx-auto text-center">
-      <h1 class="display-4"><b>A1 Flex - Tela de Sistemas</b></h1>
+      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez</h1>
     </div>
   </div>
-
+  <!-- fim -->
   <div class="row">
-    <div class="col-lg-12 mx-auto">
+    <div class="col-lg-10 mx-auto">
       <div class="bg-white rounded-lg shadow-sm p-5">
-
-
-        <!-- Credit card form content -->
+        <!-- card -->
         <div class="tab-content row">
-
-          <!-- credit card info-->
+          <!-- informações do card-->
           <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
-            <div>
-              <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+              <div>
+                <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
                   {% csrf_token %}
-              </form>
-            </div>
-
-            <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-              {% csrf_token %}
-              <div class="row">
+                </form>
+              </div>
+              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form"></form>
+                {% csrf_token %}
+                <div class="row">
                   <div class="col-lg-4">
                     <!-- Campo 1-->
-                    <!-- linha 1-->
-                    <div class="form-group col-12 p-0">
-                        <select class="form-control bg-gray" id="estados" readonly>
-                            <option>Liberar</option>
-                            <option>Revisar Sistema</option>
-                        </select>
-                    </div>
-
-                    <!-- linha 2 -->
                     <div class="row">
-                      <div class="form-group marcador col-6">
-                          <label for="sistema">Sistema</label>
-                            <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>
+                      <!-- linha 1-->
+                      <div class="form-group col-12">
+                        <label for="diametro">Raio do Tampo Esférico (R T):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
-                      <div class="form-group marcador col-6">
-                          <label for="revisao">Revisão</label>
-                            <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>
+                      <!-- Fim-->
+                      <!-- linha 2-->
+                      <div class="form-group col-12">
+                        <label for="diametro">Espessura do Tampo Esférico (t):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
+                      <!-- Fim-->
+                      <!-- linha 3-->
+                      <div class="form-group col-12">
+                        <label for="diametro">Diâmetro do Bocal (∅ N):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+                      <!-- Fim-->
+                      <!-- linha 4-->
+                      <div class="form-group col-12 ">
+                        <label for="temperatura">Espessura do Pad (w):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+                      <!-- Fim-->
+                      <!-- linha 5-->
+                      <div class="form-group col-12 ">
+                        <label for="temperatura">Diâmetro do Pad (∅ P):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+                      <!-- Fim -->
+                        <!-- linha 6-->
+                      <div class="form-group col-12 ">
+                        <label for="temperatura">Módulo de Elasticidade:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+                      <!-- Fim-->
                     </div>
-                    <!-- linha 3 -->
-                    <div class="custom-file marcador col-12">
-                        <input class="custom-file-input" type="file" id="arquivo">
-                        <label class="custom-file-label">Isométricos</label>
-                    </div><br><br>
-                    <!-- linha 4 -->
-                    <div class="custom-file marcador col-12">
-                        <input class="custom-file-input" type="file" id="arquivo">
-                        <label class="custom-file-label">Arquivos PD2CII</label>
-                    </div><br><br>
-                  </div>
-                  <div class="valid-feedback">
-                    Campo Obrigatório
                   </div>
                   <!-- Campo 2-->
-                  <div class="col-8">
-                        <div class="row">
-                          <div class="form-group marcador col-12">
-                            <label for="mensagem">Observações</label>
-                            <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                    <div class="col-8">
+                      <div class="row">
+                        <div class="form-group marcador col-12">
+                          <div class="col-sm-4">
+                            <div class="form-group col-12 p-0" >
+                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                              <img src="{% static 'a1_flex_images\a1_rig_tam_img.png' %}" style="width: 25vw ; margin-top: 70px; margin-left: 60px;">
+                            </div> 
                           </div>
-                        </div>
-                  </div>
-                  <table class="table">
-                    <table class="table table-striped table-bordered">
-                      <thead>
-                        <tr>
-                          <th>OS</th>
-                          <th>Item</th>
-                          <th>Status</th>
-                          <th>Área</th>
-                        </tr>
-                      </thead>
+                        <div>
+                      </div>
+                    </div>
+                   
+                    <div class="btncalc"  style="margin-left: 430px;">
+                      <button type="button" class="efeito efeito-1" data-toggle="modal" data-target="#exampleModalCenter">Calcular </button>
+                      <br>
+                    </div> 
+                    
+                              <!-- Modal -->
+                    <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content" style="width: 150%;">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Análise Tampo Esférica  </h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body">
+                            <div class="tab-content row">
 
-                      <tbody>
-                        <tr>
-                          <td>2121</td>
-                          <td>1</td>
-                          <td>Tubulação Ajustada</td>
-                          <td>Marrom</td>
-                        </tr>
-                        <tr>
-                          <td>2121</td>
-                          <td>2</td>
-                          <td>Em análise</td>
-                          <td>Cozimento</td>
-                        </tr>
-                        <tr>
-                          <td>2120</td>
-                          <td>3</td>
-                          <td>Em análise</td>
-                          <td>Cozimento</td>
-                        </tr>
-                      </tbody>
-                    </table><br>
-                
-                  <div class="btncalc">
-                    <button type="button"  style="margin-left: 95vh; width: 180px;"   class="efeito efeito-1">Enviar Requisição</button>
-                  </div> 
+                              <!-- credit card info-->
+                              <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                                <div class="row">
+                                  <div class="col-lg-4">
+                                    <!-- Campo 1-->
+                                    <!-- linha 1-->
+                                    <div class="row">
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Rigidez Rotacional (Kx e Ky): </label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="N.m/deg">
+                                      </div>
+              
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Rigidez Axial (Kz):</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder=" N/mm">
+                                      </div>
+
+                                      <div class="btncalc">
+                                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
+                                      </div> 
+                                    </div>
+                                  </div>
+                      
+                                  <!-- Campo 2-->
+                                   <div class="col-8">
+                                     <div class="row">
+                                        <div class="form-group marcador col-12">
+                                          <div class="col-sm-4">
+                                            <div class="form-group col-12 p-0" >
+                                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                              <img src="{% static 'a1_flex_images\a1_rig_rot_img.png' %}" style="width: 18vw ; height: 250px; margin-left: 40px;">
+                                            </div> 
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                </div>
+                              </div>
+                            </div>
+                            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+                              Análise Tampo Esférico Propriedades
+                            </button>
+                            <div class="collapse" id="collapseExample">
+                              <div class="card card-body">
+                                <div class="row">
+                                  <div class="col-lg-4">
+                                    <!-- linha 1-->
+                                    <div class="row">
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Raio efetivo do Pad :</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
+                                      </div>
+              
+                                      <div class="form-group col-12">
+                                        <label for="diametro">A espessura equivalente é:</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                      </div>
+              
+                                      <div class="form-group col-12">
+                                        <label for="diametro">O Parâmetro da Cabeça é:</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                      </div>
+                                    </div>
+                                  </div>
+              
+                                  <!-- Campo 2-->
+                                  <div class="col-8" >
+                                    <div class="row" style="margin-left: 80px;">
+                                      <div class="form-group marcador col-12">
+                                        <div class="col-sm-8">
+                                          <div class="form-group col-12">
+                                            <label for="diametro">O fator Alpha é:</label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                          </div>
+                                          
+                                          <div class="form-group col-12">
+                                            <label for="diametro">O fator Beta é:</label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                          </div>
+                                          
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                             </div>
+                            </div> 
+                         </div>
+                        </div>
+                      </div> 
+                    </div>
                 </div>
-              </div>
-            </form>
-            <!-- barra de progresso -->
+                </div>
+              </form>
+            </div> 
           </div>
         </div>
-        <!-- End -->
-        <br>
-        {% endblock %}
-      </div>
-    </div>
+      </div> 
+      {% endblock %}
+     </div>
+   </div>
+  </div>     
 </div>
-</div> 
+

@@ -30,7 +30,7 @@
     </div>
   </div>
   <!-- fim -->
-
+  <div class="row">
     <div class="col-lg-10 mx-auto">
       <div class="bg-white rounded-lg shadow-sm p-5">
         <!-- card -->
@@ -42,7 +42,7 @@
                   {% csrf_token %}
                 </form>
               </div>
-              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form"></form>
                 {% csrf_token %}
                 <div class="row">
                   <div class="col-lg-4">
@@ -51,43 +51,43 @@
                       <!-- linha 1-->
                       <div class="form-group col-12">
                         <label for="diametro">Diâmetro Equipamento (∅ S):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 2-->
                       <div class="form-group col-12">
                         <label for="diametro">Espessura do Equipamento (T):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 3-->
                       <div class="form-group col-12">
                         <label for="diametro">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
                         <label for="temperatura">Espessura do Bocal (t):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
                         <label for="temperatura">Distância até o reforço (M):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
                       <!-- Fim -->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="temperatura">Distância até o reforço oposto (N):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>
                       <!-- Fim-->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="temperatura">Módulo de Elasticidade do Material:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
                       </div>   
                       <!-- Fim-->   
                     </div>
@@ -105,155 +105,163 @@
                         <div>
                       </div>
                     </div>
-                    <div class="btncalc">
+                   
+                    <div class="btncalc"  style="margin-left: 430px;">
                       <button type="button" class="efeito efeito-1" data-toggle="modal" data-target="#exampleModalCenter">Calcular </button>
+                      <br>
                     </div> 
-                    <div id="area" ><!-- Inicio area -->
-                      <!-- Modal -->
-                      <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                          <div class="modal-content" style="width: 150%;">
-                            <div class="modal-header">
-                              <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
-                              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                              </button>
-                            </div>
-                            <div class="modal-body">
-                              <div class="tab-content row">
+                    
+                              <!-- Modal -->
+                    <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content" style="width: 150%;">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                              <span aria-hidden="true">&times;</span>
+                            </button>
+                          </div>
+                          <div class="modal-body">
+                            <div class="tab-content row">
 
-                                <!-- credit card info-->
-                                <div id="nav-tab-card" class="tab-pane fade show active col-12">
-                                  <div class="row">
-                                    <div class="col-lg-4">
-                                      <!-- Campo 1-->
-                                      <!-- linha 1-->
-                                      <div class="row">
-                                        <div class="form-group col-12">
-                                          <label for="diametro">A rigidez longitudinal é (Kz):</label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                        </div>
-                
-                                        <div class="form-group col-12">
-                                          <label for="diametro">A rigidez circunferencial é (Kx):</label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                        </div>
-                
-                                        <div class="form-group col-12">
-                                          <label for="diametro">A rigidez axial é (Ky):</label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                        </div>
+                              <!-- credit card info-->
+                              <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                                <div class="row">
+                                  <div class="col-lg-4">
+                                    <!-- Campo 1-->
+                                    <!-- linha 1-->
+                                    <div class="row">
+                                      <div class="form-group col-12">
+                                        <label for="diametro">A rigidez longitudinal é (Kz):</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                      </div>
+              
+                                      <div class="form-group col-12">
+                                        <label for="diametro">A rigidez circunferencial é (Kx):</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                      </div>
+              
+                                      <div class="form-group col-12">
+                                        <label for="diametro">A rigidez axial é (Ky):</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                      </div>
 
-                                        <div class="btncalc">
-                                          <button type="button" class="efeito efeito-1 "  >Calcular </button>
-                                        </div> 
-                                      </div>
+                                      <div class="btncalc">
+                                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
+                                      </div> 
                                     </div>
-                                    <!-- Campo 2-->
-                                    <div class="col-8">
-                                      <div class="row">
-                                          <div class="form-group marcador col-12">
-                                              <div class="col-sm-4">
-                                                <div class="form-group col-12 p-0" >
-                                                  <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                                  <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
-                                                </div> 
-                                              </div>
-                                            <div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    
                                   </div>
+                      
+                                  <!-- Campo 2-->
+                                   <div class="col-8">
+                                     <div class="row">
+                                        <div class="form-group marcador col-12">
+                                          <div class="col-sm-4">
+                                            <div class="form-group col-12 p-0" >
+                                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
+                                            </div> 
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+
                                 </div>
                               </div>
-                              <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
-                                Análise Cilíndrica Propriedades
-                              </button>
-                              <div class="collapse" id="collapseExample">
-                                <div class="card card-body">
-                                  <div class="row">
-                                    <div class="col-lg-4">
-                                      <!-- linha 1-->
-                                      <div class="row">
-                                        <div class="form-group col-12">
-                                          <label for="diametro">Momento de Inércia: </label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="mm4">
-                                        </div>
-                
-                                        <div class="form-group col-12">
-                                          <label for="diametro">Fator de Flexibilidade longitudinal: </label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                        </div>
-                
-                                        <div class="form-group col-12">
-                                          <label for="diametro">Fator de Flexibilidade circunferencial:</label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                        </div>
-          
-                                        <div class="form-group col-12">
-                                          <label for="diametro">Menor Distância até o Reforço:</label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="mm">
-                                        </div>
-                                        
-                                        <div class="form-group col-12">
-                                          <label for="diametro">Distância Equivalente:</label>
-                                          <input class="form-control" type="text" id="temperatura" placeholder="mm">
-                                        </div>
-                                        
+                            </div>
+                            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+                              Análise Cilíndrica Propriedades
+                            </button>
+                            <div class="collapse" id="collapseExample">
+                              <div class="card card-body">
+                                <div class="row">
+                                  <div class="col-lg-4">
+                                    <!-- linha 1-->
+                                    <div class="row">
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Momento de Inércia: </label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
                                       </div>
+              
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Fator de Flexibilidade longitudinal: </label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                      </div>
+              
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Fator de Flexibilidade circunferencial:</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                      </div>
+        
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Menor Distância até o Reforço:</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                                      </div>
+                                      
+                                      <div class="form-group col-12">
+                                        <label for="diametro">Distância Equivalente:</label>
+                                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                                      </div>
+                                      
                                     </div>
-                
-                                    <!-- Campo 2-->
-                                    <div class="col-8" >
-                                      <div class="row" style="margin-left: 80px;">
-                                        <div class="form-group marcador col-12">
-                                          <div class="col-sm-8">
-                                            <div class="form-group col-12">
-                                              <label for="diametro">Alpha:</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                            </div>
-                                            
-                                            <div class="form-group col-12">
-                                              <label for="diametro">Beta: </label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                            </div>
-                                            
-                                            <div class="form-group col-12">
-                                              <label for="diametro">Gama:</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                            </div>
-      
-                                            <div class="form-group col-12">
-                                              <label for="diametro">Coeficiente A0:</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                            </div>
-      
-                                            <div class="form-group col-12">
-                                              <label for="diametro">Coeficiente A8:</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                            </div>
-      
-                                            <div class="form-group col-12">
-                                              <label for="diametro">Coeficiente A4:</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                                            </div>
+                                  </div>
+              
+                                  <!-- Campo 2-->
+                                  <div class="col-8" >
+                                    <div class="row" style="margin-left: 80px;">
+                                      <div class="form-group marcador col-12">
+                                        <div class="col-sm-8">
+                                          <div class="form-group col-12">
+                                            <label for="diametro">Alpha:</label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                          </div>
+                                          
+                                          <div class="form-group col-12">
+                                            <label for="diametro">Beta: </label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                          </div>
+                                          
+                                          <div class="form-group col-12">
+                                            <label for="diametro">Gama:</label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                          </div>
+    
+                                          <div class="form-group col-12">
+                                            <label for="diametro">Coeficiente A0:</label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                          </div>
+    
+                                          <div class="form-group col-12">
+                                            <label for="diametro">Coeficiente A8:</label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                          </div>
+    
+                                          <div class="form-group col-12">
+                                            <label for="diametro">Coeficiente A4:</label>
+                                            <input class="form-control" type="text" id="temperatura" placeholder="">
                                           </div>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
-                               </div>
+                                </div>
                              </div>
-                      </div>
-                  <div><!-- Fim area --> 
+                            </div> 
+                         </div>
+                        </div>
+                      </div> 
+                    </div>
+
+                </div>
                 </div>
               </form>
+            </div> 
           </div>
         </div>
+      </div> 
+      {% endblock %}
      </div>
    </div>
   </div>     
 </div>
 
-{% endblock %}
