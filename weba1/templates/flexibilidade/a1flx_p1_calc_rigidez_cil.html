@@ -2,7 +2,7 @@
 {% load static %}
 {% block head %}
 
-<title>A1vão</title>
+<title>A1 Rigidez - Cálculos de Rigidez</title>
 {% endblock %}
 {% block help %}
 <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx. </h7>
@@ -23,194 +23,237 @@
 {% endblock %}
 {% block main %}
 <div class="container py-5">
-
-    <!-- For demo purpose -->
-    <div class="row mb-4">
-      <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>A1 Rigidez - Cálculos de Rigidez</b></h1>
-      </div>
+  <!-- Titulo -->
+  <div class="row mb-4">
+    <div class="col-lg-8 mx-auto text-center">
+      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez</h1>
     </div>
-    <!-- End -->
-    
-    <div class="row">
-      <div class="col-lg-12 mx-auto">
-        <div class="bg-white rounded-lg shadow-sm p-5">
-    
-    
-          <!-- Credit card form content -->
-          <div class="tab-content row">
-    
-            <!-- credit card info-->
-            <div id="nav-tab-card" class="tab-pane fade show active col-12">
-    
+  </div>
+  <!-- fim -->
+
+    <div class="col-lg-10 mx-auto">
+      <div class="bg-white rounded-lg shadow-sm p-5">
+        <!-- card -->
+        <div class="tab-content row">
+          <!-- informações do card-->
+          <div id="nav-tab-card" class="tab-pane fade show active col-12">
               <div>
                 <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                    {% csrf_token %}
+                  {% csrf_token %}
                 </form>
               </div>
-    
               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
                 {% csrf_token %}
                 <div class="row">
-                    <div class="col-lg-4">
-                      <!-- Campo 1-->
+                  <div class="col-lg-4">
+                    <!-- Campo 1-->
+                    <div class="row">
                       <!-- linha 1-->
-                      <div class="row">
-                        <div class="form-group col-12">
-                              <label for="diametro">Diâmetro Equipamento (∅ S):</label>
-                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                        </div>
-
-                        <div class="form-group col-12">
-                          <label for="diametro">Espessura do Equipamento (T):</label>
-                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                        </div>
-
-                        <div class="form-group col-12">
-                          <label for="diametro">Diâmetro do Bocal (∅ N):</label>
-                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
-                        </div>
-                        
+                      <div class="form-group col-12">
+                        <label for="diametro">Diâmetro Equipamento (∅ S):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                       </div>
-                      <!-- linha 2 -->
-                      <div class="form-group col-12 p-0">
-                          <label for="temperatura">Espessura do Bocal (t):</label>
-                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      <!-- Fim-->
+                      <!-- linha 2-->
+                      <div class="form-group col-12">
+                        <label for="diametro">Espessura do Equipamento (T):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                       </div>
-
-                      <div class="form-group col-12 p-0">
+                      <!-- Fim-->
+                      <!-- linha 3-->
+                      <div class="form-group col-12">
+                        <label for="diametro">Diâmetro do Bocal (∅ N):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      </div>
+                      <!-- Fim-->
+                      <!-- linha 4-->
+                      <div class="form-group col-12 ">
+                        <label for="temperatura">Espessura do Bocal (t):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      </div>
+                      <!-- Fim-->
+                      <!-- linha 5-->
+                      <div class="form-group col-12 ">
                         <label for="temperatura">Distância até o reforço (M):</label>
                         <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      </div>
+                      <!-- Fim -->
+                        <!-- linha 6-->
+                      <div class="form-group col-12 ">
+                        <label for="temperatura">Distância até o reforço oposto (N):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      </div>
+                      <!-- Fim-->
+                        <!-- linha 6-->
+                      <div class="form-group col-12 ">
+                        <label for="temperatura">Módulo de Elasticidade do Material:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      </div>   
+                      <!-- Fim-->   
                     </div>
-                    <div class="form-group col-12 p-0">
-                      <label for="temperatura">Módulo de Elasticidade do Material:</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
                   </div>
-                      <!-- linha 3 -->
-                      
-                      <!-- linha 4 -->
-                      <div class="form-group col-12 p-0">
-                              <label for="material">Material</label>
-                            <select class="form-control bg-gray" id="material" readonly>
-                                <option>A312 TP 316L</option>
-                            </select>
-                      </div>
-                      <!-- linha 5 -->
-                      <div class="form-group col-12 p-0">
-                          <label for="espessura">Espessura de Corrosão</label>
-                          <input class="form-control" type="text" id="espessura" placeholder="Espessura em mm">
-                      </div>
-                      <!-- linha 6 -->
-                      <div class="row">
-                        <div class="form-group col-6">
-                              <label for="isolamento">Isolamento</label>
-                            <select class="form-control bg-gray" id="isolamento" readonly>
-                                <option>Lã - 60</option>
-                            </select>
-                        </div>
-                        <div class="form-group col-6">
-                          <label for="usuario">Usuário</label>
-                          <input class="form-control" type="text" id="usuario" placeholder="kg/m³">
-                        </div>
-                      </div>
-                      <!-- linha 7 -->
-                      <div class="form-group col-12 p-0">
-                          <label for="espessuraiso">Espessura do Isolamento</label>
-                          <input class="form-control" type="text" id="espessuraiso" placeholder="Espessura em mm">
-                      </div>
-                      <!-- linha 8 -->
-                      <div class="row">
-                        <div class="form-group col-6">
-                              <label for="criterio">Critério flecha ( ζ )</label>
-                            <select class="form-control bg-gray" id="criterio" readonly>
-                                <option>DN ≥ 2"</option>
-                            </select>
-                        </div>
-                        <div class="form-group col-6">
-                          <label for="usuario">Usuário</label>
-                          <input class="form-control" type="text" id="usuario" placeholder="mm">
-                        </div>
-                      </div>
-                      <!-- linha 9 -->
-                      <div class="form-group col-12 p-0">
-                          <label for="sobrecarga">Sobrecarga Distribuída</label>
-                          <input class="form-control" type="text" id="sobrecarga" placeholder="Espessura em mm">
-                      </div>
-                    </div>
-                    <div class="valid-feedback">
-                      Campo Obrigatório
-                    </div>
-                    <!-- Campo 2-->
+                  <!-- Campo 2-->
                     <div class="col-8">
-                        <div class="row">
-                             <div class="form-group marcador col-12">
-                                <div class="dropdown">
-                                    <div align="right">
-
-                                      
-                                        <button class="btn btn-warning" style="align-items: left;" type="button" data-toggle="collapse" data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
-                                          Hipóteses e considerações
-                                        </button>
-                                    </div>  
-                                      <div class="collapse" id="collapseExample">
-                                        <div >
-                                          <p class="p-4 shadow-sm m-0"><i>
-                                            <b>1.</b> Tensão admissível para vão considerada como 1/2 da tensão admissível básica presente no Apêndice A da norma ASME B31.3.
-                                            <br> 
-                                            <b>2.</b> Metodologias de cálculo de tensão e flecha conforme viga híbrida (média apoioada-ancoradada), conforme L.C.Peng pag. 54 cap. 2.<br> 
-                                            <b>3.</b> Vãos básicos para as seguintes condições: tubo reto, horizontal, sem acidentes e sem cargas concentradas.<br> 
-                                            <b>4.</b> Vãos básicos válidos apenas para tubulações sujeitas à pressão interna; não utilizar para tubulações submetidas à vácuo.<br> 
-                                            <b>5.</b> Valores de densidade do isolamento, densidade do fluido, flechas máximas e propriedades lâminas FRP podem ser modificados na aba Propriedades.<br>
-                                            <b>6.</b> Respeitadas orientações dos padrões Fibria NTI-TUB-004, NTI-TUB-055 e NTI-MEC-024. Para FRP, consideradas orientações e-mails NOV Fiberglass.<br> 
-                                            <b>7.</b> Tolerância de fabricação: 12,5%.</i>
-                                          </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <br><br><br>
-                               
-
-                                <div class="col-sm-4">
-                                  <div class="form-group col-12 p-0" >
-                                    <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                    <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="width: 35vw ; margin-top: 70px;">
-                                  </div> 
-                                </div>
-                                <div class="form-group col-1" style="margin-top: 60px; margin-left: 85%;" >
-                                 <label>res</label> 
-                                </div>
-
-                                <div class="form-group col-1" style="margin-top: 35px; margin-left: 25%;" >
-                                  <label>res</label> 
-                                </div>
-                                
-                                <div class="form-group col-1" style="margin-top: -60px; margin-left: 95%;" >
-                                  <label>res</label> 
-                                </div>
-
-                                <div class="form-group col-3" style="float: right;">
-                                  <label for="usuario">Vão usuário L</label>
-                                  <input class="form-control" type="number" id="usuario" placeholder=""  title= "Valor menor que L=9,90 m
-                                  " required>
-                                </div>
-
-                              <div>
+                      <div class="row">
+                        <div class="form-group marcador col-12">
+                          <div class="col-sm-4">
+                            <div class="form-group col-12 p-0" >
+                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                              <img src="{% static 'a1_flex_images\a1_rig_dia_img.png' %}" style="width: 25vw ; margin-top: 30px; margin-left: 60px;">
+                            </div> 
+                          </div>
+                        <div>
+                      </div>
+                    </div>
+                    <div class="btncalc">
+                      <button type="button" class="efeito efeito-1" data-toggle="modal" data-target="#exampleModalCenter">Calcular </button>
+                    </div> 
+                    <div id="area" ><!-- Inicio area -->
+                      <!-- Modal -->
+                      <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                          <div class="modal-content" style="width: 150%;">
+                            <div class="modal-header">
+                              <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
+                              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                              </button>
                             </div>
-                        </div>
-                     </div>
-                      <div class="btncalc">
-                        <button type="button" class="efeito efeito-1">Calcular Vão</button>
-                      </div>  
+                            <div class="modal-body">
+                              <div class="tab-content row">
+
+                                <!-- credit card info-->
+                                <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                                  <div class="row">
+                                    <div class="col-lg-4">
+                                      <!-- Campo 1-->
+                                      <!-- linha 1-->
+                                      <div class="row">
+                                        <div class="form-group col-12">
+                                          <label for="diametro">A rigidez longitudinal é (Kz):</label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                        </div>
+                
+                                        <div class="form-group col-12">
+                                          <label for="diametro">A rigidez circunferencial é (Kx):</label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                        </div>
+                
+                                        <div class="form-group col-12">
+                                          <label for="diametro">A rigidez axial é (Ky):</label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                        </div>
+
+                                        <div class="btncalc">
+                                          <button type="button" class="efeito efeito-1 "  >Calcular </button>
+                                        </div> 
+                                      </div>
+                                    </div>
+                                    <!-- Campo 2-->
+                                    <div class="col-8">
+                                      <div class="row">
+                                          <div class="form-group marcador col-12">
+                                              <div class="col-sm-4">
+                                                <div class="form-group col-12 p-0" >
+                                                  <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                                  <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
+                                                </div> 
+                                              </div>
+                                            <div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    
+                                  </div>
+                                </div>
+                              </div>
+                              <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+                                Análise Cilíndrica Propriedades
+                              </button>
+                              <div class="collapse" id="collapseExample">
+                                <div class="card card-body">
+                                  <div class="row">
+                                    <div class="col-lg-4">
+                                      <!-- linha 1-->
+                                      <div class="row">
+                                        <div class="form-group col-12">
+                                          <label for="diametro">Momento de Inércia: </label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="mm4">
+                                        </div>
+                
+                                        <div class="form-group col-12">
+                                          <label for="diametro">Fator de Flexibilidade longitudinal: </label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                        </div>
+                
+                                        <div class="form-group col-12">
+                                          <label for="diametro">Fator de Flexibilidade circunferencial:</label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                        </div>
+          
+                                        <div class="form-group col-12">
+                                          <label for="diametro">Menor Distância até o Reforço:</label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                                        </div>
+                                        
+                                        <div class="form-group col-12">
+                                          <label for="diametro">Distância Equivalente:</label>
+                                          <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                                        </div>
+                                        
+                                      </div>
+                                    </div>
+                
+                                    <!-- Campo 2-->
+                                    <div class="col-8" >
+                                      <div class="row" style="margin-left: 80px;">
+                                        <div class="form-group marcador col-12">
+                                          <div class="col-sm-8">
+                                            <div class="form-group col-12">
+                                              <label for="diametro">Alpha:</label>
+                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                            </div>
+                                            
+                                            <div class="form-group col-12">
+                                              <label for="diametro">Beta: </label>
+                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                            </div>
+                                            
+                                            <div class="form-group col-12">
+                                              <label for="diametro">Gama:</label>
+                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                            </div>
+      
+                                            <div class="form-group col-12">
+                                              <label for="diametro">Coeficiente A0:</label>
+                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                            </div>
+      
+                                            <div class="form-group col-12">
+                                              <label for="diametro">Coeficiente A8:</label>
+                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                            </div>
+      
+                                            <div class="form-group col-12">
+                                              <label for="diametro">Coeficiente A4:</label>
+                                              <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                               </div>
+                             </div>
+                      </div>
+                  <div><!-- Fim area --> 
                 </div>
               </form>
-                
-              </div>
-            </div>
-            <!-- End -->
           </div>
         </div>
-      </div>
-        
+     </div>
+   </div>
+  </div>     
 </div>
-<br>
+
 {% endblock %}

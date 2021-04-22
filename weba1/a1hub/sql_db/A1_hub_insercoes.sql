@@ -113,6 +113,10 @@ INSERT INTO tb_tool_access VALUES (NULL, 7179, 24, 1);
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 25, 1);
 INSERT INTO tb_tool_access VALUES (NULL, 7179, 26, 1);
 
+INSERT INTO tb_status_pendency_flex VALUE (NULL, 'NOVO', 'Nova requisição feita pelo projetista')
+INSERT INTO tb_status_pendency_flex VALUE (NULL, 'REJEITADO', 'Requisição rejeitada pela flexibilidade')
+INSERT INTO tb_status_pendency_flex VALUE (NULL, 'ACEITO', 'Requisição aceita pela flexibilidade')
+INSERT INTO tb_status_pendency_flex VALUE (NULL, 'ATENDIDO', 'Todos os comentários foram atendidos')
 
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'XXS',7.47,2.55);
 INSERT INTO tb_dados_normas_guias_catalogos VALUES (NULL, 'ASME B36.10','1/2','15',21.3,'160',4.78,1.95);

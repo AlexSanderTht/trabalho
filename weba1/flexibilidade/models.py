@@ -89,13 +89,24 @@ class TbWorkSystemFlex(models.Model):
         db_table = 'tb_work_system_flex'
 
 
+class TbStatusPendencyFlex(models.Model):
+    tb_spf_id = models.AutoField(primary_key=True)
+    tb_spf_nome = models.CharField(unique=True, max_length=50, blank=True, null=True)
+    tb_spf_desc = models.CharField(max_length=500, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_status_pendency_flex'
+
 
 class TbPendencyFlex(models.Model):
     tb_pdf_id = models.AutoField(primary_key=True)
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
     tb_pdf_path_iso = models.IntegerField()
     tb_pdf_path_pd2 = models.IntegerField()
-    tb_pdf_status = models.IntegerField()
+    tb_pdf_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_id_spf')
+    tb_sft_demand = models.CharField(max_length=13)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -106,15 +117,20 @@ class TbPendencyFlex(models.Model):
 class TbPendencyFlexLogs(models.Model):
     tb_pdf_log_id = models.IntegerField(primary_key=True)
     tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
-    tb_pdf_log_id_pdf_log = models.IntegerField(blank=True, null=True)
-    tb_pdf_log_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per')
-    tb_pdf_log_time = models.DateTimeField()
-    tb_pdf_log_obs = models.TextField(blank=True, null=True)
+    tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request', related_name='per_request')
+    tb_pdf_log_time_request = models.DateTimeField()
+    tb_pdf_log_obs_request = models.TextField(blank=True, null=True)
+    tb_pdf_log_id_per_solver = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_solver', related_name='per_solver')
+    tb_pdf_log_time_solver = models.DateTimeField()
+    tb_pdf_log_obs_solver = models.TextField(blank=True, null=True)
+    tb_pdf_log_obs_rev_log = models.IntegerField()
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_pendency_flex_logs'
+        unique_together = (('tb_pdf_log_id_pdf', 'tb_pdf_log_obs_rev_log'),)
+
 
 
 ################################### Proposta 1 ##########################
