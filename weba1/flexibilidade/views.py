@@ -207,14 +207,12 @@ class A1FlexSis(View):
         View
     """
 
-    def __init__(self):
-        self.num_
-
     @verify_user(tool='A1FlexSis')
     def get(self, request):
-
-        num_os = loads(request.POST.get('num_os'))['num_os']
-
+        try:
+            num_os = loads(request.POST.get('num_os'))['num_os']
+        except:
+            pass
         num_os = 2121 #loads(request.POST.get('num_os'))['num_os'] # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
 
@@ -265,6 +263,14 @@ class A1FlexSis(View):
                                                                        'header': df.columns.to_list()})
 
 
+class A1FlexEditar(View):
+    @verify_user(tool='A1FlexEditar')
+    def post(self, request):
+        cell_edit = loads(request.POST.get('cell_edit'))
+
+        return HttpResponse('Cortes enviados e cadastrados!')
+
+
 class A1FlexReq(View):
     """
     Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências e o usuário pode criar
@@ -279,16 +285,6 @@ class A1FlexReq(View):
 
         dados = {'sistemas': sistemas}
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
-
-
-class A1FlexEditar(View):
-    @verify_user(tool='A1FlexEditar')
-    def get(self, request, sistema_id):
-        sistema = 1  # get_object_or_404(Sistema, pk=sistema_id)
-
-        sistema_a_exibir = {'sistema': sistema}
-
-        return render(request, 'flexibilidade/Flex_p2_control_editar.html', sistema_a_exibir)
 
 
 class A1FlexAtualizar(View):

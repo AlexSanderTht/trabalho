@@ -34,22 +34,20 @@
       </div>
     </div>
 
-    <div id = "plan_sis">
-        <div class="row mb-4" style="align-items: center">
-            <div class="col-lg-8 mx-auto text-center">
-                <div class="bg-white rounded-lg shadow-sm p-5">
-                    <form role="form" action="{% url 'sistemas' %}" method="POST" enctype="multipart/form-data" id="form">
-                        {% csrf_token %}
-                        <h2 for="item">  Selecione o Projeto (OS): </h2>
-                        <br>
-                        <select type="submit" id="num_os" name="os" class="form-control" onchange="env_os_ajax('{{ csrf_token }}')" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
-                            {% for num_os in list_os %}
-                                <option value={{ num_os }} >{{ num_os }}</option>
-                            {% endfor %}
-                        </select>
-                        <br>
-                    </form>
-                </div>
+    <div class="row mb-4" style="align-items: center">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="bg-white rounded-lg shadow-sm p-5">
+                <form role="form" action="{% url 'sistemas' %}" method="POST" enctype="multipart/form-data" id="form">
+                    {% csrf_token %}
+                    <h2 for="item">  Selecione o Projeto (OS): </h2>
+                    <br>
+                    <select type="submit" id="num_os" name="os" class="form-control" onchange="env_os_ajax('{{ csrf_token }}')" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
+                        {% for num_os in list_os %}
+                            <option value={{ num_os }} >{{ num_os }}</option>
+                        {% endfor %}
+                    </select>
+                    <br>
+                </form>
             </div>
         </div>
     </div>

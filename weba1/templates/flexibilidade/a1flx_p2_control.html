@@ -56,6 +56,15 @@
             var changed = function(instance, cell, x, y, value) {
                 var cellName = jexcel.getColumnNameFromId([x,y]);
                 console.log('New change on cell ' + cellName + ' to: ' + value + ' X: ' + x + ' Y: ' + y);
+                /*
+                $.ajax({
+                    type: "POST",
+                    url: 'editar/',
+                    dataType: 'json',
+                    data: {'cell_edit': JSON.stringify({'cell_edit': cellName, 'nw_val': value}),
+                           'csrfmiddlewaretoken': token},
+                });
+                */
             };
 
             $(`#plan_sis`).jexcel({

@@ -52,7 +52,7 @@ urlpatterns = [
     path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('os/', A1FlexSisOs.as_view(), name='sel_os'),
     path('os/sistemas/', A1FlexSis.as_view(), name='sistemas'),
-    path('editar/<int:sistema_id>/', A1FlexEditar.as_view(), name='editar'),
+    path('os/sistemas/editar/', A1FlexEditar.as_view(), name='editar'),
     path('atualizar/', A1FlexAtualizar.as_view(), name='atualizar'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     # PROPOSTA 03
