@@ -55,6 +55,8 @@ class Robodoc(ProgressTask):
         Caso verdadeiro altera os campos do greendocs.
     send_email : bool
         Caso verdadeiro envia email para a documentação com o report.
+    template : str
+        Nome do template que será utilizado para a verificação.
     """
     tool_name = 'Robodoc'
     tool_version = '2.13.0'
@@ -82,6 +84,10 @@ class Robodoc(ProgressTask):
             raise Exception(f'Erro 0: o tipo_item {self.tipo_item} não foi mapeado.')
         if not self.ambiente:
             raise Exception(f'Erro 1: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
+        if self.template:
+            query = models.TbTemplates.objects.filter(template_nome=self.template)
+            if not query:
+                raise Exception(f'Erro 2: {self.template} não está cadastrado na tabela de templates.')
         # Variáveis do celery.
         return self.run(*args, **kwargs)
 
@@ -109,7 +115,7 @@ class Robodoc(ProgressTask):
         url = f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
         request1 = get(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception(f'Erro 2: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 3: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
         #Verificar possíveis erros.
         arq = ospath.join(self.path, request1.json()['Arquivos'][0]['Nome_Arquivo'])
         url2 = f'https://{self.ambiente}/api/v2/files?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}'
@@ -123,17 +129,18 @@ class Robodoc(ProgressTask):
         Verifica os documentos que estão em pendência e faz o download.
 
         auto_check : bool
-            Opção para verificar automáticamente, caso True verifica os documentos me pendência.
+            Opção para verificar automáticamente. caso True verifica os documentos em pendência,
+            caso False verifica os documentos fornecidos.
 
         Raises
         ------
         Exception
-            Caso o greendocs demore para responder, ou a pasta informada não é um diretório.
+            Caso o greendocs demore para responder, ou a pasta informada não seja um diretório.
 
         Returns
         -------
         list_docs : list
-            Lista com contendo a tupla (caminho do arquivo, nome do arquivo).
+            Lista contendo a tupla (caminho do arquivo, nome do arquivo, ordem da observação).
 
         """
 
@@ -147,7 +154,7 @@ class Robodoc(ProgressTask):
                 request1 = get(f"https://{self.ambiente}", timeout=15,
                                auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             except:
-                raise Exception('Erro 3: Falha na conexão com o greendocs')
+                raise Exception('Erro 4: Falha na conexão com o greendocs')
             self.update_progress(1, 'Verifica se tem documentos em pendência.')
             if self.tipo_item == 30083:
                 # Westrock
@@ -194,7 +201,7 @@ class Robodoc(ProgressTask):
             elif ospath.isdir(self.path):
                 list_dir = [x for x in listdir(self.path)]
             else:
-                raise Exception('Erro 4: A pasta informada não é um diretório válido.')
+                raise Exception('Erro 5: A pasta informada não é um diretório válido.')
         #Prepara a lista de documentos para a etapa de verificação
         list_docs = []
         supported_ext = ('.xlsx', '.xls', '.dwg', '.DWG', '.docx', '.doc', '.pdf', '.zip')
@@ -251,14 +258,12 @@ class Robodoc(ProgressTask):
         -------
         greendocs_data : dict
             Dicionário contendo as informações do greendocs que serão comparadas com o documento.
-        nome_doc : str
-            Atualização do nome do documento.
-        os_doc : str
-            Número da OS que o documento está cadastrado.
+        meta : dixt
+            Meta dados para cadastro no banco.
         """
         key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
         if self.template:
-            # Busca no banco os campos que serão verificados caso u número do template tenha sido fornecido.
+            # Busca no banco os campos que serão verificados caso o número do template tenha sido fornecido.
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
@@ -287,7 +292,7 @@ class Robodoc(ProgressTask):
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
-                raise Exception(f'Erro 5: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+                raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
             response_doc = request1.json()
             request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -634,8 +639,8 @@ class Robodoc(ProgressTask):
 
         Returns
         -------
-        text_data : str
-            Texto obtido.
+        data_file : dict
+            Dicionário com os textos obtidos.
 
         """
         base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -704,7 +709,7 @@ class Robodoc(ProgressTask):
         request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if request1.reason != 'OK':
-            raise Exception(f'Erro 9: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            raise Exception(f'Erro 9: O status do documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
         response_doc = request1.json()
         key = 'Resumo_da_Critica'
         if self.tipo_item == 30024:
