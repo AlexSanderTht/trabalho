@@ -12,16 +12,27 @@ fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templa
 
 
 class TbTools(models.Model):
+    id = models.BigAutoField(primary_key=True)
     tool_name = models.CharField(max_length=10)
     tool_version = models.CharField(max_length=10)
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbtools'
+        managed = True
 
 class TbRegisters(models.Model):
+    id = models.BigAutoField(primary_key=True)
     tool_id = models.ForeignKey(TbTools, on_delete=models.CASCADE)
     register_date = models.DateField()
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbregisters'
+        managed = True
 
 class TbReports(models.Model):
+    id = models.BigAutoField(primary_key=True)
     register_id = models.ForeignKey(TbRegisters, on_delete=models.CASCADE)
     report_time = models.DateTimeField()
     report_duration = models.DurationField(null=True)
@@ -35,8 +46,13 @@ class TbReports(models.Model):
     report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=20)
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbreports'
+        managed = True
 
 class TbDocuments(models.Model):
+    id = models.BigAutoField(primary_key=True)
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
     document_ext = models.CharField(max_length=5)  # Extensão do documento
     document_name = models.CharField(max_length=25)  # Código do documento no greendocs
@@ -51,63 +67,104 @@ class TbDocuments(models.Model):
     document_time = models.DateTimeField()
     document_dtime = models.DurationField()  # Tempo total do documento
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbdocuments'
+        managed = True
 
 class TbErrors(models.Model):
+    id = models.BigAutoField(primary_key=True)
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
     error_desc = models.CharField(max_length=250)
     error_item = models.IntegerField()
     error_expected_value = models.CharField(max_length=100)
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tberrors'
+        managed = True
 
 class TbListDocStatus(models.Model):  # Armazena os status possíveis no documento
+    id = models.BigAutoField(primary_key=True)
     status_list_doc = models.CharField(max_length=50)
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tblistdocstatus'
+        managed = True
 
 class TbListDoc(models.Model):
+    id = models.BigAutoField(primary_key=True)
     list_doc_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)  # Recebe ID do documento acima
     list_doc_gr = models.CharField(max_length=15)  # GR do documento na revisão em questão
     list_doc_path = models.CharField(max_length=250)  # Pasta que não apaga.
     list_doc_date = models.DateField()  # Data da gr
     list_doc_auth = models.CharField(max_length=50)  # Author do documento
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tblistdoc'
+        managed = True
 
 class TbTipoItem(models.Model):
     """
     CLasse que cria a tabela dos tipos_item disponíveis
     """
+    id = models.BigAutoField(primary_key=True)
     desc = models.CharField(max_length=50)  # Descrição para os comboboxes
     num = models.IntegerField()  # Cria os números do tipo item para URL
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbtipoitem'
+        managed = True
 
 class TbDisciplina(models.Model):
     """
     Essa classe permite a criação de uma tabela que relaciona as disciplinas com os aprovadores.
     """
+    id = models.BigAutoField(primary_key=True)
     disciplina_pt = models.CharField(max_length=50)
     disciplina_en = models.CharField(max_length=50)
     aprovador = models.CharField(max_length=50)
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbdisciplina'
+        managed = True
 
 class TbFinalidades(models.Model):
     """
     Armazena a correspondência entre finalidades da andritz para as da A1
     """
+    id = models.BigAutoField(primary_key=True)
     andritz = models.CharField(max_length=50)
     a1 = models.CharField(max_length=50)
+
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbfinalidades'
+        managed = True
 
 
 class TbChaves(models.Model):
     """
     Tabela que armazena as chaves em função das tags
     """
+    id = models.BigAutoField(primary_key=True)
     conj = models.CharField(max_length=50)
     bomb = models.CharField(max_length=50)
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbchaves'
+        managed = True
 
 class TbHistory(models.Model):
     """
     Armazena o histórico de documentos com suas respectivas propriedades.
     """
+    id = models.BigAutoField(primary_key=True)
     history_document_name = models.CharField(max_length=25)  # Código da A1 para documentos.
     history_document_act = models.CharField(max_length=50)  # Atividade do documento.
     history_document_rev = models.CharField(max_length=7)   #  Revisão cadastrada do documento
@@ -116,11 +173,16 @@ class TbHistory(models.Model):
     history_document_type = models.CharField(max_length=50)   #  Tipo do documento cadastrado no greendocs
     history_date = models.DateField()
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbhistory'
+        managed = True
 
 class TbTemplates(models.Model):
     """
     Tabela para armazenamento dos templates de projetos, em função da PS e do Ambiente
     """
+    id = models.BigAutoField(primary_key=True)
     template_ambiente = models.CharField(max_length=50)  # Ambiente de cadastro, pode ser nome, depois relaciona
     template_os = models.CharField(max_length=10)  # Os do documento em questão, após migração linkar com ID_OS
     template_path = models.ImageField(upload_to=fs)  # Caminho do template em formato JPEG no servidor
@@ -130,11 +192,16 @@ class TbTemplates(models.Model):
     template_data = models.DateField()  # Data de cadastro
     template_disc = models.CharField(max_length=50)  # Disciplina do template cadastrado
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbtemplates'
+        managed = True
 
 class TbCrops(models.Model):
     """
     Armazena o corte do template em questão, com as posições e a propriedade
     """
+    id = models.BigAutoField(primary_key=True)
     crop_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
     crop_atributo = models.CharField(max_length=50)  # Atributo daquele campo em questão
     crop_x1 = models.IntegerField()  # Posição inicial em X (Horizontal) do corte
@@ -142,23 +209,38 @@ class TbCrops(models.Model):
     crop_y1 = models.IntegerField()  # Posição inicial em Y (Vertical) do corte
     crop_y2 = models.IntegerField()  # Posição final em Y (Vertical) do corte
 
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbcrops'
+        managed = True
 
 class TbCells(models.Model):
     """
     Tabela para armazenamento de posição das células das planilhas em função dos atributos
     """
+    id = models.BigAutoField(primary_key=True)
     cells_id = models.ForeignKey(TbTemplates, on_delete=models.CASCADE)
     cells_atributo = models.CharField(max_length=50)  # Atributo daquele campo em questão
     cells_plan = models.CharField(max_length=250)  # caminho da planilha em questão, que foi mapeada
     cells_cel = models.CharField(max_length=10)  # Posição da célula com o atributo destacado
 
-
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbcells'
+        managed = True
+    
 class TbProjects(models.Model):
     """
     Tabela que armazena os projetos e seus respectivos números
     """
+    id = models.BigAutoField(primary_key=True)
     projeto_nome = models.CharField(max_length=50)  # Nome do projeto. Ex: WestRock né
     projeto_cod = models.IntegerField()  # Código do projeto. Ex: 30084
+    
+    class Meta:
+        app_label = 'documentacao'
+        db_table = 'documentacao_tbprojects'
+        managed = True
 
 
 class TbGreenDocs(models.Model):
@@ -176,5 +258,5 @@ class TbGreenDocs(models.Model):
 
     class Meta:
         app_label = 'a1hub'
-        managed = False
+        managed = True
         db_table = 'tb_greendocs'
