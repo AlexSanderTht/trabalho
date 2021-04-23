@@ -358,19 +358,33 @@ class Flexibilidade:
 
         list_pipe_flex = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=self.os_id)
         Q = list_pipe_flex.values("tb_pf_id_sf__tb_sf_id", "tb_pf_id_sf__tb_sf_name", "tb_pf_tag_flex", "tb_pf_design_temperature",
-                                  "tb_pf_id_pp__tb_pp_ref", "tb_pf_design_pressure", "tb_pf_operation_temperature",'tb_pf_operation_pressure'
+                                  "tb_pf_id_pp__tb_pp_ref", "tb_pf_design_pressure", "tb_pf_operation_temperature",'tb_pf_operation_pressure',
                                   "tb_pf_test_pressure", "tb_pf_remark")
 
-        dict_rename = {"tb_pf_id_sf__tb_sf_id":'id_sys_flex', "tb_pf_id_sf__tb_sf_name": "Sistema_flex",
-                       "tb_pf_tag_flex": "TAG_FLEX", "tb_pf_design_temperature": "Temperatura_design",
-                        "tb_pf_id_pp__tb_pp_ref": "TAG_PIPE",
+        dict_rename = {"tb_pf_id_sf__tb_sf_id":'id_sys_flex', "tb_pf_id_sf__tb_sf_name": "sistema_flex",
+                       "tb_pf_tag_flex": "tag_flex", "tb_pf_design_temperature": "Temperatura_design",
+                        "tb_pf_id_pp__tb_pp_ref": "tag_pipe",
                        "tb_pf_design_pressure": "Pressao_design", "tb_pf_operation_temperature": "Temperatura_operacao",
                        "tb_pf_operation_pressure": "Pressao_operacao", "tb_pf_test_pressure": "Pressao_teste",
                        "tb_pf_remark": "Remark"}
 
         df = pd.DataFrame.from_records(Q)
         df = df.rename(columns=dict_rename)
-        df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
+        status_filter = TbSystemFlexTime.objects.filter(tb_sft_id_sf__tb_sf_id__in=df['id_sys_flex'])
+        Q_status_filter = status_filter.values('tb_sft_id_sf__tb_sf_id','tb_sft_id_sf__tb_sf_name', 'tb_sft_id_st__tb_st_work_status',
+                                               'tb_sft_time_update')
+        dict_rename_2 = {'tb_sft_id_sf__tb_sf_id':'id_sys_flex', 'tb_sft_id_sf__tb_sf_name':'sys_flex', 'tb_sft_id_st__tb_st_work_status': 'status',
+                                               'tb_sft_time_update': 'time_update'}
+
+        df2 = pd.DataFrame.from_records(Q_status_filter)
+        df2 = df2.rename(columns=dict_rename_2)
+        df2.sort_values(["sys_flex", "time_update"])
+        df2 = df2.drop_duplicates('sys_flex', keep='last')
+        #data_flex = pd.concat([df, df2], axis=1, join='inner')
+        data_flex = df.set_index('id_sys_flex').join(df2.set_index('id_sys_flex'), how='right')
+        data_flex.sort_values('sistema_flex')
+        #df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
+
         return df
 
     def get_list_status(self):
@@ -679,6 +693,8 @@ class SysFlexCtrl:
             return True
         elif last_status == 'Tubulação ajustada (F4)':
             rev_sys = self.sys_flex.tb_sf_rev + 1
+
+            list_pipe_flex = TbPipeFlex.objects.filter(tb_pf_id_sf=self.sys_flex)
             self.sys_flex = TbSystemFlex(tb_sf_name=self.sys_flex.tb_sf_name, tb_sf_id_so=self.sys_flex.tb_sf_id_so,
                                          tb_sf_rev=rev_sys)
             self.sys_flex.save()

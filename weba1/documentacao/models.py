@@ -13,7 +13,7 @@ fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templa
 
 class TbTools(models.Model):
     id = models.BigAutoField(primary_key=True)
-    tool_name = models.CharField(max_length=10)
+    tool_name = models.CharField(max_length=50)
     tool_version = models.CharField(max_length=10)
 
     class Meta:

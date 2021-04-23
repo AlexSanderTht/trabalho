@@ -60,7 +60,7 @@ class Manual(View):
 
 
 class Test(View):
-    @verify_user()
+    #@verify_user()
     def get(self, request):
         #flex = Flexibilidade(2121)
         #intranet_to_hub_os()
