@@ -9,6 +9,8 @@ class CheckerRouter:
             return 'a1hub_db'
         elif model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
+        elif model._meta.app_label == 'documentacao':
+            return 'default'
         return 'default'
 
     def db_for_write(self, model, **hints):
@@ -20,6 +22,8 @@ class CheckerRouter:
             return 'a1hub_db'
         if model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
+        elif model._meta.app_label == 'documentacao':
+            return 'default'
         return 'default'
 
     def allow_relation(self, obj1, obj2, **hints):
@@ -39,6 +43,8 @@ class CheckerRouter:
             return True
         elif 'flexibilidade' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
+        elif 'documentacao' not in [obj1._meta.app_label, obj2._meta.app_label]:
+            return True
         return False
 
     def allow_migrate(self, db, app_label, model_name=None, **hints):
@@ -50,4 +56,6 @@ class CheckerRouter:
             return db == 'a1hub_db'
         elif app_label == 'flexibilidade':
             return db == 'a1flx_db'
+        elif app_label == 'documentacao':
+            return 'default'
         return None

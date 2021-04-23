@@ -92,19 +92,13 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_django_ctrl',
+        'USER': 'root',
+        'PASSWORD': 'DLj5uA8qd!',
+        'HOST': '10.9.8.71',
+        'PORT': '3306',
     },
-
-    #'default': {
-    #    'ENGINE': 'django.db.backends.mysql',
-    #    'NAME': 'db_django_ctrl',
-    #    'USER': 'root',
-    #    'PASSWORD': 'DLj5uA8qd!',
-    #    'HOST': '10.9.8.71',
-    #    'PORT': '3306',
-    #},
-
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1flx',
@@ -113,7 +107,6 @@ DATABASES = {
         'HOST': '10.9.8.71',
         'PORT': '3306',
     },
-
     'a1hub_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1hub',
@@ -195,6 +188,8 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_BACKEND = 'django-db'
 CELERY_TIMEZONE = timezone('America/Sao_Paulo')
+#CELERY_TIMEZONE = 'UTC'
+#CELERY_ENABLE_UTC = True
 CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
 
 CELERY_BEAT_SCHEDULE = {
@@ -205,11 +200,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     'cg_to_per': {
         'task': 'a1hub.intranet_to_hub_cg',
-        'schedule': crontab(minute=33, hour=17),
+        'schedule': crontab(minute=0, hour=3, day_of_week=1),
     },
     'os_to_so': {
         'task': 'a1hub.intranet_to_hub_os',
-        'schedule':  crontab(minute=34, hour=17),
+        'schedule':  crontab(minute=0, hour=3, day_of_week=1),
     },
     'test-auto-bar': {
         'task': 'a1hub.task_test.go_to_sleep',
@@ -224,7 +219,7 @@ CELERY_BEAT_SCHEDULE = {
     'robodoc-auto-check': {
         'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
-        'args': (('robodoc', 'A1 teste', 'sea'),),
+        'args': (('robodoc', 'A1 teste', 'sea'), True),
         'kwargs': {'tipo_item': 30024},
         'options': {'time_limit': 960, 'expires': 960}
     },

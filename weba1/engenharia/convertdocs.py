@@ -101,8 +101,8 @@ def pdf_merge(self, path):
     for pdf in list_dir:  # Varre pdf por pdf e insere no book
         if '.pdf' in pdf:
             pdf_reader = PdfFileReader(ospath.join(path, pdf), strict=False)
-            if input.isEncrypted:
-                input.decrypt('')
+            if pdf_reader.isEncrypted:
+                pdf_reader.decrypt('')
             for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
                 book.addPage(pdf_reader.getPage(page))
         c+=1

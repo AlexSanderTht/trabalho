@@ -1,3 +1,5 @@
+{% load poll_extras %}
+{% verify_tool as user_info %}
 <div class="nav">
     <div class="sb-sidenav-menu-heading" style="height: 5px">área</div>
     <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
@@ -7,8 +9,12 @@
     </a>
     <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
-            <a class="nav-link" href="/app/geral/a1rev/">A1RevExcel</a>
-            <a class="nav-link" href="/app/geral/a1revpdf/">A1RevPDF</a>
+            {% if user_info.A1RevExcel %}
+                <a class="nav-link" href="/app/geral/a1rev/">A1RevExcel</a>
+            {% endif %}
+            {% if user_info.A1RevPdf %}
+                <a class="nav-link" href="/app/geral/a1revpdf/">A1RevPDF</a>
+            {% endif %}
         </nav>
     </div>
 </div>
@@ -23,10 +29,18 @@
     </a>
     <div class="collapse" id="collapseEngenharia" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
-            <a class="nav-link" href="/app/engenharia/a1list/">A1Listas</a>
-            <a class="nav-link" href="/app/engenharia/a1mat_list/">A1MatList</a>
-            <a class="nav-link" href="/app/engenharia/a1tip/">A1Tip</a>
-            <a class="nav-link" href="/app/engenharia/convert_docs/">ConvertDoc</a>
+            {% if user_info.A1Listas %}
+                <a class="nav-link" href="/app/engenharia/a1list/">A1Listas</a>
+            {% endif %}
+            {% if user_info.A1MatList %}
+                <a class="nav-link" href="/app/engenharia/a1mat_list/">A1MatList</a>
+            {% endif %}
+            {% if user_info.A1Tip %}
+                <a class="nav-link" href="/app/engenharia/a1tip/">A1Tip</a>
+            {% endif %}
+            {% if user_info.ConvertDocs %}
+                <a class="nav-link" href="/app/engenharia/convert_docs/">ConvertDoc</a>
+            {% endif %}
         </nav>
     </div>
 </div>
@@ -40,7 +54,9 @@
     </a>
     <div class="collapse" id="collapseEletrica" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
-            <a class="nav-link" href="/app/eletrica/a1pro/">A1Pro</a>
+            {% if user_info.A1Pro %}
+                <a class="nav-link" href="/app/eletrica/a1pro/">A1Pro</a>
+            {% endif %}
         </nav>
     </div>
 </div>
@@ -63,13 +79,27 @@
                 </a>
                 <div class="collapse" id="collapseFlx01" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
                     <nav class="sb-sidenav-menu-nested nav">
-                        <a class="nav-link" href="/app/flexibilidade/vao/">Cálculos de Vãos</a>
-                        <a class="nav-link" href="/app/flexibilidade/lira/">Cálculos de Liras</a>
-                        <a class="nav-link" href="/app/flexibilidade/rigidez/">Cálculos de Rigidez</a>
-                        <a class="nav-link" href="/app/flexibilidade/dil/">Cálculos de Dilatação</a>
-                        <a class="nav-link" href="/app/flexibilidade/sup/">Cálculos de Suporte</a>
-                        <a class="nav-link" href="/app/flexibilidade/vaso/">Cálculos de Vasos</a>
-                        <a class="nav-link" href="/app/flexibilidade/vasoext/">Cálculos de Vasos Ext</a>
+                        {% if user_info.A1FlexVao %}
+                            <a class="nav-link" href="/app/flexibilidade/vao/">Cálculos de Vãos</a>
+                        {% endif %}
+                        {% if user_info.A1FlexLira %}
+                            <a class="nav-link" href="/app/flexibilidade/lira/">Cálculos de Liras</a>
+                        {% endif %}
+                        {% if user_info.A1FlexRigidez %}
+                            <a class="nav-link" href="/app/flexibilidade/rigidez/">Cálculos de Rigidez</a>
+                        {% endif %}
+                        {% if user_info.A1FlexDil %}
+                            <a class="nav-link" href="/app/flexibilidade/dil/">Cálculos de Dilatação</a>
+                        {% endif %}
+                        {% if user_info.A1FlexSup %}
+                            <a class="nav-link" href="/app/flexibilidade/sup/">Cálculos de Suporte</a>
+                        {% endif %}
+                        {% if user_info.A1FlexVaso %}
+                            <a class="nav-link" href="/app/flexibilidade/vaso/">Cálculos de Vasos</a>
+                        {% endif %}
+                        {% if user_info.A1FlexVasoExt %}
+                            <a class="nav-link" href="/app/flexibilidade/vasoext/">Cálculos de Vasos Ext</a>
+                        {% endif %}
                     </nav>
                 </div>
             </div>
@@ -82,9 +112,15 @@
                 </a>
                 <div class="collapse" id="collapseFlx02" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
                     <nav class="sb-sidenav-menu-nested nav">
-                        <a class="nav-link" href="/app/flexibilidade/os/">Controle de Sistemas</a>
-                        <a class="nav-link" href="/app/flexibilidade/requisicao/">Requisições</a>
-                        <a class="nav-link" href="/app/flexibilidade/flxdash/">Dashboards Flex</a>
+                        {% if user_info.A1FlexSis %}
+                            <a class="nav-link" href="/app/flexibilidade/os/">Controle de Sistemas</a>
+                        {% endif %}
+                        {% if user_info.A1FlexReq %}
+                            <a class="nav-link" href="/app/flexibilidade/requisicao/">Requisições</a>
+                        {% endif %}
+                        {% if user_info.A1FlexDash %}
+                            <a class="nav-link" href="/app/flexibilidade/flxdash/">Dashboards Flex</a>
+                        {% endif %}
                     </nav>
                 </div>
             </div>
@@ -97,10 +133,18 @@
                 </a>
                 <div class="collapse" id="collapseFlx03" aria-labelledby="headingOne" data-parent="#collapseFlexibilidade">
                     <nav class="sb-sidenav-menu-nested nav">
-                        <a class="nav-link" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Sistemas</a>
-                        <a class="nav-link" href="/app/flexibilidade/PesquisarLinhas/">Pesquisar Sistemas Por Linha</a>
-                        <a class="nav-link" href="/app/flexibilidade/PesquisarSuportes/">Pesquisar Sistemas Por Suportes</a>
-                        <a class="nav-link" href="/app/flexibilidade/UploadModelo/">Upload Sistema</a>
+                        {% if user_info.A1FlexPesquisarSistemas %}
+                            <a class="nav-link" href="/app/flexibilidade/PesquisarSistemas/">Pesquisar Sistemas</a>
+                        {% endif %}
+                        {% if user_info.A1FlexPesquisarLinhas %}
+                            <a class="nav-link" href="/app/flexibilidade/PesquisarLinhas/">Pesquisar Sistemas Por Linha</a>
+                        {% endif %}
+                        {% if user_info.A1FlexPesquisarSuportes %}
+                            <a class="nav-link" href="/app/flexibilidade/PesquisarSuportes/">Pesquisar Sistemas Por Suportes</a>
+                        {% endif %}
+                        {% if user_info.A1FlexUploadModelo %}
+                            <a class="nav-link" href="/app/flexibilidade/UploadModelo/">Upload Sistema</a>
+                        {% endif %}
                         <!-- Comentar por enquanto, acredito que as outras telas redirecionam para as demais
                         <a class="nav-link" href="/app/flexiblidade/DetalhesSistema">Detalhes do Sistema</a>
                         <a class="nav-link" href="/app/flexiblidade/MostrarModelo3D">Mostrar Modelo</a>
@@ -121,11 +165,21 @@
     </a>
     <div class="collapse" id="collapseDocumentacao" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
-            <a class="nav-link" href="/app/documentacao/listdoc/">ListDoc</a>
-            <a class="nav-link" href="/app/documentacao/listdoc_dashboard/">ListDoc DashBoards</a>
-            <a class="nav-link" href="/app/documentacao/robodoc/">RoboDoc</a>
-            <a class="nav-link" href="/app/documentacao/robodoc_dashboard/">RoboDoc DashBoards</a>
-            <a class="nav-link" href="/app/documentacao/templates_up/">Templates</a>
+            {% if user_info.A1ListDoc %}
+                <a class="nav-link" href="/app/documentacao/listdoc/">ListDoc</a>
+            {% endif %}
+            {% if user_info.A1ListDocDash %}
+                <a class="nav-link" href="/app/documentacao/listdoc_dashboard/">ListDoc DashBoards</a>
+            {% endif %}
+            {% if user_info.RoboDoc %}
+                <a class="nav-link" href="/app/documentacao/robodoc/">RoboDoc</a>
+            {% endif %}
+            {% if user_info.RobodocDash %}
+                <a class="nav-link" href="/app/documentacao/robodoc_dashboard/">RoboDoc DashBoards</a>
+            {% endif %}
+            {% if user_info.A1Templates %}
+                <a class="nav-link" href="/app/documentacao/templates_up/">Templates</a>
+            {% endif %}
          </nav>
     </div>
 </div>
@@ -139,8 +193,12 @@
     </a>
     <div class="collapse" id="collapsehub" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
         <nav class="sb-sidenav-menu-nested nav">
-            <a class="nav-link" href="/app/a1hub/hub_workload/">Lançar Workload</a>
-            <a class="nav-link" href="/app/a1hub/hub_dash/">Dashboard Workload</a>
+            {% if user_info.A1HubWorkload %}
+                <a class="nav-link" href="/app/a1hub/hub_workload/">Lançar Workload</a>
+            {% endif %}
+            {% if user_info.A1HubDash %}
+                <a class="nav-link" href="/app/a1hub/hub_dash/">Dashboard Workload</a>
+            {% endif %}
          </nav>
     </div>
 </div>

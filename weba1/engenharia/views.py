@@ -36,11 +36,11 @@ class A1MatList(View):
 
 
 class A1List(View):
-    @verify_user(tool='A1List')
+    @verify_user(tool='A1Listas')
     def get(self, request):
         return render(request, 'engenharia/a1list.html')
 
-    @verify_user(tool='A1List')
+    @verify_user(tool='A1Listas')
     def post(self, request):
         file1 = upload(request.FILES.get('template'))
         file2 = upload(request.FILES.get('query'))
