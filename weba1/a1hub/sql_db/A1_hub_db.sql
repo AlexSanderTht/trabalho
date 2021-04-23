@@ -189,10 +189,10 @@ CREATE TABLE IF NOT EXISTS  tb_system_flex_time(
 
 CREATE TABLE IF NOT EXISTS tb_status_pendency_flex(
     tb_spf_id INT NOT NULL AUTO_INCREMENT,
-    tb_spf_nome VARCHAR(50),
+    tb_spf_name VARCHAR(50),
     tb_spf_desc VARCHAR(500),
     PRIMARY KEY(tb_spf_id),
-    UNIQUE KEY(tb_spf_nome)
+    UNIQUE KEY(tb_spf_name)
 );
 
 CREATE TABLE IF NOT EXISTS tb_pendency_flex(
