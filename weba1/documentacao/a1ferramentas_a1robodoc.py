@@ -655,22 +655,19 @@ class Robodoc(ProgressTask):
             file = copyfile(file, file.replace(file[-4:], 'bk' + file[-4:]))
             zip_file = dwg_to_pdf(file)
             file = ospath.join(zip_file.replace('.zip', ''), ospath.basename(file).replace(file[-4:], ".pdf"))
-        elif '.doc' in file:
-            # Converte doc e docx em xlsx.
-            file = copyfile(file, file.replace(file[-5:], '.zip'))
-            path = file.replace('.zip', '')
-            mkdir(path)
-            with ZipFile(file) as myzip:
-                myzip.extractall(path)
-            file = path
-            for sub in ('word', 'embeddings', 'Microsoft_Excel_Worksheet.xlsx'):
-                if sub in listdir(file):
-                    file = ospath.join(file, sub)
+        elif '.docx' in file:
+            # Converte doc e docx em pdf.
+            file = copyfile(file, file.replace('.docx', '_bk.docx'))
+            word = Dispatch('Word.Application')
+            doc = word.Documents.Open(file)
+            file = file.replace('.docx', '.pdf')
+            doc.SaveAs(file, FileFormat=17)
+            doc.Close()
         # Obtém os dados
-        if '.xls' in file:
+        if '.xlsx' in file:
             # Dados do xlsx, xls.
             cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
-            file = copyfile(file, file.replace('.xls', 'bk.xls'))
+            file = copyfile(file, file.replace('.xlsx', 'bk.xlsx'))
             pyxl_wb = load_workbook(file)
             data_file = {}
             for cell in cells:
