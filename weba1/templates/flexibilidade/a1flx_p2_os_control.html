@@ -1,0 +1,72 @@
+{% extends '../base.html' %}
+<!DOCTYPE html>
+<html>
+{% load static %}
+{% block head %}
+<title>Tela de Controle</title>
+{% endblock %}
+{% block help %}
+    <h7>Drop List <strong>"Selecionar OS"</strong>> Escolha a OS para visualizar a planilha de controle para aquela OS</h7>
+    <br><br>
+
+{% endblock %}
+{% block main %}
+
+    <link href="https://cdn.alloyui.com/3.1.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+
+    <style>
+    div.scroll {
+                margin: 4px, 4px;
+                padding: 4px;
+                background-color: #08c708;
+                width: 300px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                white-space: nowrap;
+            }
+    </style>
+
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4"><b>Tela de Seleção de Projeto de Flexibilidade</b></h1>
+      </div>
+    </div>
+
+    <div class="row mb-4" style="align-items: center">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="bg-white rounded-lg shadow-sm p-5">
+                <form role="form" action="{% url 'sistemas' %}" method="POST" enctype="multipart/form-data" id="form">
+                    {% csrf_token %}
+                    <h2 for="item">  Selecione o Projeto (OS): </h2>
+                    <br>
+                    <select type="submit" id="num_os" name="os" class="form-control" onchange="env_os_ajax('{{ csrf_token }}')" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
+                        {% for num_os in list_os %}
+                            <option value={{ num_os }} >{{ num_os }}</option>
+                        {% endfor %}
+                    </select>
+                    <br>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function env_os_ajax(token){
+            let os = document.getElementById('num_os').value;
+            console.log(os);
+            console.log(token);
+            $.ajax({
+                type: "POST",
+                url: 'sistemas/',
+                dataType: 'json',
+                data: {'num_os': JSON.stringify({'num_os': os}),
+                       'csrfmiddlewaretoken': token},
+                success: document.location.href = 'sistemas/'
+            });
+        }
+
+    </script>
+
+{% endblock %}

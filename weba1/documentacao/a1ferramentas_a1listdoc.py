@@ -18,19 +18,14 @@ from zipfile import ZipFile
 from datetime import date, timedelta, datetime
 from time import strftime, sleep
 from pytz import timezone as tmz
-import smtplib#ssl #Permite envio automágico de emails
-#from email import encoders
-from email.mime.multipart import MIMEMultipart
-from email.mime.base import MIMEBase
-from email.mime.text import MIMEText
-from email import encoders
+
 from shutil import move
 from celery_progress.backend import ProgressRecorder #Permite emular a barra de progresso
 from django.utils import timezone
 from celery import shared_task
 
 from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update_report, cons_week_err
-from a1hub.utils import ProgressTask
+from a1hub.utils import ProgressTask, env_mail
 
 versao = "ListDoc v2.9.1 - WEB"
 env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
@@ -518,7 +513,7 @@ class A1FerListDoc(ProgressTask):
             emails.append("documentos@a1.ind.br")
             
             emails.append(self.email)
-            env_mail(emails,subject,texto) #Envia o e-mail aos destinatários
+            env_mail(emails,subject,texto, env_email=email, versao=versao) #Envia o e-mail aos destinatários
     
     def mail_reports(self,report_path):
         """
@@ -558,7 +553,7 @@ class A1FerListDoc(ProgressTask):
             tx += rem
         
         tx += f"{nl}{self.bar}{nl}E-mail automático enviado pela ferramenta A1_{versao}"
-        env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path)
+        env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path, fer_mail=email, versao=versao)
     
     def upload_lds(self): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
         """
@@ -1473,45 +1468,7 @@ class A1FerListDoc(ProgressTask):
             txt.write(f'\n{line}\n')
         txt.close()
 
-def env_mail(emails, subject, texto, path=None):
-    """
-    Envia e-mail utilizando os seguintes argumentos:
-    1. emails: São os endereços de e-mail dos receptores;
-    2. subject: Assunto do e-mail, string de linha única;
-    3. texto: Texto da mensagem que deseja ser disparada no email;
-    4. path: Caminho onde estão os arquivos para upload, o padrão é None.
-    """
-    port = 25  # Porta de envio dos emails automágicos
-    smtp_server = "smtp.a1.ind.br"  # Servidor A1
-    # Cria uma mensagem com várias partes, assunto, etc...
-    message = MIMEMultipart()
-    message["From"] = env_email
-    message["To"] = ", ".join(emails)  # Cria lista de e-mails separada por vírgulas
-    message["Subject"] = subject
-    message["Organization"] = "A1 Engenharia"
-    message["Auto-Submitted"] = "yes"
-    message["X-Auto-Response-Suppress"] = "OOF, DR, NDR, RN, NRN"
-    message["Procedence"] = "bulk"
-    message["X-A1-App"] = versao
-    message.attach(MIMEText(texto, "plain"))  # Anexa a mensagem ao e-mail
 
-    if path:
-        arqs = listdir(path)
-        arqs.sort()
-        for arq in arqs:
-            if 'Lista_Doc_' in arq or '.txt' in arq:
-                arqi = ospath.join(path, arq)
-                part = MIMEBase('application', "octet-stream")
-                with open(arqi, 'rb') as file:
-                    part.set_payload(file.read())
-                encoders.encode_base64(part)  # Codifica o arquivo para base 64
-                part.add_header('Content-Disposition', f'attachment; filename={arq}')  # Anexa no cabeçalho
-                message.attach(part)  # Anexa o documento ao email
-
-    # context = ssl.create_default_context()
-    corpo = message.as_string()
-    with smtplib.SMTP(smtp_server, port) as server:
-        server.sendmail(env_email, emails, corpo.encode("utf-8"))
 
 @shared_task(bind=True, base=A1FerListDoc, name='a1_fer_list_doc.gera_LD')
 def task_gera_ld(self, *args, **kwargs):
@@ -1577,4 +1534,4 @@ def week_report(self):
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess)
+    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess, fer_mail=email, versao=versao)

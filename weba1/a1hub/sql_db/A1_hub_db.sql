@@ -187,28 +187,42 @@ CREATE TABLE IF NOT EXISTS  tb_system_flex_time(
 	FOREIGN KEY (tb_sft_id_sf) REFERENCES tb_system_flex(tb_sf_id)
 );
 
+CREATE TABLE IF NOT EXISTS tb_status_pendency_flex(
+    tb_spf_id INT NOT NULL AUTO_INCREMENT,
+    tb_spf_name VARCHAR(50),
+    tb_spf_desc VARCHAR(500),
+    PRIMARY KEY(tb_spf_id),
+    UNIQUE KEY(tb_spf_name)
+);
 
 CREATE TABLE IF NOT EXISTS tb_pendency_flex(
     tb_pdf_id INT NOT NULL AUTO_INCREMENT,
     tb_pdf_id_sf INT NOT NULL,
-    tb_pdf_path_iso INT NOT NULL,
-    tb_pdf_path_pd2 INT NOT NULL,
-    tb_pdf_status BOOL NOT NULL,
+    tb_pdf_id_spf INT NOT NULL,
+    tb_pdf_path_iso VARCHAR(1024) NOT NULL,
+    tb_pdf_path_pd2 VARCHAR(1024) NOT NULL,
+    tb_pdf_demand ENUM('TUBULAÇÃO', 'FLEXIBILIDADE', 'SUPORTAÇÃO', 'EQUIPAMENTOS', 'CLIENTE') NOT NULL,
     PRIMARY KEY (tb_pdf_id),
     FOREIGN KEY (tb_pdf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
+    FOREIGN KEY (tb_pdf_id_spf) REFERENCES tb_status_pendency_flex(tb_spf_id),
     UNIQUE KEY (tb_pdf_id_sf)
 );
 
 CREATE TABLE IF NOT EXISTS tb_pendency_flex_logs(
-    tb_pdf_log_id INT NOT NULL,
+    tb_pdf_log_id INT NOT NULL AUTO_INCREMENT,
     tb_pdf_log_id_pdf INT NOT NULL,
-    tb_pdf_log_id_pdf_log INT,
-    tb_pdf_log_id_per INT NOT NULL,
-    tb_pdf_log_time DATETIME NOT NULL,
-    tb_pdf_log_obs TEXT,
+    tb_pdf_log_id_per_request INT NOT NULL,
+    tb_pdf_log_time_request DATETIME NOT NULL,
+    tb_pdf_log_obs_request TEXT,
+    tb_pdf_log_id_per_solver INT ,
+    tb_pdf_log_time_solver DATETIME ,
+    tb_pdf_log_obs_solver TEXT,
+    tb_pdf_log_obs_rev_log INT,
     PRIMARY KEY (tb_pdf_log_id),
     FOREIGN KEY (tb_pdf_log_id_pdf) REFERENCES tb_pendency_flex(tb_pdf_id),
-    FOREIGN KEY (tb_pdf_log_id_per) REFERENCES tb_person(tb_per_id)
+    FOREIGN KEY (tb_pdf_log_id_per_request) REFERENCES tb_person(tb_per_id),
+    FOREIGN KEY (tb_pdf_log_id_per_solver) REFERENCES tb_person(tb_per_id),
+    UNIQUE KEY (tb_pdf_log_id_pdf, tb_pdf_log_obs_rev_log)
 );
 
 CREATE TABLE IF NOT EXISTS tb_greendocs(
@@ -329,7 +343,7 @@ CREATE TABLE IF NOT EXISTS  tb_tool(
 	tb_tool_desc VARCHAR(500) NOT NULL,
 	PRIMARY KEY(tb_tool_id),
 	UNIQUE KEY(tb_tool_name)
-	);
+);
 
 CREATE TABLE IF NOT EXISTS  tb_access(
 	tb_acc_id INT NOT NULL AUTO_INCREMENT,

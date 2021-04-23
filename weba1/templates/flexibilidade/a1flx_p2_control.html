@@ -6,21 +6,8 @@
 <title>Tela de Controle</title>
 {% endblock %}
 {% block help %}
-    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+    <h7><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h7>
     <br><br>
-    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
-    <br><br>
-    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
-    <br><br>
-    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
-    <br><br>
-    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
-    <br><br>
-    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
-    <br><br>
-    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
-    <br><br>
-    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
 
@@ -47,7 +34,7 @@
 
     <div class="row mb-4">
       <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Tela de Controle de Flexibilidade OS: {{ os|safe }}</b></h1>
+        <h1 class="display-4"><b>Tela de Controle de Flexibilidade: {{ os|safe }}</b></h1>
       </div>
     </div>
 
@@ -62,7 +49,6 @@
         let dict_plans = {{ sis|safe }};
         let header = {{ header|safe }};
         let plans = Object.keys(dict_plans);
-
         for (p in plans){
 
             let widths = [130, 90, 100, 60, 90, 100, 80, 350, 40, 55, 55, 55, 55, 55, 55, 40, 40, 45, 450, 90, 100, 100, 100, 100, 100];
@@ -70,6 +56,15 @@
             var changed = function(instance, cell, x, y, value) {
                 var cellName = jexcel.getColumnNameFromId([x,y]);
                 console.log('New change on cell ' + cellName + ' to: ' + value + ' X: ' + x + ' Y: ' + y);
+                /*
+                $.ajax({
+                    type: "POST",
+                    url: 'editar/',
+                    dataType: 'json',
+                    data: {'cell_edit': JSON.stringify({'cell_edit': cellName, 'nw_val': value}),
+                           'csrfmiddlewaretoken': token},
+                });
+                */
             };
 
             $(`#plan_sis`).jexcel({
@@ -83,7 +78,21 @@
                 tableWidth: '88vw',
                 allowInsertRow: false,
                 allowManualInsertRow: false,
+                filters: true,
+                license: 'NDc4ZDc3NWJiNjIzNzU4MTVmNjA4MjdlYjk1MjlmZDZiYzk4MWM3ZmM2OTdiZDczOWQ2MGRkZjdhNTc4ODExNmMyMDZkZDIwNzExYzJmM2EwOTBiYWUxM2M0NGY1YzNiZmVmZTY1OGY5OWI2ZDg2NDMyNjgwOTFhZGQ2MzVlYmEsZXlKdVlXMWxJam9pY0dGMWJDNW9iMlJsYkNJc0ltUmhkR1VpT2pFMk5EY3pPRGc0TURBc0ltUnZiV0ZwYmlJNld5SnFjMmhsYkd3dWJtVjBJaXdpWTI5a1pYTmhibVJpYjNndVkyOXRJaXdpYW5Od2NtVmhaSE5vWldWMExtTnZiU0lzSW1OellpNWhjSEFpTENKalpIQnVMbWx2SWl3aWJHOWpZV3hvYjNOMElsMHNJbkJzWVc0aU9pSXlJbjA9',
             });
+
+            /*
+            $('#plan_sis').jexcel('updateSettings', {
+                cells: function (cell, col, row) {
+                    // If the column is number 4 or 5
+                    if (row == 2 && col == 2) {
+                        $(cell).addClass('readonly');
+                    }
+                }
+            });
+            */
+
         }
 
     </script>

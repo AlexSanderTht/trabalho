@@ -18,7 +18,7 @@ from tubulacao.utils import Tubulacao
 from flexibilidade.utils import Flexibilidade
 from a1hub.class_a1hub.class_lmt import Lmt
 from a1hub.utils import intranet_to_hub_cg, intranet_to_hub_os
-from flexibilidade.utils import Flexibilidade
+from flexibilidade.utils import Flexibilidade, PendFlex
 
 
 class DownLoad(View):
@@ -70,13 +70,22 @@ class Test(View):
         #t.import_reports(r"\\carvalho\eng\SEA\Reports\OS-2121")
 
         #p = PigFlex(r'C:\e\flex\A1_OS2121_flexibilidade_R2.xlsm', 2121)
-
+        #p.import_sys_flex()
         #p.insert_pipe_flex()
         #list = flex.get_list_status()
 
-        #flex = Flexibilidade(2121)
+        flex = Flexibilidade(2121)
         #df = flex.get_dataframe()
-        #print(df)
+        #pf = PendFlex(2121)
+        #req_flex = (2, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
+        #pf.request_flex_request(req_flex)
+
+        #solv_flex = (561, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
+        #pf.solver_flex(solv_flex)
+        #df = pf.list_pend_flex_to_person('marcelo.filho')
+        df = flex.get_list_pipe()
+        #req_flex = (560, 'doglas.anjos')
+        #pf.request_flex_final(req_flex)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()
         return render(request, 'test.html')
