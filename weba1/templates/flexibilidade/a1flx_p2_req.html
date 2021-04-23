@@ -44,94 +44,91 @@
                 {% csrf_token %}
             </form>
           </div>
-
-          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-            {% csrf_token %}
-            <div class="row">
-                <div class="col-lg-6">
-                  <!-- Campo 1-->
-                  <!-- linha 1-->
-                  <div class="form-group col-12 p-0 " >
-                      <select class="form-control bg-gray" id="estados" readonly>
-                          <option>Liberar</option>
-                          <option>Revisar Sistema</option>
-                      </select>
-                  </div>
-
-                  <!-- linha 2 -->
-                  <div class="row">
-                    <div class="form-group marcador col-6">
-                        <label for="sistema">Sistema</label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
-                    </div> 
-                    <div class="form-group marcador col-6">
-                        <label for="revisao">Revisão</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+          <div id="muda">
+            <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+              {% csrf_token %}
+              <div class="row">
+                  <div class="col-lg-6">
+                    <!-- Campo 1-->
+                    <!-- linha 1-->
+                    <div class="form-group col-12 p-0 " >
+                        <select class="form-control bg-gray" id="estados" readonly>
+                            <option>Liberar</option>
+                            <option>Revisar Sistema</option>
+                        </select>
                     </div>
-                  </div>
-                  <!-- linha 3 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Isométricos</label>
-                  </div><br><br>
-                  <!-- linha 4 -->
-                  <div class="custom-file marcador col-12">
-                      <input class="custom-file-input" type="file" id="arquivo">
-                      <label class="custom-file-label">Arquivos PD2CII</label>
-                  </div><br><br>
-                </div> 
-                <div class="valid-feedback">
-                  Campo Obrigatório
-                </div>
-                <!-- Campo 2-->
-                <div class="col-6">
-                      <div class="row">
-                        <div class="form-group marcador col-12">
-                          <label for="mensagem">Observações</label>
-                          <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
-                        </div>
-                      </div>
-                </div>
-                <table class="table">
-                  <table class="table table-striped table-bordered">
-                    <thead>
-                      <tr>
-                        <th>OS</th>
-                        <th>Item</th>
-                        <th>Status</th>
-                        <th>Área</th>
-                      </tr>
-                    </thead>
 
-                    <tbody>
-                      <tr>
-                        <td>2121</td>
-                        <td>1</td>
-                        <td>Tubulação Ajustada</td>
-                        <td>Marrom</td>
-                      </tr>
-                      <tr>
-                        <td>2121</td>
-                        <td>2</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                      <tr>
-                        <td>2120</td>
-                        <td>3</td>
-                        <td>Em análise</td>
-                        <td>Cozimento</td>
-                      </tr>
-                    </tbody>
-                  </table><br>
-              <div class="col-3">
-                <div class="progress-wrapper" >
-                  <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
-                  <br>
+                    <!-- linha 2 -->
+                    <div class="row">
+                      <div class="form-group marcador col-6">
+                          <label for="sistema">Sistema</label>
+                            <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
+                      </div> 
+                      <div class="form-group marcador col-6">
+                          <label for="revisao">Revisão</label>
+                            <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+                      </div>
+                    </div>
+                    <!-- linha 3 -->
+                    <div class="custom-file marcador col-12">
+                        <input class="custom-file-input" type="file" id="arquivo">
+                        <label class="custom-file-label">Isométricos</label>
+                    </div><br><br>
+                    <!-- linha 4 -->
+                    <div class="custom-file marcador col-12">
+                        <input class="custom-file-input" type="file" id="arquivo">
+                        <label class="custom-file-label">Arquivos PD2CII</label>
+                    </div><br><br>
+                  </div> 
+                  <div class="valid-feedback">
+                    Campo Obrigatório
+                  </div>
+                  <!-- Campo 2-->
+                  <div class="col-6">
+                        <div class="row">
+                          <div class="form-group marcador col-12">
+                            <label for="mensagem">Observações</label>
+                            <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                          </div>
+                        </div>
+                  </div>
+                  <table class="table">
+                    <table class="table table-striped table-bordered">
+                      <thead>
+                        <tr>
+                          <th>OS</th>
+                          <th>Item</th>
+                          <th>Status</th>
+                          <th>Área</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        <tr>
+                          <td>2121</td>
+                          <td>1</td>
+                          <td>Tubulação Ajustada</td>
+                          <td>Marrom</td>
+                        </tr>
+                        <tr>
+                          <td>2121</td>
+                          <td>2</td>
+                          <td>Em análise</td>
+                          <td>Cozimento</td>
+                        </tr>
+       
+                      </tbody>
+                    </table><br>
+                <div class="col-3">
+                  <div class="progress-wrapper" >
+                    <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
+                    <br>
+                  </div>
                 </div>
               </div>
-            </div>
-          </form>
+            </form>
+          </div>  
+          <button class="estilo" onclick="muda()"></button>
           <!-- barra de progresso -->
          
         </div>
@@ -142,4 +139,102 @@
     </div>
   </div>
 </div>
+
+<script>
+  function muda(){
+    document.getElementById('muda').innerHTML = `<form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+              {% csrf_token %}
+
+              <div class="row">
+                  <div class="col-lg-6">
+                    <!-- Campo 1-->
+                    <!-- linha 1-->
+                    <div class="form-group col-12 p-0 " >
+                        <select class="form-control bg-gray" id="estados" readonly>
+                            <option>Requisições</option>
+                        </select>
+                    </div>
+
+                    <!-- linha 2 -->
+                    <div class="row">
+                      <div class="form-group marcador col-3">
+                          <label for="sistema">Sistema</label>
+                            <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
+                      </div> 
+                      <div class="form-group marcador col-3">
+                          <label for="revisao">Revisão</label>
+                            <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+                      </div>
+
+                      <div class="form-group marcador col-3">
+                          <label for="revisao">Status</label>
+                            <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+                      </div>
+
+                      <div class="form-group marcador col-3">
+                          <label for="revisao">Responsável</label>
+                            <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
+                      </div>
+                    </div>
+                    <!-- linha 3 -->
+                    <div class="custom-file marcador col-12">
+                        <input class="custom-file-input" type="file" id="arquivo">
+                        <label class="custom-file-label">Isométricos</label>
+                    </div><br><br>
+                    <!-- linha 4 -->
+                    <div class="custom-file marcador col-12">
+                        <input class="custom-file-input" type="file" id="arquivo">
+                        <label class="custom-file-label">Arquivos PD2CII</label>
+                    </div><br><br>
+                  </div> 
+                  <div class="valid-feedback">
+                    Campo Obrigatório
+                  </div>
+                  <!-- Campo 2-->
+                 
+                  <table class="table">
+                    <table class="table table-striped table-bordered">
+                      <thead>
+                        <tr>
+                          <th>OS</th>
+                          <th>Item</th>
+                          <th>Status</th>
+                          <th>Área</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        <tr>
+                          <td>2121</td>
+                          <td>1</td>
+                          <td>Tubulação Ajustada</td>
+                          <td>Marrom</td>
+                        </tr>
+                        <tr>
+                          <td>2121</td>
+                          <td>2</td>
+                          <td>Em análise</td>
+                          <td>Cozimento</td>
+                        </tr>
+                        <tr>
+                          <td>2120</td>
+                          <td>3</td>
+                          <td>Em análise</td>
+                          <td>Cozimento</td>
+                        </tr>
+                      </tbody>
+                    </table><br>
+                <div class="col-3">
+                  <div class="progress-wrapper" >
+                    <button type="button" onclick="document.getElementById('agua-modal-task').style.display='block'" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
+                    <br>
+                  </div>
+                </div>
+              </div>
+            </form>`
+  }
+  
+</script>
+
+
 {% endblock %}
