@@ -357,13 +357,13 @@ class Flexibilidade:
         dict_encode = return_regex(self.os_id, 1)
 
         list_pipe_flex = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=self.os_id)
-        Q = list_pipe_flex.values("tb_pf_tag_flex", "tb_pf_design_temperature", "tb_pf_id_sf__tb_sf_name",
-                                  "tb_pf_id_pp__tb_pp_ref", "tb_pf_design_pressure",
-                                  "tb_pf_operation_temperature",
+        Q = list_pipe_flex.values("tb_pf_id_sf__tb_sf_id", "tb_pf_id_sf__tb_sf_name", "tb_pf_tag_flex", "tb_pf_design_temperature",
+                                  "tb_pf_id_pp__tb_pp_ref", "tb_pf_design_pressure", "tb_pf_operation_temperature",'tb_pf_operation_pressure'
                                   "tb_pf_test_pressure", "tb_pf_remark")
 
-        dict_rename = {"tb_pf_tag_flex": "TAG_FLEX", "tb_pf_design_temperature": "Temperatura_design",
-                       "tb_pf_id_sf__tb_sf_name": "Sistema_flex", "tb_pf_id_pp__tb_pp_ref": "TAG_PIPE",
+        dict_rename = {"tb_pf_id_sf__tb_sf_id":'id_sys_flex', "tb_pf_id_sf__tb_sf_name": "Sistema_flex",
+                       "tb_pf_tag_flex": "TAG_FLEX", "tb_pf_design_temperature": "Temperatura_design",
+                        "tb_pf_id_pp__tb_pp_ref": "TAG_PIPE",
                        "tb_pf_design_pressure": "Pressao_design", "tb_pf_operation_temperature": "Temperatura_operacao",
                        "tb_pf_operation_pressure": "Pressao_operacao", "tb_pf_test_pressure": "Pressao_teste",
                        "tb_pf_remark": "Remark"}
@@ -702,6 +702,13 @@ class SysFlexCtrl:
             return True
         return False
 
+    def select_last_sys_flex(self):
+        name_sys = self.sys_flex.tb_sf_name
+        last_sys = TbSystemFlex.objects.filter(tb_sf_name=name_sys).latest('tb_sf_rev')
+        self.sys_flex = last_sys
+        self.wsf = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=self.sys_flex)
+        return last_sys
+
     def add_per_request(self, per_request: TbPerson):
         self.wsf.tb_wsf_id_per_request = per_request
         self.wsf.save()
@@ -741,17 +748,24 @@ class PendFlex:
             tb_sys_flex = tb_sys_flex[0]
 
         ObjSFCtrl = SysFlexCtrl(tb_sys_flex)
+        tb_sys_flex = ObjSFCtrl.select_last_sys_flex()
         last_status_pend_flex = ObjSFCtrl.last_status()
 
         if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)':
             # Verifica se ha alguma pendencia no banco, caso não haja nenhuma cadastrada, insere um valor em TbPendencyFlex
-            pend_flex_bank = TbPendencyFlex.objects.filter(tb_pdf_id_sf__tb_sf_id=id_sys_flex)
+            if last_status_pend_flex == 'Tubulação ajustada (F4)':
+                ObjSFCtrl.status_foward()
+                tb_sys_flex = ObjSFCtrl.sys_flex
+
+            pend_flex_bank = TbPendencyFlex.objects.filter(tb_pdf_id_sf=tb_sys_flex)
+
             if not pend_flex_bank:
                 status_pend_flex = TbStatusPendencyFlex.objects.get(tb_spf_nome='NOVO')
                 pend_flex_bank = TbPendencyFlex(tb_pdf_id_sf=tb_sys_flex, tb_pdf_path_iso=isometrico,
                                                 tb_pdf_path_pd2=arquivo_pd2c, tb_pdf_demand=demanda,
                                                 tb_pdf_id_spf=status_pend_flex)
                 pend_flex_bank.save()
+
                 pend_log = TbPendencyFlexLogs(tb_pdf_log_id_pdf=pend_flex_bank, tb_pdf_log_id_per_request=person,
                                               tb_pdf_log_time_request=timenow, tb_pdf_log_obs_request=observacao,
                                               tb_pdf_log_obs_rev_log=0)
@@ -806,7 +820,8 @@ class PendFlex:
         status_pend_flex_novo = TbStatusPendencyFlex.objects.get(tb_spf_nome='NOVO')
         ObjSFCtrl = SysFlexCtrl(tb_sys_flex)
         last_status_pend_flex = ObjSFCtrl.last_status()
-        if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)':
+        if last_status_pend_flex == 'Para revisão (F1)' or last_status_pend_flex == 'Liberado para cálculo (F1)':
+
             if pend_flex.tb_pdf_id_spf == status_pend_flex_novo:
                 if status == 'ACEITO':
                     pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_nome='ACEITO')
@@ -825,6 +840,7 @@ class PendFlex:
                 last_pend_log.tb_pdf_log_time_solver = timenow
                 last_pend_log.tb_pdf_log_id_per_solver = person
                 last_pend_log.save()
+
                 return "Inserção bem sucedida!"
             else:
                 return "Status não permite esse tipo de ajuste"
@@ -848,23 +864,44 @@ class PendFlex:
         return False
 
 
-
     def list_pend_flex_to_flex(self):
         list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os)
-        Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name', 'tb_pdf_log_id_pdf__tb_pdf_path_iso',
+        Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id','tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev','tb_pdf_log_id_pdf__tb_pdf_path_iso',
                                   'tb_pdf_log_id_pdf__tb_pdf_path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf',
-                                  'tb_pdf_log_id_pdf__tb_sft_demand', 'tb_pdf_log_id_per_request',
-                                  'tb_pdf_log_time_request', 'tb_pdf_log_obs_request', 'tb_pdf_log_id_per_solver',
-                                  'tb_pdf_log_time_solver', 'tb_pdf_log_obs_solver', 'tb_pdf_log_obs_rev_log')
+                                  'tb_pdf_log_id_pdf__tb_pdf_demand', 'tb_pdf_log_id_per_request__tb_per_name',
+                                  'tb_pdf_log_time_request', 'tb_pdf_log_obs_request', 'tb_pdf_log_id_per_solver__tb_per_name',
+                                  'tb_pdf_log_time_solver', 'tb_pdf_log_obs_solver', 'tb_pdf_log_obs_rev_log',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name')
 
-        dict_rename = {"tb_pf_tag_flex": "TAG_FLEX", "tb_pf_design_temperature": "Temperatura_design",
-                       "tb_pf_id_sf__tb_sf_name": "Sistema_flex", "tb_pf_id_pp__tb_pp_ref": "TAG_PIPE",
-                       "tb_pf_design_pressure": "Pressao_design", "tb_pf_operation_temperature": "Temperatura_operacao",
-                       "tb_pf_operation_pressure": "Pressao_operacao", "tb_pf_test_pressure": "Pressao_teste",
-                       "tb_pf_remark": "Remark"}
+        dict_rename = {'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id':'id_sys_flex','tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name':'nome_sys_flex',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex','tb_pdf_log_id_pdf__tb_pdf_path_iso':'path_iso',
+                                  'tb_pdf_log_id_pdf__tb_pdf_path_pd2':'path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf':'id_pend_log',
+                                  'tb_pdf_log_id_pdf__tb_pdf_demand':'demanda', 'tb_pdf_log_id_per_request__tb_per_name':'nome_requerente',
+                                  'tb_pdf_log_time_request':'data_requerimento', 'tb_pdf_log_obs_request':'obs_requerimento',
+                                  'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
+                                  'tb_pdf_log_time_solver':'data_solver', 'tb_pdf_log_obs_solver':'obs_solver', 'tb_pdf_log_obs_rev_log':'rev_log',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao'}
 
         df = pd.DataFrame.from_records(Q)
         df = df.rename(columns=dict_rename)
         #df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
         return df
 
+    def list_pend_flex_to_person(self, login):
+        person = TbPerson.objects.get(tb_per_id_ldap=login)
+
+        list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os,
+                                                           tb_pdf_log_id_per_request=person)
+
+        Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id','tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev', 'tb_pdf_log_id_per_solver__tb_per_name',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name')
+
+        dict_rename = {'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id':'id_sys_flex', 'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name':'nome_sys_flex',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex', 'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
+                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao'}
+        df = pd.DataFrame.from_records(Q)
+        df = df.rename(columns=dict_rename)
+
+        return df

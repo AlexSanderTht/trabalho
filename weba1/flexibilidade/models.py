@@ -91,7 +91,7 @@ class TbWorkSystemFlex(models.Model):
 
 class TbStatusPendencyFlex(models.Model):
     tb_spf_id = models.AutoField(primary_key=True)
-    tb_spf_nome = models.CharField(unique=True, max_length=50, blank=True, null=True)
+    tb_spf_name = models.CharField(unique=True, max_length=50, blank=True, null=True)
     tb_spf_desc = models.CharField(max_length=500, blank=True, null=True)
     objects: models.Manager()
     class Meta:
@@ -130,7 +130,6 @@ class TbPendencyFlexLogs(models.Model):
         managed = False
         db_table = 'tb_pendency_flex_logs'
         unique_together = (('tb_pdf_log_id_pdf', 'tb_pdf_log_obs_rev_log'),)
-
 
 
 ################################### Proposta 1 ##########################
