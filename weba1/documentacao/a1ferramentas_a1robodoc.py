@@ -59,7 +59,7 @@ class Robodoc(ProgressTask):
         Nome do template que será utilizado para a verificação.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.13.0'
+    tool_version = '2.13.1'
     item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
@@ -261,7 +261,7 @@ class Robodoc(ProgressTask):
         meta : dixt
             Meta dados para cadastro no banco.
         """
-        key_filter = lambda data, keys: {x:data[x] for x in data if x in keys}
+        key_filter = lambda data, keys: {key:data.get(key, '') for key in keys}
         if self.template:
             # Busca no banco os campos que serão verificados caso o número do template tenha sido fornecido.
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
@@ -285,8 +285,12 @@ class Robodoc(ProgressTask):
             response_id = request2.json()
             response_doc.update({'Numero_Revisao': response_id['Numero_Revisao']})
             # Obtém os dados que serão verificados.
-            crops = models.TbCrops.objects.filter(crop_id__template_name=self.template)
-            keys = [crop.crop_atributo for crop in crops]
+            if ext in ('.dwg', '.docx', '.pdf'):
+                crops = models.TbCrops.objects.filter(crop_id__template_name=self.template)
+                keys = {crop.crop_atributo for crop in crops}
+            else:
+                cells = models.TbCells.objects.filter(cells_id__template_name=self.template)
+                keys = {cell.cells_atributo for cell in cells}
             greendocs_data = key_filter(response_doc, keys)
         if self.tipo_item == 30083:
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
@@ -672,7 +676,10 @@ class Robodoc(ProgressTask):
             for cell in cells:
                 pyxl_sheet = pyxl_wb[cell.cells_plan]
                 text = pyxl_sheet[cell.cells_cel].lower()
-                data_file.update({cells.cells_atributo: text})
+                if data_file.get(cells.crop_atributo):
+                    data_file[cells.crop_atributo].append((cells.id, text))
+                else:
+                    data_file[cells.crop_atributo] = [(cells.id, text)]
         elif '.pdf' in file:
             # Dados do pdf.
             crops = models.TbCrops(crop_id__template_nome=self.template)
@@ -684,7 +691,10 @@ class Robodoc(ProgressTask):
             for crop in crops:
                 slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
                 text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
-                data_file.update({crop.crop_atributo: text})
+                if data_file.get(crop.crop_atributo):
+                    data_file[crop.crop_atributo].append((crop.id, text))
+                else:
+                    data_file[crop.crop_atributo] = [(crop.id, text)]
         else:
             raise Exception('Erro 8: Formato não suportado')
         return data_file
@@ -812,9 +822,15 @@ class Robodoc(ProgressTask):
         tipo_erros = erros.get(self.tipo_item)
         if self.template:
             #{id: (error, default)}
-            for index, key in enumerate(greendocs_data):
-                if greendocs_data[key] != file_data.get(key):
-                    error_list.append(((index, f'Valor de {key} está diferente do greendocs.'), greendocs_data[key]))
+            # Verifica os campos encontrados do greendocs com os campos encontrados no documento,
+            # utilizando o template informado.
+            for key in greendocs_data:
+                if file_data.get(key):
+                    for index, text in file_data[key]:
+                        if greendocs_data[key] != text:
+                            error_list.append(((index, f'O campo {key} está diferente.'),
+                                               greendocs_data[key]))
+                            break
         elif tipo_erros:
             rev = int(greendocs_data['Numero_Revisao'])
             for key in greendocs_data:
