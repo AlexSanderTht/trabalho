@@ -7,7 +7,7 @@ from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
-from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, TbTemplates, cad_plans)
+from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, TbTemplates)
 
 from datetime import datetime
 from json import loads
@@ -237,16 +237,15 @@ class CadTemplates(View):
 class UpTemplateEnv(View):
     @verify_user(tool='A1Templates')
     def post(self, request):
-
-        if request.POST.getlist('dict_coord'):
+        try:
             cortes = loads(request.POST.get('dict_coord'))
             if cortes:  # Cadastra os cortes
                 id_template = request.session.get('context')['id']
                 cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
                 return HttpResponse('Cortes enviados e cadastrados!')
-        elif request.POST.get('dict_plans'):
+        except:
             cortes = loads(request.POST.get('dict_plans'))
             if cortes:  # Cadastra os cortes
                 id_template = request.session.get('context')['id']
-                cad_plans(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plan'])
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plans'])
                 return HttpResponse('Cortes enviados e cadastrados!')

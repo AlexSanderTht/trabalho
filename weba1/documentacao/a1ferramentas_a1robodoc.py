@@ -274,11 +274,12 @@ class Robodoc(ProgressTask):
                 response_doc = request1.json()
                 if not response_doc:
                     raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
-                else:
-                    if type(response_doc) == list:
-                        response_doc = response_doc[0]
-            else:
-                response_doc = request1.json()
+                elif type(response_doc) == list:
+                    response_doc = response_doc[0]
+                nome_doc = response_doc.get('Nome_Documento')
+                request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
+                               auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            response_doc = request1.json()
             # Obtém o número da revisão.
             request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
@@ -286,13 +287,13 @@ class Robodoc(ProgressTask):
             response_doc.update({'Numero_Revisao': response_id['Numero_Revisao']})
             # Obtém os dados que serão verificados.
             if ext in ('.dwg', '.docx', '.pdf'):
-                crops = models.TbCrops.objects.filter(crop_id__template_name=self.template)
+                crops = models.TbCrops.objects.filter(crop_id__template_nome=self.template)
                 keys = {crop.crop_atributo for crop in crops}
             else:
-                cells = models.TbCells.objects.filter(cells_id__template_name=self.template)
+                cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
                 keys = {cell.cells_atributo for cell in cells}
             greendocs_data = key_filter(response_doc, keys)
-        if self.tipo_item == 30083:
+        elif self.tipo_item == 30083:
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             if request1.reason != 'OK':
@@ -652,8 +653,13 @@ class Robodoc(ProgressTask):
         # Converte os arquivos.
         if '.dwg' in file.lower():
             # Converte dwg em pdf.
-            file = copyfile(file, file.replace(file[-4:], 'bk' + file[-4:]))
-            zip_file = dwg_to_pdf(file)
+            file = copyfile(file, file.replace(file[-4:], '_bk' + file[-4:]))
+            task = dwg_to_pdf.delay(file)
+            # Espera a tarefa terminar.
+            while True:
+                if task.status not in ('PROGRESS', 'PENDING'):
+                    break
+            zip_file = task.result
             file = ospath.join(zip_file.replace('.zip', ''), ospath.basename(file).replace(file[-4:], ".pdf"))
         elif '.docx' in file:
             # Converte doc e docx em pdf.
@@ -670,13 +676,16 @@ class Robodoc(ProgressTask):
                 # Adiciona os dados obtidos no dicionário.
                 pyxl_sheet = pyxl_wb[cell.cells_plan]
                 text = pyxl_sheet[cell.cells_cel].lower()
+                if cell.crop_atributo == 'Elaborador_do_documento':
+                    # Converte as siglas no nome do usuário.
+                    pass
                 if data_file.get(cells.crop_atributo):
                     data_file[cells.crop_atributo].append((cells.id, text))
                 else:
                     data_file[cells.crop_atributo] = [(cells.id, text)]
         elif '.pdf' in file:
             # Busca os cortes pelo nome do template.
-            crops = models.TbCrops(crop_id__template_nome=self.template)
+            crops = models.TbCrops.objects.filter(crop_id__template_nome=self.template)
             file = copyfile(file, file.replace('.pdf', 'bk.pdf'))
             jpg_path = convert_pdf_jpeg(file)
             # O dwg pode ter mais de uma aba, a aba é identificada pelo template.
@@ -684,13 +693,13 @@ class Robodoc(ProgressTask):
                 img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
                 img = array(img)
                 max_y, max_x = img.shape
-                for j in range(max_y, 21):
+                for j in range(21):
                     slice_sum = 1*(img[j, :] > 0).sum()
                     # Verifica se a linha é 90% preta
                     if slice_sum < max_x*0.1:
                         # Para se a linha for 90% preta
                         break
-                for i in range(max_y, 21):
+                for i in range(21):
                     slice_sum = 1*(img[:, i] > 0).sum()
                     # Verifica se a linha é 90% preta
                     if slice_sum < max_x*0.1:
@@ -703,6 +712,9 @@ class Robodoc(ProgressTask):
                         # Adiciona os dados obtidos no dicionário.
                         slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
                         text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
+                        if crop.crop_atributo == 'Elaborador_do_documento':
+                            # Converte as siglas no nome do usuário.
+                            pass
                         if data_file.get(crop.crop_atributo):
                             data_file[crop.crop_atributo].append((crop.id, text))
                         else:
@@ -839,8 +851,8 @@ class Robodoc(ProgressTask):
             for key in greendocs_data:
                 if file_data.get(key):
                     for index, text in file_data[key]:
-                        if greendocs_data[key] != text:
-                            error_list.append(((index, f'O campo {key} está diferente.'),
+                        if greendocs_data[key] not in text:
+                            error_list.append(((index, f'{key} : {text}'),
                                                greendocs_data[key]))
                             break
         elif tipo_erros:
@@ -1087,7 +1099,7 @@ class Robodoc(ProgressTask):
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 report_text = ''
                 for x in text_error:
-                    report_text += f'   ● {x}: {text_error[x][0]} referência: {text_error[x][1]}<br>'
+                    report_text += f'   ● {x}: {text_error[x][0]} ; referência: {text_error[x][1]}<br>'
                 report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
                                f'Nome Documento: {meta["nome_doc"]}<br>Arquivo: {ospath.basename(file)}<br>Ambiente: '
                                f'{self.ambiente}<br>OS: {meta["os_doc"]}<br><br>'

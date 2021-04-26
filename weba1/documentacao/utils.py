@@ -2,6 +2,7 @@ from celery import shared_task
 from django.utils import timezone
 from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
+from django.core.files import File
 from pandas import DataFrame
 from pytz import timezone as tmz
 from requests import get
@@ -296,7 +297,9 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
 
 
     """
-    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
+    f = open(path)
+    myfile = File(f)
+    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=myfile,template_nome=nome,template_user=user,
                      template_tipo_item=tipo_item,template_data=timezone.localtime(timezone.now()),template_disc=disc)
     qr.save()   #  Salva a query executada
     return qr.id  # Retorna o ID
