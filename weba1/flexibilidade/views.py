@@ -221,7 +221,7 @@ class A1FlexSisOs(View):
         plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
         plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
 
-        return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': {'Sis_Flex': plan}, 'os': num_os,
+        return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': plan, 'os': num_os,
                                                                        'header': df.columns.to_list()})
 
 

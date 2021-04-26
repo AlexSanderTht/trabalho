@@ -11,90 +11,80 @@
 {% endblock %}
 {% block main %}
 
-    <link href="https://cdn.alloyui.com/3.1.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
 
-    <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
-    <script src="https://jsuites.net/v4/jsuites.js"></script>
-    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
-    <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
-
-    <style>
-    div.scroll {
-                margin: 4px, 4px;
-                padding: 4px;
-                background-color: #08c708;
-                width: 300px;
-                overflow-x: auto;
-                overflow-y: hidden;
-                white-space: nowrap;
-            }
-    </style>
-
-    <div class="row mb-4">
-      <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Tela de Controle de Flexibilidade: {{ os|safe }}</b></h1>
-      </div>
+    <div class="container mb-2 mt-2" style="max-width: 85vw">
+        <table id = "ctrl_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+            <!-- style="width: 100%"> -->
+            <thead class="thead-dark">
+                <tr id = "header">
+                    {% if header %}
+                        {% for h in header %}
+                            <th scope="col" style="text-align: center">{{ h }}</th>
+                        {% endfor %}
+                            <th scope="col" style="text-align: center">Editar</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody id = "dados">
+                {% if sis %}
+                    {% for rw in sis %}
+                        <tr>
+                            {% for dt in rw %}
+                                <td style="text-align:center">{{dt}}</td>
+                            {% endfor %}
+                                <td scope="col"><button onclick="console.log('Chamar Ajax')" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+            <tfoot class="thead-dark">
+                <tr id = "footer">
+                    {% if header %}
+                        {% for h in header %}
+                            <th scope="col" style="text-align: center">{{ h }}</th>
+                        {% endfor %}
+                            <th scope="col" style="text-align: center">Editar</th>
+                    {% endif %}
+                </tr>
+            </tfoot>
+        </table>
     </div>
 
-    <div id = "plan_sis" style="text-align: center; alignment: center; width: 80vh"></div>
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
 
+    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
     <script>
-        var num_campo = [];
-        var dict_plan = {}; // Dicionário com as coordenadas
-        let nan = '';
-        let None = '';
-        let NaT = '';
-        let dict_plans = {{ sis|safe }};
-        let header = {{ header|safe }};
-        let plans = Object.keys(dict_plans);
-        for (p in plans){
 
-            let widths = [130, 90, 100, 60, 90, 100, 80, 350, 40, 55, 55, 55, 55, 55, 55, 40, 40, 45, 450, 90, 100, 100, 100, 100, 100];
+        let table = $('#ctrl_plan').DataTable();
 
-            var changed = function(instance, cell, x, y, value) {
-                var cellName = jexcel.getColumnNameFromId([x,y]);
-                console.log('New change on cell ' + cellName + ' to: ' + value + ' X: ' + x + ' Y: ' + y);
-                /*
-                $.ajax({
-                    type: "POST",
-                    url: 'editar/',
-                    dataType: 'json',
-                    data: {'cell_edit': JSON.stringify({'cell_edit': cellName, 'nw_val': value}),
-                           'csrfmiddlewaretoken': token},
-                });
-                */
-            };
 
-            $(`#plan_sis`).jexcel({
-                data: dict_plans[plans[p]],
-                csvHeaders:true,
-                colHeaders:header,
-                onchange:changed,
-                tableOverflow:true,
-                colWidths: widths,
-                tableHeight:'74vh',
-                tableWidth: '88vw',
-                allowInsertRow: false,
-                allowManualInsertRow: false,
-                filters: true,
-                license: 'NDc4ZDc3NWJiNjIzNzU4MTVmNjA4MjdlYjk1MjlmZDZiYzk4MWM3ZmM2OTdiZDczOWQ2MGRkZjdhNTc4ODExNmMyMDZkZDIwNzExYzJmM2EwOTBiYWUxM2M0NGY1YzNiZmVmZTY1OGY5OWI2ZDg2NDMyNjgwOTFhZGQ2MzVlYmEsZXlKdVlXMWxJam9pY0dGMWJDNW9iMlJsYkNJc0ltUmhkR1VpT2pFMk5EY3pPRGc0TURBc0ltUnZiV0ZwYmlJNld5SnFjMmhsYkd3dWJtVjBJaXdpWTI5a1pYTmhibVJpYjNndVkyOXRJaXdpYW5Od2NtVmhaSE5vWldWMExtTnZiU0lzSW1OellpNWhjSEFpTENKalpIQnVMbWx2SWl3aWJHOWpZV3hvYjNOMElsMHNJbkJzWVc0aU9pSXlJbjA9',
-            });
+        $('.mydatatable thead th').each( function (){
+            var title = $(this).text();
+            var input = document.querySelectorAll('input');
+                for(i=0; i<input.length; i++){
+                    if((input[i].getAttribute('placeholder').length-3)<=0)
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                    else
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
 
-            /*
-            $('#plan_sis').jexcel('updateSettings', {
-                cells: function (cell, col, row) {
-                    // If the column is number 4 or 5
-                    if (row == 2 && col == 2) {
-                        $(cell).addClass('readonly');
-                    }
+                }
+            $(this).html('<input type="text" placeholder="'+title+'"/>');
+        });
+
+        table.columns().every( function () {
+            var that = this;
+            $('input', this.header() ).on( 'keyup change', function () {
+                if ( that.search() !== this.value ) {
+                    that.search( this.value ).draw();
                 }
             });
-            */
-
-        }
-
+        });
     </script>
 
 {% endblock %}
