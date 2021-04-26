@@ -14,7 +14,7 @@ fs = FileSystemStorage(location=ospath.join(settings.STATIC_URL, '/static/templa
 class TbTools(models.Model):
     id = models.BigAutoField(primary_key=True)
     tool_name = models.CharField(max_length=50)
-    tool_version = models.CharField(max_length=10)
+    tool_version = models.CharField(max_length=50)
 
     class Meta:
         app_label = 'documentacao'
@@ -44,7 +44,7 @@ class TbReports(models.Model):
     report_path = models.CharField(max_length=250, default="C:/Temp", editable=True) #Armazena o caminho completo para a pasta dos relatórios
     task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=50)
-    report_desc = models.CharField(max_length=20)
+    report_desc = models.CharField(max_length=300)
 
     class Meta:
         app_label = 'documentacao'
@@ -55,7 +55,7 @@ class TbDocuments(models.Model):
     id = models.BigAutoField(primary_key=True)
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
     document_ext = models.CharField(max_length=5)  # Extensão do documento
-    document_name = models.CharField(max_length=25)  # Código do documento no greendocs
+    document_name = models.CharField(max_length=50)  # Código do documento no greendocs
     document_file = models.CharField(max_length=250)
     document_os = models.CharField(max_length=10)
     document_status = models.CharField(max_length=15)  # Status da tarefa

@@ -74,16 +74,17 @@ class Test(View):
         #p.insert_pipe_flex()
         #list = flex.get_list_status()
 
-        flex = Flexibilidade(2121)
+        #flex = Flexibilidade(2121)
         #df = flex.get_dataframe()
-        #pf = PendFlex(2121)
-        #req_flex = (2, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
+        pf = PendFlex(2121)
+        #req_flex = (15, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
         #pf.request_flex_request(req_flex)
 
-        #solv_flex = (561, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
+        #solv_flex = (569, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
         #pf.solver_flex(solv_flex)
-        #df = pf.list_pend_flex_to_person('marcelo.filho')
-        df = flex.get_list_pipe()
+        df = pf.list_pend_flex_to_person('marcelo.filho')
+        #df = flex.get_list_pipe()
+
         #req_flex = (560, 'doglas.anjos')
         #pf.request_flex_final(req_flex)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
