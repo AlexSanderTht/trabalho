@@ -84,6 +84,7 @@ def dwg_to_pdf(self, path):
                 settings.scaleToFit = True
                 settings.PrintOnCenter = True
                 settings.PrintSheetLast = True
+                settings.HideGeometryOnSheet = False
                 settings.PrintOut(1, this_pdf)  # N copies.
                 pdf_reader = PdfFileReader(this_pdf)
                 page = pdf_reader.getPage(0)
@@ -139,10 +140,19 @@ def convert_pdf_jpeg(self, pdf, modo=None):
     done = False  # Variável de controle para documentos já movidos
     for page in pages:
         pg += 1  # Incrementa a página
-        fileimg = pdf.replace(pdf[-4:], f'{pg}.jpeg')  # Cria a imagem da página 'c'
+        fileimg = pdf.replace(pdf[-4:], f'_{pg}.jpeg')  # Cria a imagem da página 'c'
         arq_pgs.append(fileimg)  # Adiciona página às páginas do arquivo
         page.save(fileimg, "JPEG")
         if modo: #Se o modo for ativado, retorna só a primeira página do arquivo
             return fileimg #Faz só a primeira página
 
-    return ospath.abspath(pdf) #Retorna o caminho completo
+    return arq_pgs #Retorna o caminho completo
+
+@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+def convert_docx_pdf(self, file):
+    word = Dispatch('Word.Application')
+    doc = word.Documents.Open(file)
+    file = file.replace('.docx', '.pdf')
+    doc.SaveAs(file, FileFormat=17)
+    doc.Close()
+    return file

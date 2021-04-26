@@ -34,7 +34,7 @@ from celery_progress.backend import ProgressRecorder
 from django.utils import timezone
 
 from .a1ferramentas_a1verify import a1_verify
-from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf
+from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
 from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
 from . import models
@@ -658,19 +658,16 @@ class Robodoc(ProgressTask):
         elif '.docx' in file:
             # Converte doc e docx em pdf.
             file = copyfile(file, file.replace('.docx', '_bk.docx'))
-            word = Dispatch('Word.Application')
-            doc = word.Documents.Open(file)
-            file = file.replace('.docx', '.pdf')
-            doc.SaveAs(file, FileFormat=17)
-            doc.Close()
+            file = convert_docx_pdf(file)
         # Obtém os dados
         if '.xlsx' in file:
-            # Dados do xlsx, xls.
+            # Busca as posições pelo nome do template.
             cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
             file = copyfile(file, file.replace('.xlsx', 'bk.xlsx'))
             pyxl_wb = load_workbook(file)
             data_file = {}
             for cell in cells:
+                # Adiciona os dados obtidos no dicionário.
                 pyxl_sheet = pyxl_wb[cell.cells_plan]
                 text = pyxl_sheet[cell.cells_cel].lower()
                 if data_file.get(cells.crop_atributo):
@@ -678,21 +675,38 @@ class Robodoc(ProgressTask):
                 else:
                     data_file[cells.crop_atributo] = [(cells.id, text)]
         elif '.pdf' in file:
-            # Dados do pdf.
+            # Busca os cortes pelo nome do template.
             crops = models.TbCrops(crop_id__template_nome=self.template)
             file = copyfile(file, file.replace('.pdf', 'bk.pdf'))
             jpg_path = convert_pdf_jpeg(file)
+            # O dwg pode ter mais de uma aba, a aba é identificada pelo template.
             for jpg_file in jpg_path:
                 img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
                 img = array(img)
-                data_file = {}
-                for crop in crops:
-                    slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
-                    text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
-                    if data_file.get(crop.crop_atributo):
-                        data_file[crop.crop_atributo].append((crop.id, text))
-                    else:
-                        data_file[crop.crop_atributo] = [(crop.id, text)]
+                max_y, max_x = img.shape
+                for j in range(max_y, 21):
+                    slice_sum = 1*(img[j, :] > 0).sum()
+                    # Verifica se a linha é 90% preta
+                    if slice_sum < max_x*0.1:
+                        # Para se a linha for 90% preta
+                        break
+                for i in range(max_y, 21):
+                    slice_sum = 1*(img[:, i] > 0).sum()
+                    # Verifica se a linha é 90% preta
+                    if slice_sum < max_x*0.1:
+                        # Para se a linha for 90% preta
+                        break    
+                # Se i e j forem menores que 20 então é um template.
+                if i < 20 and j < 20:
+                    data_file = {}
+                    for crop in crops:
+                        # Adiciona os dados obtidos no dicionário.
+                        slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
+                        text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
+                        if data_file.get(crop.crop_atributo):
+                            data_file[crop.crop_atributo].append((crop.id, text))
+                        else:
+                            data_file[crop.crop_atributo] = [(crop.id, text)]
         else:
             raise Exception('Erro 8: Formato não suportado')
         return data_file
