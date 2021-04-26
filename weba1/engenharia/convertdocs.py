@@ -60,28 +60,37 @@ def dwg_to_pdf(self, path):
     list_dir, path = path_format(path)
     progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     for file in list_dir:
+        book = PdfFileWriter()
         pdf_file = ospath.join(tmp, file).replace(file[-4:], ".pdf")
         file = ospath.join(path, file)
         if 'dwg' in file:
             dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
-            name = dsdoc.GetSheets()[0].Name  # Model
-            dsdoc.GetSheet(name).Activate()
-            # alterar todos os textos para o text_type
-            settings = dsapp.GetPrintManager()
-            settings.SetSheets([name])
-            settings.Printer = 'PDF'
-            settings.Quality = 2  # Normal 300dpi
-            settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
-            settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\A1-Engenharia.ctb'
-            settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
-            settings.Orientation = 0  # Portrait
-            settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
-            # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
-            settings.scaleToFit = True
-            settings.PrintOnCenter = True
-            settings.PrintSheetLast = True
-            settings.PrintOut(1, pdf_file)  # N copies.
+            #name = dsdoc.GetSheets()[0].Name  # Model
+            name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
+            for name in name_list:
+                this_pdf = pdf_file.replace('.pdf', f'{name}.pdf')
+                dsdoc.GetSheet(name).Activate()
+                # alterar todos os textos para o text_type
+                settings = dsapp.GetPrintManager()
+                settings.SetSheets([name])
+                settings.Printer = 'PDF'
+                settings.Quality = 2  # Normal 300dpi
+                settings.PaperSize = 'ISO_expand_A3_(420.00_x_297.00_MM)'
+                settings.StyleTable = r'C:\Program Files\Dassault Systemes\DraftSight\Default Files\Print Styles\A1-Engenharia.ctb'
+                settings.SetPrintMargins(0.5, 0.5, 0.5, 0.5)
+                settings.Orientation = 0  # Portrait
+                settings.SetPrintRange(1, '', False, 0.0, 0.0, 0.0, 0.0)
+                # AllGeometry, Named_View, Window, lower x, lower y, upper x, upper y.
+                settings.scaleToFit = True
+                settings.PrintOnCenter = True
+                settings.PrintSheetLast = True
+                settings.PrintOut(1, this_pdf)  # N copies.
+                pdf_reader = PdfFileReader(this_pdf)
+                page = pdf_reader.getPage(0)
+                book.addPage(page)
             dsapp.CloseDocument(dsdoc.GetPathName(), True)
+            with open(pdf_file, 'wb') as fh:  # Cria o book na pasta
+                book.write(fh)
         c += 1
         progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     zip_file = zip_path(tmp)
@@ -130,7 +139,7 @@ def convert_pdf_jpeg(self, pdf, modo=None):
     done = False  # Variável de controle para documentos já movidos
     for page in pages:
         pg += 1  # Incrementa a página
-        fileimg = pdf.replace(pdf[-4:],'.jpeg')  # Cria a imagem da página 'c'
+        fileimg = pdf.replace(pdf[-4:], f'{pg}.jpeg')  # Cria a imagem da página 'c'
         arq_pgs.append(fileimg)  # Adiciona página às páginas do arquivo
         page.save(fileimg, "JPEG")
         if modo: #Se o modo for ativado, retorna só a primeira página do arquivo

@@ -681,17 +681,18 @@ class Robodoc(ProgressTask):
             # Dados do pdf.
             crops = models.TbCrops(crop_id__template_nome=self.template)
             file = copyfile(file, file.replace('.pdf', 'bk.pdf'))
-            jpg_file = convert_pdf_jpeg(file, True)
-            img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
-            img = array(img)
-            data_file = {}
-            for crop in crops:
-                slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
-                text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
-                if data_file.get(crop.crop_atributo):
-                    data_file[crop.crop_atributo].append((crop.id, text))
-                else:
-                    data_file[crop.crop_atributo] = [(crop.id, text)]
+            jpg_path = convert_pdf_jpeg(file)
+            for jpg_file in jpg_path:
+                img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
+                img = array(img)
+                data_file = {}
+                for crop in crops:
+                    slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
+                    text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
+                    if data_file.get(crop.crop_atributo):
+                        data_file[crop.crop_atributo].append((crop.id, text))
+                    else:
+                        data_file[crop.crop_atributo] = [(crop.id, text)]
         else:
             raise Exception('Erro 8: Formato não suportado')
         return data_file
