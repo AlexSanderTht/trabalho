@@ -188,7 +188,6 @@ class A1FlexSisOs(View):
     Input:
         View
     """
-
     @verify_user(tool='A1FlexSis')
     def get(self, request):
         con = connect(
@@ -200,46 +199,9 @@ class A1FlexSisOs(View):
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
 
-class A1FlexSis(View):
-    """
-    Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências
-    Input:
-        View
-    """
-
-    @verify_user(tool='A1FlexSis')
-    def get(self, request):
-        try:
-            num_os = loads(request.POST.get('num_os'))['num_os']
-        except:
-            pass
-        num_os = 2121 #loads(request.POST.get('num_os'))['num_os'] # Unico item recebido da tela get
-        df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
-
-        # Cria a lista da equipe de flexibilidade, para controle das colunas
-        eq_flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in eq_flex]
-        ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-        df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'],
-                     axis=1)  # Remove a coluna de horas
-        for p in range(len(eq_flex)):
-            df.insert(ix, eq_flex[p], col_horas[p])
-            ix += 1
-
-        # Trata colunas em timestamp
-        for c in df.columns.to_list()[-4:]:
-            df[c].update([f'{d.day}/{d.month}/{d.year}' if not (isnull(d)) else '' for d in df[c]], errors='ignore')
-
-        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
-        plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
-
-        return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': {'Sis_Flex': plan}, 'os': num_os,
-                                                                       'header': df.columns.to_list()})
-
-
     @verify_user(tool='A1FlexSis')
     def post(self, request):
-        num_os = loads(request.POST.get('num_os'))['num_os']  # Unico item recebido da tela get
+        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
 
         # Cria a lista da equipe de flexibilidade, para controle das colunas
