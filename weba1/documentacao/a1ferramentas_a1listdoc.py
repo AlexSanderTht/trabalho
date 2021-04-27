@@ -1191,10 +1191,10 @@ class A1FerListDoc(ProgressTask):
                                     rev_menor = True
                                     status_listdoc = 4 #Status de documento de revisão menor
                                     err = 'OK'
-                                    nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
-                                                         rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
                                     print([rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
                                                          rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err]])
+                                    nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',self.act,
+                                                         rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
                                     print([nw_id,cod_gr,self.path_lds,data_gr,autor])
                                     list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                     move(ospath.join(dir_doc,arq_lin),(ospath.join(ospath.dirname(self.path_lds),arq_lin))) #Move o arquivo para outra pasta para uso posterior
@@ -1240,10 +1240,11 @@ class A1FerListDoc(ProgressTask):
                                                         fail_up += 1
                                                         err = 'OS'
                                                         self.act = req_lib.json()['NomeAtividade']
-                                                        nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
-                                                                                     self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
                                                         print([rep_id, arq_lin.split('.')[-1], cod, arq_lin, self.num_os,status_listdoc, doc_reason, disciplina, '-', self.act,
                                                              rev_doc, timezone.localtime(timezone.now()) - tdi,self.dict_err[err]])
+                                                        nw_id = new_document(rep_id,arq_lin.split('.')[-1],cod,arq_lin,self.num_os,status_listdoc,doc_reason,disciplina,'-',
+                                                                                     self.act,rev_doc,timezone.localtime(timezone.now())-tdi,self.dict_err[err])
+
                                                         print([nw_id, cod_gr, self.path_lds, data_gr, autor])
                                                         list_doc_cad(nw_id,cod_gr,self.path_lds,data_gr,autor)
                                                         continue #Pula ao próximo arquivo sem fazer upload

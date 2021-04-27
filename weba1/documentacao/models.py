@@ -55,7 +55,7 @@ class TbDocuments(models.Model):
     id = models.BigAutoField(primary_key=True)
     report_id = models.ForeignKey(TbReports, on_delete=models.CASCADE)
     document_ext = models.CharField(max_length=5)  # Extensão do documento
-    document_name = models.CharField(max_length=50)  # Código do documento no greendocs
+    document_name = models.CharField(max_length=300)  # Código do documento no greendocs
     document_file = models.CharField(max_length=250)
     document_os = models.CharField(max_length=10)
     document_status = models.CharField(max_length=15)  # Status da tarefa
