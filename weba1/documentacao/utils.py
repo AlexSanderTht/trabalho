@@ -42,7 +42,7 @@ def new_report(tool_name, version, environment, task_id, user_name, desc, rep_pa
     register_id = query
     # Cria o report.
     query_task = TaskResult.objects.get(task_id=task_id)
-    query = TbReports(report_time=time, report_environment=environment,
+    query = TbReports(report_time=time, report_environment=environment, report_path=rep_path,
                       register_id=register_id, task_id=query_task, report_user=user_name, report_desc=desc)
     query.save()
     report_id = query.id

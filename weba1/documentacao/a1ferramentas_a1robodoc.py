@@ -387,9 +387,9 @@ class Robodoc(ProgressTask):
             if not greendocs_data[key]:
                 greendocs_data[key] = '-'
             elif type(greendocs_data[key]) == str:
-                greendocs_data[key] = greendocs_data[key].lower()
+                greendocs_data[key] = greendocs_data[key].lower().replace('  ', ' ')
             else:
-                greendocs_data[key] = [x.lower() if x else '-' for x in greendocs_data[key]]
+                greendocs_data[key] = [x.lower().replace('  ', ' ') if x else '-' for x in greendocs_data[key]]
         # Campos para cadastro do documento.
         meta = {'nome_doc':response_doc['Nome_Documento'],
                 'rev':response_doc['Numero_Revisao'],
@@ -649,21 +649,24 @@ class Robodoc(ProgressTask):
         base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
         pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
         # Converte os arquivos.
+        ext = ''
         if '.dwg' in file.lower():
             # Converte dwg em pdf.
             file = copyfile(file, file.replace(file[-4:], '_bk' + file[-4:]))
             file = dwg_to_pdf(file)[0]
+            ext = 'dwg'
         elif '.docx' in file:
             # Converte doc e docx em pdf.
             file = copyfile(file, file.replace('.docx', '_bk.docx'))
             file = convert_docx_pdf(file)
+            ext = 'docx'
         # Obtém os dados
         if '.xlsx' in file:
             # Busca as posições pelo nome do template.
             cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
             file = copyfile(file, file.replace('.xlsx', 'bk.xlsx'))
             pyxl_wb = load_workbook(file)
-            data_file = {}
+            file_data = {}
             for cell in cells:
                 # Adiciona os dados obtidos no dicionário.
                 pyxl_sheet = pyxl_wb[cell.cells_plan]
@@ -671,49 +674,55 @@ class Robodoc(ProgressTask):
                 if cell.crop_atributo == 'Elaborador_do_documento':
                     # Converte as siglas no nome do usuário.
                     pass
-                if data_file.get(cells.crop_atributo):
-                    data_file[cells.crop_atributo].append((cells.id, text))
+                if file_data.get(cells.crop_atributo):
+                    file_data[cells.crop_atributo].append((cells.id, text))
                 else:
-                    data_file[cells.crop_atributo] = [(cells.id, text)]
+                    file_data[cells.crop_atributo] = [(cells.id, text)]
         elif '.pdf' in file:
             # Busca os cortes pelo nome do template.
             crops = models.TbCrops.objects.filter(crop_id__template_nome=self.template)
             file = copyfile(file, file.replace('.pdf', 'bk.pdf'))
             jpg_path = convert_pdf_jpeg(file)
-            # O dwg pode ter mais de uma aba, a aba é identificada pelo template.
             for jpg_file in jpg_path:
                 img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
                 img = array(img)
                 max_y, max_x = img.shape
-                for j in range(21):
-                    slice_sum = 1*(img[j, :] > 0).sum()
-                    # Verifica se a linha é 90% preta
-                    if slice_sum < max_x*0.1:
-                        # Para se a linha for 90% preta
+                if ext == 'dwg':
+                    # O dwg pode ter mais de uma aba, a aba é identificada pelo template.
+                    for j in range(21):
+                        slice_sum = 1*(img[j, :] > 0).sum()
+                        # Verifica se a linha é 90% preta
+                        if slice_sum < max_x*0.1:
+                            # Para se a linha for 90% preta
+                            break
+                    for i in range(21):
+                        slice_sum = 1*(img[:, i] > 0).sum()
+                        # Verifica se a linha é 90% preta
+                        if slice_sum < max_x*0.1:
+                            # Para se a linha for 90% preta
+                            break
+                    # Se i e j forem menores que 20 então é um template.
+                    if i < 20 and j < 20:
                         break
-                for i in range(21):
-                    slice_sum = 1*(img[:, i] > 0).sum()
-                    # Verifica se a linha é 90% preta
-                    if slice_sum < max_x*0.1:
-                        # Para se a linha for 90% preta
-                        break    
-                # Se i e j forem menores que 20 então é um template.
-                if i < 20 and j < 20:
-                    data_file = {}
-                    for crop in crops:
-                        # Adiciona os dados obtidos no dicionário.
-                        slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
-                        text = image_to_string(slice_img, lang='por', config='--psm 4 --oem 1').replace(' \n\n', '').lower()
-                        if crop.crop_atributo == 'Elaborador_do_documento':
-                            # Converte as siglas no nome do usuário.
-                            pass
-                        if data_file.get(crop.crop_atributo):
-                            data_file[crop.crop_atributo].append((crop.id, text))
-                        else:
-                            data_file[crop.crop_atributo] = [(crop.id, text)]
+                else:
+                    # se não for um dwg então pega a primeira imagem.
+                    break
+            file_data = {}
+            for crop in crops:
+                # Adiciona os dados obtidos no dicionário.
+                slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
+                text = image_to_string(slice_img, lang='por',
+                                       config='--psm 4 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
+                if crop.crop_atributo == 'Elaborador_do_documento':
+                    # Converte as siglas no nome do usuário.
+                    pass
+                if file_data.get(crop.crop_atributo):
+                    file_data[crop.crop_atributo].append((crop.id, text))
+                else:
+                    file_data[crop.crop_atributo] = [(crop.id, text)]
         else:
             raise Exception('Erro 8: Formato não suportado')
-        return data_file
+        return file_data
 
     def get_status(self, nome_doc):
         """
@@ -1057,10 +1066,10 @@ class Robodoc(ProgressTask):
                 time0 = timezone.localtime(timezone.now())
                 self.new_progress(6)
                 c = 0
-                c = self.update_progress(c, f'Arquivo {arq} de {tam}')
+                c = self.update_progress(c, f'Arquivo {arq} de {tam}, obtendo as informações do greendocs.')
                 ext = ospath.splitext(file)[-1].lower()
                 greendocs_data, meta = self.get_response(nome_doc, ext)
-                c = self.update_progress(c, f'Arquivo {arq} de {tam}')
+                c = self.update_progress(c, f'Arquivo {arq} de {tam}, obtendo as informações do documento.')
                 #Verifica o tipo de arquivo para obter os textos.
                 try:
                     if self.template:
@@ -1068,15 +1077,15 @@ class Robodoc(ProgressTask):
                     else:
                         file_data, text_error = self.text_from_file(file), {}
                 except Exception as err:
-                    file_data, text_error = None, {0: (str(err), '')}
-                c = self.update_progress(c, f'Arquivo {arq} de {tam}')
+                    file_data, text_error = None, {0: (str(err), '', 'erro interno', '')}
+                c = self.update_progress(c, f'Arquivo {arq} de {tam}, verificando se existem erros.')
                 #Caso o template tenha a tag.
                 if not text_error:
                     if file_data:
                         text_error = self.get_text_error(file_data, greendocs_data, file)
                     else:
-                        text_error = {0: ('Nenhuma informação foi encontrada dentro do arquivo.', '')}
-                c = self.update_progress(c, f'Arquivo {arq} de {tam}')
+                        text_error = {0: ('Nenhuma informação foi encontrada dentro do arquivo.', '', 'erro interno', '')}
+                c = self.update_progress(c, f'Arquivo {arq} de {tam}, atualizando os campos do greendocs.')
                 if self.put_info:
                     reason, status = self.put_text(text_error, meta['nome_doc'], meta['rev'], ospath.basename(file), clear)
                 else:
@@ -1087,7 +1096,7 @@ class Robodoc(ProgressTask):
                     else:
                         status = 'Não Conforme'
                     reason = 'Função para atualizar os campos do greendocs está desabilitada'
-                c = self.update_progress(c, f'Arquivo {arq} de {tam}')
+                c = self.update_progress(c, f'Arquivo {arq} de {tam}, anexando os dados ao email.')
                 report_text = ''
                 # {id: (descrição, valor esperado, campo, valor encontrado)}
                 for x in text_error:
@@ -1097,7 +1106,7 @@ class Robodoc(ProgressTask):
                                f'{self.ambiente}<br>OS: {meta["os_doc"]}<br><br>'
                                f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
                 report_list += report_text
-                c = self.update_progress(c, f'Arquivo {arq} de {tam}')
+                c = self.update_progress(c, f'Arquivo {arq} de {tam}, cadastrando os dados no banco.')
                 #Cadastro no banco de dados.
                 dtime = timezone.localtime(timezone.now()) - time0
                 new_document(report_id, ext, meta['nome_doc'], file, meta['os_doc'], status, reason, meta['disciplina'],
