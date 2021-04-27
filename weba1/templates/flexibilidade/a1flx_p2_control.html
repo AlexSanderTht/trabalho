@@ -33,7 +33,7 @@
                     {% for rw in sis %}
                         <tr>
                             {% for dt in rw %}
-                                <td style="text-align:center">{{dt}}</td>
+                                <td style="text-align:justify; max-width:25vw; justify-content:center; break-inside: auto">{{dt}}</td>
                             {% endfor %}
                                 <td scope="col"><button onclick="console.log('Chamar Ajax')" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                         </tr>
