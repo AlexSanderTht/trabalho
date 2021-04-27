@@ -9,7 +9,7 @@ from flexibilidade.models import TbHourPersonFlex
 from intranet.utils import Person
 from tubulacao.models import TbStatus
 from tubulacao.utils import Pipe
-from a1hub.models import TbPerson
+from a1hub.models import TbPerson, TbTool, TbToolAccess
 from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime, TbPipeFlex, TbPendencyFlex, TbPendencyFlexLogs
 from .models import TbStatusPendencyFlex
 from datetime import datetime
@@ -400,7 +400,17 @@ class Flexibilidade:
         return list_a1
 
     def get_list_person_flex(self):
-        pass
+        """
+        Função que retorna lista com todas as pessoas que possuem acesso a ferramenta
+        @return: Dataframe columns[login, iniciais]
+        """
+        tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
+        list_access = TbToolAccess.objects.filter(tb_to_ac_id_tool=tool)
+        list_person = list_access.values('tb_to_ac_id_per__tb_per_id_ldap', 'tb_to_ac_id_per__tb_per_initials')
+        dict_rename = {'tb_to_ac_id_per__tb_per_id_ldap':'login', 'tb_to_ac_id_per__tb_per_initials':'iniciais'}
+        df = pd.DataFrame.from_records(list_person)
+        df = df.rename(columns=dict_rename)
+        return df
 
     def status_foward(self, id_sys_flex):
         """
@@ -784,7 +794,7 @@ class PendFlex:
         'data_resposta', 'obs_solver']
         """
         list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os)
-        Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id','tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
+        Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id', 'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
                                   'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev','tb_pdf_log_id_pdf__tb_pdf_path_iso',
                                   'tb_pdf_log_id_pdf__tb_pdf_path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf',
                                   'tb_pdf_log_id_pdf__tb_pdf_demand', 'tb_pdf_log_id_per_request__tb_per_name',

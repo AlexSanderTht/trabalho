@@ -75,7 +75,7 @@ class Test(View):
         #list = flex.get_list_status()
 
         flex = Flexibilidade(2121)
-        #
+
         #df = flex.get_dataframe()
         #pf = PendFlex(2121)
         #pf.tub_pend_ok(578, 'doglas.anjos')
@@ -85,7 +85,7 @@ class Test(View):
         #solv_flex = (578, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
         #pf.solver_flex(solv_flex)
         #df = pf.list_pend_flex_to_person('doglas.anjos')
-        df = flex.get_list_pipe()
+        df = flex.get_list_person_flex()
 
         #req_flex = (560, 'doglas.anjos')
         #pf.request_flex_final(req_flex)
