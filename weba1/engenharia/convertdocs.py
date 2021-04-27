@@ -1,4 +1,5 @@
 from win32com.client import Dispatch
+from pythoncom import CoInitialize
 from os import listdir, path as ospath
 from PyPDF2 import PdfFileWriter, PdfFileReader
 from celery import shared_task
@@ -28,6 +29,7 @@ def path_format(path):
 def dxf_to_dwg(self, path):
     progress_recorder = ProgressRecorder(self)
     progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
+    CoInitialize()
     dsapp = Dispatch('DraftSight.Application')
     dsapp.Visible = True
     c = 0
@@ -51,17 +53,26 @@ def dxf_to_dwg(self, path):
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def dwg_to_pdf(self, path):
-    progress_recorder = ProgressRecorder(self)
-    progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
+    if self.request.called_directly:
+        task = False
+    else:
+        task = True
+    if task:
+        progress_recorder = ProgressRecorder(self)
+        progress_recorder.set_progress(0, 1, 'Abrindo o draftisght')
+    CoInitialize()
     dsapp = Dispatch('DraftSight.Application')
     dsapp.Visible = True
     c = 0
     tmp = create_path()
     list_dir, path = path_format(path)
-    progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+    pdf_list = []
+    if task:
+        progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     for file in list_dir:
         book = PdfFileWriter()
         pdf_file = ospath.join(tmp, file).replace(file[-4:], ".pdf")
+        pdf_list.append(pdf_file)
         file = ospath.join(path, file)
         if 'dwg' in file:
             dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
@@ -93,9 +104,13 @@ def dwg_to_pdf(self, path):
             with open(pdf_file, 'wb') as fh:  # Cria o book na pasta
                 book.write(fh)
         c += 1
-        progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
+        if task:
+            progress_recorder.set_progress(c, len(list_dir), 'Convertendo arquivos')
     zip_file = zip_path(tmp)
-    return zip_file
+    if task:
+        return zip_file
+    else:
+        return pdf_list
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
@@ -127,12 +142,12 @@ def pdf_merge(self, path):
     return zip_file
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def convert_pdf_jpeg(self, pdf, modo=None):
+def convert_pdf_jpeg(self, pdf, modo=False):
     """
     Recebe um pdf e retorna o caminho do arquivo convertido em imagem (JPEG)
     """
 
-    pages = convert_from_path(pdf, poppler_path=poppler_path)  # Converte pdf para imagem
+    pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo)  # Converte pdf para imagem
     ln = "Sem Cod. Zero";
     err = "OK";
     pg = 0;
@@ -150,6 +165,7 @@ def convert_pdf_jpeg(self, pdf, modo=None):
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def convert_docx_pdf(self, file):
+    CoInitialize()
     word = Dispatch('Word.Application')
     doc = word.Documents.Open(file)
     file = file.replace('.docx', '.pdf')

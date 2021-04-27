@@ -652,13 +652,7 @@ class Robodoc(ProgressTask):
         if '.dwg' in file.lower():
             # Converte dwg em pdf.
             file = copyfile(file, file.replace(file[-4:], '_bk' + file[-4:]))
-            task = dwg_to_pdf.delay(file)
-            # Espera a tarefa terminar.
-            while True:
-                if task.status not in ('PROGRESS', 'PENDING'):
-                    break
-            zip_file = task.result
-            file = ospath.join(zip_file.replace('.zip', ''), ospath.basename(file).replace(file[-4:], ".pdf"))
+            file = dwg_to_pdf(file)[0]
         elif '.docx' in file:
             # Converte doc e docx em pdf.
             file = copyfile(file, file.replace('.docx', '_bk.docx'))
@@ -840,18 +834,17 @@ class Robodoc(ProgressTask):
                  'Finalidade_do_documento':(5, 'Indicar a mesma finalidade documento e cadastro;')
                 }
                 }
-        error_list = []
+        text_error = {}
         tipo_erros = erros.get(self.tipo_item)
         if self.template:
-            #{id: (error, default)}
+            #{id: (descrição, valor esperado, campo, valor encontrado)}
             # Verifica os campos encontrados do greendocs com os campos encontrados no documento,
             # utilizando o template informado.
             for key in greendocs_data:
                 if file_data.get(key):
                     for index, text in file_data[key]:
                         if greendocs_data[key] not in text:
-                            error_list.append(((index, f'{key} : {text}'),
-                                               greendocs_data[key]))
+                            text_error.update({index:(f'{key} está diferente do cadastro.', greendocs_data[key], key, text)})
                             break
         elif tipo_erros:
             rev = int(greendocs_data['Numero_Revisao'])
@@ -904,8 +897,8 @@ class Robodoc(ProgressTask):
                             erro = True
                 if erro:
                     #Tupla contendo o erro e o valor esperado conforme greendocs.
-                    error_list.append((tipo_erros.get(key), greendocs_data[key]))
-        text_error = {x[0]:(x[1], y) for x, y in error_list}
+                    index, desc = tipo_erros.get(key)
+                    text_error.update({index: (desc, greendocs_data[key], key, '-')})
         return text_error
 
     def put_text(self, text_error, nome_doc, rev, file_name, clear):
@@ -940,9 +933,9 @@ class Robodoc(ProgressTask):
         """
         text = ''
         if 0 not in text_error:
-            #Agrupa todos os textos.
-            for sub_text, green in text_error.values():
-                text += sub_text+'\n'
+            #Agrupa todos os campos.
+            for value in text_error.values():
+                text += value[2]+'\n'
             #Se tem texto então tem erro. status = mensagem
             if text:
                 status = "Não Conforme"
@@ -1096,8 +1089,9 @@ class Robodoc(ProgressTask):
                     reason = 'Função para atualizar os campos do greendocs está desabilitada'
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}')
                 report_text = ''
+                # {id: (descrição, valor esperado, campo, valor encontrado)}
                 for x in text_error:
-                    report_text += f'   ● {x}: {text_error[x][0]} ; referência: {text_error[x][1]}<br>'
+                    report_text += f'   ● {x}: {text_error[x][2]} ; referência: {text_error[x][1]}<br>'
                 report_text = (f'Data: {strftime("%H:%M:%S %d/%m/%Y")}<br>'
                                f'Nome Documento: {meta["nome_doc"]}<br>Arquivo: {ospath.basename(file)}<br>Ambiente: '
                                f'{self.ambiente}<br>OS: {meta["os_doc"]}<br><br>'

@@ -64,10 +64,10 @@ def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, t
 
     if type(text_error) == dict:  # Se for dicionário veio do RoboDoc, uma vez que um doc pode apresentar 'n' erros
         for x in text_error:  # Cadastra cada um dos erros presentes
-            query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
-                             error_item=x, document_id=qr)
+            keys = ('error_desc', 'error_expected_value', 'error_key', 'error_value')
+            dict_error = dict(zip(keys, text_error[x]))
+            query = TbErrors(error_item=x, document_id=qr, **dict_error)
             query.save()
-
     elif type(
             text_error) == tuple:  # A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc, mas acontece
 
@@ -297,10 +297,11 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
 
 
     """
-    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
-                     template_tipo_item=tipo_item,template_data=timezone.localtime(timezone.now()),template_disc=disc)
-    qr.save()   #  Salva a query executada
-    return qr.id  # Retorna o ID
+    defaults = {'template_ambiente':ambiente, 'template_os':os, 'template_path':path, 'template_user':user,
+                'template_tipo_item':tipo_item, 'template_data':timezone.localtime(timezone.now()),
+                'template_disc':disc}
+    qr = TbTemplates.objects.update_or_create(template_nome=nome, defaults=defaults)
+    return qr[0].id  # Retorna o ID
 
 
 def cad_plans(id_temp, dict_plans):

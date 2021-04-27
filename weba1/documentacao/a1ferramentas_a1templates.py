@@ -14,7 +14,7 @@ from pandas import ExcelFile
 from numpy import nan
 
 from .utils import cad_templates
-from engenharia.convertdocs import convert_pdf_jpeg
+from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pdf
 from .a1ferramentas_a1verify import converte
 
 
@@ -25,13 +25,16 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     """
     temp_type = 'img'  # Tipo padrão é imagem
     if '.dwg' in path:
-        pdf = converte(path)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf(path)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in path:
         img_template = convert_pdf_jpeg(path, True)  # Converte para arquivo jpeg
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
-    elif '.xls' in path or '.docx' in path:  # Se for uma planilha
+    elif '.docx' in path:
+        pdf = convert_docx_pdf(path)
+        img_template = convert_pdf_jpeg(pdf, True)
+    elif '.xls' in path:  # Se for uma planilha
         img_template = path
         temp_type = 'plan'
 

@@ -76,6 +76,8 @@ class TbErrors(models.Model):
     id = models.BigAutoField(primary_key=True)
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
     error_desc = models.CharField(max_length=250)
+    error_key = models.CharField(max_length=50, null=True)
+    error_value = models.CharField(max_length=100, null=True)
     error_item = models.IntegerField()
     error_expected_value = models.CharField(max_length=100)
 

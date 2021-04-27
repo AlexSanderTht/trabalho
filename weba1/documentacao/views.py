@@ -154,6 +154,8 @@ class UpTemplate(View):
 
         dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc, 'err': 0,
                        'task_id': None}
+        if request.session.get('context'):
+            del request.session['context']
         return render(request, 'documentacao/a1templates_up.html', dict_values)
 
     @verify_user(tool='A1Templates')
@@ -183,6 +185,8 @@ class UpTemplate(View):
         request.session['context'] = {'image': temp_path, 'ambiente': ambiente, 'disciplina': disciplina,
                                       'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
                                       'values': dict_values, 'type': template_type}
+        return JsonResponse({'status':'done'})
+        # antigo retorno.
         if template_type == 'img':  # Se for uma imagem
             return render(request, 'documentacao/a1templates.html', dict_values)
         elif template_type == 'plan':  # Caso seja planilha ou docx
