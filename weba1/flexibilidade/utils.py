@@ -430,6 +430,10 @@ class Flexibilidade:
         else:
             return "Não é possivel avançar o status"
 
+    def insert_data(self, dict_info):
+
+        pass
+
 
 class SysFlexCtrl:
     def __init__(self, sys_flex: TbSystemFlex):

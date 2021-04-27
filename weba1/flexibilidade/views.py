@@ -216,7 +216,7 @@ class A1FlexSisOs(View):
 
         # Trata colunas em timestamp
         for c in df.columns.to_list()[6:10]:
-            df[c].update([f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]])
+            df[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]]
 
         plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
         header = df.columns.to_list()
