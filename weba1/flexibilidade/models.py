@@ -69,8 +69,8 @@ class TbWorkSystemFlex(models.Model):
     tb_wsf_conn_sf = models.CharField(max_length=10, blank=True, null=True)
     tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
     tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
-    tb_wsf_project = models.CharField(max_length=15, blank=True, null=True)
-    tb_wsf_resp_analyze = models.CharField(max_length=15, blank=True, null=True)
+    tb_wsf_id_per_request = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_request', blank=True, null=True, related_name='person_request')
+    tb_wsf_id_per_resp_analyze = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_resp_analyze', blank=True, null=True, related_name='person_resp_analyze')
     tb_wsf_observ = models.TextField(blank=True, null=True)
     tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
     tb_wsf_hyd = models.CharField(max_length=5, blank=True, null=True)
@@ -80,6 +80,8 @@ class TbWorkSystemFlex(models.Model):
     tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
     tb_wsf_notes = models.TextField(blank=True, null=True)
     tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
+    tb_wsf_path_iso = models.CharField(max_length=2048, blank=True, null=True)
+    tb_wsf_path_pd2 = models.CharField(max_length=2048, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -87,13 +89,24 @@ class TbWorkSystemFlex(models.Model):
         db_table = 'tb_work_system_flex'
 
 
+class TbStatusPendencyFlex(models.Model):
+    tb_spf_id = models.AutoField(primary_key=True)
+    tb_spf_name = models.CharField(unique=True, max_length=50, blank=True, null=True)
+    tb_spf_desc = models.CharField(max_length=500, blank=True, null=True)
+    objects: models.Manager()
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_status_pendency_flex'
+
 
 class TbPendencyFlex(models.Model):
     tb_pdf_id = models.AutoField(primary_key=True)
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
-    tb_pdf_path_iso = models.IntegerField()
-    tb_pdf_path_pd2 = models.IntegerField()
-    tb_pdf_status = models.IntegerField()
+    tb_pdf_path_iso = models.CharField(max_length=1024)
+    tb_pdf_path_pd2 = models.CharField(max_length=1024)
+    tb_pdf_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_id_spf')
+    tb_pdf_demand = models.CharField(max_length=13)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
@@ -102,17 +115,21 @@ class TbPendencyFlex(models.Model):
 
 
 class TbPendencyFlexLogs(models.Model):
-    tb_pdf_log_id = models.IntegerField(primary_key=True)
+    tb_pdf_log_id = models.AutoField(primary_key=True)
     tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
-    tb_pdf_log_id_pdf_log = models.IntegerField(blank=True, null=True)
-    tb_pdf_log_id_per = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per')
-    tb_pdf_log_time = models.DateTimeField()
-    tb_pdf_log_obs = models.TextField(blank=True, null=True)
+    tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request', related_name='per_request')
+    tb_pdf_log_time_request = models.DateTimeField()
+    tb_pdf_log_obs_request = models.TextField(blank=True, null=True)
+    tb_pdf_log_id_per_solver = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_solver', blank=True, null=True, related_name='per_solver')
+    tb_pdf_log_time_solver = models.DateTimeField(blank=True, null=True)
+    tb_pdf_log_obs_solver = models.TextField(blank=True, null=True)
+    tb_pdf_log_obs_rev_log = models.IntegerField(blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_pendency_flex_logs'
+        unique_together = (('tb_pdf_log_id_pdf', 'tb_pdf_log_obs_rev_log'),)
 
 
 ################################### Proposta 1 ##########################

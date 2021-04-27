@@ -6,86 +6,227 @@
 <title>Tela de Controle</title>
 {% endblock %}
 {% block help %}
-    <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
+    <h7><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h7>
     <br><br>
-    <h7>Opção "Controladoria" Nesta opção você irá revisar somente  listas da controladoria. </h7>
-    <br><br>
-    <h7>Opção "Outra lista" Nesta opção você irá revisar as demais listas. </h7>
-    <br><br>
-    <h7>Opção "Revisar abas por posição" Nesta opção você irá revisar pelas sequencia numérica das abas. </h7>
-    <br><br>
-    <h7>"Chave 1" Neste campo você irá inserir a coluna com ou sem repetição de valores. </h7>
-    <br><br>
-    <h7> "Chave 2" Neste campo você irá inserir a coluna  sem repetição de valores(caso a primeira tenha repetição). </h7>
-    <br><br>
-    <h7>Botão "Revisar" Neste botão ele realizará a revisão entre os doc. marcando em amarelo o que mudou, mantendo a extensão .xlsx.</h7>
-    <br><br>
-    <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
 
-    <link href="https://cdn.alloyui.com/3.1.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
 
-    <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
-    <script src="https://jsuites.net/v4/jsuites.js"></script>
-    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
-    <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+    <div class="container mb-2 mt-2" style="max-width: 85vw">
+        <table id = "ctrl_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+            <!-- style="width: 100%"> -->
+            <thead class="thead-dark">
+                <tr id = "header">
+                    {% if header %}
+                        {% for h in header %}
+                            <th scope="col" style="text-align: center">{{ h }}</th>
+                        {% endfor %}
+                            <th scope="col" style="text-align: center">Editar</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody id = "dados">
+                {% if sis %}
+                    {% for rw in sis %}
+                        <tr>
+                            {% for dt in rw %}
+                                <td style="text-align:justify; max-width:25vw; justify-content:center; break-inside: auto">{{dt}}</td>
+                            {% endfor %}
+                                <td scope="col"><button class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+            <tfoot class="thead-dark">
+                <tr id = "footer">
+                    {% if header %}
+                        {% for h in header %}
+                            <th scope="col" style="text-align: center">{{ h }}</th>
+                        {% endfor %}
+                            <th scope="col" style="text-align: center">Editar</th>
+                    {% endif %}
+                </tr>
+            </tfoot>
+        </table>
+    </div>
 
-    <style>
-    div.scroll {
-                margin: 4px, 4px;
-                padding: 4px;
-                background-color: #08c708;
-                width: 300px;
-                overflow-x: auto;
-                overflow-y: hidden;
-                white-space: nowrap;
-            }
-    </style>
+    <!-- Modal -->
+    <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content" style="width: 150%;">
+          <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="tab-content row">
 
-    <div class="row mb-4">
-      <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Tela de Controle de Flexibilidade OS: {{ os|safe }}</b></h1>
+              <!-- credit card info-->
+              <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                <div class="row">
+                  <div class="col-lg-4">
+                    <!-- Campo 1-->
+                    <!-- linha 1-->
+                    <div class="row">
+                      <div class="form-group col-12">
+                        <label for="diametro">A rigidez longitudinal é (Kz):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">A rigidez circunferencial é (Kx):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">A rigidez axial é (Ky):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="btncalc">
+                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Campo 2-->
+                   <div class="col-8">
+                     <div class="row">
+                        <div class="form-group marcador col-12">
+                          <div class="col-sm-4">
+                            <div class="form-group col-12 p-0" >
+                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+              Análise Cilíndrica Propriedades
+            </button>
+            <div class="collapse" id="collapseExample">
+              <div class="card card-body">
+                <div class="row">
+                  <div class="col-lg-4">
+                    <!-- linha 1-->
+                    <div class="row">
+                      <div class="form-group col-12">
+                        <label for="diametro">Momento de Inércia: </label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Fator de Flexibilidade longitudinal: </label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Fator de Flexibilidade circunferencial:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Menor Distância até o Reforço:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Distância Equivalente:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <!-- Campo 2-->
+                  <div class="col-8" >
+                    <div class="row" style="margin-left: 80px;">
+                      <div class="form-group marcador col-12">
+                        <div class="col-sm-8">
+                          <div class="form-group col-12">
+                            <label for="diametro">Alpha:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Beta: </label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Gama:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Coeficiente A0:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Coeficiente A8:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Coeficiente A4:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+             </div>
+            </div>
+         </div>
+        </div>
       </div>
     </div>
 
-    <div id = "plan_sis" style="text-align: center; alignment: center; width: 80vh"></div>
 
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
     <script>
-        var num_campo = [];
-        var dict_plan = {}; // Dicionário com as coordenadas
-        let nan = '';
-        let None = '';
-        let NaT = '';
-        let dict_plans = {{ sis|safe }};
-        let header = {{ header|safe }};
-        let plans = Object.keys(dict_plans);
 
-        for (p in plans){
+        let table = $('#ctrl_plan').DataTable();
 
-            let widths = [130, 90, 100, 60, 90, 100, 80, 350, 40, 55, 55, 55, 55, 55, 55, 40, 40, 45, 450, 90, 100, 100, 100, 100, 100];
 
-            var changed = function(instance, cell, x, y, value) {
-                var cellName = jexcel.getColumnNameFromId([x,y]);
-                console.log('New change on cell ' + cellName + ' to: ' + value + ' X: ' + x + ' Y: ' + y);
-            };
+        $('.mydatatable thead th').each( function (){
+            var title = $(this).text();
+            var input = document.querySelectorAll('input');
+                for(i=0; i<input.length; i++){
+                    if((input[i].getAttribute('placeholder').length-3)<=0)
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                    else
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
 
-            $(`#plan_sis`).jexcel({
-                data: dict_plans[plans[p]],
-                csvHeaders:true,
-                colHeaders:header,
-                onchange:changed,
-                tableOverflow:true,
-                colWidths: widths,
-                tableHeight:'74vh',
-                tableWidth: '88vw',
-                allowInsertRow: false,
-                allowManualInsertRow: false,
+                }
+            $(this).html('<input type="text" placeholder="'+title+'"/>');
+        });
+
+        table.columns().every( function () {
+            var that = this;
+            $('input', this.header() ).on( 'keyup change', function () {
+                if ( that.search() !== this.value ) {
+                    that.search( this.value ).draw();
+                }
             });
-        }
-
+        });
     </script>
 
 {% endblock %}
