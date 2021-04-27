@@ -215,8 +215,8 @@ class A1FlexSisOs(View):
             ix += 1
 
         # Trata colunas em timestamp
-        for c in df.columns.to_list()[-4:]:
-            df[c].update([f'{d.day}/{d.month}/{d.year}' if not (isnull(d)) else '' for d in df[c]])
+        for c in df.columns.to_list()[6:9]:
+            df[c].update([f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]])
 
         plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
         plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela

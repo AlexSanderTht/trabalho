@@ -35,7 +35,7 @@
                             {% for dt in rw %}
                                 <td style="text-align:justify; max-width:25vw; justify-content:center; break-inside: auto">{{dt}}</td>
                             {% endfor %}
-                                <td scope="col"><button onclick="console.log('Chamar Ajax')" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                                <td scope="col"><button class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                         </tr>
                     {% endfor %}
                 {% endif %}
@@ -52,6 +52,148 @@
             </tfoot>
         </table>
     </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content" style="width: 150%;">
+          <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="tab-content row">
+
+              <!-- credit card info-->
+              <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                <div class="row">
+                  <div class="col-lg-4">
+                    <!-- Campo 1-->
+                    <!-- linha 1-->
+                    <div class="row">
+                      <div class="form-group col-12">
+                        <label for="diametro">A rigidez longitudinal é (Kz):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">A rigidez circunferencial é (Kx):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">A rigidez axial é (Ky):</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="btncalc">
+                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Campo 2-->
+                   <div class="col-8">
+                     <div class="row">
+                        <div class="form-group marcador col-12">
+                          <div class="col-sm-4">
+                            <div class="form-group col-12 p-0" >
+                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+              Análise Cilíndrica Propriedades
+            </button>
+            <div class="collapse" id="collapseExample">
+              <div class="card card-body">
+                <div class="row">
+                  <div class="col-lg-4">
+                    <!-- linha 1-->
+                    <div class="row">
+                      <div class="form-group col-12">
+                        <label for="diametro">Momento de Inércia: </label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Fator de Flexibilidade longitudinal: </label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Fator de Flexibilidade circunferencial:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Menor Distância até o Reforço:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                      </div>
+
+                      <div class="form-group col-12">
+                        <label for="diametro">Distância Equivalente:</label>
+                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <!-- Campo 2-->
+                  <div class="col-8" >
+                    <div class="row" style="margin-left: 80px;">
+                      <div class="form-group marcador col-12">
+                        <div class="col-sm-8">
+                          <div class="form-group col-12">
+                            <label for="diametro">Alpha:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Beta: </label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Gama:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Coeficiente A0:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Coeficiente A8:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+
+                          <div class="form-group col-12">
+                            <label for="diametro">Coeficiente A4:</label>
+                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+             </div>
+            </div>
+         </div>
+        </div>
+      </div>
+    </div>
+
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
