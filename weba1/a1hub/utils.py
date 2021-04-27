@@ -508,7 +508,7 @@ class Query:
         con.close()
         return data
 
-    def select_all(self, query, intra=None, data_frame = False):
+    def select_all(self, query, intra=None, data_frame=False):
         """
         Retorna todas as linhas do dado encontrado.
         """
