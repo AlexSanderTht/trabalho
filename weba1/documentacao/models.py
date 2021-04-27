@@ -246,7 +246,7 @@ class TbProjects(models.Model):
 class TbGreenDocs(models.Model):
     tb_gd_id = models.AutoField(primary_key=True)
     tb_gd_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_gd_id_pp', blank=True, null=True)
-    tb_gd_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_gd_id_so')
+    tb_gd_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_gd_id_so', blank=True, null=True)
     tb_gd_rev = models.IntegerField()
     tb_gd_doc_num = models.CharField(unique=True, max_length=50)
     tb_gd_tag = models.CharField(max_length=50, blank=True, null=True)

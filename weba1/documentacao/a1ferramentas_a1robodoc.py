@@ -45,11 +45,9 @@ class Robodoc(ProgressTask):
     """
     tipo_item : int
         id do tipo_item associado a OS.
-    projeto : int
-        id do projeto, referente ao tipo do arquivo.
     path : str
         Caminho onde os arquivos estão.
-    ambiente : str
+    greendocs : int
         Endereço do ambiente, 1 para produção e 2 para homologação.
     put_info : bool
         Caso verdadeiro altera os campos do greendocs.
@@ -126,7 +124,7 @@ class Robodoc(ProgressTask):
 
     def get_docs(self, auto_check):
         """
-        Verifica os documentos que estão em pendência e faz o download.
+        Verifica os documentos que estão em pendência e faz o download se necessário.
 
         auto_check : bool
             Opção para verificar automáticamente. caso True verifica os documentos em pendência,
@@ -177,7 +175,7 @@ class Robodoc(ProgressTask):
             self.update_progress(2, 'Verifica se tem documentos em pendência.')
             request1 = get(url1, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             request2 = get(url2, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            # Faz o download dos arquivos
+            # Faz o download dos arquivos.
             self.path = create_path()
             for request in [request1, request2]:
                 if request.reason == 'OK':
@@ -202,7 +200,7 @@ class Robodoc(ProgressTask):
                 list_dir = [x for x in listdir(self.path)]
             else:
                 raise Exception('Erro 5: A pasta informada não é um diretório válido.')
-        #Prepara a lista de documentos para a etapa de verificação
+        #Prepara a lista de documentos para a etapa de verificação.
         list_docs = []
         supported_ext = ('.xlsx', '.xls', '.dwg', '.DWG', '.docx', '.doc', '.pdf', '.zip')
         c = 0

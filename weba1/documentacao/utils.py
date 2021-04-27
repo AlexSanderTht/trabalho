@@ -297,9 +297,7 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
 
 
     """
-    f = open(path)
-    myfile = File(f)
-    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=myfile,template_nome=nome,template_user=user,
+    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
                      template_tipo_item=tipo_item,template_data=timezone.localtime(timezone.now()),template_disc=disc)
     qr.save()   #  Salva a query executada
     return qr.id  # Retorna o ID
