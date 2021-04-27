@@ -670,14 +670,14 @@ class Robodoc(ProgressTask):
             for cell in cells:
                 # Adiciona os dados obtidos no dicionário.
                 pyxl_sheet = pyxl_wb[cell.cells_plan]
-                text = pyxl_sheet[cell.cells_cel].lower()
-                if cell.crop_atributo == 'Elaborador_do_documento':
+                text = pyxl_sheet[cell.cells_cel].value.lower().replace('  ', ' ')
+                if cell.cells_atributo == 'Elaborador_do_documento':
                     # Converte as siglas no nome do usuário.
                     pass
-                if file_data.get(cells.crop_atributo):
-                    file_data[cells.crop_atributo].append((cells.id, text))
+                if file_data.get(cell.cells_atributo):
+                    file_data[cell.cells_atributo].append((cell.id, text))
                 else:
-                    file_data[cells.crop_atributo] = [(cells.id, text)]
+                    file_data[cell.cells_atributo] = [(cell.id, text)]
         elif '.pdf' in file:
             # Busca os cortes pelo nome do template.
             crops = models.TbCrops.objects.filter(crop_id__template_nome=self.template)
