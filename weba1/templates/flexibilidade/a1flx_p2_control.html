@@ -98,8 +98,10 @@
         });
 
         function cria_modal(idd){
-            let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','');
+            let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','') + '_' + idd.split(',')[12].replace("'","").replace("'","").replace('[','').replace(' ','');
+            console.log(sis);
             let dict_sis = {{ dict_sis|safe }};
+
             let data_sis = dict_sis[sis];
 
             console.log(data_sis);
