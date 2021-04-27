@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
-from .utils import Flexibilidade
+from .utils import Flexibilidade, PendFlex
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -243,11 +243,27 @@ class A1FlexReq(View):
         View
     """
 
-    @verify_user(tool='A1FlexReq')
+    @verify_user(tool='A1FlexCtrl')
     def get(self, request):
-        sistemas = 1  # Sistema.objects.all()
+        con = connect(
+            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+        cursor = con.cursor()
+        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
+                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
+        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
+        return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
-        dados = {'sistemas': sistemas}
+
+    @verify_user(tool='A1FlexReq')
+    def post(self, request):
+        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        df = PendFlex(num_os).list_pend_flex_to_flex()
+
+        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
+        header = df.columns.to_list()
+        #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+        dados = {'sis': plan, 'header': header}
+
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
