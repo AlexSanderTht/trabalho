@@ -3,7 +3,7 @@
 <html>
 {% load static %}
 {% block head %}
-<title>Tela de Controle</title>
+    <title>Tela de Controle</title>
 {% endblock %}
 {% block help %}
     <h7><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h7>
@@ -11,12 +11,17 @@
 {% endblock %}
 {% block main %}
 
-
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw">
-        <table id = "ctrl_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h1 class="display-4">Tela de Controle de Flexibilidade da OS: {{ os }}</h1>
+        </div>
+      </div>
+
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 77vh; overflow: scroll">
+        <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
             <!-- style="width: 100%"> -->
             <thead class="thead-dark">
                 <tr id = "header">
@@ -33,9 +38,13 @@
                     {% for rw in sis %}
                         <tr>
                             {% for dt in rw %}
-                                <td style="text-align:justify; max-width:25vw; justify-content:center; break-inside: auto">{{dt}}</td>
+                                {% if dt|length > 50 %}
+                                    <td style="text-align:center; max-width:400px; width: 400px; white-space: initial;">{{dt}}</td>
+                                {% else %}
+                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                {% endif %}
                             {% endfor %}
-                                <td scope="col"><button class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                            <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                         </tr>
                     {% endfor %}
                 {% endif %}
@@ -53,146 +62,7 @@
         </table>
     </div>
 
-    <!-- Modal -->
-    <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content" style="width: 150%;">
-          <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            <div class="tab-content row">
-
-              <!-- credit card info-->
-              <div id="nav-tab-card" class="tab-pane fade show active col-12">
-                <div class="row">
-                  <div class="col-lg-4">
-                    <!-- Campo 1-->
-                    <!-- linha 1-->
-                    <div class="row">
-                      <div class="form-group col-12">
-                        <label for="diametro">A rigidez longitudinal é (Kz):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">A rigidez circunferencial é (Kx):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">A rigidez axial é (Ky):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="btncalc">
-                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Campo 2-->
-                   <div class="col-8">
-                     <div class="row">
-                        <div class="form-group marcador col-12">
-                          <div class="col-sm-4">
-                            <div class="form-group col-12 p-0" >
-                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                </div>
-              </div>
-            </div>
-            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
-              Análise Cilíndrica Propriedades
-            </button>
-            <div class="collapse" id="collapseExample">
-              <div class="card card-body">
-                <div class="row">
-                  <div class="col-lg-4">
-                    <!-- linha 1-->
-                    <div class="row">
-                      <div class="form-group col-12">
-                        <label for="diametro">Momento de Inércia: </label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Fator de Flexibilidade longitudinal: </label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Fator de Flexibilidade circunferencial:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Menor Distância até o Reforço:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Distância Equivalente:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
-                      </div>
-
-                    </div>
-                  </div>
-
-                  <!-- Campo 2-->
-                  <div class="col-8" >
-                    <div class="row" style="margin-left: 80px;">
-                      <div class="form-group marcador col-12">
-                        <div class="col-sm-8">
-                          <div class="form-group col-12">
-                            <label for="diametro">Alpha:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Beta: </label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Gama:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Coeficiente A0:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Coeficiente A8:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Coeficiente A4:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-             </div>
-            </div>
-         </div>
-        </div>
-      </div>
-    </div>
+    <div id="modal"> </div>
 
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
@@ -203,8 +73,7 @@
     <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
     <script>
 
-        let table = $('#ctrl_plan').DataTable();
-
+        let table = $('#mydatatable').DataTable();
 
         $('.mydatatable thead th').each( function (){
             var title = $(this).text();
@@ -227,6 +96,156 @@
                 }
             });
         });
+
+        function cria_modal(idd){
+            let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','');
+            let dict_sis = {{ dict_sis|safe }};
+            let data_sis = dict_sis[sis];
+
+            console.log(data_sis);
+
+            document.getElementById('modal').innerHTML = `
+                                                        <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                                          <div class="modal-dialog" role="document">
+                                                            <div class="modal-content" style="width: 150%;">
+                                                              <div class="modal-header">
+                                                                <h5 class="modal-title" id="exampleModalLabel">Editar Sistema</h5>
+                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                                  <span aria-hidden="true">&times;</span>
+                                                                </button>
+                                                              </div>
+                                                              <div class="modal-body">
+                                                                <form action="{% url 'atualizar' %}" method="post" enctype="multipart/form-data">
+                                                                    {% csrf_token %}
+                                                                  <div class="form-row">
+                                                                    <div id="divCheckbox" style="display: none;">
+                                                                      <input type="integer" name="os" class="form-control" value="{{ os }}" />
+                                                                    </div>
+                                                                    <div>
+                                                                      <h2>
+                                                                        OS{{os}}, Sistema: ${sis} e Revisão: ${data_sis[12]}
+                                                                      </h2>
+                                                                    </div>
+                                                                  </div>
+                                                                  <div class="form-row">
+                                                                    <div class="form-group col-md-3">
+                                                                      <label>Linhas total</label>
+                                                                      <input
+                                                                        class="form-control"
+                                                                        placeholder="Revisão do sistema"
+                                                                        readonly
+                                                                      />
+                                                                    </div>
+                                                                    <div class="form-group col-md-3">
+                                                                      <label>Linhas calculadas</label>
+                                                                      <input
+                                                                        class="form-control"
+                                                                        placeholder="Linhas para cálculo"
+                                                                        readonly
+                                                                      />
+                                                                    </div>
+                                                                    <div class="form-group col-md-3">
+                                                                      <label>Projetista responsável</label>
+                                                                      <input
+                                                                        class="form-control"
+                                                                        placeholder="Projetista responsável"
+                                                                        readonly
+                                                                      />
+                                                                    </div>
+                                                                    <div class="form-group col-md-3">
+                                                                      <label>Calculista reponsável</label>
+                                                                      <input class="form-control" value="Calculista reponsável" />
+                                                                    </div>
+                                                                  </div>
+                                                                  <div class="row row-cols-5">
+                                                                    <div class="form-group col-md">
+                                                                      <label>(F1) Liberado</label>
+                                                                      <input class="form-control"
+                                                                      placeholder="Status F1" readonly>
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>Retrabalho</label>
+                                                                      <select class="form-control">
+                                                                        <option selected>Não</option>
+                                                                        <option>Não</option>
+                                                                        <option>Sim Tub</option>
+                                                                        <option>Sim Cliente</option>
+                                                                        <option>Sim Flex</option>
+                                                                      </select>
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>(F2) Em Análise</label>
+                                                                      <input class="form-control"
+                                                                      value="Status F2">
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>(F3) Calculado</label>
+                                                                      <input class="form-control"
+                                                                      value="Status F3">
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>(F4) Ajustado</label>
+                                                                      <input class="form-control"
+                                                                      value="Status F4">
+                                                                    </div>
+                                                                  </div>
+                                                                  <div class="form-row"> <!-- Uma coluna para cada -->
+                                                                    <div class="form-group col-md-4">
+                                                                      <label>Horas TDSO</label>
+                                                                      <input class="form-control" placeholder="00:00" />
+                                                                    </div>
+                                                                  </div>
+                                                                  <div class="row row-cols-5">
+                                                                    <div class="form-group col-md">
+                                                                      <label>HYD</label>
+                                                                      <input class="form-control" value="HYD" />
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>SUS</label>
+                                                                      <input class="form-control" placeholder="SUS" />
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>EXP</label>
+                                                                      <input class="form-control" value="EXP" />
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>OPE</label>
+                                                                      <input class="form-control" value="OPE" />
+                                                                    </div>
+                                                                    <div class="form-group col-md">
+                                                                      <label>Freq</label>
+                                                                      <input class="form-control" value="FREQ" />
+                                                                    </div>
+                                                                  </div>
+                                                                  <div class="form-row">
+                                                                    <div class="form-group col-md-6">
+                                                                      <label>Observações (recebidos)</label>
+                                                                      <textarea
+                                                                        class="form-control"
+                                                                        placeholder="Observações (recebidos)"
+                                                                        rows="4"
+                                                                      ></textarea>
+                                                                    </div>
+                                                                    <div class="form-group col-md-6">
+                                                                      <label>Comentários (enviados)</label>
+                                                                      <textarea
+                                                                        class="form-control"
+                                                                        placeholder="Comentários (enviados)"
+                                                                        rows="4"
+                                                                      ></textarea>
+                                                                    </div>
+                                                                  </div>
+                                                                  <button type="submit" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
+                                                                </form>
+                                                              </div>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                    `
+
+        }
+
+
     </script>
 
 {% endblock %}

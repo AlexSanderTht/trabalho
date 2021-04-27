@@ -188,7 +188,7 @@ class A1FlexSisOs(View):
     Input:
         View
     """
-    @verify_user(tool='A1FlexSis')
+    @verify_user(tool='A1FlexCtrl')
     def get(self, request):
         con = connect(
             "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
@@ -199,7 +199,7 @@ class A1FlexSisOs(View):
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
 
-    @verify_user(tool='A1FlexSis')
+    @verify_user(tool='A1FlexCtrl')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
@@ -215,14 +215,16 @@ class A1FlexSisOs(View):
             ix += 1
 
         # Trata colunas em timestamp
-        for c in df.columns.to_list()[6:9]:
+        for c in df.columns.to_list()[6:10]:
             df[c].update([f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]])
 
         plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
-        plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+        header = df.columns.to_list()
+        #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+        dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
+        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header}
 
-        return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': plan, 'os': num_os,
-                                                                       'header': df.columns.to_list()})
+        return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
 
 class A1FlexEditar(View):
