@@ -94,57 +94,41 @@
                 </div>
               </div>  
             </form>  
-          </div>  
-          <table class="table">
-            <table class="table table-striped table-bordered">
-              <thead>
-                <tr>
-                  <th>OS</th>
-                  <th>Item</th>
-                  <th>System</th>
-                  <th>Line</th>
-                  <th>Design Temperature[°C]</th>
-                  <th>Operation Temperature[°C]</th>
-                  <th>Design Pressure[bar.g]</th>
-                  <th>Operation Pressure [bar.g]</th>
-                  <th>Remark</th>
-                  <th>Status Atual</th>
-                  <th>Área</th>
-                </tr>
-              </thead>
+          </div>
 
-              <tbody>
-                <tr>
-                  <td>2121</td>
-                  <td>1</td>
-                  <td>Tubulação Ajustada</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-
+          <table id = "tb_req" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+            <!-- style="width: 100%"> -->
+            <thead class="thead-dark">
+                <tr id = "header">
+                    {% if header %}
+                        {% for h in header %}
+                            <th scope="col" style="text-align: center">{{ h }}</th>
+                        {% endfor %}
+                    {% endif %}
                 </tr>
-                <tr>
-                  <td>2121</td>
-                  <td>2</td>
-                  <td>Em análise</td>
-                  <td>Cozimento</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
-                  <td>Marrom</td>
+            </thead>
+            <tbody id = "dados">
+                {% if sis %}
+                    {% for rw in sis %}
+                        <tr>
+                            {% for dt in rw %}
+                                <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+            <tfoot class="thead-dark">
+                <tr id = "footer">
+                    {% if header %}
+                        {% for h in header %}
+                            <th scope="col" style="text-align: center">{{ h }}</th>
+                        {% endfor %}
+                    {% endif %}
                 </tr>
+            </tfoot>
+          </table>
 
-              </tbody>
-            </table><br>
-          </table> 
           <div class="col-12">
             <div>
               <div class="btncalc" >
@@ -165,121 +149,144 @@
 </div>
 
 <script>
-  let ctrl = 0;
+    let table = $('#tb_req').DataTable();
+    let ctrl = 0;
 
-  function muda(){
-    if (ctrl == 0){
-      ctrl = 1
-      document.getElementById('muda').innerHTML = `
-      <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-        {% csrf_token %}
-        <div class="row"> 
-          <div class="col-lg-6">
-            <div style="max-height:90%;overflow-x: hidden">
-              <!-- Campo 1-->
-              <!-- linha 1-->
-              <div class="form-group col-5 p-0 " >
-                <select class="form-control bg-gray" id="estados" readonly>
-                    <option>Requisições</option>
-                </select>
-              </div>
+    $('.mydatatable thead th').each( function (){
+        var title = $(this).text();
+        var input = document.querySelectorAll('input');
+            for(i=0; i<input.length; i++){
+                if((input[i].getAttribute('placeholder').length-3)<=0)
+                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                else
+                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
 
-              <!-- linha 2 -->
-              <div class="row" >
-                <div class="form-group marcador col-3">
-                    <label for="sistema">Sistema</label>
-                      <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>   
-                  </div> 
-                <div class="form-group marcador col-3">
-                    <label for="revisao">Revisão</label>
-                      <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>                
-                </div>
+            }
+        $(this).html('<input type="text" placeholder="'+title+'"/>');
+    });
 
-                <div class="form-group marcador col-3">
-                    <label for="revisao">Status</label>
-                      <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>                
-                </div>
+    table.columns().every( function () {
+        var that = this;
+        $('input', this.header() ).on( 'keyup change', function () {
+            if ( that.search() !== this.value ) {
+                that.search( this.value ).draw();
+            }
+        });
+    });
 
-                <div class="form-group marcador col-3">
-                    <label for="revisao">Responsável</label>
-                      <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>  
-                </div> 
-              </div>       
-            </div>
-          </div>
-        
-          <div class="col-5" style="margin-top: 50px; margin-left:80px">
+    function muda(){
+        if (ctrl == 0){
+          ctrl = 1
+          document.getElementById('muda').innerHTML = `
+          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+            {% csrf_token %}
             <div class="row">
-              <div class="form-group">
-                <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="gridCheck">
-                  <label class="form-check-label" for="gridCheck">
-                    Todos os comentários foram atendidos
-                  </label>
+              <div class="col-lg-6">
+                <div style="max-height:90%;overflow-x: hidden">
+                  <!-- Campo 1-->
+                  <!-- linha 1-->
+                  <div class="form-group col-5 p-0 " >
+                    <select class="form-control bg-gray" id="estados" readonly>
+                        <option>Requisições</option>
+                    </select>
+                  </div>
 
-                  
+                  <!-- linha 2 -->
+                  <div class="row" >
+                    <div class="form-group marcador col-3">
+                        <label for="sistema">Sistema</label>
+                          <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
+                      </div>
+                    <div class="form-group marcador col-3">
+                        <label for="revisao">Revisão</label>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
+                    </div>
+
+                    <div class="form-group marcador col-3">
+                        <label for="revisao">Status</label>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
+                    </div>
+
+                    <div class="form-group marcador col-3">
+                        <label for="revisao">Responsável</label>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                    </div>
+                  </div>
                 </div>
-                <button type="button"  style="margin-left:290px ; margin-top: -50px" class="btn btn-warning">Finalizar sistema</button>
-              </div> 
-            </div>    
-          </div>    
-          <!-- Campo 2-->
-        </div>  
-      </form>`;
-    } else {
-      ctrl = 0;
-      document.getElementById('muda').innerHTML = `
-      <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-        {% csrf_token %}
-        <div class="row" style="width:140vw"> 
-          <div class="col-lg-6">
-            <div style="max-height:95%;overflow-x: hidden">
-              <!-- Campo 1-->
-              <!-- linha 1-->
-              <div class="form-group col-2 p-0 " >
-                <select class="form-control bg-gray" id="estados" readonly>
-                    <option>Requisições</option>
-                </select>
               </div>
 
-              <!-- linha 2 -->
-              <div class="row" >
-                <div class="form-group marcador col-2">
-                    <label for="sistema">Sistema </label>
-                      <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>    
-                  </div> 
-                  
-                <div class="form-group marcador col-2">
-                    <label for="revisao">Revisão</label>
-                      <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>                
-                </div>
+              <div class="col-5" style="margin-top: 50px; margin-left:80px">
+                <div class="row">
+                  <div class="form-group">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="gridCheck">
+                      <label class="form-check-label" for="gridCheck">
+                        Todos os comentários foram atendidos
+                      </label>
 
-                <div class="form-group marcador col-2">
-                    <label for="revisao">Status</label>
-                      <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>                
-                </div>
 
-                <div class="form-group marcador col-2">
-                    <label for="revisao">Responsável</label>
-                      <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>  
-                </div> 
-                
-                <div class="form-group marcador col-2" style="margin-top:27px">
-                   <button type="button" class="btn btn-success">Aceitar Requisição </button> 
-                     
-                </div> 
-                <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
-                   <button type="button" class="btn btn-danger">Rejeitar Requisição </button> 
-                     
-                </div> 
-              </div>   
+                    </div>
+                    <button type="button"  style="margin-left:290px ; margin-top: -50px" class="btn btn-warning">Finalizar sistema</button>
+                  </div>
+                </div>
+              </div>
+              <!-- Campo 2-->
             </div>
-          </div>
-           <!-- Campo 2-->
-        </div>  
-      </form>`;
+          </form>`;
+        } else {
+          ctrl = 0;
+          document.getElementById('muda').innerHTML = `
+          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+            {% csrf_token %}
+            <div class="row" style="width:140vw">
+              <div class="col-lg-6">
+                <div style="max-height:95%;overflow-x: hidden">
+                  <!-- Campo 1-->
+                  <!-- linha 1-->
+                  <div class="form-group col-2 p-0 " >
+                    <select class="form-control bg-gray" id="estados" readonly>
+                        <option>Requisições</option>
+                    </select>
+                  </div>
 
-    }
+                  <!-- linha 2 -->
+                  <div class="row" >
+                    <div class="form-group marcador col-2">
+                        <label for="sistema">Sistema </label>
+                          <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
+                      </div>
+
+                    <div class="form-group marcador col-2">
+                        <label for="revisao">Revisão</label>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
+                    </div>
+
+                    <div class="form-group marcador col-2">
+                        <label for="revisao">Status</label>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
+                    </div>
+
+                    <div class="form-group marcador col-2">
+                        <label for="revisao">Responsável</label>
+                          <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                    </div>
+
+                    <div class="form-group marcador col-2" style="margin-top:27px">
+                       <button type="button" class="btn btn-success">Aceitar Requisição </button>
+
+                    </div>
+                    <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
+                       <button type="button" class="btn btn-danger">Rejeitar Requisição </button>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+               <!-- Campo 2-->
+            </div>
+          </form>`;
+
+        }
     
   }
 
