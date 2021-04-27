@@ -142,12 +142,12 @@ def pdf_merge(self, path):
     return zip_file
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
-def convert_pdf_jpeg(self, pdf, modo=False):
+def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
     """
     Recebe um pdf e retorna o caminho do arquivo convertido em imagem (JPEG)
     """
 
-    pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo)  # Converte pdf para imagem
+    pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo, last_page=last_page)  # Converte pdf para imagem
     ln = "Sem Cod. Zero";
     err = "OK";
     pg = 0;

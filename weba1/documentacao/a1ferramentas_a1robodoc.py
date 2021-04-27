@@ -664,7 +664,7 @@ class Robodoc(ProgressTask):
         if '.xlsx' in file:
             # Busca as posições pelo nome do template.
             cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
-            file = copyfile(file, file.replace('.xlsx', 'bk.xlsx'))
+            file = copyfile(file, file.replace('.xlsx', '_bk.xlsx'))
             pyxl_wb = load_workbook(file)
             file_data = {}
             for cell in cells:
@@ -681,8 +681,8 @@ class Robodoc(ProgressTask):
         elif '.pdf' in file:
             # Busca os cortes pelo nome do template.
             crops = models.TbCrops.objects.filter(crop_id__template_nome=self.template)
-            file = copyfile(file, file.replace('.pdf', 'bk.pdf'))
-            jpg_path = convert_pdf_jpeg(file)
+            file = copyfile(file, file.replace('.pdf', '_bk.pdf'))
+            jpg_path = convert_pdf_jpeg(file, last_page=2)
             for jpg_file in jpg_path:
                 img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
                 img = array(img)
