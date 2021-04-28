@@ -39,7 +39,7 @@
                         <tr>
                             {% for dt in rw %}
                                 {% if dt|length > 50 %}
-                                    <td style="text-align:center; max-width:400px; word-wrap:break-word">{{dt}}</td>
+                                    <td style="text-align:center; max-width:400px;">{{dt}}</td>
                                 {% else %}
                                     <td style="text-align:center;">{{dt}}</td>
                                 {% endif %}
@@ -74,6 +74,9 @@
     <script>
 
         let table = $('#mydatatable').DataTable({ "autoWidth": true });
+        let header = {{ header|safe }};
+        let equipe = {{ eq|safe }};
+        let list_init = Object.keys(equipe);
 
         $('.mydatatable thead th').each( function (){
             var title = $(this).text();
@@ -99,154 +102,127 @@
 
         function cria_modal(idd){
             let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','') + '_' + idd.split(',')[12].replace("'","").replace("'","").replace('[','').replace(' ','');
-            console.log(sis);
             let dict_sis = {{ dict_sis|safe }};
-
             let data_sis = dict_sis[sis];
+            var nw_data_sis = {};
+            var txt_div_modal = '';
+            let equipe = {{ eq|safe }};
 
-            console.log(data_sis);
+            for (h in header){
+                nw_data_sis[header[h]] = data_sis[h];
+            }
 
-            document.getElementById('modal').innerHTML = `
-                                                        <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                                                          <div class="modal-dialog" role="document">
-                                                            <div class="modal-content" style="width: 150%;">
-                                                              <div class="modal-header">
-                                                                <h5 class="modal-title" id="exampleModalLabel">Editar Sistema</h5>
-                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                  <span aria-hidden="true">&times;</span>
-                                                                </button>
-                                                              </div>
-                                                              <div class="modal-body">
-                                                                <form action="{% url 'atualizar' %}" method="post" enctype="multipart/form-data">
-                                                                    {% csrf_token %}
-                                                                  <div class="form-row">
-                                                                    <div id="divCheckbox" style="display: none;">
-                                                                      <input type="integer" name="os" class="form-control" value="{{ os }}" />
-                                                                    </div>
-                                                                    <div>
-                                                                      <h2>
-                                                                        OS{{os}}, Sistema: ${sis.split('_')[0]} e Revisão: ${data_sis[12]}
-                                                                      </h2>
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="form-row">
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Linhas total</label>
-                                                                      <input
-                                                                        class="form-control"
-                                                                        placeholder="Revisão do sistema"
-                                                                        readonly
-                                                                      />
-                                                                    </div>
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Linhas calculadas</label>
-                                                                      <input
-                                                                        class="form-control"
-                                                                        placeholder="Linhas para cálculo"
-                                                                        readonly
-                                                                      />
-                                                                    </div>
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Projetista responsável</label>
-                                                                      <input
-                                                                        class="form-control"
-                                                                        placeholder="Projetista responsável"
-                                                                        readonly
-                                                                      />
-                                                                    </div>
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Calculista reponsável</label>
-                                                                      <input class="form-control" value="Calculista reponsável" />
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="row row-cols-5">
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F1) Liberado</label>
-                                                                      <input class="form-control"
-                                                                      placeholder="Status F1" readonly>
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>Retrabalho</label>
-                                                                      <select class="form-control">
-                                                                        <option selected>Não</option>
-                                                                        <option>Não</option>
-                                                                        <option>Sim Tub</option>
-                                                                        <option>Sim Cliente</option>
-                                                                        <option>Sim Flex</option>
-                                                                      </select>
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F2) Em Análise</label>
-                                                                      <input class="form-control"
-                                                                      value="Status F2">
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F3) Calculado</label>
-                                                                      <input class="form-control"
-                                                                      value="Status F3">
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F4) Ajustado</label>
-                                                                      <input class="form-control"
-                                                                      value="Status F4">
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="form-row"> <!-- Uma coluna para cada -->
-                                                                    <div class="form-group col-md-4">
-                                                                      <label>Horas TDSO</label>
-                                                                      <input class="form-control" placeholder="00:00" />
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="row row-cols-5">
-                                                                    <div class="form-group col-md">
-                                                                      <label>HYD</label>
-                                                                      <input class="form-control" value="HYD" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>SUS</label>
-                                                                      <input class="form-control" placeholder="SUS" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>EXP</label>
-                                                                      <input class="form-control" value="EXP" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>OPE</label>
-                                                                      <input class="form-control" value="OPE" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>Freq</label>
-                                                                      <input class="form-control" value="FREQ" />
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="form-row">
-                                                                    <div class="form-group col-md-6">
-                                                                      <label>Observações (recebidos)</label>
-                                                                      <textarea
-                                                                        class="form-control"
-                                                                        placeholder="Observações (recebidos)"
-                                                                        rows="4"
-                                                                      ></textarea>
-                                                                    </div>
-                                                                    <div class="form-group col-md-6">
-                                                                      <label>Comentários (enviados)</label>
-                                                                      <textarea
-                                                                        class="form-control"
-                                                                        placeholder="Comentários (enviados)"
-                                                                        rows="4"
-                                                                      ></textarea>
-                                                                    </div>
-                                                                  </div>
-                                                                  <button type="submit" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
-                                                                </form>
-                                                              </div>
-                                                            </div>
-                                                          </div>
-                                                        </div>
-                                                    `
+            txt_div_modal = `
+                            <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                              <div class="modal-dialog" role="document">
+                                <div class="modal-content" style="width: 150%;">
+                                  <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalLabel">Editar Sistema</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                      <span aria-hidden="true">&times;</span>
+                                    </button>
+                                  </div>
+                                  <div class="modal-body">
+                                    <form action="{% url 'atualizar' %}" method="post" enctype="multipart/form-data">
+                                        {% csrf_token %}
+                                      <div class="form-row">
+                                        <div id="divCheckbox" style="display: none;">
+                                          <input type="integer" name="os" class="form-control" value="{{ os }}" />
+                                        </div>
+                                        <div>
+                                          <h2>
+                                            OS{{os}}, Sistema: ${sis.split('_')[0]} e Revisão: ${data_sis[12]}
+                                          </h2>
+                                        </div>
+                                      </div>
+                                      `;
 
+            txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
+            for (h in header) { // Recebe os quatro primeiros elementos
+                if (h < 5){  // Primeira linha do formulario
+                    txt_div_modal += `<div class="form-group col-md">
+                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                          <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                      </div>`;
+                } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
+                    txt_div_modal += `</div><div id="ln_01" class="row row-cols-5">
+                                              <div class="form-group col-md">
+                                                <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                                <select id = "${header[h]}" class="form-control">
+                                                    <option>Não</option>
+                                                    <option>Sim Tub</option>
+                                                    <option>Sim Cliente</option>
+                                                    <option>Sim Flex</option>
+                                                </select>
+                                              </div>`
+
+                } else if (h > 5 && h < 10 ){
+                    txt_div_modal += `<div class="form-group col-md">
+                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                          <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
+                                      </div>`;
+                } else if (h == 10){ // Terceira linha
+                    txt_div_modal += `</div><div id="ln_03" class="row row-cols-5">
+                                              <div class="form-group col-md">
+                                                  <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                                  <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                              </div>`;
+                } else if (h > 10 && h < 17){
+                    if (header[h] != 'obs') {
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                          </div>`;
+                    }
+                } else if (h == 17){
+                    txt_div_modal += `</div><div id="ln_04" class="row row-cols-5">
+                                              <div class="form-group col-md">
+                                                  <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                                  <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                              </div>`;
+                } else if (Object.keys(equipe).includes(header[h])){
+                    txt_div_modal += `<div class="form-group col-md">
+                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                          <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                      </div>`;
+                }
+            }
+
+            txt_div_modal += `          </div>
+                                          <div class="form-row">
+                                            <div class="form-group col-md-6">
+                                              <label>Observações (recebidos)</label>
+                                                <textarea class="form-control" placeholder="${nw_data_sis['obs']}" rows="4" ></textarea>
+                                          </div>
+                                          <div class="form-group col-md-6">
+                                            <label>Comentários (enviados)</label>
+                                            <textarea class="form-control" placeholder="${nw_data_sis['notes']}" rows="4" ></textarea>
+                                          </div>
+                                        </div>
+                                        <button onclick = "atualiza_ajax(sis)" type="submit" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
+                                    </form>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>`;
+
+
+            document.getElementById('modal').innerHTML = txt_div_modal;
+
+                        // Acrescenta dois campos ao final da linha 3
+            document.getElementById('ln_03').insertAdjacentHTML('beforeend',`<div class="form-group col-md">
+                                                                              <label>freq</label>
+                                                                              <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis['freq']}" />
+                                                                          </div>
+                                                                          <div class="form-group col-md">
+                                                                              <label>link</label>
+                                                                              <input id="${header[h]}" class="form-control" placeholder="${nw_data_sis['link']}" />
+                                                                          </div>`);
         }
 
+        function atualiza_ajax(sis){
+            console.log(`O sistema a ser atualizado é: ${sis}`);
+        }
 
     </script>
 

@@ -203,15 +203,18 @@ class A1FlexSisOs(View):
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
+        df_uid = Flexibilidade(num_os).get_list_person_flex()
 
         # Cria a lista da equipe de flexibilidade, para controle das colunas
-        eq_flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in eq_flex]
+        flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in flex]
         ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
         df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'],
                      axis=1)  # Remove a coluna de horas
-        for p in range(len(eq_flex)):
-            df.insert(ix, eq_flex[p], col_horas[p])
+        eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
+
+        for p in range(len(flex)):
+            df.insert(ix, flex[p], col_horas[p])
             ix += 1
 
         # Trata colunas em timestamp
@@ -222,7 +225,7 @@ class A1FlexSisOs(View):
         header = df.columns.to_list()
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
-        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header}
+        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
