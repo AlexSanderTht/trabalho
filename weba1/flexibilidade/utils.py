@@ -289,11 +289,11 @@ class Flexibilidade:
          dataF4, dataF3, dataF2, dataF1]
         """
         query = f"""
-			SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
+				SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
             per_req.tb_per_initials as projeto,
             per_resp.tb_per_initials as responsavel,
-            F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, wsf.tb_wsf_rework as retrabalho, F4.date_f4 as tub_ajust_F4,
-            F3.date_f3 as calculado_F3, F2.date_f2 as analise_F2, F1.date_f1  as liberado_F1,
+            F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, wsf.tb_wsf_rework as retrabalho, F1.date_f1  as liberado_F1,
+            F2.date_f2 as analise_F2, F3.date_f3 as calculado_F3, F4.date_f4 as tub_ajust_F4,
             wsf.tb_wsf_conn_sf as conexao, wsf.tb_wsf_observ as obs,
             per.tb_per_name as Nome, per.tb_per_initials as Iniciais, hpf.tb_hpf_hour as horas,
             sf.tb_sf_rev as rev, wsf.tb_wsf_hyd as hyd, wsf.tb_wsf_sus as sus,wsf.tb_wsf_exp AS exp_flx, wsf.tb_wsf_ope as ope, wsf.tb_wsf_freq_1 as freq,
@@ -342,7 +342,7 @@ class Flexibilidade:
             on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
             where st.tb_st_work_status = 'Em estudo') AS F7
             ON F7.id_sf_f0_1 = sf.tb_sf_id
-            WHERE so.tb_so_num = {self.os_num} order by sf.tb_sf_name
+            WHERE so.tb_so_num = {self.os_num} order by sf.tb_sf_name;
         """
         q = Query()
         list = q.select_all(query, data_frame=True)
@@ -424,7 +424,7 @@ class Flexibilidade:
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)':
+        if last_status == 'Em análise (F2)' or last_status == 'Em estudo':
             ctrl_sys_flex.status_foward()
             return "Avanço do status do sistema"
         else:
@@ -539,8 +539,6 @@ class Flexibilidade:
         else:
             hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
         hour_per.save()
-
-
 
 class SysFlexCtrl:
     def __init__(self, sys_flex: TbSystemFlex):
@@ -981,6 +979,7 @@ class PendFlex:
                 for plf in pend_log:
                     plf.tb_pdf_log_id_per_solver = person
                     plf.save()
+
 class PigFlex:
 
     def __init__(self, path, num_os):
