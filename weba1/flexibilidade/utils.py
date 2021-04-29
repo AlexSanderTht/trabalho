@@ -289,11 +289,11 @@ class Flexibilidade:
          dataF4, dataF3, dataF2, dataF1]
         """
         query = f"""
-			SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
+				SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
             per_req.tb_per_initials as projeto,
             per_resp.tb_per_initials as responsavel,
-            F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, wsf.tb_wsf_rework as retrabalho, F4.date_f4 as tub_ajust_F4,
-            F3.date_f3 as calculado_F3, F2.date_f2 as analise_F2, F1.date_f1  as liberado_F1,
+            F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, wsf.tb_wsf_rework as retrabalho, F1.date_f1  as liberado_F1,
+            F2.date_f2 as analise_F2, F3.date_f3 as calculado_F3, F4.date_f4 as tub_ajust_F4,
             wsf.tb_wsf_conn_sf as conexao, wsf.tb_wsf_observ as obs,
             per.tb_per_name as Nome, per.tb_per_initials as Iniciais, hpf.tb_hpf_hour as horas,
             sf.tb_sf_rev as rev, wsf.tb_wsf_hyd as hyd, wsf.tb_wsf_sus as sus,wsf.tb_wsf_exp AS exp_flx, wsf.tb_wsf_ope as ope, wsf.tb_wsf_freq_1 as freq,
@@ -342,7 +342,7 @@ class Flexibilidade:
             on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
             where st.tb_st_work_status = 'Em estudo') AS F7
             ON F7.id_sf_f0_1 = sf.tb_sf_id
-            WHERE so.tb_so_num = {self.os_num} order by sf.tb_sf_name
+            WHERE so.tb_so_num = {self.os_num} order by sf.tb_sf_name;
         """
         q = Query()
         list = q.select_all(query, data_frame=True)
@@ -424,16 +424,121 @@ class Flexibilidade:
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)':
+        if last_status == 'Em análise (F2)' or last_status == 'Em estudo':
             ctrl_sys_flex.status_foward()
             return "Avanço do status do sistema"
         else:
             return "Não é possivel avançar o status"
 
-    def insert_data(self, dict_info):
+    def valid_value(self, key, dict ):
+        if key in dict:
+            if dict[key]:
+                return dict[key]
+        else:
+            return None
 
-        pass
+    def insert_data(self, dict_in: dict, status=None):
+        """
+        Função para inserir dados da flexibilidade
+        @param dict_in:
+        {'atividade_sistema', 'linhas_totais', 'linhas_calculo', 'responsavel',
+        'conexao', 'obs', 'rev', 'hyd', 'sus', 'exp_flx', 'ope', 'freq', 'notes',
+        'link', 'retrabalho', 'per_horas'}
+        @param status: opcional() 'Em estudo' ou  'Aguardando Tubulação (F0)'
+        @return:sem retorno
+        """
+        dict_info = dict_in.copy()
+        if 'atividade_sistema' in dict_info and 'rev' in dict_info:
+            if dict_info['atividade_sistema'] and (dict_info['rev'] or dict_info['rev'] == 0):
+                sys_name = dict_info['atividade_sistema']
+                rev = dict_info['rev']
 
+                sys_flex = TbSystemFlex.objects.filter(tb_sf_name=sys_name, tb_sf_rev=rev, tb_sf_id_so=self.os_id)
+                if sys_flex:
+                    sys_flex = sys_flex[0]
+                else:
+                    sys_flex = TbSystemFlex(tb_sf_name=sys_name, tb_sf_rev=rev, tb_sf_id_so=self.os_id)
+                sys_flex.save()
+                dict_info.pop('atividade_sistema')
+                dict_info.pop('rev')
+
+                wsf = TbWorkSystemFlex.objects.filter(tb_wsf_id_sf=sys_flex)
+                if wsf:
+                    wsf = wsf[0]
+                else:
+                    wsf = TbWorkSystemFlex()
+                    wsf.tb_wsf_id_sf = sys_flex
+
+                dict_hour_per = None
+                for key, value in dict_info.items():
+                    if key == 'linhas_totais' and value:
+                        wsf.tb_wsf_total_lines = value
+                    elif key == 'linhas_calculo' and value:
+                        wsf.tb_wsf_calc_lines = value
+                    elif key == 'conexao' and value:
+                        wsf.tb_wsf_conn_sf = value
+                    elif key == 'obs' and value:
+                        wsf.tb_wsf_observ = value
+                    elif key == 'hyd' and value:
+                        wsf.tb_wsf_hyd = value
+                    elif key == 'sus' and value:
+                        wsf.tb_wsf_sus = value
+                    elif key == 'exp_flx' and value:
+                        wsf.tb_wsf_exp = value
+                    elif key == 'ope' and value:
+                        wsf.tb_wsf_ope = value
+                    elif key == 'freq' and value:
+                        wsf.tb_wsf_freq_1 = value
+                    elif key == 'notes' and value:
+                        wsf.tb_wsf_notes = value
+                    elif key == 'link' and value:
+                        wsf.tb_wsf_link = value
+                    elif key == 'retrabalho' and value:
+                        wsf.tb_wsf_rework = value
+                    elif key == 'responsavel' and value:
+                        resp = TbPerson.objects.get(tb_per_id_ldap=value)
+                        wsf.tb_wsf_id_per_resp_analyze = TbPerson.objects.get(tb_per_id_ldap=value)
+                        pendency = PendFlex(self.os_num)
+                        pendency.replace_solver(sys_flex, resp)
+                    elif key == 'per_horas':
+                        dict_hour_per = value
+                wsf.save()
+
+                if dict_hour_per:
+                    for person, hour in dict_hour_per.items():
+                        self.insert_hour_per(sys_flex, person, hour)
+
+                if not status:
+                    tb_status = TbStatus.objects.get(tb_st_work_status='Aguardando Tubulação (F0)')
+                    sys_flex_time = TbSystemFlexTime.objects.filter(tb_sft_id_sf=sys_flex)
+                    if not sys_flex_time:
+                        sys_flex_time = TbSystemFlexTime(tb_sft_id_sf=sys_flex, tb_sft_id_st=tb_status,
+                                                         tb_sft_time_update=datetime.now())
+                        sys_flex_time.save()
+                elif status == 'Em estudo':
+                    tb_status = TbStatus.objects.get(tb_st_work_status='Em estudo')
+                    sys_flex_time = TbSystemFlexTime.objects.filter(tb_sft_id_sf=sys_flex)
+                    if not sys_flex_time:
+                        sys_flex_time = TbSystemFlexTime(tb_sft_id_sf=sys_flex, tb_sft_id_st=tb_status,
+                                                         tb_sft_time_update=datetime.now())
+                        sys_flex_time.save()
+
+    def insert_hour_per(self, sys_flex: TbSystemFlex, login, hour):
+        """
+        Função para inserir a quantidade de horas por pessoa para um determinado sistema de flexibilidade
+        @param sys_flex: instancia de TbSystemFlex
+        @param login: id do ldap 'nome.sobrenome'
+        @param hour: numero de horas.
+        @return: sem retorno
+        """
+        per = TbPerson.objects.get(tb_per_id_ldap=login)
+        hour_per = TbHourPersonFlex.objects.filter(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per)
+        if hour_per:
+            hour_per = hour_per[0]
+            hour_per.tb_hpf_hour = hour
+        else:
+            hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
+        hour_per.save()
 
 class SysFlexCtrl:
     def __init__(self, sys_flex: TbSystemFlex):
@@ -466,7 +571,7 @@ class SysFlexCtrl:
         Em análise (F2) => Calculado (F3)
         Calculado (F3) => Tubulação ajustada (F4)
         Tubulação ajustada (F4) => Liberado para cálculo (F1)
-        estudo => estudo, ok
+        Em estudo => Em estudo, ok
 
         @return: True para uma mudança de status bem sucedida ou False para uma mudana de staus que não está compreendida
         nessa regra.
@@ -865,6 +970,15 @@ class PendFlex:
             return "inserção bem sucedida"
         else:
             return 'Não é possivel avançar o status'
+
+    def replace_solver(self, sys_flex: TbSystemFlex, person: TbPerson):
+        pend = TbPendencyFlex.objects.filter(tb_pdf_id_sf=sys_flex)
+        if pend:
+            pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend)
+            if pend_log:
+                for plf in pend_log:
+                    plf.tb_pdf_log_id_per_solver = person
+                    plf.save()
 
 class PigFlex:
 
