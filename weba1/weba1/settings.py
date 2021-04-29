@@ -24,28 +24,16 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'file': {
-            'level': 'DEBUG',
-            'class': 'logging.FileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs', 'django.log'),
-        },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['file'],
-            'level': 'DEBUG',
-            'propagate': True,
-        },
-    },
-}
+if DEBUG:
+    host = '10.9.8.71'
+    password = 'DLj5uA8qd!'
+else:
+    host = '10.9.8.91'
+    password = 'An45kMEFQZoRk2T0RF6H'
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359', 'mic-368', 'ferramentas.a1.ind.br', '10.9.8.91']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359', 'mic-368']
 
 # Application definition
 INSTALLED_APPS = [
@@ -113,32 +101,32 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_django_ctrl',
         'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'PASSWORD': password,
+        'HOST': host,
         'PORT': '3306',
     },
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1flx',
         'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'PASSWORD': password,
+        'HOST': host,
         'PORT': '3306',
     },
     'a1hub_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1hub',
         'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'PASSWORD': password,
+        'HOST': host,
         'PORT': '3306'
     },
     'a1pro_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1pro',
         'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'PASSWORD': password,
+        'HOST': host,
         'PORT': '3306'
     },
     'intranet_db': {
