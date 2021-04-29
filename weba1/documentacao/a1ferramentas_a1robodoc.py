@@ -298,7 +298,7 @@ class Robodoc(ProgressTask):
         request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         response_id = request2.json()
-        response_doc.update({'Numero_Revisao': response_id['Numero_Revisao']})
+        response_doc.update({'Numero_Revisao': response_id.get('Numero_Revisao')})
         # Filta conforme o tipo de verificação.
         if template:
             # Busca no banco os campos que serão verificados conforme o número do template.
@@ -609,7 +609,7 @@ class Robodoc(ProgressTask):
         text_data = text_data.strip().lower()
         return text_data
 
-    def data_from_file(self, file, template):
+    def data_from_file(self, file, templates):
         """
         Converte o formato do arquivo para obter o dicionário.
 
@@ -617,8 +617,8 @@ class Robodoc(ProgressTask):
         ----------
         file : str
             Caminho do arquivo.
-        template : str
-            Número do template que será utilizado para a verificação.
+        template : list
+            Lista de templates que serão utilizados para a verificação.
 
         Raises
         ------
@@ -629,10 +629,13 @@ class Robodoc(ProgressTask):
         -------
         data_file : dict
             Dicionário com os textos obtidos.
+        template_out : str
+            Número do template encontrado no documento.
 
         """
         base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
         pytesseract.tesseract_cmd = ospath.join(base_dir, 'Tesseract-OCR', 'tesseract.exe')
+        template_out = None
         # Converte os arquivos.
         ext = ''
         if '.dwg' in file.lower():
@@ -648,70 +651,97 @@ class Robodoc(ProgressTask):
         # Obtém os dados
         if '.xlsx' in file:
             # Busca as posições pelo nome do template.
-            cells = models.TbCells.objects.filter(cells_id__template_nome=template)
-            file = copyfile(file, file.replace('.xlsx', '_bk.xlsx'))
-            pyxl_wb = load_workbook(file)
-            file_data = {}
-            for cell in cells:
-                # Adiciona os dados obtidos no dicionário.
-                pyxl_sheet = pyxl_wb[cell.cells_plan]
-                text = pyxl_sheet[cell.cells_cel].value.lower().replace('  ', ' ')
-                if cell.cells_atributo == 'Elaborador_do_documento':
-                    # Converte as siglas no nome do usuário.
-                    person = TbPerson.objects.filter(tb_per_initials=text)
-                    if person:
-                        text = person[0].tb_per_name
-                if file_data.get(cell.cells_atributo):
-                    file_data[cell.cells_atributo].append((cell.id, text))
-                else:
-                    file_data[cell.cells_atributo] = [(cell.id, text)]
+            for template in templates:
+                # Verifica se é um template de células.
+                cells = models.TbCells.objects.filter(cells_id__template_nome=template)
+                if cells:
+                    # Verifica se o template tem o atributo de id template cadastrado.
+                    template_atributo = cells.filter(cells_atributo='Id_Template')
+                    if template_atributo:
+                        file = copyfile(file, file.replace('.xlsx', '_bk.xlsx'))
+                        pyxl_wb = load_workbook(file)
+                        template_atributo = template_atributo[0]
+                        pyxl_sheet = pyxl_wb[template_atributo.cells_plan]
+                        text = pyxl_sheet[template_atributo.cells_cel].value.lower().replace('  ', ' ')
+                        # Verifica se o número do template está correto.
+                        if template.lower() in text:
+                            template_out = template
+                            file_data = {}
+                            for cell in cells:
+                                # Adiciona os dados obtidos no dicionário.
+                                pyxl_sheet = pyxl_wb[cell.cells_plan]
+                                text = pyxl_sheet[cell.cells_cel].value.lower().replace('  ', ' ')
+                                if cell.cells_atributo == 'Elaborador_do_documento':
+                                    # Converte as siglas no nome do usuário.
+                                    person = TbPerson.objects.filter(tb_per_initials=text)
+                                    if person:
+                                        text = person[0].tb_per_name
+                                if file_data.get(cell.cells_atributo):
+                                    file_data[cell.cells_atributo].append((cell.id, text))
+                                else:
+                                    file_data[cell.cells_atributo] = [(cell.id, text)]
         elif '.pdf' in file:
             # Busca os cortes pelo nome do template.
-            crops = models.TbCrops.objects.filter(crop_id__template_nome=template)
-            file = copyfile(file, file.replace('.pdf', '_bk.pdf'))
-            jpg_path = convert_pdf_jpeg(file, last_page=2)
-            for jpg_file in jpg_path:
-                img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
-                img = array(img)
-                max_y, max_x = img.shape
-                if ext == 'dwg':
-                    # O dwg pode ter mais de uma aba, a aba é identificada pelo template.
-                    for j in range(21):
-                        slice_sum = 1*(img[j, :] > 0).sum()
-                        # Verifica se a linha é 90% preta
-                        if slice_sum < max_x*0.1:
-                            # Para se a linha for 90% preta
-                            break
-                    for i in range(21):
-                        slice_sum = 1*(img[:, i] > 0).sum()
-                        # Verifica se a linha é 90% preta
-                        if slice_sum < max_x*0.1:
-                            # Para se a linha for 90% preta
-                            break
-                    # Se i e j forem menores que 20 então é um template.
-                    if i < 20 and j < 20:
-                        break
-                else:
-                    # se não for um dwg então pega a primeira imagem.
-                    break
-            file_data = {}
-            for crop in crops:
-                # Adiciona os dados obtidos no dicionário.
-                slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
-                text = image_to_string(slice_img, lang='por',
-                                       config='--psm 3 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
-                if crop.crop_atributo == 'Elaborador_do_documento':
-                    # Converte as siglas no nome do usuário.
-                    person = TbPerson.objects.filter(tb_per_initials=text)
-                    if person:
-                        text = person[0].tb_per_name
-                if file_data.get(crop.crop_atributo):
-                    file_data[crop.crop_atributo].append((crop.id, text))
-                else:
-                    file_data[crop.crop_atributo] = [(crop.id, text)]
+            for template in templates:
+                # Verifica se é um template de cortes.
+                crops = models.TbCrops.objects.filter(crop_id__template_nome=template)
+                if crops:
+                    # Verifica se o template tem o atributo de id template cadastrado.
+                    template_atributo = crops.filter(crop_atributo='Id_Template')
+                    if template_atributo:
+                        # obtém a imagem do pdf.
+                        file = copyfile(file, file.replace('.pdf', '_bk.pdf'))
+                        jpg_path = convert_pdf_jpeg(file, last_page=2)
+                        for jpg_file in jpg_path:
+                            img = Image.open(jpg_file).convert('L')  # Para converter imagem em PB
+                            img = array(img)
+                            max_y, max_x = img.shape
+                            if ext == 'dwg':
+                                # O dwg pode ter mais de uma aba, a aba é identificada pelo template.
+                                for j in range(21):
+                                    slice_sum = 1*(img[j, :] > 0).sum()
+                                    # Verifica se a linha é 90% preta
+                                    if slice_sum < max_x*0.1:
+                                        # Para se a linha for 90% preta
+                                        break
+                                for i in range(21):
+                                    slice_sum = 1*(img[:, i] > 0).sum()
+                                    # Verifica se a linha é 90% preta
+                                    if slice_sum < max_x*0.1:
+                                        # Para se a linha for 90% preta
+                                        break
+                                # Se i e j forem menores que 20 então é um template.
+                                if i < 20 and j < 20:
+                                    break
+                            else:
+                                # se não for um dwg então pega a primeira imagem.
+                                break
+                        # Verifica se o número do template está correto.
+                        template_atributo = template_atributo[0]
+                        slice_img = img[template_atributo.crop_y1:template_atributo.crop_y2,
+                                    template_atributo.crop_x1:template_atributo.crop_x2]
+                        text = image_to_string(slice_img, lang='por',
+                                               config='--psm 3 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
+                        if template.lower() in text:
+                            template_out = template
+                            file_data = {}
+                            for crop in crops:
+                                # Adiciona os dados obtidos no dicionário.
+                                slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
+                                text = image_to_string(slice_img, lang='por',
+                                                       config='--psm 3 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
+                                if crop.crop_atributo == 'Elaborador_do_documento':
+                                    # Converte as siglas no nome do usuário.
+                                    person = TbPerson.objects.filter(tb_per_initials=text)
+                                    if person:
+                                        text = person[0].tb_per_name
+                                if file_data.get(crop.crop_atributo):
+                                    file_data[crop.crop_atributo].append((crop.id, text))
+                                else:
+                                    file_data[crop.crop_atributo] = [(crop.id, text)]
         else:
             raise Exception('Erro 8: Formato não suportado')
-        return file_data
+        return file_data, template_out
 
     def get_status(self, nome_doc):
         """
@@ -847,7 +877,7 @@ class Robodoc(ProgressTask):
                             text_error.update({index:(f'{key} está diferente do cadastro.', greendocs_data[key], key, text)})
                             break
         elif tipo_erros:
-            rev = int(greendocs_data['Numero_Revisao'])
+            rev = int(greendocs_data.get('Numero_Revisao', 0))
             for key in greendocs_data:
                 erro = False
                 if self.tipo_item == 30083:
@@ -1064,26 +1094,16 @@ class Robodoc(ProgressTask):
                              models.TbTemplates.objects.filter(template_nome__startswith=template)]
                 # Obtém o número do template pelo documento.
                 template = None
-                expected_values, values = '', ''
                 try:
                     if templates:
-                        expected_values, values = [], []
-                        for temp in templates:
-                            file_data, text_error = self.data_from_file(file, temp), {}
-                            # Verifica se o número do template está no documento e se é igual ao número informado.
-                            expected_values.append(temp)
-                            values.append(file_data.get('Id_Template'))
-                            if file_data.get('Id_Template') == temp:
-                                template = temp
-                                break
-                        expected_values = f'{expected_values}'
-                        values = f'{values}'
+                        file_data, template  = self.data_from_file(file, templates)
+                        text_error = {}
                         if not template:
                             raise Exception('O número do template não foi encontrado.')
                     else:
                         file_data, text_error = self.text_from_file(file), {}
                 except Exception as err:
-                    file_data, text_error = None, {0: (str(err), expected_values, 'erro interno', values)}
+                    file_data, text_error = None, {0: (str(err), '', 'erro interno', '')}
                 # Busca os dados no greendocs.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}, obtendo as informações do greendocs.')
                 ext = ospath.splitext(file)[-1].lower()

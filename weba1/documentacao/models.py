@@ -77,9 +77,9 @@ class TbErrors(models.Model):
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
     error_desc = models.CharField(max_length=250)
     error_key = models.CharField(max_length=50, null=True)
-    error_value = models.CharField(max_length=1000, null=True)
+    error_value = models.CharField(max_length=100, null=True)
     error_item = models.IntegerField()
-    error_expected_value = models.CharField(max_length=1000)
+    error_expected_value = models.CharField(max_length=100)
 
     class Meta:
         app_label = 'documentacao'
