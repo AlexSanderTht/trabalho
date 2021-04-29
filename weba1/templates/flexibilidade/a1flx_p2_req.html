@@ -149,8 +149,8 @@
 </div>
 
 <script>
-    var table = $('#mydatatable').DataTable();
-    var ctrl = false;
+
+    let table = $('#tb_req').DataTable();
 
     $('.mydatatable thead th').each( function (){
         var title = $(this).text();
@@ -184,15 +184,11 @@
             <div class="row">
               <div class="col-lg-6">
                 <div style="max-height:90%;overflow-x: hidden">
-                  <!-- Campo 1-->
-                  <!-- linha 1-->
                   <div class="form-group col-5 p-0 " >
                     <select class="form-control bg-gray" id="estados" readonly>
                         <option>Requisições</option>
                     </select>
                   </div>
-
-                  <!-- linha 2 -->
                   <div class="row" >
                     <div class="form-group marcador col-3">
                         <label for="sistema">Sistema</label>
@@ -229,7 +225,6 @@
                   </div>
                 </div>
               </div>
-              <!-- Campo 2-->
             </div>
           </form>`;
         } else {
@@ -240,15 +235,12 @@
             <div class="row" style="width:140vw">
               <div class="col-lg-6">
                 <div style="max-height:95%;overflow-x: hidden">
-                  <!-- Campo 1-->
-                  <!-- linha 1-->
                   <div class="form-group col-2 p-0 " >
                     <select class="form-control bg-gray" id="estados" readonly>
                         <option>Requisições</option>
                     </select>
                   </div>
 
-                  <!-- linha 2 -->
                   <div class="row" >
                     <div class="form-group marcador col-2">
                         <label for="sistema">Sistema </label>
@@ -280,7 +272,6 @@
                   </div>
                 </div>
               </div>
-               <!-- Campo 2-->
             </div>
           </form>`;
 

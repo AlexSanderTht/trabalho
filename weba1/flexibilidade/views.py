@@ -225,7 +225,7 @@ class A1FlexSisOs(View):
         header = df.columns.to_list()
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
-        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex}
+        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
@@ -233,9 +233,11 @@ class A1FlexSisOs(View):
 class A1FlexEditar(View):
     @verify_user(tool='A1FlexEditar')
     def post(self, request):
-        cell_edit = loads(request.POST.get('cell_edit'))
+        flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
+        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
 
-        return HttpResponse('Cortes enviados e cadastrados!')
+        return HttpResponse('Atualizado com Sucesso!')
 
 
 class A1FlexReq(View):
