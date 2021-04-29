@@ -60,8 +60,8 @@ class TbDocuments(models.Model):
     document_os = models.CharField(max_length=10)
     document_status = models.CharField(max_length=15)  # Status da tarefa
     document_reason = models.CharField(max_length=50) # Requisição do greendocs
-    document_disciplina =  models.CharField(max_length=35)  # disciplina cadastrada no greendocs
-    document_type = models.CharField(max_length=50)  # Tipo do documento cadastrado no greendocs
+    document_disciplina = models.CharField(max_length=35)  # disciplina cadastrada no greendocs
+    document_type = models.CharField(max_length=300)  # Tipo do documento cadastrado no greendocs
     document_act = models.CharField(max_length=50)  # Atividade do documento
     document_rev = models.CharField(max_length=7)  # Revisão cadastrada do documento
     document_time = models.DateTimeField()
