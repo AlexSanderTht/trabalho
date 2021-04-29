@@ -46,7 +46,7 @@
         </div>
     </div>
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 77vh; overflow: scroll; min-width: 140px;">
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 77vh; overflow-x: hidden; min-width: 140px;">
       <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
@@ -65,7 +65,7 @@
                       <tr>
                           {% for dt in rw %}
                               {% if dt|length > 50 %}
-                                  <td class="col-houver" id= "{{dt}}" style="text-align:center; max-width:60px; width: 60px;">{{dt}}</td>
+                                  <td class="col-2 text-truncate" id= "{{dt}}" >{{dt}}</td>
                               {% else %}
                                   <td style="text-align:center; min-width: 80px; max-width:25vw;">{{dt}}</td>
                               {% endif %}
