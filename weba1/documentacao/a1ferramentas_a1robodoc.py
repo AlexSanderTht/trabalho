@@ -46,6 +46,8 @@ class Robodoc(ProgressTask):
     """
     tipo_item : int
         id do tipo_item associado a OS.
+    projeto : int
+        Número do projeto associado ao ambiente do greendocs.
     path : str
         Caminho onde os arquivos estão.
     greendocs : int
@@ -54,12 +56,9 @@ class Robodoc(ProgressTask):
         Caso verdadeiro altera os campos do greendocs.
     send_email : bool
         Caso verdadeiro envia email para a documentação com o report.
-    template : str
-        Nome do template que será utilizado para a verificação.
     """
     tool_name = 'Robodoc'
     tool_version = '2.13.1'
-    item_map = {30024: 30020, 30029: 30020}
     ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
         """In celery task this function call the run method, here you can
@@ -69,24 +68,17 @@ class Robodoc(ProgressTask):
         self.start_task()
         self.tipo_item = kwargs.get('tipo_item')
         greendocs = kwargs.get('greendocs', 1)
-        self.projeto = self.item_map.get(self.tipo_item, None)
+        self.projeto = kwargs.get('projeto')
         self.path = kwargs.get('path', None)
         self.ambiente = self.ambiente_map.get(greendocs, None)
         self.put_info = kwargs.get('put_info', True)
-        self.template = kwargs.get('template')
         self.send_email = kwargs.get('send_email', True)
-        if self.tipo_item == 30024:
-            self.tipo_doc = 'projeto'
-        elif self.tipo_item == 30029:
-            self.tipo_doc = 'externo'
         if not self.tipo_item:
-            raise Exception(f'Erro 0: o tipo_item {self.tipo_item} não foi mapeado.')
+            raise Exception('Erro 1: o tipo_item não foi informado.')
+        if not self.projeto:
+            raise Exception('Erro 1: o projeto não foi informado.')
         if not self.ambiente:
-            raise Exception(f'Erro 1: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
-        if self.template:
-            query = models.TbTemplates.objects.filter(template_nome=self.template)
-            if not query:
-                raise Exception(f'Erro 2: {self.template} não está cadastrado na tabela de templates.')
+            raise Exception(f'Erro 3: {greendocs} é uma opção de ambiente inválida, as opções são 1 e 2.')
         # Variáveis do celery.
         return self.run(*args, **kwargs)
 
@@ -237,7 +229,42 @@ class Robodoc(ProgressTask):
             self.update_progress(c, 'Listando os documentos.')
         return list_docs
 
-    def get_response(self, nome_doc, ext=None):
+
+    def update_nome_doc(self, nome_doc):
+        """
+        Verifica se o nome do documento está correto, obtém o número da a1 se o número do cliente for fornecido.
+
+        Parameters
+        ----------
+        nome_doc : str
+            nome do documento pelo código A1 ou número do cliente.
+
+        Raises
+        ------
+        Exception
+            Caso o nome_doc/número do cliente seja inválido ou o ambiente esteja errado/não mapeado.
+
+        Returns
+        -------
+        nome_doc : str
+            nome do documento pelo código A1.
+        """
+        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
+                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        if request1.reason != 'OK':
+            campos = f'"Numero_do_cliente":"{nome_doc}"'
+            request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
+                            "camposPesquisa={" + campos + "}&retornaMetadados=1"),
+                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            response_doc = request1.json()
+            if not response_doc:
+                raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
+            elif type(response_doc) == list:
+                response_doc = response_doc[0]
+            nome_doc = response_doc.get('Nome_Documento')
+        return nome_doc
+
+    def get_response(self, nome_doc, ext=None, template=None):
         """
         Pega as informações do greendocs para o documento informado.
 
@@ -247,6 +274,8 @@ class Robodoc(ProgressTask):
             nome do documento pelo código A1 ou número do cliente.
         ext : str, optional
             extenção do arquivo, obrigatório para tipo_item=30024.
+        template : str, optional
+            Número do template que será utilizado para a verificação.
 
         Raises
         ------
@@ -261,47 +290,27 @@ class Robodoc(ProgressTask):
             Meta dados para cadastro no banco.
         """
         key_filter = lambda data, keys: {key:data.get(key, '') for key in keys}
-        if self.template:
-            # Busca no banco os campos que serão verificados caso o número do template tenha sido fornecido.
-            request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            if request1.reason != 'OK':
-                campos = f'"Numero_do_cliente":"{nome_doc}"'
-                request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                                "camposPesquisa={" + campos + "}&retornaMetadados=1"),
-                               auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                response_doc = request1.json()
-                if not response_doc:
-                    raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
-                elif type(response_doc) == list:
-                    response_doc = response_doc[0]
-                nome_doc = response_doc.get('Nome_Documento')
-                request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                               auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            response_doc = request1.json()
-            # Obtém o número da revisão.
-            request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            response_id = request2.json()
-            response_doc.update({'Numero_Revisao': response_id['Numero_Revisao']})
+        # Obtém as informações do documento.
+        request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
+                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response_doc = request1.json()
+        # Obtém o número da revisão.
+        request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
+                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+        response_id = request2.json()
+        response_doc.update({'Numero_Revisao': response_id['Numero_Revisao']})
+        # Filta conforme o tipo de verificação.
+        if template:
+            # Busca no banco os campos que serão verificados conforme o número do template.
             # Obtém os dados que serão verificados.
             if ext in ('.dwg', '.docx', '.pdf'):
-                crops = models.TbCrops.objects.filter(crop_id__template_nome=self.template)
+                crops = models.TbCrops.objects.filter(crop_id__template_nome=template)
                 keys = {crop.crop_atributo for crop in crops}
             else:
-                cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
+                cells = models.TbCells.objects.filter(cells_id__template_nome=template)
                 keys = {cell.cells_atributo for cell in cells}
             greendocs_data = key_filter(response_doc, keys)
         elif self.tipo_item == 30083:
-            request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            if request1.reason != 'OK':
-                raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
-            response_doc = request1.json()
-            request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            response_id  = request2.json()
-            response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
             greendocs_data = key_filter(response_doc, ('Finalidade_de_Emissao', 'Ilha_AreaSubarea', 'Nome_Documento',
                                       'Numero_Fornecedor', 'Numero_Revisao', 'Revisao_do_Fornecedor',
                                       'Subtitulo', 'Tipo_de_Documento', 'Titulo', 'Unidade', 'NomeDownload'))
@@ -329,33 +338,6 @@ class Robodoc(ProgressTask):
                         'Liberado para Detalhamento':(' RD ', 'released for detailing'),
                         'Conforme Construído':(' AB ', 'as built'), 'Cancelado':(' CA ','canceled'),
                         'Certificado':(' ', 'certified')}
-            request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-            if request1.reason != 'OK':
-                campos = f'"Numero_do_cliente":"{nome_doc}"'
-                request1 = get((f"https://{self.ambiente}/api/v2/items?projeto=30020&idTipoItem={self.tipo_item}&"
-                               "camposPesquisa={"+campos+"}&retornaMetadados=1"),
-                       auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                response_doc = request1.json()
-                if not response_doc:
-                    raise Exception(f'Erro 6: O documento {nome_doc} não foi encontrado no ambiente {self.tipo_item}')
-                else:
-                    if type(response_doc) == list:
-                        response_doc = response_doc[0]
-                    if response_doc.get('NumeroRevisao'):
-                        response_doc['Numero_Revisao'] = response_doc.pop('NumeroRevisao')
-                    else:
-                        response_doc['Numero_Revisao'] = 0
-                        #raise Exception('Erro 7: Falha ao obter o número da revisão')
-            else:
-                response_doc = request1.json()
-                if type(response_doc) == list:
-                    response_doc = response_doc[0]
-                request2 = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
-                           auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-                response_id  = request2.json()
-                response_doc.update({'Numero_Revisao':response_id['Numero_Revisao']})
-            #Possibilidade de não ter alguma chave.
             greendocs_data = key_filter(response_doc, ('Nome_Documento', 'Numero_do_cliente', 'Numero_Revisao',
                                                        'Titulo_Doc_Projeto', 'TAG', 'Finalidade_do_documento'))
             greendocs_data['Numero_Revisao'] = f"{int(greendocs_data['Numero_Revisao'])}"
@@ -627,7 +609,7 @@ class Robodoc(ProgressTask):
         text_data = text_data.strip().lower()
         return text_data
 
-    def data_from_file(self, file):
+    def data_from_file(self, file, template):
         """
         Converte o formato do arquivo para obter o dicionário.
 
@@ -635,6 +617,8 @@ class Robodoc(ProgressTask):
         ----------
         file : str
             Caminho do arquivo.
+        template : str
+            Número do template que será utilizado para a verificação.
 
         Raises
         ------
@@ -664,7 +648,7 @@ class Robodoc(ProgressTask):
         # Obtém os dados
         if '.xlsx' in file:
             # Busca as posições pelo nome do template.
-            cells = models.TbCells.objects.filter(cells_id__template_nome=self.template)
+            cells = models.TbCells.objects.filter(cells_id__template_nome=template)
             file = copyfile(file, file.replace('.xlsx', '_bk.xlsx'))
             pyxl_wb = load_workbook(file)
             file_data = {}
@@ -683,7 +667,7 @@ class Robodoc(ProgressTask):
                     file_data[cell.cells_atributo] = [(cell.id, text)]
         elif '.pdf' in file:
             # Busca os cortes pelo nome do template.
-            crops = models.TbCrops.objects.filter(crop_id__template_nome=self.template)
+            crops = models.TbCrops.objects.filter(crop_id__template_nome=template)
             file = copyfile(file, file.replace('.pdf', '_bk.pdf'))
             jpg_path = convert_pdf_jpeg(file, last_page=2)
             for jpg_file in jpg_path:
@@ -715,7 +699,7 @@ class Robodoc(ProgressTask):
                 # Adiciona os dados obtidos no dicionário.
                 slice_img = img[crop.crop_y1:crop.crop_y2, crop.crop_x1:crop.crop_x2]
                 text = image_to_string(slice_img, lang='por',
-                                       config='--psm 4 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
+                                       config='--psm 3 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
                 if crop.crop_atributo == 'Elaborador_do_documento':
                     # Converte as siglas no nome do usuário.
                     person = TbPerson.objects.filter(tb_per_initials=text)
@@ -790,7 +774,7 @@ class Robodoc(ProgressTask):
             ftext = ftext[st:nd]
         return ftext
 
-    def get_text_error(self, file_data, greendocs_data, file):
+    def get_text_error(self, file_data, greendocs_data, file, template=None):
         """
         Faz uma varredura no dicionário fornecido verificando se cada valor está no texto,
         inclui o erro a lista caso o valor não seja encontrado.
@@ -803,6 +787,8 @@ class Robodoc(ProgressTask):
             Dicionário com as informações do greendocs.
         file : str
             Caminho do arquivo.
+        template : str, optional
+            Número do template que será utilizado para a verificação.
 
         Raises
         ------
@@ -850,7 +836,7 @@ class Robodoc(ProgressTask):
                 }
         text_error = {}
         tipo_erros = erros.get(self.tipo_item)
-        if self.template:
+        if template:
             #{id: (descrição, valor esperado, campo, valor encontrado)}
             # Verifica os campos encontrados do greendocs com os campos encontrados no documento,
             # utilizando o template informado.
@@ -1052,7 +1038,7 @@ class Robodoc(ProgressTask):
         if list_docs:
             # Inicia o relatório no banco de dados.
             report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user['username'],
-                                   f'verify {self.tipo_doc}')
+                                   f'verify {self.projeto} {self.tipo_item}')
             # Faz a verificação em cada documento.
             if auto_check:
                 report_list = ('Verificação finalizada dos documentos que estavam na atividade '
@@ -1068,20 +1054,48 @@ class Robodoc(ProgressTask):
                 time0 = timezone.localtime(timezone.now())
                 self.new_progress(6)
                 c = 0
-                c = self.update_progress(c, f'Arquivo {arq} de {tam}, obtendo as informações do greendocs.')
-                ext = ospath.splitext(file)[-1].lower()
-                greendocs_data, meta = self.get_response(nome_doc, ext)
+                # Busca os dados no documento.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}, obtendo as informações do documento.')
-                #Verifica o tipo de arquivo para obter os textos.
+                nome_doc = self.update_nome_doc(nome_doc)
+                # Obtém todos os nomes de templates com base no número a1.
+                codes = nome_doc.split('-')
+                template = f'{codes[0]}-{codes[1]}'
+                templates = [x.template_nome for x in
+                             models.TbTemplates.objects.filter(template_nome__startswith=template)]
+                # Obtém o número do template pelo documento.
+                template = None
+                expected_values, values = '', ''
                 try:
-                    if self.template:
-                        file_data, text_error = self.data_from_file(file), {}
+                    if templates:
+                        expected_values, values = [], []
+                        for temp in templates:
+                            file_data, text_error = self.data_from_file(file, temp), {}
+                            # Verifica se o número do template está no documento e se é igual ao número informado.
+                            expected_values.append(temp)
+                            values.append(file_data.get('Id_Template'))
+                            if file_data.get('Id_Template') == temp:
+                                template = temp
+                                break
+                        expected_values = f'{expected_values}'
+                        values = f'{values}'
+                        if not template:
+                            raise Exception('O número do template não foi encontrado.')
                     else:
                         file_data, text_error = self.text_from_file(file), {}
                 except Exception as err:
-                    file_data, text_error = None, {0: (str(err), '', 'erro interno', '')}
+                    file_data, text_error = None, {0: (str(err), expected_values, 'erro interno', values)}
+                # Busca os dados no greendocs.
+                c = self.update_progress(c, f'Arquivo {arq} de {tam}, obtendo as informações do greendocs.')
+                ext = ospath.splitext(file)[-1].lower()
+                greendocs_data, meta = self.get_response(nome_doc, ext, template)
+                # Compara os dados do greendocs com o documento.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}, verificando se existem erros.')
-                #Caso o template tenha a tag.
+                # Remove o id template.
+                if type(file_data) is dict:
+                    if file_data.get('Id_Template'):
+                        file_data.pop('Id_Template')
+                if greendocs_data.get('Id_Template'):
+                    greendocs_data.pop('Id_Template')
                 if not text_error:
                     if file_data:
                         text_error = self.get_text_error(file_data, greendocs_data, file)
@@ -1220,7 +1234,7 @@ class Robodoc(ProgressTask):
 
         """
         report_id = new_report(self.tool_name, self.tool_version, self.ambiente, self.request.id, user['username'],
-                               f'upload {self.tipo_doc}')
+                               f'upload {self.projeto} {self.tipo_item}')
         if not self.path:
             raise Exception('Erro 14: Pasta não foi informada')
         elif ospath.isfile(self.path):

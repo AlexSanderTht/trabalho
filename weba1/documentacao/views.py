@@ -27,12 +27,13 @@ class RoboDoc(View):
         user_info = request.session.get('user_info')
         path = upload([file for key, file in request.FILES.items()])
         tipo_item = int(request.POST.get('tipo_item'))
+        projeto = int(request.POST.get('projeto'))
         button = request.POST.get('button')
         observation = request.POST.get('obs')
         if button == 'verify':
-            task = task_check_files.delay(user_info, False, tipo_item=tipo_item, path=path, template=observation)
+            task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
         else:
-            task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, path=path)
+            task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 

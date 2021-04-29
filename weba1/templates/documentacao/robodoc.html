@@ -1,5 +1,6 @@
 {% extends '../base.html' %}
 {% load static %}
+{% load poll_extras %}
 {% block head %}
 <title>Robodoc</title>
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
@@ -67,13 +68,22 @@
         <div class="col-lg-7 mx-auto">
             <div class="bg-white rounded-lg shadow-sm p-5">
                 <div class="tab-content">
-                    <div id="nav-tab-card" class="tab-pane fade show active" style="height: 260px">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
                         <form role="form" id="form-aux">
                             <div class="form-group">
-                            <label for="username">Selecione o tipo de documento:</label>
-                            <select id="item" name="tipo_item" class="form-control">
-                                <option value=30024>Documento de projeto - Interno</option>
-                                <option value=30029>Documento externo - Comentado</option>
+                            <label for="ambiente">Selecione o ambiente:</label>
+                            <select id="ambiente" name="projeto" class="form-control">
+                                {% query 'documentacao' 'TbProjects' as projects %}
+                                {% for project in projects %}
+                                    <option value={{ project.projeto_cod }}>{{ project.projeto_nome }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="tipo-doc">Selecione o tipo de documento:</label>
+                            <select id="tipo-doc" name="tipo_item" class="form-control">
+                                {% query 'documentacao' 'TbTipoItem' as tipo_items %}
+                                {% for tipo_item in tipo_items %}
+                                    <option value={{ tipo_item.num }}>{{ tipo_item.desc }}</option>
+                                {% endfor %}
                             </select>
                             <label for="obs"> Observação: </label>
                             <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
