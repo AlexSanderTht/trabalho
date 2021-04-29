@@ -11,6 +11,32 @@
 {% endblock %}
 {% block main %}
 
+<style>
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted black;
+  }
+  
+  .tooltip .tooltiptext {
+    visibility: hidden;
+    width: 120px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px 0;
+  
+    /* Position the tooltip */
+    position: absolute;
+    z-index: 1;
+  }
+  
+  .tooltip:hover .tooltiptext {
+    visibility: visible;
+  }
+  </style>
+
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
 
@@ -20,49 +46,51 @@
         </div>
       </div>
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 77vh; overflow: scroll">
-        <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
-            <!-- style="width: 100%"> -->
-            <thead class="thead-dark">
-                <tr id = "header">
-                    {% if header %}
-                        {% for h in header %}
-                            <th scope="col" style="text-align: center">{{ h }}</th>
-                        {% endfor %}
-                            <th scope="col" style="text-align: center">Editar</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody id = "dados">
-                {% if sis %}
-                    {% for rw in sis %}
-                        <tr>
-                            {% for dt in rw %}
-                                {% if dt|length > 50 %}
-                                    <td style="text-align:center; max-width:400px; width: 400px; white-space: initial;">{{dt}}</td>
-                                {% else %}
-                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
-                                {% endif %}
-                            {% endfor %}
-                            <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
-                        </tr>
-                    {% endfor %}
-                {% endif %}
-            </tbody>
-            <tfoot class="thead-dark">
-                <tr id = "footer">
-                    {% if header %}
-                        {% for h in header %}
-                            <th scope="col" style="text-align: center">{{ h }}</th>
-                        {% endfor %}
-                            <th scope="col" style="text-align: center">Editar</th>
-                    {% endif %}
-                </tr>
-            </tfoot>
-        </table>
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 77vh; overflow: scroll; min-width: 140px;">
+      <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+          <!-- style="width: 100%"> -->
+          <thead class="thead-light">
+              <tr id = "header">
+                  {% if header %}
+                      {% for h in header %}
+                          <th scope="col" style="text-align: center; min-width: 140px;" >{{ h }}</th>
+                      {% endfor %}
+                          <th scope="col" style="text-align: center ; min-width: 140px;">Editar</th>
+                  {% endif %}
+              </tr>
+          </thead>
+          <tbody id = "dados">
+              {% if sis %}
+                  {% for rw in sis %}
+                      <tr>
+                          {% for dt in rw %}
+                              {% if dt|length > 50 %}
+                                  <td class="col-houver" id= "{{dt}}" data-toggle="tooltip" onmouseover="toolt(this.id)" style="text-align:center; max-width:60px; width: 60px;"><div class="tooltip">{{dt}}</div></td>
+                              {% else %}
+                                  <td style="text-align:center; min-width: 80px; max-width:25vw;">{{dt}}</td>
+                              {% endif %}
+                          {% endfor %}
+                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                      </tr>
+                  {% endfor %}
+              {% endif %}
+          </tbody>
+          <tfoot class="thead-light">
+              <tr id = "footer">
+                  {% if header %}
+                      {% for h in header %}
+                          <th scope="col" style="text-align: center">{{ h }}</th>
+                      {% endfor %}
+                          <th scope="col" style="text-align: center">Editar</th>
+                  {% endif %}
+              </tr>
+          </tfoot>
+      </table>
     </div>
-
+  
     <div id="modal"> </div>
+
+ 
 
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
@@ -71,9 +99,34 @@
 
     <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
-    <script>
+    
+    <script> 
 
-        let table = $('#mydatatable').DataTable();
+  
+        let table = $('#mydatatable').DataTable(
+        {
+        "language": {
+              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "zeroRecords": "Não há registros",
+              "info": "Mostrando a página _PAGE_ de _PAGES_",
+              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+              "search": "Pesquisar:",
+              "paginate":{
+              "next": "Próximo",
+              "previous":"Anterior",
+              },
+              "infoFiltered": "(Filtrando de   _MAX_ registros)", 
+            }
+        }
+
+        );
+
+
+          
+        function toolt(idd){
+          console.log(idd);
+          $('[data-toggle="tooltip"]').tooltip(); 
+        }
 
         $('.mydatatable thead th').each( function (){
             var title = $(this).text();
@@ -85,7 +138,7 @@
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
 
                 }
-            $(this).html('<input type="text" placeholder="'+title+'"/>');
+            $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
 
         table.columns().every( function () {
@@ -106,148 +159,151 @@
 
             console.log(data_sis);
 
+
             document.getElementById('modal').innerHTML = `
-                                                        <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                                                          <div class="modal-dialog" role="document">
-                                                            <div class="modal-content" style="width: 150%;">
-                                                              <div class="modal-header">
-                                                                <h5 class="modal-title" id="exampleModalLabel">Editar Sistema</h5>
-                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                                  <span aria-hidden="true">&times;</span>
-                                                                </button>
-                                                              </div>
-                                                              <div class="modal-body">
-                                                                <form action="{% url 'atualizar' %}" method="post" enctype="multipart/form-data">
-                                                                    {% csrf_token %}
-                                                                  <div class="form-row">
-                                                                    <div id="divCheckbox" style="display: none;">
-                                                                      <input type="integer" name="os" class="form-control" value="{{ os }}" />
-                                                                    </div>
-                                                                    <div>
-                                                                      <h2>
-                                                                        OS{{os}}, Sistema: ${sis} e Revisão: ${data_sis[12]}
-                                                                      </h2>
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="form-row">
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Linhas total</label>
-                                                                      <input
-                                                                        class="form-control"
-                                                                        placeholder="Revisão do sistema"
-                                                                        readonly
-                                                                      />
-                                                                    </div>
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Linhas calculadas</label>
-                                                                      <input
-                                                                        class="form-control"
-                                                                        placeholder="Linhas para cálculo"
-                                                                        readonly
-                                                                      />
-                                                                    </div>
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Projetista responsável</label>
-                                                                      <input
-                                                                        class="form-control"
-                                                                        placeholder="Projetista responsável"
-                                                                        readonly
-                                                                      />
-                                                                    </div>
-                                                                    <div class="form-group col-md-3">
-                                                                      <label>Calculista reponsável</label>
-                                                                      <input class="form-control" value="Calculista reponsável" />
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="row row-cols-5">
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F1) Liberado</label>
-                                                                      <input class="form-control"
-                                                                      placeholder="Status F1" readonly>
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>Retrabalho</label>
-                                                                      <select class="form-control">
-                                                                        <option selected>Não</option>
-                                                                        <option>Não</option>
-                                                                        <option>Sim Tub</option>
-                                                                        <option>Sim Cliente</option>
-                                                                        <option>Sim Flex</option>
-                                                                      </select>
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F2) Em Análise</label>
-                                                                      <input class="form-control"
-                                                                      value="Status F2">
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F3) Calculado</label>
-                                                                      <input class="form-control"
-                                                                      value="Status F3">
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>(F4) Ajustado</label>
-                                                                      <input class="form-control"
-                                                                      value="Status F4">
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="form-row"> <!-- Uma coluna para cada -->
-                                                                    <div class="form-group col-md-4">
-                                                                      <label>Horas TDSO</label>
-                                                                      <input class="form-control" placeholder="00:00" />
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="row row-cols-5">
-                                                                    <div class="form-group col-md">
-                                                                      <label>HYD</label>
-                                                                      <input class="form-control" value="HYD" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>SUS</label>
-                                                                      <input class="form-control" placeholder="SUS" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>EXP</label>
-                                                                      <input class="form-control" value="EXP" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>OPE</label>
-                                                                      <input class="form-control" value="OPE" />
-                                                                    </div>
-                                                                    <div class="form-group col-md">
-                                                                      <label>Freq</label>
-                                                                      <input class="form-control" value="FREQ" />
-                                                                    </div>
-                                                                  </div>
-                                                                  <div class="form-row">
-                                                                    <div class="form-group col-md-6">
-                                                                      <label>Observações (recebidos)</label>
-                                                                      <textarea
-                                                                        class="form-control"
-                                                                        placeholder="Observações (recebidos)"
-                                                                        rows="4"
-                                                                      ></textarea>
-                                                                    </div>
-                                                                    <div class="form-group col-md-6">
-                                                                      <label>Comentários (enviados)</label>
-                                                                      <textarea
-                                                                        class="form-control"
-                                                                        placeholder="Comentários (enviados)"
-                                                                        rows="4"
-                                                                      ></textarea>
-                                                                    </div>
-                                                                  </div>
-                                                                  <button type="submit" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
-                                                                </form>
-                                                              </div>
-                                                            </div>
-                                                          </div>
-                                                        </div>
-                                                    `
+              <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                  <div class="modal-content" style="width: 150%;">
+                    <div class="modal-header">
+                      <h5 class="modal-title" id="exampleModalLabel">Editar Sistema</h5>
+                      <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                      </button>
+                    </div>
+                    <div class="modal-body">
+                      <form action="{% url 'atualizar' %}" method="post" enctype="multipart/form-data">
+                          {% csrf_token %}
+                        <div class="form-row">
+                          <div id="divCheckbox" style="display: none;">
+                            <input type="integer" name="os" class="form-control" value="{{ os }}" />
+                          </div>
+                          <div>
+                            <h2>
+                              OS{{os}}, Sistema: ${sis} e Revisão: ${data_sis[12]}
+                            </h2>
+                          </div>
+                        </div>
+                        <div class="form-row">
+                          <div class="form-group col-md-3">
+                            <label>Linhas total</label>
+                            <input
+                              class="form-control"
+                              placeholder="Revisão do sistema"
+                              readonly
+                            />
+                          </div>
+                          <div class="form-group col-md-3">
+                            <label>Linhas calculadas</label>
+                            <input
+                              class="form-control"
+                              placeholder="Linhas para cálculo"
+                              readonly
+                            />
+                          </div>
+                          <div class="form-group col-md-3">
+                            <label>Projetista responsável</label>
+                            <input
+                              class="form-control"
+                              placeholder="Projetista responsável"
+                              readonly
+                            />
+                          </div>
+                          <div class="form-group col-md-3">
+                            <label>Calculista reponsável</label>
+                            <input class="form-control" value="Calculista reponsável" />
+                          </div>
+                        </div>
+                        <div class="row row-cols-5">
+                          <div class="form-group col-md">
+                            <label>(F1) Liberado</label>
+                            <input class="form-control"
+                            placeholder="Status F1" readonly>
+                          </div>
+                          <div class="form-group col-md">
+                            <label>Retrabalho</label>
+                            <select class="form-control">
+                              <option selected>Não</option>
+                              <option>Não</option>
+                              <option>Sim Tub</option>
+                              <option>Sim Cliente</option>
+                              <option>Sim Flex</option>
+                            </select>
+                          </div>
+                          <div class="form-group col-md">
+                            <label>(F2) Em Análise</label>
+                            <input class="form-control"
+                            value="Status F2">
+                          </div>
+                          <div class="form-group col-md">
+                            <label>(F3) Calculado</label>
+                            <input class="form-control"
+                            value="Status F3">
+                          </div>
+                          <div class="form-group col-md">
+                            <label>(F4) Ajustado</label>
+                            <input class="form-control"
+                            value="Status F4">
+                          </div>
+                        </div>
+                        <div class="form-row"> <!-- Uma coluna para cada -->
+                          <div class="form-group col-md-4">
+                            <label>Horas TDSO</label>
+                            <input class="form-control" placeholder="00:00" />
+                          </div>
+                        </div>
+                        <div class="row row-cols-5">
+                          <div class="form-group col-md">
+                            <label>HYD</label>
+                            <input class="form-control" value="HYD" />
+                          </div>
+                          <div class="form-group col-md">
+                            <label>SUS</label>
+                            <input class="form-control" placeholder="SUS" />
+                          </div>
+                          <div class="form-group col-md">
+                            <label>EXP</label>
+                            <input class="form-control" value="EXP" />
+                          </div>
+                          <div class="form-group col-md">
+                            <label>OPE</label>
+                            <input class="form-control" value="OPE" />
+                          </div>
+                          <div class="form-group col-md">
+                            <label>Freq</label>
+                            <input class="form-control" value="FREQ" />
+                          </div>
+                        </div>
+                        <div class="form-row">
+                          <div class="form-group col-md-6">
+                            <label>Observações (recebidos)</label>
+                            <textarea
+                              class="form-control"
+                              placeholder="Observações (recebidos)"
+                              rows="4"
+                            ></textarea>
+                          </div>
+                          <div class="form-group col-md-6">
+                            <label>Comentários (enviados)</label>
+                            <textarea
+                              class="form-control"
+                              placeholder="Comentários (enviados)"
+                              rows="4"
+                            ></textarea>
+                          </div>
+                        </div>
+                        <button type="submit" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+             `
 
         }
 
 
     </script>
+
+
 
 {% endblock %}

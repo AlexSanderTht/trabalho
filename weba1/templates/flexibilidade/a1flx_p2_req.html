@@ -68,7 +68,7 @@
                         <label for="revisao">Revisão</label>
                         <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
                     </div>
-                    </div>
+                  </div>
                     <!-- linha 3 -->
                     <div class="custom-file marcador col-12">
                         <input class="custom-file-input" type="file" id="arquivo">
@@ -79,7 +79,7 @@
                         <input class="custom-file-input" type="file" id="arquivo">
                         <label class="custom-file-label">Arquivos PD2CII</label>
                     </div><br><br>
-                 </div> 
+                </div> 
                 <div class="valid-feedback">
                   Campo Obrigatório
                 </div>
@@ -96,9 +96,9 @@
             </form>  
           </div>
 
-          <table id = "tb_req" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+          <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
             <!-- style="width: 100%"> -->
-            <thead class="thead-dark">
+            <thead class="thead-light">
                 <tr id = "header">
                     {% if header %}
                         {% for h in header %}
@@ -118,7 +118,7 @@
                     {% endfor %}
                 {% endif %}
             </tbody>
-            <tfoot class="thead-dark">
+            <tfoot class="thead-light">
                 <tr id = "footer">
                     {% if header %}
                         {% for h in header %}
@@ -149,8 +149,8 @@
 </div>
 
 <script>
-    let table = $('#tb_req').DataTable();
-    let ctrl = 0;
+    var table = $('#mydatatable').DataTable();
+    var ctrl = false;
 
     $('.mydatatable thead th').each( function (){
         var title = $(this).text();
@@ -175,6 +175,7 @@
     });
 
     function muda(){
+
         if (ctrl == 0){
           ctrl = 1
           document.getElementById('muda').innerHTML = `
@@ -195,21 +196,21 @@
                   <div class="row" >
                     <div class="form-group marcador col-3">
                         <label for="sistema">Sistema</label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
-                      </div>
+                        <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
+                    </div>
                     <div class="form-group marcador col-3">
                         <label for="revisao">Revisão</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
+                        <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
                     </div>
 
                     <div class="form-group marcador col-3">
                         <label for="revisao">Status</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
+                        <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
                     </div>
 
                     <div class="form-group marcador col-3">
                         <label for="revisao">Responsável</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                        <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
                     </div>
                   </div>
                 </div>
@@ -223,8 +224,6 @@
                       <label class="form-check-label" for="gridCheck">
                         Todos os comentários foram atendidos
                       </label>
-
-
                     </div>
                     <button type="button"  style="margin-left:290px ; margin-top: -50px" class="btn btn-warning">Finalizar sistema</button>
                   </div>
@@ -253,31 +252,30 @@
                   <div class="row" >
                     <div class="form-group marcador col-2">
                         <label for="sistema">Sistema </label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
-                      </div>
+                        <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
+                    </div>
 
                     <div class="form-group marcador col-2">
                         <label for="revisao">Revisão</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
+                        <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
                     </div>
 
                     <div class="form-group marcador col-2">
                         <label for="revisao">Status</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
+                        <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
                     </div>
 
                     <div class="form-group marcador col-2">
                         <label for="revisao">Responsável</label>
-                          <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                        <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
                     </div>
 
                     <div class="form-group marcador col-2" style="margin-top:27px">
                        <button type="button" class="btn btn-success">Aceitar Requisição </button>
-
                     </div>
+
                     <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
                        <button type="button" class="btn btn-danger">Rejeitar Requisição </button>
-
                     </div>
                   </div>
                 </div>
@@ -288,7 +286,7 @@
 
         }
     
-  }
+    }
 
 </script>
 <br>
