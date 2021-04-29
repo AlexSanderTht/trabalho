@@ -209,6 +209,7 @@ class CadTemplates(View):
             request.session.get('context')['values']['err'] = msg_err
             return render(request, 'documentacao/a1templates_up.html', context=request.session.get('context')['values'])
 
+        atributos.append('Id_Template')
         if request.session.get('context')['type'] == 'plan':
             dict_values = {'dict_plans': excel_to_dict(template), 'campos': atributos, 'err': 0}
             return render(request, 'documentacao/a1templates_plan.html', context=dict_values)
@@ -241,13 +242,13 @@ class CadTemplates(View):
 class UpTemplateEnv(View):
     @verify_user(tool='A1Templates')
     def post(self, request):
-        try:
+        if request.POST.get('dict_coord'):
             cortes = loads(request.POST.get('dict_coord'))
             if cortes:  # Cadastra os cortes
                 id_template = request.session.get('context')['id']
                 cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
                 return HttpResponse('Cortes enviados e cadastrados!')
-        except:
+        elif request.POST.get('dict_plans'):
             cortes = loads(request.POST.get('dict_plans'))
             if cortes:  # Cadastra os cortes
                 id_template = request.session.get('context')['id']

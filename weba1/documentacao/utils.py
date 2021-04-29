@@ -324,6 +324,7 @@ def cad_plans(id_temp, dict_plans):
 def cad_crops(id, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
+            TbCrops.objects.filter(crop_id=id, crop_atributo=atrib).delete()
             for corte in cortes[atrib]:
                 cad_crop(id, atrib, corte)
 

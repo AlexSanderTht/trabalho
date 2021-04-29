@@ -37,6 +37,7 @@ from .a1ferramentas_a1verify import a1_verify
 from engenharia.convertdocs import convert_pdf_jpeg, dwg_to_pdf, convert_docx_pdf
 from .utils import new_report, new_document, update_report, verify_doc_version
 from a1hub.utils import ProgressTask, create_path
+from a1hub.models import TbPerson
 from . import models
 
 #ambiente = 'a1.hom.greendocs.net'
@@ -256,7 +257,7 @@ class Robodoc(ProgressTask):
         -------
         greendocs_data : dict
             Dicionário contendo as informações do greendocs que serão comparadas com o documento.
-        meta : dixt
+        meta : dict
             Meta dados para cadastro no banco.
         """
         key_filter = lambda data, keys: {key:data.get(key, '') for key in keys}
@@ -673,7 +674,9 @@ class Robodoc(ProgressTask):
                 text = pyxl_sheet[cell.cells_cel].value.lower().replace('  ', ' ')
                 if cell.cells_atributo == 'Elaborador_do_documento':
                     # Converte as siglas no nome do usuário.
-                    pass
+                    person = TbPerson.objects.filter(tb_per_initials=text)
+                    if person:
+                        text = person[0].tb_per_name
                 if file_data.get(cell.cells_atributo):
                     file_data[cell.cells_atributo].append((cell.id, text))
                 else:
@@ -715,7 +718,9 @@ class Robodoc(ProgressTask):
                                        config='--psm 4 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
                 if crop.crop_atributo == 'Elaborador_do_documento':
                     # Converte as siglas no nome do usuário.
-                    pass
+                    person = TbPerson.objects.filter(tb_per_initials=text)
+                    if person:
+                        text = person[0].tb_per_name
                 if file_data.get(crop.crop_atributo):
                     file_data[crop.crop_atributo].append((crop.id, text))
                 else:
@@ -938,6 +943,8 @@ class Robodoc(ProgressTask):
         -------
         reason : str
             Resposta da requisição ao greendocs.
+        status : str
+            Status da verificação do documento.
 
         """
         text = ''
@@ -1035,11 +1042,6 @@ class Robodoc(ProgressTask):
             Dicionário contendo as informações do usuário como username, name e initials
         auto_check : bool
             Opção para verificar automáticamente, caso True verifica os documentos me pendência.
-
-        Returns
-        -------
-        : str
-            Retorna 'Done'
 
         """
         elapsed_time0 = time()
@@ -1153,6 +1155,10 @@ class Robodoc(ProgressTask):
             Nome externo da atividade.
         num_os : str
             Numero da OS do documento.
+        disciplina : str
+            Disciplina do documento.
+        tipo_doc : str
+            Tipo do documento.
 
         """
         #Verifica se o nome do documento está correto.
