@@ -11,10 +11,10 @@ from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 from ldap3 import Server, Connection
 from pandas import ExcelFile
-from numpy import nan
+from datetime import datetime
 
 from .utils import cad_templates
-from engenharia.convertdocs import convert_pdf_jpeg
+from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pdf
 from .a1ferramentas_a1verify import converte
 
 
@@ -25,13 +25,16 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     """
     temp_type = 'img'  # Tipo padrão é imagem
     if '.dwg' in path:
-        pdf = converte(path)  # Converte o dwg enviado para pdf e depois para imagem
+        pdf = dwg_to_pdf(path)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
     elif '.pdf' in path:
         img_template = convert_pdf_jpeg(path, True)  # Converte para arquivo jpeg
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
-    elif '.xls' in path or '.docx' in path:  # Se for uma planilha
+    elif '.docx' in path:
+        pdf = convert_docx_pdf(path)
+        img_template = convert_pdf_jpeg(pdf, True)
+    elif '.xls' in path:  # Se for uma planilha
         img_template = path
         temp_type = 'plan'
 
@@ -71,11 +74,12 @@ def excel_to_dict(arq):
     """
     dict_plan = dict()  # Dicionário com as planilhas do arquivo excel informado formatadas em HTML
     plans = ExcelFile('../weba1'+arq)  # Encontra a planilha na pasta de models
-    for plan in plans.sheet_names:  # Varre todas as planilhas do arquivo excel
-        dt = plans.parse(plan)  #
-        plan = plan.lower().replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('ú', 'u').replace('í', 'i').replace('(', '').replace(')', '')
-        list_df = [row.tolist() for i, row in dt.iterrows()]
-        list_df.insert(0, [h.replace('(', '').replace(')', '') if not('Unnamed:' in h) else '' for h in dt.columns.to_list()])
-        dict_plan[plan] = list_df
+    #for plan in plans.sheet_names:  # Varre todas as planilhas do arquivo excel
+    dt = plans.parse(0)  #
+    plan = plans.sheet_names[0]
+    plan = plan.lower().replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('ú', 'u').replace('í', 'i').replace('(', '').replace(')', '')
+    list_df = [[rw if (type(rw) != datetime) else datetime.strftime(rw, '%d/%m/%y') for rw in row.tolist()] for i, row in dt.iterrows()]
+    list_df.insert(0, [h.replace('(', '').replace(')', '') if not('Unnamed:' in h) else '' for h in dt.columns.to_list()])
+    dict_plan[plan] = list_df
 
     return dict_plan

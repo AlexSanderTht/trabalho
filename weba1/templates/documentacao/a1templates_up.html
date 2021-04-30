@@ -234,7 +234,7 @@
                     $('.sortable').sortable('enable');
                 });
 
-                this.on("queuecomplete", function () {
+                this.on("success", function (event, data) {
                     window.location.href = '/app/documentacao/templates/';
                 });
 
