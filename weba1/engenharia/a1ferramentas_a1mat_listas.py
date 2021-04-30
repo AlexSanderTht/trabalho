@@ -19,7 +19,7 @@ from a1hub.utils import (create_path, zip_path, revisar_excel,
                          verifica_valor, verificar_valores, format_dim,
                          reformat_dim, f_float_string)
 
-#version = '2.0.9'
+#version = '2.0.10'
 
 def new_revision(template, rev, tipo_lista):
     """
@@ -676,8 +676,8 @@ def input_lst_prim(file, eng=False):
     """
     try:
         arq_rows = open(file).readlines()
-        rows = [[y.replace(" ", "") for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
-        header = [y.replace(" ", "") for y in arq_rows[0].split(";") if y != "\n"]
+        rows = [[y.replace(" ", "").replace('"', '') for y in x.split(";") if y != "\n"] for x in arq_rows if x != arq_rows[0]]
+        header = [y.replace(" ", "").replace('"', '') for y in arq_rows[0].split(";") if y != "\n"]
         arq_rows = DataFrame(rows[:], columns=header)
         arq_rows.replace('mm', '', regex=True, inplace=True)
         arq_rows['QTD'] = arq_rows['QTD'].astype(float)
