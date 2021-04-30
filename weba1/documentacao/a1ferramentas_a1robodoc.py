@@ -721,7 +721,7 @@ class Robodoc(ProgressTask):
                         slice_img = img[template_atributo.crop_y1:template_atributo.crop_y2,
                                     template_atributo.crop_x1:template_atributo.crop_x2]
                         text = image_to_string(slice_img, lang='por',
-                                               config='--psm 3 --oem 1').replace(' \n\n', '').lower().replace('  ', ' ')
+                                               config='--psm 3 --oem 1').replace('\n', ' ').lower().replace('  ', ' ')
                         if template.lower() in text:
                             template_out = template
                             file_data = {}
@@ -1118,7 +1118,7 @@ class Robodoc(ProgressTask):
                     greendocs_data.pop('Id_Template')
                 if not text_error:
                     if file_data:
-                        text_error = self.get_text_error(file_data, greendocs_data, file)
+                        text_error = self.get_text_error(file_data, greendocs_data, file, template)
                     else:
                         text_error = {0: ('Nenhuma informação foi encontrada dentro do arquivo.', '', 'erro interno', '')}
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}, atualizando os campos do greendocs.')
