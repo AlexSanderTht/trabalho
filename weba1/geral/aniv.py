@@ -14,7 +14,7 @@ from ldap3 import Server, Connection
 from pyodbc import connect
 from os import path as ospath
 from django.utils import timezone
-
+from weba1.settings import host_hub, password_hub, user_hub
 # time_now = datetime.now()#datetime.strptime("2021/02/02", "%Y/%m/%d")
 
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
@@ -35,7 +35,8 @@ subject_mes = "Aniversariantes do Mês"
 subject_dia = "Aniversariante do Dia"
 subject_pessoa = "Feliz Aniversário !!!"
 
-DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+DB_MYSQL = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+""
+
 A1_CG_STATUS_ATIVO = 1
 A1_CG_STATUS_INATIVO = 2
 A1_CG_STATUS_DESLIGANDO = 3

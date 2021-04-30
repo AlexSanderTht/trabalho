@@ -11,7 +11,7 @@ import mariadb
 from os import listdir
 from datetime import datetime
 from celery import shared_task
-
+from weba1.settings import host_intra, password_intra, user_intra
 
 def form_h(h):
     return ar(h.split(':')[0]) + ':' + ar(h.split(':')[1])
@@ -74,9 +74,9 @@ def cad_dia():
     """
     try:
         conn = mariadb.connect(
-            user="a1verify",  # "root",#
-            password="a1verifypw#",  # "lembrei",##Melhor senha, essa é braba
-            host="maria.a1.ind.br",  # "localhost",#
+            user=user_intra,  # "root",#
+            password=password_intra,  # "lembrei",##Melhor senha, essa é braba
+            host=host_intra,  # "localhost",#
             port=3306,
             database="db_a1verify")
         cur = conn.cursor()  # Criando cursor

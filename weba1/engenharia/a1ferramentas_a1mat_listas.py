@@ -19,6 +19,8 @@ from a1hub.utils import (create_path, zip_path, revisar_excel,
                          verifica_valor, verificar_valores, format_dim,
                          reformat_dim, f_float_string)
 
+from weba1.settings import host_intra, password_intra, user_intra
+
 #version = '2.0.9'
 
 def new_revision(template, rev, tipo_lista):
@@ -369,7 +371,7 @@ def input_mat_sec(file, df=DataFrame({}), eng=False):
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
     if not df.empty:
         if list(df.columns) != ['TAG', 'CODA1', 'QUANT', 'UNID', 'DESC', 'DIM', 'FAM', 'PESO']:
@@ -686,7 +688,7 @@ def input_lst_prim(file, eng=False):
     except:
         raise Exception(f"Arquivo {file} não pode ser lido!")
     #Coleta dos dados
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
     df = DataFrame({"CODE":[nan], "TIPO":[nan], "SFRP":[nan], "L":[nan], "H":[nan], "DESP":[nan], "DESC":[nan], "UNID":[nan],
                      "DIM":[nan], "FAM":[nan], "QUANT":[nan], "PESOU":[nan], "PESOT":[nan]})
@@ -755,7 +757,7 @@ def output_lst_pri_sheet0(df, pyxl_sheet, pd_sheet, eng=False):
         status_list = ('-', "PURCHASE", "REMAINING/LEFTOVERS")
     else:
         status_list = ('-', "COMPRA", "SOBRA")
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
     for index, row in df.iterrows():
         loc = pyxl_sheet.max_row+1

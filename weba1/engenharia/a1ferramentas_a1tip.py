@@ -19,7 +19,7 @@ from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
 from a1hub.utils import create_path, zip_path, revisar_excel
-
+from weba1.settings import host_intra, password_intra, user_intra
 
 def arredondar(qtd):
     """
@@ -64,7 +64,7 @@ def db_mat(material_code):
 
     """
     #Verificação no banco de dados do A1Mat.
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
     cursor.execute("select material_code from tb_material where material_code=?",material_code)
     if cursor.fetchone():

@@ -20,7 +20,7 @@ from time import sleep
 from datetime import datetime
 from a1ferramentas_a1listdoc import auth_gd
 from requests import get
-
+from weba1.settings import host_intra, password_intra, user_intra
 import mariadb
 
 try:
@@ -148,9 +148,9 @@ def verify_cod(**kwargs):
     # Conexão a plataforma do maria db
     try:
         conn = mariadb.connect(
-            user="a1verify",#"root",#
-            password="a1verifypw#", #"lembrei",##Melhor senha, essa é braba
-            host="maria.a1.ind.br", #"localhost",#
+            user=user_intra,#"root",#
+            password=password_intra, #"lembrei",##Melhor senha, essa é braba
+            host=host_intra, #"localhost",#
             port=3306,
             database="db_a1verify")
         cur = conn.cursor() #Criando cursor
