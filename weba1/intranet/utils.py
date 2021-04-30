@@ -4,7 +4,7 @@ from django.db.models import Q
 import pandas as pd
 import  numpy as np
 class Person:
-
+  
 
     @staticmethod
     def initials_to_person(initials, login):
