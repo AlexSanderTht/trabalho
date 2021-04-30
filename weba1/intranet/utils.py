@@ -32,6 +32,10 @@ class Person:
 
 
     def get_list_person_all(self):
+        """
+        Função para retornar todas as pessoas ativas e com login na intranet
+        @return: Dataframe() columns=[login, initials]
+        """
         persons_intra = TbCgContrato.objects.filter(~Q(tb_cg_c_status=2))
         list_person_intra = persons_intra.values('tb_cg_c_id_cg__tb_cg_id')
 

@@ -431,7 +431,7 @@ class Flexibilidade:
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)' or last_status == 'Em estudo':
+        if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' or last_status == 'Para revisão (F1)':
             ctrl_sys_flex.status_foward()
             return "Avanço do status do sistema"
         else:
@@ -860,7 +860,6 @@ class PendFlex:
                 if status == 'ACEITO':
                     pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_name='ACEITO')
                     pend_flex.save()
-                    ObjSFCtrl.status_foward()
 
                     if not work_sys_flex.tb_wsf_id_per_resp_analyze:
                         work_sys_flex.tb_wsf_id_per_resp_analyze = person
