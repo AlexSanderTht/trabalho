@@ -146,9 +146,6 @@
     <br>
     <center> <h1 class="display-4"><b>A1 Templates Plan</b></h1></center>
     <br>
-    <!--
-
-    -->
 
      <!-- Slideshow container -->
     <div class="slideshow-container" id="show_tables">
@@ -195,7 +192,7 @@
     </div><!-- agua -->
 
     <script>
-        var campos = [];
+        var campos = {{ campos|safe }};
         var num_campo = [];
         var dict_plan = {}; // Dicionário com as coordenadas
         var prev_crop = 0;  //Variável com o índice da última linha do crop
@@ -203,7 +200,8 @@
         let table = document.getElementById('cell_table');
         var options = '';
         let nan = '';
-        let dict_plans = {{ dict_plans|safe }};
+        console.log({{ dict_plan|safe }});
+        let dict_plans = {{ dict_plan|safe }};
         let plans = Object.keys(dict_plans);
         var html_plans = [];
 
@@ -253,11 +251,6 @@
         }
 
         $('#show_tables').interval = false;
-
-        //var size = []; // Tamanho do crop atual
-        {% for x in campos %}
-            campos.push("{{ x }}"); // Popula lista de campos
-        {% endfor %}
 
         // Cria opções dos comboboxes
         for(campo in campos) { options += `<option value=${campos[campo]}>${campos[campo]}</option>`; }
