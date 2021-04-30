@@ -18,3 +18,10 @@ def format(value):
 @register.simple_tag(name='verify_tool', takes_context=True)
 def verify_tool(context):
     return context.request.session['user_info']
+
+@register.filter(name='limit_string')
+def limit_string(value, limit=30):
+    if type(value) is str:
+        if len(value) > limit:
+            value = value[:limit] + ' ...' 
+    return value
