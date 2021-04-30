@@ -675,7 +675,7 @@ class Robodoc(ProgressTask):
                                     # Converte as siglas no nome do usuário.
                                     person = TbPerson.objects.filter(tb_per_initials=text)
                                     if person:
-                                        text = person[0].tb_per_name
+                                        text = person[0].tb_per_name.lower()
                                 if file_data.get(cell.cells_atributo):
                                     file_data[cell.cells_atributo].append((cell.id, text))
                                 else:
@@ -734,7 +734,7 @@ class Robodoc(ProgressTask):
                                     # Converte as siglas no nome do usuário.
                                     person = TbPerson.objects.filter(tb_per_initials=text)
                                     if person:
-                                        text = person[0].tb_per_name
+                                        text = person[0].tb_per_name.lower()
                                 if file_data.get(crop.crop_atributo):
                                     file_data[crop.crop_atributo].append((crop.id, text))
                                 else:
@@ -978,10 +978,6 @@ class Robodoc(ProgressTask):
            text = text_error[0][0]
         # Atualiza os dados do documento
         text = text.strip().replace('"', "'")
-        if self.tipo_item == 30083:
-            campo_error = 'Resumo_da_Critica'
-        elif self.tipo_item == 30024:
-            campo_error = 'Observacao'
         if clear == 'First':
             text = f'{file_name} : {status}'
         elif clear == 'Last':
@@ -997,7 +993,7 @@ class Robodoc(ProgressTask):
             else:
                 status = 'Verificação OK'
         #Remove os espaços no inicio e no fim, substitui aspas duplas por aspas simples para conseguir inserir o texto.
-        campos = f'"{campo_error}":"{text}","Status":"{status}","IA_VERIFICOU":"True"'
+        campos = f'"Observacao":"{text}","Status":"{status}","IA_VERIFICOU":"True"'
         url = (f'https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}'
                f'&TipoItem={self.tipo_item}&RevisaoDocumento={rev}&Campos=' '{'+campos+'}')
         request1 = put(url, auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))

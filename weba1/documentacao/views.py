@@ -144,8 +144,8 @@ class RobodocDash(View):
 class UpTemplate(View):
     @verify_user(tool='A1Templates')
     def get(self, request):  # Realiza upload do template submetido ao dropzone
-        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
-        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
+        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()]))[::-1]
+        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()]))
         con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
         cursor = con.cursor()
         cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
@@ -201,8 +201,8 @@ class CadTemplates(View):
             msg_err = f'Erro de código não encontrado no greendocs! {ex}'
             request.session.get('context')['values']['err'] = msg_err
             return render(request, 'documentacao/a1templates_up.html', context=request.session.get('context')['values'])
-
         atributos.append('Id_Template')
+        atributos.append('Numero_Revisao')
         if request.session.get('context')['type'] == 'plan':
             dict_values = {'dict_plan': excel_to_dict(template), 'campos': atributos, 'err': 0}
             return render(request, 'documentacao/a1templates_plan.html', dict_values)
