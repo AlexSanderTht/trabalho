@@ -231,6 +231,12 @@ class A1FlexSisOs(View):
 
 
 class A1FlexEditar(View):
+    """
+    Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências e o usuário pode criar
+    requisições ao setor
+    Input:
+        View
+    """
     @verify_user(tool='A1FlexEditar')
     def post(self, request):
         flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
@@ -241,12 +247,6 @@ class A1FlexEditar(View):
 
 
 class A1FlexReq(View):
-    """
-    Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências e o usuário pode criar
-    requisições ao setor
-    Input:
-        View
-    """
 
     @verify_user(tool='A1FlexCtrl')
     def get(self, request):
@@ -264,15 +264,31 @@ class A1FlexReq(View):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = PendFlex(num_os).list_pend_flex_to_flex()
 
+
         plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
         header = df.columns.to_list()
+
+        # Formata o dataframe para transformar em dicionário
+        df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
+                      'obs_requerimento', 'data_solver', 'obs_solver', 'rev_log', 'resultado_requisicao'], axis=1)
+        dict_req = {rw[1]: [rw[0], rw[2], rw[3]] for i, rw in df.iterrows()}
+
+        ctrl = 3 - request.session['user_info']['A1FlexReq']
+
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
-        dados = {'sis': plan, 'header': header}
+        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req}
 
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
 class A1FlexAtualizar(View):
+    """
+    Classe do sistema de flexibilidade em que o usuário é capaz de alterar ou criar novas linhas no sistema de controle
+    requisições ao setor
+    Input:
+        View
+    """
+
     @verify_user(tool='A1FlexAtualizar')
     def get(self, request):
         return render(request, 'index')

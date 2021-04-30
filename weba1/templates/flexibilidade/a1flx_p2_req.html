@@ -20,266 +20,303 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>Tela de Requisições</b></h1>
-  </div>
-</div>
-<!-- End -->
 
-<div class="row">
-  <div class="col-lg-10 mx-auto">
-    <div class="bg-white rounded-lg shadow-sm p-5">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
 
-
-      <!-- Credit card form content -->
-      <div class="tab-content row">
-
-        <!-- credit card info-->
-        <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
-          <div>
-            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                {% csrf_token %}
-            </form>
-          </div>
-          <div id="muda">
-            <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-              {% csrf_token %}
-              <div class="row">
-                <div class="col-lg-6">
-                  <!-- Campo 1-->
-                  <!-- linha 1-->
-                  <div class="form-group col-12 p-0 " >
-                    <select class="form-control bg-gray" id="estados" readonly>
-                        <option>Liberar</option>
-                        <option>Revisar Sistema</option>
-                    </select>
-                  </div>
-
-                  <!-- linha 2 -->
-                  <div class="row">
-                    <div class="form-group marcador col-6">
-                        <label for="sistema">Sistema</label>
-                          <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>   
-                    </div> 
-                    <div class="form-group marcador col-6">
-                        <label for="revisao">Revisão</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>                
-                    </div>
-                  </div>
-                    <!-- linha 3 -->
-                    <div class="custom-file marcador col-12">
-                        <input class="custom-file-input" type="file" id="arquivo">
-                        <label class="custom-file-label">Isométricos</label>
-                    </div><br><br>
-                    <!-- linha 4 -->
-                    <div class="custom-file marcador col-12">
-                        <input class="custom-file-input" type="file" id="arquivo">
-                        <label class="custom-file-label">Arquivos PD2CII</label>
-                    </div><br><br>
-                </div> 
-                <div class="valid-feedback">
-                  Campo Obrigatório
-                </div>
-                <!-- Campo 2-->
-                <div class="col-6">
-                  <div class="row">
-                    <div class="form-group marcador col-12">
-                      <label for="mensagem">Observações</label>
-                      <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
-                    </div>
-                  </div>
-                </div>
-              </div>  
-            </form>  
-          </div>
-
-          <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
-            <!-- style="width: 100%"> -->
-            <thead class="thead-light">
-                <tr id = "header">
-                    {% if header %}
-                        {% for h in header %}
-                            <th scope="col" style="text-align: center">{{ h }}</th>
-                        {% endfor %}
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody id = "dados">
-                {% if sis %}
-                    {% for rw in sis %}
-                        <tr>
-                            {% for dt in rw %}
-                                <td style="text-align:center; max-width:25vw;">{{dt}}</td>
-                            {% endfor %}
-                        </tr>
-                    {% endfor %}
-                {% endif %}
-            </tbody>
-            <tfoot class="thead-light">
-                <tr id = "footer">
-                    {% if header %}
-                        {% for h in header %}
-                            <th scope="col" style="text-align: center">{{ h }}</th>
-                        {% endfor %}
-                    {% endif %}
-                </tr>
-            </tfoot>
-          </table>
-
-          <div class="col-12">
-            <div>
-              <div class="btncalc" >
-                <button  style="width: 120%; margin-left: -10px ;"type="button" class="efeito efeito-1">Enviar Requisição</button>
-              </div> 
-            </div>
-          </div>
-        </div>  
-        <button class="estilo" onclick="muda()"></button>
-
-          <!-- barra de progresso -->
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4"><b>Tela de Requisições</b></h1>
       </div>
-        <!-- End -->
-        <!-- End -->
     </div>
-      <!-- End -->
-  </div>
-</div>
 
-<script>
+    <div class="row">
+      <div class="col-lg-10 mx-auto">
+        <div class="bg-white rounded-lg shadow-sm p-5">
+          <!-- Credit card form content -->
+          <div class="tab-content row">
 
-    let table = $('#tb_req').DataTable();
+            <!-- credit card info-->
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
 
-    $('.mydatatable thead th').each( function (){
-        var title = $(this).text();
-        var input = document.querySelectorAll('input');
-            for(i=0; i<input.length; i++){
-                if((input[i].getAttribute('placeholder').length-3)<=0)
-                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
-                else
-                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+              <div>
+                <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+                    {% csrf_token %}
+                </form>
+              </div>
+              <div id="muda"></div>
 
-            }
-        $(this).html('<input type="text" placeholder="'+title+'"/>');
-    });
+              <table id = "tb_req" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+                <!-- style="width: 100%"> -->
+                <thead class="thead-light">
+                    <tr id = "header">
+                        {% if header %}
+                            {% for h in header %}
+                                <th scope="col" style="text-align: center">{{ h }}</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody id = "dados">
+                    {% if sis %}
+                        {% for rw in sis %}
+                            <tr>
+                                {% for dt in rw %}
+                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+                <tfoot class="thead-light">
+                    <tr id = "footer">
+                        {% if header %}
+                            {% for h in header %}
+                                <th scope="col" style="text-align: center">{{ h }}</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </tfoot>
+              </table>
 
-    table.columns().every( function () {
-        var that = this;
-        $('input', this.header() ).on( 'keyup change', function () {
-            if ( that.search() !== this.value ) {
-                that.search( this.value ).draw();
+              <div class="col-12">
+                <div>
+                  <div class="btncalc" >
+                    <button  style="width: 120%; margin-left: -10px ;"type="button" class="efeito efeito-1">Enviar Requisição</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="estilo" onclick="muda()"></button>
+
+              <!-- barra de progresso -->
+          </div>
+            <!-- End -->
+            <!-- End -->
+        </div>
+          <!-- End -->
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
+
+
+    <script>
+
+        let table = $('#tb_req').DataTable({
+        "language": {
+              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "zeroRecords": "Não há registros",
+              "info": "Mostrando a página _PAGE_ de _PAGES_",
+              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+              "search": "Pesquisar:",
+              "paginate":{
+              "next": "Próximo",
+              "previous":"Anterior",
+              },
+              "infoFiltered": "(Filtrando de   _MAX_ registros)",
             }
         });
-    });
+        var ctrl = {{ lvl_ctrl|safe }};
+        var rows = '';
+        var sis = {{ sis|safe }};
 
-    function muda(){
+        $('.mydatatable thead th').each( function (){
+            var title = $(this).text();
+            var input = document.querySelectorAll('input');
+                for(i=0; i<input.length; i++){
+                    if((input[i].getAttribute('placeholder').length-3)<=0)
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                    else
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
 
-        if (ctrl == 0){
-          ctrl = 1
-          document.getElementById('muda').innerHTML = `
-          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-            {% csrf_token %}
-            <div class="row">
-              <div class="col-lg-6">
-                <div style="max-height:90%;overflow-x: hidden">
-                  <div class="form-group col-5 p-0 " >
-                    <select class="form-control bg-gray" id="estados" readonly>
-                        <option>Requisições</option>
-                    </select>
+                }
+            $(this).html('<input type="text" placeholder="'+title+'"/>');
+        });
+
+        table.columns().every( function () {
+            var that = this;
+            $('input', this.header() ).on( 'keyup change', function () {
+                if ( that.search() !== this.value ) {
+                    that.search( this.value ).draw();
+                }
+            });
+        });
+
+        function muda(){
+            if (ctrl == 0){
+              ctrl = 1;
+              document.getElementById('muda').innerHTML = `
+                <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+                  {% csrf_token %}
+                  <div class="row">
+                    <div class="col-lg-6">
+                      <!-- Campo 1-->
+                      <!-- linha 1-->
+                      <div class="form-group col-12 p-0 " >
+                        <select class="form-control bg-gray" id="estados" readonly>
+                            <option>Liberar</option>
+                            <option>Revisar Sistema</option>
+                        </select>
+                      </div>
+
+                      <!-- linha 2 -->
+                      <div class="row">
+                        <div class="form-group marcador col-6">
+                            <label for="sistema">Sistema</label>
+                              <input class="form-control" type="sistema" id="sistema" placeholder="SXXX" readonly>
+                        </div>
+                        <div class="form-group marcador col-6">
+                            <label for="revisao">Revisão</label>
+                            <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>
+                        </div>
+                      </div>
+                        <!-- linha 3 -->
+                        <div class="custom-file marcador col-12">
+                            <input class="custom-file-input" type="file" id="arquivo">
+                            <label class="custom-file-label">Isométricos</label>
+                        </div><br><br>
+                        <!-- linha 4 -->
+                        <div class="custom-file marcador col-12">
+                            <input class="custom-file-input" type="file" id="arquivo">
+                            <label class="custom-file-label">Arquivos PD2CII</label>
+                        </div><br><br>
+                    </div>
+                    <div class="valid-feedback">
+                      Campo Obrigatório
+                    </div>
+                    <!-- Campo 2-->
+                    <div class="col-6">
+                      <div class="row">
+                        <div class="form-group marcador col-12">
+                          <label for="mensagem">Observações</label>
+                          <textarea class="form-control" id="mensagem" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="row" >
-                    <div class="form-group marcador col-3">
-                        <label for="sistema">Sistema</label>
-                        <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
-                    </div>
-                    <div class="form-group marcador col-3">
-                        <label for="revisao">Revisão</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
-                    </div>
+                </form>  `;
 
-                    <div class="form-group marcador col-3">
-                        <label for="revisao">Status</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
-                    </div>
+            } else if (ctrl == 1){
+                ctrl = 2;
+                document.getElementById('muda').innerHTML = `
+                  <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+                    {% csrf_token %}
+                    <div class="row">
+                      <div class="col-lg-6">
+                        <div style="max-height:90%;overflow-x: hidden">
+                          <div class="form-group col-5 p-0 " >
+                            <select class="form-control bg-gray" id="estados" readonly>
+                                <option>Requisições</option>
+                            </select>
+                          </div>
+                          <div class="row" >
+                            <div class="form-group marcador col-3">
+                                <label for="sistema">Sistema</label>
+                                <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
+                            </div>
+                            <div class="form-group marcador col-3">
+                                <label for="revisao">Revisão</label>
+                                <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
+                            </div>
 
-                    <div class="form-group marcador col-3">
-                        <label for="revisao">Responsável</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                            <div class="form-group marcador col-3">
+                                <label for="revisao">Status</label>
+                                <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
+                            </div>
+
+                            <div class="form-group marcador col-3">
+                                <label for="revisao">Responsável</label>
+                                <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-5" style="margin-top: 50px; margin-left:80px">
+                        <div class="row">
+                          <div class="form-group">
+                            <div class="form-check">
+                              <input class="form-check-input" type="checkbox" id="gridCheck">
+                              <label class="form-check-label" for="gridCheck">
+                                Todos os comentários foram atendidos
+                              </label>
+                            </div>
+                            <button type="button"  style="margin-left:290px ; margin-top: -50px" class="btn btn-warning">Finalizar sistema</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </form>`;
+
+            } else {
+              ctrl = 0;
+              for (s in sis){
+                  console.log(sis[s][2]);
+                  if (sis[s][2] == '0'){
+                      rows += `<div class="row" >
+                                <div class="form-group marcador col-2">
+                                    <label for="sistema">Sistema </label>
+                                    <input class="form-control" type="sistema" id="sistema" placeholder="${sis[s][1]}" readonly>
+                                </div>
+
+                                <div class="form-group marcador col-2">
+                                    <label for="revisao">Revisão</label>
+                                    <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
+                                </div>
+
+                                <div class="form-group marcador col-2">
+                                    <label for="revisao">Status</label>
+                                    <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
+                                </div>
+
+                                <div class="form-group marcador col-2">
+                                    <label for="revisao">Responsável</label>
+                                    <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                                </div>
+
+                                <div class="form-group marcador col-2" style="margin-top:27px">
+                                   <button type="button" class="btn btn-success">Aceitar Requisição </button>
+                                </div>
+
+                                <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
+                                   <button type="button" class="btn btn-danger">Rejeitar Requisição </button>
+                                </div>
+                              </div>`;
+                     }
+              }
+
+              console.log(rows)
+
+              document.getElementById('muda').innerHTML = `
+              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+                {% csrf_token %}
+                <div class="row" style="width:140vw">
+                  <div class="col-lg-6">
+                    <div style="max-height:95%;overflow-x: hidden">
+                      <div class="form-group col-2 p-0 " >
+                        <select class="form-control bg-gray" id="estados">
+                            <option>Requisições</option>
+                            <option>Liberar</option>
+                        </select>
+                      </div>
+                      ${rows}
                     </div>
                   </div>
                 </div>
-              </div>
+              </form>`;
 
-              <div class="col-5" style="margin-top: 50px; margin-left:80px">
-                <div class="row">
-                  <div class="form-group">
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="gridCheck">
-                      <label class="form-check-label" for="gridCheck">
-                        Todos os comentários foram atendidos
-                      </label>
-                    </div>
-                    <button type="button"  style="margin-left:290px ; margin-top: -50px" class="btn btn-warning">Finalizar sistema</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>`;
-        } else {
-          ctrl = 0;
-          document.getElementById('muda').innerHTML = `
-          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-            {% csrf_token %}
-            <div class="row" style="width:140vw">
-              <div class="col-lg-6">
-                <div style="max-height:95%;overflow-x: hidden">
-                  <div class="form-group col-2 p-0 " >
-                    <select class="form-control bg-gray" id="estados" readonly>
-                        <option>Requisições</option>
-                    </select>
-                  </div>
-
-                  <div class="row" >
-                    <div class="form-group marcador col-2">
-                        <label for="sistema">Sistema </label>
-                        <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
-                    </div>
-
-                    <div class="form-group marcador col-2">
-                        <label for="revisao">Revisão</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
-                    </div>
-
-                    <div class="form-group marcador col-2">
-                        <label for="revisao">Status</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
-                    </div>
-
-                    <div class="form-group marcador col-2">
-                        <label for="revisao">Responsável</label>
-                        <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
-                    </div>
-
-                    <div class="form-group marcador col-2" style="margin-top:27px">
-                       <button type="button" class="btn btn-success">Aceitar Requisição </button>
-                    </div>
-
-                    <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
-                       <button type="button" class="btn btn-danger">Rejeitar Requisição </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>`;
+            }
 
         }
-    
-    }
 
-</script>
-<br>
-<br>
+        muda(ctrl);
+
+    </script>
+
 {% endblock %}
