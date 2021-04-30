@@ -41,7 +41,7 @@ class TbReports(models.Model):
     report_ratio_error = models.FloatField(null=True)#Documento foi processado com sucesso e erros foram encontrados
     report_ratio_fail = models.FloatField(null=True)#Documento não foi processado por falha no programa
     report_environment = models.CharField(max_length=30)
-    report_path = models.CharField(max_length=250, default="C:/Temp", editable=True) #Armazena o caminho completo para a pasta dos relatórios
+    report_path = models.CharField(max_length=250) #Armazena o caminho completo para a pasta dos relatórios
     task_id = models.ForeignKey(TaskResult, on_delete=models.CASCADE)
     report_user = models.CharField(max_length=50)
     report_desc = models.CharField(max_length=300)
@@ -61,7 +61,7 @@ class TbDocuments(models.Model):
     document_status = models.CharField(max_length=15)  # Status da tarefa
     document_reason = models.CharField(max_length=50) # Requisição do greendocs
     document_disciplina =  models.CharField(max_length=35)  # disciplina cadastrada no greendocs
-    document_type = models.CharField(max_length=50)  # Tipo do documento cadastrado no greendocs
+    document_type = models.CharField(max_length=300)  # Tipo do documento cadastrado no greendocs
     document_act = models.CharField(max_length=50)  # Atividade do documento
     document_rev = models.CharField(max_length=7)  # Revisão cadastrada do documento
     document_time = models.DateTimeField()
@@ -76,6 +76,8 @@ class TbErrors(models.Model):
     id = models.BigAutoField(primary_key=True)
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
     error_desc = models.CharField(max_length=250)
+    error_key = models.CharField(max_length=50, null=True)
+    error_value = models.CharField(max_length=100, null=True)
     error_item = models.IntegerField()
     error_expected_value = models.CharField(max_length=100)
 
@@ -185,8 +187,8 @@ class TbTemplates(models.Model):
     id = models.BigAutoField(primary_key=True)
     template_ambiente = models.CharField(max_length=50)  # Ambiente de cadastro, pode ser nome, depois relaciona
     template_os = models.CharField(max_length=10)  # Os do documento em questão, após migração linkar com ID_OS
-    template_path = models.ImageField(upload_to=fs)  # Caminho do template em formato JPEG no servidor
-    template_nome = models.CharField(max_length=50)  # Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
+    template_path = models.ImageField(upload_to=fs, max_length=1000)  # Caminho do template em formato JPEG no servidor
+    template_nome = models.CharField(max_length=50, unique=True)  # Nome do template em questão, ex: 'Template_Veolia_isometricos_A3_Extend'
     template_user = models.CharField(max_length=50)  # Usuário que cadastrou aquele template
     template_tipo_item = models.CharField(max_length=50)  # Tipo item daquele cadastro dentro do ambiente
     template_data = models.DateField()  # Data de cadastro
@@ -246,7 +248,7 @@ class TbProjects(models.Model):
 class TbGreenDocs(models.Model):
     tb_gd_id = models.AutoField(primary_key=True)
     tb_gd_id_pp = models.ForeignKey(TbPipePart, models.DO_NOTHING, db_column='tb_gd_id_pp', blank=True, null=True)
-    tb_gd_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_gd_id_so')
+    tb_gd_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_gd_id_so', blank=True, null=True)
     tb_gd_rev = models.IntegerField()
     tb_gd_doc_num = models.CharField(unique=True, max_length=50)
     tb_gd_tag = models.CharField(max_length=50, blank=True, null=True)

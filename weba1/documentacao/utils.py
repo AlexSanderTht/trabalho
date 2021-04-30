@@ -2,6 +2,7 @@ from celery import shared_task
 from django.utils import timezone
 from datetime import datetime,  timedelta
 from django_celery_results.models import TaskResult
+from django.core.files import File
 from pandas import DataFrame
 from pytz import timezone as tmz
 from requests import get
@@ -41,7 +42,7 @@ def new_report(tool_name, version, environment, task_id, user_name, desc, rep_pa
     register_id = query
     # Cria o report.
     query_task = TaskResult.objects.get(task_id=task_id)
-    query = TbReports(report_time=time, report_environment=environment,
+    query = TbReports(report_time=time, report_environment=environment, report_path=rep_path,
                       register_id=register_id, task_id=query_task, report_user=user_name, report_desc=desc)
     query.save()
     report_id = query.id
@@ -63,10 +64,10 @@ def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, t
 
     if type(text_error) == dict:  # Se for dicionário veio do RoboDoc, uma vez que um doc pode apresentar 'n' erros
         for x in text_error:  # Cadastra cada um dos erros presentes
-            query = TbErrors(error_desc=text_error[x][0], error_expected_value=text_error[x][1],
-                             error_item=x, document_id=qr)
+            keys = ('error_desc', 'error_expected_value', 'error_key', 'error_value')
+            dict_error = dict(zip(keys, text_error[x]))
+            query = TbErrors(error_item=x, document_id=qr, **dict_error)
             query.save()
-
     elif type(
             text_error) == tuple:  # A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc, mas acontece
 
@@ -296,10 +297,11 @@ def cad_templates(ambiente,os,path,nome,user,tipo_item,disc):
 
 
     """
-    qr = TbTemplates(template_ambiente=ambiente,template_os=os,template_path=path,template_nome=nome,template_user=user,
-                     template_tipo_item=tipo_item,template_data=timezone.localtime(timezone.now()),template_disc=disc)
-    qr.save()   #  Salva a query executada
-    return qr.id  # Retorna o ID
+    defaults = {'template_ambiente':ambiente, 'template_os':os, 'template_path':path, 'template_user':user,
+                'template_tipo_item':tipo_item, 'template_data':timezone.localtime(timezone.now()),
+                'template_disc':disc}
+    qr = TbTemplates.objects.update_or_create(template_nome=nome, defaults=defaults)
+    return qr[0].id  # Retorna o ID
 
 
 def cad_plans(id_temp, dict_plans):
@@ -322,6 +324,7 @@ def cad_plans(id_temp, dict_plans):
 def cad_crops(id, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
+            TbCrops.objects.filter(crop_id=id, crop_atributo=atrib).delete()
             for corte in cortes[atrib]:
                 cad_crop(id, atrib, corte)
 

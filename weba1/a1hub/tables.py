@@ -1,9 +1,9 @@
 from .query import Query
-
+from weba1.settings import host_intra, password_intra, user_intra
 class Table:
 
     conn = "DRIVER={SQL Server};SERVER=MIC-246\SQLEXPRESS;DATABASE=db_a1hub2;USER=sa;PASSWORD=Tecnomm3"
-    conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+    conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
 
     class TbListPipe(Query):
         def __init__(self, data):

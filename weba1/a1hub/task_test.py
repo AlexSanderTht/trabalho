@@ -12,12 +12,12 @@ from datetime import datetime
 import pythoncom
 from win32com.client import Dispatch
 
-#from .a1ferramentas_a1robodoc import task_check_files
-#from .a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
-#from .a1ferramentas_a1rev import create_path, rev_xlsx
-#from .a1ferramentas_a1rev_pdf import compare_path
-#from .a1ferramentas_a1tip import tip
-#from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
+from documentacao.a1ferramentas_a1robodoc import task_check_files
+from engenharia.a1ferramentas_a1mat_listas import lst_pri, lst_sec, mat_sec, lst_iso, mat_lst
+from geral.a1ferramentas_a1rev import create_path, rev_xlsx
+from geral.a1ferramentas_a1rev_pdf import compare_path
+from engenharia.a1ferramentas_a1tip import tip
+from engenharia.a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 
 
 @shared_task(bind=True)
@@ -142,7 +142,7 @@ def test_tools():
     path = copytree(path, create_path(make_dir=False))
     #Robodoc 1xTask
     fpath = ospath.join(path, 'robodoc')
-    task_check_files.delay(('robodoc', 'A1 teste', 'sea'), tipo_item=30024, path=ospath.join(fpath, 'input'),
+    task_check_files.delay({'username':'robodoc', 'name':'A1 teste'}, False, tipo_item=30024, path=ospath.join(fpath, 'input'),
                            put_info=False, send_email=False)
     #A1MatListas 5xTask
     for func, basename in ((lst_pri, 'primarios'),

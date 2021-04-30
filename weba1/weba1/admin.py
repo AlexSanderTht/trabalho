@@ -9,7 +9,7 @@ from documentacao.models import (TbTools, TbRegisters, TbReports, TbDocuments, T
 
 class ErrorsAdmin(admin.ModelAdmin):
     model = TbErrors
-    list_display = ('link_tbdocuments', 'error_item', 'error_desc', 'error_expected_value')
+    list_display = ('link_tbdocuments', 'error_item', 'error_desc', 'error_key', 'error_value', 'error_expected_value')
     list_filter = ('error_item',)
     search_fields = ('error_item',)
 

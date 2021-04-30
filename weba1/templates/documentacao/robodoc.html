@@ -1,5 +1,6 @@
 {% extends '../base.html' %}
 {% load static %}
+{% load poll_extras %}
 {% block head %}
 <title>Robodoc</title>
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
@@ -34,9 +35,11 @@
 <br><br>
 <h7>Botão <strong>"Selecione o tipo de documento"</strong>, você irá selecionar o tipo de documento que está enviando, ex: documento de projeto criado pela engenharia ou documento externo recebido do cliente sendo comentado.</h7>
 <br><br>
-<h7>Botão <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
+<h7>Campo <strong>"Observação"</strong>, insere um comentário na opção de envio e utiliza um template na opção de verificação.</h7>
 <br><br>
-<h7>Botão <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
+<h7>Opção <strong>"Verificar Documentos", exclusivo para uso da documentação</strong>, irá verificar os metadados dos documentos selecionados, quanto aos cadastrados no GreenDocs.</h7>
+<br><br>
+<h7>Opção <strong>"Enviar"</strong>, realizará o envio dos documentos (.xlsx, pdf,dwg,zip e docx) para o GreenDocs, perante verificação de atividade, caso de <strong>erro</strong>, você receberá um e-mail com os mesmos.</h7>
 <br><br>
 <h7>Por fim uma <strong>"Barra de progresso"</strong> é apresentada após utilizar o botão <strong>"Enviar"</strong> ou <strong>"Verificar Documentos"</strong>.  Aguarde o fim do processamento dos documentos enviados, nesta tarefa sempre apresentará <strong>"Success"</strong>, mas atenção ao seu e-mail para caso de erros no envio.</h7>
 <br><br>
@@ -65,13 +68,22 @@
         <div class="col-lg-7 mx-auto">
             <div class="bg-white rounded-lg shadow-sm p-5">
                 <div class="tab-content">
-                    <div id="nav-tab-card" class="tab-pane fade show active" style="height: 260px">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
                         <form role="form" id="form-aux">
                             <div class="form-group">
-                            <label for="username">Selecione o tipo de documento:</label>
-                            <select id="item" name="tipo_item" class="form-control">
-                                <option value=30024>Documento de projeto - Interno</option>
-                                <option value=30029>Documento externo - Comentado</option>
+                            <label for="ambiente">Selecione o ambiente:</label>
+                            <select id="ambiente" name="projeto" class="form-control">
+                                {% query 'documentacao' 'TbProjects' as projects %}
+                                {% for project in projects %}
+                                    <option value={{ project.projeto_cod }}>{{ project.projeto_nome }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="tipo-doc">Selecione o tipo de documento:</label>
+                            <select id="tipo-doc" name="tipo_item" class="form-control">
+                                {% query 'documentacao' 'TbTipoItem' as tipo_items %}
+                                {% for tipo_item in tipo_items %}
+                                    <option value={{ tipo_item.num }}>{{ tipo_item.desc }}</option>
+                                {% endfor %}
                             </select>
                             <label for="obs"> Observação: </label>
                             <input type="text" id="obs" name="obs"  class="form-control" placeholder="Observação para o envio dos documentos.";>
@@ -108,25 +120,11 @@
         '                <div>\n' +
         '                    <div class="dz-preview dz-file-preview">\n' +
         '                      <div class="dz-details">\n' +
-        '                          <table style="margin-top: -25px; align-items: center">\n' +
-        '                              <tr>\n' +
-        '                                  <td>\n' +
-        '                                      <div class="dz-filename"><span data-dz-name></span></div>\n' +
-        '                                      <div class="dz-size" data-dz-size></div>\n' +
-        '                                  </td>\n' +
-        '                              </tr>\n' +
-        '                              <tr>\n' +
-        '                                  <td>\n' +
-        '                                      <div class="dz-progress" style="background-color: #f8ae6d; margin-top: -20px; margin-left: 50px;"><span class="dz-upload" data-dz-uploadprogress></span></div>\n' +
-        '                                  </td>\n' +
-        '                              </tr>\n' +
-        '                              <tr>\n' +
-        '                                  <td>\n' +
-        '                                      <img style="width: 40px; height: 40px; cursor: pointer;" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
-        '                                  </td>\n' +
-        '                              </tr>\n' +
-        '                          </table>\n' +
+        '                          <div class="dz-filename"><span data-dz-name></span></div>\n' +
+        '                          <div class="dz-size" data-dz-size></div>\n' +
         '                      </div>\n' +
+        '                      <div class="dz-progress" style="background-color: #f8ae6d"><span class="dz-upload" style="display: inline-block" data-dz-uploadprogress></span></div>\n' +
+        '                      <img style="width: 40px; height: 40px; cursor: pointer;" src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
         '                      <div class="dz-success-mark"><span></span></div>\n' +
         '                      <div class="dz-error-mark"><span></span></div>\n' +
         '                      <div class="dz-error-message"><span data-dz-errormessage></span></div>\n' +

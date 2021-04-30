@@ -18,3 +18,9 @@ def format(value):
 @register.simple_tag(name='verify_tool', takes_context=True)
 def verify_tool(context):
     return context.request.session['user_info']
+
+@register.simple_tag(name='query')
+def query(app, table, **kwargs):
+    mod = __import__(f'{app}.models', fromlist=[table])
+    table = getattr(mod, table)
+    return table.objects.filter(**kwargs)

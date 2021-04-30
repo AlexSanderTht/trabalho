@@ -10,7 +10,7 @@ from datetime import datetime
 from weba1.geral.utils import verifica_valor
 from requests import get
 from a1ferramentas_a1listdoc import auth_gd
-
+from weba1.settings import host_intra, password_intra, user_intra
 def download(Nome,path,tipo_item): # Realiza o download dos documentos compactados
     
     url = f"https://greendocs.a1.ind.br/api/v2/files?NomeDocumento={Nome}&TipoItem={tipo_item}"
@@ -69,7 +69,7 @@ def insert_new_codes(path):  # Função para cadastrar os 'new_codes' em listas 
     # Caminho para dumps: P:\APL\SEA\Dumps\db_materials_tb_material_del_07_04_2021.sql
     if input('Fez o dump? (Y/N)') == 'Y':
         # Deixar server 'devel' para testes antes de enviar ao servidor não esqueça de fazer DUMP do banco
-        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+        con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
         cursor = con.cursor()
     
         #Lista de suportes primários faltantes.
@@ -101,7 +101,7 @@ def material_extra_1_weight(path):
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials_andritz;USER="+user_intra+";PASSWORD="+password_intra+"")#Login master
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
@@ -121,7 +121,7 @@ def consulta_verify(plan):
     pd_sheet.reset_index(drop=True, inplace=True)
     #modo_up = True #Seleciona o modo update das informações
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials_andritz;USER="+user_intra+";PASSWORD="+password_intra+"")#Login master
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
@@ -133,7 +133,7 @@ def consulta_verify(plan):
 
     
 def material_weight(path):  # Recebe códigos egera planilha no caminho fornecido
-    conn = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")
+    conn = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials_andritz;USER="+user_intra+";PASSWORD="+password_intra+"")
     cur = conn.cursor()
     cur.execute("SELECT material_code,material_weight,material_extra_1 FROM tb_material")
     codes = cur.fetchall()
@@ -157,7 +157,7 @@ def material_code(plan):
     pd_sheet.reset_index(drop=True, inplace=True)
     #modo_up = True #Seleciona o modo update das informações
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials_andritz;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials_andritz;USER="+user_intra+";PASSWORD="+password_intra+"")#Login master
     cursor = con.cursor()
 
     for row in pd_sheet.iterrows():
@@ -229,7 +229,7 @@ def insert_mat(file):
     pd_sheet.reset_index(drop=True, inplace=True)
     #modo_up = True #Seleciona o modo update das informações
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")#Login master
     cursor = con.cursor()
     
     for row in pd_sheet.iterrows():
@@ -263,7 +263,7 @@ def update_db_materials(file,db):
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE="+db+";USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE="+db+";USER="+user_intra+";PASSWORD="+password_intra+"")#Login master
     cursor = con.cursor()
     
     for row in pd_sheet.iterrows():
@@ -314,7 +314,7 @@ def insert_db_materials(file):
     pd_sheet.drop_duplicates([0], keep="last", inplace=True)
     pd_sheet.reset_index(drop=True, inplace=True)
 
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=root;PASSWORD=lembrei")#Login master
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")#Login master
     cursor = con.cursor()
     
     for row in pd_sheet.iterrows():

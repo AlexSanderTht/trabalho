@@ -7,10 +7,11 @@ from weba1.utils import verify_user, upload
 from .a1ferramentas_a1robodoc import task_check_files, task_upload_files
 from .a1ferramentas_a1listdoc import task_gera_ld, task_upload_lds # Importa a classe do list_doc
 from .a1ferramentas_a1templates import cria_template, get_campos, excel_to_dict
-from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, TbTemplates, cad_plans)
+from .utils import (cons_tipos, dashboards_data, get_history, cons_proj, cons_disc, cad_crops, TbTemplates)
 
 from datetime import datetime
 from json import loads
+from weba1.settings import host_intra, password_intra, user_intra
 
 
 class RoboDoc(View):
@@ -27,12 +28,13 @@ class RoboDoc(View):
         user_info = request.session.get('user_info')
         path = upload([file for key, file in request.FILES.items()])
         tipo_item = int(request.POST.get('tipo_item'))
+        projeto = int(request.POST.get('projeto'))
         button = request.POST.get('button')
         observation = request.POST.get('obs')
         if button == 'verify':
-            task = task_check_files.delay(user_info, False, tipo_item=tipo_item, path=path, template=observation)
+            task = task_check_files.delay(user_info, False, tipo_item=tipo_item, projeto=projeto, path=path)
         else:
-            task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, path=path)
+            task = task_upload_files.delay(user_info, observation, tipo_item=tipo_item, projeto=projeto, path=path)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
 
@@ -143,8 +145,8 @@ class RobodocDash(View):
 class UpTemplate(View):
     @verify_user(tool='A1Templates')
     def get(self, request):  # Realiza upload do template submetido ao dropzone
-        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
-        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
+        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()]))[::-1]
+        list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()]))
         con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
         cursor = con.cursor()
         cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
@@ -154,6 +156,8 @@ class UpTemplate(View):
 
         dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc, 'err': 0,
                        'task_id': None}
+        if request.session.get('context'):
+            del request.session['context']
         return render(request, 'documentacao/a1templates_up.html', dict_values)
 
     @verify_user(tool='A1Templates')
@@ -161,7 +165,7 @@ class UpTemplate(View):
         list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
         list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
         con = connect(
-            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
         cursor = con.cursor()
         cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
                           AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
@@ -183,13 +187,7 @@ class UpTemplate(View):
         request.session['context'] = {'image': temp_path, 'ambiente': ambiente, 'disciplina': disciplina,
                                       'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
                                       'values': dict_values, 'type': template_type}
-        if template_type == 'img':  # Se for uma imagem
-            return render(request, 'documentacao/a1templates.html', dict_values)
-        elif template_type == 'plan':  # Caso seja planilha ou docx
-            dict_values.update({'dict_plans': excel_to_dict(temp_path)})
-            return render(request, 'documentacao/a1templates_plan.html', dict_values)
-        else:
-            return render(request, 'documentacao/a1templates_up.html', dict_values)
+        return JsonResponse({'status': 'done'})
 
 
 class CadTemplates(View):
@@ -204,13 +202,14 @@ class CadTemplates(View):
             msg_err = f'Erro de código não encontrado no greendocs! {ex}'
             request.session.get('context')['values']['err'] = msg_err
             return render(request, 'documentacao/a1templates_up.html', context=request.session.get('context')['values'])
-
+        atributos.append('Id_Template')
+        atributos.append('Numero_Revisao')
         if request.session.get('context')['type'] == 'plan':
-            dict_values = {'dict_plans': excel_to_dict(template), 'campos': atributos, 'err': 0}
-            return render(request, 'documentacao/a1templates_plan.html', context=dict_values)
+            dict_values = {'dict_plan': excel_to_dict(template), 'campos': atributos, 'err': 0}
+            return render(request, 'documentacao/a1templates_plan.html', dict_values)
         else:
             dict_values = {'image': template, 'campos': atributos, 'err': 0}
-            return render(request, 'documentacao/a1templates.html', context=dict_values)
+            return render(request, 'documentacao/a1templates.html', dict_values)
 
     @verify_user(tool='A1Templates')
     def post(self, request):
@@ -237,8 +236,7 @@ class CadTemplates(View):
 class UpTemplateEnv(View):
     @verify_user(tool='A1Templates')
     def post(self, request):
-
-        if request.POST.getlist('dict_coord'):
+        if request.POST.get('dict_coord'):
             cortes = loads(request.POST.get('dict_coord'))
             if cortes:  # Cadastra os cortes
                 id_template = request.session.get('context')['id']
@@ -248,5 +246,5 @@ class UpTemplateEnv(View):
             cortes = loads(request.POST.get('dict_plans'))
             if cortes:  # Cadastra os cortes
                 id_template = request.session.get('context')['id']
-                cad_plans(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plan'])
+                cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_plans'])
                 return HttpResponse('Cortes enviados e cadastrados!')

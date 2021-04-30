@@ -15,7 +15,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from pandas import isnull
 from pyodbc import connect
 from json import loads
-
+from weba1.settings import host_intra, password_intra, user_intra
 
 # PROPOSTA 01
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
@@ -191,7 +191,7 @@ class A1FlexSisOs(View):
     @verify_user(tool='A1FlexSis')
     def get(self, request):
         con = connect(
-            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
         cursor = con.cursor()
         cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
                           AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
