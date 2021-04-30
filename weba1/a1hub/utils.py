@@ -466,12 +466,13 @@ def get_sys_flex():
 
 from pyodbc import connect, IntegrityError
 import pandas as pd
+from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub
 
 class Query:
     def __init__(self):
 
-        self.conn = conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=10.9.8.71;DATABASE=db_a1hub;USER=root;PASSWORD=DLj5uA8qd!"
-        self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+        self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_intranet;USER=" + user_intra + ";PASSWORD=" + password_intra + ""
+        self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_hub+";DATABASE=db_intranet;USER="+user_hub+";PASSWORD="+password_hub+""
 
     def execute(self, query, intra=None):
         """

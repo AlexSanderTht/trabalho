@@ -6,7 +6,7 @@ Created on Wed Jul 17 16:18:13 2019
 """
 from pyodbc import connect
 from csv import writer
-
+from weba1.settings import host_intra, password_intra, user_intra
 
 def rmv_dup(text):
     """
@@ -35,7 +35,7 @@ def lista_mat():
     file1 = r"P:\SEA\PDMS\ADM\A1MAT_IMPORTACOES\Exportacao_Mysql.csv"
     file2 = r"P:\SEA\PDMS\ADM\A1MAT_IMPORTACOES\A1MatMetalica.csv"
     file3 = r"P:\SEA\PDMS\ADM\A1MAT_IMPORTACOES\DetRefUpdate.csv"
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=a1tip;PASSWORD=yMPd4XPoEM5bed6wOUKr")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
     cursor.execute("select * from tb_material inner join tb_family on  tb_material.family_id = tb_family.family_id")
     lista1 = []

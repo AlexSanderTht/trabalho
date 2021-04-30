@@ -9,9 +9,9 @@ from pyodbc import connect
 from tkinter.filedialog import  askopenfilename
 from tkinter import (messagebox, Canvas, Button, Toplevel, Label, LabelFrame, ttk)
 
-from weba1.weba1.a1ferramentas_a1rev import verifica_valor, format_dim
-
-
+from weba1.a1ferramentas_a1rev import verifica_valor, format_dim
+from weba1.settings import host_intra, password_intra, user_intra
+from weba1.weba1.settings import host_intra, password_intra, user_intra
 def translate(template):
     try:
         template = "U:/sim.xlsx"
@@ -30,7 +30,7 @@ def translate(template):
 
         messagebox.showinfo("Aviso", f"Arquivo selecionado não pode ser lido!")
         return
-    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+    con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
     cursor = con.cursor()
     #Lista de materiais em inglês.
     not_list = []
@@ -205,6 +205,8 @@ def a1trans_open():
     f7_cb1.place(x=124, y=20)
     bg7.pack()
     frame7.mainloop()
+
+
 
 """
 root = Tk()

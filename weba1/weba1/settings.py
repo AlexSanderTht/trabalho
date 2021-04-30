@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/3.0/ref/settings/
 import os
 from celery.schedules import crontab
 from pytz import timezone
-
+from .password import PassDevelA1Hub, PassDevelIntranet, PassMasterA1Hub, PassMasterIntranet
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -25,7 +25,23 @@ SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
+# flag para ser alterada quando o banco for para a produção
+DEVEL = True
 
+if DEVEL:
+    host_hub = PassDevelA1Hub.host
+    password_hub = PassDevelA1Hub.password
+    user_hub = PassDevelIntranet.user
+    host_intra = PassDevelIntranet.host
+    password_intra = PassDevelIntranet.password
+    user_intra = PassDevelIntranet.user
+else:
+    host_hub = PassMasterA1Hub.host
+    password_hub = PassMasterA1Hub.password
+    user_hub = PassDevelA1Hub.user
+    host_intra = PassMasterIntranet.host
+    password_intra = PassMasterIntranet.password
+    user_intra = PassMasterIntranet.user
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'mic-359', 'mic-368']
 
@@ -94,41 +110,41 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_django_ctrl',
-        'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
         'PORT': '3306',
     },
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1flx',
-        'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
         'PORT': '3306',
     },
     'a1hub_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1hub',
-        'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
         'PORT': '3306'
     },
     'a1pro_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1pro',
-        'USER': 'root',
-        'PASSWORD': 'DLj5uA8qd!',
-        'HOST': '10.9.8.71',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
         'PORT': '3306'
     },
     'intranet_db': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_intranet',
-        'USER': 'root',
-        'PASSWORD': 'lembrei',
-        'HOST': 'devel.a1.ind.br',
+        'USER': user_intra,
+        'PASSWORD': password_intra,
+        'HOST': host_intra,
         'OPTIONS': {
             'sql_mode': 'traditional',  # Remove o erro 'sql strict no servidor
         },

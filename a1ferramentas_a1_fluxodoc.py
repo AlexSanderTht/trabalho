@@ -1,4 +1,5 @@
-# -*- coding: utf-8 -*-
+#arquivo somente para consulta
+
 """
 Created on Mon Dec  9 11:10:25 2019
 
@@ -6,7 +7,7 @@ not cursor.fetchone() GARANTE QUE NÃO SERÃO CADASTRADOS ITENS COM MESMO NOME
 asksaveasfilename salva o arquivo com nome
 
 @author: marcelo.filho, Luiz.Rocha
-"""
+
 from tkinter import Label, Button, ttk, LabelFrame, PhotoImage, Canvas, Toplevel, messagebox, Radiobutton, StringVar, Tk, Entry
 from os import getcwd, makedirs
 from pyodbc import connect
@@ -16,7 +17,7 @@ from tkinter.filedialog import askopenfilename
 from PIL import Image, ImageTk
 from shutil import copy # permite copiar arquivos de uma pasta até outra
 import datetime #Permite pegar a hora e data do momento presente
-
+from weba1.weba1.settings import host_intra, password_intra, user_intra
 def A1_FluxoDoc():
     #A seguinte função pega o nome do usuário e gera o e-mail para posterior uso
     def GetUser():
@@ -164,7 +165,7 @@ def A1_FluxoDoc():
     def onselect1(event): #Assim que uma OS é selecionada no primeiro campo, uma pesquisa é realizada com as eap´s, não vai dar problema, uma vez que o banco é atualizado toda vez
         global Cursor_Sub
         if cb1.get() != '':
-            con3 = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_msys;USER=root;PASSWORD=lembrei")
+            con3 = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_msys;USER="+user_intra+";PASSWORD="+password_intra+"")
             cursor3 = con3.cursor()
             cursor3.execute("SELECT eap_nome FROM eap LEFT JOIN proposta ON eap.id_proposta = proposta.id_proposta WHERE id_os like '"+cb1.get()+"%'")
             pesquisa = [x[0] for x in cursor3.fetchall()] # Retorna array com os dados da pesquisa
@@ -173,7 +174,7 @@ def A1_FluxoDoc():
     def onselect2(event): #Assim que uma EAP/subárea é selecionada uma pesquisa é realizada com os documentos
         global Cursor_Doc
         if cb2.get() != '':
-            con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+            con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
             cursor = con.cursor()
             cursor.execute("SELECT tb_doc_documentos_nome FROM tb_doc_documentos INNER JOIN tb_doc_subareas on tb_doc_subareas_pk = tb_doc_documentos_tb_subareas_fk WHERE tb_doc_subareas_desc like '"+cb2.get()+"%'")
             pesquisa = [x[0] for x in cursor.fetchall()] # Retorna array com os dados da pesquisa
@@ -391,11 +392,11 @@ def a1_rev_pdf_open(os, sub_area, doc):
     RGB, R, G, B = 0, 0, 0, 0
     con = connect("DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
     cursor = con.cursor()
-    cursor.execute(f"""select tb_doc_rev.tb_doc_rev_rev, tb_doc_rev.tb_doc_rev_path from tb_doc_area inner join (tb_doc_subareas inner join (tb_doc_documentos inner join tb_doc_rev
-                    on tb_doc_documentos.tb_doc_documentos_pk = tb_doc_rev.tb_doc_rev_tb_doc_documentos_fk) 
-                    on tb_doc_subareas.tb_doc_subareas_pk = tb_doc_documentos.tb_doc_documentos_tb_subareas_fk) 
-                    on tb_doc_area.tb_doc_area_pk = tb_doc_subareas.tb_doc_subareas_tb_area_fk
-                    where tb_doc_area.tb_doc_area_os = '{os}' and tb_doc_subareas.tb_doc_subareas_desc = '{sub_area}' and  tb_doc_documentos.tb_doc_documentos_nome = '{doc}'""")
+    cursor.execute(f"select tb_doc_rev.tb_doc_rev_rev, tb_doc_rev.tb_doc_rev_path from tb_doc_area inner join (tb_doc_subareas inner join (tb_doc_documentos inner join tb_doc_rev\
+                    on tb_doc_documentos.tb_doc_documentos_pk = tb_doc_rev.tb_doc_rev_tb_doc_documentos_fk) \
+                    on tb_doc_subareas.tb_doc_subareas_pk = tb_doc_documentos.tb_doc_documentos_tb_subareas_fk) \
+                    on tb_doc_area.tb_doc_area_pk = tb_doc_subareas.tb_doc_subareas_tb_area_fk\
+                    where tb_doc_area.tb_doc_area_os = '{os}' and tb_doc_subareas.tb_doc_subareas_desc = '{sub_area}' and  tb_doc_documentos.tb_doc_documentos_nome = '{doc}'")
     values = cursor.fetchall()
     values.sort()
     values = {x[0]:x[1] for x in values}
@@ -456,3 +457,4 @@ def a1_rev_pdf_open(os, sub_area, doc):
     f_lf2_cont_canv_frame_l1.pack(side="left", fill="both")
     f_bg.pack()
     frame.mainloop()
+"""

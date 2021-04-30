@@ -25,3 +25,10 @@ def limit_string(value, limit=30):
         if len(value) > limit:
             value = value[:limit] + ' ...' 
     return value
+    
+@register.simple_tag(name='query')
+def query(app, table, **kwargs):
+    mod = __import__(f'{app}.models', fromlist=[table])
+    table = getattr(mod, table)
+    return table.objects.filter(**kwargs)
+    
