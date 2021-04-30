@@ -19,7 +19,7 @@ from flexibilidade.utils import Flexibilidade
 from a1hub.class_a1hub.class_lmt import Lmt
 from a1hub.utils import intranet_to_hub_cg, intranet_to_hub_os
 from flexibilidade.utils import Flexibilidade, PendFlex
-
+from intranet.utils import Person
 
 class DownLoad(View):
     @verify_user()
@@ -87,15 +87,17 @@ class Test(View):
                                                         ' consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.\n'
                                                         ' Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum',
                                                 'link':'c://teste', 'retrabalho': 'SIM', 'per_horas': {'doglas.anjos': '12', 'marcelo.filho': '1', 'maiara.mariano': '5'}}
-        df = flex.get_list_pipe()
+        #df = flex
         pf = PendFlex(2121)
+        #p =Person()
+        list_ = flex.get_list_person_flex()
         #pf.tub_pend_ok(578, 'doglas.anjos')
         #req_flex = (62, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
         #pf.request_flex_request(req_flex)
 
         #solv_flex = (578, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
         #pf.solver_flex(solv_flex)
-        df = pf.list_pend_flex_to_flex()
+        #df = pf.list_pend_flex_to_flex()
         #df = flex.insert_data(dict)
 
         #req_flex = (560, 'doglas.anjos')
