@@ -186,15 +186,7 @@ class UpTemplate(View):
         request.session['context'] = {'image': temp_path, 'ambiente': ambiente, 'disciplina': disciplina,
                                       'tipo_it': tipo_item, 'proj_os': num_os, 'id': id_temp, 'nome_doc': nome,
                                       'values': dict_values, 'type': template_type}
-        return JsonResponse({'status':'done'})
-        # antigo retorno.
-        if template_type == 'img':  # Se for uma imagem
-            return render(request, 'documentacao/a1templates.html', dict_values)
-        elif template_type == 'plan':  # Caso seja planilha ou docx
-            dict_values.update({'dict_plans': excel_to_dict(temp_path)})
-            return render(request, 'documentacao/a1templates_plan.html', dict_values)
-        else:
-            return render(request, 'documentacao/a1templates_up.html', dict_values)
+        return JsonResponse({'status': 'done'})
 
 
 class CadTemplates(View):
@@ -212,11 +204,11 @@ class CadTemplates(View):
 
         atributos.append('Id_Template')
         if request.session.get('context')['type'] == 'plan':
-            dict_values = {'dict_plans': excel_to_dict(template), 'campos': atributos, 'err': 0}
-            return render(request, 'documentacao/a1templates_plan.html', context=dict_values)
+            dict_values = {'dict_plan': excel_to_dict(template), 'campos': atributos, 'err': 0}
+            return render(request, 'documentacao/a1templates_plan.html', dict_values)
         else:
             dict_values = {'image': template, 'campos': atributos, 'err': 0}
-            return render(request, 'documentacao/a1templates.html', context=dict_values)
+            return render(request, 'documentacao/a1templates.html', dict_values)
 
     @verify_user(tool='A1Templates')
     def post(self, request):

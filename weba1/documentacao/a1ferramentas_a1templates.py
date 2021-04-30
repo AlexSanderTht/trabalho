@@ -11,7 +11,7 @@ from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 from ldap3 import Server, Connection
 from pandas import ExcelFile
-from numpy import nan
+from datetime import datetime
 
 from .utils import cad_templates
 from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pdf
@@ -74,11 +74,12 @@ def excel_to_dict(arq):
     """
     dict_plan = dict()  # Dicionário com as planilhas do arquivo excel informado formatadas em HTML
     plans = ExcelFile('../weba1'+arq)  # Encontra a planilha na pasta de models
-    for plan in plans.sheet_names:  # Varre todas as planilhas do arquivo excel
-        dt = plans.parse(plan)  #
-        plan = plan.lower().replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('ú', 'u').replace('í', 'i').replace('(', '').replace(')', '')
-        list_df = [row.tolist() for i, row in dt.iterrows()]
-        list_df.insert(0, [h.replace('(', '').replace(')', '') if not('Unnamed:' in h) else '' for h in dt.columns.to_list()])
-        dict_plan[plan] = list_df
+    #for plan in plans.sheet_names:  # Varre todas as planilhas do arquivo excel
+    dt = plans.parse(0)  #
+    plan = plans.sheet_names[0]
+    plan = plan.lower().replace('ó', 'o').replace('á', 'a').replace('é', 'e').replace('ú', 'u').replace('í', 'i').replace('(', '').replace(')', '')
+    list_df = [[rw if (type(rw) != datetime) else datetime.strftime(rw, '%d/%m/%y') for rw in row.tolist()] for i, row in dt.iterrows()]
+    list_df.insert(0, [h.replace('(', '').replace(')', '') if not('Unnamed:' in h) else '' for h in dt.columns.to_list()])
+    dict_plan[plan] = list_df
 
     return dict_plan
