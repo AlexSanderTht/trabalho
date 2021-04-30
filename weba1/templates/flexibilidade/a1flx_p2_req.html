@@ -81,13 +81,12 @@
 
               <div class="col-12">
                 <div>
-                  <div class="btncalc" >
-                    <button  style="width: 120%; margin-left: -10px ;"type="button" class="efeito efeito-1">Enviar Requisição</button>
+                  <div class="btncalc">
+                    <button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1">Enviar Requisição</button>
                   </div>
                 </div>
               </div>
             </div>
-            <button class="estilo" onclick="muda()"></button>
 
               <!-- barra de progresso -->
           </div>
@@ -122,20 +121,22 @@
               "infoFiltered": "(Filtrando de   _MAX_ registros)",
             }
         });
-        var ctrl = {{ lvl_ctrl|safe }};
+        var ctrl = parseInt('{{ lvl_ctrl|safe }}');
         var rows = '';
-        var sis = {{ sis|safe }};
+        let None = '';
+        let nan = '';
+        var sis = {{ dict_req|safe }};
+        let sistemas = Object.keys(sis);  // Lista de todos os sistemas
 
-        $('.mydatatable thead th').each( function (){
+        $('.tb_req thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
-                for(i=0; i<input.length; i++){
-                    if((input[i].getAttribute('placeholder').length-3)<=0)
-                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
-                    else
-                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-
-                }
+            for(i=0; i<input.length; i++){
+                if((input[i].getAttribute('placeholder').length-3)<=0)
+                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                else
+                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+            }
             $(this).html('<input type="text" placeholder="'+title+'"/>');
         });
 
@@ -150,14 +151,11 @@
 
         function muda(){
             if (ctrl == 0){
-              ctrl = 1;
-              document.getElementById('muda').innerHTML = `
+                document.getElementById('muda').innerHTML = `
                 <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
                   {% csrf_token %}
                   <div class="row">
                     <div class="col-lg-6">
-                      <!-- Campo 1-->
-                      <!-- linha 1-->
                       <div class="form-group col-12 p-0 " >
                         <select class="form-control bg-gray" id="estados" readonly>
                             <option>Liberar</option>
@@ -165,7 +163,6 @@
                         </select>
                       </div>
 
-                      <!-- linha 2 -->
                       <div class="row">
                         <div class="form-group marcador col-6">
                             <label for="sistema">Sistema</label>
@@ -176,12 +173,10 @@
                             <input class="form-control" type="revisao" id="revisao" placeholder="RX" readonly>
                         </div>
                       </div>
-                        <!-- linha 3 -->
                         <div class="custom-file marcador col-12">
                             <input class="custom-file-input" type="file" id="arquivo">
                             <label class="custom-file-label">Isométricos</label>
                         </div><br><br>
-                        <!-- linha 4 -->
                         <div class="custom-file marcador col-12">
                             <input class="custom-file-input" type="file" id="arquivo">
                             <label class="custom-file-label">Arquivos PD2CII</label>
@@ -190,7 +185,6 @@
                     <div class="valid-feedback">
                       Campo Obrigatório
                     </div>
-                    <!-- Campo 2-->
                     <div class="col-6">
                       <div class="row">
                         <div class="form-group marcador col-12">
@@ -203,63 +197,68 @@
                 </form>  `;
 
             } else if (ctrl == 1){
-                ctrl = 2;
+
+                var rows = '';
+
+                for (s in sistemas){
+                    console.log(s)
+                    rowx += `
+                            <div class="row row-cols-5">
+                                <div class="form-group marcador col-md">
+                                    <label for="sistema">Sistema</label>
+                                    <input class="form-control" type="sistema" id="sistema" placeholder="${sis[s][1]}" readonly>
+                                </div>
+                                <div class="form-group marcador col-md">
+                                    <label for="revisao">Revisão</label>
+                                    <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
+                                </div>
+
+                                <div class="form-group marcador col-md">
+                                    <label for="revisao">Status</label>
+                                    <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
+                                </div>
+
+                                <div class="form-group marcador col-md">
+                                    <label for="revisao">Responsável</label>
+                                    <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
+                                </div>
+                                <div class="form-group marcador col-lg-3">
+                                  <br style='margin: 7px;'>
+                                  <input class="form-check-input" type="checkbox" id="gridCheck">
+                                  <label class="form-check-label">
+                                    Todos os comentários foram atendidos
+                                  </label>
+                                </div>
+                                <div class="col-3" style="child-align: left">
+                                    <div class="btncalc">
+                                      <br style='margin: 7px;'>
+                                      <button  style="align: left; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Enviar Requisição</button>
+                                    </div>
+                                </div>
+                            </div>
+                    `
+                }
+
                 document.getElementById('muda').innerHTML = `
                   <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
                     {% csrf_token %}
                     <div class="row">
-                      <div class="col-lg-6">
-                        <div style="max-height:90%;overflow-x: hidden">
-                          <div class="form-group col-5 p-0 " >
+                        <div style="overflow-x: hidden">
+                          <div class="form-group col-3 p-0 " >
                             <select class="form-control bg-gray" id="estados" readonly>
                                 <option>Requisições</option>
                             </select>
                           </div>
-                          <div class="row" >
-                            <div class="form-group marcador col-3">
-                                <label for="sistema">Sistema</label>
-                                <input class="form-control" type="sistema" id="sistema" placeholder="S001" readonly>
-                            </div>
-                            <div class="form-group marcador col-3">
-                                <label for="revisao">Revisão</label>
-                                <input class="form-control" type="revisao" id="revisao" placeholder="R1" readonly>
-                            </div>
-
-                            <div class="form-group marcador col-3">
-                                <label for="revisao">Status</label>
-                                <input class="form-control" type="revisao" id="revisao" placeholder="(F0) Aguardando Tubulação" readonly>
-                            </div>
-
-                            <div class="form-group marcador col-3">
-                                <label for="revisao">Responsável</label>
-                                <input class="form-control" type="revisao" id="revisao" placeholder="-" readonly>
-                            </div>
-                          </div>
+                          ${rows}
                         </div>
-                      </div>
-
-                      <div class="col-5" style="margin-top: 50px; margin-left:80px">
-                        <div class="row">
-                          <div class="form-group">
-                            <div class="form-check">
-                              <input class="form-check-input" type="checkbox" id="gridCheck">
-                              <label class="form-check-label" for="gridCheck">
-                                Todos os comentários foram atendidos
-                              </label>
-                            </div>
-                            <button type="button"  style="margin-left:290px ; margin-top: -50px" class="btn btn-warning">Finalizar sistema</button>
-                          </div>
-                        </div>
-                      </div>
                     </div>
                   </form>`;
 
             } else {
-              ctrl = 0;
-              for (s in sis){
-                  console.log(sis[s][2]);
-                  if (sis[s][2] == '0'){
-                      rows += `<div class="row" >
+                for (s in Object.keys(sis)){
+                    console.log(sis[s]);
+                    if (sis[s] == '0'){
+                          rows += `<div class="row" >
                                 <div class="form-group marcador col-2">
                                     <label for="sistema">Sistema </label>
                                     <input class="form-control" type="sistema" id="sistema" placeholder="${sis[s][1]}" readonly>
@@ -291,7 +290,7 @@
                      }
               }
 
-              console.log(rows)
+              console.log(rows);
 
               document.getElementById('muda').innerHTML = `
               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
@@ -315,7 +314,7 @@
 
         }
 
-        muda(ctrl);
+        muda();
 
     </script>
 

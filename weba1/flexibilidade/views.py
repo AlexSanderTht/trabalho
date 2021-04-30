@@ -15,6 +15,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from pandas import isnull
 from pyodbc import connect
 from json import loads
+from math import isnan
+from datetime import datetime
 
 
 # PROPOSTA 01
@@ -264,16 +266,17 @@ class A1FlexReq(View):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = PendFlex(num_os).list_pend_flex_to_flex()
 
-
-        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
+        # r.strftime('%d/%m/%y às %H:%M') if ('timetz' in dir(r) and 'strftime' in dir(r)) else
+        plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
         header = df.columns.to_list()
 
         # Formata o dataframe para transformar em dicionário
         df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
-                      'obs_requerimento', 'data_solver', 'obs_solver', 'rev_log', 'resultado_requisicao'], axis=1)
-        dict_req = {rw[1]: [rw[0], rw[2], rw[3]] for i, rw in df.iterrows()}
+                      'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
+        dict_req = {rw[1]: [rw[0], rw[4], rw[2], rw[3]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
 
         ctrl = 3 - request.session['user_info']['A1FlexReq']
+        ctrl = 1
 
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req}
