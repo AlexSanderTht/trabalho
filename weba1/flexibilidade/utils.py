@@ -399,17 +399,24 @@ class Flexibilidade:
             list_a1.append(status.tb_st_work_status)
         return list_a1
 
-    def get_list_person_flex(self):
+    def get_list_person_flex(self, all=False):
         """
         Função que retorna lista com todas as pessoas que possuem acesso a ferramenta
+        @@param: all se all True retorna uma lista com todas as pessoas ativas que possuem login
+        se all False então retorna todas as pessoas que podem acessar essa ferramenta da flexibilidade.
         @return: Dataframe columns[login, iniciais]
         """
-        tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
-        list_access = TbToolAccess.objects.filter(tb_to_ac_id_tool=tool)
-        list_person = list_access.values('tb_to_ac_id_per__tb_per_id_ldap', 'tb_to_ac_id_per__tb_per_initials')
-        dict_rename = {'tb_to_ac_id_per__tb_per_id_ldap':'login', 'tb_to_ac_id_per__tb_per_initials':'iniciais'}
-        df = pd.DataFrame.from_records(list_person)
-        df = df.rename(columns=dict_rename)
+        if not all:
+            tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
+            list_access = TbToolAccess.objects.filter(tb_to_ac_id_tool=tool)
+            list_person = list_access.values('tb_to_ac_id_per__tb_per_id_ldap', 'tb_to_ac_id_per__tb_per_initials')
+            dict_rename = {'tb_to_ac_id_per__tb_per_id_ldap':'login', 'tb_to_ac_id_per__tb_per_initials':'iniciais'}
+            df = pd.DataFrame.from_records(list_person)
+            df = df.rename(columns=dict_rename)
+
+        else:
+            p = Person()
+            df = p.get_list_person_all()
         return df
 
     def status_foward(self, id_sys_flex):
@@ -424,7 +431,7 @@ class Flexibilidade:
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)' or last_status == 'Em estudo':
+        if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' or last_status == 'Para revisão (F1)':
             ctrl_sys_flex.status_foward()
             return "Avanço do status do sistema"
         else:
@@ -853,7 +860,6 @@ class PendFlex:
                 if status == 'ACEITO':
                     pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_name='ACEITO')
                     pend_flex.save()
-                    ObjSFCtrl.status_foward()
 
                     if not work_sys_flex.tb_wsf_id_per_resp_analyze:
                         work_sys_flex.tb_wsf_id_per_resp_analyze = person
