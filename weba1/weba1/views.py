@@ -88,9 +88,9 @@ class Test(View):
                                                         ' Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum',
                                                 'link':'c://teste', 'retrabalho': 'SIM', 'per_horas': {'doglas.anjos': '12', 'marcelo.filho': '1', 'maiara.mariano': '5'}}
         #df = flex
-        pf = PendFlex(2121)
+        pf = PendFlex(2120)
         #p =Person()
-        list_ = flex.get_list_person_flex()
+        list_ = flex.get_dataframe()
         #pf.tub_pend_ok(578, 'doglas.anjos')
         #req_flex = (62, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
         #pf.request_flex_request(req_flex)

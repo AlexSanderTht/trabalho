@@ -21,8 +21,8 @@ class Person:
                 if not len_person:
                     return (None, login_split[0].capitalize() + ' ' + login_split[1].capitalize())
                 else:
-                    tb_person=tb_person[0]
-                    return (tb_person,True)
+                    tb_person = tb_person[0]
+                    return (tb_person, True)
             else:
                 return (None ,None)
         else:

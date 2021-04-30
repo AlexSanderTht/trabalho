@@ -285,14 +285,13 @@ class Flexibilidade:
         """
         Função que recebe a partir do número de OS  devolve um dataframe dos dados de flexibilidade
         @return: Dataframe() columns=[atividade, total_linhas, linhas_calculadas, projeto, responsavel, retrabalho, conexao, nome,
-        iniciais, horas, obs, rev, hyd, sus, ope, frequencia, notes, link, data_estudo, data_estudo_ok, data_f1_revisao,
-         dataF4, dataF3, dataF2, dataF1]
+        iniciais, horas, obs, rev, hyd, sus, ope, frequencia, notes, link, dataF4, dataF3, dataF2, dataF1, id_system_flex, status]
         """
         query = f"""
-				SELECT sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
+			SELECT sf.tb_sf_id AS id_sys_flex, sf.tb_sf_name as atividade_sistema,  wsf.tb_wsf_total_lines as linhas_totais, wsf.tb_wsf_calc_lines as linhas_calculo,
             per_req.tb_per_initials as projeto,
             per_resp.tb_per_initials as responsavel,
-            F7. date_f0_1 as estudo, F6.date_f0 as estudo_ok, F5.date_f1_2 as revisao_F1, wsf.tb_wsf_rework as retrabalho, F1.date_f1  as liberado_F1,
+            wsf.tb_wsf_rework as retrabalho, F1.date_f1  as liberado_F1,
             F2.date_f2 as analise_F2, F3.date_f3 as calculado_F3, F4.date_f4 as tub_ajust_F4,
             wsf.tb_wsf_conn_sf as conexao, wsf.tb_wsf_observ as obs,
             per.tb_per_name as Nome, per.tb_per_initials as Iniciais, hpf.tb_hpf_hour as horas,
@@ -327,26 +326,29 @@ class Flexibilidade:
             on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
             where st.tb_st_work_status = 'Tubulação ajustada (F4)') AS F4
             ON F4.id_sf_f4 = sf.tb_sf_id
-            LEFT JOIN
-            (select sf.tb_sf_id as id_sf_f1_2, sft.tb_sft_time_update as date_f1_2 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
-            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
-            where st.tb_st_work_status = 'Para revisão (F1)') AS F5
-            ON F5.id_sf_f1_2 = sf.tb_sf_id
-            LEFT JOIN
-            (select sf.tb_sf_id as id_sf_f0, sft.tb_sft_time_update as date_f0 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
-            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
-            where st.tb_st_work_status = 'OK, estudo concluído') AS F6
-            ON F6.id_sf_f0 = sf.tb_sf_id
-            LEFT JOIN
-            (select sf.tb_sf_id as id_sf_f0_1, sft.tb_sft_time_update as date_f0_1 from tb_system_flex as sf LEFT JOIN tb_system_flex_time as sft
-            on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
-            where st.tb_st_work_status = 'Em estudo') AS F7
-            ON F7.id_sf_f0_1 = sf.tb_sf_id
             WHERE so.tb_so_num = {self.os_num} order by sf.tb_sf_name;
         """
         q = Query()
-        list = q.select_all(query, data_frame=True)
-        return list
+        df = q.select_all(query, data_frame=True)
+        if df.size:
+            status_filter = TbSystemFlexTime.objects.filter(tb_sft_id_sf__tb_sf_id__in=df['id_sys_flex'])
+            Q_status_filter = status_filter.values('tb_sft_id_sf__tb_sf_id','tb_sft_id_sf','tb_sft_id_sf__tb_sf_name', 'tb_sft_id_st__tb_st_work_status',
+                                                   'tb_sft_time_update', 'tb_sft_id_sf__tb_sf_rev')
+
+            dict_rename_2 = {'tb_sft_id_sf__tb_sf_id':'id_sys_flex','tb_sft_id_sf':'id_system_flex',
+                             'tb_sft_id_sf__tb_sf_name':'sys_flex', 'tb_sft_id_st__tb_st_work_status': 'status',
+                             'tb_sft_time_update': 'time_update', 'tb_sft_id_sf__tb_sf_rev': 'revis'}
+
+            df2 = pd.DataFrame.from_records(Q_status_filter)
+            df2 = df2.rename(columns=dict_rename_2)
+            df2.sort_values(["sys_flex", 'revis', "time_update"])
+            df2 = df2.drop_duplicates(subset=['sys_flex','revis'], keep='last')
+            data_flex = df.set_index('id_sys_flex').join(df2.set_index('id_sys_flex'), how='left')
+            data_flex.sort_values('atividade_sistema')
+            data_flex = data_flex.drop(['sys_flex', 'time_update', 'revis'], axis=1)
+            return data_flex
+        else:
+            return None
 
     def get_list_pipe(self):
         """
