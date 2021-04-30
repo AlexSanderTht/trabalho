@@ -15,6 +15,7 @@ from pyodbc import connect
 from celery import shared_task
 from celery_progress.backend import ProgressRecorder
 
+from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import (create_path, zip_path, revisar_excel,
                          verifica_valor, verificar_valores, format_dim,
                          reformat_dim, f_float_string)
