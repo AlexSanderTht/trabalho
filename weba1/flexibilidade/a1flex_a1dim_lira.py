@@ -1,6 +1,7 @@
 import math
 import pyodbc
 from celery import shared_task, Task
+from weba1.settings import host_a1hub, password_a1hub, user_a1hub
 
 class DimensionamentoLira(Task):
 
@@ -19,12 +20,14 @@ class DimensionamentoLira(Task):
     def carregar_dados(self):
 
         conexao = pyodbc.connect(
-            'DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; UID=root; PWD=1234; DATABASE=dados')
+            "DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_a1hub+"; DATABASE=db_a1hub; USER="+user_a1hub+"; PASSWORD="+password_a1hub+"")
+
+
 
         try:
             with conexao.cursor() as cursor:
-                cursor.execute('''SELECT material, temperatura, densidade_fluido, nps, sch, peso_total_com_isolamento,
-                                  vao_maximo, carga_em_cada_apoio FROM banco_vao_lira''')
+                cursor.execute('''SELECT tb_vl_material, tb_vl_temperatura, tb_vl_densidade_fluido, tb_vl_nps, 
+                tb_vl_sch, tb_vl_peso_total_com_isolamento, tb_vl_vao_maximo, tb_vl_carga_em_cada_apoio FROM tb_vao_lira''')
                 dados = cursor.fetchall()
                 # print(dados[0][0])
                 return tuple(dados)
@@ -176,7 +179,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 3:
                 if dilat_term <= 23.4 or auxiliar == 0:
@@ -251,7 +253,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 4:
                 if dilat_term <= 19.7 or auxiliar == 0:
@@ -346,7 +347,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 6:
                 if dilat_term <= 12.8 or auxiliar == 0:
@@ -461,7 +461,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 8:
                 if dilat_term <= 8.9 or auxiliar == 0:
@@ -586,7 +585,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 10:
                 if dilat_term <= 4.9 or auxiliar == 0:
@@ -721,7 +719,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 12:
                 if dilat_term <= 28.1 or auxiliar == 0:
@@ -826,7 +823,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 14:
                 if dilat_term <= 19.4 or auxiliar == 0:
@@ -931,7 +927,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 16:
                 if dilat_term <= 15.4 or auxiliar == 0:
@@ -1046,7 +1041,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 18:
                 if dilat_term <= 12.3 or auxiliar == 0:
@@ -1161,7 +1155,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 20:
                 if dilat_term <= 41.4 or auxiliar == 0:
@@ -1246,7 +1239,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 22:
                 if dilat_term <= 35.2 or auxiliar == 0:
@@ -1321,7 +1313,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 24:
                 if dilat_term <= 35.7 or auxiliar == 0:
@@ -1406,7 +1397,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 26:
                 if dilat_term <= 31.1 or auxiliar == 0:
@@ -1491,7 +1481,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 28:
                 if dilat_term <= 58.3 or auxiliar == 0:
@@ -1566,7 +1555,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 30:
                 if dilat_term <= 51.8 or auxiliar == 0:
@@ -1641,7 +1629,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 32:
                 if dilat_term <= 46.7 or auxiliar == 0:
@@ -1716,7 +1703,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
         soma1 = react_anc_term1 + atrito
 
         return lira1, react_anc_term1, soma1, k1
