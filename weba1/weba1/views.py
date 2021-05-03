@@ -74,9 +74,9 @@ class Test(View):
         #p.insert_pipe_flex()
         #list = flex.get_list_status()
 
-        #flex = Flexibilidade(2121)
-        #df = flex.get_dataframe()
-        pf = PendFlex(2121)
+        flex = Flexibilidade(2121)
+        df = flex.get_dataframe()
+        #pf = PendFlex(2121)
         #req_flex = (15, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
         #pf.request_flex_request(req_flex)
 
