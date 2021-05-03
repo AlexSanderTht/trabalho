@@ -19,7 +19,7 @@ from flexibilidade.utils import Flexibilidade
 from a1hub.class_a1hub.class_lmt import Lmt
 from a1hub.utils import intranet_to_hub_cg, intranet_to_hub_os
 from flexibilidade.utils import Flexibilidade, PendFlex
-
+from intranet.utils import Person
 
 class DownLoad(View):
     @verify_user()
@@ -74,16 +74,31 @@ class Test(View):
         #p.insert_pipe_flex()
         #list = flex.get_list_status()
 
-        #flex = Flexibilidade(2121)
-        #df = flex.get_dataframe()
-        pf = PendFlex(2121)
-        #req_flex = (15, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
+        flex = Flexibilidade(2121)
+        dict = {'atividade_sistema':'STTT', 'linhas_totais':'3', 'linhas_calculo':'4', 'responsavel':'doglas.anjos',
+                         'conexao':'SAAA', 'obs':'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, \n'
+                                                 'eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem\n'
+                                                 ' quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.\n'
+                                                 ' Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi\n'
+                                                 ' tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem',
+                                                 'rev': 0, 'hyd': '13', 'sus': '19', 'exp_flx': '116', 'ope': '11', 'freq': '',
+                                                 'notes':'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore \n'
+                                                        ' magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo\n'
+                                                        ' consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.\n'
+                                                        ' Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum',
+                                                'link':'c://teste', 'retrabalho': 'SIM', 'per_horas': {'doglas.anjos': '12', 'marcelo.filho': '1', 'maiara.mariano': '5'}}
+        #df = flex
+        pf = PendFlex(2120)
+        #p =Person()
+        list_ = flex.get_dataframe()
+        #pf.tub_pend_ok(578, 'doglas.anjos')
+        #req_flex = (62, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
         #pf.request_flex_request(req_flex)
 
-        #solv_flex = (569, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
+        #solv_flex = (578, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
         #pf.solver_flex(solv_flex)
-        df = pf.list_pend_flex_to_person('marcelo.filho')
-        #df = flex.get_list_pipe()
+        #df = pf.list_pend_flex_to_flex()
+        #df = flex.insert_data(dict)
 
         #req_flex = (560, 'doglas.anjos')
         #pf.request_flex_final(req_flex)

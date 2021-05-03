@@ -19,8 +19,16 @@ def format(value):
 def verify_tool(context):
     return context.request.session['user_info']
 
+@register.filter(name='limit_string')
+def limit_string(value, limit=30):
+    if type(value) is str:
+        if len(value) > limit:
+            value = value[:limit] + ' ...' 
+    return value
+    
 @register.simple_tag(name='query')
 def query(app, table, **kwargs):
     mod = __import__(f'{app}.models', fromlist=[table])
     table = getattr(mod, table)
     return table.objects.filter(**kwargs)
+    

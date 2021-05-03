@@ -471,8 +471,8 @@ from weba1.settings import host_intra, password_intra, user_intra, host_hub, use
 class Query:
     def __init__(self):
 
-        self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_intra + ";DATABASE=db_intranet;USER=" + user_intra + ";PASSWORD=" + password_intra + ""
-        self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_hub+";DATABASE=db_intranet;USER="+user_hub+";PASSWORD="+password_hub+""
+        self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_hub + ";DATABASE=db_a1hub;USER=" + user_hub + ";PASSWORD=" + password_hub + ""
+        self.conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
 
     def execute(self, query, intra=None):
         """
@@ -509,7 +509,7 @@ class Query:
         con.close()
         return data
 
-    def select_all(self, query, intra=None, data_frame = False):
+    def select_all(self, query, intra=None, data_frame=False):
         """
         Retorna todas as linhas do dado encontrado.
         """

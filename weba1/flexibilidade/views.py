@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
-from .utils import Flexibilidade
+from .utils import Flexibilidade, PendFlex
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -15,6 +15,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from pandas import isnull
 from pyodbc import connect
 from json import loads
+from math import isnan
+from datetime import datetime
 from weba1.settings import host_intra, password_intra, user_intra
 
 # PROPOSTA 01
@@ -188,7 +190,7 @@ class A1FlexSisOs(View):
     Input:
         View
     """
-    @verify_user(tool='A1FlexSis')
+    @verify_user(tool='A1FlexCtrl')
     def get(self, request):
         con = connect(
             "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
@@ -199,57 +201,97 @@ class A1FlexSisOs(View):
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
 
-    @verify_user(tool='A1FlexSis')
+    @verify_user(tool='A1FlexCtrl')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
+        df_uid = Flexibilidade(num_os).get_list_person_flex()
 
         # Cria a lista da equipe de flexibilidade, para controle das colunas
-        eq_flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in eq_flex]
+        flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in flex]
         ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
         df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'],
                      axis=1)  # Remove a coluna de horas
-        for p in range(len(eq_flex)):
-            df.insert(ix, eq_flex[p], col_horas[p])
+        eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
+
+        for p in range(len(flex)):
+            df.insert(ix, flex[p], col_horas[p])
             ix += 1
 
         # Trata colunas em timestamp
-        for c in df.columns.to_list()[6:9]:
-            df[c].update([f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]])
+        for c in df.columns.to_list()[6:10]:
+            df[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]]
 
         plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
-        plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+        header = df.columns.to_list()
+        #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+        dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
+        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex}
 
-        return render(request, 'flexibilidade/a1flx_p2_control.html', {'sis': plan, 'os': num_os,
-                                                                       'header': df.columns.to_list()})
+        return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
 
 class A1FlexEditar(View):
-    @verify_user(tool='A1FlexEditar')
-    def post(self, request):
-        cell_edit = loads(request.POST.get('cell_edit'))
-
-        return HttpResponse('Cortes enviados e cadastrados!')
-
-
-class A1FlexReq(View):
     """
     Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências e o usuário pode criar
     requisições ao setor
     Input:
         View
     """
+    @verify_user(tool='A1FlexEditar')
+    def post(self, request):
+        flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
+        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
+
+        return HttpResponse('Atualizado com Sucesso!')
+
+
+class A1FlexReq(View):
+
+    @verify_user(tool='A1FlexCtrl')
+    def get(self, request):
+        con = connect(
+            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
+        cursor = con.cursor()
+        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
+                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
+        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
+        return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
+
 
     @verify_user(tool='A1FlexReq')
-    def get(self, request):
-        sistemas = 1  # Sistema.objects.all()
+    def post(self, request):
+        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        df = PendFlex(num_os).list_pend_flex_to_flex()
 
-        dados = {'sistemas': sistemas}
+        # r.strftime('%d/%m/%y às %H:%M') if ('timetz' in dir(r) and 'strftime' in dir(r)) else
+        plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
+        header = df.columns.to_list()
+
+        # Formata o dataframe para transformar em dicionário
+        df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
+                      'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
+        dict_req = {rw[1]: [rw[0], rw[4], rw[2], rw[3]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
+
+        ctrl = 3 - request.session['user_info']['A1FlexReq']
+        ctrl = 1
+
+        #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req}
+
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
 class A1FlexAtualizar(View):
+    """
+    Classe do sistema de flexibilidade em que o usuário é capaz de alterar ou criar novas linhas no sistema de controle
+    requisições ao setor
+    Input:
+        View
+    """
+
     @verify_user(tool='A1FlexAtualizar')
     def get(self, request):
         return render(request, 'index')
