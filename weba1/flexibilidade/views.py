@@ -211,8 +211,7 @@ class A1FlexSisOs(View):
         flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
         col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in flex]
         ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-        df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'],
-                     axis=1)  # Remove a coluna de horas
+        df = df.drop(['Nome', 'Iniciais', 'horas'], axis=1)  # Remove a coluna de horas
         eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
 
         for p in range(len(flex)):
