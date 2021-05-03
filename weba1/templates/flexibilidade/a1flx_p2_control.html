@@ -135,6 +135,7 @@
         let list_init = Object.keys(equipe);
         let iniciais = {{ mo|safe }};
         let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
+        let login = {{ logins|safe }};
         var nw_data_sis = {};
 
         $('.mydatatable thead th').each( function (){
@@ -340,12 +341,12 @@
                         }
                     } else if (list_init.includes(key)){  // Se está na lista de iniciais, salva o ID e quantidade de horas no dict_per E não tem valor editado
                         if (document.getElementById(idds[ix]).value != '' && key != 'responsavel') { // Se o nome está na lista de iniciais E não é vazio
-                            dict_per[equipe[key]] = document.getElementById(idds[ix]).value;
+                            dict_per[equipe[key]] = parseFloat(document.getElementById(idds[ix]).value);
                         } else {
                             dict_per[equipe[key]] = nw_data_sis[key];
                         }
                     } else if (key == 'responsavel'){
-                        dict_ajax[key] = nw_data_sis[key];  // TODO mudar para encontrar o login do dicionario de logins
+                        dict_ajax[key] = login[nw_data_sis[key]];  // TODO mudar para encontrar o login do dicionario de logins
                     } else {
                         dict_ajax[key] = nw_data_sis[key];
                     }

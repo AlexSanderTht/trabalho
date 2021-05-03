@@ -417,8 +417,7 @@ class Flexibilidade:
             df = df.rename(columns=dict_rename)
 
         else:
-            p = Person()
-            df = p.get_list_person_all()
+            df = pd.DataFrame([[per.tb_per_initials, per.tb_per_id_ldap] for per in TbPerson.objects.all() if per.tb_per_id_ldap and per.tb_per_initials])
         return df
 
     def status_foward(self, id_sys_flex):
