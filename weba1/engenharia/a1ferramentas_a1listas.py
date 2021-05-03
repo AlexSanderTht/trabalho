@@ -95,7 +95,8 @@ def gerar_lista(self, lista, query, tipo_lista, rev):
     except:
         raise Exception("Selecione um arquivo da lista revisada ou template com a extensão .xlsx")
     try:
-        qr_sheet = read_excel(query,sheet_name="Query", skiprows=1)
+        print(query)
+        qr_sheet = read_excel(query, sheet_name="Query", skiprows=1)
     except:
         raise Exception("Selecione um arquivo que possua a planilha Query")
     #key["Coluna na query", "Coluna na lista", "quantidade de colunas da query"], valor inicial é 0.
