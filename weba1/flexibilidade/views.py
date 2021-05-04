@@ -211,6 +211,8 @@ class A1FlexSisOs(View):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
         df_uid = Flexibilidade(num_os).get_list_person_flex()
+        all_login = Flexibilidade(num_os).get_list_person_flex(True)
+        logins = {log[0]: log[1] for i, log in all_login.iterrows()}
 
         # Cria a lista da equipe de flexibilidade, para controle das colunas
         flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
@@ -231,7 +233,8 @@ class A1FlexSisOs(View):
         header = df.columns.to_list()
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
-        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex}
+        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
+                       'logins': logins}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
@@ -246,7 +249,7 @@ class A1FlexEditar(View):
     @verify_user(tool='A1FlexEditar')
     def post(self, request):
         flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
-        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        num_os = int(loads(request.POST.get('dict_edit_flx'))['num_os'])  # Unico item recebido da tela get
         Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
 
         return HttpResponse('Atualizado com Sucesso!')
