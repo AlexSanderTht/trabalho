@@ -20,6 +20,7 @@ from a1hub.class_a1hub.class_lmt import Lmt
 from a1hub.utils import intranet_to_hub_cg, intranet_to_hub_os
 from flexibilidade.utils import Flexibilidade, PendFlex
 from intranet.utils import Person
+from flexibilidade.models import TbSystemFlex
 
 class DownLoad(View):
     @verify_user()
@@ -98,7 +99,10 @@ class Test(View):
         #solv_flex = (578, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
         #pf.solver_flex(solv_flex)
         #df = pf.list_pend_flex_to_flex()
-        #df = flex.insert_data(dict)
+        #sys_flex = TbSystemFlex.objects.get(tb_sf_id=131)
+        #flex.insert_hour_per(sys_flex, 'vinicius.oliveira', 5)
+        #flex.insert_hour_per(sys_flex, 'thiago.oliveira', 5)
+        df = flex.insert_data(dict)
 
         #req_flex = (560, 'doglas.anjos')
         #pf.request_flex_final(req_flex)

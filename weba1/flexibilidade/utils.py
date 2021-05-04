@@ -302,7 +302,7 @@ class Flexibilidade:
             on wsf.tb_wsf_id_sf = sf.tb_sf_id
             INNER JOIN tb_service_order as so
             on so.tb_so_id = sf.tb_sf_id_so
-            left JOIN tb_hour_person_flex as hpf ON sf.tb_sf_id = hpf.tb_hpf_id 
+            left JOIN tb_hour_person_flex as hpf ON sf.tb_sf_id = hpf.tb_hpf_id_sf
             left JOIN tb_person as per ON per.tb_per_id = hpf.tb_hpf_id_per
             LEFT JOIN tb_person as per_req on wsf.tb_wsf_id_per_request = per_req.tb_per_id
             LEFT JOIN tb_person as per_resp on wsf.tb_wsf_id_per_resp_analyze = per_resp.tb_per_id
@@ -417,8 +417,7 @@ class Flexibilidade:
             df = df.rename(columns=dict_rename)
 
         else:
-            p = Person()
-            df = p.get_list_person_all()
+            df = pd.DataFrame([[per.tb_per_initials, per.tb_per_id_ldap] for per in TbPerson.objects.all() if per.tb_per_id_ldap and per.tb_per_initials])
         return df
 
     def status_foward(self, id_sys_flex):
@@ -544,7 +543,7 @@ class Flexibilidade:
         hour_per = TbHourPersonFlex.objects.filter(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per)
         if hour_per:
             hour_per = hour_per[0]
-            hour_per.tb_hpf_hour = hour
+            hour_per.tb_hpf_hour = float(hour)
         else:
             hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
         hour_per.save()
