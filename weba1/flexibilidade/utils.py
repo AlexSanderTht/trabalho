@@ -508,7 +508,7 @@ class Flexibilidade:
                         wsf.tb_wsf_id_per_resp_analyze = TbPerson.objects.get(tb_per_id_ldap=value)
                         pendency = PendFlex(self.os_num)
                         pendency.replace_solver(sys_flex, resp)
-                    elif key == 'per_horas':
+                    elif key == 'per_horas' and value:
                         dict_hour_per = value
                 wsf.save()
 
@@ -981,7 +981,10 @@ class PendFlex:
     def replace_solver(self, sys_flex: TbSystemFlex, person: TbPerson):
         pend = TbPendencyFlex.objects.filter(tb_pdf_id_sf=sys_flex)
         if pend:
-            pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend)
+            try:
+                pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend)
+            except:
+                pend_log = None
             if pend_log:
                 for plf in pend_log:
                     plf.tb_pdf_log_id_per_solver = person
