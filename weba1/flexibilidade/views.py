@@ -278,7 +278,7 @@ class A1FlexReq(View):
         dict_req = {rw[1]: [rw[0], rw[4], rw[2], rw[3]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
 
         ctrl = 3 - request.session['user_info']['A1FlexReq']
-        ctrl = 1
+        #ctrl = 1
 
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req}
