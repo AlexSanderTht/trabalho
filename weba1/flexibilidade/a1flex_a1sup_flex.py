@@ -1,7 +1,7 @@
 import pyodbc
 import numpy
 from celery import shared_task, Task
-
+from weba1.settings import host_a1hub, password_a1hub, user_a1hub
 
 class A1SupFlex(Task):
 
@@ -27,9 +27,9 @@ class A1SupFlex(Task):
 
     def conexao_banco(self):
         cndBase = pyodbc.connect(
-            "DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; PORT=3306;DATABASE=new_schema; UID=root; PASSWORD=bcha1ind..;")
+            "DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_a1hub+"; DATABASE=db_a1hub; USER="+user_a1hub+"; PASSWORD="+password_a1hub+"")
         cursor = cndBase.cursor()
-        sql = 'select * from banco_mysql_3 WHERE tb_perfil = ?'
+        sql = 'select * from tb_perfil WHERE tb_perfil_perf = ?'
         cursor.execute(sql, self.escolhido)
         dado_escolhido = cursor.fetchall()
         return dado_escolhido
