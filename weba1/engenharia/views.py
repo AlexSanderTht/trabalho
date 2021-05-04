@@ -8,7 +8,7 @@ from .a1ferramentas_a1mat_listas import lst_pri, mat_sec, lst_sec, lst_iso, mat_
 from .a1ferramentas_a1listas import gerar_lista, verificar_lista_compra
 from .a1ferramentas_a1tip import tip
 from .convertdocs import dxf_to_dwg, dwg_to_pdf, pdf_merge
-
+from flexibilidade.a1flex_a1sup_flex import A1SupFlex
 class A1MatList(View):
     @verify_user(tool='A1MatList')
     def get(self, request):
@@ -89,3 +89,18 @@ class ConvertDocs(View):
             task = pdf_merge.delay(path)
         request.session['task_id'] = task.task_id
         return JsonResponse({'task_id': task.task_id})
+
+
+class Test(View):
+    #@verify_user()
+    def get(self, request):
+        args = list()
+        args.append(2)
+        args.append('W 360 x 57,8 kg/m')
+        args.append('AAA-BBB-CCC')
+        args.append(0.00000005)
+        kwargs = [args, ]
+        # args = 2
+        a = A1SupFlex(args, kwargs)
+        b = a.calc_sup_flex()
+        return render(request, 'test.html')
