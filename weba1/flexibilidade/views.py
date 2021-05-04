@@ -8,7 +8,7 @@ from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
-from .utils import Flexibilidade, PendFlex
+from .utils import Flexibilidade, PendFlex, SysFlexCtrl
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -271,21 +271,22 @@ class A1FlexReq(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
-        df = PendFlex(num_os).list_pend_flex_to_flex()
+        df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências
+        all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
+        logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
 
-        # r.strftime('%d/%m/%y às %H:%M') if ('timetz' in dir(r) and 'strftime' in dir(r)) else
+        # Cria uma lista em forma de planilha iterável no HTML do front-end
         plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
-        header = df.columns.to_list()
+        header = df.columns.to_list()  # Cria uma variável com a header da tabela
 
         # Formata o dataframe para transformar em dicionário
         df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                       'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
-        dict_req = {rw[1]: [rw[0], rw[4], rw[2], rw[3]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
+        dict_req = {rw[1]: [SysFlexCtrl(rw[0]).last_status(), rw[4], rw[2], rw[3], logins[rw[3]], rw[0]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
 
-        ctrl = 3 - request.session['user_info']['A1FlexReq']
-        #ctrl = 1
+        #ctrl = 3 - request.session['user_info']['A1FlexReq']
+        ctrl = 1
 
-        #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req}
 
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)

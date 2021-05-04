@@ -411,13 +411,13 @@ class Flexibilidade:
         if not all:
             tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
             list_access = TbToolAccess.objects.filter(tb_to_ac_id_tool=tool)
-            list_person = list_access.values('tb_to_ac_id_per__tb_per_id_ldap', 'tb_to_ac_id_per__tb_per_initials')
-            dict_rename = {'tb_to_ac_id_per__tb_per_id_ldap':'login', 'tb_to_ac_id_per__tb_per_initials':'iniciais'}
+            list_person = list_access.values('tb_to_ac_id_per__tb_per_id_ldap', 'tb_to_ac_id_per__tb_per_initials', 'tb_to_ac_id_per__tb_per_name')
+            dict_rename = {'tb_to_ac_id_per__tb_per_id_ldap': 'login', 'tb_to_ac_id_per__tb_per_initials': 'iniciais', 'tb_to_ac_id_per__tb_per_name': 'nome'}
             df = pd.DataFrame.from_records(list_person)
             df = df.rename(columns=dict_rename)
 
         else:
-            df = pd.DataFrame([[per.tb_per_initials, per.tb_per_id_ldap] for per in TbPerson.objects.all() if per.tb_per_id_ldap and per.tb_per_initials])
+            df = pd.DataFrame([[per.tb_per_initials, per.tb_per_id_ldap, per.tb_per_name] for per in TbPerson.objects.all() if per.tb_per_id_ldap and per.tb_per_initials])
         return df
 
     def status_foward(self, id_sys_flex):

@@ -1,4 +1,5 @@
 from django import template
+from flexibilidade.utils import PendFlex
 import json
 register = template.Library()
 
@@ -32,3 +33,12 @@ def query(app, table, **kwargs):
     table = getattr(mod, table)
     return table.objects.filter(**kwargs)
     
+@register.filter(name='new_req')
+def new_req(req):
+    """
+    Alternativa às requisições por AJAX, facilitando o back-end ao cadastrar novas requisições de flex
+    @param:
+        req: list
+        Contém os valores: (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
+    """
+    return PendFlex.request_flex_request(req)
