@@ -1,5 +1,6 @@
 
 from .a1flex_a1dim_lira import task_calc_vao
+
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
 from weba1.utils import verify_user, upload
@@ -19,12 +20,16 @@ from math import isnan
 from datetime import datetime
 from weba1.settings import host_intra, password_intra, user_intra
 
+
 # PROPOSTA 01
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexVao')
     def get(self, requests):
         user_info = requests.session['user_info']
         #if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
+        my_context = {
+            'diameter_list':''
+        }
         return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html')
 
         #return HttpResponse('Sem permissão para utilizar essa ferramenta')

@@ -1,7 +1,7 @@
 import math
 import pyodbc
 from celery import shared_task, Task
-from weba1.settings import host_a1hub, password_a1hub, user_a1hub
+from weba1.settings import host_hub, password_hub, user_hub
 
 class DimensionamentoLira(Task):
 
@@ -20,7 +20,7 @@ class DimensionamentoLira(Task):
     def carregar_dados(self):
 
         conexao = pyodbc.connect(
-            "DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_a1hub+"; DATABASE=db_a1hub; USER="+user_a1hub+"; PASSWORD="+password_a1hub+"")
+            "DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
 
 
 
