@@ -32,9 +32,10 @@ class PesquisarLinha(viewsets.ModelViewSet):
             queryset = Infoimports.objects.all()
             return queryset
         else:
+            Linha=Linha[1:]
             Linhas = IbelData.objects.filter(line_no__contains=Linha)
             Linhas = [x.ddsid for x in Linhas]
-            LinhasIDUnico = sorted(list(dict.fromkeys(Linhas)))
+            LinhasIDUnico = list(dict.fromkeys(Linhas))
             queryset = []
             for id in LinhasIDUnico:
                 infoimp = Infoimports.objects.filter(id=id.id)[0]
