@@ -101,13 +101,13 @@ class Test(View):
         #df = flex
         pf = PendFlex(2121)
         #p =Person()
-        list_ = flex.get_dataframe()
+        #list_ = flex.get_dataframe()
         #pf.tub_pend_ok(578, 'doglas.anjos')
-        req_flex = (484, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
-        r1 = pf.request_flex_request(req_flex)
+        #req_flex = (484, 'C:\\teste', 'C:\\teste', 'testes', 'TUBULAÇÃO', 'doglas.anjos')
+        #r1 = pf.request_flex_request(req_flex)
 
-        solv_flex = (581, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
-        r2 = pf.solver_flex(solv_flex)
+        #solv_flex = (581, 'Teste finalizado', 'ACEITO', 'marcelo.filho')
+        #r2 = pf.solver_flex(solv_flex)
 
         #df = pf.list_pend_flex_to_flex()
         #sys_flex = TbSystemFlex.objects.get(tb_sf_id=131)

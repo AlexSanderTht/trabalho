@@ -981,10 +981,8 @@ class PendFlex:
     def replace_solver(self, sys_flex: TbSystemFlex, person: TbPerson):
         pend = TbPendencyFlex.objects.filter(tb_pdf_id_sf=sys_flex)
         if pend:
-            try:
-                pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend)
-            except:
-                pend_log = None
+            pend = pend[0]
+            pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend)
             if pend_log:
                 for plf in pend_log:
                     plf.tb_pdf_log_id_per_solver = person
