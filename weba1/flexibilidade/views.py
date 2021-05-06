@@ -18,6 +18,7 @@ from pyodbc import connect
 from json import loads
 from math import isnan
 from datetime import datetime
+from flexibilidade.a1flex_a1vao import A1Vao
 from weba1.settings import host_intra, password_intra, user_intra
 
 
@@ -26,11 +27,11 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexVao')
     def get(self, requests):
         user_info = requests.session['user_info']
+
+        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
+                        'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos}
         #if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
-        my_context = {
-            'diameter_list':''
-        }
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
 
         #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
