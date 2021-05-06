@@ -6,6 +6,7 @@ import math
 from numpy import interp
 from celery import shared_task, Task
 
+from weba1.settings import host_hub, password_hub, user_hub
 
 class A1Vao(Task):
     # Definir no início do projeto
@@ -56,7 +57,7 @@ class A1Vao(Task):
 
     def conexao_banco(self):
         # Cria a conexão com o banco de dados
-        return pyodbc.connect('DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; UID=root; PWD=123; DATABASE=db_vao; charset=utf8mb4')
+        return pyodbc.connect("DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
 
     def carrega_dados(self, conn):
         # Método para pegar os dados à tubulação recebida via dados de entrada do usuário
@@ -78,7 +79,7 @@ class A1Vao(Task):
         try:
             with conn.cursor() as cursor:
                 sql = '''Select tb_pr_asme_temperatura, tb_pr_asme_tensao_admissivel, tb_pr_asme_modulo_elasticidade,
-                          tb_pr_asme_densidade FROM tb_propriedades_asme_b31_3 WHERE tb_pr_asme_specgrade = ?’'''
+                          tb_pr_asme_densidade FROM tb_propriedades_asme_b31_3 WHERE tb_pr_asme_specgrade = ?'''
                 cursor.execute(sql, self.material)
                 propriedades = cursor.fetchall()
                 temp = []
@@ -102,12 +103,12 @@ class A1Vao(Task):
         try:
             with conn.cursor() as cursor:
                 sql = '''Select tb_pro_frp_densidade, tb_pro_frp_modulo_elasticidade, tb_pro_frp_tensao_ruptura FROM 
-                          tb_propriedades_frp WHERE tb_pro_frp_materialLIKE "%Manta%"'''
+                          tb_propriedades_frp WHERE tb_pro_frp_material LIKE "%Manta%"'''
                 cursor.execute(sql)
                 manta = cursor.fetchall()
 
                 sql = '''Select tb_pro_frp_densidade, tb_pro_frp_modulo_elasticidade, tb_pro_frp_tensao_ruptura FROM 
-                         tb_propriedades_frp WHERE tb_pro_frp_materialLIKE "%Tecido%"'''
+                         tb_propriedades_frp WHERE tb_pro_frp_material LIKE "%Tecido%"'''
                 cursor.execute(sql)
                 tecido = cursor.fetchall()
                 propriedades = [n for n in manta[0]] + [n for n in tecido[0]]

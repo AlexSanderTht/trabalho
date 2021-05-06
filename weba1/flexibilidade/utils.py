@@ -302,7 +302,7 @@ class Flexibilidade:
             on wsf.tb_wsf_id_sf = sf.tb_sf_id
             INNER JOIN tb_service_order as so
             on so.tb_so_id = sf.tb_sf_id_so
-            left JOIN tb_hour_person_flex as hpf ON sf.tb_sf_id = hpf.tb_hpf_id 
+            left JOIN tb_hour_person_flex as hpf ON sf.tb_sf_id = hpf.tb_hpf_id_sf
             left JOIN tb_person as per ON per.tb_per_id = hpf.tb_hpf_id_per
             LEFT JOIN tb_person as per_req on wsf.tb_wsf_id_per_request = per_req.tb_per_id
             LEFT JOIN tb_person as per_resp on wsf.tb_wsf_id_per_resp_analyze = per_resp.tb_per_id
@@ -411,14 +411,13 @@ class Flexibilidade:
         if not all:
             tool = TbTool.objects.get(tb_tool_name='A1FlexCtrl')
             list_access = TbToolAccess.objects.filter(tb_to_ac_id_tool=tool)
-            list_person = list_access.values('tb_to_ac_id_per__tb_per_id_ldap', 'tb_to_ac_id_per__tb_per_initials')
-            dict_rename = {'tb_to_ac_id_per__tb_per_id_ldap':'login', 'tb_to_ac_id_per__tb_per_initials':'iniciais'}
+            list_person = list_access.values('tb_to_ac_id_per__tb_per_id_ldap', 'tb_to_ac_id_per__tb_per_initials', 'tb_to_ac_id_per__tb_per_name')
+            dict_rename = {'tb_to_ac_id_per__tb_per_id_ldap': 'login', 'tb_to_ac_id_per__tb_per_initials': 'iniciais', 'tb_to_ac_id_per__tb_per_name': 'nome'}
             df = pd.DataFrame.from_records(list_person)
             df = df.rename(columns=dict_rename)
 
         else:
-            p = Person()
-            df = p.get_list_person_all()
+            df = pd.DataFrame([[per.tb_per_initials, per.tb_per_id_ldap, per.tb_per_name] for per in TbPerson.objects.all() if per.tb_per_id_ldap and per.tb_per_initials])
         return df
 
     def status_foward(self, id_sys_flex):
@@ -509,7 +508,7 @@ class Flexibilidade:
                         wsf.tb_wsf_id_per_resp_analyze = TbPerson.objects.get(tb_per_id_ldap=value)
                         pendency = PendFlex(self.os_num)
                         pendency.replace_solver(sys_flex, resp)
-                    elif key == 'per_horas':
+                    elif key == 'per_horas' and value:
                         dict_hour_per = value
                 wsf.save()
 
@@ -544,7 +543,7 @@ class Flexibilidade:
         hour_per = TbHourPersonFlex.objects.filter(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per)
         if hour_per:
             hour_per = hour_per[0]
-            hour_per.tb_hpf_hour = hour
+            hour_per.tb_hpf_hour = float(hour)
         else:
             hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
         hour_per.save()
@@ -982,6 +981,7 @@ class PendFlex:
     def replace_solver(self, sys_flex: TbSystemFlex, person: TbPerson):
         pend = TbPendencyFlex.objects.filter(tb_pdf_id_sf=sys_flex)
         if pend:
+            pend = pend[0]
             pend_log = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf=pend)
             if pend_log:
                 for plf in pend_log:

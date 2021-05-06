@@ -1,35 +1,39 @@
 import pyodbc
 import numpy
 from celery import shared_task, Task
-
+from weba1.settings import host_hub, password_hub, user_hub
 
 class A1SupFlex(Task):
 
-    def __call__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
+        args = args[0]
         self.comprimento = args[0]
         self.escolhido = args[1]
         self.tag_suporte = args[2]
         self.modulo_elastic = args[3]
 
-        return self.run(*args, **kwargs)
+        #return self.run(*args, **kwargs)
 
     def viga_em_balanco(self, i):
+        i = float(i)
         resultado = 3 * (self.modulo_elastic * 1000 * i * 10000) / (pow(self.comprimento, 3))
         return resultado
 
     def viga_em_balanco_guiada(self, i):
+        i = float(i)
         resultado = 12 * (self.modulo_elastic * 1000 * i * 10000) / (pow(self.comprimento, 3))
         return resultado
 
     def rigidez_axial(self, a):
+        a = float(a)
         resultado = (a * 100 * self.modulo_elastic * 1000) / self.comprimento
         return resultado
 
     def conexao_banco(self):
         cndBase = pyodbc.connect(
-            "DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; PORT=3306;DATABASE=new_schema; UID=root; PASSWORD=bcha1ind..;")
+            "DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
         cursor = cndBase.cursor()
-        sql = 'select * from banco_mysql_3 WHERE tb_perfil = ?'
+        sql = 'select * from tb_perfil WHERE tb_perfil_perf = ?'
         cursor.execute(sql, self.escolhido)
         dado_escolhido = cursor.fetchall()
         return dado_escolhido
@@ -43,6 +47,7 @@ class A1SupFlex(Task):
         gk1 = self.viga_em_balanco_guiada(perfil_escolhido[9])
         gk2 = self.viga_em_balanco_guiada(perfil_escolhido[13])
         bgk1 = [bk1, gk1]
+        return  dado
         bgk2 = [bk2, gk2]
         k1 = numpy.mean(bgk1)
         k2 = numpy.mean(bgk2)

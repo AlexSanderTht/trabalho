@@ -100,8 +100,6 @@
   
     <div id="modal"> </div>
 
- 
-
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
@@ -137,6 +135,7 @@
         let list_init = Object.keys(equipe);
         let iniciais = {{ mo|safe }};
         let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
+        let login = {{ logins|safe }};
         var nw_data_sis = {};
 
         $('.mydatatable thead th').each( function (){
@@ -174,7 +173,7 @@
             }
 
             txt_div_modal = `
-                            <div class="modal fade" id="Modal_Edit_Flex" style="width: 80vw; child-align: middle" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                            <div class="modal fade" id="Modal_Edit_Flex" style="width: 90vw; child-align: middle" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                               <div class="modal-dialog" role="document" style="child-align: middle">
                                 <div class="modal-content" style="width: 180%;">
                                   <div class="modal-header">
@@ -207,6 +206,10 @@
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
                     txt_div_modal += `</div><div id="ln_01" class="row row-cols-5">
                                               <div class="form-group col-md">
+                                                  <label>Status</label>
+                                                  <input id="${sis}_status" class="form-control" placeholder="${nw_data_sis['status']}" readonly/>
+                                              </div>
+                                              <div class="form-group col-md">
                                                 <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
                                                 <select id = "${sis}_${header[h]}" class="form-control">
                                                     <option>Não</option>
@@ -215,6 +218,7 @@
                                                     <option>Sim Flex</option>
                                                 </select>
                                               </div>`;
+                    list_ids.push(`${sis}_status`);
                     list_ids.push(`${sis}_${header[h]}`);
 
                 } else if (h > 5 && h < 10 ){
@@ -230,7 +234,7 @@
                                                   <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
                                               </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
-                } else if (h > 10 && h < 17){
+                } else if (h > 10 && h < 14){
                     if (header[h] != 'obs') {
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
@@ -238,7 +242,7 @@
                                           </div>`;
                         list_ids.push(`${sis}_${header[h]}`);
                     }
-                } else if (h == 17){
+                } else if (h == 14){
                     var edit = '';
                     if (!(list_init.includes(header[h]))) {  // Se o nome não está na lista de iniciais
                         edit = 'readonly'; // Deixa editar
@@ -267,6 +271,12 @@
                 }
             }
 
+            // Acrescenta mais ids na lista de ids para receber os dados posteriormente
+            list_ids.push(`${sis}_sus`);
+            list_ids.push(`${sis}_exp`);
+            list_ids.push(`${sis}_ope`);
+            list_ids.push(`${sis}_freq`);
+            list_ids.push(`${sis}_link`);
             list_ids.push(`${sis}_obs`);
             list_ids.push(`${sis}_notes`);
 
@@ -291,18 +301,31 @@
 
                         // Acrescenta dois campos ao final da linha 3
             document.getElementById('ln_03').insertAdjacentHTML('beforeend',`<div class="form-group col-md">
-                                                                              <label>Freq</label>
-                                                                              <input id="${sis}_freq" class="form-control" placeholder="${nw_data_sis['freq']}" />
-                                                                          </div>
-                                                                          <div class="form-group col-md">
-                                                                              <label>Link</label>
-                                                                              <input id="${sis}_link" class="form-control" placeholder="${nw_data_sis['link']}" />
-                                                                          </div>`);
+                                                                                  <label>SUS</label>
+                                                                                  <input id="${sis}_sus" class="form-control" placeholder="${nw_data_sis['sus']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>EXP</label>
+                                                                                  <input id="${sis}_exp" class="form-control" placeholder="${nw_data_sis['exp_flx']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>OPE</label>
+                                                                                  <input id="${sis}_ope" class="form-control" placeholder="${nw_data_sis['ope']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>Freq</label>
+                                                                                  <input id="${sis}_freq" class="form-control" placeholder="${nw_data_sis['freq']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>Link</label>
+                                                                                  <input id="${sis}_link" class="form-control" placeholder="${nw_data_sis['link']}" />
+                                                                              </div>`);
         }
 
         function atualiza_ajax(sis, ids){
             console.log(`O sistema a ser atualizado é: ${sis}`);
             let idds = ids.split(',');
+            let num_os = {{ os }};
             var dict_per = {}; //
             var dict_ajax = {};
 
@@ -318,12 +341,12 @@
                         }
                     } else if (list_init.includes(key)){  // Se está na lista de iniciais, salva o ID e quantidade de horas no dict_per E não tem valor editado
                         if (document.getElementById(idds[ix]).value != '' && key != 'responsavel') { // Se o nome está na lista de iniciais E não é vazio
-                            dict_per[equipe[key]] = document.getElementById(idds[ix]).value;
+                            dict_per[equipe[key]] = parseFloat(document.getElementById(idds[ix]).value);
                         } else {
                             dict_per[equipe[key]] = nw_data_sis[key];
                         }
                     } else if (key == 'responsavel'){
-                        dict_ajax[key] = nw_data_sis[key];  // TODO mudar para encontrar o login do dicionario de logins
+                        dict_ajax[key] = login[nw_data_sis[key]];  // TODO mudar para encontrar o login do dicionario de logins
                     } else {
                         dict_ajax[key] = nw_data_sis[key];
                     }
@@ -337,7 +360,7 @@
                     type: "POST",
                     url: "editar/",
                     dataType: 'json',
-                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax}),
+                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}' }
                 });
             console.log(dict_ajax);

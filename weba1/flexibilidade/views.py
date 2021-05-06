@@ -1,5 +1,6 @@
 
 from .a1flex_a1dim_lira import task_calc_vao
+
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
 from weba1.utils import verify_user, upload
@@ -7,7 +8,7 @@ from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
-from .utils import Flexibilidade, PendFlex
+from .utils import Flexibilidade, PendFlex, SysFlexCtrl
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -17,15 +18,20 @@ from pyodbc import connect
 from json import loads
 from math import isnan
 from datetime import datetime
+from flexibilidade.a1flex_a1vao import A1Vao
 from weba1.settings import host_intra, password_intra, user_intra
+
 
 # PROPOSTA 01
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexVao')
     def get(self, requests):
         user_info = requests.session['user_info']
+
+        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
+                        'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos}
         #if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
 
         #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -206,28 +212,35 @@ class A1FlexSisOs(View):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
         df_uid = Flexibilidade(num_os).get_list_person_flex()
+        all_login = Flexibilidade(num_os).get_list_person_flex(True)
+        logins = {log[0]: log[1] for i, log in all_login.iterrows()}
 
         # Cria a lista da equipe de flexibilidade, para controle das colunas
         flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in flex]
         ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-        df = df.drop(['Nome', 'Iniciais', 'horas', 'estudo', 'estudo_ok', 'revisao_F1'],
-                     axis=1)  # Remove a coluna de horas
+        df_aux = df  # Cria dataframe auxiliar
+        dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
         eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
 
+        # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
+        horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][df['atividade_sistema'] == sis[4]].iterrows()
+                                        if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
+        col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
+
         for p in range(len(flex)):
-            df.insert(ix, flex[p], col_horas[p])
+            dff.insert(ix, flex[p], col_horas[p])
             ix += 1
 
         # Trata colunas em timestamp
-        for c in df.columns.to_list()[6:10]:
-            df[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]]
+        for c in dff.columns.to_list()[6:10]:
+            dff[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in dff[c]]
 
-        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
-        header = df.columns.to_list()
+        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.drop_duplicates().iterrows()]
+        header = dff.columns.to_list()
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
-        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex}
+        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
+                       'logins': logins}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
@@ -242,7 +255,7 @@ class A1FlexEditar(View):
     @verify_user(tool='A1FlexEditar')
     def post(self, request):
         flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
-        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        num_os = int(loads(request.POST.get('dict_edit_flx'))['num_os'])  # Unico item recebido da tela get
         Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
 
         return HttpResponse('Atualizado com Sucesso!')
@@ -264,21 +277,22 @@ class A1FlexReq(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
-        df = PendFlex(num_os).list_pend_flex_to_flex()
+        df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências
+        all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
+        logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
 
-        # r.strftime('%d/%m/%y às %H:%M') if ('timetz' in dir(r) and 'strftime' in dir(r)) else
+        # Cria uma lista em forma de planilha iterável no HTML do front-end
         plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
-        header = df.columns.to_list()
+        header = df.columns.to_list()  # Cria uma variável com a header da tabela
 
         # Formata o dataframe para transformar em dicionário
         df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                       'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
-        dict_req = {rw[1]: [rw[0], rw[4], rw[2], rw[3]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
+        dict_req = {rw[1]: [SysFlexCtrl(rw[0]).last_status(), rw[4], rw[2], rw[3], logins[rw[3]], rw[0]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
 
-        ctrl = 3 - request.session['user_info']['A1FlexReq']
+        #ctrl = 3 - request.session['user_info']['A1FlexReq']
         ctrl = 1
 
-        #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req}
 
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
