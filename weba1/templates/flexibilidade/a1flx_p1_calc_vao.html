@@ -273,7 +273,7 @@
                         </div>
                      </div>
                       <div class="btncalc">
-                        <button type="submit" class="efeito efeito-1">Calcular Vão</button>
+                        <button onclick="calcula_vao(object.id)"  class="efeito efeito-1" id="botao_calc_vao">Calcular Vão</button>
                       </div>
                 </div>
               </form>
@@ -315,6 +315,19 @@
                 document.getElementById('usuario_fluido').readOnly = true;
             }
         }
+        function calcula_vao(id){
+            console.log(id);
+
+            $.ajax({
+            type: 'POST',
+            url: '/flexibilidade/vao/',
+            success: function (result) {
+                console.log("suucesso")
+                $('#mensagem').text('foi');
+            }
+        }
+    );
+}
     </script>
 
 </div>
