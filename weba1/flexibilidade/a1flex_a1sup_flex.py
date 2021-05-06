@@ -5,14 +5,14 @@ from weba1.settings import host_hub, password_hub, user_hub
 
 class A1SupFlex(Task):
 
-    def __init__(self, *args, **kwargs):
-        args = args[0]
+    def __call__(self, *args, **kwargs):
+        #args = args[0]
         self.comprimento = args[0]
         self.escolhido = args[1]
         self.tag_suporte = args[2]
         self.modulo_elastic = args[3]
 
-        #return self.run(*args, **kwargs)
+        return self.run(*args, **kwargs)
 
     def viga_em_balanco(self, i):
         i = float(i)

@@ -36,22 +36,10 @@
     <div class="row">
       <div class="col-lg-12 mx-auto">
         <div class="bg-white rounded-lg shadow-sm p-5">
-
-
           <!-- Credit card form content -->
           <div class="tab-content row">
-
             <!-- credit card info-->
             <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
-              <div>
-                <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                    {% csrf_token %}
-                </form>
-              </div>
-
-              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                {% csrf_token %}
                 <div class="row">
                     <div class="col-lg-4">
                       <!-- Campo 1-->
@@ -186,7 +174,7 @@
                                 <div class="row" style="justify-content: center;">
                                   <div class="form-group col-2">
                                     <label for="usuario">Espessura</label>
-                                    <input class="form-control" type="text" id="espessura" placeholder="mm">
+                                    <input class="form-control" type="text" name="espessura" id="espessura" placeholder="mm" readonly>
                                   </div>
                                   <div class="form-group col-2">
                                     <label for="usuario">Área vazia</label>
@@ -273,12 +261,9 @@
                         </div>
                      </div>
                       <div class="btncalc">
-                        <button type="submit" class="efeito efeito-1">Calcular Vão</button>
+                        <button type="submit" class="efeito efeito-1" id="btn_calc" onclick="env_vao_ajax()">Calcular Vão</button>
                       </div>
                 </div>
-              </form>
-
-              </div>
             </div>
             <!-- End -->
           </div>
@@ -315,6 +300,35 @@
                 document.getElementById('usuario_fluido').readOnly = true;
             }
         }
+        
+        function env_vao_ajax() {
+            var dict_vao = {'temp':document.getElementById('temperatura').value,
+                            'fluido': , mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch, vao_usuario=0,
+                 densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0,
+                 valor_flecha_usuario=None};
+
+            $.ajax({
+                    type: "POST",
+                    url: "",
+                    dataType: 'json',
+                    data: {'dict_edit_flx':JSON.stringify({'dict_vao':dict_vao}),
+                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                    success: function(){
+                        {% if result %}
+                            let res = {{ result|safe }};
+
+                            for (r in Object.keys(res)){
+                                console.log(r);
+                                console.log(res[r]);
+                            }
+                            console.log(Object.keys(res));
+                        {% endif %}
+                    },
+                });
+            console.log(dict_vao);
+        }
+        
+        
     </script>
 
 </div>
