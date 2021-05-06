@@ -94,13 +94,13 @@ class ConvertDocs(View):
 class Test(View):
     #@verify_user()
     def get(self, request):
-        args = list()
-        args.append(2)
-        args.append('W 360 x 57,8 kg/m')
-        args.append('AAA-BBB-CCC')
-        args.append(0.00000005)
-        kwargs = [args, ]
+        #args = list()
+        #args.append(2)
+        #args.append('W 360 x 57,8 kg/m')
+        #args.append('AAA-BBB-CCC')
+        #args.append(0.00000005)
+        #kwargs = [args, ]
         # args = 2
-        a = A1SupFlex(args, kwargs)
+        a = A1SupFlex(2, 'W 360 x 57,8 kg/m', 'AAA-BBB-CCC', 0.00000005)
         b = a.calc_sup_flex()
         return render(request, 'test.html')

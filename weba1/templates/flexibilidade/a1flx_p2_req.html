@@ -261,12 +261,12 @@
                                 </div>
                               </div>
                                 <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq1">
-                                    <label class="custom-file-label">Isométricos</label>
+                                    <input class="custom-file-input" type="file" id="arq1" onchange="selectedFolder(event, 'lbl_iso')"">
+                                    <label class="custom-file-label" id="lbl_iso">Isométricos</label>
                                 </div><br><br>
                                 <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq2">
-                                    <label class="custom-file-label">Arquivos PD2CII</label>
+                                    <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
+                                    <label class="custom-file-label" id="lbl_pd2">Arquivos PD2CII</label>
                                 </div><br><br>
                             </div>
                             <div class="valid-feedback">

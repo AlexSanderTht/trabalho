@@ -216,21 +216,26 @@ class A1FlexSisOs(View):
 
         # Cria a lista da equipe de flexibilidade, para controle das colunas
         flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-        col_horas = [[h[1] if h[0] == ps else 0 for i, h in df[['responsavel', 'horas']].iterrows()] for ps in flex]
         ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-        df = df.drop(['Nome', 'Iniciais', 'horas'], axis=1)  # Remove a coluna de horas
+        df_aux = df  # Cria dataframe auxiliar
+        dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
         eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
 
+        # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
+        horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][df['atividade_sistema'] == sis[4]].iterrows()
+                                        if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
+        col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
+
         for p in range(len(flex)):
-            df.insert(ix, flex[p], col_horas[p])
+            dff.insert(ix, flex[p], col_horas[p])
             ix += 1
 
         # Trata colunas em timestamp
-        for c in df.columns.to_list()[6:10]:
-            df[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in df[c]]
+        for c in dff.columns.to_list()[6:10]:
+            dff[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in dff[c]]
 
-        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in df.iterrows()]
-        header = df.columns.to_list()
+        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.drop_duplicates().iterrows()]
+        header = dff.columns.to_list()
         #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
         dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
         env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
