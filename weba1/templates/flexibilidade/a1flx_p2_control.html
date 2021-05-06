@@ -66,9 +66,9 @@
               <tr id = "header">
                   {% if header %}
                       {% for h in header %}
-                          <th scope="col" style="text-align: center; min-width: 140px;" >{{ h }}</th>
+                          <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
                       {% endfor %}
-                          <th scope="col" style="text-align: center ; min-width: 140px;">Editar</th>
+                          <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
                   {% endif %}
               </tr>
           </thead>
@@ -77,9 +77,9 @@
                   {% for rw in sis %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:25vw;">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 80px; max-width:35vw;">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -88,7 +88,7 @@
               <tr id = "footer">
                   {% if header %}
                       {% for h in header %}
-                          <th scope="col" style="text-align: center">{{ h }}</th>
+                          <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center">Editar</th>
                   {% endif %}
@@ -361,7 +361,8 @@
                     url: "editar/",
                     dataType: 'json',
                     data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
-                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' }
+                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                    success: window.location.reload(1),
                 });
             console.log(dict_ajax);
 
