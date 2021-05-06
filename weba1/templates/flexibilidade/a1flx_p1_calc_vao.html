@@ -31,24 +31,25 @@
       </div>
     </div>
     <!-- End -->
-    
+    <!-- End -->
+
     <div class="row">
       <div class="col-lg-12 mx-auto">
         <div class="bg-white rounded-lg shadow-sm p-5">
-    
-    
+
+
           <!-- Credit card form content -->
           <div class="tab-content row">
-    
+
             <!-- credit card info-->
             <div id="nav-tab-card" class="tab-pane fade show active col-12">
-    
+
               <div>
                 <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
                     {% csrf_token %}
                 </form>
               </div>
-    
+
               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
                 {% csrf_token %}
                 <div class="row">
@@ -58,14 +59,18 @@
                       <div class="row">
                         <div class="form-group col-6">
                               <label for="diametro">Diâmetro</label>
-                            <select class="form-control bg-gray" id="diametro" readonly>
-                                <option>Liberar</option>
+                            <select class="form-control bg-gray" id="diametro">
+                                {%for diameter in list_diameter%}
+                                <option>{{diameter}}</option>
+                                {%endfor%}
                             </select>
                         </div>
                         <div class="form-group col-6">
                               <label for="sch">SCH</label>
-                            <select class="form-control bg-gray" id="sch" readonly>
-                                <option>Liberar</option>
+                            <select class="form-control bg-gray" id="sch">
+                                {%for sch in list_sch%}
+                                <option>{{sch}}</option>
+                                {%endfor%}
                             </select>
                         </div>
                       </div>
@@ -78,22 +83,24 @@
                       <div class="row">
                         <div class="form-group col-6">
                               <label for="fluido">Fluido</label>
-                            <select class="form-control bg-gray" id="fluido" readonly>
-                                <option>Gás</option>
-                                <option>Líquido</option>
-                                <option>Sólido</option>
+                            <select class="form-control bg-gray" id="fluido_vao" onchange="fluid_flex()">
+                                {%for fl in fluid%}
+                                <option>{{fl}}</option>
+                                {%endfor%}
                             </select>
                         </div>
                         <div class="form-group col-6">
                           <label for="usuario">Usuário</label>
-                          <input class="form-control" type="text" id="usuario" placeholder="kg/m³">
+                          <input class="form-control" type="text" id="usuario_fluido" placeholder="kg/m³" readonly>
                         </div>
                       </div>
                       <!-- linha 4 -->
                       <div class="form-group col-12 p-0">
                               <label for="material">Material</label>
-                            <select class="form-control bg-gray" id="material" readonly>
-                                <option>A312 TP 316L</option>
+                            <select class="form-control bg-gray" id="material" >
+                                {%for mat in material%}
+                                <option>{{mat}}</option>
+                                {%endfor%}
                             </select>
                       </div>
                       <!-- linha 5 -->
@@ -104,15 +111,19 @@
                       <!-- linha 6 -->
                       <div class="row">
                         <div class="form-group col-6">
-                              <label for="isolamento">Isolamento</label>
-                            <select class="form-control bg-gray" id="isolamento" readonly>
-                                <option>Lã - 60</option>
+                            <label for="isolamento">Isolamento</label>
+                            <select class="form-control bg-gray" id="isolamento" onchange="isolacao_flex()">
+                                {%for type in isulation%}
+                                <option>{{type}}</option>
+                                {%endfor%}
                             </select>
                         </div>
+
                         <div class="form-group col-6">
                           <label for="usuario">Usuário</label>
-                          <input class="form-control" type="text" id="usuario" placeholder="kg/m³">
+                          <input class="form-control" type="text" id="usuario_iso" placeholder="kg/m³" readonly>
                         </div>
+
                       </div>
                       <!-- linha 7 -->
                       <div class="form-group col-12 p-0">
@@ -122,14 +133,16 @@
                       <!-- linha 8 -->
                       <div class="row">
                         <div class="form-group col-6">
-                              <label for="criterio">Critério flecha ( ζ )</label>
-                            <select class="form-control bg-gray" id="criterio" readonly>
-                                <option>DN ≥ 2"</option>
+                              <label for="criterio">Critério flecha ( ? )</label>
+                            <select class="form-control bg-gray" id="criterio"  onchange="criterio_flex()">
+                                {% for type in criterion %}
+                                <option>{{type}}</option>
+                                {%endfor%}
                             </select>
                         </div>
                         <div class="form-group col-6">
                           <label for="usuario">Usuário</label>
-                          <input class="form-control" type="text" id="usuario" placeholder="mm">
+                          <input class="form-control" type="text" id="usuario_flecha" placeholder="mm" readonly>
                         </div>
                       </div>
                       <!-- linha 9 -->
@@ -148,21 +161,21 @@
                                 <div class="dropdown">
                                     <div align="right">
 
-                                      
+
                                         <button class="btn btn-warning" style="align-items: left;" type="button" data-toggle="collapse" data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
                                           Hipóteses e considerações
                                         </button>
-                                    </div>  
+                                    </div>
                                       <div class="collapse" id="collapseExample">
                                         <div >
                                           <p class="p-4 shadow-sm m-0"><i>
                                             <b>1.</b> Tensão admissível para vão considerada como 1/2 da tensão admissível básica presente no Apêndice A da norma ASME B31.3.
-                                            <br> 
-                                            <b>2.</b> Metodologias de cálculo de tensão e flecha conforme viga híbrida (média apoioada-ancoradada), conforme L.C.Peng pag. 54 cap. 2.<br> 
-                                            <b>3.</b> Vãos básicos para as seguintes condições: tubo reto, horizontal, sem acidentes e sem cargas concentradas.<br> 
-                                            <b>4.</b> Vãos básicos válidos apenas para tubulações sujeitas à pressão interna; não utilizar para tubulações submetidas à vácuo.<br> 
+                                            <br>
+                                            <b>2.</b> Metodologias de cálculo de tensão e flecha conforme viga híbrida (média apoioada-ancoradada), conforme L.C.Peng pag. 54 cap. 2.<br>
+                                            <b>3.</b> Vãos básicos para as seguintes condições: tubo reto, horizontal, sem acidentes e sem cargas concentradas.<br>
+                                            <b>4.</b> Vãos básicos válidos apenas para tubulações sujeitas à pressão interna; não utilizar para tubulações submetidas à vácuo.<br>
                                             <b>5.</b> Valores de densidade do isolamento, densidade do fluido, flechas máximas e propriedades lâminas FRP podem ser modificados na aba Propriedades.<br>
-                                            <b>6.</b> Respeitadas orientações dos padrões Fibria NTI-TUB-004, NTI-TUB-055 e NTI-MEC-024. Para FRP, consideradas orientações e-mails NOV Fiberglass.<br> 
+                                            <b>6.</b> Respeitadas orientações dos padrões Fibria NTI-TUB-004, NTI-TUB-055 e NTI-MEC-024. Para FRP, consideradas orientações e-mails NOV Fiberglass.<br>
                                             <b>7.</b> Tolerância de fabricação: 12,5%.</i>
                                           </p>
                                         </div>
@@ -191,7 +204,7 @@
                                     <label for="usuario">Momento   resistente</label>
                                     <input class="form-control" type="text" id="momento_resistente" placeholder="cm4">
                                   </div>
-                                </div> 
+                                </div>
 
                                 <br>
                                 <CENTER><b><p>CARREGAMENTOS</p></b></CENTER>
@@ -212,7 +225,7 @@
                                     <label for="usuario">Peso isolamento</label>
                                     <input class="form-control" type="text" id="peso_isolamento" placeholder="kgf/m">
                                   </div>
-                                </div> 
+                                </div>
 
                                 <br>
                                 <CENTER><b><p>CÁLCULOS VÃO MÁXIMO</p></b></CENTER>
@@ -229,24 +242,24 @@
                                     <label for="usuario">Vão critério flecha</label>
                                     <input class="form-control" type="text" id="usuario" placeholder="m">
                                   </div>
-                                </div> 
+                                </div>
 
                                 <div class="col-sm-4">
                                   <div class="form-group col-12 p-0" >
                                     <!-- Carregar os estaticos com load static puxa a referência da pasta -->
                                     <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="width: 35vw ; margin-top: 70px;">
-                                  </div> 
+                                  </div>
                                 </div>
                                 <div class="form-group col-1" style="margin-top: 60px; margin-left: 85%;" >
-                                 <label>res</label> 
+                                 <label>res</label>
                                 </div>
 
                                 <div class="form-group col-1" style="margin-top: 35px; margin-left: 25%;" >
-                                  <label>res</label> 
+                                  <label>res</label>
                                 </div>
-                                
+
                                 <div class="form-group col-1" style="margin-top: -60px; margin-left: 95%;" >
-                                  <label>res</label> 
+                                  <label>res</label>
                                 </div>
 
                                 <div class="form-group col-3" style="float: right;">
@@ -260,18 +273,52 @@
                         </div>
                      </div>
                       <div class="btncalc">
-                        <button type="button" class="efeito efeito-1">Calcular Vão</button>
-                      </div>  
+                        <button type="submit" class="efeito efeito-1">Calcular Vão</button>
+                      </div>
                 </div>
               </form>
-                
+
               </div>
             </div>
             <!-- End -->
           </div>
         </div>
       </div>
-        
+    <script>
+        function isolacao_flex()
+        {
+            if (document.getElementById('isolamento').value == 'Usuário')
+            {
+                document.getElementById('usuario_iso').readOnly = false;
+            }
+            else{
+                document.getElementById('usuario_iso').readOnly = true;
+            }
+        }
+        function criterio_flex()
+        {
+            if (document.getElementById('criterio').value == 'Usuário')
+            {
+                document.getElementById('usuario_flecha').readOnly = false;
+            }
+            else{
+                document.getElementById('usuario_flecha').readOnly = true;
+            }
+        }
+        function fluid_flex()
+        {
+            if (document.getElementById('fluido_vao').value == 'Usuário')
+            {
+                document.getElementById('usuario_fluido').readOnly = false;
+            }
+            else{
+                document.getElementById('usuario_fluido').readOnly = true;
+            }
+        }
+    </script>
+
 </div>
 <br>
 {% endblock %}
+Documentação
+A1Hub
