@@ -1,7 +1,7 @@
 from django.urls import path, include
 from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, A1FlexVaso, A1FlexVasoExt, A1FlexDash,
                     A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D, A1FlexUploadModelo,
-                    A1FlexAtualizar, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas, A1FlexRigidezEsf,
+                    A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas, A1FlexRigidezEsf,
                     A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs)
 from rest_framework import routers
 from .api_rest.viewsets import *
@@ -49,10 +49,10 @@ urlpatterns = [
     path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
-    path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax
-    path('atualizar/', A1FlexAtualizar.as_view(), name='atualizar'),
+    path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
+    path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),

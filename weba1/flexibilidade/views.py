@@ -215,30 +215,35 @@ class A1FlexSisOs(View):
         all_login = Flexibilidade(num_os).get_list_person_flex(True)
         logins = {log[0]: log[1] for i, log in all_login.iterrows()}
 
-        # Cria a lista da equipe de flexibilidade, para controle das colunas
-        flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
-        ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
-        df_aux = df  # Cria dataframe auxiliar
-        dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
-        eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
+        if not(df.empty):  # Se o dataframe não estive vazio
+            # Cria a lista da equipe de flexibilidade, para controle das colunas
+            flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+            ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
+            df_aux = df  # Cria dataframe auxiliar
+            dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
+            eq_flex = {init[1]: init[0] for i, init in df_uid.iterrows() if init[1] in flex}
 
-        # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
-        horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][df['atividade_sistema'] == sis[4]].iterrows()
-                                        if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
-        col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
+            # Cria as colunas de horas, eliminando duplicadas de mesma revisão e sistema
+            horas = {f'{sis[4]}_{sis[3]}': [[sys[1] if sys[3] == ps else 0 for ps in flex] for i, sys in df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][df['atividade_sistema'] == sis[4]].iterrows()
+                                            if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
+            col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
 
-        for p in range(len(flex)):
-            dff.insert(ix, flex[p], col_horas[p])
-            ix += 1
+            for p in range(len(flex)):
+                dff.insert(ix, flex[p], col_horas[p])
+                ix += 1
 
-        # Trata colunas em timestamp
-        for c in dff.columns.to_list()[6:10]:
-            dff[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in dff[c]]
+            # Trata colunas em timestamp
+            for c in dff.columns.to_list()[6:10]:
+                dff[c] = [f'{d.day}/{d.month}/{d.year}' if not(isnull(d) and d != 0) else '' for d in dff[c]]
 
-        plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.drop_duplicates().iterrows()]
-        header = dff.columns.to_list()
-        #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
-        dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
+            plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.drop_duplicates().iterrows()]
+            header = dff.columns.to_list()
+            #plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
+            dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
+
+        else:
+            plan, dict_sis, header, eq_flex, flex, logins = [], {}, df.columns.to_list(), [], [], {}
+
         env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
                        'logins': logins}
 
@@ -293,12 +298,12 @@ class A1FlexReq(View):
         #ctrl = 3 - request.session['user_info']['A1FlexReq']
         ctrl = 1
 
-        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req}
+        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os}
 
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
-class A1FlexAtualizar(View):
+class A1FlexAtualizarReq(View):
     """
     Classe do sistema de flexibilidade em que o usuário é capaz de alterar ou criar novas linhas no sistema de controle
     requisições ao setor
@@ -307,20 +312,17 @@ class A1FlexAtualizar(View):
     """
 
     @verify_user(tool='A1FlexAtualizar')
-    def get(self, request):
-        return render(request, 'index')
-
-    @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
-        horas_jb = request.POST['horas_JB']
-        print(horas_jb, 'abc')
-        # b = get_object_or_404(Sistema, pk=b.id)
-        # print(b,'lalala')
+        # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
+        os = loads(request.POST.get('dict_req_flx'))['num_os']
+        dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
+                         'Finalizar': PendFlex(os).request_flex_final, 'finaliza_proj': PendFlex(os).tub_pend_ok}
 
-        print('teste conferência')
-        # sistema=Sistema.objects.create(horas_JB=horas_JB)
-        # print(sistema,'ok')
-        return redirect('/flexibilidade/atualizar.')
+        # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
+        requisicao = tuple(loads(request.POST.get('dict_req_flx'))['dict_req'].values())
+        dict_req_flex[loads(request.POST.get('dict_req_flx'))['fun']](requisicao)
+
+        return HttpResponse('Atualizado com Sucesso!')
 
 
 class A1FlexDash(View):
