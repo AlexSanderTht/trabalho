@@ -1,10 +1,9 @@
 
 from .a1flex_a1dim_lira import task_calc_vao
-
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
 from weba1.utils import verify_user, upload
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
@@ -129,7 +128,6 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexDil')
     def get(self, requests):
-        user_info = requests.session['user_info']
 
         return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
 
@@ -159,15 +157,12 @@ class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexSup')
     def post(self, requests):
+        # Recebe os dados do form do front-end
+        result = loads(requests.POST.get('dict_sup_flx'))
+        dados = A1SupFlex(float(result['elast']), float(result['comp']), result['perf'], result['tag']).calc_sup_flex()
 
-        mod_elast = float(requests.POST.get('elasticidade'))
-        compri = float(requests.POST.get('comprimento'))
-        perfil = requests.POST.get('perfil')
-        tg = requests.POST.get('tag')
-
-        dados = A1SupFlex(mod_elast, compri, perfil, tg).calc_sup_flex()
         perfis = list_perfis()
-        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html', {'perf': perfis, 'dt': dados})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', {'perf': perfis, 'dt': dados})
 
 
 class A1FlexVaso(View):
