@@ -106,7 +106,7 @@
 
     <script>
 
-        let table = $('#tb_req').DataTable({
+        let table = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
         "language": {
               "lengthMenu": " Apresetar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
@@ -128,6 +128,7 @@
         var sis = {{ dict_req|safe }};
         let sistemas = Object.keys(sis);  // Lista de todos os sistemas
 
+        // Opções da datatable
         $('.tb_req thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
@@ -149,11 +150,46 @@
             });
         });
 
-        function tela_env_req(){
-            if (document.getElementById('estados').value == 'Liberar Sistemas'){
-                var rowx = '';
+        // Funções de envio de informações ao back-end por ajax
+        function aceita_req(idd){
+            console.log(`Aceitar e Apagar ${idd}`);
+        }
 
-                for (s in sistemas){
+        function rejeita_req(idd){
+            console.log(`Rejeitar e Apagar ${idd}`);
+        }
+
+        function finaliza_sis(idd){
+            console.log(`Finalizar sistema de flexibilidade ${idd}`);
+        }
+
+        function new_req(idd){
+            // Recebe do form os seguintes dados (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
+            let sis_flex = document.getElementById('sistema').value;
+            let rev = document.getElementById('revisao').value;
+            let isometrico = document.getElementById('arq1').value;
+            let arquivo_pd2c = document.getElementById('arq2').value;
+            let observacao = document.getElementById('observacao').value;
+            let demanda = document.getElementById('observacao').value;
+            let login = document.getElementById('observacao').value;
+            let nw_req = [];
+
+        }
+
+
+        // Função que muda a tela de requisição
+        function tela_req(){
+            var rowx = '';
+            console.log(document.getElementById('estados').value)
+            if (document.getElementById('estados').value == 'Aprovar Sistemas'){  // Tela de liberação de sistemas
+                var sel = `<div class="form-group col-3 p-0 " >
+                              <select class="form-control bg-gray" id="estados" onchange="tela_req()">
+                                <option>Aprovar Sistemas</option>
+                                <option>Comentar Sistema de Requisições</option>
+                              </select>
+                           </div>`;
+
+                for (s in sistemas) {
                     rowx += `
                             <div class="row row-cols-5">
                                 <div class="form-group marcador col-md">
@@ -172,9 +208,46 @@
                                     <label for="responsavel">Responsável</label>
                                     <input class="form-control" type="responsavel" id="responsavel" placeholder="${sis[sistemas[s]][3]}" readonly>
                                 </div>
+                                <div class="form-group marcador col-2" style="margin-top:27px">
+                                     <button type="button" class="btn btn-success" onclick="aceita_req('${sistemas[s]}')">Aceitar</button>
+                                </div>
+                                <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
+                                     <button type="button" class="btn btn-danger" onclick="rejeita_req('${sistemas[s]}')">Rejeitar</button>
+                                </div>
+                              </div>
+                            </div>`;
+                }
+
+            } else if (document.getElementById('estados').value == 'Liberar Sistemas') {  // Tela do requisitor
+                var sel = `<div class="form-group col-3 p-0 " >
+                              <select class="form-control bg-gray" id="estados" onchange="tela_req()">
+                                <option>Liberar Sistemas</option>
+                                <option>Resolver Sistema de Requisições</option>
+                              </select>
+                           </div>`;
+
+                for (s in sistemas) {
+                    rowx += `
+                            <div class="row row-cols-5">
+                                <div class="form-group marcador col-md">
+                                    <label for="sistema">Sistema</label>
+                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s]}" readonly>
+                                </div>
+                                <div class="form-group marcador col-md" >
+                                    <label for="revisao">Revisão</label>
+                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sis[sistemas[s]][2]}" readonly>
+                                </div>
+                                <div class="form-group marcador col-md">
+                                    <label for="status">Status</label>
+                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sis[sistemas[s]][0]}" readonly>
+                                </div>
+                                <div class="form-group marcador col-md">
+                                    <label for="responsavel">Responsável</label>
+                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sis[sistemas[s]][3]}" readonly>
+                                </div>
                                 <div class="form-group marcador col-lg-3">
                                   <br style='margin: 7px;'>
-                                  <input class="form-check-input" type="checkbox" id="gridCheck">
+                                  <input class="form-check-input" type="checkbox" id="check_${sistemas[s]}">
                                   <label class="form-check-label">
                                     Todos os comentários foram atendidos
                                   </label>
@@ -182,73 +255,75 @@
                                 <div class="col-md" style="child-align: middle">
                                     <div class="btncalc">
                                       <br style='margin: 7px;'>
-                                      <button  style="align: left; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
+                                      <button id="fim_${sistemas[s]}" onclick="finaliza_sis('fim_${sistemas[s]}')" style="align: left; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
                                     </div>
                                 </div>
                             </div>
                     `
                 }
 
-                document.getElementById('muda').innerHTML = `
-                  <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                    {% csrf_token %}
-                    <div class="row">
-                        <div style="overflow-x: hidden">
-                          <div class="form-group col-3 p-0 " >
-                            <select class="form-control bg-gray" id="estados" onchange="tela_env_req()">
-                                <option>Liberar Sistemas</option>
-                                <option>Revisar Sistema de Requisições</option>
-                            </select>
-                          </div>
-                          <div style="overflow-x: hidden; max-height: 40vh; width: 100%">
-                            ${rowx}
-                          </div>
-                          <br><br>
-                        </div>
-                    </div>
-                  </form>`;
-
             } else { // Se a opção for outra, volta à tela inicial
-                muda()
+                muda();
+                return // Para não mudar o módulo
             }
-        }
 
-        function aceita_req(idd){
-            console.log(`Aceitar e Apagar ${idd}`);
-        }
+            document.getElementById('muda').innerHTML = `
+                <div class="row">
+                    <div style="overflow-x: hidden">
+                      ${sel}
+                      <div style="overflow-x: hidden; max-height: 40vh; width: 100%">
+                        ${rowx}
+                      </div>
+                      <br><br>
+                    </div>
+                </div>`;
 
-        function rejeita_req(idd){
-            console.log(`Rejeitar e Apagar ${idd}`);
-        }
-
-        function new_req(lst_req){
-            // Recebe do form os seguintes dados (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
-            let sis_flex = document.getElementById('sistema').value;
-            let rev = document.getElementById('revisao').value;
-            let isometrico = document.getElementById('arq1').value;
-            let arquivo_pd2c = document.getElementById('arq2').value;
-            let observacao = document.getElementById('observacao').value;
-            let demanda = document.getElementById('observacao').value;
-            let login = document.getElementById('observacao').value;
-            let nw_req = [];
+            document.getElementById('btn_holder').innerHTML = '';
 
         }
 
 
         function muda(){
-            if (ctrl == 1){
-
-                document.getElementById('muda').innerHTML = `
-                        <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                          {% csrf_token %}
-                          <div class="row">
-                            <div class="col-lg-6">
-                              <div class="form-group col-12 p-0 " >
-                                <select class="form-control bg-gray" id="estados" onchange="tela_env_req()">
-                                    <option>Revisar Sistema de Requisições</option>
+            if (ctrl == 1){  // Tela do requisitor
+                var select = `<div class="form-group col-12 p-0 " >
+                                <select class="form-control bg-gray" id="estados" onchange="tela_req()">
+                                    <option>Criar/Revisar Sistema de Requisições</option>
                                     <option>Liberar Sistemas</option>
                                 </select>
-                              </div>
+                              </div>`;
+                var marcador = `<div class="custom-file marcador col-12">
+                                    <input class="custom-file-input" type="file" id="arq1" onchange="selectedFolder(event, 'lbl_iso')"">
+                                    <label class="custom-file-label" id="lbl_iso">Isométricos</label>
+                                </div><br><br>
+                                <div class="custom-file marcador col-12">
+                                    <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
+                                    <label class="custom-file-label" id="lbl_pd2">Arquivos PD2CII</label>
+                                </div><br><br>`;
+                var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req(nw_req)">Enviar Requisição</button>`;
+
+            } else {  // Tela do aprovador de flexibilidade
+                var select = `<div class="form-group col-12 p-0 " >
+                                    <select class="form-control bg-gray" id="estados" onchange="tela_req()">
+                                        <option>Comentar Sistema de Requisições</option>
+                                        <option>Aprovar Sistemas</option>
+                                    </select>
+                              </div>`;
+                var marcador = `<div class="custom-file marcador col-12">
+                                    <input class="custom-file-input" type="file" id="arq1" onchange="selectedFolder(event, 'lbl_iso')"">
+                                    <label class="custom-file-label" id="lbl_iso">Isométrico enviado</label>
+                                </div><br><br>
+                                <div class="custom-file marcador col-12">
+                                    <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
+                                    <label class="custom-file-label" id="lbl_pd2">Arquivos enviados</label>
+                                </div><br><br>`;
+                var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req(nw_req)">Enviar Requisição</button>`;
+
+            }
+
+            document.getElementById('muda').innerHTML = `
+                          <div class="row">
+                            <div class="col-lg-6">
+                              ${select}
 
                               <div class="row">
                                 <div class="form-group marcador col-6" id="sistema_flex">
@@ -260,14 +335,7 @@
                                     <input class="form-control" type="revisao" name="revisao" id="revisao" placeholder="X" type="number" min="0" step="1">
                                 </div>
                               </div>
-                                <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq1" onchange="selectedFolder(event, 'lbl_iso')"">
-                                    <label class="custom-file-label" id="lbl_iso">Isométricos</label>
-                                </div><br><br>
-                                <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
-                                    <label class="custom-file-label" id="lbl_pd2">Arquivos PD2CII</label>
-                                </div><br><br>
+                              ${marcador}
                             </div>
                             <div class="valid-feedback">
                               Campo Obrigatório
@@ -280,61 +348,9 @@
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </form>  `;
+                          </div>`;
 
-                document.getElementById('btn_holder').innerHTML = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req(nw_req)">Enviar Requisição</button>`
-
-
-            } else {
-                for (s in Object.keys(sis)){
-                    console.log(sis[s]);
-
-                      rows += `<div class="row" id = "${sistemas[s]}">
-                                <div class="form-group marcador col-2">
-                                    <label for="sistema">Sistema </label>
-                                    <input class="form-control" type="sistema" id="sistema" placeholder="${sistemas[s]}" readonly>
-                                </div>
-
-                                <div class="form-group marcador col-2">
-                                    <label for="revisao">Revisão</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][2]}" readonly>
-                                </div>
-
-                                <div class="form-group marcador col-2">
-                                    <label for="revisao">Status</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][0]}" readonly>
-                                </div>
-
-                                <div class="form-group marcador col-2">
-                                    <label for="revisao">Responsável</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][3]}" readonly>
-                                </div>
-
-                                <div class="form-group marcador col-2" style="margin-top:27px">
-                                   <button type="button" class="btn btn-success" onclick="aceita_req('${sistemas[s]}')">Aceitar Requisição</button>
-                                </div>
-
-                                <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
-                                   <button type="button" class="btn btn-danger" onclick="rejeita_req('${sistemas[s]}')">Rejeitar Requisição</button>
-                                </div>
-                              </div>`;
-              }
-
-              document.getElementById('muda').innerHTML = `
-              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                {% csrf_token %}
-                <div class="row" style="width:140vw">
-                  <div class="col-lg-6">
-                    <div style="max-height:40vh; overflow-x: hidden">
-                      ${rows}
-                    </div>
-                  </div>
-                </div>
-              </form>`;
-
-            }
-
+                document.getElementById('btn_holder').innerHTML = btn;
         }
 
         muda();

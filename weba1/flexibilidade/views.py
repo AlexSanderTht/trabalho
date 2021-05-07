@@ -303,7 +303,7 @@ class A1FlexReq(View):
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
-class A1FlexAtualizar(View):
+class A1FlexAtualizarReq(View):
     """
     Classe do sistema de flexibilidade em que o usuário é capaz de alterar ou criar novas linhas no sistema de controle
     requisições ao setor
@@ -312,20 +312,17 @@ class A1FlexAtualizar(View):
     """
 
     @verify_user(tool='A1FlexAtualizar')
-    def get(self, request):
-        return render(request, 'index')
-
-    @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
-        horas_jb = request.POST['horas_JB']
-        print(horas_jb, 'abc')
-        # b = get_object_or_404(Sistema, pk=b.id)
-        # print(b,'lalala')
+        # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
+        os = loads(request.POST.get('dict_req_flx'))['num_os']
+        dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
+                         'Finalizar': PendFlex(os).request_flex_final, 'finaliza_proj': PendFlex(os).tub_pend_ok}
 
-        print('teste conferência')
-        # sistema=Sistema.objects.create(horas_JB=horas_JB)
-        # print(sistema,'ok')
-        return redirect('/flexibilidade/atualizar.')
+        # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
+        requisicao = tuple(loads(request.POST.get('dict_req_flx'))['dict_req'].values())
+        dict_req_flex[loads(request.POST.get('dict_req_flx'))['fun']](requisicao)
+
+        return HttpResponse('Atualizado com Sucesso!')
 
 
 class A1FlexDash(View):
