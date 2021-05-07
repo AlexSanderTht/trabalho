@@ -19,6 +19,7 @@ from json import loads
 from math import isnan
 from datetime import datetime
 from flexibilidade.a1flex_a1vao import A1Vao
+from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.settings import host_intra, password_intra, user_intra
 
 
@@ -152,16 +153,21 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexSup')
     def get(self, requests):
-        user_info = requests.session['user_info']
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html')
-
-        #return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        perfis = list_perfis()
+        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html', {'perf': perfis})
 
     @verify_user(tool='A1FlexSup')
     def post(self, requests):
-        # comprimento, perfil_escolhido, tag_suporte='INSERIR TAG', modulo_elasticidade=210):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html')
+
+        mod_elast = float(requests.POST.get('elasticidade'))
+        compri = float(requests.POST.get('comprimento'))
+        perfil = requests.POST.get('perfil')
+        tg = requests.POST.get('tag')
+
+        dados = A1SupFlex(mod_elast, compri, perfil, tg).calc_sup_flex()
+        perfis = list_perfis()
+        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html', {'perf': perfis, 'dt': dados})
 
 
 class A1FlexVaso(View):
