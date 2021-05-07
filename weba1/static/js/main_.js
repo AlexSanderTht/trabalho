@@ -11,7 +11,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July'],
+          labels: ['2', 'February', 'March', 'April', 'May', 'June', 'July'],
           type: 'line',
           datasets: [{
             data: [78, 81, 80, 45, 34, 12, 40],
@@ -148,7 +148,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June'],
+          labels: ['', 'February', 'March', 'April', 'May', 'June'],
           type: 'line',
           datasets: [{
             data: [65, 59, 84, 84, 51, 55],
@@ -218,7 +218,7 @@
       var myChart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          labels: ['', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
           datasets: [
             {
               label: "My First dataset",
@@ -262,7 +262,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', ''],
+          labels: ['', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', ''],
           datasets: [
             {
               label: 'My First dataset',
@@ -409,7 +409,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', ''],
+          labels: ['', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', ''],
           datasets: [
             {
               label: 'My First dataset',
@@ -503,7 +503,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', ''],
+          labels: ['Janury', 'February', 'March', 'April', 'May', 'June', 'July', ''],
           datasets: [
             {
               label: 'My First dataset',
@@ -584,7 +584,7 @@
       var myChart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          labels: ['Janury', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
           datasets: [
             {
               label: "My First dataset",
@@ -882,7 +882,7 @@
         type: 'bar',
         defaultFontFamily: 'Poppins',
         data: {
-          labels: ["January", "February", "March", "April", "May", "June", "July"],
+          labels: ["", "February", "March", "April", "May", "June", "July"],
           datasets: [
             {
               label: "My First dataset",
@@ -992,7 +992,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ["January", "February", "March", "April", "May", "June", "July"],
+          labels: ["", "February", "March", "April", "May", "June", "July"],
           defaultFontFamily: "Poppins",
           datasets: [
             {
@@ -1066,7 +1066,7 @@
           datasets: [{
             data: [45, 25, 20, 10],
             backgroundColor: [
-              "rgba(0, 123, 255,0.9)",
+              "rgba(0, 55, 255,0.9)",
               "rgba(0, 123, 255,0.7)",
               "rgba(0, 123, 255,0.5)",
               "rgba(0,0,0,0.07)"
