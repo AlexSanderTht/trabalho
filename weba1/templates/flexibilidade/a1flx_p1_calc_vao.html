@@ -269,6 +269,7 @@
           </div>
         </div>
       </div>
+     </div>
     <script>
         function isolacao_flex()
         {
@@ -302,10 +303,22 @@
         }
         
         function env_vao_ajax() {
+
             var dict_vao = {'temp':document.getElementById('temperatura').value,
-                            'fluido': , mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch, vao_usuario=0,
-                 densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0,
-                 valor_flecha_usuario=None};
+                            'fluido':document.getElementById('fluido_vao').value ,
+                            'mat': document.getElementById('material').value,
+                            'espess_corro':document.getElementById('espessura').value,
+                            'isolam':document.getElementById('isolamento').value,
+                            'espessura_isolam':document.getElementById('espessuraiso').value,
+                            'crite_flecha': document.getElementById('criterio').value,
+                            'nps': document.getElementById('diametro').value,
+                            'sch': document.getElementById('sch').value,
+                            'vao_usuario':0,
+                            'densidade_fluido_usuario':document.getElementById('usuario_fluido').value,
+                            'densidade_isolamento_usuario':document.getElementById('usuario_iso').value,
+                            'sobrecarga_distribuida':document.getElementById('sobrecarga').value,
+                            'valor_flecha_usuario':document.getElementById('usuario_flecha').value};
+            console.log(dict_vao);
 
             $.ajax({
                     type: "POST",
@@ -313,19 +326,19 @@
                     dataType: 'json',
                     data: {'dict_edit_flx':JSON.stringify({'dict_vao':dict_vao}),
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
-                    success: function(){
-                        {% if result %}
-                            let res = {{ result|safe }};
 
-                            for (r in Object.keys(res)){
-                                console.log(r);
-                                console.log(res[r]);
-                            }
+                    success: function(){
+                        //{% if result %}
+                            //let res = {{ result|safe }};
+
+                            //for (r in Object.keys(res)){
+                            //    console.log(r);
+                            //    console.log(res[r]);
+                            //}
                             console.log(Object.keys(res));
-                        {% endif %}
+                        //{% endif %}
                     },
                 });
-            console.log(dict_vao);
         }
 
     </script>
@@ -333,5 +346,3 @@
 </div>
 <br>
 {% endblock %}
-Documentação
-A1Hub

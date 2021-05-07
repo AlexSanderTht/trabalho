@@ -1,6 +1,7 @@
 """
 Criado em Qui Fev 25 08:45:35 2021
 """
+import celery
 import pyodbc
 import math
 from numpy import interp
@@ -30,25 +31,23 @@ class A1Vao(Task):
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __call__(self, temp, fluido, mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch, vao_usuario=0,
-                 densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0,
-                 valor_flecha_usuario=None, *args, **kwargs):
-        self.temperatura = temp
-        self.fluido = fluido
-        self.densidade_fluido_usuario = densidade_fluido_usuario
-        self.material = mat
-        self.espessura_corrosao = espess_corro
-        self.isolamento = isolam
-        self.densidade_isolamento_usuario = densidade_isolamento_usuario
-        self.espessura_isolamento = espessura_isolam
-        self.criterio_flecha = crite_flecha
-        self.valor_flecha_usuario = valor_flecha_usuario
-        self.nps = nps
-        self.sch = sch
-        self.sobrecarga_distribuida = sobrecarga_distribuida
-        self.vao_usuario = vao_usuario
+    def __call__(self, *args, **kwargs):
+        self.temperatura = args[0]
+        self.fluido = args[0]
+        self.densidade_fluido_usuario = args[0]
+        self.material = args[0]
+        self.espessura_corrosao = args[0]
+        self.isolamento = args[0]
+        self.densidade_isolamento_usuario = args[0]
+        self.espessura_isolamento = args[0]
+        self.criterio_flecha = args[0]
+        self.valor_flecha_usuario = args[0]
+        self.nps = args[0]
+        self.sch = args[0]
+        self.sobrecarga_distribuida = args[0]
+        self.vao_usuario = args[0]
 
-        return self.run(*args, **kwargs)
+        return self.run(self, args, kwargs)
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit
@@ -393,7 +392,10 @@ A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_i
       sobrecarga_distribuida, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
 """
 
-@shared_task(bind=True, base=A1Vao, name='A1Flex.calc_vao')
+
+@shared_task(bind=True, base=A1Vao, name='A1Flex.flex_vao')
 def task_flex_vao(self, *args, **kwargs):
-    return self.calc_vaos(self, *args, **kwargs)
+    self.delay(args, kwargs)
+    self.apply_async(state="PROGRESS")
+    return self.calc_vaos
 

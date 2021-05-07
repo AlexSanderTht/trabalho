@@ -36,8 +36,9 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexVao')
     def post(self, requests):
-        result = loads(requests.POST.get('dict_edit_flx'))['dict_vao']
-        #result = task_flex_vao()
+        result_post = loads(requests.POST.get('dict_edit_flx'))['dict_vao']
+        result = task_flex_vao(result_post)
+
         intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
                           'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos,
                           'result': result}

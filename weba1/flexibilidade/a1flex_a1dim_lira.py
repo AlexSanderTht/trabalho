@@ -7,12 +7,12 @@ class DimensionamentoLira(Task):
 
     # Recebe as variáveis inseridas pelo usuário no front-end
     def __call__(self, *args, **kwargs):
-        self.diametro = args[0]
-        self.temperatura = args[1]
-        self.material_tub = args[2]
-        self.comprimento_trecho_reto = args[3]
-        self.schedule = args[4]
-        self.densidade_fluido = args[5]
+        #self.diametro = args[0]
+        #self.temperatura = args[1]
+        #self.material_tub = args[2]
+        #self.comprimento_trecho_reto = args[3]
+        #self.schedule = args[4]
+        #self.densidade_fluido = args[5]
 
         return self.run(*args, **kwargs)
 
