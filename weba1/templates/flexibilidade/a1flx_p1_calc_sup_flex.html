@@ -95,17 +95,17 @@
                                         </div>
                                         <div class="form-group col-12 p-0">
                                               <label for="temperatura">K transversal 1 :</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="N/mm" readonly>
+                                              <input class="form-control" type="text" id="k-tran-1" placeholder="N/mm" readonly>
                                         </div>
                                         <div class="form-group col-12 p-0">
                                               <label for="temperatura">K transversal 2 :</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="N/mm" readonly>
+                                              <input class="form-control" type="text" id="k-tran-2" placeholder="N/mm" readonly>
                                         </div>
                                         <div class="col-12 p-0">
                                           <div class="row">
                                             <div class="form-group marcador col-12">
                                               <label for="mensagem">Job Title :</label>
-                                              <textarea class="form-control" id="mensagem" rows="8" placeholder="TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm"></textarea>
+                                              <textarea class="form-control" id="mensagem" rows="8" placeholder="" readonly></textarea>
                                             </div>
                                           </div>
                                         </div>
@@ -125,23 +125,23 @@
                                                         <label>Viga em balanço:</label>
                                                         <div class="form-group col-12">
                                                           <label for="diametro">BK1:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm" readonly>
+                                                          <input class="form-control" type="text" id="bk1" placeholder="N/mm" readonly>
                                                         </div>
 
                                                         <div class="form-group col-12">
                                                           <label for="diametro">BK2:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm" readonly>
+                                                          <input class="form-control" type="text" id="bk2" placeholder="N/mm" readonly>
                                                         </div>
 
                                                         <label>Viga em balanço guiada:</label>
                                                         <div class="form-group col-12">
                                                           <label for="diametro">GK1:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm" readonly>
+                                                          <input class="form-control" type="text" id="gk1" placeholder="N/mm" readonly>
                                                         </div>
 
                                                         <div class="form-group col-12">
                                                           <label for="diametro">GK2:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm" readonly>
+                                                          <input class="form-control" type="text" id="gk2" placeholder="N/mm" readonly>
                                                         </div>
                                                       </div>
                                                     </div>
@@ -152,7 +152,7 @@
                                         </div>
                                     </div>
                                     <div class="btncalc" style="margin-left: 40%;">
-                                      <button type="button" class="efeito efeito-1">Voltar</button>
+                                      <button type="button" class="efeito efeito-1" data-dismiss="modal" aria-label="Close">Voltar</button>
                                     </div>
                                   </div>
                                 </div>
@@ -183,22 +183,34 @@
         let comp = document.getElementById('comprimento').value;
         let perf = document.getElementById('perfil').value;
         let tg = document.getElementById('tag').value;
-
-        if(elast==""){
+        console.log(typeof(parseInt(elast)));
+        if(elast == '' || typeof(parseInt(elast)) != 'number'){
             alert("Insira um valor válido para elasticidade")
-        } else if(comp == ""){
+            return false
+        } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
             alert("Insira um valor válido para comprimento")
+            return false
         } else if(tg == ""){
             alert("Insira um valor válido para comprimento")
+            return false
         } else { // Se passou pelos erros,
             $.ajax({
-                    type: "POST",
-                    url: "",
-                    dataType: 'json',
-                    data: {'dict_sup_flx':JSON.stringify({'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg}),
-                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
-                    success: manipula_modal(),
-                });
+                type: "GET",
+                url: "report",
+                dataType: 'json',
+                data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
+            }).done(function (data) {
+                console.log(data);
+                document.getElementById('temperatura').value = data['dt']["k_axial"];
+                document.getElementById('k-tran-1').value = data['dt']["k_tranversal_2"];
+                document.getElementById('k-tran-2').value = data['dt']["k_tranversal_1"];
+                document.getElementById('mensagem').value = data['dt']["title"];
+                document.getElementById('bk1').value = data['dt']["BK1"];
+                document.getElementById('bk2').value = data['dt']["BK2"];
+                document.getElementById('gk1').value = data['dt']["GK1"];
+                document.getElementById('gk2').value = data['dt']["GK2"];
+                // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+            })
         }
     }
 
