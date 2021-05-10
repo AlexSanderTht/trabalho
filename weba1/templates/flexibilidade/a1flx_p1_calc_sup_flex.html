@@ -194,8 +194,8 @@
                 data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
             }).done(function (data) {
                 document.getElementById('temperatura').value = data['dt']["k_axial"];
-                document.getElementById('k-tran-1').value = data['dt']["k_tranversal_2"];
-                document.getElementById('k-tran-2').value = data['dt']["k_tranversal_1"];
+                document.getElementById('k-tran-1').value = data['dt']["k_transversal_2"];
+                document.getElementById('k-tran-2').value = data['dt']["k_transversal_1"];
                 document.getElementById('mensagem').value = data['dt']["title"];
                 document.getElementById('bk1').value = data['dt']["BK1"];
                 document.getElementById('bk2').value = data['dt']["BK2"];
