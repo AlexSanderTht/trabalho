@@ -321,24 +321,16 @@
             console.log(dict_vao);
 
             $.ajax({
-                    type: "POST",
-                    url: "",
+                    type: "GET",
+                    url: "report",
                     dataType: 'json',
-                    data: {'dict_edit_flx':JSON.stringify({'dict_vao':dict_vao}),
-                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                    data: {'dict_edit_flx':JSON.stringify({'dict_vao':dict_vao}),},
 
-                    success: function(){
-                        //{% if result %}
-                            //let res = {{ result|safe }};
+                }).done(function (data){
 
-                            //for (r in Object.keys(res)){
-                            //    console.log(r);
-                            //    console.log(res[r]);
-                            //}
-                            console.log(Object.keys(res));
-                        //{% endif %}
-                    },
-                });
+                }
+
+            );
         }
 
     </script>

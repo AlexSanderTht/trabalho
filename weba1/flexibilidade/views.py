@@ -34,16 +34,15 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
         #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
-    @verify_user(tool='A1FlexVao')
-    def post(self, requests):
-        result_post = loads(requests.POST.get('dict_edit_flx'))['dict_vao']
-        result = task_flex_vao(result_post)
+def a1_flex_vao_rep(requests):
+    result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
+    result = task_flex_vao(result_post)
 
-        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
-                          'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos,
-                          'result': result}
+    intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
+                      'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos,
+                      'result': result}
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
+    return JsonResponse ({'dt':result})
 
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
