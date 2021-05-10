@@ -170,13 +170,6 @@
 
     <script>
 
-    function manipula_modal() {
-        console.log('modal_ajax');
-        $("#modal").modal();
-        console.log('{{ dt|safe }}');
-        document.getElementById('mensagem').value = '2';
-    }
-
     function env_vao_ajax() {
 
         let elast = document.getElementById('elasticidade').value;
@@ -185,13 +178,13 @@
         let tg = document.getElementById('tag').value;
         console.log(typeof(parseInt(elast)));
         if(elast == '' || typeof(parseInt(elast)) != 'number'){
-            alert("Insira um valor válido para elasticidade")
+            alert("Insira um valor válido para elasticidade");
             return false
         } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
-            alert("Insira um valor válido para comprimento")
+            alert("Insira um valor válido para comprimento");
             return false
         } else if(tg == ""){
-            alert("Insira um valor válido para comprimento")
+            alert("Insira um valor válido para comprimento");
             return false
         } else { // Se passou pelos erros,
             $.ajax({
@@ -200,7 +193,6 @@
                 dataType: 'json',
                 data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
             }).done(function (data) {
-                console.log(data);
                 document.getElementById('temperatura').value = data['dt']["k_axial"];
                 document.getElementById('k-tran-1').value = data['dt']["k_tranversal_2"];
                 document.getElementById('k-tran-2').value = data['dt']["k_tranversal_1"];

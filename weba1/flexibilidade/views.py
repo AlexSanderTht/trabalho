@@ -156,17 +156,6 @@ class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
         perfis = list_perfis()
         return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html', {'perf': perfis})
 
-    """
-    @verify_user(tool='A1FlexSup')
-    def post(self, requests):
-        # Recebe os dados do form do front-end
-        result = loads(requests.POST.get('dict_sup_flx'))
-        dados = A1SupFlex(float(result['elast']), float(result['comp']), result['perf'], result['tag']).calc_sup_flex()
-
-        perfis = list_perfis()
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', {'perf': perfis, 'dt': dados})
-    """
-
 
 def a1_flex_sup_rep(requests):
     """
