@@ -278,7 +278,6 @@ class A1FlexReq(View):
         list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
-
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
@@ -293,10 +292,9 @@ class A1FlexReq(View):
         # Formata o dataframe para transformar em dicionário
         df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                       'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
-        dict_req = {rw[1]: [SysFlexCtrl(rw[0]).last_status(), rw[4], rw[2], rw[3], logins[rw[3]], rw[0]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
-
+        dict_req = {rw[1]: [SysFlexCtrl(rw[0]).last_status(), rw[6], rw[2], rw[5], logins[rw[5]], rw[0], rw[3], rw[4]] for i, rw in df.iterrows() if not(isnull(rw[6]))}
+        ctrl = 0
         #ctrl = 3 - request.session['user_info']['A1FlexReq']
-        ctrl = 1
 
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os}
 
@@ -310,7 +308,6 @@ class A1FlexAtualizarReq(View):
     Input:
         View
     """
-
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
         # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
@@ -320,8 +317,11 @@ class A1FlexAtualizarReq(View):
 
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
         requisicao = tuple(loads(request.POST.get('dict_req_flx'))['dict_req'].values())
-        dict_req_flex[loads(request.POST.get('dict_req_flx'))['fun']](requisicao)
+        # upload(request.FILES.getlist('atual'))
+        if requisicao == 'Atualizar':  # Caso especial, envolve arquivos
+            upload(request.FILES.getlist('atual'))
 
+        dict_req_flex[loads(request.POST.get('dict_req_flx'))['fun']](requisicao)
         return HttpResponse('Atualizado com Sucesso!')
 
 

@@ -299,7 +299,7 @@
                                     <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
                                     <label class="custom-file-label" id="lbl_pd2">Arquivos PD2CII</label>
                                 </div><br><br>`;
-                var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req(nw_req)">Enviar Requisição</button>`;
+                var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req('Atualizar')">Enviar Requisição</button>`;
 
             } else {  // Tela do aprovador de flexibilidade
                 var select = `<div class="form-group col-12 p-0 " >
@@ -309,22 +309,22 @@
                                     </select>
                               </div>`;
                 var marcador = `<div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq1" onchange="selectedFolder(event, 'lbl_iso')"">
+                                    <input class="custom-file-input" type="file" id="arq1" readonly>
                                     <label class="custom-file-label" id="lbl_iso">Isométrico enviado</label>
                                 </div><br><br>
                                 <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
+                                    <input class="custom-file-input" type="file" id="arq2" readonly>
                                     <label class="custom-file-label" id="lbl_pd2">Arquivos enviados</label>
                                 </div><br><br>`;
-                var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req(nw_req)">Enviar Requisição</button>`;
-
+                var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req('Atualizar')">Enviar Requisição</button>`;
             }
 
             document.getElementById('muda').innerHTML = `
+                        <form role="form" action="{% url 'atualizar' %}" method="POST" enctype="multipart/form-data" id="form">
+                          {% csrf_token %}
                           <div class="row">
                             <div class="col-lg-6">
                               ${select}
-
                               <div class="row">
                                 <div class="form-group marcador col-6" id="sistema_flex">
                                     <label for="sistema">Sistema</label>
@@ -348,7 +348,8 @@
                                 </div>
                               </div>
                             </div>
-                          </div>`;
+                          </div>
+                        </form>  `;
 
                 document.getElementById('btn_holder').innerHTML = btn;
         }

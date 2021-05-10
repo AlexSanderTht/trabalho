@@ -551,6 +551,7 @@ class Flexibilidade:
             hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
         hour_per.save()
 
+
 class SysFlexCtrl:
     def __init__(self, sys_flex: TbSystemFlex):
         """
