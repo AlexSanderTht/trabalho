@@ -127,6 +127,9 @@
         let nan = '';
         var sis = {{ dict_req|safe }};
         let sistemas = Object.keys(sis);  // Lista de todos os sistemas
+        let login = '{{ log|safe }}';
+
+        console.log(sis)
 
         // Opções da datatable
         $('.tb_req thead th').each( function (){
@@ -167,13 +170,14 @@
             // Recebe do form os seguintes dados (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
             let sis_flex = document.getElementById('sistema').value;
             let rev = document.getElementById('revisao').value;
-            let isometrico = document.getElementById('arq1').value;
-            let arquivo_pd2c = document.getElementById('arq2').value;
+            let id_sys_flex = sis[`${sis_flex}_${rev}`][5];
+            let isometrico = document.getElementById('arq-iso').value;
+            let arquivo_pd2c = document.getElementById('arq-pd2').value;
             let observacao = document.getElementById('observacao').value;
             let demanda = document.getElementById('observacao').value;
             let login = document.getElementById('observacao').value;
-            let nw_req = [];
-
+            let nw_req = [id_sys_flex,];
+            console.log()
         }
 
 
@@ -191,22 +195,22 @@
 
                 for (s in sistemas) {
                     rowx += `
-                            <div class="row row-cols-5">
+                            <div class="row row-cols-5" id = "row_${sistemas[s]}">
                                 <div class="form-group marcador col-md">
                                     <label for="sistema">Sistema</label>
-                                    <input class="form-control" type="sistema" id="sistema" placeholder="${sistemas[s]}" readonly>
+                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md" >
                                     <label for="revisao">Revisão</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][2]}" readonly>
+                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sis[sistemas[s]][2]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
                                     <label for="status">Status</label>
-                                    <input class="form-control" type="status" id="status" placeholder="${sis[sistemas[s]][0]}" readonly>
+                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sis[sistemas[s]][0]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
                                     <label for="responsavel">Responsável</label>
-                                    <input class="form-control" type="responsavel" id="responsavel" placeholder="${sis[sistemas[s]][3]}" readonly>
+                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sis[sistemas[s]][3]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-2" style="margin-top:27px">
                                      <button type="button" class="btn btn-success" onclick="aceita_req('${sistemas[s]}')">Aceitar</button>
@@ -292,16 +296,17 @@
                                 </select>
                               </div>`;
                 var marcador = `<div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq1" onchange="selectedFolder(event, 'lbl_iso')"">
+                                    <input class="custom-file-input" type="file" name="arq-iso" id="arq-iso" onchange="selectedFolder(event, 'lbl_iso')">
                                     <label class="custom-file-label" id="lbl_iso">Isométricos</label>
                                 </div><br><br>
                                 <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
+                                    <input class="custom-file-input" type="file" name="arq-pd2" id="arq-pd2" onchange="selectedFolder(event, 'lbl_pd2')">
                                     <label class="custom-file-label" id="lbl_pd2">Arquivos PD2CII</label>
                                 </div><br><br>`;
                 var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req('Atualizar')">Enviar Requisição</button>`;
 
-            } else {  // Tela do aprovador de flexibilidade
+            } else {  // Tela do aprovador de flexibilidade, cria também funções para copiar texto de botão
+
                 var select = `<div class="form-group col-12 p-0 " >
                                     <select class="form-control bg-gray" id="estados" onchange="tela_req()">
                                         <option>Comentar Sistema de Requisições</option>
@@ -309,14 +314,56 @@
                                     </select>
                               </div>`;
                 var marcador = `<div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq1" readonly>
-                                    <label class="custom-file-label" id="lbl_iso">Isométrico enviado</label>
+                                    <input class="custom-file-input" type="file" name="arq-iso" id="arq-iso" onchange="selectedFolder(event, 'lbl_iso')">
+                                    <label class="custom-file-label" id="lbl_iso">Isométricos</label>
                                 </div><br><br>
                                 <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq2" readonly>
-                                    <label class="custom-file-label" id="lbl_pd2">Arquivos enviados</label>
+                                    <input class="custom-file-input" type="file" name="arq-pd2" id="arq-pd2" onchange="selectedFolder(event, 'lbl_pd2')">
+                                    <label class="custom-file-label" id="lbl_pd2">Arquivos PD2CII</label>
                                 </div><br><br>`;
+                /*
+                var marcador = `<br>
+                                <div class="custom-file marcador col-12">
+                                    <label class="label" id="lbl_pd2">Caminho dos arquivos PD2CII</label><br>
+                                    <input class="form-control" id="arq_iso" value="Selecione o Sistema e a Revisão" style="max-width: 450px" readonly>
+                                </div><br><br>
+                                <div class="custom-file marcador col-12">
+                                    <label class="label" id="lbl_pd2">Caminho dos arquivos isométricos</label>
+                                    <input class="form-control" id="arq_pd2" value="Selecione o Sistema e a Revisão" style="max-width: 450px" readonly>
+                                </div><br><br>
+                                `;
+                */
                 var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req('Atualizar')">Enviar Requisição</button>`;
+                /* Cria botão de copiar nos inputs, contudo n deu boa
+                HTML:
+
+                <form>
+                                  <div class="input-group">
+                                    <input type="text" class="form-control"
+                                        value="/path/to/foo/bar" placeholder="Some path" id="copy-input-iso">
+                                    <span class="input-group-btn">
+                                      <button class="btn btn-default" type="button" id="copy-button-iso"
+                                          data-toggle="tooltip" data-placement="button"
+                                          title="Copy to Clipboard">
+                                        Copy
+                                      </button>
+                                    </span>
+                                  </div>
+                                </form>
+                                <form>
+                                  <div class="input-group">
+                                    <input type="text" class="form-control"
+                                        value="/path/to/foo/bar" placeholder="Some path" id="copy-input-pd2">
+                                    <span class="input-group-btn">
+                                      <button class="btn btn-default" type="button" id="copy-button-pd2"
+                                          data-toggle="tooltip" data-placement="button"
+                                          title="Copy to Clipboard">
+                                        Copy
+                                      </button>
+                                    </span>
+                                  </div>
+                                </form>
+                */
             }
 
             document.getElementById('muda').innerHTML = `
@@ -351,7 +398,46 @@
                           </div>
                         </form>  `;
 
-                document.getElementById('btn_holder').innerHTML = btn;
+            document.getElementById('btn_holder').innerHTML = btn;
+
+            /* Cria botão de copiar
+            if (ctrl != 1 && document.getElementById('estados').value == 'Comentar Sistema de Requisições'){
+                let btns_ids = ['copy-button-iso','copy-button-pd2']; // Lista com os botões para cópia
+                for (btn in btns_ids){
+                    $(document).ready(function() {
+                          // Começa criando a tooltip sobre o botão.
+                          $(`#${btns_ids[btn]}`).tooltip();
+
+                          // When the copy button is clicked, select the value of the text box, attempt
+                          // to execute the copy command, and trigger event to update tooltip message
+                          // to indicate whether the text was successfully copied.
+                          $(`#${btns_ids[btn]}`).bind('click', function() {
+                            var input = document.querySelector(`#copy-input-${btns_ids[btn].split('-')[-1]}`);
+                            input.setSelectionRange(0, input.value.length + 1);
+                            try {
+                              var success = document.execCommand('copy');
+                              if (success) {
+                                $(`#${btns_ids[btn]}`).trigger('copied', ['Copiado!']);
+                              } else {
+                                $(`#${btns_ids[btn]}`).trigger('copied', ['Copiar com Ctrl-c']);
+                              }
+                            } catch (err) {
+                              $(`#${btns_ids[btn]}`).trigger('copied', ['Copiar com Ctrl-c']);
+                            }
+                          });
+
+                          // Handler for updating the tooltip message.
+                          $(`#${btns_ids[btn]}`).bind('Copiado!', function(event, message) {
+                            $(this).attr('title', message)
+                                .tooltip('fixTitle')
+                                .tooltip('show')
+                                .attr('title', "Copy to Clipboard")
+                                .tooltip('fixTitle');
+                          });
+                    });
+                }
+            }
+            */
         }
 
         muda();
