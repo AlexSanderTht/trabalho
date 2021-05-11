@@ -7,12 +7,12 @@ class DimensionamentoLira(Task):
 
     # Recebe as variáveis inseridas pelo usuário no front-end
     def __call__(self, *args, **kwargs):
-        #self.diametro = args[0]
-        #self.temperatura = args[1]
-        #self.material_tub = args[2]
-        #self.comprimento_trecho_reto = args[3]
-        #self.schedule = args[4]
-        #self.densidade_fluido = args[5]
+        self.diametro = args[0]
+        self.temperatura = args[1]
+        self.material_tub = args[2]
+        self.comprimento_trecho_reto = args[3]
+        self.schedule = args[4]
+        self.densidade_fluido = args[5]
 
         return self.run(*args, **kwargs)
 
@@ -1725,6 +1725,7 @@ class DimensionamentoLira(Task):
         return cont1, lira1, react_anc_term1, soma, adm, atrito
 
     # Corresponder os dados inputados com leitura de banco de dados
+    # Corresponder os dados inputados com leitura de banco de dados
     def corresp_codigos(self, lira1):
         if self.material_tub == "AÇO CARBONO":
             material_banco = "Aço Carbono".strip()
@@ -1904,6 +1905,8 @@ class DimensionamentoLira(Task):
 #comprimentot = 142
 #schet = "10S"
 #denst = "Líquido (1 g/cm^3)"
+
+
 
 @shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
 def task_calc_vao(self, *args, **kwargs):
