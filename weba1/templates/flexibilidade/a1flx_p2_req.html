@@ -155,7 +155,6 @@
             });
         });
 
-
         table.columns().every( function () {
             var that = this;
             $('input', this.header() ).on( 'keyup change', function () {
@@ -206,32 +205,32 @@
                 var arquivo_pd2c = document.getElementById('arq-pd2').value;
                 let observacao = document.getElementById('observacao').value;
                 let demanda = 'FLEXIBILIDADE';
-                if (!(isometrico)){
-                    isometrico = sis[`${sis_flex}_${rev}`][6];
+                if (!(isometrico) || !(arquivo_pd2c)){
+                    return alert('Os Campos de arquivo são obrigatórios')
+                } else {
+                    let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
+                    console.log(nw_req);
+                    let form = new FormData($("#form")[0]);
+                    $.ajax({
+                        type: "POST",
+                        url: "atualizar/",
+                        dataType: 'json',
+                        data: form,
+                        contentType : false,
+                        processData : false
+                    })
                 }
-                if (!(arquivo_pd2c)){
-                    arquivo_pd2c = sis[`${sis_flex}_${rev}`][7];
-                }
-                let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
-                console.log(nw_req);
-                let form = new FormData($("#form")[0]);
-                $.ajax({
-                    type: "POST",
-                    url: "atualizar/",
-                    dataType: 'json',
-                    data: form,
-                    contentType : false,
-                    processData : false
-                })
 
+            } else {
+                return alert('Sistema não encontrado, revise os campos "Sistema" e "revisão"')
             }
         }
 
         function muda_rev() {  // Função que altera a revisão do intup ao lado do sistema depois do sistema ter sido preenchido
-            let sys = document.getElementById('sistema').value;
-            if (sis_last_rev[sys]){ document.getElementById('revisao').value = sis_last_rev[sys] }
+            var sys = sis_last_rev[document.getElementById('sistema').value];
+            if (!(sys)){ sys = 'Revisão não encontrada' }
+            document.getElementById('revisao').value = sys;
         }
-
 
         // Função que muda a tela de requisição
         function tela_req(){
