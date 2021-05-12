@@ -26,7 +26,7 @@ from weba1.settings import host_intra, password_intra, user_intra
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexVao')
     def get(self, requests):
-        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
+        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch, 'material': A1Vao.lista_materiais,
                         'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos}
         #if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
         return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
@@ -41,8 +41,13 @@ def a1_flex_vao_rep(requests):
     intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
                       'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos,
                       'result': result}
-
-    return JsonResponse ({'dt':result})
+    if type(result) == str:
+        resposta= result
+        result = None
+    else:
+        resposta= "Calculo concluido com sucesso!"
+        
+    return JsonResponse({'dt': result, 'resposta': resposta})
 
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
