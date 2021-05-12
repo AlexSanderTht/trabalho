@@ -191,7 +191,7 @@
                 url: "atualizar/",
                 dataType: 'json',
                 data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'finaliza_sis'}),
-                       'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                       'csrfmiddlewaretoken': '{{ csrf_token|safe }}'},
             });
 
         }
@@ -229,7 +229,7 @@
 
         function muda_rev() {  // Função que altera a revisão do intup ao lado do sistema depois do sistema ter sido preenchido
             let sys = document.getElementById('sistema').value;
-            console.log(sys);
+            if (sis_last_rev[sys]){ document.getElementById('revisao').value = sis_last_rev[sys] }
         }
 
 

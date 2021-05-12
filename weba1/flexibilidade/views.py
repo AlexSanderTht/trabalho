@@ -298,7 +298,7 @@ class A1FlexReq(View):
             dict_req = {f'{rw[1]}_{rw[2]}': [SysFlexCtrl(rw[0]).last_status(), rw[6], rw[2], rw[5], logins[rw[5]], rw[0], rw[3], rw[4]] for i, rw in df.iterrows() if not(isnull(rw[6]))}
             last_rev = {rw[1]: max(r for r in df['rev_sys_flex'][df['nome_sys_flex'] == rw[1]]) for i, rw in df.iterrows()}
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
-            plan, header, dict_req, last_rev = [], [], {}
+            plan, header, dict_req, last_rev = [], [], {}, {}
 
         ctrl = 1
         #ctrl = 3 - request.session['user_info']['A1FlexReq']
