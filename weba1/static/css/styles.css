@@ -427,7 +427,7 @@ svg {
 }
 
 table {
-  border-collapse: collapse;
+  ;
 }
 
 caption {
@@ -1902,7 +1902,8 @@ pre code {
 .table td {
   padding: 0.75rem;
   vertical-align: top;
-  border-top: 1px solid #dee2e6;
+  border-top: 3px solid #dee2e6;
+  
 }
 .table thead th {
   vertical-align: bottom;
@@ -1915,10 +1916,11 @@ pre code {
 .table-sm th,
 .table-sm td {
   padding: 0.3rem;
+  border: 2px solid #000;
 }
 
 .table-bordered {
-  border: 1px solid #dee2e6;
+  border: 2px solid #dee2e6;
 }
 .table-bordered th,
 .table-bordered td {
