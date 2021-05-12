@@ -542,7 +542,7 @@
                 color: '#f2f2f2'
               },
               ticks: {
-                fontFamily: "Poppins",
+                fontFamily: "tahoma",
                 fontSize: 12
               }
             }],
@@ -552,7 +552,7 @@
                 maxTicksLimit: 5,
                 stepSize: 50,
                 max: 150,
-                fontFamily: "Poppins",
+                fontFamily: "tahoma",
                 fontSize: 12
               },
               gridLines: {
@@ -674,7 +674,7 @@
 
           },
           tooltips: {
-            titleFontFamily: "Poppins",
+            titleFontFamily: "tahoma",
             xPadding: 15,
             yPadding: 10,
             caretPadding: 0,
@@ -1062,7 +1062,7 @@
     //doughut chart
     var ctx = document.getElementById("doughutChart");
     if (ctx) {
-      ctx.height = 150;
+      ctx.height = 200;
       var myChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
@@ -1089,7 +1089,7 @@
           legend: {
             position: 'top',
             labels: {
-              fontFamily: 'Poppins'
+              fontFamily: 'tahoma'
             }
 
           },
