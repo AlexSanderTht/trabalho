@@ -299,7 +299,7 @@ class A1FlexReq(View):
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
             plan, header, dict_req = [], [], {}
 
-        ctrl = 0
+        ctrl = 1
         #ctrl = 3 - request.session['user_info']['A1FlexReq']
         login = request.session['user_info']['username']
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login}
@@ -319,19 +319,19 @@ class A1FlexAtualizarReq(View):
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
         # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
-        os = request.session.get('os')
+        os = str(request.session.get('os'))
         dict_req = request.session.get('dict_req')
         dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
-                         'Finalizar': PendFlex(os).request_flex_final, 'finaliza_proj': PendFlex(os).tub_pend_ok}
+                         'Finalizar': PendFlex(os).request_flex_final, 'finaliza_sis': PendFlex(os).tub_pend_ok}
 
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
         if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
-            sis = [request.POST.get(key) for key in ['sistema', 'revisao']]
+            sis = [str(request.POST.get(key)) for key in ['sistema', 'revisao']]
             req = [dict_req[f'{sis[0]}_{sis[1]}'][5]]  # Cria lista de requisição iniciando com o id do sistema de flex
-            base_flex = r'P:\APL\FLEX\SISTEMA_REQ'  # Caminho base dos sistemas de requisição
+            base_flex = 'P:/APL/FLEX/SISTEMA_REQ'  # Caminho base dos sistemas de requisição
             for tp in ['arq-iso', 'arq-pd2']:  # Para cada tipo de arquivo enviado
                 arq = upload(request.FILES.getlist(tp))  # Recebe o arquivo do formulário na requisição AJAX
-                dest_arq = ospath.join(base_flex, str(os), str(req[0]), tp.split('-')[1].upper(), ospath.basename(arq))
+                dest_arq = f'{base_flex}/OS_{os}/Sistema_{req[0]}/Rev_{sis[1]}/{tp.split("-")[1].upper()}/{ospath.basename(arq)}'
                 copy_arq(arq, dest_arq)  # Copia o arquivo das pasta tempo ao arquivo de destino
                 req.append(dest_arq)  # Acrescenta à lista de requisição os arquivos ISO e PD2
 
@@ -339,8 +339,9 @@ class A1FlexAtualizarReq(View):
             requisicao = 'Atualizar'
             req.append('FLEXIBILIDADE')  # Acrescenta à lista de requisição o propósito dessa requisição
         else:
-            req = loads(request.POST.get('dict_req_flx'))['list_req']
-            requisicao = req['tipo_req']
+            dict_ajax = loads(request.POST.get('dict_req_flx'))
+            req = dict_ajax['list_req']
+            requisicao = dict_ajax['tipo_req']
 
         req.append(request.session['user_info']['username'])
         dict_req_flex[requisicao](tuple(req))

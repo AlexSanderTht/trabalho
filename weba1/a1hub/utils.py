@@ -1,5 +1,5 @@
 from os import path as ospath, listdir, mkdir, makedirs
-from shutil import copy
+from shutil import copy as copy_file
 from tempfile import NamedTemporaryFile
 import zipfile
 from celery import shared_task, Task
@@ -111,7 +111,7 @@ def copy_arq(origin, dest):
     if not(ospath.exists(ospath.dirname(dest))):  # Se o destino não existe, no caso de arquivo novo
         makedirs(ospath.dirname(dest))
 
-    copy(origin, dest)
+    copy_file(origin, dest)
 
 
 def get_tool_db(tool_name, csv=False, full=True):

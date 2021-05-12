@@ -754,7 +754,7 @@ class PendFlex:
         isomentro = str() path para o isometrico
         arquivo_pd2c = str() path para o arquivo
         observacao = str() comentário feito para liberar o sistema de flexibilidade
-        demanda =  'TUBULAÇÃO' ou 'FLEXIBILIDADE' ou 'SUPORTAÇÃO' ou 'EQUIPAMENTOS' ou 'CLIENTE'
+        demanda = 'TUBULAÇÃO' ou 'FLEXIBILIDADE' ou 'SUPORTAÇÃO' ou 'EQUIPAMENTOS' ou 'CLIENTE'
         logint = id do ldap -> nome.sobrenome
         @param login: str() login do usuário => 'nome.sobrenome'
         @return: retorna uma string com a informação da inserção.
