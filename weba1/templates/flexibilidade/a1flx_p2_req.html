@@ -128,8 +128,9 @@
         var sis = {{ dict_req|safe }};
         let sistemas = Object.keys(sis);  // Lista de todos os sistemas
         let login = '{{ log|safe }}';
+        let num_os = {{ os|safe }};
 
-        console.log(sis)
+        console.log(sis);
 
         // Opções da datatable
         $('.tb_req thead th').each( function (){
@@ -171,7 +172,7 @@
             let sis_flex = document.getElementById('sistema').value;
             let rev = document.getElementById('revisao').value;
             let id_sys_flex = sis[`${sis_flex}_${rev}`][5];
-            if (id_sys_flex){
+            if (id_sys_flex){  // Se existe ID para aquele sistema de flexibilidade
                 var isometrico = document.getElementById('arq-iso').value;
                 var arquivo_pd2c = document.getElementById('arq-pd2').value;
                 let observacao = document.getElementById('observacao').value;
@@ -184,10 +185,17 @@
                 }
                 let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
                 console.log(nw_req)
-            }
-            let form = new FormData($("#form")[0]);
-            console.log(form);
+                let form = new FormData($("#form")[0]);
+                $.ajax({
+                    type: "POST",
+                    url: "atualizar/",
+                    dataType: 'json',
+                    data: form,
+                    contentType : false,
+                    processData : false
+                })
 
+            }
         }
 
 
@@ -401,7 +409,7 @@
                               <div class="row">
                                 <div class="form-group marcador col-12">
                                   <label for="mensagem">Observações</label>
-                                  <textarea class="form-control" id="observacao" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                                  <textarea class="form-control" name="observacao" id="observacao" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
                                 </div>
                               </div>
                             </div>

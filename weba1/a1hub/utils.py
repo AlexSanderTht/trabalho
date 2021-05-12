@@ -1,4 +1,5 @@
-from os import path as ospath, listdir, mkdir
+from os import path as ospath, listdir, mkdir, makedirs
+from shutil import copy
 from tempfile import NamedTemporaryFile
 import zipfile
 from celery import shared_task, Task
@@ -97,6 +98,22 @@ def zip_path(tmp):
     return zip_file
 
 
+def copy_arq(origin, dest):
+    """
+    Função que move arquivos da origem ao destino especificado, criando pastas intermediarias
+    Input:
+        origin: str
+            Caminho de origem do arquivo em questão
+        dest: str
+            Destino do arquivo
+    Returns: None, uma vez que a função requerente já sabe o destino
+    """
+    if not(ospath.exists(ospath.dirname(dest))):  # Se o destino não existe, no caso de arquivo novo
+        makedirs(ospath.dirname(dest))
+
+    copy(origin, dest)
+
+
 def get_tool_db(tool_name, csv=False, full=True):
     if full:
         query = TbErrors.objects.filter(document_id__report_id__register_id__tool_id__tool_name=tool_name)
@@ -167,8 +184,10 @@ def get_tool_access(**kwargs):
         models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'],
                                    defaults={'tb_per_name':kwargs['display_name'],
                                              'tb_per_initials':kwargs['initials']})
-        cad_tool_access([kwargs['username']], ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList',
-                                                'A1Tip', 'ConvertDocs'], 3)
+        basic_tools = ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList', 'A1Tip', 'ConvertDocs',
+                       'A1FlexRemoverSistema', 'A1FlexMostrarModelo3D', 'A1FlexDetalhesSistema',
+                       'A1FlexPesquisarSuportes', 'A1FlexPesquisarLinhas', 'A1FlexPesquisarSistemas']
+        cad_tool_access([kwargs['username']], basic_tools, 3)
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name
