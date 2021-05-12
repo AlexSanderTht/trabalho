@@ -53,7 +53,7 @@
                     <tr id = "header">
                         {% if header %}
                             {% for h in header %}
-                                <th scope="col" style="text-align: center">{{ h }}</th>
+                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                             {% endfor %}
                         {% endif %}
                     </tr>
@@ -73,7 +73,7 @@
                     <tr id = "footer">
                         {% if header %}
                             {% for h in header %}
-                                <th scope="col" style="text-align: center">{{ h }}</th>
+                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                             {% endfor %}
                         {% endif %}
                     </tr>
