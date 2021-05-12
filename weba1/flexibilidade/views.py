@@ -8,6 +8,7 @@ from django.http import HttpResponse
 from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
+from a1hub.models import TbServiceOrder
 from .utils import Flexibilidade, PendFlex, SysFlexCtrl
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
@@ -18,8 +19,10 @@ from pyodbc import connect
 from json import loads
 from math import isnan
 from datetime import datetime
+from os import path as ospath
 from flexibilidade.a1flex_a1vao import A1Vao
 from weba1.settings import host_intra, password_intra, user_intra
+from a1hub.utils import copy_arq
 
 
 # PROPOSTA 01
@@ -198,14 +201,9 @@ class A1FlexSisOs(View):
     """
     @verify_user(tool='A1FlexCtrl')
     def get(self, request):
-        con = connect(
-            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
-        cursor = con.cursor()
-        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
-                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
-        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
+        # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
+        list_os = [TbServiceOrder.objects.get(tb_so_id=dict_os['tb_sf_id_so']).tb_so_num for dict_os in TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
-
 
     @verify_user(tool='A1FlexCtrl')
     def post(self, request):
@@ -215,7 +213,7 @@ class A1FlexSisOs(View):
         all_login = Flexibilidade(num_os).get_list_person_flex(True)
         logins = {log[0]: log[1] for i, log in all_login.iterrows()}
 
-        if not(df.empty):  # Se o dataframe não estive vazio
+        if not(df.empty):  # Se o dataframe não estiver vazio
             # Cria a lista da equipe de flexibilidade, para controle das colunas
             flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
             ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
@@ -267,6 +265,9 @@ class A1FlexEditar(View):
 
 
 class A1FlexReq(View):
+    """
+    Página para criação de requisições ao setor de flexibilidade
+    """
 
     @verify_user(tool='A1FlexCtrl')
     def get(self, request):
@@ -278,27 +279,34 @@ class A1FlexReq(View):
         list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
-
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências
-        all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
-        logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
 
-        # Cria uma lista em forma de planilha iterável no HTML do front-end
-        plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
-        header = df.columns.to_list()  # Cria uma variável com a header da tabela
+        if not (df.empty):  # Se o dataframe não estiver vazio
+            all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
+            logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
 
-        # Formata o dataframe para transformar em dicionário
-        df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
-                      'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
-        dict_req = {rw[1]: [SysFlexCtrl(rw[0]).last_status(), rw[4], rw[2], rw[3], logins[rw[3]], rw[0]] for i, rw in df.iterrows() if not(isnull(rw[4]))}
+            # Cria uma lista em forma de planilha iterável no HTML do front-end
+            plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
+            header = df.columns.to_list()  # Cria uma variável com a header da tabela
 
-        #ctrl = 3 - request.session['user_info']['A1FlexReq']
+            # Formata o dataframe para transformar em dicionário
+            df = df.drop(['id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
+                          'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
+            dict_req = {f'{rw[1]}_{rw[2]}': [SysFlexCtrl(rw[0]).last_status(), rw[6], rw[2], rw[5], logins[rw[5]], rw[0], rw[3], rw[4]] for i, rw in df.iterrows() if not(isnull(rw[6]))}
+            last_rev = {rw[1]: max(r for r in df['rev_sys_flex'][df['nome_sys_flex'] == rw[1]]) for i, rw in df.iterrows()}
+        else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
+            plan, header, dict_req, last_rev = [], [], {}
+
         ctrl = 1
-
-        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os}
+        #ctrl = 3 - request.session['user_info']['A1FlexReq']
+        login = request.session['user_info']['username']
+        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
+                 'last_rev': last_rev}
+        request.session['dict_req'] = dict_req  # Salva o dicionário de requisições na sessão
+        request.session['os'] = num_os  # Salva o numero da OS na sessão
 
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
@@ -310,18 +318,35 @@ class A1FlexAtualizarReq(View):
     Input:
         View
     """
-
     @verify_user(tool='A1FlexAtualizar')
     def post(self, request):
         # Carrega a OS e cria um dicionário com as requisição de flexibilidade em forma de métodos
-        os = loads(request.POST.get('dict_req_flx'))['num_os']
+        os = str(request.session.get('os'))
+        dict_req = request.session.get('dict_req')
         dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
-                         'Finalizar': PendFlex(os).request_flex_final, 'finaliza_proj': PendFlex(os).tub_pend_ok}
+                         'Finalizar': PendFlex(os).request_flex_final, 'finaliza_sis': PendFlex(os).tub_pend_ok}
 
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
-        requisicao = tuple(loads(request.POST.get('dict_req_flx'))['dict_req'].values())
-        dict_req_flex[loads(request.POST.get('dict_req_flx'))['fun']](requisicao)
+        if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
+            sis = [str(request.POST.get(key)) for key in ['sistema', 'revisao']]
+            req = [dict_req[f'{sis[0]}_{sis[1]}'][5]]  # Cria lista de requisição iniciando com o id do sistema de flex
+            base_flex = 'P:/APL/FLEX/SISTEMA_REQ'  # Caminho base dos sistemas de requisição
+            for tp in ['arq-iso', 'arq-pd2']:  # Para cada tipo de arquivo enviado
+                arq = upload(request.FILES.getlist(tp))  # Recebe o arquivo do formulário na requisição AJAX
+                dest_arq = f'{base_flex}/OS_{os}/Sistema_{req[0]}/Rev_{sis[1]}/{tp.split("-")[1].upper()}/{ospath.basename(arq)}'
+                copy_arq(arq, dest_arq)  # Copia o arquivo das pasta tempo ao arquivo de destino
+                req.append(dest_arq)  # Acrescenta à lista de requisição os arquivos ISO e PD2
 
+            req.append(request.POST.get('observacao'))  # Anexa o campo observação à requisição de flexibilidade
+            requisicao = 'Atualizar'
+            req.append('FLEXIBILIDADE')  # Acrescenta à lista de requisição o propósito dessa requisição
+        else:
+            dict_ajax = loads(request.POST.get('dict_req_flx'))
+            req = dict_ajax['list_req']
+            requisicao = dict_ajax['tipo_req']
+
+        req.append(request.session['user_info']['username'])
+        dict_req_flex[requisicao](tuple(req))
         return HttpResponse('Atualizado com Sucesso!')
 
 

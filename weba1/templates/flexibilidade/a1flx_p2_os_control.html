@@ -42,8 +42,9 @@
                     <h2 for="item">  Selecione o Projeto (OS): </h2>
                     <br>
                     <select onchange="this.form.submit()" type="submit" id="num_os" name="os" class="form-control" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
+                            <option value="selecione">Selecione</option>
                         {% for num_os in list_os %}
-                            <option value={{ num_os }} >{{ num_os }}</option>
+                            <option value={{ num_os }}>{{ num_os }}</option>
                         {% endfor %}
                     </select>
                     <br>

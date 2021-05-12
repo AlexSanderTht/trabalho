@@ -551,6 +551,7 @@ class Flexibilidade:
             hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
         hour_per.save()
 
+
 class SysFlexCtrl:
     def __init__(self, sys_flex: TbSystemFlex):
         """
@@ -753,7 +754,7 @@ class PendFlex:
         isomentro = str() path para o isometrico
         arquivo_pd2c = str() path para o arquivo
         observacao = str() comentário feito para liberar o sistema de flexibilidade
-        demanda =  'TUBULAÇÃO' ou 'FLEXIBILIDADE' ou 'SUPORTAÇÃO' ou 'EQUIPAMENTOS' ou 'CLIENTE'
+        demanda = 'TUBULAÇÃO' ou 'FLEXIBILIDADE' ou 'SUPORTAÇÃO' ou 'EQUIPAMENTOS' ou 'CLIENTE'
         logint = id do ldap -> nome.sobrenome
         @param login: str() login do usuário => 'nome.sobrenome'
         @return: retorna uma string com a informação da inserção.

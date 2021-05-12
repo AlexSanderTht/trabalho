@@ -6,6 +6,7 @@ from weba1.settings import host_hub, password_hub, user_hub
 class A1SupFlex(Task):
 
     def __init__(self, *args, **kwargs):
+        #args = args[0]
         self.comprimento = args[0]
         self.escolhido = args[1]
         self.tag_suporte = args[2]
@@ -76,4 +77,5 @@ class A1SupFlex(Task):
 
         return {'k_axial': ka, 'k_transversal_1': k1, 'k_transversal_2': k2, 'BK1': bk1, 'BK2': bk2, 'GK1': gk1, 'GK2':
                 gk2, 'title': job_title, 'perfil_esc': perfil_escolhido}
+
 
