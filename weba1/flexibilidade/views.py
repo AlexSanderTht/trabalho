@@ -340,12 +340,12 @@ class A1FlexAtualizarReq(View):
             req.append(request.POST.get('observacao'))  # Anexa o campo observação à requisição de flexibilidade
             requisicao = 'Atualizar'
             req.append('FLEXIBILIDADE')  # Acrescenta à lista de requisição o propósito dessa requisição
+            req.append(request.session['user_info']['username'])
         else:
             dict_ajax = loads(request.POST.get('dict_req_flx'))
             req = dict_ajax['list_req']
             requisicao = dict_ajax['tipo_req']
 
-        req.append(request.session['user_info']['username'])
         dict_req_flex[requisicao](tuple(req))
         return HttpResponse('Atualizado com Sucesso!')
 
