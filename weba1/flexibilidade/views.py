@@ -62,7 +62,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         user_info = requests.session['user_info']
         #if user_info[2] in ('sea', 'gestores', 'flex'):
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html', {'dados_input': self.dict_input})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
 
         #return HttpResponse('Sem permissão para utilizar essa ferramenta')
 

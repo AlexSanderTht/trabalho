@@ -62,25 +62,37 @@
                     <!-- linha 2-->
                     <div class="form-group col-12">
                           <label for="diametro">Material</label>
-                        <select class="form-control bg-gray" id="diametro" >
-                            <option>AÇO CARBONO</option>
-                            <option>AÇO INOX (304, 305, 316, 317, 321, 347, 348)</option>
-                            <option>AÇO INOX (309, 310, 315, XM-19)</option>
-                            <option>TITÂNIO</option>
+                        <select class="form-control bg-gray" id="material" >
+                            {% for i in materiais %}
+                            <option>{{ i }}</option>
+                            {% endfor %}
                         </select>
                     </div>
                     <!-- linha 3-->
+                      <div class="form-group col-12">
+                          <label for="diametro">Fluido</label>
+                        <select class="form-control bg-gray" id="material" >
+                            {% for i in fluidos %}
+                            <option>{{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                      <!-- linha 3-->
                     <div class="form-group col-12">
                           <label for="diametro">NPS</label>
-                        <select class="form-control bg-gray" id="diametro" readonly>
-                            <option>10</option>
+                        <select class="form-control bg-gray" id="diametro">
+                            {% for i in diametros %}
+                            <option>{{ i }}</option>
+                            {% endfor %}
                         </select>
                     </div>
                     <!-- linha 4-->
                     <div class="form-group col-12">
                           <label for="sch">SCH</label>
-                        <select class="form-control bg-gray" id="sch" readonly>
-                            <option>20</option>
+                        <select class="form-control bg-gray" id="sch" >
+                            {% for i in schs %}
+                            <option>{{ i }}</option>
+                            {% endfor %}
                         </select>
                     </div>
                     <!-- linha 5-->
@@ -175,4 +187,43 @@
     <br>
   </div>
 </div>  
+    function env_vao_ajax() {
+
+        let elast = document.getElementById('elasticidade').value;
+        let comp = document.getElementById('comprimento').value;
+        let perf = document.getElementById('perfil').value;
+        let tg = document.getElementById('tag').value;
+        console.log(typeof(parseInt(elast)));
+        if(elast == '' || typeof(parseInt(elast)) != 'number'){
+            alert("Insira um valor válido para elasticidade");
+            return false
+        } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
+            alert("Insira um valor válido para comprimento");
+            return false
+        } else if(tg == ""){
+            alert("Insira um valor válido para comprimento");
+            return false
+        } else { // Se passou pelos erros,
+            $.ajax({
+                type: "GET",
+                url: "report",
+                dataType: 'json',
+                data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
+            }).done(function (data) {
+                document.getElementById('temperatura').value = data['dt']["k_axial"];
+                document.getElementById('k-tran-1').value = data['dt']["k_transversal_2"];
+                document.getElementById('k-tran-2').value = data['dt']["k_transversal_1"];
+                document.getElementById('mensagem').value = data['dt']["title"];
+                document.getElementById('bk1').value = data['dt']["BK1"];
+                document.getElementById('bk2').value = data['dt']["BK2"];
+                document.getElementById('gk1').value = data['dt']["GK1"];
+                document.getElementById('gk2').value = data['dt']["GK2"];
+                // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+            })
+        }
+    }
+
+
+    </script>
+
 {% endblock %}
