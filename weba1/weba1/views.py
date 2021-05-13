@@ -75,6 +75,9 @@ class Test(View):
         #p.import_sys_flex()
         #p.insert_pipe_flex()
         #list = flex.get_list_status()
+        a = Flexibilidade(2121)
+        df = a.get_list_pipe()
+
         args = list()
         args.append(2)
         args.append('W 360 x 57,8 kg/m')
