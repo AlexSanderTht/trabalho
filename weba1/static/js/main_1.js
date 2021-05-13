@@ -334,7 +334,7 @@
     // Percent Chart
     var ctx = document.getElementById("percent-chart");
     if (ctx) {
-      ctx.height = 280;
+      ctx.height = 480;
       var myChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
@@ -1109,7 +1109,7 @@
     //pie chart
     var ctx = document.getElementById("pieChart");
     if (ctx) {
-      ctx.height = 200;
+      ctx.height = 400;
       var myChart = new Chart(ctx, {
         type: 'pie',
         data: {

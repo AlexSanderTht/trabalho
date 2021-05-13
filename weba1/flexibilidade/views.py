@@ -373,9 +373,16 @@ class A1FlexAtualizarReq(View):
 
 
 class A1FlexDash(View):
+
     @verify_user(tool='A1FlexDash')
     def get(self, request):
-        num_os = 2121  # Unico item recebido da tela get
+        # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
+        list_os = [TbServiceOrder.objects.get(tb_so_id=dict_os['tb_sf_id_so']).tb_so_num for dict_os in TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
+        return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
+
+    @verify_user(tool='A1FlexDash')
+    def post(self, request):
+        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
         df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências
         all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
         logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e

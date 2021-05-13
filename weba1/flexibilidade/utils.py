@@ -998,6 +998,49 @@ class PendFlex:
                     plf.tb_pdf_log_id_per_solver = person
                     plf.save()
 
+
+class DashBoardsFlex:
+    """
+    Essa classe contém métodos que retornam os dados necessários para gerar os dashboards de flexibilidade
+    """
+
+    def __init__(self, num_os):
+        """
+        A classe se inicia com o número da OS enviado pelo usuário no front-end
+        """
+        self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
+
+    def flex_dash_tables(self):
+        """
+        Função responsável por criar as tabelas de flexibilidade que serão lidas pelo front-end
+        """
+
+        pass
+
+    def flex_dash_linhas(self):
+        """
+        Função que retorna os status por linha
+        """
+        pass
+
+    def flex_dash_revs(self):
+        """
+        Função que retorna a quantidade de linhas por revisão
+        """
+        pass
+
+    def flex_dash_status(self):
+        """
+        Função que
+        """
+        pass
+
+    def flex_dash_prog(self):
+        """
+        Método que calcula o progresso de avanço da flexibilidade
+        """
+        pass
+
 class PigFlex:
 
     def __init__(self, path, num_os):
