@@ -150,7 +150,7 @@
                                     
                                       <div class="col-sm-2" >
                                         
-                                          <label >H</label>
+                                          <label for ="altura" >H</label>
                                           <input type="text" required class="form-control" name="key1">
                                         
                                       </div> 
@@ -173,7 +173,7 @@
                 <div class="col-12">
                   <div align="right">
                     <div class="btncalc">
-                      <button type="button" class="efeito efeito-1">Calcular Lira</button>
+                      <button onclick="env_lira_ajax()" type="button" class="efeito efeito-1" data-toggle="modal" data-target="#modal" style="margin-left: 70%;">Calcular Lira </button>
                     </div> 
                   </div>
               </div>
@@ -186,16 +186,24 @@
     </div>
     <br>
   </div>
-</div>  
-    function env_vao_ajax() {
+</div>
 
-        let elast = document.getElementById('elasticidade').value;
+<script>
+    function env_lira_ajax() {
+
+        let temp = document.getElementById('temperatura').value;
         let comp = document.getElementById('comprimento').value;
-        let perf = document.getElementById('perfil').value;
-        let tg = document.getElementById('tag').value;
+        let vao = document.getElementById('suportes').value;
+        let numero = document.getElementById('apoio').value;
+        let vao = document.getElementById('suportes').value;
+        let carga = document.getElementById('carga apoio').value;
+        let anc = document.getElementById('carga ancoragem').value;
+        let W = document.getElementById('apoio').value;
+        let H = document.getElementById('apoio').value;
+        let L = document.getElementById('apoio').value;
         console.log(typeof(parseInt(elast)));
-        if(elast == '' || typeof(parseInt(elast)) != 'number'){
-            alert("Insira um valor válido para elasticidade");
+        if(elast == '' || typeof(parseInt(temp)) != 'number'){
+            alert("Insira um valor válido para temperatura");
             return false
         } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
             alert("Insira um valor válido para comprimento");
@@ -224,6 +232,6 @@
     }
 
 
-    </script>
+</script>
 
 {% endblock %}
