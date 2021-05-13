@@ -47,39 +47,6 @@
               </div>
               <div id="muda"></div>
 
-              <table id = "tb_req" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
-                <!-- style="width: 100%"> -->
-                <thead class="thead-light">
-                    <tr id = "header">
-                        {% if header %}
-                            {% for h in header %}
-                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                            {% endfor %}
-                        {% endif %}
-                    </tr>
-                </thead>
-                <tbody id = "dados">
-                    {% if sis %}
-                        {% for rw in sis %}
-                            <tr>
-                                {% for dt in rw %}
-                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
-                                {% endfor %}
-                            </tr>
-                        {% endfor %}
-                    {% endif %}
-                </tbody>
-                <tfoot class="thead-light">
-                    <tr id = "footer">
-                        {% if header %}
-                            {% for h in header %}
-                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                            {% endfor %}
-                        {% endif %}
-                    </tr>
-                </tfoot>
-              </table>
-
               <div class="col-12">
                 <div>
                   <div class="btncalc" id = "btn_holder"></div>
@@ -302,7 +269,39 @@
                       </div>
                       <br><br>
                     </div>
-                </div>`;
+                </div>
+
+                <table id = "tb_req" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable">
+                    <thead class="thead-light">
+                        <tr id = "header">
+                            {% if header %}
+                                {% for h in header %}
+                                    <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                {% endfor %}
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody id = "dados">
+                        {% if sis %}
+                            {% for rw in sis %}
+                                <tr>
+                                    {% for dt in rw %}
+                                        <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                    <tfoot class="thead-light">
+                        <tr id = "footer">
+                            {% if header %}
+                                {% for h in header %}
+                                    <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                {% endfor %}
+                            {% endif %}
+                        </tr>
+                    </tfoot>
+                </table>`;
 
             document.getElementById('btn_holder').innerHTML = '';
 
@@ -357,7 +356,38 @@
                               </div>
                             </div>
                           </div>
-                        </form>  `;
+                        </form>
+                        <table id = "tb_req" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable">
+                            <thead class="thead-light">
+                                <tr id = "header">
+                                    {% if header_pipe %}
+                                        {% for h in header_pipe %}
+                                            <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody id = "dados">
+                                {% if plan_pipe %}
+                                    {% for rw in plan_pipe %}
+                                        <tr>
+                                            {% for dt in rw %}
+                                                <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                {% endif %}
+                            </tbody>
+                            <tfoot class="thead-light">
+                                <tr id = "footer">
+                                    {% if header_pipe %}
+                                        {% for h in header_pipe %}
+                                            <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tr>
+                            </tfoot>
+                        </table>`;
 
                 document.getElementById('btn_holder').innerHTML = btn;
 

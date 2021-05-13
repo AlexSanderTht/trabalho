@@ -282,11 +282,21 @@ class A1FlexReq(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+
+        ctrl = 1
+        # ctrl = 3 - request.session['user_info']['A1FlexReq']
         df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
         #weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
         # weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
+        df_pipe = Flexibilidade(num_os).get_list_pipe()
 
-        if not (df.empty):  # Se o dataframe não estiver vazio
+        if not(df.empty) and not(df_pipe.empty):  # Se o dataframe não estiver vazio
+            # Cria tabela de pipes para envio de requisições da flexibilidade
+            df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
+            plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
+            header_pipe = df_pipe.columns.to_list()
+            last_rev = {rw[0]: rw[9] for i, rw in df_pipe.iterrows()}
+
             all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
             logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
 
@@ -298,15 +308,13 @@ class A1FlexReq(View):
             df = df.drop(['id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                           'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
             dict_req = {f'{rw[1]}_{rw[2]}': [SysFlexCtrl(rw[0]).last_status(), rw[6], rw[2], rw[5], logins[rw[5]], rw[0], rw[3], rw[4]] for i, rw in df.iterrows() if not(isnull(rw[6]))}
-            last_rev = {rw[1]: max(r for r in df['rev_sys_flex'][df['nome_sys_flex'] == rw[1]]) for i, rw in df.iterrows()}
-        else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
-            plan, header, dict_req, last_rev = [], [], {}, {}
 
-        ctrl = 1
-        #ctrl = 3 - request.session['user_info']['A1FlexReq']
+        else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
+            plan, header, plan_pipe, header_pipe, dict_req, last_rev = [], [], [], [], {}, {}
+
         login = request.session['user_info']['username']
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
-                 'last_rev': last_rev}
+                 'last_rev': last_rev, 'plan_pipe': plan_pipe, 'header_pipe': header_pipe}
         request.session['dict_req'] = dict_req  # Salva o dicionário de requisições na sessão
         request.session['os'] = num_os  # Salva o numero da OS na sessão
 
