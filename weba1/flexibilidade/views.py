@@ -300,7 +300,7 @@ class A1FlexReq(View):
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
             plan, header, dict_req, last_rev = [], [], {}, {}
 
-        ctrl = 1
+        ctrl = 0
         #ctrl = 3 - request.session['user_info']['A1FlexReq']
         login = request.session['user_info']['username']
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,

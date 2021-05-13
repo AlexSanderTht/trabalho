@@ -166,7 +166,6 @@
 
         // Funções de envio de informações ao back-end por ajax
         function act_rej_req(idd, act){  // Função para o profissional de flexibilidade
-            console.log(`Aceitar e Apagar ${idd}`);
             let comentario = `O sistema de flexibilidade ${idd.split('_')[0]} foi ${act} por ${login}`;
             let list_req = [sis[idd][5], comentario, act, login];
 
@@ -178,20 +177,28 @@
                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
             });
 
+            document.getElementById(`row_${idd}`).remove()
+
         }
 
         function finaliza_sis(idd){
-            console.log(`Finalizar sistema de flexibilidade ${idd}`);
+            console.log(document.getElementById(`check_${idd}`).value);
 
-            let list_req = [sis[idd][5], login]; // (id_sys_flex, login)
+            if (document.getElementById(`check_${idd}`).value == 'on') {
+                let list_req = [sis[idd][5], login]; // (id_sys_flex, login)
 
-            $.ajax({
-                type: "POST",
-                url: "atualizar/",
-                dataType: 'json',
-                data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'finaliza_sis'}),
-                       'csrfmiddlewaretoken': '{{ csrf_token|safe }}'},
-            });
+                $.ajax({
+                    type: "POST",
+                    url: "atualizar/",
+                    dataType: 'json',
+                    data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'finaliza_sis'}),
+                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}'},
+                });
+
+                document.getElementById(`row_${idd}`).remove();  // Descarta a linha aprovada
+            } else {
+                alert('Se os comentários não foram atendidos, entre em contato com a Flexibilidade ou Revise o sistema')
+            }
 
         }
 
@@ -210,7 +217,6 @@
                         return alert('Os Campos de arquivo são obrigatórios')
                     } else {
                         let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
-                        console.log(nw_req);
                         let form = new FormData($("#form")[0]);
                         $.ajax({
                             type: "POST",
@@ -239,12 +245,11 @@
         // Função que muda a tela de requisição
         function tela_req(){
             var rowx = '';
-            console.log(document.getElementById('estados').value);
             if (document.getElementById('estados').value == 'Liberar Sistemas') {  // Tela do requisitor
                 var sel = `<div class="form-group col-3 p-0 " >
                               <select class="form-control bg-gray" id="estados" onchange="tela_req()">
                                 <option>Liberar Sistemas</option>
-                                <option>Resolver Sistema de Requisições</option>
+                                <option>Criar/Revisar Sistema de Requisições</option>
                               </select>
                            </div>`;
 
@@ -275,9 +280,8 @@
                                   </label>
                                 </div>
                                 <div class="col-md" style="child-align: middle">
-                                    <div class="btncalc">
-                                      <br style='margin: 7px;'>
-                                      <button id="fim_${sistemas[s]}" onclick="finaliza_sis('${sistemas[s]}')" style="align: left; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
+                                    <div class="btncalc" style="alignment: center">
+                                      <button id="fim_${sistemas[s]}" onclick="finaliza_sis('${sistemas[s]}')" style="align: center; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
                                     </div>
                                 </div>
                             </div>
