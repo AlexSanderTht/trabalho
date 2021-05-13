@@ -34,6 +34,7 @@ class A1Vao(ProgressTask):
     def __call__(self, *args, **kwargs):
         self.start_task()
         arg = args[0]
+
         self.temperatura = float(arg['temp'])
         self.fluido = arg['fluido']
         self.densidade_fluido_usuario = arg['densidade_fluido_usuario']
@@ -48,7 +49,7 @@ class A1Vao(ProgressTask):
         self.sch = arg['sch']
         self.sobrecarga_distribuida = float(arg['sobrecarga_distribuida'])
         self.vao_usuario = arg['vao_usuario']
-
+        self.req = arg['request']
         return self.run(*args, **kwargs)
 
     def converte_temperatura(self):
@@ -390,8 +391,8 @@ class A1Vao(ProgressTask):
                                                                modulo_elasticidade, momento_inercia)
         carga_cada_apoio_usuario = self.calcula_carga_cada_apoio(vao_usuario, peso_total_com_isolamento)
         resultado = {'Vão entre suportes usuário': vao_usuario,
-                     'Flecha meio vão usuário': flecha_meio_vao_usuario,
-                     'Carga em cada apoio usuário': carga_cada_apoio_usuario}
+                     'flecha_meio_vao': flecha_meio_vao_usuario,
+                     'carga_cada_apoio': carga_cada_apoio_usuario}
         return resultado
 
 """
@@ -405,6 +406,10 @@ A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_i
 
 from celery import Celery
 @shared_task(bind=True, base=A1Vao, name='task_flask_vao',time_limit=14400)
-def task_flex_vao(self, result, *args, **kwargs):
-    return self.calc_vaos()
+def task_flex_vao(self, *args, **kwargs):
+    if not self.req:
+        return self.calc_vaos()
+    else:
+        values = self.req
+        return self.calcula_vao_flecha_carga_usuario(values['vao_usuario'], values['peso_total'], values['modulo_elasticidade'], values['momento_inercia'])
 

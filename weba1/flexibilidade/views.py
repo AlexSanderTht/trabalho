@@ -36,19 +36,29 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
 def a1_flex_vao_rep(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
+    result_post['request'] = None
     result = task_flex_vao(result_post)
 
-    intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps, 'material': A1Vao.lista_materiais,
-                      'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha, 'fluid': A1Vao.fluidos,
-                      'result': result}
+    if type(result) == str:
+        resposta = result
+        result = None
+    else:
+        resposta= None
+
+    return JsonResponse({'dt': result, 'resposta': resposta})
+
+def a1_flex_vao_rep_L(requests):
+    result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
+
+    result_post['request'] = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao']
+    result = task_flex_vao(result_post)
     if type(result) == str:
         resposta= result
         result = None
     else:
-        resposta= "Calculo concluido com sucesso!"
-        
-    return JsonResponse({'dt': result, 'resposta': resposta})
+        resposta= None
 
+    return JsonResponse({'dt': result, 'resposta': resposta})
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
