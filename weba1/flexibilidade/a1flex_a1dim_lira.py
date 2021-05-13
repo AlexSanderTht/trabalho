@@ -1865,6 +1865,7 @@ class DimensionamentoLira(Task):
                 # Chama a função para calcular número de suportes.
                 numero_suportes = self.calculonumerosuportes(vao_suportes)
 
+
                 # Chama a função para calcular número de apoios.
                 numero_apoios = self.calculonumeroapoios(vao_suportes, numero_suportes)
 

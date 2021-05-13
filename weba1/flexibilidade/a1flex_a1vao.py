@@ -6,10 +6,10 @@ import pyodbc
 import math
 from numpy import interp
 from celery import shared_task, Task
-
+from a1hub.utils import ProgressTask
 from weba1.settings import host_hub, password_hub, user_hub
 
-class A1Vao(Task):
+class A1Vao(ProgressTask):
     # Definir no início do projeto
     coeficiente_seguranca = 2
     # Valor padrão
@@ -32,22 +32,25 @@ class A1Vao(Task):
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
     def __call__(self, *args, **kwargs):
-        self.temperatura = args[0]
-        self.fluido = args[0]
-        self.densidade_fluido_usuario = args[0]
-        self.material = args[0]
-        self.espessura_corrosao = args[0]
-        self.isolamento = args[0]
-        self.densidade_isolamento_usuario = args[0]
-        self.espessura_isolamento = args[0]
-        self.criterio_flecha = args[0]
-        self.valor_flecha_usuario = args[0]
-        self.nps = args[0]
-        self.sch = args[0]
-        self.sobrecarga_distribuida = args[0]
-        self.vao_usuario = args[0]
+        self.start_task()
+        arg = args[0]
 
-        return self.run(self, args, kwargs)
+        self.temperatura = float(arg['temp'])
+        self.fluido = arg['fluido']
+        self.densidade_fluido_usuario = arg['densidade_fluido_usuario']
+        self.material = arg['mat']
+        self.espessura_corrosao = float(arg['espess_corro'])
+        self.isolamento = arg['isolam']
+        self.densidade_isolamento_usuario = arg['densidade_fluido_usuario']
+        self.espessura_isolamento = arg['espessura_isolam']
+        self.criterio_flecha = arg['crite_flecha']
+        self.valor_flecha_usuario = arg['valor_flecha_usuario']
+        self.nps = arg['nps']
+        self.sch = arg['sch']
+        self.sobrecarga_distribuida = float(arg['sobrecarga_distribuida'])
+        self.vao_usuario = arg['vao_usuario']
+        self.req = arg['request']
+        return self.run(*args, **kwargs)
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit
@@ -70,15 +73,13 @@ class A1Vao(Task):
                 return dados[0]
         except ValueError as erro:
             return erro
-        finally:
-            conn.close()
 
     def carrega_propriedades_metalicos(self, conn):
         # Método para pegar as propriedades (tabela ASME B31.3) de um dado material.
         try:
             with conn.cursor() as cursor:
                 sql = '''Select tb_pr_asme_temperatura, tb_pr_asme_tensao_admissivel, tb_pr_asme_modulo_elasticidade,
-                          tb_pr_asme_densidade FROM tb_propriedades_asme_b31_3 WHERE tb_pr_asme_specgrade = ?'''
+                          tb_pr_asme_densidade FROM tb_propriedades_asme_b31_3 WHERE tb_pr_asme_spec_grade = ?'''
                 cursor.execute(sql, self.material)
                 propriedades = cursor.fetchall()
                 temp = []
@@ -138,13 +139,13 @@ class A1Vao(Task):
         return resultado
 
     def carrega_criterio_flecha(self):
-        if self.criterio_flecha == 'DN  1/2"':
+        if self.criterio_flecha == 'DN 1/2"':
             resultado = 3.75
-        elif self.criterio_flecha == 'DN  3/4"':
+        elif self.criterio_flecha == 'DN 3/4"':
             resultado = 5
-        elif self.criterio_flecha == 'DN  1"':
+        elif self.criterio_flecha == 'DN 1"':
             resultado = 6.25
-        elif self.criterio_flecha == 'DN  1.1/2"':
+        elif self.criterio_flecha == 'DN 1.1/2"':
             resultado = 10
         elif self.criterio_flecha == 'DN ≥ 2"':
             resultado = 12.7
@@ -274,12 +275,19 @@ class A1Vao(Task):
 
         # Checagens.
         if (self.material == 'FRP' and '#' not in self.sch) or (self.material != 'FRP' and '#' in self.sch):
-            raise Exception('Combinação inexistente no banco de dados, revise o SCH')
+            return 'Combinação inexistente no banco de dados, revise o SCH'
 
         conexao = self.conexao_banco()
 
         # Carrega dados da tubulação do banco de dados.
-        norma_dimensional, nps, dn, od, sch, wall, wpe = self.carrega_dados(conexao)
+        try:
+            result = self.carrega_dados(conexao)
+        except:
+            return "Valor do diâmetro é imcompativel com a Schedule!"
+        if result:
+            norma_dimensional, nps, dn, od, sch, wall, wpe = result
+        else:
+            return "Valor do diâmetro é imcompativel com a Schedule!"
 
         # Carrega as propriedades do banco de dados
         if self.material == 'FRP':
@@ -336,8 +344,12 @@ class A1Vao(Task):
 
         # CÁLCULO VÃO MÁXIMO
         relacao_od_wall = self.calcula_relacao_od_wall(od, wall)
-        vao_max_criterio_tensao = self.calcula_vao_criterio_tensao(momento_resistente, tensao_adm_vao, peso_total_com_isolamento)
-        vao_max_criterio_flecha = self.calcula_vao_criterio_flecha(valor_criterio_flecha, modulo_elasticidade, momento_inercia, peso_total_com_isolamento)
+        try:
+            vao_max_criterio_tensao = self.calcula_vao_criterio_tensao(momento_resistente, tensao_adm_vao, peso_total_com_isolamento)
+            vao_max_criterio_flecha = self.calcula_vao_criterio_flecha(valor_criterio_flecha, modulo_elasticidade,
+                                                                       momento_inercia, peso_total_com_isolamento)
+        except:
+            return "Erro matemático!"
 
         # VÃO, FLECHA E CARGAS NOS APOIOS - VALORES MÁXIMOS
         vao_maximo = self.calcula_vao_maximo(vao_max_criterio_tensao, vao_max_criterio_flecha)
@@ -379,8 +391,8 @@ class A1Vao(Task):
                                                                modulo_elasticidade, momento_inercia)
         carga_cada_apoio_usuario = self.calcula_carga_cada_apoio(vao_usuario, peso_total_com_isolamento)
         resultado = {'Vão entre suportes usuário': vao_usuario,
-                     'Flecha meio vão usuário': flecha_meio_vao_usuario,
-                     'Carga em cada apoio usuário': carga_cada_apoio_usuario}
+                     'flecha_meio_vao': flecha_meio_vao_usuario,
+                     'carga_cada_apoio': carga_cada_apoio_usuario}
         return resultado
 
 """
@@ -392,10 +404,12 @@ A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_i
       sobrecarga_distribuida, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
 """
 
-
-@shared_task(bind=True, base=A1Vao, name='A1Flex.flex_vao')
+from celery import Celery
+@shared_task(bind=True, base=A1Vao, name='task_flask_vao',time_limit=14400)
 def task_flex_vao(self, *args, **kwargs):
-    self.delay(args, kwargs)
-    self.apply_async(state="PROGRESS")
-    return self.calc_vaos
+    if not self.req:
+        return self.calc_vaos()
+    else:
+        values = self.req
+        return self.calcula_vao_flecha_carga_usuario(values['vao_usuario'], values['peso_total'], values['modulo_elasticidade'], values['momento_inercia'])
 
