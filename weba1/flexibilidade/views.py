@@ -46,7 +46,7 @@ def a1_flex_vao_rep(requests):
         resposta = result
         result = None
     else:
-        resposta= None
+        resposta = None
 
     return JsonResponse({'dt': result, 'resposta': resposta})
 
