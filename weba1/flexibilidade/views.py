@@ -285,7 +285,11 @@ class A1FlexReq(View):
 
         ctrl = 1
         # ctrl = 3 - request.session['user_info']['A1FlexReq']
-        df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+        if ctrl == 1:  # Vai para tela do requisitor
+            df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+        else:
+            df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+
         #weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
         # weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
         df_pipe = Flexibilidade(num_os).get_list_pipe()
@@ -295,7 +299,7 @@ class A1FlexReq(View):
             df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
             plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
             header_pipe = df_pipe.columns.to_list()
-            last_rev = {rw[0]: rw[9] for i, rw in df_pipe.iterrows()}
+            last_rev = {rw[0]: rw[1] for i, rw in df_pipe.iterrows()}
 
             all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
             logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e

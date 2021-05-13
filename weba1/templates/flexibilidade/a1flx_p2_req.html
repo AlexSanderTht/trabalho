@@ -73,20 +73,7 @@
 
     <script>
 
-        let table = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
-        "language": {
-              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
-              "zeroRecords": "Não há registros",
-              "info": "Mostrando a página _PAGE_ de _PAGES_",
-              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-              "search": "Pesquisar:",
-              "paginate":{
-              "next": "Próximo",
-              "previous":"Anterior",
-              },
-              "infoFiltered": "(Filtrando de   _MAX_ registros)",
-            }
-        });
+
         var ctrl = parseInt('{{ lvl_ctrl|safe }}');
         var rows = '';
         var tela = 0;
@@ -97,39 +84,6 @@
         let sis_last_rev = {{ last_rev|safe }};
         let login = '{{ log|safe }}';
         let num_os = {{ os|safe }};
-
-        // Opções da datatable
-
-        $('.tb_req thead th').each( function (){
-            var title = $(this).text();
-            var input = document.querySelectorAll('input');
-                for(i=0; i<input.length; i++){
-                    if((input[i].getAttribute('placeholder').length-3)<=0)
-                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
-                    else
-                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-
-                }
-            $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
-        });
-
-        table.columns().every( function () {
-            var that = this;
-            $('input', this.header() ).on( 'keyup change', function () {
-                if ( that.search() !== this.value ) {
-                    that.search( this.value ).draw();
-                }
-            });
-        });
-
-        table.columns().every( function () {
-            var that = this;
-            $('input', this.header() ).on( 'keyup change', function () {
-                if ( that.search() !== this.value ) {
-                    that.search( this.value ).draw();
-                }
-            });
-        });
 
         // Funções de envio de informações ao back-end por ajax
         function act_rej_req(idd, act){  // Função para o profissional de flexibilidade
@@ -204,8 +158,10 @@
         }
 
         function muda_rev() {  // Função que altera a revisão do intup ao lado do sistema depois do sistema ter sido preenchido
+            console.log(document.getElementById('sistema').value)
             var sys = sis_last_rev[document.getElementById('sistema').value];
-            if (!(sys)){ sys = 'Revisão não encontrada' }
+            console.log(sys);
+            if (typeof(sys) == 'undefined'){ sys = 'Revisão não encontrada' }
             document.getElementById('revisao').value = sys;
         }
 
@@ -304,7 +260,7 @@
                 </table>`;
 
             document.getElementById('btn_holder').innerHTML = '';
-
+            altera_table();
         }
 
 
@@ -432,53 +388,98 @@
                       </div>
                       <br><br>
                     </div>
-                </div>`;
+                </div>
+
+                <table id = "tb_req" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable">
+                    <thead class="thead-light">
+                        <tr id = "header">
+                            {% if header %}
+                                {% for h in header %}
+                                    <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                {% endfor %}
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody id = "dados">
+                        {% if sis %}
+                            {% for rw in sis %}
+                                <tr>
+                                    {% for dt in rw %}
+                                        <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                    <tfoot class="thead-light">
+                        <tr id = "footer">
+                            {% if header %}
+                                {% for h in header %}
+                                    <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                {% endfor %}
+                            {% endif %}
+                        </tr>
+                    </tfoot>
+                </table>
+                `;
 
             document.getElementById('btn_holder').innerHTML = '';
-
             }
+            altera_table();
 
-            /* Cria botão de copiar
-            if (ctrl != 1 && document.getElementById('estados').value == 'Comentar Sistema de Requisições'){
-                let btns_ids = ['copy-button-iso','copy-button-pd2']; // Lista com os botões para cópia
-                for (btn in btns_ids){
-                    $(document).ready(function() {
-                          // Começa criando a tooltip sobre o botão.
-                          $(`#${btns_ids[btn]}`).tooltip();
-
-                          // When the copy button is clicked, select the value of the text box, attempt
-                          // to execute the copy command, and trigger event to update tooltip message
-                          // to indicate whether the text was successfully copied.
-                          $(`#${btns_ids[btn]}`).bind('click', function() {
-                            var input = document.querySelector(`#copy-input-${btns_ids[btn].split('-')[-1]}`);
-                            input.setSelectionRange(0, input.value.length + 1);
-                            try {
-                              var success = document.execCommand('copy');
-                              if (success) {
-                                $(`#${btns_ids[btn]}`).trigger('copied', ['Copiado!']);
-                              } else {
-                                $(`#${btns_ids[btn]}`).trigger('copied', ['Copiar com Ctrl-c']);
-                              }
-                            } catch (err) {
-                              $(`#${btns_ids[btn]}`).trigger('copied', ['Copiar com Ctrl-c']);
-                            }
-                          });
-
-                          // Handler for updating the tooltip message.
-                          $(`#${btns_ids[btn]}`).bind('Copiado!', function(event, message) {
-                            $(this).attr('title', message)
-                                .tooltip('fixTitle')
-                                .tooltip('show')
-                                .attr('title', "Copy to Clipboard")
-                                .tooltip('fixTitle');
-                          });
-                    });
-                }
-            }
-            */
         }
 
         muda();
+
+        function altera_table(){
+            let table = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
+            "language": {
+                  "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+                  "zeroRecords": "Não há registros",
+                  "info": "Mostrando a página _PAGE_ de _PAGES_",
+                  "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                  "search": "Pesquisar:",
+                  "paginate":{
+                  "next": "Próximo",
+                  "previous":"Anterior",
+                  },
+                  "infoFiltered": "(Filtrando de   _MAX_ registros)",
+                }
+            });
+
+            // Opções da datatable
+            $('.tb_req thead th').each( function (){
+                var title = $(this).text();
+                var input = document.querySelectorAll('input');
+                    for(i=0; i<input.length; i++){
+                        if((input[i].getAttribute('placeholder').length-3)<=0)
+                            input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                        else
+                            input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+
+                    }
+                $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
+            });
+
+            table.columns().every( function () {
+                var that = this;
+                $('input', this.header() ).on( 'keyup change', function () {
+                    if ( that.search() !== this.value ) {
+                        that.search( this.value ).draw();
+                    }
+                });
+            });
+
+            table.columns().every( function () {
+                var that = this;
+                $('input', this.header() ).on( 'keyup change', function () {
+                    if ( that.search() !== this.value ) {
+                        that.search( this.value ).draw();
+                    }
+                });
+            });
+        }
+
 
     </script>
 
