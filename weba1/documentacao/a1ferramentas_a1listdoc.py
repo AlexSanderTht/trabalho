@@ -513,7 +513,7 @@ class A1FerListDoc(ProgressTask):
             emails.append("documentos@a1.ind.br")
             
             emails.append(self.email)
-            env_mail(emails,subject,texto, env_email=email, versao=versao) #Envia o e-mail aos destinatários
+            env_mail(emails,subject,texto, env_email=env_email, versao=versao) #Envia o e-mail aos destinatários
     
     def mail_reports(self,report_path):
         """

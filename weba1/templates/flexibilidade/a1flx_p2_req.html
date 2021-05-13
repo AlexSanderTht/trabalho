@@ -27,7 +27,7 @@
 
     <div class="row mb-4">
       <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Tela de Requisições</b></h1>
+        <h1 class="display-4"><b>Tela de Requisições, OS: {{ os }}</b></h1>
       </div>
     </div>
 
@@ -53,7 +53,7 @@
                     <tr id = "header">
                         {% if header %}
                             {% for h in header %}
-                                <th scope="col" style="text-align: center">{{ h }}</th>
+                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                             {% endfor %}
                         {% endif %}
                     </tr>
@@ -73,7 +73,7 @@
                     <tr id = "footer">
                         {% if header %}
                             {% for h in header %}
-                                <th scope="col" style="text-align: center">{{ h }}</th>
+                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                             {% endfor %}
                         {% endif %}
                     </tr>
@@ -106,7 +106,7 @@
 
     <script>
 
-        let table = $('#tb_req').DataTable({
+        let table = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
         "language": {
               "lengthMenu": " Apresetar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
@@ -127,17 +127,23 @@
         let nan = '';
         var sis = {{ dict_req|safe }};
         let sistemas = Object.keys(sis);  // Lista de todos os sistemas
+        let sis_last_rev = {{ last_rev|safe }};
+        let login = '{{ log|safe }}';
+        let num_os = {{ os|safe }};
+
+        // Opções da datatable
 
         $('.tb_req thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
-            for(i=0; i<input.length; i++){
-                if((input[i].getAttribute('placeholder').length-3)<=0)
-                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
-                else
-                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-            }
-            $(this).html('<input type="text" placeholder="'+title+'"/>');
+                for(i=0; i<input.length; i++){
+                    if((input[i].getAttribute('placeholder').length-3)<=0)
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                    else
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+
+                }
+            $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
 
         table.columns().every( function () {
@@ -149,32 +155,118 @@
             });
         });
 
-        function tela_env_req(){
-            if (document.getElementById('estados').value == 'Liberar Sistemas'){
-                var rowx = '';
 
-                for (s in sistemas){
+        table.columns().every( function () {
+            var that = this;
+            $('input', this.header() ).on( 'keyup change', function () {
+                if ( that.search() !== this.value ) {
+                    that.search( this.value ).draw();
+                }
+            });
+        });
+
+        // Funções de envio de informações ao back-end por ajax
+        function act_rej_req(idd, act){  // Função para o profissional de flexibilidade
+            console.log(`Aceitar e Apagar ${idd}`);
+            let comentario = `O sistema de flexibilidade ${idd.split('_')[0]} foi ${act} por ${login}`;
+            let list_req = [sis[idd][5], comentario, act, login];
+
+            $.ajax({
+                type: "POST",
+                url: "atualizar/",
+                dataType: 'json',
+                data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'aceita_rejeita'}),
+                       'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+            });
+
+        }
+
+        function finaliza_sis(idd){
+            console.log(`Finalizar sistema de flexibilidade ${idd}`);
+
+            let list_req = [sis[idd][5], login]; // (id_sys_flex, login)
+
+            $.ajax({
+                type: "POST",
+                url: "atualizar/",
+                dataType: 'json',
+                data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'finaliza_sis'}),
+                       'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+            });
+
+        }
+
+        function new_req(idd){
+            // Recebe do form os seguintes dados (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
+            let sis_flex = document.getElementById('sistema').value;
+            let rev = document.getElementById('revisao').value;
+            let id_sys_flex = sis[`${sis_flex}_${rev}`][5];
+            if (id_sys_flex){  // Se existe ID para aquele sistema de flexibilidade
+                var isometrico = document.getElementById('arq-iso').value;
+                var arquivo_pd2c = document.getElementById('arq-pd2').value;
+                let observacao = document.getElementById('observacao').value;
+                let demanda = 'FLEXIBILIDADE';
+                if (!(isometrico)){
+                    isometrico = sis[`${sis_flex}_${rev}`][6];
+                }
+                if (!(arquivo_pd2c)){
+                    arquivo_pd2c = sis[`${sis_flex}_${rev}`][7];
+                }
+                let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
+                console.log(nw_req);
+                let form = new FormData($("#form")[0]);
+                $.ajax({
+                    type: "POST",
+                    url: "atualizar/",
+                    dataType: 'json',
+                    data: form,
+                    contentType : false,
+                    processData : false
+                })
+
+            }
+        }
+
+        function muda_rev() {  // Função que altera a revisão do intup ao lado do sistema depois do sistema ter sido preenchido
+            let sys = document.getElementById('sistema').value;
+            console.log(sys);
+        }
+
+
+        // Função que muda a tela de requisição
+        function tela_req(){
+            var rowx = '';
+            console.log(document.getElementById('estados').value);
+            if (document.getElementById('estados').value == 'Liberar Sistemas') {  // Tela do requisitor
+                var sel = `<div class="form-group col-3 p-0 " >
+                              <select class="form-control bg-gray" id="estados" onchange="tela_req()">
+                                <option>Liberar Sistemas</option>
+                                <option>Resolver Sistema de Requisições</option>
+                              </select>
+                           </div>`;
+
+                for (s in sistemas) {
                     rowx += `
                             <div class="row row-cols-5">
                                 <div class="form-group marcador col-md">
                                     <label for="sistema">Sistema</label>
-                                    <input class="form-control" type="sistema" id="sistema" placeholder="${sistemas[s]}" readonly>
+                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s].split('_')[0]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md" >
                                     <label for="revisao">Revisão</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][2]}" readonly>
+                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sis[sistemas[s]][2]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
                                     <label for="status">Status</label>
-                                    <input class="form-control" type="status" id="status" placeholder="${sis[sistemas[s]][0]}" readonly>
+                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sis[sistemas[s]][0]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
                                     <label for="responsavel">Responsável</label>
-                                    <input class="form-control" type="responsavel" id="responsavel" placeholder="${sis[sistemas[s]][3]}" readonly>
+                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sis[sistemas[s]][3]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-lg-3">
                                   <br style='margin: 7px;'>
-                                  <input class="form-check-input" type="checkbox" id="gridCheck">
+                                  <input class="form-check-input" type="checkbox" id="check_${sistemas[s]}">
                                   <label class="form-check-label">
                                     Todos os comentários foram atendidos
                                   </label>
@@ -182,92 +274,69 @@
                                 <div class="col-md" style="child-align: middle">
                                     <div class="btncalc">
                                       <br style='margin: 7px;'>
-                                      <button  style="align: left; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
+                                      <button id="fim_${sistemas[s]}" onclick="finaliza_sis('${sistemas[s]}')" style="align: left; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
                                     </div>
                                 </div>
                             </div>
                     `
                 }
 
-                document.getElementById('muda').innerHTML = `
-                  <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                    {% csrf_token %}
-                    <div class="row">
-                        <div style="overflow-x: hidden">
-                          <div class="form-group col-3 p-0 " >
-                            <select class="form-control bg-gray" id="estados" onchange="tela_env_req()">
-                                <option>Liberar Sistemas</option>
-                                <option>Revisar Sistema de Requisições</option>
-                            </select>
-                          </div>
-                          <div style="overflow-x: hidden; max-height: 40vh; width: 100%">
-                            ${rowx}
-                          </div>
-                          <br><br>
-                        </div>
-                    </div>
-                  </form>`;
-
             } else { // Se a opção for outra, volta à tela inicial
-                muda()
+                muda();
+                return // Para não mudar o módulo
             }
-        }
 
-        function aceita_req(idd){
-            console.log(`Aceitar e Apagar ${idd}`);
-        }
+            document.getElementById('muda').innerHTML = `
+                <div class="row">
+                    <div style="overflow-x: hidden">
+                      ${sel}
+                      <div style="overflow-x: hidden; max-height: 40vh; width: 100%">
+                        ${rowx}
+                      </div>
+                      <br><br>
+                    </div>
+                </div>`;
 
-        function rejeita_req(idd){
-            console.log(`Rejeitar e Apagar ${idd}`);
-        }
-
-        function new_req(lst_req){
-            // Recebe do form os seguintes dados (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
-            let sis_flex = document.getElementById('sistema').value;
-            let rev = document.getElementById('revisao').value;
-            let isometrico = document.getElementById('arq1').value;
-            let arquivo_pd2c = document.getElementById('arq2').value;
-            let observacao = document.getElementById('observacao').value;
-            let demanda = document.getElementById('observacao').value;
-            let login = document.getElementById('observacao').value;
-            let nw_req = [];
+            document.getElementById('btn_holder').innerHTML = '';
 
         }
 
 
         function muda(){
-            if (ctrl == 1){
-
-                document.getElementById('muda').innerHTML = `
-                        <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                          {% csrf_token %}
-                          <div class="row">
-                            <div class="col-lg-6">
-                              <div class="form-group col-12 p-0 " >
-                                <select class="form-control bg-gray" id="estados" onchange="tela_env_req()">
-                                    <option>Revisar Sistema de Requisições</option>
+            if (ctrl == 1){  // Tela do requisitor
+                var select = `<div class="form-group col-12 p-0 " >
+                                <select class="form-control bg-gray" id="estados" onchange="tela_req()">
+                                    <option>Criar/Revisar Sistema de Requisições</option>
                                     <option>Liberar Sistemas</option>
                                 </select>
-                              </div>
-
-                              <div class="row">
-                                <div class="form-group marcador col-6" id="sistema_flex">
-                                    <label for="sistema">Sistema</label>
-                                    <input class="form-control" type="sistema" name="sistema" id="sistema" placeholder="SXXX">
-                                </div>
-                                <div class="form-group marcador col-6">
-                                    <label for="revisao">Revisão</label>
-                                    <input class="form-control" type="revisao" name="revisao" id="revisao" placeholder="X" type="number" min="0" step="1">
-                                </div>
-                              </div>
-                                <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq1" onchange="selectedFolder(event, 'lbl_iso')"">
+                              </div>`;
+                var marcador = `<div class="custom-file marcador col-12">
+                                    <input class="custom-file-input" type="file" name="arq-iso" id="arq-iso" onchange="selectedFolder(event, 'lbl_iso')">
                                     <label class="custom-file-label" id="lbl_iso">Isométricos</label>
                                 </div><br><br>
                                 <div class="custom-file marcador col-12">
-                                    <input class="custom-file-input" type="file" id="arq2" onchange="selectedFolder(event, 'lbl_pd2')"">
+                                    <input class="custom-file-input" type="file" name="arq-pd2" id="arq-pd2" onchange="selectedFolder(event, 'lbl_pd2')">
                                     <label class="custom-file-label" id="lbl_pd2">Arquivos PD2CII</label>
-                                </div><br><br>
+                                </div><br><br>`;
+                var btn = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req('Atualizar')">Enviar Requisição</button>`;
+
+                document.getElementById('muda').innerHTML = `
+                        <form role="form" action="{% url 'atualizar' %}" method="POST" enctype="multipart/form-data" id="form">
+                          {% csrf_token %}
+                          <div class="row">
+                            <div class="col-lg-6">
+                              ${select}
+                              <div class="row">
+                                <div class="form-group marcador col-6" id="sistema_flex">
+                                    <label for="sistema">Sistema</label>
+                                    <input class="form-control" type="sistema" name="sistema" id="sistema" placeholder="SXXX" onchange="muda_rev()">
+                                </div>
+                                <div class="form-group marcador col-6">
+                                    <label for="revisao">Revisão</label>
+                                    <input class="form-control" type="revisao" name="revisao" id="revisao" placeholder="X" readonly>
+                                </div>
+                              </div>
+                              ${marcador}
                             </div>
                             <div class="valid-feedback">
                               Campo Obrigatório
@@ -276,65 +345,100 @@
                               <div class="row">
                                 <div class="form-group marcador col-12">
                                   <label for="mensagem">Observações</label>
-                                  <textarea class="form-control" id="observacao" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                                  <textarea class="form-control" name="observacao" id="observacao" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
                                 </div>
                               </div>
                             </div>
                           </div>
                         </form>  `;
 
-                document.getElementById('btn_holder').innerHTML = `<button  style="width: 120%; margin-left: -10px ;" type="button" class="efeito efeito-1" id = "btz_env_req" onclick="new_req(nw_req)">Enviar Requisição</button>`
+                document.getElementById('btn_holder').innerHTML = btn;
 
+            } else {  // Tela do aprovador de flexibilidade, cria também funções para copiar texto de botão
 
-            } else {
-                for (s in Object.keys(sis)){
-                    console.log(sis[s]);
+                var rowx = '';
 
-                      rows += `<div class="row" id = "${sistemas[s]}">
-                                <div class="form-group marcador col-2">
-                                    <label for="sistema">Sistema </label>
-                                    <input class="form-control" type="sistema" id="sistema" placeholder="${sistemas[s]}" readonly>
+                for (s in sistemas) {
+                    rowx += `
+                            <div class="row row-cols-5" id = "row_${sistemas[s]}">
+                                <div class="form-group marcador col-md">
+                                    <label for="sistema">Sistema</label>
+                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s].split('_')[0]}" readonly>
                                 </div>
-
-                                <div class="form-group marcador col-2">
+                                <div class="form-group marcador col-md" >
                                     <label for="revisao">Revisão</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][2]}" readonly>
+                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sis[sistemas[s]][2]}" readonly>
                                 </div>
-
-                                <div class="form-group marcador col-2">
-                                    <label for="revisao">Status</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][0]}" readonly>
+                                <div class="form-group marcador col-md">
+                                    <label for="status">Status</label>
+                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sis[sistemas[s]][0]}" readonly>
                                 </div>
-
-                                <div class="form-group marcador col-2">
-                                    <label for="revisao">Responsável</label>
-                                    <input class="form-control" type="revisao" id="revisao" placeholder="${sis[sistemas[s]][3]}" readonly>
+                                <div class="form-group marcador col-md">
+                                    <label for="responsavel">Responsável</label>
+                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sis[sistemas[s]][3]}" readonly>
                                 </div>
-
                                 <div class="form-group marcador col-2" style="margin-top:27px">
-                                   <button type="button" class="btn btn-success" onclick="aceita_req('${sistemas[s]}')">Aceitar Requisição</button>
+                                     <button type="button" class="btn btn-success" onclick="act_rej_req('${sistemas[s]}','ACEITO')">Aceitar</button>
                                 </div>
-
                                 <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
-                                   <button type="button" class="btn btn-danger" onclick="rejeita_req('${sistemas[s]}')">Rejeitar Requisição</button>
+                                     <button type="button" class="btn btn-danger" onclick="act_rej_req('${sistemas[s]}','REJEITADO')">Rejeitar</button>
                                 </div>
-                              </div>`;
-              }
+                              </div>
+                            </div>`;
+                }
 
-              document.getElementById('muda').innerHTML = `
-              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                {% csrf_token %}
-                <div class="row" style="width:140vw">
-                  <div class="col-lg-6">
-                    <div style="max-height:40vh; overflow-x: hidden">
-                      ${rows}
+                document.getElementById('muda').innerHTML = `
+                <div class="row">
+                    <div style="overflow-x: hidden">
+                      <div style="overflow-x: hidden; max-height: 40vh; width: 100%">
+                        ${rowx}
+                      </div>
+                      <br><br>
                     </div>
-                  </div>
-                </div>
-              </form>`;
+                </div>`;
+
+            document.getElementById('btn_holder').innerHTML = '';
 
             }
 
+            /* Cria botão de copiar
+            if (ctrl != 1 && document.getElementById('estados').value == 'Comentar Sistema de Requisições'){
+                let btns_ids = ['copy-button-iso','copy-button-pd2']; // Lista com os botões para cópia
+                for (btn in btns_ids){
+                    $(document).ready(function() {
+                          // Começa criando a tooltip sobre o botão.
+                          $(`#${btns_ids[btn]}`).tooltip();
+
+                          // When the copy button is clicked, select the value of the text box, attempt
+                          // to execute the copy command, and trigger event to update tooltip message
+                          // to indicate whether the text was successfully copied.
+                          $(`#${btns_ids[btn]}`).bind('click', function() {
+                            var input = document.querySelector(`#copy-input-${btns_ids[btn].split('-')[-1]}`);
+                            input.setSelectionRange(0, input.value.length + 1);
+                            try {
+                              var success = document.execCommand('copy');
+                              if (success) {
+                                $(`#${btns_ids[btn]}`).trigger('copied', ['Copiado!']);
+                              } else {
+                                $(`#${btns_ids[btn]}`).trigger('copied', ['Copiar com Ctrl-c']);
+                              }
+                            } catch (err) {
+                              $(`#${btns_ids[btn]}`).trigger('copied', ['Copiar com Ctrl-c']);
+                            }
+                          });
+
+                          // Handler for updating the tooltip message.
+                          $(`#${btns_ids[btn]}`).bind('Copiado!', function(event, message) {
+                            $(this).attr('title', message)
+                                .tooltip('fixTitle')
+                                .tooltip('show')
+                                .attr('title', "Copy to Clipboard")
+                                .tooltip('fixTitle');
+                          });
+                    });
+                }
+            }
+            */
         }
 
         muda();

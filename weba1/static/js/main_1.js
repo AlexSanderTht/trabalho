@@ -409,7 +409,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', ''],
+          labels: ['Semana 1', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', ''],
           datasets: [
             {
               label: 'My First dataset',
@@ -489,12 +489,15 @@
   try {
 
     // Recent Report 3
-    const bd_brandProduct3 = 'rgba(0,181,233,0.9)';
-    const bd_brandService3 = 'rgba(0,173,95,0.9)';
+    
+    const bd_brandProduct3 = 'red';
+    const bd_brandService3 = 'blue';
     const brandProduct3 = 'transparent';
     const brandService3 = 'transparent';
 
-    var data5 = [52, 60, 55, 50, 65, 80, 57, 115];
+    var data5 = [200, 60, 55, 50, 65, 80, 57, 115];
+    var data6 = [102, 70, 80, 100, 56, 53, 80, 90];
+    var data5 = [200, 60, 55, 50, 65, 80, 57, 115];
     var data6 = [102, 70, 80, 100, 56, 53, 80, 90];
 
     var ctx = document.getElementById("recent-rep3-chart");
@@ -503,7 +506,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', ''],
+          labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', ],
           datasets: [
             {
               label: 'My First dataset',
@@ -539,7 +542,7 @@
                 color: '#f2f2f2'
               },
               ticks: {
-                fontFamily: "Poppins",
+                fontFamily: "tahoma",
                 fontSize: 12
               }
             }],
@@ -549,7 +552,7 @@
                 maxTicksLimit: 5,
                 stepSize: 50,
                 max: 150,
-                fontFamily: "Poppins",
+                fontFamily: "tahoma",
                 fontSize: 12
               },
               gridLines: {
@@ -584,7 +587,7 @@
       var myChart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          labels: ['dd', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
           datasets: [
             {
               label: "My First dataset",
@@ -671,7 +674,7 @@
 
           },
           tooltips: {
-            titleFontFamily: "Poppins",
+            titleFontFamily: "tahoma",
             xPadding: 15,
             yPadding: 10,
             caretPadding: 0,
@@ -947,7 +950,7 @@
           datasets: [
             {
               label: "My First dataset",
-              data: [65, 59, 66, 45, 56, 55, 40],
+              data: [0, 59, 66, 45, 56, 55, 40],
               borderColor: "rgba(0, 123, 255, 0.6)",
               borderWidth: "1",
               backgroundColor: "rgba(0, 123, 255, 0.4)"
@@ -992,7 +995,7 @@
       var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: ["January", "February", "March", "April", "May", "June", "July"],
+          labels: ["", "February", "March", "April", "May", "June", "July"],
           defaultFontFamily: "Poppins",
           datasets: [
             {
@@ -1059,38 +1062,34 @@
     //doughut chart
     var ctx = document.getElementById("doughutChart");
     if (ctx) {
-      ctx.height = 150;
+      ctx.height = 200;
       var myChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
           datasets: [{
-            data: [45, 25, 20, 10],
+            data: [80 ,  19],
             backgroundColor: [
-              "rgba(0, 123, 255,0.9)",
-              "rgba(0, 123, 255,0.7)",
-              "rgba(0, 123, 255,0.5)",
+              "rgba(248, 148, 6, 1)",
+
               "rgba(0,0,0,0.07)"
             ],
             hoverBackgroundColor: [
-              "rgba(0, 123, 255,0.9)",
-              "rgba(0, 123, 255,0.7)",
-              "rgba(0, 123, 255,0.5)",
+              "rgba(248, 148, 6, 1)",
+ 
               "rgba(0,0,0,0.07)"
             ]
 
           }],
           labels: [
-            "Green",
-            "Green",
-            "Green",
-            "Green"
+            "Linhas Calculadas",
+            "Linhas não calculadas"
           ]
         },
         options: {
           legend: {
             position: 'top',
             labels: {
-              fontFamily: 'Poppins'
+              fontFamily: 'tahoma'
             }
 
           },
@@ -1115,25 +1114,30 @@
         type: 'pie',
         data: {
           datasets: [{
-            data: [45, 25, 20, 10],
+            data: [65, 35, 20, 5],
             backgroundColor: [
               "rgba(0, 123, 255,0.9)",
-              "rgba(0, 123, 255,0.7)",
-              "rgba(0, 123, 255,0.5)",
-              "rgba(0,0,0,0.07)"
+              "rgba(0, 0, 181, 1)",
+              "rgba(248, 148, 6, 1)",
+              "rgba(148, 80, 165, 1)"
+              
+              
             ],
             hoverBackgroundColor: [
               "rgba(0, 123, 255,0.9)",
-              "rgba(0, 123, 255,0.7)",
-              "rgba(0, 123, 255,0.5)",
-              "rgba(0,0,0,0.07)"
+              "rgba(0, 0, 181, 1)",
+              "rgba(248, 148, 6, 1)",
+              "rgba(148, 80, 165, 1)"
+              
+              
             ]
 
           }],
           labels: [
-            "Green",
-            "Green",
-            "Green"
+            "R0",
+            "R1",
+            "R3",
+            "R2"
           ]
         },
         options: {

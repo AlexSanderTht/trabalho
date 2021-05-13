@@ -348,7 +348,10 @@ class Flexibilidade:
             data_flex = data_flex.drop(['sys_flex', 'time_update', 'revis'], axis=1)
             return data_flex
         else:
-            return None
+            h = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
+                 'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'status','conexao', 'obs', 'Nome',
+                 'Iniciais', 'horas', 'rev', 'hyd', 'sus', 'exp_flx', 'ope', 'freq', 'notes', 'link', 'id_system_flex']
+            return pd.DataFrame(columns=h)
 
     def get_list_pipe(self):
         """
@@ -547,6 +550,7 @@ class Flexibilidade:
         else:
             hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
         hour_per.save()
+
 
 class SysFlexCtrl:
     def __init__(self, sys_flex: TbSystemFlex):
@@ -750,7 +754,7 @@ class PendFlex:
         isomentro = str() path para o isometrico
         arquivo_pd2c = str() path para o arquivo
         observacao = str() comentário feito para liberar o sistema de flexibilidade
-        demanda =  'TUBULAÇÃO' ou 'FLEXIBILIDADE' ou 'SUPORTAÇÃO' ou 'EQUIPAMENTOS' ou 'CLIENTE'
+        demanda = 'TUBULAÇÃO' ou 'FLEXIBILIDADE' ou 'SUPORTAÇÃO' ou 'EQUIPAMENTOS' ou 'CLIENTE'
         logint = id do ldap -> nome.sobrenome
         @param login: str() login do usuário => 'nome.sobrenome'
         @return: retorna uma string com a informação da inserção.
@@ -919,16 +923,19 @@ class PendFlex:
                                   'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name')
 
         dict_rename = {'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id':'id_sys_flex','tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name':'nome_sys_flex',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex','tb_pdf_log_id_pdf__tb_pdf_path_iso':'path_iso',
-                                  'tb_pdf_log_id_pdf__tb_pdf_path_pd2':'path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf':'id_pend_log',
-                                  'tb_pdf_log_id_pdf__tb_pdf_demand':'demanda', 'tb_pdf_log_id_per_request__tb_per_name':'nome_requerente',
-                                  'tb_pdf_log_time_request':'data_requerimento', 'tb_pdf_log_obs_request':'obs_requerimento',
-                                  'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
-                                  'tb_pdf_log_time_solver':'data_solver', 'tb_pdf_log_obs_solver':'obs_solver', 'tb_pdf_log_obs_rev_log':'rev_log',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao'}
+                       'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex','tb_pdf_log_id_pdf__tb_pdf_path_iso':'path_iso',
+                       'tb_pdf_log_id_pdf__tb_pdf_path_pd2':'path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf':'id_pend_log',
+                       'tb_pdf_log_id_pdf__tb_pdf_demand':'demanda', 'tb_pdf_log_id_per_request__tb_per_name':'nome_requerente',
+                       'tb_pdf_log_time_request':'data_requerimento', 'tb_pdf_log_obs_request':'obs_requerimento',
+                       'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
+                       'tb_pdf_log_time_solver':'data_solver', 'tb_pdf_log_obs_solver':'obs_solver', 'tb_pdf_log_obs_rev_log':'rev_log',
+                       'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao'}
 
-        df = pd.DataFrame.from_records(Q)
-        df = df.rename(columns=dict_rename)
+        if Q:  # Se a query existe
+            df = pd.DataFrame.from_records(Q)
+            df = df.rename(columns=dict_rename)
+        else:  # Se não existe retorna o dataframe apenas com a header para não dar erro em OS sem registros
+            df = pd.DataFrame(columns=[dict_rename[k] for k in dict_rename.keys()])
         #df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
         return df
 
@@ -949,12 +956,15 @@ class PendFlex:
                                   'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name', 'tb_pdf_log_time_solver', 'tb_pdf_log_obs_solver')
 
         dict_rename = {'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id':'id_sys_flex', 'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name':'nome_sys_flex',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex', 'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao', 'tb_pdf_log_time_solver':'data_resposta',
-                                  'tb_pdf_log_obs_solver':'obs_solver'}
+                       'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex', 'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
+                       'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao', 'tb_pdf_log_time_solver':'data_resposta',
+                       'tb_pdf_log_obs_solver':'obs_solver'}
 
-        df = pd.DataFrame.from_records(Q)
-        df = df.rename(columns=dict_rename)
+        if Q:  # Se a query existe,
+            df = pd.DataFrame.from_records(Q)
+            df = df.rename(columns=dict_rename)
+        else:  # Se não existe retorna o dataframe apenas com a header para não dar erro em OS sem registros
+            df = pd.DataFrame(columns=[dict_rename[k] for k in dict_rename.keys()])
 
         return df
 
