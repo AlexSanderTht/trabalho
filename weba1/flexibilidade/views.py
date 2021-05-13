@@ -282,7 +282,9 @@ class A1FlexReq(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
-        df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências
+        df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+        #weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
+        # weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
 
         if not (df.empty):  # Se o dataframe não estiver vazio
             all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
@@ -300,7 +302,7 @@ class A1FlexReq(View):
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
             plan, header, dict_req, last_rev = [], [], {}, {}
 
-        ctrl = 0
+        ctrl = 1
         #ctrl = 3 - request.session['user_info']['A1FlexReq']
         login = request.session['user_info']['username']
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
