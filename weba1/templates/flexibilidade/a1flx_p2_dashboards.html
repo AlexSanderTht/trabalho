@@ -1,5 +1,6 @@
 {% extends '../base.html' %}
 {% load poll_extras %}
+{% load static %}
 {% block head %}
 <title>Dashboards</title>
 {% endblock %}
@@ -21,388 +22,426 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-lg-8 mx-auto text-center" >
-    <h1 class="display-4"><b>Sistema e linhas</b></h1>
-  </div>
-</div>
-<!-- End -->
+    <!-- Insere a header dos dashboards de fexibilidade -->
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto text-center" >
+        <h1 class="display-4"><b>Dashboards de flexibilidade de OS: {{ os }}</b></h1>
+      </div>
+    </div>
+    <!-- End -->
 
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
 
-
-<style>
-    .tooltip {
-      position: relative;
-      display: inline-block;
-      border-bottom: 1px dotted black;
-    }
-    
-    .tooltip .tooltiptext {
-      visibility: hidden;
-      width: 120px;
-      background-color: black;
-      color: #fff;
-      text-align: center;
-      border-radius: 6px;
-      padding: 5px 0;
-    
-      /* Position the tooltip */
-      position: absolute;
-      z-index: 1;
-    }
-    
-    .tooltip:hover .tooltiptext {
-      visibility: visible;
-    }
-  
-  
-    .ellipsis {
-          white-space: nowrap;
-          overflow: hidden;
-          display: block;
-  }
-  
-  .ellipsis.multiline {
-          white-space: normal;
-  }
-  
-</style>
-                    
-
-<div class="row"  >
-   <div class="col-lg-10 mx-auto " >
-        <div id="nav-tab-card" class="tab-pane fade show active col-12">
-            
-            <div class="recent-report3" style="padding: 0%; padding-top: 45px; padding-bottom: 40px;">
-                <div class="row" style="justify-content: center;" >
-                    <!--Início do gráfico linhas-->
-                    <div class="col-lg-4">
-                        <div  >
-                            <h3 class="title-3">Status das linhas</h3>
-                            <div class="au-skill-container">
-                                <div class="au-progress">
-                                    <span class="au-progress__title">(F1) Para revisão</span>
-                                    <br>
-                                    <br>
-                                    <div class="au-progress__bar">
-                                        <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="30">
-                                            <span class="au-progress__value js-value"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="au-progress" >
-                                    <span class="au-progress__title">(F2) Em análise</span>
-                                    <br>
-                                    <div class="au-progress__bar">
-                                        <div class="au-progress__inner_1 js-progressbar-simple" role="progressbar" data-transitiongoal="30">
-                                            <span class="au-progress__value js-value"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="au-progress">
-                                    <span class="au-progress__title">(F3) calculado</span>
-                                    <br>
-                                    <br>
-                                    <div class="au-progress__bar">
-                                        <div class="au-progress__inner_2 js-progressbar-simple" role="progressbar" data-transitiongoal="10">
-                                            <span class="au-progress__value js-value"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="au-progress">
-                                    <span class="au-progress__title">(F4) Tubulação </span>
-                                    <br>
-                                    <div class="au-progress__bar">
-                                        <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="70">
-                                            <span class="au-progress__value js-value"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="au-progress">
-                                    <span class="au-progress__title">(F1) Revisão </span>
-                                    <br>
-                                    <br>
-                                    <div class="au-progress__bar">
-                                        <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="0">
-                                            <span class="au-progress__value js-value"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="au-progress">
-                                    <span class="au-progress__title">(F0) </span>
-                                    <br>
-                                    <br>
-                                    <div class="au-progress__bar">
-                                        <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="0">
-                                            <span class="au-progress__value js-value"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div> 
-                    <!--Fim do gráfico linhas--> 
-                
-                    <!--Início do gráfico de progresso-->               
-                    <div class="col-lg-3 " style="width: 40px;">
-                        <div >
-                            <div class="au-card-inner">
-                                <h3 class="title-2 m-b-9">Progresso</h3>
-                            
-                                <canvas id="doughutChart"></canvas>
-                            </div>
-                        </div>
-                    </div> 
-                    <!--Fim do gráfico de progresso-->
-                    <!--Início do gráfico pizza-->
-                    <div class="col-lg-3 " >
-                        <div >
-                            <div class="au-card-inner " >
-                                <h3 class="title-2 m-b-20">Horas / Linha por revisão</h3>
-                                <canvas id="pieChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <!--Fim do gráfico pizza-->
-                </div>       
-                <div class="row"  style="justify-content: center;" >
-                    <!--Início tabela 1-->
-                
-                    <div class="container mb-4 mt-4" style="max-width: 62vw ; border-radius: 10%;">
-                        <table id = "tb_req" class=" table-responsive text-nowrap table-sm mydatatable table table-bordered"  style="border-radius: 10px; " >
-                            
-                            <thead >
-                                <tr id = "header">
-                                    {% if header %}
-                                        {% for h in header %}
-                                        
-                                            <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
-                                        {% endfor %}
-                                    {% endif %}
-                                </tr>
-                            </thead>
-                            <tbody id = "dados">
-                                {% if sis %}
-                                    {% for rw in sis %}
-                                        <tr>
-                                            {% for dt in rw %}
-                                                <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
-                                            {% endfor %}
-                                        </tr>
-                                    {% endfor %}
-                                {% endif %}
-                            </tbody>
-                            <tfoot class="thead-light">
-                                <tr id = "footer">
-                                    {% if header %}
-                                        {% for h in header %}
-                                            <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
-                                        {% endfor %}
-                                    {% endif %}
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                    <!--Fim tabela 1-->
-                
-                
-                </div>
-
-                <div class="row"  >
-                
-                    <!--Início tabela 2-->
-                
-                    <div  style="max-width: 30vw;">
-                        <table id = "tb_req" class=" table-responsive text-nowrap table-sm mydatatable table table-bordered"  style="border-radius: 10px; margin-left: 119px; " >
-                            
-                            <thead >
-                                <tr id = "header">
-                                    {% if header %}
-                                        {% for h in header %}
-                                        
-                                            <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
-                                        {% endfor %}
-                                    {% endif %}
-                                </tr>
-                            </thead>
-                            <tbody id = "dados">
-                                {% if sis %}
-                                    {% for rw in sis %}
-                                        <tr>
-                                            {% for dt in rw %}
-                                                <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
-                                            {% endfor %}
-                                        </tr>
-                                    {% endfor %}
-                                {% endif %}
-                            </tbody>
-                            <tfoot class="thead-light">
-                                <tr id = "footer">
-                                    {% if header %}
-                                        {% for h in header %}
-                                            <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
-                                        {% endfor %}
-                                    {% endif %}
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div> 
-                    <!--Início do gráfico status X semana-->
-                    <div class="col-lg-5" style="margin-left: 150px;">
-                        <div >
-                            <div class="title-wrap">
-                                <h3 class="title-3">Status X Semana</h3>
-                                <div class="chart-info-wrap">
-                                    <div class="chart-note mr-0">
-                                        <span class="webkit-dot dot--red"></span>
-                                        <span>F0</span>
-                                    </div>
-                                    <div class="chart-note mr-0">
-                                        <span class="dot dot--orange"></span>
-                                        <span>F1</span>
-                                    </div>
-                                    <div class="chart-note mr-0">
-                                        <span class="dot dot--red"></span>
-                                        <span>F2</span>
-                                    </div>
-                                    <div class="chart-note mr-0">
-                                        <span class="dot dot--green"></span>
-                                        <span>F3</span>
-                                    </div>
-                                    <div class="chart-note mr-0">
-                                        <span class="dot dot--green"></span>
-                                        <span>F4</span>
-                                    </div>
-                                    <div class="chart-note mr-0">
-                                        <span class="dot dot--green"></span>
-                                        <span>F1 Revisão</span>
-                                    </div>
-                                </div>
-                            </div>
-                        
-                            <div class="chart-wrap">
-                                <canvas id="recent-rep3-chart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <!--Fim do gráfico status X semana-->
-                </div>
-                <!--Fim tabela 2-->
-                <br>
-
-                <!--Início demostrativos-->
-                <section class="container-fluid"  >
-                    <div class="section__content section__content--p80">
-                        <div class="container-fluid">
-                            <div class="row "  style="justify-content: center;"  >
-                                <div class="col-md-1 col-lg-2 p-0">
-                                    <div class="statistic__item">
-                                        <h2 class="number">8</h2>
-                                        <span class="desc">Linhas calculadas</span>
-                                        <div class="icon">
-                                            <i class="zmdi zmdi-equalizer"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 col-lg-2 ">
-                                    <div class="statistic__item">
-                                        <h2 class="number">14</h2>
-                                        <span class="desc">Total de linhas</span>
-                                        <div class="icon">
-                                            <i class="zmdi zmdi-spinner"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 col-lg-2">
-                                    <div class="statistic__item">
-                                        <h2 class="number">3,72</h2>
-                                        <span class="desc">Horas/ linha (Geral) </span>
-                                        <div class="icon">
-                                            <i class="zmdi zmdi-format-clear-all"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 col-lg-2">
-                                    <div class="statistic__item">
-                                        <h2 class="number">3,04</h2>
-                                        <span class="desc">Horas / Linha (R0+R1)</span>
-                                        <div class="icon">
-                                            <i class="zmdi zmdi-format-clear-all"></i>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-1 col-lg-2 p-0">
-                                    <div class="statistic__item">
-                                        <h2 class="number">0,68</h2>
-                                        <span class="desc">Horas / Linha (Revisões)</span>
-                                        <div class="icon">
-                                            <i class="zmdi zmdi-format-clear-all"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                <!--Fim do demostrativos-->
-            </div>
-        </div>
-   </div>
-</div>
-<br>
-<br>
-
-<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-<script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
-
-<script>
-
-    let table = $('#tb_req').DataTable(
-        {
-        "language": {
-                "lengthMenu": " Apresetar  _MENU_ linhas por página.",
-                "zeroRecords": "Não há registros",
-                "info": "Mostrando a página _PAGE_ de _PAGES_",
-                "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-                "search": "Pesquisar:",
-                "paginate":{
-                "next": "Próximo",
-                "previous":"Anterior",
-                },
-                "infoFiltered": "(Filtrando de   _MAX_ registros)", 
-            }
+    <style>
+        .tooltip {
+          position: relative;
+          display: inline-block;
+          border-bottom: 1px dotted black;
         }
-    );
 
-    $('.mydatatable thead th').each( function (){
-        var title = $(this).text();
-        var input = document.querySelectorAll('input');
-            for(i=0; i<input.length; i++){
-                if((input[i].getAttribute('placeholder').length-3)<=0)
-                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
-                else
-                    input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+        .tooltip .tooltiptext {
+          visibility: hidden;
+          width: 120px;
+          background-color: black;
+          color: #fff;
+          text-align: center;
+          border-radius: 6px;
+          padding: 5px 0;
 
+          /* Position the tooltip */
+          position: absolute;
+          z-index: 1;
+        }
+
+        .tooltip:hover .tooltiptext {
+          visibility: visible;
+        }
+
+
+        .ellipsis {
+              white-space: nowrap;
+              overflow: hidden;
+              display: block;
+      }
+
+      .ellipsis.multiline {
+              white-space: normal;
+      }
+
+    </style>
+
+
+    <div class="row"  >
+       <div class="col-lg-10 mx-auto " >
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
+
+                <div class="recent-report3" style="padding: 0%; padding-top: 45px; padding-bottom: 40px;">
+                    <div class="row" style="justify-content: center;" >
+                        <!--Início do gráfico linhas-->
+                        <div class="col-lg-4">
+                            <div  >
+                                <h3 class="title-3">Status das linhas</h3>
+                                <div class="au-skill-container">
+                                    <div class="au-progress">
+                                        <span class="au-progress__title">(F1) Para revisão</span>
+                                        <br>
+                                        <br>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="30">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="au-progress" >
+                                        <span class="au-progress__title">(F2) Em análise</span>
+                                        <br>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner_1 js-progressbar-simple" role="progressbar" data-transitiongoal="30">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="au-progress">
+                                        <span class="au-progress__title">(F3) calculado</span>
+                                        <br>
+                                        <br>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner_2 js-progressbar-simple" role="progressbar" data-transitiongoal="10">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="au-progress">
+                                        <span class="au-progress__title">(F4) Tubulação </span>
+                                        <br>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="70">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="au-progress">
+                                        <span class="au-progress__title">(F1) Revisão </span>
+                                        <br>
+                                        <br>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="0">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="au-progress">
+                                        <span class="au-progress__title">(F0) </span>
+                                        <br>
+                                        <br>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="0">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--Fim do gráfico linhas-->
+
+                        <!--Início do gráfico de progresso-->
+                        <div class="col-lg-3 " style="width: 40px;">
+                            <div >
+                                <div class="au-card-inner">
+                                    <h3 class="title-2 m-b-9">Progresso</h3>
+                                    <canvas id="graph_progress"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <!--Fim do gráfico de progresso-->
+                        <!--Início do gráfico pizza-->
+                        <div class="col-lg-3 " >
+                            <div >
+                                <div class="au-card-inner " >
+                                    <h3 class="title-2 m-b-20">Horas / Linha por revisão</h3>
+                                    <canvas id="pieChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <!--Fim do gráfico pizza-->
+                    </div>
+                    <div class="row"  style="justify-content: center;" >
+                        <!--Início tabela 1-->
+
+                        <div class="container mb-4 mt-4" style="max-width: 62vw ; border-radius: 10%;">
+                            <table id = "tb_req" class=" table-responsive text-nowrap table-sm mydatatable table table-bordered"  style="border-radius: 10px; " >
+
+                                <thead >
+                                    <tr id = "header">
+                                        {% if header %}
+                                            {% for h in header %}
+
+                                                <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody id = "dados">
+                                    {% if sis %}
+                                        {% for rw in sis %}
+                                            <tr>
+                                                {% for dt in rw %}
+                                                    <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
+                                                {% endfor %}
+                                            </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                                <tfoot class="thead-light">
+                                    <tr id = "footer">
+                                        {% if header %}
+                                            {% for h in header %}
+                                                <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <!--Fim tabela 1-->
+
+
+                    </div>
+
+                    <div class="row"  >
+
+                        <!--Início tabela 2-->
+
+                        <div  style="max-width: 30vw;">
+                            <table id = "tb_req" class=" table-responsive text-nowrap table-sm mydatatable table table-bordered"  style="border-radius: 10px; margin-left: 119px; " >
+
+                                <thead >
+                                    <tr id = "header">
+                                        {% if header %}
+                                            {% for h in header %}
+
+                                                <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody id = "dados">
+                                    {% if sis %}
+                                        {% for rw in sis %}
+                                            <tr>
+                                                {% for dt in rw %}
+                                                    <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
+                                                {% endfor %}
+                                            </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                                <tfoot class="thead-light">
+                                    <tr id = "footer">
+                                        {% if header %}
+                                            {% for h in header %}
+                                                <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <!--Início do gráfico status X semana-->
+                        <div class="col-lg-5" style="margin-left: 150px;">
+                            <div >
+                                <div class="title-wrap">
+                                    <h3 class="title-3">Status X Semana</h3>
+                                    <div class="chart-info-wrap">
+                                        <div class="chart-note mr-0">
+                                            <span class="webkit-dot dot--red"></span>
+                                            <span>F0</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--orange"></span>
+                                            <span>F1</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--red"></span>
+                                            <span>F2</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--green"></span>
+                                            <span>F3</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--green"></span>
+                                            <span>F4</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--green"></span>
+                                            <span>F1 Revisão</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="chart-wrap">
+                                    <canvas id="recent-rep3-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <!--Fim do gráfico status X semana-->
+                    </div>
+                    <!--Fim tabela 2-->
+                    <br>
+
+                    <!--Início demostrativos-->
+                    <section class="container-fluid"  >
+                        <div class="section__content section__content--p80">
+                            <div class="container-fluid">
+                                <div class="row "  style="justify-content: center;"  >
+                                    <div class="col-md-1 col-lg-2 p-0">
+                                        <div class="statistic__item">
+                                            <h2 class="number">8</h2>
+                                            <span class="desc">Linhas calculadas</span>
+                                            <div class="icon">
+                                                <i class="zmdi zmdi-equalizer"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1 col-lg-2 ">
+                                        <div class="statistic__item">
+                                            <h2 class="number">14</h2>
+                                            <span class="desc">Total de linhas</span>
+                                            <div class="icon">
+                                                <i class="zmdi zmdi-spinner"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1 col-lg-2">
+                                        <div class="statistic__item">
+                                            <h2 class="number">3,72</h2>
+                                            <span class="desc">Horas/ linha (Geral) </span>
+                                            <div class="icon">
+                                                <i class="zmdi zmdi-format-clear-all"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1 col-lg-2">
+                                        <div class="statistic__item">
+                                            <h2 class="number">3,04</h2>
+                                            <span class="desc">Horas / Linha (R0+R1)</span>
+                                            <div class="icon">
+                                                <i class="zmdi zmdi-format-clear-all"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-1 col-lg-2 p-0">
+                                        <div class="statistic__item">
+                                            <h2 class="number">0,68</h2>
+                                            <span class="desc">Horas / Linha (Revisões)</span>
+                                            <div class="icon">
+                                                <i class="zmdi zmdi-format-clear-all"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!--Fim do demostrativos-->
+                </div>
+            </div>
+       </div>
+    </div>
+    <br>
+    <br>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
+    <script src="//www.chartjs.org/assets/Chart.min.js"></script>
+
+    <script>  //JS das tabelas, para inserção de filtros
+
+        var ctx = document.getElementById("graph_progress");
+        if (ctx) {
+            ctx.height = 400;
+            var myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [80, 19],
+                        backgroundColor: [
+                            "rgba(248, 148, 6, 1)",
+
+                            "rgba(0,0,0,0.07)"
+                        ],
+                        hoverBackgroundColor: [
+                            "rgba(248, 148, 6, 1)",
+
+                            "rgba(0,0,0,0.07)"
+                        ]
+
+                    }],
+                    labels: [
+                        "Linhas Calculadas",
+                        "Linhas não calculadas"
+                    ]
+                },
+                options: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            fontFamily: 'tahoma'
+                        }
+
+                    },
+                    responsive: true
+                }
+            });
+        }
+
+
+        let table = $('#tb_req').DataTable(
+            {
+            "language": {
+                    "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+                    "zeroRecords": "Não há registros",
+                    "info": "Mostrando a página _PAGE_ de _PAGES_",
+                    "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                    "search": "Pesquisar:",
+                    "paginate":{
+                    "next": "Próximo",
+                    "previous":"Anterior",
+                    },
+                    "infoFiltered": "(Filtrando de   _MAX_ registros)",
+                }
             }
-        $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
-    });
+        );
 
-    table.columns().every( function () {
-        var that = this;
-        $('input', this.header() ).on( 'keyup change', function () {
-            if ( that.search() !== this.value ) {
-                that.search( this.value ).draw();
-            }
+        $('.mydatatable thead th').each( function (){
+            var title = $(this).text();
+            var input = document.querySelectorAll('input');
+                for(i=0; i<input.length; i++){
+                    if((input[i].getAttribute('placeholder').length-3)<=0)
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                    else
+                        input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+
+                }
+            $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
-    });
 
-</script>
+        table.columns().every( function () {
+            var that = this;
+            $('input', this.header() ).on( 'keyup change', function () {
+                if ( that.search() !== this.value ) {
+                    that.search( this.value ).draw();
+                }
+            });
+        });
+
+    </script>
 
 
 
