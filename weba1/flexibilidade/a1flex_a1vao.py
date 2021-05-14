@@ -31,26 +31,24 @@ class A1Vao(ProgressTask):
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __call__(self, temp, fluido, mat, espess_corro, isolam, espessura_isolam, crite_flecha, nps, sch, vao_usuario=0,
-                 densidade_fluido_usuario=None, densidade_isolamento_usuario=None, sobrecarga_distribuida=0,
-                 valor_flecha_usuario=None, *args, **kwargs):
+    def __call__(Task):
+        arg = args[0]
 
-        self.temperatura = temp
-        self.fluido = fluido
-        self.densidade_fluido_usuario = densidade_fluido_usuario
-        self.material = mat
-        self.espessura_corrosao = espess_corro
-        self.isolamento = isolam
-        self.densidade_isolamento_usuario = densidade_isolamento_usuario
-        self.espessura_isolamento = espessura_isolam
-        self.criterio_flecha = crite_flecha
-        self.valor_flecha_usuario = valor_flecha_usuario
-        self.nps = nps
-        self.sch = sch
-        self.sobrecarga_distribuida = sobrecarga_distribuida
-        self.vao_usuario = vao_usuario
+        self.temperatura = float(arg['temp'])
+        self.fluido = arg['fluido']
+        self.densidade_fluido_usuario = arg['densidade_fluido_usuario']
+        self.material = arg['mat']
+        self.espessura_corrosao = float(arg['espess_corro'])
+        self.isolamento = arg['isolam']
+        self.densidade_isolamento_usuario = arg['densidade_fluido_usuario']
+        self.espessura_isolamento = arg['espessura_isolam']
+        self.criterio_flecha = arg['crite_flecha']
+        self.valor_flecha_usuario = arg['valor_flecha_usuario']
+        self.nps = arg['nps']
+        self.sch = arg['sch']
+        self.sobrecarga_distribuida = float(arg['sobrecarga_distribuida'])
+        self.vao_usuario = arg['vao_usuario']
 
-        return self.run(*args, **kwargs)
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit
