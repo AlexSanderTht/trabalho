@@ -151,7 +151,7 @@
                             <div >
                                 <div class="au-card-inner">
                                     <h3 class="title-2 m-b-9">Progresso</h3>
-                                    <canvas id="progresso_flex"></canvas>
+                                    <canvas id="graph_progress"></canvas>
                                 </div>
                             </div>
                         </div>
@@ -359,9 +359,48 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
-    <script src="{% static 'js/chart-pie-demo.js' %}"></script>
+    <script src="//www.chartjs.org/assets/Chart.min.js"></script>
 
     <script>  //JS das tabelas, para inserção de filtros
+
+        var ctx = document.getElementById("graph_progress");
+        if (ctx) {
+            ctx.height = 400;
+            var myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [80, 19],
+                        backgroundColor: [
+                            "rgba(248, 148, 6, 1)",
+
+                            "rgba(0,0,0,0.07)"
+                        ],
+                        hoverBackgroundColor: [
+                            "rgba(248, 148, 6, 1)",
+
+                            "rgba(0,0,0,0.07)"
+                        ]
+
+                    }],
+                    labels: [
+                        "Linhas Calculadas",
+                        "Linhas não calculadas"
+                    ]
+                },
+                options: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            fontFamily: 'tahoma'
+                        }
+
+                    },
+                    responsive: true
+                }
+            });
+        }
+
 
         let table = $('#tb_req').DataTable(
             {
@@ -400,46 +439,6 @@
                     that.search( this.value ).draw();
                 }
             });
-        });
-
-    </script>
-
-    <script type="text/javascript">
-
-        var ctx = document.getElementById("progresso_flex");
-        ctx.height = 200;
-        var flex_prog = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-              datasets: [{
-                data: [80 ,  19],
-                backgroundColor: [
-                  "rgba(248, 148, 6, 1)",
-
-                  "rgba(0,0,0,0.07)"
-                ],
-                hoverBackgroundColor: [
-                  "rgba(248, 148, 6, 1)",
-
-                  "rgba(0,0,0,0.07)"
-                ]
-
-              }],
-              labels: [
-                "Linhas Calculadas",
-                "Linhas não calculadas"
-              ]
-            },
-            options: {
-              legend: {
-                position: 'top',
-                labels: {
-                  fontFamily: 'tahoma'
-                }
-
-              },
-              responsive: true
-            }
         });
 
     </script>

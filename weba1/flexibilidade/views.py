@@ -388,21 +388,15 @@ class A1FlexDash(View):
         logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
 
         # Cria uma lista em forma de planilha iterável no HTML do front-end
-        plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (
-                    not (isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row
-                in df.iterrows()]
+        plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
         header = df.columns.to_list()  # Cria uma variável com a header da tabela
 
         # Formata o dataframe para transformar em dicionário
         df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                       'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
-        dict_req = {rw[1]: [SysFlexCtrl(rw[0]).last_status(), rw[4], rw[2], rw[3], logins[rw[3]], rw[0]] for i, rw in
-                    df.iterrows() if not (isnull(rw[4]))}
-
-        # ctrl = 3 - request.session['user_info']['A1FlexReq']
         ctrl = 1
 
-        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os}
+        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'os': num_os}
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 
