@@ -82,6 +82,7 @@
         let None = '';
         let nan = '';
         var sis = {{ dict_req|safe }};
+        var pipe_flex = {{ dict_pipe|safe }};
         let sistemas = Object.keys(sis);  // Lista de todos os sistemas
         let sis_last_rev = {{ last_rev|safe }};
         let login = '{{ log|safe }}';
@@ -116,7 +117,7 @@
                     dataType: 'json',
                     data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'finaliza_sis'}),
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}'},
-                });
+                })
 
                 document.getElementById(`row_${idd}`).remove();  // Descarta a linha aprovada
             } else {
@@ -126,11 +127,14 @@
         }
 
         function new_req(idd){
+
             // Recebe do form os seguintes dados (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
             let sis_flex = document.getElementById('sistema').value;
             let rev = document.getElementById('revisao').value;
             if(sis_flex) {
-                let id_sys_flex = sis[`${sis_flex}_${rev}`][5];
+
+                let id_sys_flex = pipe_flex[`${sis_flex}_${rev}`];
+
                 if (id_sys_flex) {  // Se existe ID para aquele sistema de flexibilidade
                     var isometrico = document.getElementById('arq-iso').value;
                     var arquivo_pd2c = document.getElementById('arq-pd2').value;
@@ -140,6 +144,7 @@
                         return alert('Os Campos de arquivo são obrigatórios')
                     } else {
                         let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
+                        console.log(nw_req);
                         let form = new FormData($("#form")[0]);
                         $.ajax({
                             type: "POST",
@@ -148,7 +153,9 @@
                             data: form,
                             contentType: false,
                             processData: false
-                        })
+                        }).done(function (data){
+                    alert(data['response'])
+                })
                     }
 
                 } else {
