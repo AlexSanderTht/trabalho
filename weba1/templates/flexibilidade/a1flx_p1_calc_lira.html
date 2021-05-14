@@ -57,36 +57,35 @@
                   <div class="row">
                     <div class="form-group col-12">
                       <label for="temperatura">Temperatura</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                      <input class="form-control" type="number" id="temp" placeholder="Temperatura em °C">
                     </div>
                     <!-- linha 2-->
                     <div class="form-group col-12">
-                          <label for="diametro">Material</label>
-                        <select class="form-control bg-gray" id="material" >
+                        <label for="material">Material</label>
+                        <select class="form-control bg-gray" id="mat">
                             {% for i in materiais %}
-                            <option>{{ i }}</option>
+                                <option>{{ i }}</option>
                             {% endfor %}
                         </select>
                     </div>
                     <!-- linha 3-->
-                      <div class="form-group col-12">
-                          <label for="diametro">Fluido</label>
-                        <select class="form-control bg-gray" id="material" >
+                      <div class="form-group col-12"><label for="densidade">Fluido</label>
+                        <select class="form-control bg-gray" id="dens" >
                             {% for i in fluidos %}
-                            <option>{{ i }}</option>
+                                <option>{{ i }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                      <!-- linha 3-->
+                      <!-- linha 4-->
                     <div class="form-group col-12">
                           <label for="diametro">NPS</label>
-                        <select class="form-control bg-gray" id="diametro">
+                        <select class="form-control bg-gray" id="diam">
                             {% for i in diametros %}
                             <option>{{ i }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <!-- linha 4-->
+                    <!-- linha 5-->
                     <div class="form-group col-12">
                           <label for="sch">SCH</label>
                         <select class="form-control bg-gray" id="sch" >
@@ -97,8 +96,8 @@
                     </div>
                     <!-- linha 5-->
                     <div class="form-group col-12">
-                      <label for="temperatura">Comprimento do trecho</label>
-                      <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em metros">
+                      <label for="comprimento">Comprimento do trecho</label>
+                      <input class="form-control" type="number" id="comp" placeholder="Comprimento em metros">
                     </div>
                   </div>
                 </div>
@@ -117,20 +116,21 @@
                                         <div class="p-0 shadow-lg m-0">
                                           <br>
                                           <div class="form-group col-12">
-                                            <label for="vao_sup">Vão entre Suportes</label>
-                                            <input class="form-control" type="text" id="suportes" placeholder="Valor em metros">
+                                            <label for="vao_sups">Vão entre Suportes</label>
+                                            <input class="form-control" type="text" id="suportes" placeholder="Valor em metros" readonly>
                                           </div>
                                           <div class="form-group col-12">
                                             <label for="num_ap">Número de apoios</label>
-                                            <input class="form-control" type="text" id="apoio" placeholder="Digite o número">
+                                            <input class="form-control" type="text" id="apoio" readonly>
                                           </div>
                                           <div class="form-group col-12">
                                             <label for="carga_ap">Carga estimada em cada apoio</label>
-                                            <input class="form-control" type="text" id="carga apoio" placeholder="Carga em N">
+                                            <input class="form-control" type="text" id="carga_apoio" placeholder="Carga em N" readonly>
                                           </div>
                                           <div class="form-group col-12 m-0">
                                             <label for="carga_anc">Carga estimada na ancoragem</label>
-                                            <input class="form-control" type="text" id="carga ancoragem" placeholder="Carga em N"><br>
+                                            <input class="form-control" type="text" id="carga_ancoragem" placeholder="Carga em N" readonly>
+                                            <br>
                                           </div>
                                         </div> 
                                       </div>
@@ -138,27 +138,27 @@
                                 <div class="d-inline position-relative">   
                                   <div align="center">
                                     <img class="img-fluid img-thumbnail m-2 p-0"  style= "width: 450px"src="{% static 'a1_flex_images\a1_lira_img.png' %}" >
-                                    
+
                                     <div class="col-12 p-0 m-0" >
 
                                       <div class="col-sm-2" style="margin-left: 25%;">
                                       
-                                        <label  title="Primeira coluna">W</label>
-                                        <input type="text" required class="form-control" name="key1">
+                                        <label title="Largura">W</label>
+                                        <input class="form-control" type="text" id="width" name="largura" readonly>
 
                                       </div> 
                                     
                                       <div class="col-sm-2" >
                                         
-                                          <label >H</label>
-                                          <input type="text" required class="form-control" name="key1">
+                                          <label title="Altura">H</label>
+                                           <input class="form-control" type="text" id="height" name="altura" readonly>
                                         
                                       </div> 
 
                                       <div class="col-sm-2">
                                         
-                                          <label >L</label>
-                                          <input type="text" required class="form-control" name="key1">
+                                          <label title="Comprimento">L</label>
+                                          <input  class="form-control" type="text" id="large" name="comprimento" readonly>
                                       </div> 
 
                                     </div>                                
@@ -170,10 +170,10 @@
                       </div>
                 </div>
                 <!--fim da linha 2-->
-                <div class="col-12">
+                <div class="col-11">
                   <div align="right">
                     <div class="btncalc">
-                      <button type="button" class="efeito efeito-1">Calcular Lira</button>
+                      <button onclick="env_lira_ajax()" type="button" class="efeito efeito-1" data-toggle="modal" data-target="#modal" style="margin-left: 70%;">Calcular Lira </button>
                     </div> 
                   </div>
               </div>
@@ -186,42 +186,53 @@
     </div>
     <br>
   </div>
-</div>  
-    function env_vao_ajax() {
+</div>
 
-        let elast = document.getElementById('elasticidade').value;
-        let comp = document.getElementById('comprimento').value;
-        let perf = document.getElementById('perfil').value;
-        let tg = document.getElementById('tag').value;
-        console.log(typeof(parseInt(elast)));
-        if(elast == '' || typeof(parseInt(elast)) != 'number'){
-            alert("Insira um valor válido para elasticidade");
-            return false
-        } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
-            alert("Insira um valor válido para comprimento");
-            return false
-        } else if(tg == ""){
-            alert("Insira um valor válido para comprimento");
-            return false
-        } else { // Se passou pelos erros,
-            $.ajax({
-                type: "GET",
-                url: "report",
-                dataType: 'json',
-                data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
-            }).done(function (data) {
-                document.getElementById('temperatura').value = data['dt']["k_axial"];
-                document.getElementById('k-tran-1').value = data['dt']["k_transversal_2"];
-                document.getElementById('k-tran-2').value = data['dt']["k_transversal_1"];
-                document.getElementById('mensagem').value = data['dt']["title"];
-                document.getElementById('bk1').value = data['dt']["BK1"];
-                document.getElementById('bk2').value = data['dt']["BK2"];
-                document.getElementById('gk1').value = data['dt']["GK1"];
-                document.getElementById('gk2').value = data['dt']["GK2"];
-                // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
-            })
+    <script>
+
+
+        function env_lira_ajax() {
+            console.log('entrou')
+            let temp = document.getElementById('temp').value;
+            let mat = document.getElementById('mat').value;
+            let dens = document.getElementById('dens').value;
+            let diam = document.getElementById('diam').value;
+            let sch = document.getElementById('sch').value;
+            let comp =document.getElementById('comp').value;
+
+
+            if(temp == ''){
+                alert("Insira um valor válido para temperatura");
+                return false
+            } else if(comp == ''){
+                alert("Insira um valor válido para comprimento");
+                return false
+            } else { // Se passou pelos erros,
+                console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}})
+                $.ajax({
+                    type: "GET",
+                    url: "report",
+                    dataType: 'json',
+                    data: {'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp},
+                }).done(function (data) {
+                    console.log(data);
+
+                    if (Object.keys(data).includes('resposta')){
+                        alert(data['resposta'])
+                    } else {
+                        document.getElementById('width').value = data['comp_lira'];
+                        document.getElementById('height').value = data['dil_term'];
+                        document.getElementById('large').value = document.getElementById('comp').value +' m'
+                        document.getElementById('suportes').value = data['vao_sup'];
+                        document.getElementById('apoio').value = data['n_apoios'];
+                        document.getElementById('carga_apoio').value = data['peso_ap'];
+                        document.getElementById('carga_ancoragem').value = data['carga_anc'];
+                    }
+
+                    // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+                })
+            }
         }
-    }
 
 
     </script>
