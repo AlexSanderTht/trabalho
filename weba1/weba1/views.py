@@ -22,6 +22,7 @@ from flexibilidade.utils import Flexibilidade, PendFlex
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex
 from intranet.utils import Person
 from flexibilidade.models import TbSystemFlex
+from a1hub.utils import get_unique_tool_access
 
 class DownLoad(View):
     @verify_user()
@@ -75,6 +76,10 @@ class Test(View):
         #p.import_sys_flex()
         #p.insert_pipe_flex()
         #list = flex.get_list_status()
+        """
+        a = Flexibilidade(2121)
+        df = a.get_list_pipe()
+
         args = list()
         args.append(2)
         args.append('W 360 x 57,8 kg/m')
@@ -83,8 +88,9 @@ class Test(View):
         kwargs = [args,]
         #args = 2
         a = A1SupFlex(args, kwargs)
-        #b = a(2, 'W 360 x 57,8 kg/m', 'AAA-BBB-CCC', 0.00000005)
+        #b = a(2, 'W 360 x 57,8 kg/m', 'AAA-BBB-CCC', 0.00000005)"""
 
+        a = get_unique_tool_access('doglas.anjos', 'A1FlexCtrl')
         flex = Flexibilidade(2121)
         dict = {'atividade_sistema':'S029', 'linhas_totais':'3', 'linhas_calculo':'4', 'responsavel':'doglas.anjos',
                          'conexao':'SAAA', 'obs':'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, \n'

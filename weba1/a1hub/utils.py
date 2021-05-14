@@ -171,8 +171,21 @@ def update_task_worker(task_id, user='default'):
             return True
     return False
 
+def get_unique_tool_access(user, tool):
+    """
+
+    @param user:
+    @param tool:
+    @return:
+    """
+    query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=user, tb_to_ac_id_tool__tb_tool_name=tool)
+    if query:
+        query = query[0]
+    else:
+        return None
 
 def get_tool_access(**kwargs):
+
     # Verifica se o usuário está cadastrado, se não cadastra.
     if kwargs.get('username'):
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])

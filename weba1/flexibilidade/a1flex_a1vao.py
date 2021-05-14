@@ -31,7 +31,7 @@ class A1Vao(ProgressTask):
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __call__(self, *args, **kwargs):
+    def __call__(Task):
         self.start_task()
         arg = args[0]
 
@@ -49,8 +49,9 @@ class A1Vao(ProgressTask):
         self.sch = arg['sch']
         self.sobrecarga_distribuida = float(arg['sobrecarga_distribuida'])
         self.vao_usuario = arg['vao_usuario']
-        self.req = arg['request']
+        
         return self.run(*args, **kwargs)
+
 
     def converte_temperatura(self):
         # Converte temperatura de Celsius para Fahrenheit

@@ -362,11 +362,11 @@ class Flexibilidade:
         dict_encode = return_regex(self.os_id, 1)
 
         list_pipe_flex = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=self.os_id)
-        Q = list_pipe_flex.values("tb_pf_id_sf__tb_sf_id", "tb_pf_id_sf__tb_sf_name", "tb_pf_tag_flex", "tb_pf_design_temperature",
+        Q = list_pipe_flex.values("tb_pf_id_sf__tb_sf_id", "tb_pf_id_sf__tb_sf_name", "tb_pf_id_sf__tb_sf_rev", "tb_pf_tag_flex", "tb_pf_design_temperature",
                                   "tb_pf_id_pp__tb_pp_ref", "tb_pf_design_pressure", "tb_pf_operation_temperature",'tb_pf_operation_pressure',
                                   "tb_pf_test_pressure", "tb_pf_remark")
 
-        dict_rename = {"tb_pf_id_sf__tb_sf_id":'id_sys_flex', "tb_pf_id_sf__tb_sf_name": "sistema_flex",
+        dict_rename = {"tb_pf_id_sf__tb_sf_id":'id_sys_flex', "tb_pf_id_sf__tb_sf_name": "sistema_flex", "tb_pf_id_sf__tb_sf_rev": 'rev',
                        "tb_pf_tag_flex": "tag_flex", "tb_pf_design_temperature": "Temperatura_design",
                         "tb_pf_id_pp__tb_pp_ref": "tag_pipe",
                        "tb_pf_design_pressure": "Pressao_design", "tb_pf_operation_temperature": "Temperatura_operacao",
