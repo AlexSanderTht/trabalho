@@ -286,7 +286,8 @@ class A1FlexReq(View):
         ctrl = 1
         # ctrl = 3 - request.session['user_info']['A1FlexReq']
         if ctrl == 1:  # Vai para tela do requisitor
-            df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+            df = PendFlex(num_os).list_pend_flex_to_flex()
+            # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
         else:
             df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
 
