@@ -56,6 +56,7 @@ urlpatterns = [
     # PROPOSTA 02
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax
+    path('sistemas/avancar/', A1FlexEditar.as_view(), name='avancar_sistema'),
     path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
