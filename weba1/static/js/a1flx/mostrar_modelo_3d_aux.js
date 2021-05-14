@@ -1360,23 +1360,23 @@ function RetornaTipoRestrição(ID){
 function RetornaTipoReforco(Tipo){
 
     switch (Tipo) {
-  case 'ReforcoAumentado':
-   return("Boca de Lobo Com Reforço Aumentado");
-    break;
- case 'Reinforced':
-   return("Boca de Lobo Com Reforço");
-    break;
- case 'Welding':
-   return("Tee");
-    break;
- case 'Unreinforced':
-   return("Sem Chapa de Reforço");
-    break;
- case 'Weldolet':
-   return("Luva ou Colar");
-    break;
-  default:
-    return(Tipo);
+      case 'ReforcoAumentado':
+       return("Boca de Lobo Com Reforço Aumentado");
+        break;
+     case 'Reinforced':
+       return("Boca de Lobo Com Reforço");
+        break;
+     case 'Welding':
+       return("Tee");
+        break;
+     case 'Unreinforced':
+       return("Sem Chapa de Reforço");
+        break;
+     case 'Weldolet':
+       return("Luva ou Colar");
+        break;
+      default:
+        return(Tipo);
     }
 }
 
