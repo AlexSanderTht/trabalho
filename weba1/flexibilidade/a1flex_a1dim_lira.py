@@ -1,7 +1,9 @@
 import math
+import pandas as pd
 import pyodbc
 from celery import shared_task, Task
 from weba1.settings import host_hub, password_hub, user_hub
+
 
 class DimensionamentoLira(Task):
 
@@ -13,21 +15,20 @@ class DimensionamentoLira(Task):
         self.comprimento_trecho_reto = args[3]
         self.schedule = args[4]
         self.densidade_fluido = args[5]
+        self.conexao = pyodbc.connect("DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
 
         return self.run(*args, **kwargs)
 
     # Carregar banco de dados
     def carregar_dados(self):
 
-        conexao = pyodbc.connect(
-            "DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
-
-
+        conexao = self.conexao
 
         try:
             with conexao.cursor() as cursor:
-                cursor.execute('''SELECT tb_vl_material, tb_vl_temperatura, tb_vl_densidade_fluido, tb_vl_nps, 
-                tb_vl_sch, tb_vl_peso_total_com_isolamento, tb_vl_vao_maximo, tb_vl_carga_em_cada_apoio FROM tb_vao_lira''')
+                query = "SELECT tb_vl_material, tb_vl_temperatura, tb_vl_densidade_fluido, tb_vl_nps, " \
+                        "tb_vl_sch, tb_vl_peso_total_com_isolamento, tb_vl_vao_maximo, tb_vl_carga_em_cada_apoio FROM tb_vao_lira"
+                cursor.execute(query)
                 dados = cursor.fetchall()
                 # print(dados[0][0])
                 return tuple(dados)
@@ -35,8 +36,7 @@ class DimensionamentoLira(Task):
                 # de dados
         except ValueError:
             print('ERRO')
-        finally:
-            cursor.close()
+
 
     # Alocação da temperatura dentro dos vetores
     def aloc_temp(self, list_coef_temp1):
@@ -1725,6 +1725,7 @@ class DimensionamentoLira(Task):
         return cont1, lira1, react_anc_term1, soma, adm, atrito
 
     # Corresponder os dados inputados com leitura de banco de dados
+    # Corresponder os dados inputados com leitura de banco de dados
     def corresp_codigos(self, lira1):
         if self.material_tub == "AÇO CARBONO":
             material_banco = "Aço Carbono".strip()
@@ -1864,6 +1865,7 @@ class DimensionamentoLira(Task):
                 # Chama a função para calcular número de suportes.
                 numero_suportes = self.calculonumerosuportes(vao_suportes)
 
+
                 # Chama a função para calcular número de apoios.
                 numero_apoios = self.calculonumeroapoios(vao_suportes, numero_suportes)
 
@@ -1904,6 +1906,7 @@ class DimensionamentoLira(Task):
 #comprimentot = 142
 #schet = "10S"
 #denst = "Líquido (1 g/cm^3)"
+
 
 @shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
 def task_calc_vao(self, *args, **kwargs):

@@ -1,5 +1,4 @@
 from .a1flex_a1dim_lira import task_calc_vao
-
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
 from weba1.utils import verify_user, upload
@@ -20,6 +19,7 @@ from math import isnan
 from datetime import datetime
 from os import path as ospath
 from flexibilidade.a1flex_a1vao import A1Vao
+from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
 
@@ -39,12 +39,32 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-    @verify_user(tool='A1FlexVao')
-    def post(self, requests):
-        result = task_flex_vao()
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', {'result': result})
+def a1_flex_vao_rep(requests):
+    result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
+    result_post['request'] = None
+    result = task_flex_vao(result_post)
 
+    if type(result) == str:
+        resposta = result
+        result = None
+    else:
+        resposta = None
+
+    return JsonResponse({'dt': result, 'resposta': resposta})
+
+def a1_flex_vao_rep_L(requests):
+    result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
+
+    result_post['request'] = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao']
+    result = task_flex_vao(result_post)
+    if type(result) == str:
+        resposta= result
+        result = None
+    else:
+        resposta= None
+
+    return JsonResponse({'dt': result, 'resposta': resposta})
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
@@ -63,7 +83,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         user_info = requests.session['user_info']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html', {'dados_input': self.dict_input})
+        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -128,7 +148,6 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexDil')
     def get(self, requests):
-        user_info = requests.session['user_info']
 
         return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
 
@@ -153,17 +172,23 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexSup')
     def get(self, requests):
-        user_info = requests.session['user_info']
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html')
+        perfis = list_perfis()
+        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html', {'perf': perfis})
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-    @verify_user(tool='A1FlexSup')
-    def post(self, requests):
-        # comprimento, perfil_escolhido, tag_suporte='INSERIR TAG', modulo_elasticidade=210):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_sup_flex.html')
+def a1_flex_sup_rep(requests):
+    """
+    Recebe os dados do front-end, processa e modifica o modal com o relatório gerado.
+    """
+    elast = float(requests.GET.get('elast'))
+    comp = float(requests.GET.get('comp'))
+    perf = requests.GET.get('perf')
+    tag = requests.GET.get('tag')
+    dados = A1SupFlex(elast, comp, perf, tag).calc_sup_flex()
 
+    return JsonResponse({'dt': dados})
 
 class A1FlexVaso(View):
 

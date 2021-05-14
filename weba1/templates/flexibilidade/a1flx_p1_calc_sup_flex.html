@@ -1,7 +1,7 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
-<title>Tela de Controle - Proposta 02</title>
+    <title>Calculadora de Suportes Flex</title>
 {% endblock %}
 {% block help %}
     <h7>Drop List <strong>"Liberar sistema"</strong>> Droplist: Liberar / revisar sistema Finalizar comentários</h7>
@@ -21,67 +21,60 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<!-- For demo purpose -->
-<div class="row mb-4">
-  <div class="col-lg-8 mx-auto text-center">
-    <h1 class="display-4"><b>A1 Flex - Calculo de suportes</b></h1>
-  </div>
-</div>
-<!-- End -->
+    <!-- For demo purpose -->
+    <div class="row mb-4">
+      <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4"><b>A1 Flex - Calculo de suportes</b></h1>
+      </div>
+    </div>
+    <!-- End -->
 
-<div class="row">
-  <div class="col-lg-6 mx-auto">
-    <div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="row">
+      <div class="col-lg-6 mx-auto">
+        <div class="bg-white rounded-lg shadow-sm p-5">
+          <!-- Credit card form content -->
+          <div class="tab-content row">
+            <!-- credit card info-->
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
 
-
-      <!-- Credit card form content -->
-      <div class="tab-content row">
-
-        <!-- credit card info-->
-        <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
-          <div>
-            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                {% csrf_token %}
-            </form>
-          </div>
-
-          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-            {% csrf_token %}
-            <div class="row">
-                <div class="col-lg-9 col-md-auto" style="margin-left: 12%;">
-                  <!-- Campo 1-->
-                  <!-- linha 1-->
-                  <div class="form-group col-12">
-                    <div class="form-group col-12 p-0">
-                          <label for="temperatura">Módulo de Elasticidade (E):</label>
-                          <input class="form-control" type="text" id="temperatura" placeholder="210 GPa">
+                <div class="row">
+                    <div class="col-lg-9 col-md-auto" style="margin-left: 12%;">
+                      <!-- Campo 1-->
+                      <!-- linha 1-->
+                      <div class="form-group">
+                          <div class="form-group col-12">
+                            <div class="form-group col-12 p-0">
+                                  <label for="elasticidade">Módulo de Elasticidade (E):</label>
+                                  <input class="form-control" type="number" name="elasticidade" id="elasticidade" placeholder="210 GPa">
+                            </div>
+                            <div class="form-group col-12 p-0">
+                                  <label for="comprimento">Comprimento (L):</label>
+                                  <input class="form-control" type="number" name="comprimento" id="comprimento" placeholder="mm">
+                            </div>
+                            <div class="form-group col-12 p-0">
+                                  <label for="perfil">Perfil:</label>
+                                  <select class="form-control" name="perfil" id="perfil">
+                                    {% for per in perf %}
+                                        <option>{{ per }}</option>
+                                    {% endfor %}
+                                  </select>
+                            </div>
+                            <div class="form-group col-12 p-0">
+                                  <label for="tag">Tag Suporte:</label>
+                                  <input class="form-control" type="text" name="tag" id="tag" placeholder="Inserir TAG">
+                            </div>
+                          </div>
+                      </div>
                     </div>
-                    <div class="form-group col-12 p-0">
-                          <label for="temperatura">Comprimento (L):</label>
-                          <input class="form-control" type="text" id="temperatura" placeholder="mm">
-                    </div>
-                    <div class="form-group col-12 p-0">
-                          <label for="temperatura">Perfil:</label>
-                          <select class="form-control bg-gray" id="diametro" readonly>
-                            <option>W 150 x 13,0 kg/m</option>
-                          </select>
-                    </div>
-                    <div class="form-group col-12 p-0">
-                          <label for="temperatura">Tag Suporte:</label>
-                          <input class="form-control" type="text" id="temperatura" placeholder="Inserir TAG">
-                    </div>   
-                  </div>
                 </div>
-              </div>
-                 
-              <div class="col-7">
-                <div>
-                      <button type="button" class="efeito efeito-1" data-toggle="modal" data-target="#exampleModalCenter" style="margin-left: 70%;">Calcular </button>
-                </div> 
-                    <div id="area" ><!-- Inicio area -->
-                      <!-- Modal -->
-                      <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+
+                <div class="col-7">
+                    <button onclick="env_vao_ajax()" type="button" class="efeito efeito-1" data-toggle="modal" data-target="#modal" style="margin-left: 70%;">Calcular </button>
+                    <br>
+                </div>
+
+                <div id="area" ><!-- Inicio area -->
+                    <div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                           <div class="modal-content" style="width: 150%;">
                             <div class="modal-header">
@@ -92,44 +85,39 @@
                             </div>
                             <div class="modal-body p-0">
                               <div class="tab-content row">
-                                <!-- credit card info-->
                                 <div id="nav-tab-card" class="tab-pane fade show active col-12 p-5">
                                   <div class="row">
                                     <div class="col-lg-6">
-                                      <!-- Campo 1-->
-                                      <!-- linha 1-->
                                       <div class="row">
                                         <div class="form-group col-12 p-0">
                                               <label for="temperatura">K axial :</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="N/mm">
+                                              <input class="form-control" type="text" id="temperatura" placeholder="N/mm" readonly>
                                         </div>
                                         <div class="form-group col-12 p-0">
                                               <label for="temperatura">K transversal 1 :</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="N/mm">
+                                              <input class="form-control" type="text" id="k-tran-1" placeholder="N/mm" readonly>
                                         </div>
                                         <div class="form-group col-12 p-0">
                                               <label for="temperatura">K transversal 2 :</label>
-                                              <input class="form-control" type="text" id="temperatura" placeholder="N/mm">
+                                              <input class="form-control" type="text" id="k-tran-2" placeholder="N/mm" readonly>
                                         </div>
-                                        <!-- Campo 2-->
                                         <div class="col-12 p-0">
                                           <div class="row">
                                             <div class="form-group marcador col-12">
                                               <label for="mensagem">Job Title :</label>
-                                              <textarea class="form-control" id="mensagem" rows="8" placeholder="TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm"></textarea>
+                                              <textarea class="form-control" id="mensagem" rows="8" placeholder="" readonly></textarea>
                                             </div>
                                           </div>
                                         </div>
                                       </div>
                                     </div>
                                     <div class="col-lg-6">
-                                           <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left: 45%;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
+                                        <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left: 45%;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
                                           Informações adicionais
-                                          </button>
-                                          <div class="collapse" id="collapseExample">
+                                        </button>
+                                        <div class="collapse" id="collapseExample">
                                             <div class="card card-body">
                                               <div class="row">
-                                                <!-- Campo 2 modal-->
                                                 <div class="col-12" >
                                                   <div class="row">
                                                     <div class="form-group marcador col-12">
@@ -137,23 +125,23 @@
                                                         <label>Viga em balanço:</label>
                                                         <div class="form-group col-12">
                                                           <label for="diametro">BK1:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm">
+                                                          <input class="form-control" type="text" id="bk1" placeholder="N/mm" readonly>
                                                         </div>
-                                                        
+
                                                         <div class="form-group col-12">
                                                           <label for="diametro">BK2:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm">
+                                                          <input class="form-control" type="text" id="bk2" placeholder="N/mm" readonly>
                                                         </div>
-                                                        
+
                                                         <label>Viga em balanço guiada:</label>
                                                         <div class="form-group col-12">
                                                           <label for="diametro">GK1:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm">
+                                                          <input class="form-control" type="text" id="gk1" placeholder="N/mm" readonly>
                                                         </div>
-                  
+
                                                         <div class="form-group col-12">
                                                           <label for="diametro">GK2:</label>
-                                                          <input class="form-control" type="text" id="temperatura" placeholder="N/mm">
+                                                          <input class="form-control" type="text" id="gk2" placeholder="N/mm" readonly>
                                                         </div>
                                                       </div>
                                                     </div>
@@ -161,31 +149,64 @@
                                                 </div>
                                               </div>
                                             </div>
-                                          </div>
-                                          <!--fim do Campo 2 modal-->
                                         </div>
-                                        <div class="btncalc" style="margin-left: 40%;">
-                                          <button type="button" class="efeito efeito-1">Voltar</button>
-                                        </div> 
-                                      </div>
                                     </div>
-                                    <!-- Campo 2-->
-                            
+                                    <div class="btncalc" style="margin-left: 40%;">
+                                      <button type="button" class="efeito efeito-1" data-dismiss="modal" aria-label="Close">Voltar</button>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>   
-                      </div>
-                  <div>
-              </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </form>
-          <!-- barra de progresso -->
+          </div>
         </div>
-        <!-- End -->
-        <!-- End -->
       </div>
-      <!-- End -->
     </div>
-  </div>
-</div>
+
+    <script>
+
+    function env_vao_ajax() {
+
+        let elast = document.getElementById('elasticidade').value;
+        let comp = document.getElementById('comprimento').value;
+        let perf = document.getElementById('perfil').value;
+        let tg = document.getElementById('tag').value;
+        console.log(typeof(parseInt(elast)));
+        if(elast == '' || typeof(parseInt(elast)) != 'number'){
+            alert("Insira um valor válido para elasticidade");
+            return false
+        } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
+            alert("Insira um valor válido para comprimento");
+            return false
+        } else if(tg == ""){
+            alert("Insira um valor válido para comprimento");
+            return false
+        } else { // Se passou pelos erros,
+            $.ajax({
+                type: "GET",
+                url: "report",
+                dataType: 'json',
+                data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
+            }).done(function (data) {
+                document.getElementById('temperatura').value = data['dt']["k_axial"];
+                document.getElementById('k-tran-1').value = data['dt']["k_transversal_2"];
+                document.getElementById('k-tran-2').value = data['dt']["k_transversal_1"];
+                document.getElementById('mensagem').value = data['dt']["title"];
+                document.getElementById('bk1').value = data['dt']["BK1"];
+                document.getElementById('bk2').value = data['dt']["BK2"];
+                document.getElementById('gk1').value = data['dt']["GK1"];
+                document.getElementById('gk2').value = data['dt']["GK2"];
+                // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+            })
+        }
+    }
+
+
+    </script>
+
 {% endblock %}

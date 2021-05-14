@@ -36,22 +36,10 @@
     <div class="row">
       <div class="col-lg-12 mx-auto">
         <div class="bg-white rounded-lg shadow-sm p-5">
-
-
           <!-- Credit card form content -->
           <div class="tab-content row">
-
             <!-- credit card info-->
             <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
-              <div>
-                <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                    {% csrf_token %}
-                </form>
-              </div>
-
-              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-                {% csrf_token %}
                 <div class="row">
                     <div class="col-lg-4">
                       <!-- Campo 1-->
@@ -186,44 +174,44 @@
                                 <div class="row" style="justify-content: center;">
                                   <div class="form-group col-2">
                                     <label for="usuario">Espessura</label>
-                                    <input class="form-control" type="text" id="espessura" placeholder="mm">
+                                    <input class="form-control" type="text" name="espessura" id="espessura_result" placeholder="mm" readonly>
                                   </div>
                                   <div class="form-group col-2">
                                     <label for="usuario">Área vazia</label>
-                                    <input class="form-control" type="text" id="area_vazia" placeholder="cm2">
+                                    <input class="form-control" type="text" id="area_vazia" placeholder="cm2" readonly>
                                   </div>
                                   <div class="form-group col-2">
                                     <label for="usuario">Área mental</label>
-                                    <input class="form-control" type="text" id="area_mental" placeholder="cm2">
+                                    <input class="form-control" type="text" id="area_mental" placeholder="cm2" readonly>
                                   </div>
                                   <div class="form-group col-3">
                                     <label for="usuario">Momento de inércia</label>
-                                    <input class="form-control" type="text" id="momento_inercia" placeholder="cm4">
+                                    <input class="form-control" type="text" id="momento_inercia" placeholder="cm4" readonly>
                                   </div>
                                   <div class="form-group col-3">
                                     <label for="usuario">Momento   resistente</label>
-                                    <input class="form-control" type="text" id="momento_resistente" placeholder="cm4">
+                                    <input class="form-control" type="text" id="momento_resistente" placeholder="cm4" readonly>
                                   </div>
                                 </div>
 
                                 <br>
                                 <CENTER><b><p>CARREGAMENTOS</p></b></CENTER>
                                 <div class="row" style="justify-content: center;" >
-                                  <div class="form-group col-2" >
+                                  <div class="form-group col-3" >
                                     <label for="usuario">Peso fluido</label>
-                                    <input class="form-control" type="text" id="peso_fluido" placeholder="kgf/m">
+                                    <input class="form-control" type="text" id="peso_fluido" placeholder="kgf/m" readonly>
                                   </div>
-                                  <div class="form-group col-2">
+                                  <div class="form-group col-3">
                                     <label for="usuario">Peso tubo</label>
-                                    <input class="form-control" type="text" id="peso_tubo" placeholder="kgf/m">
+                                    <input class="form-control" type="text" id="peso_tubo" placeholder="kgf/m" readonly>
                                   </div>
-                                  <div class="form-group col-2">
+                                  <div class="form-group col-3">
                                     <label for="usuario">Peso total</label>
-                                    <input class="form-control" type="text" id="peso_total" placeholder="kgf/m">
+                                    <input class="form-control" type="text" id="peso_total" placeholder="kgf/m" readonly>
                                   </div>
                                   <div class="form-group col-3">
                                     <label for="usuario">Peso isolamento</label>
-                                    <input class="form-control" type="text" id="peso_isolamento" placeholder="kgf/m">
+                                    <input class="form-control" type="text" id="peso_isolamento" placeholder="kgf/m" readonly>
                                   </div>
                                 </div>
 
@@ -232,58 +220,66 @@
                                 <div class="row" style="justify-content: center;">
                                   <div class="form-group col-3">
                                     <label for="usuario">Relação OD/Wall</label>
-                                    <input class="form-control" type="text" id="usuario" placeholder="">
+                                    <input class="form-control" type="text" id="od_wall" placeholder="" readonly>
                                   </div>
                                   <div class="form-group col-3">
                                     <label for="usuario">Vão critério tensão</label>
-                                    <input class="form-control" type="text" id="usuario" placeholder="m">
+                                    <input class="form-control" type="text" id="vao_criterio_tesao" placeholder="m" readonly>
                                   </div>
                                   <div class="form-group col-3">
                                     <label for="usuario">Vão critério flecha</label>
-                                    <input class="form-control" type="text" id="usuario" placeholder="m">
+                                    <input class="form-control" type="text" id="vao_criterio_fleca" placeholder="m" readonly>
                                   </div>
                                 </div>
+
 
                                 <div class="col-sm-4">
                                   <div class="form-group col-12 p-0" >
                                     <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                    <img src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="width: 35vw ; margin-top: 70px;">
+                                    <img hidden src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="width: 35px ; margin-top: 70px;">
                                   </div>
                                 </div>
-                                <div class="form-group col-1" style="margin-top: 60px; margin-left: 85%;" >
-                                 <label>res</label>
+
+                                <div class="form-group col-3"> <!--style="margin-top: 60px; margin-left: 85%;" >-->
+
+                                    <input hidden class="form-control" type="text" id="sigma" readonly title="ζ">
+                                    <input hidden class="form-control" type="text" id="sigma_user" readonly title="ζ Usuário">
                                 </div>
 
-                                <div class="form-group col-1" style="margin-top: 35px; margin-left: 25%;" >
-                                  <label>res</label>
+                                <div class="form-group col-3"> <!-- style="margin-top: 35px; margin-left: 25%;" >-->
+                                    <input hidden class="form-control" type="text" id="fixacao" readonly title="C">
+                                    <input hidden class="form-control" type="text" id="fixacao_usuario" readonly title="C Usuário">
                                 </div>
 
-                                <div class="form-group col-1" style="margin-top: -60px; margin-left: 95%;" >
-                                  <label>res</label>
+                                <div class="form-group col-3"> <!--style="margin-top: -60px; margin-left: 95%;" >-->
+                                    <input hidden class="form-control" type="text" id="tamanho_L" readonly title="L">
                                 </div>
 
-                                <div class="form-group col-3" style="float: right;">
+                                <div hidden class="form-group col-3" id="vao_usuario_l" style="float: right;">
                                   <label for="usuario">Vão usuário L</label>
-                                  <input class="form-control" type="number" id="usuario" placeholder=""  title= "Valor menor que L=9,90 m
-                                  " required>
+                                  <input class="form-control" type="number" id="value_vao_usuario_l" placeholder=""  title= "Valor menor que L=9,90 m" required>
+                                    <button type="submit" class="efeito efeito-1" id="btn_l_user" onclick="env_L_ajax()">Calcular L</button>
                                 </div>
 
+                                  <div class="form-group col-1" style="float: left;">
+                                  <label hidden for="usuario">Resultado</label>
+                                      <h4><span id="response_for_user"></span></h4>
+                                </div>
+                                <input hidden class="form-control" type="text" id="modulo_elast" placeholder=""  title= "">
                               <div>
                             </div>
                         </div>
                      </div>
                       <div class="btncalc">
-                        <button onclick="calcula_vao(object.id)"  class="efeito efeito-1" id="botao_calc_vao">Calcular Vão</button>
+                        <button type="submit" class="efeito efeito-1" id="btn_calc" onclick="env_vao_ajax()">Calcular Vão</button>
                       </div>
                 </div>
-              </form>
-
-              </div>
             </div>
             <!-- End -->
           </div>
         </div>
       </div>
+     </div>
     <script>
         function isolacao_flex()
         {
@@ -315,23 +311,311 @@
                 document.getElementById('usuario_fluido').readOnly = true;
             }
         }
-        function calcula_vao(id){
-            console.log(id);
 
-            $.ajax({
-            type: 'POST',
-            url: '/flexibilidade/vao/',
-            success: function (result) {
-                console.log("suucesso")
-                $('#mensagem').text('foi');
+        function env_vao_ajax() {
+            let ctrl = 0;
+            let temperatura = parseFloat(document.getElementById('temperatura').value);
+            let espessura_corrosao = parseFloat(document.getElementById('espessura').value);
+            let espessura_isolamento = parseFloat(document.getElementById('espessuraiso').value);
+            let sobrecar_dist = parseFloat(document.getElementById('sobrecarga').value);
+            let fluido = document.getElementById('fluido_vao').value;
+            let fluido_usuario = parseFloat(document.getElementById('usuario_fluido').value);
+            let isolamento = document.getElementById('isolamento').value;
+            let isolamento_usuario = parseFloat(document.getElementById('usuario_iso').value);
+            let criterio = document.getElementById('criterio').value;
+            let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
+            let vao_criterio_l = parseFloat(document.getElementById('vao_usuario_l').value);
+
+            if (isNaN(temperatura)) {
+                ctrl=1;
+                document.getElementById('temperatura').classList.add('bg-warning');
+            }
+            else {
+                document.getElementById('temperatura').classList.remove('bg-warning');
+            }
+            if (isNaN(espessura_corrosao)) {
+                ctrl=1;
+                document.getElementById('espessura').classList.add('bg-warning');
+            }
+            else{
+                 document.getElementById('espessura').classList.remove('bg-warning');
+            }
+            if (isNaN(espessura_isolamento)) {
+                ctrl=1;
+                document.getElementById('espessuraiso').classList.add('bg-warning');
+            }
+            else{
+                document.getElementById('espessuraiso').classList.remove('bg-warning');
+            }
+            if (isNaN(sobrecar_dist)) {
+                ctrl=1;
+                document.getElementById('sobrecarga').classList.add('bg-warning');
+            }
+            else {
+                document.getElementById('sobrecarga').classList.remove('bg-warning');
+            }
+            if (isNaN(vao_criterio_l)) {
+                vao_criterio_l = 0;
+            }
+            //    document.getElementById('vao_usuario_l').classList.add('bg-warning');
+            //}
+            //else{
+            //    document.getElementById('vao_usuario_l').classList.remove('bg-warning');
+           // }
+
+            if (fluido === 'Usuário') {
+                if (isNaN(fluido_usuario)) {
+                    ctrl=1;
+                    document.getElementById('usuario_fluido').classList.add('bg-warning');
+                }else{
+                     document.getElementById('usuario_fluido').classList.remove('bg-warning');
+                }
+            }
+            else {
+                    document.getElementById('usuario_fluido').classList.remove('bg-warning');
+            }
+            if (isolamento === 'Usuário') {
+                if (isNaN(isolamento_usuario)) {
+                    ctrl=1;
+                    document.getElementById('usuario_iso').classList.add('bg-warning');
+                }
+                else {
+                    document.getElementById('usuario_iso').classList.remove('bg-warning');
+                }
+            }
+            else{
+                    document.getElementById('usuario_iso').classList.remove('bg-warning');
+            }
+            if (criterio === 'Usuário') {
+                if (isNaN(criterio_usuario)) {
+                    ctrl = 1;
+                    document.getElementById('usuario_flecha').classList.add('bg-warning');
+                }
+                else{
+                    document.getElementById('usuario_flecha').classList.remove('bg-warning');
+                }
+            }
+            else {
+                    document.getElementById('usuario_flecha').classList.remove('bg-warning');
+            }
+            var dict_vao = {
+                'temp': temperatura,
+                'fluido': fluido,
+                'mat': document.getElementById('material').value,
+                'espess_corro': espessura_corrosao,
+                'isolam': isolamento,
+                'espessura_isolam': espessura_isolamento,
+                'crite_flecha': criterio,
+                'nps': document.getElementById('diametro').value,
+                'sch': document.getElementById('sch').value,
+                'vao_usuario': vao_criterio_l,
+                'densidade_fluido_usuario': fluido_usuario,
+                'densidade_isolamento_usuario': isolamento_usuario,
+                'sobrecarga_distribuida': sobrecar_dist,
+                'valor_flecha_usuario': criterio_usuario
+            };
+            //console.log(dict_vao);
+            if (ctrl === 0) {
+                $.ajax({
+                    type: "GET",
+                    url: "report",
+                    dataType: 'json',
+                    data: {'dict_edit_flx': JSON.stringify({'dict_vao': dict_vao}),},
+
+                    }).done(function (data) {
+                        let dt_info = data['dt'];
+                        let resposta = data['resposta']
+                        //document.getElementById('response_for_user').innerHTML = resposta;
+                        //console.log(document.getElementById('response_for_user'));
+                        if(dt_info === null){
+                            alert(resposta);
+                            hidden_vao(1);
+                            result_calc_bad();
+                        }
+                        else {
+                            hidden_vao(2);
+                            result_calc_ok();
+                            console.log(dt_info);
+                            document.getElementById("modulo_elast").value=dt_info['mod_elast'];
+                            document.getElementById("sigma").value=dt_info['flecha_meio_vao']+' mm';
+                            document.getElementById("fixacao").value=dt_info['carga_apoio']+' kgf';
+                            document.getElementById("tamanho_L").value=dt_info['vao_sups']+' m';
+                            document.getElementById('espessura_result').value=dt_info['Espessura']+' mm';
+                            document.getElementById('area_vazia').value=dt_info['area_vazia']+' cm²';
+                            document.getElementById('area_mental').value=dt_info['area_metal']+' cm4';
+                            document.getElementById('momento_inercia').value=dt_info['mom_inercia']+' cm4';
+                            document.getElementById('momento_resistente').value=dt_info['momento_res']+' cm4';
+                            document.getElementById('peso_fluido').value=dt_info['peso_flu']+' kgf/m';
+                            document.getElementById('peso_tubo').value=dt_info['peso_tub']+' kgf/m';
+                            document.getElementById('peso_total').value=dt_info['peso_total']+' kgf/m';
+                            document.getElementById('peso_isolamento').value=dt_info['peso_iso']+' kgf/m';
+                            let rel_od_wall = parseFloat(dt_info['Rel_OD_Wall']);
+                            if (rel_od_wall >= 100){
+                                document.getElementById('od_wall').classList.add('bg-danger');
+                            }
+                            else{
+                                document.getElementById('od_wall').classList.remove('bg-danger');
+                            }
+                            document.getElementById('od_wall').value=dt_info['Rel_OD_Wall'];
+                            document.getElementById('vao_criterio_tesao').value=dt_info['vao_cri_tensao']+' m';
+                            document.getElementById('vao_criterio_fleca').value=dt_info['vao_cri_flexa']+' m';
+
+                        }
+
+                     }
+                    );
+                }
+        }
+        function result_calc_bad() {
+            document.getElementById('espessura_result').classList.add('bg-danger');
+            document.getElementById('area_vazia').classList.add('bg-danger');
+            document.getElementById('area_mental').classList.add('bg-danger');
+            document.getElementById('momento_inercia').classList.add('bg-danger');
+            document.getElementById('momento_resistente').classList.add('bg-danger');
+            document.getElementById('peso_fluido').classList.add('bg-danger');
+            document.getElementById('peso_tubo').classList.add('bg-danger');
+            document.getElementById('peso_total').classList.add('bg-danger');
+            document.getElementById('peso_isolamento').classList.add('bg-danger');
+            document.getElementById('od_wall').classList.add('bg-danger');
+            document.getElementById('vao_criterio_tesao').classList.add('bg-danger');
+            document.getElementById('vao_criterio_fleca').classList.add('bg-danger');
+
+            document.getElementById('espessura_result').value="Error";
+            document.getElementById('area_vazia').value="Error";
+            document.getElementById('area_mental').value="Error";
+            document.getElementById('momento_inercia').value="Error";
+            document.getElementById('momento_resistente').value="Error";
+            document.getElementById('peso_fluido').value="Error";
+            document.getElementById('peso_tubo').value="Error";
+            document.getElementById('peso_total').value="Error";
+            document.getElementById('peso_isolamento').value = "Error";
+            document.getElementById('od_wall').value="Error";
+            document.getElementById('vao_criterio_tesao').value="Error";
+            document.getElementById('vao_criterio_fleca').value="Error";
+}
+        function result_calc_ok() {
+            document.getElementById('espessura_result').classList.remove('bg-danger');
+            document.getElementById('area_vazia').classList.remove('bg-danger');
+            document.getElementById('area_mental').classList.remove('bg-danger');
+            document.getElementById('momento_inercia').classList.remove('bg-danger');
+            document.getElementById('momento_resistente').classList.remove('bg-danger');
+            document.getElementById('peso_fluido').classList.remove('bg-danger');
+            document.getElementById('peso_tubo').classList.remove('bg-danger');
+            document.getElementById('peso_total').classList.remove('bg-danger');
+            document.getElementById('peso_isolamento').classList.remove('bg-danger');
+            document.getElementById('od_wall').classList.remove('bg-danger');
+            document.getElementById('vao_criterio_tesao').classList.remove('bg-danger');
+            document.getElementById('vao_criterio_fleca').classList.remove('bg-danger');
+        }
+
+        function env_L_ajax(){
+            let vao_usuario = parseFloat(document.getElementById("value_vao_usuario_l").value);
+            let criterio_flecha = parseFloat(document.getElementById("vao_criterio_fleca").value)
+            let modulo_elasticidade = parseFloat(document.getElementById("modulo_elast").value);
+            let peso_total = parseFloat(document.getElementById("peso_total").value);
+            let momento_inercia = parseFloat(document.getElementById("momento_inercia").value);
+            let vao_criterio_l = parseFloat(document.getElementById('value_vao_usuario_l').value);
+            let ctrl = 0;
+
+            if (isNaN(vao_usuario)){
+                ctrl =1;
+                document.getElementById('vao_usuario_l').classList.add('bg-danger');
+            }
+            else{
+                document.getElementById('vao_usuario_l').classList.remove('bg-danger');
+            }
+            if(isNaN(modulo_elasticidade) || isNaN(peso_total) || isNaN(momento_inercia)){
+                alert("Houve um erro inesperado, Contate o CTA1");
+            }
+            console.log(vao_usuario, vao_criterio_l);
+            if(vao_criterio_l>criterio_flecha){
+                ctrl=1;
+                alert("o Valor 'vão usuário L' deve ser menor do que "+ criterio_flecha+" m");
+            }
+            var dict_new_calc = {'vao_usuario':vao_usuario, 'modulo_elasticidade': modulo_elasticidade,
+                            'peso_total':peso_total, 'momento_inercia':momento_inercia}
+            if (ctrl===0){
+
+            let temperatura = parseFloat(document.getElementById('temperatura').value);
+            let espessura_corrosao = parseFloat(document.getElementById('espessura').value);
+            let espessura_isolamento = parseFloat(document.getElementById('espessuraiso').value);
+            let sobrecar_dist = parseFloat(document.getElementById('sobrecarga').value);
+            let fluido = document.getElementById('fluido_vao').value;
+            let fluido_usuario = parseFloat(document.getElementById('usuario_fluido').value);
+            let isolamento = document.getElementById('isolamento').value;
+            let isolamento_usuario = parseFloat(document.getElementById('usuario_iso').value);
+            let criterio = document.getElementById('criterio').value;
+            let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
+
+            var dict_vao = {
+                'temp': temperatura,
+                'fluido': fluido,
+                'mat': document.getElementById('material').value,
+                'espess_corro': espessura_corrosao,
+                'isolam': isolamento,
+                'espessura_isolam': espessura_isolamento,
+                'crite_flecha': criterio,
+                'nps': document.getElementById('diametro').value,
+                'sch': document.getElementById('sch').value,
+                'vao_usuario': vao_criterio_l,
+                'densidade_fluido_usuario': fluido_usuario,
+                'densidade_isolamento_usuario': isolamento_usuario,
+                'sobrecarga_distribuida': sobrecar_dist,
+                'valor_flecha_usuario': criterio_usuario
+            };
+                hidden_vao(3);
+
+                $.ajax({
+                    type: "GET",
+                    url: "vao_l",
+                    dataType: 'json',
+                    data: {'dict_edit_flx': JSON.stringify({'dict_vao': dict_vao}),
+                            'dict_edit_flx_vao': JSON.stringify({'dict_vao': dict_new_calc})},
+                    }).done(function (data) {
+                        let dt_info = data['dt'];
+                        if(dt_info !== null){
+                            document.getElementById("fixacao_usuario").value = parseFloat(dt_info['carga_cada_apoio']).toFixed(2) + " kgf";
+                            document.getElementById("sigma_user").value = parseFloat(dt_info['flecha_meio_vao']).toFixed(2) + " mm";
+                        }
+                })
+            };
+
+
+        }
+        function hidden_vao(option){
+            if (option===1){
+                document.getElementById("sigma").hidden = true;
+                document.getElementById("vao_usuario_l").hidden = true;
+                document.getElementById("sigma_user").hidden = true;
+                document.getElementById("fixacao").hidden = true;
+                document.getElementById("fixacao_usuario").hidden = true;
+                document.getElementById("tamanho_L").hidden = true;
+                document.getElementById("btn_l_user").hidden = true;
+            }
+            else if (option===2){
+                document.getElementById("sigma").hidden = false;
+                document.getElementById("vao_usuario_l").hidden = false;
+                document.getElementById("sigma_user").hidden = true;
+                document.getElementById("fixacao").hidden = false;
+                document.getElementById("fixacao_usuario").hidden = true;
+                document.getElementById("tamanho_L").hidden = false;
+                document.getElementById("btn_l_user").hidden = false;
+            }
+            else if (option===3){
+                document.getElementById("sigma").hidden = false;
+                document.getElementById("vao_usuario_l").hidden = false;
+                document.getElementById("sigma_user").hidden = false;
+                document.getElementById("fixacao").hidden = false;
+                document.getElementById("fixacao_usuario").hidden = false;
+                document.getElementById("tamanho_L").hidden = false;
+                document.getElementById("btn_l_user").hidden = false;
             }
         }
-    );
-}
+
+
     </script>
+
 
 </div>
 <br>
 {% endblock %}
-Documentação
-A1Hub
