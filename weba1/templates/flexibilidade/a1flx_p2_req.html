@@ -229,35 +229,36 @@
                     </div>
                 </div>`;
 
-            document.getElementById('tb_req').innerHTML = ` <thead class="thead-light">
-                                                                <tr id = "header">
-                                                                    {% if header %}
-                                                                        {% for h in header %}
-                                                                            <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                                                                        {% endfor %}
-                                                                    {% endif %}
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody id = "dados">
-                                                                {% if sis %}
-                                                                    {% for rw in sis %}
-                                                                        <tr>
-                                                                            {% for dt in rw %}
-                                                                                <td style="text-align:center; max-width:25vw;">{{dt}}</td>
-                                                                            {% endfor %}
-                                                                        </tr>
-                                                                    {% endfor %}
-                                                                {% endif %}
-                                                            </tbody>
-                                                            <tfoot class="thead-light">
-                                                                <tr id = "footer">
-                                                                    {% if header %}
-                                                                        {% for h in header %}
-                                                                            <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                                                                        {% endfor %}
-                                                                    {% endif %}
-                                                                </tr>
-                                                            </tfoot>`;
+            document.getElementById('tb_req').innerHTML = `
+                <thead class="thead-light">
+                    <tr id = "header">
+                        {% if header %}
+                            {% for h in header %}
+                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody id = "dados">
+                    {% if sis %}
+                        {% for rw in sis %}
+                            <tr>
+                                {% for dt in rw %}
+                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+                <tfoot class="thead-light">
+                    <tr id = "footer">
+                        {% if header %}
+                            {% for h in header %}
+                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                            {% endfor %}
+                        {% endif %}
+                    </tr>
+                </tfoot>`;
 
             document.getElementById('btn_holder').innerHTML = '';
             altera_table();
@@ -314,35 +315,36 @@
                           </div>
                         </form>`;
 
-                document.getElementById('tb_req').innerHTML = ` <thead class="thead-light">
-                                                                    <tr id = "header">
-                                                                        {% if header_pipe %}
-                                                                            {% for h in header_pipe %}
-                                                                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                                                                            {% endfor %}
-                                                                        {% endif %}
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody id = "dados">
-                                                                    {% if plan_pipe %}
-                                                                        {% for rw in plan_pipe %}
-                                                                            <tr>
-                                                                                {% for dt in rw %}
-                                                                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
-                                                                                {% endfor %}
-                                                                            </tr>
-                                                                        {% endfor %}
-                                                                    {% endif %}
-                                                                </tbody>
-                                                                <tfoot class="thead-light">
-                                                                    <tr id = "footer">
-                                                                        {% if header_pipe %}
-                                                                            {% for h in header_pipe %}
-                                                                                <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
-                                                                            {% endfor %}
-                                                                        {% endif %}
-                                                                    </tr>
-                                                                </tfoot>`;
+                document.getElementById('tb_req').innerHTML = `
+                    <thead class="thead-light">
+                        <tr id = "header">
+                            {% if header_pipe %}
+                                {% for h in header_pipe %}
+                                    <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                {% endfor %}
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody id = "dados">
+                        {% if plan_pipe %}
+                            {% for rw in plan_pipe %}
+                                <tr>
+                                    {% for dt in rw %}
+                                        <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                    <tfoot class="thead-light">
+                        <tr id = "footer">
+                            {% if header_pipe %}
+                                {% for h in header_pipe %}
+                                    <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                                {% endfor %}
+                            {% endif %}
+                        </tr>
+                    </tfoot>`;
 
                 document.getElementById('btn_holder').innerHTML = btn;
 
