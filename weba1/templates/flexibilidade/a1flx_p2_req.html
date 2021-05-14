@@ -135,7 +135,7 @@
                     var isometrico = document.getElementById('arq-iso').value;
                     var arquivo_pd2c = document.getElementById('arq-pd2').value;
                     let observacao = document.getElementById('observacao').value;
-                    let demanda = 'FLEXIBILIDADE';
+                    let demanda = document.getElementById('demanda').value;
                     if (!(isometrico) || !(arquivo_pd2c)) {
                         return alert('Os Campos de arquivo são obrigatórios')
                     } else {
@@ -160,7 +160,7 @@
         }
 
         function muda_rev() {  // Função que altera a revisão do intup ao lado do sistema depois do sistema ter sido preenchido
-            console.log(document.getElementById('sistema').value)
+            console.log(document.getElementById('sistema').value);
             var sys = sis_last_rev[document.getElementById('sistema').value];
             console.log(sys);
             if (typeof(sys) == 'undefined'){ sys = 'Revisão não encontrada' }
@@ -308,7 +308,14 @@
                               <div class="row">
                                 <div class="form-group marcador col-12">
                                   <label for="mensagem">Observações</label>
-                                  <textarea class="form-control" name="observacao" id="observacao" rows="8" placeholder="Alterações em relação à última revisão"></textarea>
+                                  <textarea class="form-control" name="observacao" id="observacao" rows="4" placeholder="Alterações em relação à última revisão"></textarea>
+                                  <label for="demanda">Demanda</label>
+                                  <select class="form-control " id="demanda" >
+                                  <option>Interna Tubulação</option>
+                                  <option>Interna Flexibilidade</option>
+                                  <option>Interna Suportação</option>
+                                  <option>Interna Equipamentos</option>
+                                  <option>Cliente</option>
                                 </div>
                               </div>
                             </div>
