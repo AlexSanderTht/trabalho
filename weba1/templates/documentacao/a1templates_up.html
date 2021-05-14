@@ -63,68 +63,56 @@
     </center>
     <br>
     <center>
-
-    <div class="container py-5">
-        <div id="nav-tab-card" class="tab-pane fade show active">
-
-            <div class="card mb-4" style="background: #f5f5f5; border: none; width: 1500px; alignment: center">
-                <div class="row">
-
-                    <div class="row row-cols-auto" style="width: 300px">
-                        <center>
-                            <label for="username">Selecione o ambiente:</label>
-                            <select name="projetos" class="form-control" style="width: 250px; alignment: center">
-                                {% for nome, cod in projetos%}
-                                    <option value={{ cod }}>{{ nome }}</option>
-                                {% endfor %}
-                            </select>
-                        </center>
+    <div class="row"  >
+        <div class="col-lg-10 mx-auto " >
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
+             
+                <div class="row"   style="justify-content: space-between;">
+                    <div >
+                        <label for="username">Selecione o ambiente:</label>
+                        <select name="projetos" class="form-control" >
+                            {% for nome, cod in projetos%}
+                                <option value={{ cod }}>{{ nome }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
 
-                    <div class="row row-cols-auto" style="width: 300px">
-                        <center>
-                            <label for="username">Selecione o tipo de documento:</label>
-                            <select name="tipo" class="form-control" style="width: 250px; alignment: center">
-                                {% for desc, num in tipo%}
-                                    <option value={{ num }}>{{ desc }}</option>
-                                {% endfor %}
-                            </select>
-                        </center>
+                    <div>
+                        <label for="username">Selecione o tipo de documento:</label>
+                        <select name="tipo" class="form-control" style="width: 14vw;"  >
+                            {% for desc, num in tipo%}
+                                <option value={{ num }}>{{ desc }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
-
-                    <div class="row row-cols-auto" style="width: 300px">
-                        <center>
-                            <label for="item">  Selecione o Projeto (OS): </label>
-                            <select id="item" name="os" class="form-control" style="width: 250px; alignment: center" >
-                                {% for num_os in os %}
-                                    <option value={{ num_os }}>{{ num_os }}</option>
-                                {% endfor %}
-                            </select>
-                        </center>
+                
+                    <div>
+                        <label for="item">  Selecione o Projeto (OS): </label>
+                        <select id="item" name="os" class="form-control"  >
+                            {% for num_os in os %}
+                                <option value={{ num_os }}>{{ num_os }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
-
-                    <div class="row row-cols-auto" style="width: 300px">
-                        <center>
-                            <label for="item">  Selecione a disciplina: </label>
-                            <select id="item" name="disc" class="form-control" style="width: 250px; alignment: center" >
-                                {% for ds in disc%}
-                                    <option value={{ ds }}>{{ ds }}</option>
-                                {% endfor %}
-                            </select>
-                        </center>
+                    <div>
+                        <label for="item">  Selecione a disciplina: </label>
+                        <select id="item" name="disc" class="form-control"  >
+                            {% for ds in disc%}
+                                <option value={{ ds }}>{{ ds }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
-
-                    <div class="row row-cols-auto" style="width: 300px">
-                        <center>
-                            <label for="item">  Nomeie o Template: </label>
-                            <input id="nome" name="nome" class="form-control" style="width: 250px; alignment: center" >
-                        </center>
+                    <div>
+                        <label for="item">  Nomeie o Template: </label>
+                        <input id="nome" name="nome" class="form-control" >
                     </div>
-
-                </div>
+                </div>    
+                        
             </div>
         </div>
     </div>
+    <br>
+    <br>
     <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Enviar Template</button>
     </center>
 
