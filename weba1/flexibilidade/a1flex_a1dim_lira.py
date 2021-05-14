@@ -5,10 +5,10 @@ from celery import shared_task, Task
 from weba1.settings import host_hub, password_hub, user_hub
 
 
-class DimensionamentoLira(Task):
+class DimensionamentoLira():
 
     # Recebe as variáveis inseridas pelo usuário no front-end
-    def __call__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         self.diametro = args[0]
         self.temperatura = args[1]
         self.material_tub = args[2]
@@ -17,7 +17,7 @@ class DimensionamentoLira(Task):
         self.densidade_fluido = args[5]
         self.conexao = pyodbc.connect("DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
 
-        return self.run(*args, **kwargs)
+        # return self.run(*args, **kwargs)
 
     # Carregar banco de dados
     def carregar_dados(self):
@@ -1772,7 +1772,7 @@ class DimensionamentoLira(Task):
                 i = i + 1
 
         if i == len(dados_planilha_vao1):
-            raise Exception("Combinação não encontrada")
+            return {'resposta':"Combinação não encontrada"}
 
         return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1
 
@@ -1811,7 +1811,7 @@ class DimensionamentoLira(Task):
         atrito = carga_ancoragem1 / 10
         soma = atrito + react_anc_term1
         if atrito > adm1:
-            raise Exception("Forças na ancoragem maiores que admissíveis. Por favor, dividir em mais trechos")
+           return {'resposta':"Forças na ancoragem maiores que admissíveis. Por favor, dividir em mais trechos"}
         else:
             contad = contad + 1
         return soma, contad
@@ -1856,11 +1856,11 @@ class DimensionamentoLira(Task):
                     = self.corresp_codigos(lira)
 
                 # Busca no banco de dados
-                vao_suportes, pesototalcomisolamento, carga_por_apoio = self.buscabancodados(dados_planilha_vao,
-                                                                                             material_banco,
-                                                                                             temperatura_banco_dados,
-                                                                                             dens_fluido_lista,
-                                                                                             nps, sch)
+                busca = self.buscabancodados(dados_planilha_vao, material_banco, temperatura_banco_dados, dens_fluido_lista, nps, sch)
+                if type(busca) == dict:
+                    return busca
+                else:
+                    vao_suportes, pesototalcomisolamento, carga_por_apoio = busca
 
                 # Chama a função para calcular número de suportes.
                 numero_suportes = self.calculonumerosuportes(vao_suportes)
@@ -1880,8 +1880,7 @@ class DimensionamentoLira(Task):
                 soma, cont = self.somaancoragem(carga_ancoragem, react_anc_term, cont, adm)
 
         else:
-            raise Exception(
-                "Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor. Ex. 2 Liras => Trecho reto / 2")
+            return {'resposta':"Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor. Ex. 2 Liras => Trecho reto / 2"}
 
         # print("\nCoeficiente de dilatação térmica calculado = " + str(round(coef_term, 5)) + " mm/(m.°C)")
         # print("\nDilatação térmica calculada = " + str(round(dilat_term, 2)) + " mm")
@@ -1908,6 +1907,6 @@ class DimensionamentoLira(Task):
 #denst = "Líquido (1 g/cm^3)"
 
 
-@shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
-def task_calc_vao(self, *args, **kwargs):
-    return self.main(*args, **kwargs)
+# @shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
+# def task_calc_vao(self, *args, **kwargs):
+#     return self.main(*args, **kwargs)

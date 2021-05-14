@@ -3,7 +3,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexVasoExt, A1FlexDash, A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D,
                     A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
-                    a1_flex_vao_rep, a1_flex_vao_rep_L)
+                    a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep)
 from rest_framework import routers
 from .api_rest.viewsets import *
 from django.conf.urls.static import static
@@ -44,7 +44,7 @@ urlpatterns = [
     path('vao/report', a1_flex_vao_rep, name='flex_vao_rep'),
     path('vao/vao_l', a1_flex_vao_rep_L, name='flex_vao_rep_l'),
     path('lira/', A1FlexLira.as_view(), name='flex_lira'),
-    path('lira/report', A1FlexLira.as_view(), name='flex_lira_rep'),
+    path('lira/report', a1_flex_lira_rep, name='flex_lira_rep'),
     path('rigidez/', A1FlexRigidez.as_view(), name='flex_rigidez'),
     path('rigidez_cil/', A1FlexRigidezCil.as_view(), name='flex_rigidez_cil'),
     path('rigidez_esf/', A1FlexRigidezEsf.as_view(), name='flex_rigidez_esf'),

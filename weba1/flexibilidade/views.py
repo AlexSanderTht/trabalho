@@ -1,5 +1,5 @@
 
-from .a1flex_a1dim_lira import task_calc_vao
+from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
 from weba1.utils import verify_user, upload
@@ -95,6 +95,22 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
         dict_rep = task_calc_vao(diametrot, temperaturat, materialt, comprimentot, schet, denst)  # Resultado
 
         return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html', {'report': dict_rep, 'dados_input': self.dict_input})
+
+def a1_flex_lira_rep(requests):
+
+    temp = float(requests.GET.get('temp'))
+    mat = requests.GET.get('mat')
+    dens = requests.GET.get('dens')
+    diam = float(requests.GET.get('diam'))
+    sch = requests.GET.get('sch')
+    comp = float(requests.GET.get('comp'))
+
+
+    # return JsonResponse(DimensionamentoLira(diam,temp,mat,comp,sch,dens).main())
+    return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
+                f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
+                f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
+                'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
 
 
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
