@@ -31,7 +31,7 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     def get(self, requests):
         user_info = requests.session['user_info']
 
-        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_nps,
+        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
                           'material': A1Vao.lista_materiais,
                           'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
                           'fluid': A1Vao.fluidos}
