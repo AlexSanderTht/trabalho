@@ -435,16 +435,17 @@ class Flexibilidade:
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' or last_status == 'Para revisão (F1)':
+        if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' \
+                or last_status == 'Para revisão (F1)':
             ctrl_sys_flex.status_foward()
             return "Avanço do status do sistema"
         else:
             return "Não é possivel avançar o status"
 
-    def valid_value(self, key, dict ):
-        if key in dict:
-            if dict[key]:
-                return dict[key]
+    def valid_value(self, key, dict_):
+        if key in dict_:
+            if dict_[key]:
+                return dict_[key]
         else:
             return None
 

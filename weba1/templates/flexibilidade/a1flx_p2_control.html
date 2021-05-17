@@ -158,17 +158,19 @@
             });
         });
 
-        function avanca_sys_ajax (sys_rev){
-            console.log("vai dar boa!")
+        function avanca_sys_ajax (sys_rev, algo){
+            console.log(sys_rev,'################' ,algo)
+            //console.log("vai dar boa!")
+            let num_os = {{ os }};
             $.ajax({
                     type: "POST",
                     url: "avancar/",
                     dataType: 'json',
-                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':sys_rev, 'num_os': num_os}),
+                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':sys_rev, 'os': num_os}),
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
-                    success: window.location.reload(1),
+                    //success: window.location.reload(1),
                 }).done(function (data){
-                    console.log("ola");
+                    alert(data['dt'])
 
             })
 
@@ -210,6 +212,7 @@
                                       `;
 
             txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
+            console.log(h)
             for (h in header) { // Recebe os quatro primeiros elementos
                 if (h < 5){  // Primeira linha do formulario
                     txt_div_modal += `<div class="form-group col-md">
@@ -217,8 +220,9 @@
                                           <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
                                       </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
-                } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
-                    if (nw_data_sis['status']==='Liberado para cálculo (F1)'){
+                } else if (h === 5 || h === '5') {  // Cria a segunda linha e o primeiro elemento
+                    if ( (nw_data_sis['status']==='Liberado para cálculo (F1)') || (nw_data_sis['status']==='Para revisão (F1)') || (nw_data_sis['status']==='Em análise (F2)')){
+                        console.log("ok");
                         btn_avanco = `
                         <div style="padding: 10px; max-width: 7em; vertical-align: baseline">
                             <br>

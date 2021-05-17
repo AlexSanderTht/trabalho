@@ -382,6 +382,19 @@ class A1FlexReq(View):
         return render(request, 'flexibilidade/a1flx_p2_req.html', dados)
 
 
+def avanca_status(request):
+    system = loads(request.POST.get('dict_edit_flx'))['dict_flx']
+    os_num = loads(request.POST.get('dict_edit_flx'))['os']
+    if system:
+        sys_split = system.split('_')
+        obj_sys_flex = TbSystemFlex.objects.get(tb_sf_name=sys_split[0], tb_sf_rev=sys_split[1])
+        result = Flexibilidade(os_num).status_foward(obj_sys_flex.tb_sf_id)
+    else:
+        result = 'Sistema inválido'
+    return JsonResponse({'dt': result})
+
+
+
 class A1FlexAtualizarReq(View):
     """
     Classe do sistema de flexibilidade em que o usuário é capaz de alterar ou criar novas linhas no sistema de controle
