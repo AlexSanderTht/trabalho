@@ -1008,38 +1008,129 @@ class DashBoardsFlex:
         """
         A classe se inicia com o número da OS enviado pelo usuário no front-end
         """
+        self.num_os = num_os
+        self.flex = Flexibilidade(self.num_os)  # Inicia a classe de flexibilidade como variável da classe dashboards
         self.t_os = TbServiceOrder.objects.get(tb_so_num=num_os)
+        self.df_sis = self.flex.get_dataframe()
+        self.df_pipe = self.flex.get_list_pipe()
 
-    def flex_dash_tables(self):
+    def flex_dash_table_sis(self):
         """
-        Função responsável por criar as tabelas de flexibilidade que serão lidas pelo front-end
+        Função responsável por criar a tabela dos sistemas de flexibilidade que será lida pelo front-end
+        returns: tuple
+            plan, header
+            plan é a planilha em forma de lista [[linha1], [linha2], [...], [linhaN]]
+            header é uma lista com o cabeçalho da planilha
         """
 
-        pass
+        df = self.df_sis
+        if not (df.empty):  # Se o dataframe não estiver vazio
+            # Cria a lista da equipe de flexibilidade, para controle das colunas
+            flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+            ix = df.columns.to_list().index('horas')  # ìndice da coluna de horas que será expandida
+            df_aux = df  # Cria dataframe auxiliar
+            dff = df_aux.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
+
+            # Calcula o total de horas por sistema de flexibilidade
+            h = {f'{sis[4]}_{sis[3]}': sum([sum([sys[1] if sys[3] == ps else 0 for ps in flex]) for i, sys in df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][df['atividade_sistema'] == sis[4]].iterrows()
+                 if (sys[2] == sis[4] and sys[0] == sis[3])]) for i, sis in df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
+
+            dff.insert(ix, 'horas', h.values())
+            dff = dff.drop(['obs', 'hyd', 'sus', 'ope', 'exp_flx', 'freq', 'notes', 'id_system_flex'], axis=1)
+            dff.reindex(['atividade_sistema', 'rev', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel',
+                         'retrabalho', 'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'status', 'horas',
+                         'conexao', 'link'], axis='columns')
+
+            # Trata colunas em timestamp
+            for c in dff.columns.to_list()[6:10]:
+                dff[c] = [f'{d.day}/{d.month}/{d.year}' if not (pd.isnull(d) and d != 0) else '' for d in dff[c]]
+
+            plan = [[r if not (pd.isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in
+                    dff.drop_duplicates().iterrows()]
+            header = dff.columns.to_list()
+
+        else:  # Senão retorna uma lista vazia
+            plan, header = [], []
+
+        return plan, header
+
+    def flex_dash_table_pipe(self):
+        """
+        Função responsável por criar a tabela dos pipes da flexibilidade que será lida pelo front-end
+        returns: tuple
+            plan, header
+            plan é a planilha em forma de lista [[linha1], [linha2], [...], [linhaN]]
+            header é uma lista com o cabeçalho da planilha
+        """
+
+        if not(self.df_pipe.empty):
+            # Cria tabela de pipes para envio de requisições da flexibilidade
+            header = ['sistema_flex', 'tag_pipe', 'Remark', 'status']
+            df_pipe = self.df_pipe[header]
+            plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
+        else:
+            plan_pipe, header = [], []
+
+        return plan_pipe, header
 
     def flex_dash_linhas(self):
         """
         Função que retorna os status por linha
         """
-        pass
+        df = self.df_sis
+        dict_prog = df['status'].value_counts().to_dict()
+        # Trata erros, inserindo chaves faltantes e zerando o valor caso não existam
+        keys = ['Tubulação ajustada (F4)', 'Calculado (F3)', 'Aguardando Tubulação (F0)', 'Para revisão (F1)',
+                'Em análise (F2)', 'Liberado para cálculo (F1)']
+        dict_prog = {key: sum([prog if k == key else 0 for k, prog in dict_prog.items()]) for key in keys}
+        dict_keys = {'F1_rev': 'Para revisão (F1)', 'F2': 'Em análise (F2)', 'F3': 'Calculado (F3)', 'F4':
+                     'Tubulação ajustada (F4)', 'F1': 'Liberado para cálculo (F1)', 'F0': 'Aguardando Tubulação (F0)'}
+
+        # Redimensiona os dicionários e calcula o progresso
+        #dict_total = {k: sum([val for d, val in dict_prog.items() if d == key]) for k, key in dict_keys.items()}
+        total = {key: sum([k[0] for k, val in df[['linhas_totais', 'status']].value_counts().to_dict().items()
+                          if key in k]) for key in keys}
+        dict_total = {k: sum([val for d, val in total.items() if d == key]) for k, key in dict_keys.items()}
+        calculados = {key: sum([k[0] for k, val in df[['linhas_calculo', 'status']].value_counts().to_dict().items()
+                                if key in k]) for key in keys}
+        dict_calc = {k: sum([val for d, val in calculados.items() if d == key]) for k, key in dict_keys.items()}
+
+        dict_prog = {k: round(100*dict_calc[k]/ln, 2) if ln else 0 for k, ln in dict_total.items()}
+
+        return dict_prog
 
     def flex_dash_revs(self):
         """
-        Função que retorna a quantidade de linhas por revisão
+        Função que retorna a quantidade de horas por linha por revisão
         """
-        pass
+        return self.df_pipe['rev'].value_counts(dropna=True, ascending=True).to_dict()
 
     def flex_dash_status(self):
         """
-        Função que
+        Função que computa o status de flexibilidade e retorna para as views
         """
+
         pass
 
     def flex_dash_prog(self):
         """
         Método que calcula o progresso de avanço da flexibilidade
+        returns: list
+            [total calculado (int), restante(int)]
+        """
+        df_prog = self.df_sis[['linhas_totais', 'linhas_calculo']]
+        calc = df_prog.sum(axis=0, skipna=True)  # Total de linhas
+
+        return [calc['linhas_calculo'], calc['linhas_totais'] - calc['linhas_calculo']]
+
+    def flex_dash_dados(self):
+        """
+        Método responsável por retornar as métricas (dados) do dashboard, tais como:
+        returns: tuple
+            linhas calculadas, Total de Linhas, Horas/Linha (geral), Horas / Linha (R0 + R1) e Horas/Linha (Revisões)
         """
         pass
+
 
 class PigFlex:
 
