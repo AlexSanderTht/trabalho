@@ -2,9 +2,9 @@ from celery import shared_task, Task
 import math
 
 
-class A1FlexRigCil(Task):
+class A1FlexRigCil:
 
-    def __call__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         # shell_diameter, shell_thickness, nozzle_diameter, nozzle_thickness, dist_head, dist_opp, elasticity_modulus):
         self.shell_diameter = args[0]
         self.shell_thickness = args[1]
@@ -14,7 +14,7 @@ class A1FlexRigCil(Task):
         self.dist_opp = args[5]
         self.elasticity_modulus = args[6]
 
-        return self.run(*args, **kwargs)
+        # return self.run(*args, **kwargs)
 
     def calculo_momento(self):
         momento_inercia = (math.pi / 4) * (
@@ -85,7 +85,7 @@ class A1FlexRigCil(Task):
                                       beta - 0) * (beta - 0.125))
         return axial_stiffness
 
-    def rodar_calulo_cilindrico(self):
+    def rodar_calculo_cilindrico(self):
         momento_inercia = self.calculo_momento()
         kbl = self.fator_longitudinal()
         kbc = self.fator_circunferencial()
@@ -137,25 +137,25 @@ class A1FlexRigCil(Task):
 
         ## Dicionario com o retorno de todas as variaveis com seus nomes
         return {
-            'Rigidez longitudinal (Kz)': longitudinal,
-            'Rigidez circunferencial (Kx)': circunferential,
-            'Rigidez axial (Ky)': axial_stiffness,
-            'Momento de Inércia': momento_inercia,
-            'Fator de Flexibilidade longitudinal': kbl,
-            'Fator de Flexibilidade circunferencial': kbc,
-            'Menor Distância até o Reforço': menor_distancia,
-            'Distância Equivalente': distancia_equiv,
-            'Alpha': alpha,
-            'Beta': beta,
-            'Gama': gama,
-            'Coeficiente A0': coeficiente_a0,
-            'Coeficiente A8': coeficiente_a8,
-            'Coeficiente A4': coeficiente_a4
+            'kz': longitudinal, #Rigidez longitudinal (Kz)
+            'kx': circunferential, #Rigidez circunferencial (Kx)
+            'ky': axial_stiffness, #Rigidez axial (Ky)
+            'm_iner': momento_inercia, #Momento de Inércia
+            'kbl': kbl, #Fator de Flexibilidade longitudinal
+            'kbc': kbc, #Fator de Flexibilidade circunferencial
+            'men_dist': menor_distancia, #Menor Distância até o Reforço
+            'dist_equ': distancia_equiv, #Distância Equivalente
+            'alpha': alpha,
+            'beta': beta,
+            'gama': gama,
+            'coef_a0': coeficiente_a0, #Coeficiente A0
+            'coef_a8': coeficiente_a8, #Coeficiente A8
+            'coef_a4': coeficiente_a4 #Coeficiente A4
             }
 
 
-class A1FlexRigEsf(Task):
-    def __calc__(self, crown_radius, head_thickness, nozzle_diameter, elasticity_modulus, pad_thickness, pad_diameter):
+class A1FlexRigEsf:
+    def __init__(self, crown_radius, head_thickness, nozzle_diameter, elasticity_modulus, pad_thickness, pad_diameter):
         self.crown_radius = crown_radius
         self.head_thickness = head_thickness
         self.nozzle_diameter = nozzle_diameter
@@ -190,9 +190,8 @@ class A1FlexRigEsf(Task):
             return alpha
 
         else:
-            alpha = 0.00384913608914061 * math.pow(headparameter, 4) - 0.0446635651933667 * math.pow(headparameter,
-                                                                                         3) + 0.200057922873542 * math.pow(
-                headparameter, 2) - 0.430348521195402 * headparameter + 0.42851937806208
+            alpha = 0.00384913608914061 * math.pow(headparameter, 4) - 0.0446635651933667 * math.pow(headparameter,3) +\
+                    0.200057922873542 * math.pow(headparameter, 2) - 0.430348521195402 * headparameter + 0.42851937806208
             return alpha
 
     def beta_esferico(self, headparameter):
@@ -252,14 +251,14 @@ class A1FlexRigEsf(Task):
                 'esp_eq': thickness, 'param_cabeca': u, 'fator_alpha': alpha, 'fator_beta': beta}
 
 
-@shared_task(bind=True, base=A1FlexRigCil, name='A1Flex.rig_cil')
-def task_rig_cil(self, *args, **kwargs):
-    return self.calc_sup_flex(self, *args, **kwargs)
-
-
-@shared_task(bind=True, base=A1FlexRigEsf, name='A1Flex.rig_esp')
-def task_rig_esf(self, *args, **kwargs):
-    return self.calc_sup_flex(self, *args, **kwargs)
+# @shared_task(bind=True, base=A1FlexRigCil, name='A1Flex.rig_cil')
+# def task_rig_cil(self, *args, **kwargs):
+#     return self.calc_sup_flex(self, *args, **kwargs)
+#
+#
+# @shared_task(bind=True, base=A1FlexRigEsf, name='A1Flex.rig_esp')
+# def task_rig_esf(self, *args, **kwargs):
+#     return self.calc_sup_flex(self, *args, **kwargs)
 
 #CalculadoraCilindrica(400, 10, 273, 9.53, 400, 400, 200000).rodar_calulo_cilindrico()
 #CalculadoraEsferica(600, 11.57, 273, 200000, 3, 600).rodar_calculo_esferico()

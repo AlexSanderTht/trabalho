@@ -2,6 +2,7 @@
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import task_calc_dil
+from .a1flex_a1rigidez import A1FlexRigCil
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse, JsonResponse
 from .forms import UploadForm
@@ -141,6 +142,18 @@ class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
     def post(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
 
+def a1_flex_rig_cil_rep(requests):
+
+    diam_equi = float(requests.GET.get('diam_equip'))
+    espessura_equip = float(requests.GET.get('espessura_equip'))
+    diam_bocal = float(requests.GET.get('diam_bocal'))
+    espessura_bocal = float(requests.GET.get('espessura_bocal'))
+    dist_refor = float(requests.GET.get('dist_refor'))
+    dist_refor_opos = float(requests.GET.get('dist_refor_opos'))
+    modul_elast = float(requests.GET.get('modul_elast'))
+    dados = A1FlexRigCil(diam_equi, espessura_equip, diam_bocal, espessura_bocal,dist_refor,dist_refor_opos,modul_elast).rodar_calculo_cilindrico()
+
+    return JsonResponse(dados)
 
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
