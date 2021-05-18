@@ -393,27 +393,41 @@
     <script>  // JS do gráfico de revisões por linhas
 
     var rev = document.getElementById("rev_graph");
+    var h_rev = {{ horas_rev|safe }};
 
     rev.height = 370;
     var graph_rev = new Chart(rev, {
         type: 'pie',
         data: {
           datasets: [{
-            data: [65, 35, 20, 5],
+            data: h_rev['mean'],
             backgroundColor: [
               "rgba(0, 123, 255,0.9)",
               "rgba(0, 0, 181, 1)",
+              "rgba(200, 230, 30, 1)",
+              "rgba(200, 30, 30, 1)",
               "rgba(248, 148, 6, 1)",
+              "rgba(102, 148, 6, 1)",
+              "rgba(128, 148, 206, 1)",
+              "rgba(20, 148, 60, 1)",
+              "rgba(148, 0, 20, 1)",
               "rgba(148, 80, 165, 1)"
             ],
             hoverBackgroundColor: [
               "rgba(0, 123, 255,0.9)",
               "rgba(0, 0, 181, 1)",
+              "rgba(200, 230, 30, 1)",
+              "rgba(200, 30, 30, 1)",
               "rgba(248, 148, 6, 1)",
-              "rgba(148, 80, 165, 1)"
+              "rgba(102, 148, 6, 1)",
+              "rgba(128, 148, 206, 1)",
+              "rgba(20, 148, 60, 1)",
+              "rgba(148, 0, 20, 1)",
+              "rgba(148, 80, 165, 1)",
+              "rgba(0, 200, 165, 1)"
             ]
           }],
-          labels: [ "R0", "R1", "R2", "R3"]
+          labels: h_rev['rev']
         },
         options: {
           legend: {

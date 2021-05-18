@@ -438,13 +438,15 @@ class A1FlexDash(View):
         list_status = dash.flex_dash_status()  # Computa os dados do sahboard de status
         dict_linhas = dash.flex_dash_linhas()
         list_prog = dash.flex_dash_prog()
+        dict_h_rev = dash.flex_dash_revs()
         prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
-        list_dados = dash.flex_dash_dados()
+        dict_dt = dash.flex_dash_dados()
 
         ctrl = 0
 
-        dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'status': list_status,
-                 'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os}
+        dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
+                 'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
+                 'horas_rev': dict_h_rev}
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 

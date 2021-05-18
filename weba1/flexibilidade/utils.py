@@ -1108,11 +1108,13 @@ class DashBoardsFlex:
         returns: dict
 
         """
-        list_revs = list(self.df_pipe['rev'].value_counts(dropna=True, ascending=True).to_dict().keys())
+        df = self.df_sis
+        list_revs = list(df.rev.value_counts(dropna=True, ascending=True).to_dict().keys())
         list_revs.sort()  # Coloca em ordem crescente as revisões
+        h_ln_rev = [round(df[df.rev == r]['horas'].mean(), 2) for r in list_revs]
+        list_revs = [f'R{r}' for r in list_revs]  # Formata para apresentar no front end
 
-
-        return self.df_pipe['rev'].value_counts(dropna=True, ascending=True).to_dict()
+        return {'mean': h_ln_rev, 'rev': list_revs}
 
     def flex_dash_status(self):
         """
@@ -1132,7 +1134,8 @@ class DashBoardsFlex:
         returns: list
             [total calculado (int), restante(int)]
         """
-        df_prog = self.df_sis[['linhas_totais', 'linhas_calculo']]
+        df = self.df_sis.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
+        df_prog = df[['linhas_totais', 'linhas_calculo']]
         calc = df_prog.sum(axis=0, skipna=True)  # Total de linhas
 
         return [calc['linhas_calculo'], calc['linhas_totais'] - calc['linhas_calculo']]
@@ -1152,8 +1155,9 @@ class DashBoardsFlex:
         dff = df.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
         dff.insert(df.columns.to_list().index('horas'), 'horas', h.values())  # Insere a coluna de horas totais
 
-        horas_g = dff['horas'].sum()
-        horas_ln = dff[dff.status.isin(['Aguardando Tubulação (F0)', 'Para revisão (F1)'])]['horas'].mean()
+        horas_g = round(dff.horas.mean(), 2)
+        horas_ln = round(dff[dff.rev < 1]['horas'].mean(), 2)
+        horas_rev = round(dff[dff.rev > 1]['horas'].mean(), 2)
 
         return {'ln_calc': dff['linhas_calculo'].sum(), 'ln_total': dff['linhas_totais'].sum(), 'h_geral': horas_g,
                 'h_linha': horas_ln, 'h_rev': horas_rev}
