@@ -107,7 +107,7 @@
                     </div>
                    
                     <div class="btncalc"  style="margin-left: 430px;">
-                      <button onclick="env_rig_cil_ajax()" type="button" class="efeito efeito-1" data-toggle="modal" data-target="#modal" style="margin-left: 70%;">Calcular </button>
+                      <button onclick="env_rig_cil_ajax()" type="button" class="efeito efeito-1" style="margin-left: 70%;">Calcular </button>
                       <br>
                     </div> 
 
@@ -295,6 +295,7 @@
             } else if(modul_elast == ''){
                 alert("Insira um valor válido para Módulo de Elasticidade do Material");
                 return false
+
             } else { // Se passou pelos erros,
                 $.ajax({
                     type: "GET",
@@ -320,6 +321,8 @@
                         document.getElementById('coef_a0').value = data['coef_a0'];
                         document.getElementById('coef_a8').value = data['coef_a8'];
                         document.getElementById('coef_a4').value = data['coef_a4'];
+
+                        $('#modal').modal('show')
                     }
 
                     // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
