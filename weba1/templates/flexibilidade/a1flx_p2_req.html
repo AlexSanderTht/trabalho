@@ -75,15 +75,19 @@
 
     <script>
 
-
+        console.log("oi");
         var ctrl = parseInt('{{ lvl_ctrl|safe }}');
         var rows = '';
         var tela = 0;
         let None = '';
         let nan = '';
         var sis = {{ dict_req|safe }};
+        console.log("oi");
+        console.log(sis);
+        console.log("oi");
         var pipe_flex = {{ dict_pipe|safe }};
-        let sistemas = Object.keys(sis);  // Lista de todos os sistemas
+        let sistemas = {{ dict_req|safe }};//Object.keys(sis);  // Lista de todos os sistemas
+
         let sis_last_rev = {{ last_rev|safe }};
         let login = '{{ log|safe }}';
         let num_os = {{ os|safe }};
@@ -177,6 +181,8 @@
         // Função que muda a tela de requisição
         function tela_req(){
             var rowx = '';
+            console.log("entrou");
+                //console.log(s);
             if (document.getElementById('estados').value == 'Liberar Sistemas') {  // Tela do requisitor
                 var sel = `<div class="form-group col-3 p-0 " >
                               <select class="form-control bg-gray" id="estados" onchange="tela_req()">
@@ -365,7 +371,9 @@
             } else {  // Tela do aprovador de flexibilidade, cria também funções para copiar texto de botão
 
                 var rowx = '';
-
+                console.log(sistemas);
+                //console.log(s);
+                console.log("oi");
                 for (s in sistemas) {
                     rowx += `
                             <div class="row row-cols-5" id = "row_${sistemas[s]}">
