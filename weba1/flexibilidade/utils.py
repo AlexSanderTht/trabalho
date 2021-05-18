@@ -1035,7 +1035,7 @@ class DashBoardsFlex:
             h = {f'{sis[4]}_{sis[3]}': sum([sum([sys[1] if sys[3] == ps else 0 for ps in flex]) for i, sys in df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][df['atividade_sistema'] == sis[4]].iterrows()
                  if (sys[2] == sis[4] and sys[0] == sis[3])]) for i, sis in df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
 
-            dff.insert(ix, 'horas', h.values())
+            dff.insert(ix, 'horas', h.values())  # Insere a coluna de horas totais por linha
             dff = dff.drop(['obs', 'hyd', 'sus', 'ope', 'exp_flx', 'freq', 'notes', 'id_system_flex'], axis=1)
             dff.reindex(['atividade_sistema', 'rev', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel',
                          'retrabalho', 'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'status', 'horas',
@@ -1059,7 +1059,7 @@ class DashBoardsFlex:
         Função responsável por criar a tabela dos pipes da flexibilidade que será lida pelo front-end
         returns: tuple
             plan, header
-            plan é a planilha em forma de lista [[linha1], [linha2], [...], [linhaN]]
+            plan_pipe é a planilha em forma de lista [[linha1], [linha2], [...], [linhaN]]
             header é uma lista com o cabeçalho da planilha
         """
 
@@ -1076,13 +1076,14 @@ class DashBoardsFlex:
     def flex_dash_linhas(self):
         """
         Função que retorna os status por linha
+        returns: dict
+            dict_prog: {status: progresso}, onde o status varia de F0 a F4 e o progresso de 0 a 100%
         """
         df = self.df_sis
         dict_prog = df['status'].value_counts().to_dict()
         # Trata erros, inserindo chaves faltantes e zerando o valor caso não existam
         keys = ['Tubulação ajustada (F4)', 'Calculado (F3)', 'Aguardando Tubulação (F0)', 'Para revisão (F1)',
                 'Em análise (F2)', 'Liberado para cálculo (F1)']
-        dict_prog = {key: sum([prog if k == key else 0 for k, prog in dict_prog.items()]) for key in keys}
         dict_keys = {'F1_rev': 'Para revisão (F1)', 'F2': 'Em análise (F2)', 'F3': 'Calculado (F3)', 'F4':
                      'Tubulação ajustada (F4)', 'F1': 'Liberado para cálculo (F1)', 'F0': 'Aguardando Tubulação (F0)'}
 
@@ -1094,14 +1095,17 @@ class DashBoardsFlex:
         calculados = {key: sum([k[0] for k, val in df[['linhas_calculo', 'status']].value_counts().to_dict().items()
                                 if key in k]) for key in keys}
         dict_calc = {k: sum([val for d, val in calculados.items() if d == key]) for k, key in dict_keys.items()}
-
-        dict_prog = {k: round(100*dict_calc[k]/ln, 2) if ln else 0 for k, ln in dict_total.items()}
+        # Calcula o progresso para cada status
+        dict_prog = {k: round(100*dict_calc[k]/ln, 2) if (ln and round(100*dict_calc[k]/ln, 2) <= 100) else 0
+                     if (round(100*dict_calc[k]/ln, 2) <= 100) else 100 for k, ln in dict_total.items()}
 
         return dict_prog
 
     def flex_dash_revs(self):
         """
         Função que retorna a quantidade de horas por linha por revisão
+        returns: dict
+
         """
         return self.df_pipe['rev'].value_counts(dropna=True, ascending=True).to_dict()
 

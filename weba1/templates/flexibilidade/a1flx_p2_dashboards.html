@@ -75,7 +75,6 @@
     <div class="row"  >
        <div class="col-lg-10 mx-auto " >
             <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
                 <div class="recent-report3" style="padding: 0%; padding-top: 45px; padding-bottom: 40px;">
                     <div class="row" style="justify-content: center;" >
                         <!--Início do gráfico linhas-->
@@ -85,8 +84,7 @@
                                 <div class="au-skill-container">
                                     <div class="au-progress">
                                         <span class="au-progress__title">(F1) Para revisão</span>
-                                        <br>
-                                        <br>
+                                        <br><br>
                                         <div class="au-progress__bar">
                                             <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F1_rev }}">
                                                 <span class="au-progress__value js-value"></span>
@@ -168,11 +166,11 @@
                         <!--Fim do gráfico pizza-->
                     </div>
                     <br><br>
-                    <div class="row"  style="justify-content: center; max-height: 25vh; overflow-x: scroll" >
+                    <div class="row"  style="justify-content: center;" >
                         <!--Início tabela 1-->
 
                         <div class="container mb-4 mt-4" style="max-width: 62vw ; border-radius: 10%;">
-                            <table id = "tb_req" class=" table-responsive text-nowrap table-sm sis_datatable table table-bordered"  style="border-radius: 10px; " >
+                            <table id = "tb_sis" class=" table-responsive text-nowrap table-sm sis_datatable table table-bordered"  style="border-radius: 10px; " >
                                 <thead >
                                     <tr id = "header">
                                         {% if h_sis %}
@@ -187,7 +185,7 @@
                                         {% for rw in sis %}
                                             <tr>
                                                 {% for dt in rw %}
-                                                    <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
+                                                    <td style="text-align:center; max-width:25vw; min-width: 3vw;background-color: rgb(238, 238, 238);">{{dt}}</td>
                                                 {% endfor %}
                                             </tr>
                                         {% endfor %}
@@ -257,19 +255,19 @@
                                             <span>F1</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--red"></span>
+                                            <span class="dot dot--green"></span>
                                             <span>F2</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--green"></span>
+                                            <span class="dot dot--yellow"></span>
                                             <span>F3</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--green"></span>
+                                            <span class="dot dot--blue"></span>
                                             <span>F4</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--green"></span>
+                                            <span class="dot dot--magenta"></span>
                                             <span>F1 Revisão</span>
                                         </div>
                                     </div>
@@ -445,7 +443,7 @@
 
     var avanco = document.getElementById("graph_av");
 
-    avanco.height = 400;
+    avanco.height = 440;
     var graph_avanco = new Chart(avanco, {
         type: 'line',
         data: {
