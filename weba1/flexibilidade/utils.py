@@ -1037,16 +1037,18 @@ class DashBoardsFlex:
 
             dff.insert(ix, 'horas', h.values())  # Insere a coluna de horas totais por linha
             dff = dff.drop(['obs', 'hyd', 'sus', 'ope', 'exp_flx', 'freq', 'notes', 'id_system_flex'], axis=1)
-            dff.reindex(['atividade_sistema', 'rev', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel',
-                         'retrabalho', 'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'status', 'horas',
-                         'conexao', 'link'], axis='columns')
+            dff = dff.reindex(['atividade_sistema', 'rev', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel',
+                               'retrabalho', 'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'status', 'horas',
+                               'conexao', 'link'], axis='columns')
 
             # Trata colunas em timestamp
-            for c in dff.columns.to_list()[6:10]:
+            for c in dff.columns.to_list()[7:11]:
                 dff[c] = [f'{d.day}/{d.month}/{d.year}' if not (pd.isnull(d) and d != 0) else '' for d in dff[c]]
 
             plan = [[r if not (pd.isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in
                     dff.drop_duplicates().iterrows()]
+            plan.append(['TOTAL', '-', dff['linhas_totais'].sum(), dff['linhas_calculo'].sum, '-', '-', '-', '-', '-',
+                         '-', '-', '-', dff['horas'].sum(), '-', '-'])
             header = dff.columns.to_list()
 
         else:  # Senão retorna uma lista vazia
@@ -1080,7 +1082,6 @@ class DashBoardsFlex:
             dict_prog: {status: progresso}, onde o status varia de F0 a F4 e o progresso de 0 a 100%
         """
         df = self.df_sis
-        dict_prog = df['status'].value_counts().to_dict()
         # Trata erros, inserindo chaves faltantes e zerando o valor caso não existam
         keys = ['Tubulação ajustada (F4)', 'Calculado (F3)', 'Aguardando Tubulação (F0)', 'Para revisão (F1)',
                 'Em análise (F2)', 'Liberado para cálculo (F1)']
@@ -1107,12 +1108,21 @@ class DashBoardsFlex:
         returns: dict
 
         """
+        list_revs = list(self.df_pipe['rev'].value_counts(dropna=True, ascending=True).to_dict().keys())
+        list_revs.sort()  # Coloca em ordem crescente as revisões
+
+
         return self.df_pipe['rev'].value_counts(dropna=True, ascending=True).to_dict()
 
     def flex_dash_status(self):
         """
         Função que computa o status de flexibilidade e retorna para as views
         """
+
+        df = self.df_sis
+
+        #df['Date'] = pd.to_datetime(df['Date']) - pd.to_timedelta(7, unit='d')
+        #df = df.groupby(['Name', pd.Grouper(key='Date', freq='W-MON')])['Quantity'].sum().reset_index().sort_values('Date')
 
         pass
 
