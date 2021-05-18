@@ -1140,10 +1140,23 @@ class DashBoardsFlex:
     def flex_dash_dados(self):
         """
         Método responsável por retornar as métricas (dados) do dashboard, tais como:
-        returns: tuple
+        returns: dict
             linhas calculadas, Total de Linhas, Horas/Linha (geral), Horas / Linha (R0 + R1) e Horas/Linha (Revisões)
         """
-        pass
+        df = self.df_sis
+        flex = [name for name in df['Iniciais'].drop_duplicates().to_list() if not (name in (None, 'NULL'))]
+        h = {f'{sis[4]}_{sis[3]}': sum([sum([sys[1] if sys[3] == ps else 0 for ps in flex]) for i, sys in
+             df[['rev', 'horas', 'atividade_sistema', 'Iniciais']][df['atividade_sistema'] == sis[4]].iterrows()
+             if (sys[2] == sis[4] and sys[0] == sis[3])]) for i, sis in df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
+
+        dff = df.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
+        dff.insert(df.columns.to_list().index('horas'), 'horas', h.values())  # Insere a coluna de horas totais
+
+        horas_g = dff['horas'].sum()
+        horas_ln = dff[dff.status.isin(['Aguardando Tubulação (F0)', 'Para revisão (F1)'])]['horas'].mean()
+
+        return {'ln_calc': dff['linhas_calculo'].sum(), 'ln_total': dff['linhas_totais'].sum(), 'h_geral': horas_g,
+                'h_linha': horas_ln, 'h_rev': horas_rev}
 
 
 class PigFlex:
