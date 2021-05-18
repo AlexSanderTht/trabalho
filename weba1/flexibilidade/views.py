@@ -196,20 +196,18 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-    @verify_user(tool='A1FlexDil')
-    def post(self, requests):
-        temp_ambiente = requests.POST.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
-        temp_design = requests.POST.get('temp_design')  # Recebe a temperatura informada pelo usuário
-        temp_ope = requests.POST.get('temp_op')  # Recebe o material do tubo
-        material = requests.POST.get('material')  # Recebe o comprimento da tubulação
-        lx = requests.POST.get('y')  # Spec. de schedule (espessura) do tubo
-        ly = requests.POST.get('x')  # Desnidade do fluído transportado
-        lz = requests.POST.get('z')  # Recebe a altura do objeto em questão (ou linha)
+def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
+    temp_ambiente = requests.POST.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
+    temp_design = requests.POST.get('temp_design')  # Recebe a temperatura do projeto informada pelo usuário
+    temp_ope = requests.POST.get('temp_op')  # Recebe a temperatura de operação informada pelo usuário
+    material = requests.POST.get('material')  # Recebe o comprimento da tubulação
+    lx = requests.POST.get('x')  # Dilatação térmica para a temperatura de desing e comprimento X
+    ly = requests.POST.get('y')  # Dilatação térmica para a temperatura de desing e comprimento Y
+    lz = requests.POST.get('z')  # Dilatação térmica para a temperatura de desing e comprimento Z
 
-        report = task_calc_dil(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)  # Resultado
+    report = task_calc_dil(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)  # Resultado
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html',
-                      {'report': report, 'dados_input': self.list_mat})
+    return JsonResponse(report)
 
 
 class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
