@@ -409,6 +409,7 @@ def compare_path(self, path1, path2):
                 subs_path1.append(ospath.join(subs_path1[i], file))
         i+=1
         progress_recorder.set_progress(i, len(subs_path1), 'Listando arquivos da revisão anterior')
+
     progress_recorder.set_progress(0, 1, 'Listando arquivos da revisão atual')
     i=0
     while i < len(subs_path2):
@@ -418,7 +419,9 @@ def compare_path(self, path1, path2):
         i+=1
         progress_recorder.set_progress(i, len(subs_path2), 'Listando arquivos da revisão atual')
     #Seleciona somente os arquivos no formato jpg
+    print(subs_path1)
     arq1_dict = {ospath.basename(x):x for x in subs_path1 if ".pdf" in x}
+    print(arq1_dict)
     arq2_dict = {ospath.basename(x):x for x in subs_path2 if ".pdf" in x}
     tam = len(arq2_dict)
     progress_recorder.set_progress(0, tam, 'Convertendo arquivos')
@@ -428,7 +431,10 @@ def compare_path(self, path1, path2):
     for key in arq2_dict:
         arq1 = arq1_dict.get(key)
         arq2 = arq2_dict.get(key)
-        file_pgs += convert_files(arq1, arq2)
+        try:
+            file_pgs += convert_files(arq1, arq2)
+        except Exception as ex:
+            raise Exception(f'Os documentos para revisão devem ter exatamente os mesmos nomes! {ex}')
         c += 1
         progress_recorder.set_progress(c, tam, 'Convertendo arquivos')
     # Faz uma varredura em todas as páginas criadas.
