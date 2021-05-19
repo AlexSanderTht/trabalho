@@ -365,8 +365,8 @@ class A1FlexReq(View):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
 
         dict_req = []
-        ctrl = 1
-        # ctrl = 3 - request.session['user_info']['A1FlexReq']
+        #ctrl = 1
+        ctrl = 3 - request.session['user_info']['A1FlexReq']
         if ctrl == 1:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex()
 
