@@ -431,16 +431,26 @@ class Flexibilidade:
         @return: Caso o avanço foi bem sucedido a função retorna 'Avanço do status do sistema', caso o contrário
         retorna 'Não é possivel avançar o status'
         """
+        sys_flex = TbSystemFlex.objects.get(tb_sf_id=id_sys_flex)
+        pend_flex = TbPendencyFlex.objects.filter(tb_pdf_id_sf=sys_flex)
+        is_new = False
+        if pend_flex:
+            is_new = pend_flex.values('tb_pdf_id_spf__tb_spf_name')[0]['tb_pdf_id_spf__tb_spf_name'] == 'NOVO' or \
+                    pend_flex.values('tb_pdf_id_spf__tb_spf_name')[0]['tb_pdf_id_spf__tb_spf_name'] == 'REJEITADO'
+
         tb_sys_flex = TbSystemFlex.objects.get(tb_sf_id=id_sys_flex)
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' \
-                or last_status == 'Para revisão (F1)':
-            ctrl_sys_flex.status_foward()
-            return "Avanço do status do sistema"
+        if not is_new:
+            if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' \
+                    or last_status == 'Para revisão (F1)':
+                ctrl_sys_flex.status_foward()
+                return "Avanço do status do sistema"
+            else:
+                return "Não é possivel avançar o status"
         else:
-            return "Não é possivel avançar o status"
+            return "É necessário Aceitar a requisição primeiro antes de avaçar o status"
 
     def valid_value(self, key, dict_):
         if key in dict_:
@@ -591,6 +601,7 @@ class SysFlexCtrl:
         """
         timenow = datetime.now()
         last_status = self.last_status()
+
 
         if last_status == 'Aguardando Tubulação (F0)':
             self.sys_flex = TbSystemFlex(tb_sf_name=self.sys_flex.tb_sf_name, tb_sf_id_so=self.sys_flex.tb_sf_id_so,
@@ -904,8 +915,8 @@ class PendFlex:
             pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_name='ATENDIDO')
             pend_flex.save()
             ObjSFCtrl.status_foward()
-            return "Status avançado"
-        return "Status não permite esse avanço"
+            return "Comentários atendidos"
+        return "Não foi possivel atender os comentários."
 
     def list_pend_flex_to_flex(self):
         """

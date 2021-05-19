@@ -93,9 +93,13 @@
         let num_os = {{ os|safe }};
 
         // Funções de envio de informações ao back-end por ajax
-        function act_rej_req(idd, act){  // Função para o profissional de flexibilidade
-            let comentario = `O sistema de flexibilidade ${idd.split('_')[0]} foi ${act} por ${login}`;
-            let list_req = [sis[idd][5], comentario, act, login];
+        function act_rej_req(num_of_list, act){  // Função para o profissional de flexibilidade
+
+            let idd = sistemas[num_of_list]
+            console.log(idd)
+            let comentario = `O sistema de flexibilidade ${idd[1]} foi ${act} por ${login}`;
+
+            let list_req = [idd[0], comentario, act, login];
 
             $.ajax({
                 type: "POST",
@@ -103,27 +107,33 @@
                 dataType: 'json',
                 data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'aceita_rejeita'}),
                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+            }).done(function (data){
+                alert(data['response']);
             });
-
-            document.getElementById(`row_${idd}`).remove()
+            console.log(idd[0]);
+            document.getElementById(`row_${idd[0]}`).remove()
 
         }
 
-        function finaliza_sis(idd){
-            console.log(document.getElementById(`check_${idd}`).value);
+        function finaliza_sis(num_of_list){
+            let idd = sistemas[num_of_list];
 
-            if (document.getElementById(`check_${idd}`).value == 'on') {
-                let list_req = [sis[idd][5], login]; // (id_sys_flex, login)
+            console.log(document.getElementById(`check_${num_of_list}`).checked);
 
+            if (document.getElementById(`check_${num_of_list}`).checked === true) {
+                let list_req = [[idd][0][0], login]; // (id_sys_flex, login)
+                console.log(list_req);
                 $.ajax({
                     type: "POST",
                     url: "atualizar/",
                     dataType: 'json',
                     data: {'dict_req_flx':JSON.stringify({'list_req': list_req, 'tipo_req': 'finaliza_sis'}),
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}'},
+                }).done(function (data){
+                    alert(data['response']);
                 })
 
-                document.getElementById(`row_${idd}`).remove();  // Descarta a linha aprovada
+                document.getElementById(`row_${idd[0]}`).remove();  // Descarta a linha aprovada
             } else {
                 alert('Se os comentários não foram atendidos, entre em contato com a Flexibilidade ou Revise o sistema')
             }
@@ -192,38 +202,41 @@
                            </div>`;
 
                 for (s in sistemas) {
+                    console.log(sistemas);
+
                     rowx += `
-                            <div class="row row-cols-5" id = "row_${sistemas[s]}">
+                            <div class="row row-cols-5" id = "row_${sistemas[s][0]}">
                                 <div class="form-group marcador col-md">
                                     <label for="sistema">Sistema</label>
-                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s].split('_')[0]}" readonly>
+                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s][0]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md" >
                                     <label for="revisao">Revisão</label>
-                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sis[sistemas[s]][2]}" readonly>
+                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sistemas[s][2]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
-                                    <label for="status">Status</label>
-                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sis[sistemas[s]][0]}" readonly>
+                                    <label for="status">Pendencia</label>
+                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sistemas[s][6]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
                                     <label for="responsavel">Responsável</label>
-                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sis[sistemas[s]][3]}" readonly>
+                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sistemas[s][7]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-lg-3">
                                   <br style='margin: 7px;'>
-                                  <input class="form-check-input" type="checkbox" id="check_${sistemas[s]}">
+                                  <input class="form-check-input" type="checkbox" id="check_${s}">
                                   <label class="form-check-label">
                                     Todos os comentários foram atendidos
                                   </label>
                                 </div>
                                 <div class="col-md" style="child-align: middle">
                                     <div class="btncalc" style="alignment: center">
-                                      <button id="fim_${sistemas[s]}" onclick="finaliza_sis('${sistemas[s]}')" style="align: center; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
+                                      <button id="fim_${sistemas[s][0]}" onclick="finaliza_sis('${s}')" style="align: center; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
                                     </div>
                                 </div>
                             </div>
                     `
+
                 }
 
             } else { // Se a opção for outra, volta à tela inicial
@@ -257,7 +270,7 @@
                         {% for rw in sis %}
                             <tr>
                                 {% for dt in rw %}
-                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                    <td title="{{dt}}" style="text-align:center; max-width:25vw;">{{dt|limit_string}}</td>
                                 {% endfor %}
                             </tr>
                         {% endfor %}
@@ -279,7 +292,8 @@
 
 
         function muda(){
-            if (ctrl == 1){  // Tela do requisitor
+            if (ctrl === 1){  // Tela do requisitor
+                console.log("estou aqui");
                 var select = `<div class="form-group col-12 p-0 " >
                                 <select class="form-control bg-gray" id="estados" onchange="tela_req()">
                                     <option>Criar/Revisar Sistema de Requisições</option>
@@ -350,7 +364,7 @@
                             {% for rw in plan_pipe %}
                                 <tr>
                                     {% for dt in rw %}
-                                        <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                        <td title="{{dt}}" style="text-align:center; max-width:25vw;">{{dt|limit_string}}</td>
                                     {% endfor %}
                                 </tr>
                             {% endfor %}
@@ -375,29 +389,31 @@
                 //console.log(s);
                 console.log("oi");
                 for (s in sistemas) {
+                    console.log(s);
+
                     rowx += `
-                            <div class="row row-cols-5" id = "row_${sistemas[s]}">
+                            <div class="row row-cols-5" id = "row_${sistemas[s][0]}">
                                 <div class="form-group marcador col-md">
                                     <label for="sistema">Sistema</label>
-                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s].split('_')[0]}" readonly>
+                                    <input class="form-control" type="sistema" id="sistema_${sistemas[s]}" placeholder="${sistemas[s][1]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md" >
                                     <label for="revisao">Revisão</label>
-                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sis[sistemas[s]][2]}" readonly>
+                                    <input class="form-control" type="revisao" id="revisao_${sistemas[s]}" placeholder="${sistemas[s][2]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
-                                    <label for="status">Status</label>
-                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sis[sistemas[s]][0]}" readonly>
+                                    <label for="status">Pendencia</label>
+                                    <input class="form-control" type="status" id="status_${sistemas[s]}" placeholder="${sistemas[s][6]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-md">
                                     <label for="responsavel">Responsável</label>
-                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sis[sistemas[s]][3]}" readonly>
+                                    <input class="form-control" type="responsavel" id="responsavel_${sistemas[s]}" placeholder="${sistemas[s][7]}" readonly>
                                 </div>
                                 <div class="form-group marcador col-2" style="margin-top:27px">
-                                     <button type="button" class="btn btn-success" onclick="act_rej_req('${sistemas[s]}','ACEITO')">Aceitar</button>
+                                     <button type="button" class="btn btn-success" onclick="act_rej_req(${s},'ACEITO')">Aceitar</button>
                                 </div>
                                 <div class="form-group marcador col-2" style="margin-top:27px; margin-left: -45px">
-                                     <button type="button" class="btn btn-danger" onclick="act_rej_req('${sistemas[s]}','REJEITADO')">Rejeitar</button>
+                                     <button type="button" class="btn btn-danger" onclick="act_rej_req(${s},'REJEITADO')">Rejeitar</button>
                                 </div>
                             </div>`;
                 }
@@ -427,7 +443,7 @@
                                                                         {% for rw in sis %}
                                                                             <tr>
                                                                                 {% for dt in rw %}
-                                                                                    <td style="text-align:center; max-width:25vw;">{{dt}}</td>
+                                                                                    <td title="{{dt}}" style="text-align:center; max-width:25vw;">{{dt|limit_string}}</td>
                                                                                 {% endfor %}
                                                                             </tr>
                                                                         {% endfor %}

@@ -23,6 +23,8 @@ from flexibilidade.a1flex_a1vao import A1Vao
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
+import pandas as pd
+NaT = pd.NaT
 
 
 # PROPOSTA 01
@@ -335,15 +337,22 @@ class A1FlexReq(View):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
 
         dict_req = []
-        ctrl = 0
+        ctrl = 1
         # ctrl = 3 - request.session['user_info']['A1FlexReq']
         if ctrl == 1:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex()
+
             # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
         else:
             df = PendFlex(
                 num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
+            #df['data_requerimento'] =
 
+        df['data_requerimento'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in
+                                   df['data_requerimento']]
+        for i in df.iterrows():
+            print(i)
+        df['data_solver'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in df['data_solver']]
         # weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
         # weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
         df_pipe = Flexibilidade(num_os).get_list_pipe()
@@ -362,21 +371,24 @@ class A1FlexReq(View):
             plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (
                         not (isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for
                     i, row in df.iterrows()]
+
             header = df.columns.to_list()  # Cria uma variável com a header da tabela
 
             # Formata o dataframe para transformar em dicionário
             df = df.drop(['id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                           'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
-            if ctrl == 1:
-                for i in plan:
-                    if i[-1] == 'ACEITO':
-                        dict_req.append(i)
 
-                #{f'{rw[1]}_{rw[2]}': [SysFlexCtrl(rw[0]).last_status(), rw[6], rw[2], rw[5], logins[rw[5]], rw[0], rw[3], rw[4]] for i, rw in df.iterrows() if not(isnull(rw[6]))}
-            else:
+            if ctrl == 0:
+
                 for i in plan:
                     if i[-1] == 'NOVO':
                         dict_req.append(i)
+            else:
+                for i in plan:
+                    dict_sys_status = {sys[0]: sys[11] for i, sys in df_pipe.iterrows()}
+                    if i[1] in dict_sys_status:
+                        if i[-1] == 'ACEITO' and dict_sys_status[i[1]] == 'Calculado (F3)':
+                            dict_req.append(i)
 
             dict_pipe = {f'{rw[0]}_{rw[1]}': rw[10] for i, rw in df_pipe.iterrows()}
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
