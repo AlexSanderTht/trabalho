@@ -366,8 +366,8 @@ class A1FlexReq(View):
 
         dict_req = []
         #ctrl = 1
-        ctrl = 3 - request.session['user_info']['A1FlexReq']
-        if ctrl == 1:  # Vai para tela do requisitor
+        ctrl = request.session['user_info']['A1FlexReq']
+        if ctrl == 3:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex()
 
             # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
@@ -406,7 +406,7 @@ class A1FlexReq(View):
             df = df.drop(['id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                           'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
 
-            if ctrl == 0:
+            if ctrl == 3:
 
                 for i in plan:
                     if i[-1] == 'NOVO':
