@@ -54,23 +54,23 @@
                     <!-- Campo 1-->
                     <!-- linha 1-->
                     <div class="form-group col-10 p-0">
-                        <label for="temperaturaAmb">Temperatura Ambiente</label>
-                        <input class="form-control" type="text" id="temperaturaAmb" placeholder="21°C">
+                        <label for="temp_amb">Temperatura Ambiente</label>
+                        <input class="form-control" type="text" name="temp_amb" id="temp_amb" placeholder="21°C">
                     </div>
 
                     <!-- linha 2 -->
                     <div class="form-group col-10 p-0">
                         <label for="emperaturaProj">Temperatura de Projeto</label>
-                        <input class="form-control" type="text" id="emperaturaProj" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" name="temp_design" id="temperaturaProj" placeholder="Temperatura em °C">
                     </div>
                     <!-- linha 3 -->
                     <div class="form-group col-10 p-0">
                         <label for="temperaturaOpe">Temperatura de Operação</label>
-                        <input class="form-control" type="text" id="temperaturaOpe" placeholder="Temperatura em °C">
+                        <input class="form-control" type="text" name="temp_op" id="temperaturaOpe" placeholder="Temperatura em °C">
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="material">Material</label>
-                        <select class="form-control bg-gray" id="material">
+                        <select class="form-control bg-gray" id="material" name="material">
                             {%for mat in dados_input%}
                             <option>{{mat}}</option>
                             {%endfor%}
@@ -81,15 +81,15 @@
                   <div class="col-lg-3">
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoX">Comprimento X</label>
-                        <input class="form-control" type="text" id="comprimentoX" placeholder="Comprimento em mm">
+                        <input class="form-control" type="text" id="comprimentoX" name="x" placeholder="Comprimento em mm">
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoY">Comprimento Y</label>
-                        <input class="form-control" type="text" id="comprimentoY" placeholder="Comprimento em mm">
+                        <input class="form-control" type="text" id="comprimentoY" name="y" placeholder="Comprimento em mm">
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoZ">Comprimento Z</label>
-                        <input class="form-control" type="text" id="comprimentoZ" placeholder="Comprimento em mm">
+                        <input class="form-control" type="text" id="comprimentoZ" name="z" placeholder="Comprimento em mm">
                     </div>
                   </div>
                   <!-- Campo 3-->
@@ -101,19 +101,19 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text p-1"><b>δ X</b></span>
                                 </div>
-                                <input class="form-control" type="text" id="temperatura" placeholder="mm" readonly>
+                                <input class="form-control" type="text" id="x" placeholder="mm" readonly>
                             </div>
                             <div class="col-10 input-group mb-5">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text p-1"><b>δ Y</b></span>
                                 </div>
-                                <input class="form-control" type="text" id="temperatura" placeholder="mm" readonly>
+                                <input class="form-control" type="text" id="y" placeholder="mm" readonly>
                             </div>
                             <div class="col-10 input-group mb-5">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text p-1"><b>δ Z</b></span>
                                 </div>
-                                <input class="form-control" type="text" id="temperatura" placeholder="mm" readonly>
+                                <input class="form-control" type="text" id="z" placeholder="mm" readonly>
                             </div>
                         
                     </div>  
@@ -125,15 +125,15 @@
                       <label for="temperatura" class="col-12 p-0">Operação</label>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text" placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op1" placeholder="mm" readonly>  
                         </div>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text" placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op2" placeholder="mm" readonly>  
                         </div> 
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text"  placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op3"  placeholder="mm" readonly>  
                         </div>    
                     </div>
                   </div>
@@ -158,38 +158,41 @@
   </div>
 </div>
 <script>
-  function env_vao_ajax() {
-
-    let elast = document.getElementById('temperaturaAmb').value;
-    let comp = document.getElementById('temperaturaProj').value;
-    let perf = document.getElementById('temperaturaOpe').value;
-    let tg = document.getElementById('material').value;
-    console.log(typeof(parseInt(elast)));
-    if(elast == '' || typeof(parseInt(elast)) != 'number'){
-        alert("Insira um valor válido para elasticidade");
-        return false
-    } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
-        alert("Insira um valor válido para comprimento");
-        return false
-    } else if(tg == ""){
-        alert("Insira um valor válido para comprimento");
-        return false
-    } else { // Se passou pelos erros,
-        $.ajax({
-            type: "GET",
-            url: "report",
-            dataType: 'json',
-            data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
-        }).done(function (data) {
-            document.getElementById('temperaturaAmb').value = data["temp_amb"];
-            document.getElementById('temperaturaProj').value = data["temp_design"];
-            document.getElementById('temperaturaOpe').value = data["temp_op"];
-            document.getElementById('material').value = data["material"];
-            document.getElementById('comprimentoX').value = data["x"];
-            document.getElementById('comprimentoY').value = data["y"];
-            document.getElementById('comprimentoZ').value = data["z"]; 
-        })
-    }
+  function env_dil_ajax() 
+    {
+      let temp_ambiente = document.getElementById('temp_amb').value;
+      let comp = document.getElementById('temperaturaProj').value;
+      let perf = document.getElementById('temperaturaOpe').value;
+      let tg = document.getElementById('material').value;
+      let elast = document.getElementById('x').value;
+      let comp = document.getElementById('y').value;
+      let perf = document.getElementById('z').value;
+     
+      if(elast == '' || typeof(parseInt(elast)) != 'number'){
+          alert("Insira um valor válido para elasticidade");
+          return false
+      } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
+          alert("Insira um valor válido para comprimento");
+          return false
+      } else if(tg == ""){
+          alert("Insira um valor válido para comprimento");
+          return false
+      } else { // Se passou pelos erros,
+          $.ajax({
+              type: "GET",
+              url: "report",
+              dataType: 'json',
+              data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
+          }).done(function (data) {
+              console.log(data);
+              document.getElementById('x').value = data["dil_design_x"];
+              document.getElementById('y').value = data["dil_design_y"];
+              document.getElementById('z').value = data["dil_design_z"];
+              document.getElementById('Op1').value = data["dil_op_x"];
+              document.getElementById('Op2').value = data["dil_op_y"];
+              document.getElementById('Op3').value = data["dil_op_z"]; 
+          })
+      }
     }
 </script>
 {% endblock %}

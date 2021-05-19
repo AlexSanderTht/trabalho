@@ -1,7 +1,7 @@
 
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1vao import task_flex_vao
-from .a1flex_a1dil_term import task_calc_dil
+from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil
 from .a1flex_a1rigidez import A1FlexRigEsf
 from weba1.utils import verify_user, upload
@@ -197,15 +197,16 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
-    temp_ambiente = requests.POST.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
-    temp_design = requests.POST.get('temp_design')  # Recebe a temperatura do projeto informada pelo usuário
-    temp_ope = requests.POST.get('temp_op')  # Recebe a temperatura de operação informada pelo usuário
-    material = requests.POST.get('material')  # Recebe o comprimento da tubulação
-    lx = requests.POST.get('x')  # Dilatação térmica para a temperatura de desing e comprimento X
-    ly = requests.POST.get('y')  # Dilatação térmica para a temperatura de desing e comprimento Y
-    lz = requests.POST.get('z')  # Dilatação térmica para a temperatura de desing e comprimento Z
+    temp_ambiente = requests.GET.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
+    temp_design = requests.GET.get('temp_design')  # Recebe a temperatura do projeto informada pelo usuário
+    temp_ope = requests.GET.get('temp_op')  # Recebe a temperatura de operação informada pelo usuário
+    material = requests.GET.get('material')  # Recebe o comprimento da tubulação
+    lx = requests.GET.get('x')  # Dilatação térmica para a temperatura de desing e comprimento X
+    ly = requests.GET.get('y')  # Dilatação térmica para a temperatura de desing e comprimento Y
+    lz = requests.GET.get('z')  # Dilatação térmica para a temperatura de desing e comprimento Z
 
-    report = task_calc_dil(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)  # Resultado
+    print(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)
+    report = A1FlexDilTerm(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz).calc_dil() # Resultado
 
     return JsonResponse(report)
 
