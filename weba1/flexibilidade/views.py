@@ -209,7 +209,7 @@ def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
     lz = requests.GET.get('z')  # Dilatação térmica para a temperatura de desing e comprimento Z
 
     print(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)
-    report = A1FlexDilTerm(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz).calc_dil() # Resultado
+    report = A1FlexDilTerm([temp_ambiente, temp_design, temp_ope, material, lx, ly, lz]).calc_dil() # Resultado
 
     return JsonResponse(report)
 

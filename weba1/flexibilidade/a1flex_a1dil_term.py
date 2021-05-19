@@ -2,7 +2,8 @@ from celery import shared_task, Task
 
 class A1FlexDilTerm:
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, args):
+        print(args)
         self.temp_ambiente = args[0]
         self.temp_design = args[1]
         self.temp_ope = args[2]
