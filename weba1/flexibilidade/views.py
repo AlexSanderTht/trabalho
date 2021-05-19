@@ -1,7 +1,9 @@
 
 from .a1flex_a1dim_lira import DimensionamentoLira
 from .a1flex_a1vao import task_flex_vao
-from .a1flex_a1dil_term import task_calc_dil
+from .a1flex_a1dil_term import A1FlexDilTerm
+from .a1flex_a1rigidez import A1FlexRigCil
+from .a1flex_a1rigidez import A1FlexRigEsf
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse, JsonResponse
 from .forms import UploadForm
@@ -109,9 +111,12 @@ def a1_flex_lira_rep(requests):
     diam = float(requests.GET.get('diam'))
     sch = requests.GET.get('sch')
     comp = float(requests.GET.get('comp'))
+    dados = DimensionamentoLira(diam,temp, mat, comp, diam, sch, dens).main()
 
 
-    # return JsonResponse(DimensionamentoLira(diam,temp,mat,comp,sch,dens).main())
+    return JsonResponse(dados)
+
+
     return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
                 f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
                 f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
@@ -141,6 +146,18 @@ class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
     def post(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
 
+def a1_flex_rig_cil_rep(requests):
+
+    diam_equip = float(requests.GET.get('diam_equip'))
+    espessura_equip = float(requests.GET.get('espessura_equip'))
+    diam_bocal = float(requests.GET.get('diam_bocal'))
+    espessura_bocal = float(requests.GET.get('espessura_bocal'))
+    dist_refor = float(requests.GET.get('dist_refor'))
+    dist_refor_opos = float(requests.GET.get('dist_refor_opos'))
+    modul_elast = float(requests.GET.get('modul_elast'))
+    dados = A1FlexRigCil(diam_equip, espessura_equip, diam_bocal, espessura_bocal,dist_refor,dist_refor_opos,modul_elast).rodar_calculo_cilindrico()
+
+    return JsonResponse(dados)
 
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
@@ -155,6 +172,18 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     def post(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
+def a1_flex_rig_esf_rep(requests):
+
+    r_esf = float(requests.GET.get('r_esf'))
+    esp_tesf = float(requests.GET.get('esp_tesf'))
+    diam_bocal = float(requests.GET.get('diam_bocal'))
+    mod_young = float(requests.GET.get('mod_young'))
+    esp_pad = float(requests.GET.get('esp_pad'))
+    diam_pad = float(requests.GET.get('diam_pad'))
+
+    dados = A1FlexRigEsf(r_esf, esp_tesf, diam_bocal, mod_young, esp_pad, diam_pad).rodar_calculo_esferico()
+
+    return JsonResponse(dados)
 
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
@@ -170,20 +199,19 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
-    @verify_user(tool='A1FlexDil')
-    def post(self, requests):
-        temp_ambiente = requests.POST.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
-        temp_design = requests.POST.get('temp_design')  # Recebe a temperatura informada pelo usuário
-        temp_ope = requests.POST.get('temp_op')  # Recebe o material do tubo
-        material = requests.POST.get('material')  # Recebe o comprimento da tubulação
-        lx = requests.POST.get('y')  # Spec. de schedule (espessura) do tubo
-        ly = requests.POST.get('x')  # Desnidade do fluído transportado
-        lz = requests.POST.get('z')  # Recebe a altura do objeto em questão (ou linha)
+def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
+    temp_ambiente = requests.GET.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
+    temp_design = requests.GET.get('temp_design')  # Recebe a temperatura do projeto informada pelo usuário
+    temp_ope = requests.GET.get('temp_op')  # Recebe a temperatura de operação informada pelo usuário
+    material = requests.GET.get('material')  # Recebe o comprimento da tubulação
+    lx = requests.GET.get('x')  # Dilatação térmica para a temperatura de desing e comprimento X
+    ly = requests.GET.get('y')  # Dilatação térmica para a temperatura de desing e comprimento Y
+    lz = requests.GET.get('z')  # Dilatação térmica para a temperatura de desing e comprimento Z
 
-        report = task_calc_dil(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)  # Resultado
+    print(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz)
+    report = A1FlexDilTerm(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz).calc_dil() # Resultado
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html',
-                      {'report': report, 'dados_input': self.list_mat})
+    return JsonResponse(report)
 
 
 class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade

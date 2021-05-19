@@ -21,172 +21,172 @@
     <h7>"Barra de progresso" aguarde o fim do processo para o download dos documentos. </h7>
 {% endblock %}
 {% block main %}
-<div class="container py-5">
+    <div class="container py-5">
 
-  <!-- For demo purpose -->
-  <div class="row mb-4">
-    <div class="col-lg-8 mx-auto text-center">
-      <h1 class="display-4"><b>A1 Liras - Cálculos de Liras</b></h1>
-    </div>
-  </div>
-  <!-- End -->
-  
-  <div class="row">
-    <div class="col-lg-12 mx-auto">
-      <div class="bg-white rounded-lg shadow-sm p-5">
-
-
-      <!-- Credit card form content -->
-      <div class="tab-content row">
-
-        <!-- credit card info-->
-        <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
-          <div>
-            <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
-                {% csrf_token %}
-            </form>
-          </div>
-
-          <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
-            {% csrf_token %}
-            <div class="row">
-                <div class="col-4">
-                  <!-- Campo 1-->
-                  <!-- linha 1-->
-                  <div class="row">
-                    <div class="form-group col-12">
-                      <label for="temperatura">Temperatura</label>
-                      <input class="form-control" type="number" id="temp" placeholder="Temperatura em °C">
-                    </div>
-                    <!-- linha 2-->
-                    <div class="form-group col-12">
-                        <label for="material">Material</label>
-                        <select class="form-control bg-gray" id="mat">
-                            {% for i in materiais %}
-                                <option>{{ i }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <!-- linha 3-->
-                      <div class="form-group col-12"><label for="densidade">Fluido</label>
-                        <select class="form-control bg-gray" id="dens" >
-                            {% for i in fluidos %}
-                                <option>{{ i }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                      <!-- linha 4-->
-                    <div class="form-group col-12">
-                          <label for="diametro">NPS</label>
-                        <select class="form-control bg-gray" id="diam">
-                            {% for i in diametros %}
-                            <option>{{ i }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <!-- linha 5-->
-                    <div class="form-group col-12">
-                          <label for="sch">SCH</label>
-                        <select class="form-control bg-gray" id="sch" >
-                            {% for i in schs %}
-                            <option>{{ i }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <!-- linha 5-->
-                    <div class="form-group col-12">
-                      <label for="comprimento">Comprimento do trecho</label>
-                      <input class="form-control" type="number" id="comp" placeholder="Comprimento em metros">
-                    </div>
-                  </div>
-                </div>
-                <!-- fim do campo 1 -->  
-                <!-- Campo 2 -->  
-                <div class="col-8">
-                      <div class="row">
-                           <div class="form-group marcador col-12">
-                              <div>
-                                <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                <div align="right">
-                                    <button  type="button" class="btn btn-warning" style="background-color: #ffbe47;" data-toggle="dropdown"  >Informações adicionais
-                                    </button>
-                                    <br>
-                                      <div class="dropdown-menu dropdown-menu-right p-0">
-                                        <div class="p-0 shadow-lg m-0">
-                                          <br>
-                                          <div class="form-group col-12">
-                                            <label for="vao_sups">Vão entre Suportes</label>
-                                            <input class="form-control" type="text" id="suportes" placeholder="Valor em metros" readonly>
-                                          </div>
-                                          <div class="form-group col-12">
-                                            <label for="num_ap">Número de apoios</label>
-                                            <input class="form-control" type="text" id="apoio" readonly>
-                                          </div>
-                                          <div class="form-group col-12">
-                                            <label for="carga_ap">Carga estimada em cada apoio</label>
-                                            <input class="form-control" type="text" id="carga_apoio" placeholder="Carga em N" readonly>
-                                          </div>
-                                          <div class="form-group col-12 m-0">
-                                            <label for="carga_anc">Carga estimada na ancoragem</label>
-                                            <input class="form-control" type="text" id="carga_ancoragem" placeholder="Carga em N" readonly>
-                                            <br>
-                                          </div>
-                                        </div> 
-                                      </div>
-                                </div>
-                                <div class="d-inline position-relative">   
-                                  <div align="center">
-                                    <img class="img-fluid img-thumbnail m-2 p-0"  style= "width: 450px"src="{% static 'a1_flex_images\a1_lira_img.png' %}" >
-
-                                    <div class="col-12 p-0 m-0" >
-
-                                      <div class="col-sm-2" style="margin-left: 25%;">
-                                      
-                                        <label title="Largura">W</label>
-                                        <input class="form-control" type="text" id="width" name="largura" readonly>
-
-                                      </div> 
-                                    
-                                      <div class="col-sm-2" >
-                                        
-                                          <label title="Altura">H</label>
-                                           <input class="form-control" type="text" id="height" name="altura" readonly>
-                                        
-                                      </div> 
-
-                                      <div class="col-sm-2">
-                                        
-                                          <label title="Comprimento">L</label>
-                                          <input  class="form-control" type="text" id="large" name="comprimento" readonly>
-                                      </div> 
-
-                                    </div>                                
-                                  </div>
-                                </div>
-                                <!--fim do bloco de imagem-->
-                              </div>
-                           </div>
-                      </div>
-                </div>
-                <!--fim da linha 2-->
-                <div class="col-11">
-                  <div align="right">
-                    <div class="btncalc">
-                      <button onclick="env_lira_ajax()" type="button" class="efeito efeito-1" data-toggle="modal" data-target="#modal" style="margin-left: 70%;">Calcular Lira </button>
-                    </div> 
-                  </div>
-              </div>
-            </div>
-          </form>
+      <!-- For demo purpose -->
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h1 class="display-4"><b>A1 Liras - Cálculos de Liras</b></h1>
         </div>
-        <!-- End -->
       </div>
       <!-- End -->
+
+      <div class="row">
+        <div class="col-lg-12 mx-auto">
+          <div class="bg-white rounded-lg shadow-sm p-5">
+
+
+          <!-- Credit card form content -->
+          <div class="tab-content row">
+
+            <!-- credit card info-->
+            <div id="nav-tab-card" class="tab-pane fade show active col-12">
+
+              <div>
+                <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
+                    {% csrf_token %}
+                </form>
+              </div>
+
+              <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-4">
+                      <!-- Campo 1-->
+                      <!-- linha 1-->
+                      <div class="row">
+                        <div class="form-group col-12">
+                          <label for="temperatura">Temperatura</label>
+                          <input class="form-control" type="number" id="temp" placeholder="Temperatura em °C">
+                        </div>
+                        <!-- linha 2-->
+                        <div class="form-group col-12">
+                            <label for="material">Material</label>
+                            <select class="form-control bg-gray" id="mat">
+                                {% for i in materiais %}
+                                    <option>{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- linha 3-->
+                          <div class="form-group col-12"><label for="densidade">Fluido</label>
+                            <select class="form-control bg-gray" id="dens" >
+                                {% for i in fluidos %}
+                                    <option>{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                          <!-- linha 4-->
+                        <div class="form-group col-12">
+                              <label for="diametro">NPS</label>
+                            <select class="form-control bg-gray" id="diam">
+                                {% for i in diametros %}
+                                <option>{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- linha 5-->
+                        <div class="form-group col-12">
+                              <label for="sch">SCH</label>
+                            <select class="form-control bg-gray" id="sch" >
+                                {% for i in schs %}
+                                <option>{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- linha 5-->
+                        <div class="form-group col-12">
+                          <label for="comprimento">Comprimento do trecho</label>
+                          <input class="form-control" type="number" id="comp" placeholder="Comprimento em metros">
+                        </div>
+                      </div>
+                    </div>
+                    <!-- fim do campo 1 -->
+                    <!-- Campo 2 -->
+                    <div class="col-8">
+                          <div class="row">
+                               <div class="form-group marcador col-12">
+                                  <div>
+                                    <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                    <div align="right">
+                                        <button  type="button" class="btn btn-warning" style="background-color: #ffbe47;" data-toggle="dropdown"  >Informações adicionais
+                                        </button>
+                                        <br>
+                                          <div class="dropdown-menu dropdown-menu-right p-0">
+                                            <div class="p-0 shadow-lg m-0">
+                                              <br>
+                                              <div class="form-group col-12">
+                                                <label for="vao_sups">Vão entre Suportes</label>
+                                                <input class="form-control" type="text" id="suportes" placeholder="Valor em metros" readonly>
+                                              </div>
+                                              <div class="form-group col-12">
+                                                <label for="num_ap">Número de apoios</label>
+                                                <input class="form-control" type="text" id="apoio" readonly>
+                                              </div>
+                                              <div class="form-group col-12">
+                                                <label for="carga_ap">Carga estimada em cada apoio</label>
+                                                <input class="form-control" type="text" id="carga_apoio" placeholder="Carga em N" readonly>
+                                              </div>
+                                              <div class="form-group col-12 m-0">
+                                                <label for="carga_anc">Carga estimada na ancoragem</label>
+                                                <input class="form-control" type="text" id="carga_ancoragem" placeholder="Carga em N" readonly>
+                                                <br>
+                                              </div>
+                                            </div>
+                                          </div>
+                                    </div>
+                                    <div class="d-inline position-relative">
+                                      <div align="center">
+                                        <img class="img-fluid img-thumbnail m-2 p-0"  style= "width: 450px"src="{% static 'a1_flex_images\a1_lira_img.png' %}" >
+
+                                        <div class="col-12 p-0 m-0" >
+
+                                          <div class="col-sm-2" style="margin-left: 25%;">
+
+                                            <label title="Largura">W</label>
+                                            <input class="form-control" type="text" id="width" name="largura" readonly>
+
+                                          </div>
+
+                                          <div class="col-sm-2" >
+
+                                              <label title="Altura">H</label>
+                                               <input class="form-control" type="text" id="height" name="altura" readonly>
+
+                                          </div>
+
+                                          <div class="col-sm-2">
+
+                                              <label title="Comprimento">L</label>
+                                              <input  class="form-control" type="text" id="large" name="comprimento" readonly>
+                                          </div>
+
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <!--fim do bloco de imagem-->
+                                  </div>
+                               </div>
+                          </div>
+                    </div>
+                    <!--fim da linha 2-->
+                    <div class="col-11">
+                      <div align="right">
+                        <div class="btncalc">
+                          <button onclick="env_lira_ajax()" type="button" class="efeito efeito-1" data-toggle="modal" data-target="#modal" style="margin-left: 70%;">Calcular Lira </button>
+                        </div>
+                      </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <!-- End -->
+          </div>
+          <!-- End -->
+        </div>
+        <br>
+      </div>
     </div>
-    <br>
-  </div>
-</div>
 
     <script>
 
@@ -213,7 +213,7 @@
                     type: "GET",
                     url: "report",
                     dataType: 'json',
-                    data: {'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp},
+                    data: {'diam': diam,'temp': temp, 'mat': mat, 'comp':comp,'sch': sch, 'dens': dens },
                 }).done(function (data) {
                     console.log(data);
 
@@ -221,7 +221,7 @@
                         alert(data['resposta'])
                     } else {
                         document.getElementById('width').value = data['comp_lira'];
-                        document.getElementById('height').value = data['dil_term'];
+                        document.getElementById('height').value = data['comp_lira'];
                         document.getElementById('large').value = document.getElementById('comp').value +' m'
                         document.getElementById('suportes').value = data['vao_sup'];
                         document.getElementById('apoio').value = data['n_apoios'];
