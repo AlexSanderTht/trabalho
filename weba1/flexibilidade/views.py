@@ -8,7 +8,7 @@ from .forms import UploadForm
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
 from a1hub.models import TbServiceOrder
-from .utils import Flexibilidade, PendFlex, SysFlexCtrl
+from .utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
@@ -432,20 +432,21 @@ class A1FlexDash(View):
     @verify_user(tool='A1FlexDash')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
-        df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências
-        all_login = Flexibilidade(num_os).get_list_person_flex(True)  # Todos os logins cadastrados em noss DB
-        logins = {log[2]: log[1] for i, log in all_login.iterrows()}  # Dicionário onde chave são as iniciais e
+        dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
+        plan_sis, header_sis = dash.flex_dash_table_sis()
+        plan_pipe, header_pipe = dash.flex_dash_table_pipe()
+        list_status = dash.flex_dash_status()  # Computa os dados do sahboard de status
+        dict_linhas = dash.flex_dash_linhas()
+        list_prog = dash.flex_dash_prog()
+        dict_h_rev = dash.flex_dash_revs()
+        prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
+        dict_dt = dash.flex_dash_dados()
 
-        # Cria uma lista em forma de planilha iterável no HTML do front-end
-        plan = [[r if not (isnull(r)) and r != 'NULL' else int(r) if (not(isnull(r)) and r != 'NULL' and (type(r) == float)) else '' for r in row.to_list()] for i, row in df.iterrows()]
-        header = df.columns.to_list()  # Cria uma variável com a header da tabela
+        ctrl = 0
 
-        # Formata o dataframe para transformar em dicionário
-        df = df.drop(['path_iso', 'path_pd2', 'id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
-                      'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
-        ctrl = 1
-
-        dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'os': num_os}
+        dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
+                 'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
+                 'horas_rev': dict_h_rev}
 
         return render(request, 'flexibilidade/a1flx_p2_dashboards.html', dados)
 
