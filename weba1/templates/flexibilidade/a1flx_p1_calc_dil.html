@@ -72,7 +72,7 @@
                         <label for="material">Material</label>
                         <select class="form-control bg-gray" id="material" name="material">
                             {%for mat in dados_input%}
-                            <option>{{mat}}</option>
+                                <option>{{mat}}</option>
                             {%endfor%}
                         </select>
                       </div>
@@ -101,19 +101,19 @@
                                 <div class="input-group-prepend">
                                   <span class="input-group-text p-1"><b>δ X</b></span>
                                 </div>
-                                <input class="form-control" type="number" id="x" placeholder="mm" readonly>
+                                <input class="form-control" type="text" id="x" placeholder="mm" readonly>
                             </div>
                             <div class="col-10 input-group mb-5">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text p-1"><b>δ Y</b></span>
                                 </div>
-                                <input class="form-control" type="number" id="y" placeholder="mm" readonly>
+                                <input class="form-control" type="text" id="y" placeholder="mm" readonly>
                             </div>
                             <div class="col-10 input-group mb-5">
                                 <div class="input-group-prepend">
                                   <span class="input-group-text p-1"><b>δ Z</b></span>
                                 </div>
-                                <input class="form-control" type="number" id="z" placeholder="mm" readonly>
+                                <input class="form-control" type="text" id="z" placeholder="mm" readonly>
                             </div>
                         
                     </div>  
@@ -125,15 +125,15 @@
                       <label for="temperatura" class="col-12 p-0">Operação</label>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="number" id="Op1" placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op1" placeholder="mm" readonly>
                         </div>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="number" id="Op2" placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op2" placeholder="mm" readonly>
                         </div> 
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="number" id="Op3"  placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op3"  placeholder="mm" readonly>
                         </div>    
                     </div>
                   </div>
@@ -181,10 +181,10 @@
       } else { // Se passou pelos erros,
           $.ajax({
               type: "GET",
-              url: "report/",
+              url: "report",
               dataType: 'json',
               data: {'temp_amb':temp_ambiente, 'temp_design':temp_design, 'temp_ope':temp_ope, 
-                      'material':material, 'lx':lx, 'ly':ly, 'lz':lz},
+                     'material':material, 'lx':lx, 'ly':ly, 'lz':lz},
           }).done(function (data) {
               console.log(data);
               document.getElementById('x').value = data["dil_design_x"];
