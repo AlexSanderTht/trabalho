@@ -50,38 +50,38 @@
                     <div class="row">
                       <!-- linha 1-->
                       <div class="form-group col-12">
-                        <label for="diametro">Raio do Tampo Esférico (R T):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="r_esf">Raio do Tampo Esférico (R T):</label>
+                        <input class="form-control" type="number" id="r_esf" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 2-->
                       <div class="form-group col-12">
-                        <label for="diametro">Espessura do Tampo Esférico (t):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="esp_tesf">Espessura do Tampo Esférico (t):</label>
+                        <input class="form-control" type="number" id="esp_tesf" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 3-->
                       <div class="form-group col-12">
-                        <label for="diametro">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="diam_bocal">Diâmetro do Bocal (∅ N):</label>
+                        <input class="form-control" type="number" id="diam_bocal" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
-                        <label for="temperatura">Espessura do Pad (w):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="esp_pad">Espessura do Pad (w):</label>
+                        <input class="form-control" type="number" id="esp_pad" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
-                        <label for="temperatura">Diâmetro do Pad (∅ P):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="diam_pad">Diâmetro do Pad (∅ P):</label>
+                        <input class="form-control" type="number" id="diam_pad" placeholder="">
                       </div>
                       <!-- Fim -->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
-                        <label for="temperatura">Módulo de Elasticidade:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="mod_young">Módulo de Elasticidade:</label>
+                        <input class="form-control" type="number" id="mod_young" placeholder="">
                       </div>
                       <!-- Fim-->
                     </div>
@@ -102,12 +102,12 @@
                     <br>
                    
                     <div class="btncalc"  style="margin-left: 430px;">
-                      <button type="button" class="efeito efeito-1" data-toggle="modal" data-target="#exampleModalCenter">Calcular </button>
+                      <button onclick="env_rig_esf_ajax()" type="button" class="efeito efeito-1" >Calcular </button>
                       
                     </div> 
                     
                               <!-- Modal -->
-                    <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                    <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content" style="width: 150%;">
                           <div class="modal-header">
@@ -127,13 +127,13 @@
                                     <!-- linha 1-->
                                     <div class="row">
                                       <div class="form-group col-12">
-                                        <label for="diametro">Rigidez Rotacional (Kx e Ky): </label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="N.m/deg">
+                                        <label for="kx_ky">Rigidez Rotacional (Kx e Ky): </label>
+                                        <input class="form-control" type="text" id="kx_ky" placeholder="N.m/deg" readonly>
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="diametro">Rigidez Axial (Kz):</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder=" N/mm">
+                                        <label for="kz">Rigidez Axial (Kz):</label>
+                                        <input class="form-control" type="text" id="kz" placeholder=" N/mm" readonly>
                                       </div>
 
                                       <div class="btncalc">
@@ -169,18 +169,18 @@
                                     <!-- linha 1-->
                                     <div class="row">
                                       <div class="form-group col-12">
-                                        <label for="diametro">Raio efetivo do Pad :</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
+                                        <label for="r_pad">Raio efetivo do Pad :</label>
+                                        <input class="form-control" type="text" id="r_pad" placeholder="mm4" readonly>
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="diametro">A espessura equivalente é:</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                        <label for="esp_equiv">A espessura equivalente é:</label>
+                                        <input class="form-control" type="text" id="esp_equiv" placeholder="" readonly>
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="diametro">O Parâmetro da Cabeça é:</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                        <label for="param">O Parâmetro da Cabeça é:</label>
+                                        <input class="form-control" type="text" id="param" placeholder="" readonly>
                                       </div>
                                     </div>
                                   </div>
@@ -191,13 +191,13 @@
                                       <div class="form-group marcador col-12">
                                         <div class="col-sm-8">
                                           <div class="form-group col-12">
-                                            <label for="diametro">O fator Alpha é:</label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="alpha">O fator Alpha é:</label>
+                                            <input class="form-control" type="text" id="alpha" placeholder="" readonly>
                                           </div>
                                           
                                           <div class="form-group col-12">
-                                            <label for="diametro">O fator Beta é:</label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="beta">O fator Beta é:</label>
+                                            <input class="form-control" type="text" id="beta" placeholder="" readonly>
                                           </div>
                                           
                                         </div>
@@ -221,6 +221,66 @@
         </div>
       </div> 
       <br>
+           <script>
+
+        function env_rig_esf_ajax() {
+            let r_esf = document.getElementById('r_esf').value;
+            let esp_tesf = document.getElementById('esp_tesf').value;
+            let diam_bocal = document.getElementById('diam_bocal').value;
+            let esp_pad = document.getElementById('esp_pad').value;
+            let diam_pad = document.getElementById('diam_pad').value;
+            let mod_young =document.getElementById('mod_young').value;
+
+
+
+            if(r_esf == ''){
+                alert("Insira um valor válido para Raio do tampo esférico");
+                return false
+            } else if(esp_tesf == ''){
+                alert("Insira um valor válido para Espessura do tampo esférico");
+                return false
+            } else if(diam_bocal == ''){
+                alert("Insira um valor válido para Diametro do Bocal");
+                return false
+            } else if(esp_pad == ''){
+                alert("Insira um valor válido para Espessura do Pad");
+                return false
+            } else if(diam_pad == ''){
+                alert("Insira um valor válido para Diâmetro do Pad");
+                return false
+            } else if(mod_young == ''){
+                alert("Insira um valor válido para Distância até o Módulo de Elasticidade");
+                return false
+            } else { // Se passou pelos erros,
+                $.ajax({
+                    type: "GET",
+                    url: "report",
+                    dataType: 'json',
+                    data: {'r_esf': r_esf, 'esp_tesf': esp_tesf, 'diam_bocal': diam_bocal, 'mod_young': mod_young, 'esp_pad': esp_pad, 'diam_pad':diam_pad},
+                }).done(function (data) {
+                    if (Object.keys(data).includes('resposta')){
+                        alert(data['resposta'])
+                    } else {
+
+                        document.getElementById('kx_ky').value = data['rig_rotac_kx_ky'];
+                        document.getElementById('kz').value = data['rig_axil_Kz'];
+                        document.getElementById('r_pad').value = data['raio_ef_pad'];
+                        document.getElementById('esp_equiv').value = data['esp_eq'];
+                        document.getElementById('param').value = data['param_cabeca'];
+                        document.getElementById('alpha').value = data['fator_alpha'];
+                        document.getElementById('beta').value = data['fator_beta'];
+
+                        $('#modal').modal('show')
+                    }
+
+                    // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+                })
+            }
+        }
+
+
+    </script>
+
       {% endblock %}
      </div>
    </div>

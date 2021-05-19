@@ -36,7 +36,7 @@
         <!-- card -->
         <div class="tab-content row">
           <!-- informações do card-->
-          <div id="nav-tab-card" class="tab-pane fade show active col-12">
+          <div id="nav-tab-card-sup" class="tab-pane fade show active col-12">
               <div>
                 <form action="{% url 'download' %}" id="auto-download" method="GET" enctype="multipart/form-data">
                   {% csrf_token %}
@@ -50,44 +50,44 @@
                     <div class="row">
                       <!-- linha 1-->
                       <div class="form-group col-12">
-                        <label for="diametro">Diâmetro Equipamento (∅ S):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="diam_equip">Diâmetro Equipamento (∅ S):</label>
+                        <input class="form-control" type="number" id="diam_equip" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 2-->
                       <div class="form-group col-12">
-                        <label for="diametro">Espessura do Equipamento (T):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="espessura_equip">Espessura do Equipamento (T):</label>
+                        <input class="form-control" type="number" id="espessura_equip" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 3-->
                       <div class="form-group col-12">
-                        <label for="diametro">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="espessura_equip">Diâmetro do Bocal (∅ N):</label>
+                        <input class="form-control" type="number" id="diam_bocal" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
-                        <label for="temperatura">Espessura do Bocal (t):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="espessura_bocal">Espessura do Bocal (t):</label>
+                        <input class="form-control" type="number" id="espessura_bocal" placeholder="">
                       </div>
                       <!-- Fim-->
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
-                        <label for="temperatura">Distância até o reforço (M):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="dist_refor">Distância até o reforço (M):</label>
+                        <input class="form-control" type="number" id="dist_refor" placeholder="">
                       </div>
                       <!-- Fim -->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
-                        <label for="temperatura">Distância até o reforço oposto (N):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="dist_refor_opos">Distância até o reforço oposto (N):</label>
+                        <input class="form-control" type="number" id="dist_refor_opos" placeholder="">
                       </div>
                       <!-- Fim-->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
-                        <label for="temperatura">Módulo de Elasticidade do Material:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                        <label for="modul_elast">Módulo de Elasticidade do Material:</label>
+                        <input class="form-control" type="number" id="modul_elast" placeholder="">
                       </div>   
                       <!-- Fim-->   
                     </div>
@@ -107,12 +107,12 @@
                     </div>
                    
                     <div class="btncalc"  style="margin-left: 430px;">
-                      <button type="button" class="efeito efeito-1" data-toggle="modal" data-target="#exampleModalCenter">Calcular </button>
+                      <button onclick="env_rig_cil_ajax()" type="button" class="efeito efeito-1" style="margin-left: 70%;">Calcular </button>
                       <br>
                     </div> 
-                    
-                              <!-- Modal -->
-                    <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                       <div class="modal-dialog" role="document">
                         <div class="modal-content" style="width: 150%;">
                           <div class="modal-header">
@@ -132,22 +132,22 @@
                                     <!-- linha 1-->
                                     <div class="row">
                                       <div class="form-group col-12">
-                                        <label for="diametro">A rigidez longitudinal é (Kz):</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                        <label for="rig_kz">A rigidez longitudinal é (Kz):</label>
+                                        <input class="form-control" type="text" id="rig_kz" placeholder="" readonly>
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="diametro">A rigidez circunferencial é (Kx):</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                        <label for="rig_kx">A rigidez circunferencial é (Kx):</label>
+                                        <input class="form-control" type="text" id="rig_kx" placeholder="" readonly>
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="diametro">A rigidez axial é (Ky):</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                        <label for="rig_ky">A rigidez axial é (Ky):</label>
+                                        <input class="form-control" type="text" id="rig_ky" placeholder="" readonly>
                                       </div>
 
                                       <div class="btncalc">
-                                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
+                                        <button type="button" class="efeito efeito-1" data-dismiss="modal" aria-label="Close" style="margin-left: 70%;">Retornar </button>
                                       </div> 
                                     </div>
                                   </div>
@@ -179,28 +179,28 @@
                                     <!-- linha 1-->
                                     <div class="row">
                                       <div class="form-group col-12">
-                                        <label for="diametro">Momento de Inércia: </label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
+                                        <label for="mom_iner">Momento de Inércia: </label>
+                                        <input class="form-control" type="text" id="mom_iner" placeholder="mm4" readonly>
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="diametro">Fator de Flexibilidade longitudinal: </label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                        <label for="kbl">Fator de Flexibilidade longitudinal: </label>
+                                        <input class="form-control" type="text" id="kbl" placeholder="" readonly>
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="diametro">Fator de Flexibilidade circunferencial:</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="">
+                                        <label for="kbc">Fator de Flexibilidade circunferencial:</label>
+                                        <input class="form-control" type="text" id="kbc" placeholder="" readonly>
                                       </div>
         
                                       <div class="form-group col-12">
-                                        <label for="diametro">Menor Distância até o Reforço:</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                                        <label for="menor_dist">Menor Distância até o Reforço:</label>
+                                        <input class="form-control" type="text" id="menor_dist" placeholder="mm" readonly>
                                       </div>
                                       
                                       <div class="form-group col-12">
-                                        <label for="diametro">Distância Equivalente:</label>
-                                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
+                                        <label for="dist_equiv">Distância Equivalente:</label>
+                                        <input class="form-control" type="text" id="dist_equiv" placeholder="mm" readonly>
                                       </div>
                                       
                                     </div>
@@ -212,33 +212,33 @@
                                       <div class="form-group marcador col-12">
                                         <div class="col-sm-8">
                                           <div class="form-group col-12">
-                                            <label for="diametro">Alpha:</label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="alpha">Alpha:</label>
+                                            <input class="form-control" type="text" id="alpha" placeholder="" readonly>
                                           </div>
                                           
                                           <div class="form-group col-12">
-                                            <label for="diametro">Beta: </label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="beta">Beta: </label>
+                                            <input class="form-control" type="text" id="beta" placeholder="" readonly>
                                           </div>
                                           
                                           <div class="form-group col-12">
-                                            <label for="diametro">Gama:</label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="gama">Gama:</label>
+                                            <input class="form-control" type="text" id="gama" placeholder="" readonly>
                                           </div>
     
                                           <div class="form-group col-12">
-                                            <label for="diametro">Coeficiente A0:</label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="coef_a0">Coeficiente A0:</label>
+                                            <input class="form-control" type="text" id="coef_a0" placeholder="" readonly>
                                           </div>
     
                                           <div class="form-group col-12">
-                                            <label for="diametro">Coeficiente A8:</label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="coef_a8">Coeficiente A8:</label>
+                                            <input class="form-control" type="text" id="coef_a8" placeholder="" readonly>
                                           </div>
     
                                           <div class="form-group col-12">
-                                            <label for="diametro">Coeficiente A4:</label>
-                                            <input class="form-control" type="text" id="temperatura" placeholder="">
+                                            <label for="coef_a4">Coeficiente A4:</label>
+                                            <input class="form-control" type="text" id="coef_a4" placeholder="" readonly>
                                           </div>
                                         </div>
                                       </div>
@@ -260,6 +260,80 @@
         </div>
       </div> 
       <br>
+
+      <script>
+
+
+        function env_rig_cil_ajax() {
+            let diam_equip = document.getElementById('diam_equip').value;
+            let espessura_equip = document.getElementById('espessura_equip').value;
+            let diam_bocal = document.getElementById('diam_bocal').value;
+            let espessura_bocal = document.getElementById('espessura_bocal').value;
+            let dist_refor = document.getElementById('dist_refor').value;
+            let dist_refor_opos =document.getElementById('dist_refor_opos').value;
+            let modul_elast =document.getElementById('modul_elast').value;
+
+
+            if(diam_equip == ''){
+                alert("Insira um valor válido para Diâmetro Equipamento");
+                return false
+            } else if(espessura_equip == ''){
+                alert("Insira um valor válido para Espessura do Equipamento");
+                return false
+            } else if(diam_bocal == ''){
+                alert("Insira um valor válido para Diametro do Bocal");
+                return false
+            } else if(espessura_bocal == ''){
+                alert("Insira um valor válido para Espessura do Bocal");
+                return false
+            } else if(dist_refor == ''){
+                alert("Insira um valor válido para Distância até o reforço");
+                return false
+            } else if(dist_refor_opos == ''){
+                alert("Insira um valor válido para Distância até o reforço oposto");
+                return false
+            } else if(modul_elast == ''){
+                alert("Insira um valor válido para Módulo de Elasticidade do Material");
+                return false
+
+            } else { // Se passou pelos erros,
+                $.ajax({
+                    type: "GET",
+                    url: "report",
+                    dataType: 'json',
+                    data: {'diam_equip': diam_equip, 'espessura_equip': espessura_equip, 'diam_bocal': diam_bocal, 'espessura_bocal': espessura_bocal, 'dist_refor': dist_refor, 'dist_refor_opos':dist_refor_opos,'modul_elast':modul_elast},
+                }).done(function (data) {
+                    if (Object.keys(data).includes('resposta')){
+                        alert(data['resposta'])
+                    } else {
+
+                        document.getElementById('rig_kz').value = data['kz'];
+                        document.getElementById('rig_kx').value = data['kx'];
+                        document.getElementById('rig_ky').value = data['ky'];
+                        document.getElementById('mom_iner').value = data['m_iner'];
+                        document.getElementById('kbl').value = data['kbl'];
+                        document.getElementById('kbc').value = data['kbc'];
+                        document.getElementById('menor_dist').value = data['men_dist'];
+                        document.getElementById('dist_equiv').value = data['dist_equ'];
+                        document.getElementById('alpha').value = data['alpha'];
+                        document.getElementById('beta').value = data['beta'];
+                        document.getElementById('gama').value = data['gama'];
+                        document.getElementById('coef_a0').value = data['coef_a0'];
+                        document.getElementById('coef_a8').value = data['coef_a8'];
+                        document.getElementById('coef_a4').value = data['coef_a4'];
+
+                        $('#modal').modal('show')
+                    }
+
+                    // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+                })
+            }
+        }
+
+
+    </script>
+
+
       {% endblock %}
      </div>
    </div>

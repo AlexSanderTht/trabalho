@@ -75,7 +75,6 @@
     <div class="row"  >
        <div class="col-lg-10 mx-auto " >
             <div id="nav-tab-card" class="tab-pane fade show active col-12">
-
                 <div class="recent-report3" style="padding: 0%; padding-top: 45px; padding-bottom: 40px;">
                     <div class="row" style="justify-content: center;" >
                         <!--Início do gráfico linhas-->
@@ -84,59 +83,55 @@
                                 <h3 class="title-3">Status das linhas</h3>
                                 <div class="au-skill-container">
                                     <div class="au-progress">
+                                        <br>
                                         <span class="au-progress__title">(F1) Para revisão</span>
-                                        <br>
-                                        <br>
                                         <div class="au-progress__bar">
-                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="30">
+                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F1_rev }}">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="au-progress" >
+                                        <br>
                                         <span class="au-progress__title">(F2) Em análise</span>
-                                        <br>
                                         <div class="au-progress__bar">
-                                            <div class="au-progress__inner_1 js-progressbar-simple" role="progressbar" data-transitiongoal="30">
+                                            <div class="au-progress__inner_1 js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F2 }}">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="au-progress">
+                                        <br>
                                         <span class="au-progress__title">(F3) calculado</span>
-                                        <br>
-                                        <br>
                                         <div class="au-progress__bar">
-                                            <div class="au-progress__inner_2 js-progressbar-simple" role="progressbar" data-transitiongoal="10">
+                                            <div class="au-progress__inner_2 js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F3 }}">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="au-progress">
+                                        <br>
                                         <span class="au-progress__title">(F4) Tubulação </span>
-                                        <br>
                                         <div class="au-progress__bar">
-                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="70">
+                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F4 }}">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="au-progress">
+                                        <br>
                                         <span class="au-progress__title">(F1) Revisão </span>
-                                        <br>
-                                        <br>
                                         <div class="au-progress__bar">
-                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="0">
+                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F1 }}">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="au-progress">
+                                        <br>
                                         <span class="au-progress__title">(F0) </span>
-                                        <br>
-                                        <br>
                                         <div class="au-progress__bar">
-                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="0">
+                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F0 }}">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
@@ -148,9 +143,10 @@
 
                         <!--Início do gráfico de progresso-->
                         <div class="col-lg-3 " style="width: 40px;">
-                            <div >
+                            <div>
                                 <div class="au-card-inner">
                                     <h3 class="title-2 m-b-9">Progresso</h3>
+                                    <br><br><br>
                                     <canvas id="graph_progress"></canvas>
                                 </div>
                             </div>
@@ -161,23 +157,23 @@
                             <div >
                                 <div class="au-card-inner " >
                                     <h3 class="title-2 m-b-20">Horas / Linha por revisão</h3>
-                                    <canvas id="pieChart"></canvas>
+                                    <br><br>
+                                    <canvas id="rev_graph"></canvas>
                                 </div>
                             </div>
                         </div>
                         <!--Fim do gráfico pizza-->
                     </div>
+                    <br><br>
                     <div class="row"  style="justify-content: center;" >
                         <!--Início tabela 1-->
 
                         <div class="container mb-4 mt-4" style="max-width: 62vw ; border-radius: 10%;">
-                            <table id = "tb_req" class=" table-responsive text-nowrap table-sm mydatatable table table-bordered"  style="border-radius: 10px; " >
-
+                            <table id = "tb_sis" class=" table-responsive text-nowrap table-sm sis_datatable table table-bordered"  style="border-radius: 10px; " >
                                 <thead >
                                     <tr id = "header">
-                                        {% if header %}
-                                            {% for h in header %}
-
+                                        {% if h_sis %}
+                                            {% for h in h_sis %}
                                                 <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
                                             {% endfor %}
                                         {% endif %}
@@ -188,7 +184,7 @@
                                         {% for rw in sis %}
                                             <tr>
                                                 {% for dt in rw %}
-                                                    <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
+                                                    <td style="text-align:center; max-width:25vw; min-width: 3vw;background-color: rgb(238, 238, 238);">{{dt}}</td>
                                                 {% endfor %}
                                             </tr>
                                         {% endfor %}
@@ -196,8 +192,8 @@
                                 </tbody>
                                 <tfoot class="thead-light">
                                     <tr id = "footer">
-                                        {% if header %}
-                                            {% for h in header %}
+                                        {% if h_sis %}
+                                            {% for h in h_sis %}
                                                 <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
                                             {% endfor %}
                                         {% endif %}
@@ -206,30 +202,24 @@
                             </table>
                         </div>
                         <!--Fim tabela 1-->
-
-
                     </div>
-
+                    <br><br>
                     <div class="row"  >
-
                         <!--Início tabela 2-->
-
-                        <div  style="max-width: 30vw;">
-                            <table id = "tb_req" class=" table-responsive text-nowrap table-sm mydatatable table table-bordered"  style="border-radius: 10px; margin-left: 119px; " >
-
+                        <div  style="max-width: 32vw; margin-left: 110px;">
+                            <table id = "tb_pipe" class=" table-responsive text-nowrap table-sm pipe_datatable table table-bordered"  style="border-radius: 10px;" >
                                 <thead >
-                                    <tr id = "header">
-                                        {% if header %}
-                                            {% for h in header %}
-
+                                    <tr id = "header_pipe">
+                                        {% if h_pipe %}
+                                            {% for h in h_pipe %}
                                                 <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
                                             {% endfor %}
                                         {% endif %}
                                     </tr>
                                 </thead>
-                                <tbody id = "dados">
-                                    {% if sis %}
-                                        {% for rw in sis %}
+                                <tbody id = "dados_pipe">
+                                    {% if pipe %}
+                                        {% for rw in pipe %}
                                             <tr>
                                                 {% for dt in rw %}
                                                     <td style="text-align:center; max-width:25vw; background-color: rgb(238, 238, 238);">{{dt}}</td>
@@ -239,9 +229,9 @@
                                     {% endif %}
                                 </tbody>
                                 <tfoot class="thead-light">
-                                    <tr id = "footer">
-                                        {% if header %}
-                                            {% for h in header %}
+                                    <tr id = "footer_pipe">
+                                        {% if h_pipe %}
+                                            {% for h in h_pipe %}
                                                 <th scope="col" style="text-align: center; background-color: rgb(255, 255, 255);" >{{ h }}</th>
                                             {% endfor %}
                                         {% endif %}
@@ -250,10 +240,11 @@
                             </table>
                         </div>
                         <!--Início do gráfico status X semana-->
-                        <div class="col-lg-5" style="margin-left: 150px;">
+                        <div class="col-lg-5" style="margin-left: 40px;">
                             <div >
                                 <div class="title-wrap">
                                     <h3 class="title-3">Status X Semana</h3>
+                                    <!--
                                     <div class="chart-info-wrap">
                                         <div class="chart-note mr-0">
                                             <span class="webkit-dot dot--red"></span>
@@ -264,33 +255,33 @@
                                             <span>F1</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--red"></span>
+                                            <span class="dot dot--green"></span>
                                             <span>F2</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--green"></span>
+                                            <span class="dot dot--yellow"></span>
                                             <span>F3</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--green"></span>
+                                            <span class="dot dot--blue"></span>
                                             <span>F4</span>
                                         </div>
                                         <div class="chart-note mr-0">
-                                            <span class="dot dot--green"></span>
+                                            <span class="dot dot--magenta"></span>
                                             <span>F1 Revisão</span>
                                         </div>
-                                    </div>
+                                    </div> -->
                                 </div>
 
                                 <div class="chart-wrap">
-                                    <canvas id="recent-rep3-chart"></canvas>
+                                    <canvas id="graph_av"></canvas>
                                 </div>
                             </div>
                         </div>
                         <!--Fim do gráfico status X semana-->
                     </div>
                     <!--Fim tabela 2-->
-                    <br>
+                    <br><br>
 
                     <!--Início demostrativos-->
                     <section class="container-fluid"  >
@@ -299,7 +290,7 @@
                                 <div class="row "  style="justify-content: center;"  >
                                     <div class="col-md-1 col-lg-2 p-0">
                                         <div class="statistic__item">
-                                            <h2 class="number">8</h2>
+                                            <h2 class="number">{{ dict_misc.ln_calc }}</h2>
                                             <span class="desc">Linhas calculadas</span>
                                             <div class="icon">
                                                 <i class="zmdi zmdi-equalizer"></i>
@@ -308,7 +299,7 @@
                                     </div>
                                     <div class="col-md-1 col-lg-2 ">
                                         <div class="statistic__item">
-                                            <h2 class="number">14</h2>
+                                            <h2 class="number">{{ dict_misc.ln_total }}</h2>
                                             <span class="desc">Total de linhas</span>
                                             <div class="icon">
                                                 <i class="zmdi zmdi-spinner"></i>
@@ -317,7 +308,7 @@
                                     </div>
                                     <div class="col-md-1 col-lg-2">
                                         <div class="statistic__item">
-                                            <h2 class="number">3,72</h2>
+                                            <h2 class="number">{{ dict_misc.h_geral }}</h2>
                                             <span class="desc">Horas/ linha (Geral) </span>
                                             <div class="icon">
                                                 <i class="zmdi zmdi-format-clear-all"></i>
@@ -326,7 +317,7 @@
                                     </div>
                                     <div class="col-md-1 col-lg-2">
                                         <div class="statistic__item">
-                                            <h2 class="number">3,04</h2>
+                                            <h2 class="number">{{ dict_misc.h_linha }}</h2>
                                             <span class="desc">Horas / Linha (R0+R1)</span>
                                             <div class="icon">
                                                 <i class="zmdi zmdi-format-clear-all"></i>
@@ -336,7 +327,7 @@
 
                                     <div class="col-md-1 col-lg-2 p-0">
                                         <div class="statistic__item">
-                                            <h2 class="number">0,68</h2>
+                                            <h2 class="number">{{ dict_misc.h_rev }}</h2>
                                             <span class="desc">Horas / Linha (Revisões)</span>
                                             <div class="icon">
                                                 <i class="zmdi zmdi-format-clear-all"></i>
@@ -359,34 +350,29 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
-    <script src="//www.chartjs.org/assets/Chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
 
-    <script>  //JS das tabelas, para inserção de filtros
+    <script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
 
         var ctx = document.getElementById("graph_progress");
         if (ctx) {
-            ctx.height = 400;
+            ctx.height = 500;
+            let progresso = {{ prog_percent|safe }};
             var myChart = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
                     datasets: [{
-                        data: [80, 19],
+                        data: {{ prog|safe }},
                         backgroundColor: [
                             "rgba(248, 148, 6, 1)",
-
                             "rgba(0,0,0,0.07)"
                         ],
                         hoverBackgroundColor: [
                             "rgba(248, 148, 6, 1)",
-
                             "rgba(0,0,0,0.07)"
                         ]
-
                     }],
-                    labels: [
-                        "Linhas Calculadas",
-                        "Linhas não calculadas"
-                    ]
+                    labels: [`Linhas Calculadas (${progresso[0]}%)`, `Linhas não calculadas: (${progresso[1]}%)`]
                 },
                 options: {
                     legend: {
@@ -401,8 +387,191 @@
             });
         }
 
+    </script>
 
-        let table = $('#tb_req').DataTable(
+    <script>  // JS do gráfico de revisões por linhas
+
+    var rev = document.getElementById("rev_graph");
+    var h_rev = {{ horas_rev|safe }};
+
+    rev.height = 370;
+    var graph_rev = new Chart(rev, {
+        type: 'pie',
+        data: {
+          datasets: [{
+            data: h_rev['mean'],
+            backgroundColor: [
+              "rgba(0, 123, 255,0.9)",
+              "rgba(0, 0, 181, 1)",
+              "rgba(200, 230, 30, 1)",
+              "rgba(200, 30, 30, 1)",
+              "rgba(248, 148, 6, 1)",
+              "rgba(102, 148, 6, 1)",
+              "rgba(128, 148, 206, 1)",
+              "rgba(20, 148, 60, 1)",
+              "rgba(148, 0, 20, 1)",
+              "rgba(148, 80, 165, 1)"
+            ],
+            hoverBackgroundColor: [
+              "rgba(0, 123, 255,0.9)",
+              "rgba(0, 0, 181, 1)",
+              "rgba(200, 230, 30, 1)",
+              "rgba(200, 30, 30, 1)",
+              "rgba(248, 148, 6, 1)",
+              "rgba(102, 148, 6, 1)",
+              "rgba(128, 148, 206, 1)",
+              "rgba(20, 148, 60, 1)",
+              "rgba(148, 0, 20, 1)",
+              "rgba(148, 80, 165, 1)",
+              "rgba(0, 200, 165, 1)"
+            ]
+          }],
+          labels: h_rev['rev']
+        },
+        options: {
+          legend: {
+            position: 'top',
+            labels: {
+              fontFamily: 'Poppins'
+            }
+
+          },
+          responsive: true
+        }
+    });
+
+
+    </script>
+
+    <script>
+
+    const bd_brandProduct3 = 'red';
+    const bd_brandService3 = 'blue';
+    const brandProduct3 = 'transparent';
+    const brandService3 = 'transparent';
+
+    var data5 = [200, 60, 55, 50, 65, 80, 57, 115];
+    var data6 = [102, 70, 80, 100, 56, 53, 80, 90];
+    var data5 = [200, 60, 55, 50, 65, 80, 57, 115];
+    var data6 = [102, 70, 80, 100, 56, 53, 80, 90];
+
+    var avanco = document.getElementById("graph_av");
+
+    avanco.height = 440;
+    var graph_avanco = new Chart(avanco, {
+        type: 'line',
+        data: {
+          labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', ],
+          datasets: [
+            {
+              label: 'F0',
+              backgroundColor: brandService3,
+              borderColor: bd_brandService3,
+              pointHoverBackgroundColor: '#fff',
+              borderWidth: 1,
+              data: data5,
+              pointBackgroundColor: bd_brandService3
+            },
+            {
+              label: 'F1',
+              backgroundColor: brandProduct3,
+              borderColor: bd_brandProduct3,
+              pointHoverBackgroundColor: '#fff',
+              borderWidth: 1,
+              data: data6,
+              pointBackgroundColor: bd_brandProduct3
+            }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false,
+          legend: {
+            display: false
+          },
+          responsive: true,
+          scales: {
+            xAxes: [{
+              gridLines: {
+                drawOnChartArea: true,
+                color: '#f2f2f2'
+              },
+              ticks: {
+                fontFamily: "tahoma",
+                fontSize: 12
+              }
+            }],
+            yAxes: [{
+              ticks: {
+                beginAtZero: true,
+                maxTicksLimit: 5,
+                stepSize: 50,
+                max: 150,
+                fontFamily: "tahoma",
+                fontSize: 12
+              },
+              gridLines: {
+                display: false,
+                color: '#f2f2f2'
+              }
+            }]
+          },
+          elements: {
+            point: {
+              radius: 3,
+              hoverRadius: 4,
+              hoverBorderWidth: 3,
+              backgroundColor: '#333'
+            }
+          }
+        }
+    });
+
+
+
+    </script>
+
+    <script> //JS de configuração dos filtros das tabelas
+
+        var table_sis = $('#tb_sis').DataTable({
+            "language": {
+                    "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+                    "zeroRecords": "Não há registros",
+                    "info": "Mostrando a página _PAGE_ de _PAGES_",
+                    "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                    "search": "Pesquisar:",
+                    "paginate":{
+                    "next": "Próximo",
+                    "previous":"Anterior",
+                    },
+                    "infoFiltered": "(Filtrando de   _MAX_ registros)",
+                }
+        });
+
+        $('.sis_datatable thead th').each( function (){
+            var title_sis = $(this).text();
+            var input_sis = document.querySelectorAll('input');
+                for(i=0; i<input_sis.length; i++){
+                    if((input_sis[i].getAttribute('placeholder').length-3)<=0)
+                        input_sis[i].setAttribute('size',(input_sis[i].getAttribute('placeholder').length-1));
+                    else
+                        input_sis[i].setAttribute('size',(input_sis[i].getAttribute('placeholder').length-3));
+
+                }
+            $(this).html('<input class="form-control" type="text" placeholder="'+title_sis+'"/>');
+        });
+
+        table_sis.columns().every( function () {
+            var that_sis = this;
+            $('input', this.header() ).on( 'keyup change', function () {
+                if ( that_sis.search() !== this.value ) {
+                    that_sis.search( this.value ).draw();
+                }
+            });
+        });
+
+        // Arruma os filtros da tabela de pipes
+
+        var table_pipe = $('#tb_pipe').DataTable(
             {
             "language": {
                     "lengthMenu": " Apresetar  _MENU_ linhas por página.",
@@ -419,7 +588,17 @@
             }
         );
 
-        $('.mydatatable thead th').each( function (){
+        table_pipe.columns().every( function () {
+            var that = this;
+            $('input', this.header() ).on( 'keyup change', function () {
+                if ( that.search() !== this.value ) {
+                    that.search( this.value ).draw();
+                }
+            });
+        });
+
+
+        $('.pipe_datatable thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
                 for(i=0; i<input.length; i++){
@@ -432,14 +611,6 @@
             $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
 
-        table.columns().every( function () {
-            var that = this;
-            $('input', this.header() ).on( 'keyup change', function () {
-                if ( that.search() !== this.value ) {
-                    that.search( this.value ).draw();
-                }
-            });
-        });
 
     </script>
 

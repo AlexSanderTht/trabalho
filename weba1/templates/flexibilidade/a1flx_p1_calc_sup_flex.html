@@ -69,7 +69,7 @@
                 </div>
 
                 <div class="col-7">
-                    <button onclick="env_vao_ajax()" type="button" class="efeito efeito-1" data-toggle="modal" data-target="#modal" style="margin-left: 70%;">Calcular </button>
+                    <button onclick="env_vao_ajax()" type="button" class="efeito efeito-1" style="margin-left: 70%;">Calcular </button>
                     <br>
                 </div>
 
@@ -202,6 +202,8 @@
                 document.getElementById('gk1').value = data['dt']["GK1"];
                 document.getElementById('gk2').value = data['dt']["GK2"];
                 // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+
+                $('#modal').modal('show')
             })
         }
     }
