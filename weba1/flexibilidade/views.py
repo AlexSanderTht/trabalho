@@ -317,11 +317,16 @@ class A1FlexSisOs(View):
             # plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
             dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
 
+            df_pipe = Flexibilidade(num_os).get_list_pipe()
+            df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
+            plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
+            header_pipe = df_pipe.columns.to_list()
+
         else:
-            plan, dict_sis, header, eq_flex, flex, logins = [], {}, df.columns.to_list(), [], [], {}
+            plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe = [], {}, [], [], [], {}, [], []
 
         env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
-                       'logins': logins}
+                       'logins': logins, 'plan_pipe': plan_pipe, 'h_pipe': header_pipe}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
