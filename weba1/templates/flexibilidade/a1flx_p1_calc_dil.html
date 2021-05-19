@@ -54,84 +54,93 @@
                     <!-- Campo 1-->
                     <!-- linha 1-->
                     <div class="form-group col-10 p-0">
-                        <label for="temperatura">Temperatura Ambiente</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="21°C">
+                        <label for="temp_amb">Temperatura Ambiente</label>
+                        <input class="form-control" type="text" name="temp_amb" id="temp_amb" placeholder="21°C">
                     </div>
 
                     <!-- linha 2 -->
                     <div class="form-group col-10 p-0">
-                        <label for="temperatura">Temperatura de Projeto</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <label for="emperaturaProj">Temperatura de Projeto</label>
+                        <input class="form-control" type="text" name="temp_design" id="temperaturaProj" placeholder="Temperatura em °C">
                     </div>
                     <!-- linha 3 -->
                     <div class="form-group col-10 p-0">
-                        <label for="temperatura">Temperatura de Operação</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Temperatura em °C">
+                        <label for="temperaturaOpe">Temperatura de Operação</label>
+                        <input class="form-control" type="text" name="temp_op" id="temperaturaOpe" placeholder="Temperatura em °C">
                     </div>
                     <div class="form-group col-10 p-0">
-                        <label for="diametro">Material</label>
-                        <select class="form-control bg-gray" id="diametro" readonly>
-                            <option>AÇO INOX (304, 305, 316, 317, 321, 347, 348)</option>
+                        <label for="material">Material</label>
+                        <select class="form-control bg-gray" id="material" name="material">
+                            {%for mat in dados_input%}
+                            <option>{{mat}}</option>
+                            {%endfor%}
                         </select>
                       </div>
                   </div>
                   <!-- Campo 2-->
                   <div class="col-lg-3">
-                    <div class="form-group col col-8 p-0">
-                        <label for="temperatura">Comprimento X</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Comprimento em mm">
+                    <div class="form-group col-10 p-0">
+                        <label for="comprimentoX">Comprimento X</label>
+                        <input class="form-control" type="text" id="comprimentoX" name="x" placeholder="Comprimento em mm">
                     </div>
-                    <div class="form-group col-8 p-0">
-                        <label for="temperatura">Comprimento Y</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Comprimento em mm">
+                    <div class="form-group col-10 p-0">
+                        <label for="comprimentoY">Comprimento Y</label>
+                        <input class="form-control" type="text" id="comprimentoY" name="y" placeholder="Comprimento em mm">
                     </div>
-                    <div class="form-group col-8 p-0">
-                        <label for="temperatura">Comprimento Z</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="Comprimento em mm">
+                    <div class="form-group col-10 p-0">
+                        <label for="comprimentoZ">Comprimento Z</label>
+                        <input class="form-control" type="text" id="comprimentoZ" name="z" placeholder="Comprimento em mm">
                     </div>
                   </div>
                   <!-- Campo 3-->
                   <div class="col-lg-3 m-0">
-                    <div class="form-group col col-12 p-0 m-0">
-                      <label for="temperatura" class="col-12 col-form-label p-0">Projeto</label>
-                        <div class="col-12">
-                          <label for="X" class="col-3 p-0" style="margin-left: 20%;"><b>δ X</b></label>
-                          <div class="col-6 p-0">
-                            <input class="form-control" type="text" id="X" placeholder="mm">  
-                          </div>
-                          <label for="Y" class="col-3  p-0" style="margin-left: 20%;"><b>δ Y</b></label>
-                          <div class="col-6 p-0">
-                            <input class="form-control" type="text" id="Y" placeholder="mm">  
-                          </div> 
-                          <label for="Z" class="col-4  p-0" style="margin-left: 20%;"><b>δ Z</b></label>
-                          <div class="col-6 p-0">
-                            <input class="form-control" type="text" id="Z" placeholder="mm">  
-                          </div>
-                        </div>  
-                    </div>
+                    <div class="form-group col col-12 p-0">
+                      <label for="temperatura">Projeto</label>
+                        
+                            <div class="col-10 input-group mb-5">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text p-1"><b>δ X</b></span>
+                                </div>
+                                <input class="form-control" type="text" id="x" placeholder="mm" readonly>
+                            </div>
+                            <div class="col-10 input-group mb-5">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text p-1"><b>δ Y</b></span>
+                                </div>
+                                <input class="form-control" type="text" id="y" placeholder="mm" readonly>
+                            </div>
+                            <div class="col-10 input-group mb-5">
+                                <div class="input-group-prepend">
+                                  <span class="input-group-text p-1"><b>δ Z</b></span>
+                                </div>
+                                <input class="form-control" type="text" id="z" placeholder="mm" readonly>
+                            </div>
+                        
+                    </div>  
                   </div>
+                  
                   <!-- Campo 4-->
                   <div class="col-lg-3">
                     <div class="form-group row col-10">
                       <label for="temperatura" class="col-12 p-0">Operação</label>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text" placeholder="mm">  
+                          <input class="form-control" type="text" id="Op1" placeholder="mm" readonly>  
                         </div>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text" placeholder="mm">  
+                          <input class="form-control" type="text" id="Op2" placeholder="mm" readonly>  
                         </div> 
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text"  placeholder="mm">  
+                          <input class="form-control" type="text" id="Op3"  placeholder="mm" readonly>  
                         </div>    
                     </div>
                   </div>
                   <!-- Campo 3-->            
                 <div class="col-3">
                   <div class="progress-wrapper" >
-                    <button type="button" class="teste teste-1 button button-1 subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
+                    <button type="button" onclick="env_dil_ajax()" class="teste teste-1 button button-1 subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
                    
                     <br>
                   </div>
@@ -148,4 +157,42 @@
     </div>
   </div>
 </div>
+<script>
+  function env_dil_ajax() 
+    {
+      let temp_ambiente = document.getElementById('temp_amb').value;
+      let comp = document.getElementById('temperaturaProj').value;
+      let perf = document.getElementById('temperaturaOpe').value;
+      let tg = document.getElementById('material').value;
+      let elast = document.getElementById('x').value;
+      let comp = document.getElementById('y').value;
+      let perf = document.getElementById('z').value;
+     
+      if(elast == '' || typeof(parseInt(elast)) != 'number'){
+          alert("Insira um valor válido para elasticidade");
+          return false
+      } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
+          alert("Insira um valor válido para comprimento");
+          return false
+      } else if(tg == ""){
+          alert("Insira um valor válido para comprimento");
+          return false
+      } else { // Se passou pelos erros,
+          $.ajax({
+              type: "GET",
+              url: "report",
+              dataType: 'json',
+              data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
+          }).done(function (data) {
+              console.log(data);
+              document.getElementById('x').value = data["dil_design_x"];
+              document.getElementById('y').value = data["dil_design_y"];
+              document.getElementById('z').value = data["dil_design_z"];
+              document.getElementById('Op1').value = data["dil_op_x"];
+              document.getElementById('Op2').value = data["dil_op_y"];
+              document.getElementById('Op3').value = data["dil_op_z"]; 
+          })
+      }
+    }
+</script>
 {% endblock %}

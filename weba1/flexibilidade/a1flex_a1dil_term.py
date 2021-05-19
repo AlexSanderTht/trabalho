@@ -1,8 +1,8 @@
 from celery import shared_task, Task
 
-class A1FlexDilTerm(Task):
+class A1FlexDilTerm:
 
-    def __call__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         self.temp_ambiente = args[0]
         self.temp_design = args[1]
         self.temp_ope = args[2]
@@ -11,7 +11,7 @@ class A1FlexDilTerm(Task):
         self.ly = args[4]
         self.lz = args[5]
         self.list_coef_temp = [-200, -100, -50, 20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300]
-        return self.run(*args, **kwargs)
+        #return self.run(*args, **kwargs)
 
     def delta_temp1(self):
         temperatura_1 = self.temp_design - self.temp_ambiente
@@ -116,13 +116,13 @@ class A1FlexDilTerm(Task):
         dilatacao_2[2] = round(dilatacao_2[2], 3)
 
         # Dicionario com o retorno de todas as variaveis com seus nomes
-        return{'dil_design_δx=': dilatacao_1[0], 'dil_design_δy=': dilatacao_1[1], 'dil_design_δz=': dilatacao_1[2],
-               'dil_op_δx=': dilatacao_2[0], 'dil_op_δy=': dilatacao_2[1], 'dil_op_δz=': dilatacao_2[2]}
+        return{'dil_design_x': dilatacao_1[0], 'dil_design_y': dilatacao_1[1], 'dil_design_z': dilatacao_1[2],
+               'dil_op_x': dilatacao_2[0], 'dil_op_y': dilatacao_2[1], 'dil_op_z': dilatacao_2[2]}
 
 
 # 'AÇO CARBONO', 'AÇO INOX (304, 305, 316, 317, 321, 347, 348)','AÇO INOX (309, 310, 315, XM-19)', 'TITÂNIO', 'DUPLEX (S32101, S32304, 32205, 32750)','SMO 254', 'A355 gr. P91', 'A335 gr. P11/P22'
 
 
-@shared_task(bind=True, base=A1FlexDilTerm, name='A1Flex.calc_dil')
-def task_calc_dil(self, *args, **kwargs):
-    return self.calc_dil(*args, **kwargs)
+#@shared_task(bind=True, base=A1FlexDilTerm, name='A1Flex.calc_dil')
+#def task_calc_dil(self, *args, **kwargs):
+#    return self.calc_dil(*args, **kwargs)
