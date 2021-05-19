@@ -111,9 +111,12 @@ def a1_flex_lira_rep(requests):
     diam = float(requests.GET.get('diam'))
     sch = requests.GET.get('sch')
     comp = float(requests.GET.get('comp'))
+    dados = DimensionamentoLira(diam,temp, mat, comp, diam, sch, dens).main()
 
 
-    # return JsonResponse(DimensionamentoLira(diam,temp,mat,comp,sch,dens).main())
+    return JsonResponse(dados)
+
+
     return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
                 f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
                 f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
@@ -145,14 +148,14 @@ class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
 
 def a1_flex_rig_cil_rep(requests):
 
-    diam_equi = float(requests.GET.get('diam_equip'))
+    diam_equip = float(requests.GET.get('diam_equip'))
     espessura_equip = float(requests.GET.get('espessura_equip'))
     diam_bocal = float(requests.GET.get('diam_bocal'))
     espessura_bocal = float(requests.GET.get('espessura_bocal'))
     dist_refor = float(requests.GET.get('dist_refor'))
     dist_refor_opos = float(requests.GET.get('dist_refor_opos'))
     modul_elast = float(requests.GET.get('modul_elast'))
-    dados = A1FlexRigCil(diam_equi, espessura_equip, diam_bocal, espessura_bocal,dist_refor,dist_refor_opos,modul_elast).rodar_calculo_cilindrico()
+    dados = A1FlexRigCil(diam_equip, espessura_equip, diam_bocal, espessura_bocal,dist_refor,dist_refor_opos,modul_elast).rodar_calculo_cilindrico()
 
     return JsonResponse(dados)
 
