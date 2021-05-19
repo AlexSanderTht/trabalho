@@ -100,11 +100,7 @@
         }
 
         /* The dot/bullet/indicator container */
-        .dot-container {
-          text-align: center;
-          padding: 20px;
-          background: #ddd;
-        }
+
 
         /* The dots/bullets/indicators */
         .dot {
@@ -146,27 +142,16 @@
     <br>
     <center> <h1 class="display-4"><b>A1 Templates Plan</b></h1></center>
     <br>
-    <!--
-
-    -->
 
      <!-- Slideshow container -->
-    <div class="slideshow-container" id="show_tables">
+    <div class="slideshow-container" style="margin-left: 35px;" id="show_tables">
 
       <!-- Inserir HTML Adjacente pelo js com as tabelas-->
 
-      <!-- Next/prev buttons -->
-      <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-      <a class="next" onclick="plusSlides(1)">&#10095;</a>
-    </div>
-
-    <!-- Dots/bullets/indicators -->
-    <div class="dot-container" id="dot">
 
     </div>
-
     <br>
-    <table id="cell_table" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460"></table>
+    <table id="cell_table" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460" style="margin-left: 40px;"></table>
     <br>
     <center><button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button></center>
     <br>
@@ -195,7 +180,7 @@
     </div><!-- agua -->
 
     <script>
-        var campos = [];
+        var campos = {{ campos|safe }};
         var num_campo = [];
         var dict_plan = {}; // Dicionário com as coordenadas
         var prev_crop = 0;  //Variável com o índice da última linha do crop
@@ -203,7 +188,8 @@
         let table = document.getElementById('cell_table');
         var options = '';
         let nan = '';
-        let dict_plans = {{ dict_plans|safe }};
+        console.log({{ dict_plan|safe }});
+        let dict_plans = {{ dict_plan|safe }};
         let plans = Object.keys(dict_plans);
         var html_plans = [];
 
@@ -218,10 +204,9 @@
 
         for (p in plans){
             slideIndex = p;
-            document.getElementById('show_tables').insertAdjacentHTML('afterbegin', `<div class="mySlides" id = "car_${p}">
-                                                                                        <div id = "${plans[p]}" style="text-align: center; alignment: center">Planilha ${plans[p]}</div>
-                                                                                      </div>`);
-            document.getElementById('dot').insertAdjacentHTML('afterbegin', `<span class="dot" onclick="currentSlide(${p})"></span>`);
+            document.getElementById('show_tables').insertAdjacentHTML('afterbegin', ` <div id = "${plans[p]}" style="text-align: center; alignment: center"></div>
+                                                                                      `);
+            
             let widths = [];
             for (col in dict_plans[plans[p]][0]){  //Cria vetor com as larguras das colunas
                 if (dict_plans[plans[p]][0][col] > 0){
@@ -246,6 +231,8 @@
                 csvHeaders:true,
                 tableOverflow:true,
                 colWidths: widths,
+                tableHeight:'74vh',
+                tableWidth: '88vw',
                 onselection: selectionActive,
                 onfocus: focus,
                 tableHeight:'50vh'
@@ -253,11 +240,6 @@
         }
 
         $('#show_tables').interval = false;
-
-        //var size = []; // Tamanho do crop atual
-        {% for x in campos %}
-            campos.push("{{ x }}"); // Popula lista de campos
-        {% endfor %}
 
         // Cria opções dos comboboxes
         for(campo in campos) { options += `<option value=${campos[campo]}>${campos[campo]}</option>`; }

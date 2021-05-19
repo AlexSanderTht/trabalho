@@ -427,7 +427,7 @@ svg {
 }
 
 table {
-  border-collapse: collapse;
+  ;
 }
 
 caption {
@@ -1902,7 +1902,8 @@ pre code {
 .table td {
   padding: 0.75rem;
   vertical-align: top;
-  border-top: 1px solid #dee2e6;
+  border-top: 3px solid #dee2e6;
+  
 }
 .table thead th {
   vertical-align: bottom;
@@ -1915,10 +1916,11 @@ pre code {
 .table-sm th,
 .table-sm td {
   padding: 0.3rem;
+  border: 2px solid #000;
 }
 
 .table-bordered {
-  border: 1px solid #dee2e6;
+  border: 2px solid #dee2e6;
 }
 .table-bordered th,
 .table-bordered td {
@@ -10493,7 +10495,7 @@ body {
   color: rgb(58, 58, 58);
   padding: 10px;
   margin: 5px;
-  width: 120px;
+  width: 90px;
   font-family: sans-serif;
   font-size:16px;
   line-height: 20px;
@@ -10523,7 +10525,7 @@ position: absolute;
 top: 0px;
 left: 0px;
 width: 0px;
-height: 64px;
+height: 70px;
 background: rgba(255, 255, 255, 0.3);
 border-radius: 10px;
 transition: all 2s ease;
@@ -10531,4 +10533,9 @@ transition: all 2s ease;
 
 .efeito-1:hover::before{
    width: 100%;
+}
+
+.header{
+
+  color: red;
 }

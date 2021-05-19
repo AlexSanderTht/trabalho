@@ -1,11 +1,13 @@
 from pyodbc import connect, IntegrityError
 import pandas as pd
+from weba1.settings import host_hub, password_hub, user_hub
+from weba1.settings import host_intra, password_intra, user_intra
 
 class Query:
     def __init__(self):
 
-        self.conn = conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=10.9.8.71;DATABASE=db_a1hub;USER=root;PASSWORD=DLj5uA8qd!"
-        self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+        self.conn =  "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_hub+";DATABASE=db_materials;USER="+user_hub+";PASSWORD="+password_hub+""
+        self.conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+""
 
     def execute(self, query, intra=None):
         """

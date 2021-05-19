@@ -1,9 +1,10 @@
 {% extends '../base.html' %}
+{% load poll_extras %}
 <!DOCTYPE html>
-<html>
+<>
 {% load static %}
 {% block head %}
-<title>Tela de Controle</title>
+    <title>Tela de Controle</title>
 {% endblock %}
 {% block help %}
     <h7><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h7>
@@ -11,188 +12,93 @@
 {% endblock %}
 {% block main %}
 
+<style>
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted black;
+  }
+  
+  .tooltip .tooltiptext {
+    visibility: hidden;
+    width: 120px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px 0;
+  
+    /* Position the tooltip */
+    position: absolute;
+    z-index: 1;
+  }
+  
+  .tooltip:hover .tooltiptext {
+    visibility: visible;
+  }
+
+
+  .ellipsis {
+        white-space: nowrap;
+        overflow: hidden;
+        display: block;
+}
+
+.ellipsis.multiline {
+        white-space: normal;
+}
+
+  </style>
 
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw">
-        <table id = "ctrl_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
-            <!-- style="width: 100%"> -->
-            <thead class="thead-dark">
-                <tr id = "header">
-                    {% if header %}
-                        {% for h in header %}
-                            <th scope="col" style="text-align: center">{{ h }}</th>
-                        {% endfor %}
-                            <th scope="col" style="text-align: center">Editar</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody id = "dados">
-                {% if sis %}
-                    {% for rw in sis %}
-                        <tr>
-                            {% for dt in rw %}
-                                <td style="text-align:justify; max-width:25vw; justify-content:center; break-inside: auto">{{dt}}</td>
-                            {% endfor %}
-                                <td scope="col"><button class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="align-content: center" type="button" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
-                        </tr>
-                    {% endfor %}
-                {% endif %}
-            </tbody>
-            <tfoot class="thead-dark">
-                <tr id = "footer">
-                    {% if header %}
-                        {% for h in header %}
-                            <th scope="col" style="text-align: center">{{ h }}</th>
-                        {% endfor %}
-                            <th scope="col" style="text-align: center">Editar</th>
-                    {% endif %}
-                </tr>
-            </tfoot>
-        </table>
-    </div>
-
-    <!-- Modal -->
-    <div class="modal fade" id="Modal_Edit_Flex" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content" style="width: 150%;">
-          <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Análise Cilíndrica</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            <div class="tab-content row">
-
-              <!-- credit card info-->
-              <div id="nav-tab-card" class="tab-pane fade show active col-12">
-                <div class="row">
-                  <div class="col-lg-4">
-                    <!-- Campo 1-->
-                    <!-- linha 1-->
-                    <div class="row">
-                      <div class="form-group col-12">
-                        <label for="diametro">A rigidez longitudinal é (Kz):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">A rigidez circunferencial é (Kx):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">A rigidez axial é (Ky):</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="btncalc">
-                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Campo 2-->
-                   <div class="col-8">
-                     <div class="row">
-                        <div class="form-group marcador col-12">
-                          <div class="col-sm-4">
-                            <div class="form-group col-12 p-0" >
-                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                </div>
-              </div>
-            </div>
-            <button class="btn btn-warning" type="button" data-toggle="collapse" style="margin-left:427px ;"data-target="#collapseExample" aria-expanded="false" aria-controls="collapseExample">
-              Análise Cilíndrica Propriedades
-            </button>
-            <div class="collapse" id="collapseExample">
-              <div class="card card-body">
-                <div class="row">
-                  <div class="col-lg-4">
-                    <!-- linha 1-->
-                    <div class="row">
-                      <div class="form-group col-12">
-                        <label for="diametro">Momento de Inércia: </label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="mm4">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Fator de Flexibilidade longitudinal: </label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Fator de Flexibilidade circunferencial:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Menor Distância até o Reforço:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
-                      </div>
-
-                      <div class="form-group col-12">
-                        <label for="diametro">Distância Equivalente:</label>
-                        <input class="form-control" type="text" id="temperatura" placeholder="mm">
-                      </div>
-
-                    </div>
-                  </div>
-
-                  <!-- Campo 2-->
-                  <div class="col-8" >
-                    <div class="row" style="margin-left: 80px;">
-                      <div class="form-group marcador col-12">
-                        <div class="col-sm-8">
-                          <div class="form-group col-12">
-                            <label for="diametro">Alpha:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Beta: </label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Gama:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Coeficiente A0:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Coeficiente A8:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-
-                          <div class="form-group col-12">
-                            <label for="diametro">Coeficiente A4:</label>
-                            <input class="form-control" type="text" id="temperatura" placeholder="">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-             </div>
-            </div>
-         </div>
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4">Tela de Controle de Flexibilidade da OS: {{ os }}</h1>
         </div>
-      </div>
     </div>
+
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 77vh; overflow-x: hidden; min-width: 140px;">
+      <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+          <!-- style="width: 100%"> -->
+          <thead class="thead-light">
+              <tr id = "header">
+                  {% if header %}
+                      {% for h in header %}
+                          <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
+                      {% endfor %}
+                          <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
+                  {% endif %}
+              </tr>
+          </thead>
+          <tbody id = "dados">
+              {% if sis %}
+                  {% for rw in sis %}
+                      <tr>
+                          {% for dt in rw %}
+                              <td style="text-align:center; min-width: 80px; max-width:35vw;">{{dt|limit_string}}</td>
+                          {% endfor %}
+                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                      </tr>
+                  {% endfor %}
+              {% endif %}
+          </tbody>
+          <tfoot class="thead-light">
+              <tr id = "footer">
+                  {% if header %}
+                      {% for h in header %}
+                          <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
+                      {% endfor %}
+                          <th scope="col" style="text-align: center">Editar</th>
+                  {% endif %}
+              </tr>
+          </tfoot>
+      </table>
+
+    </div>
+  
+    <div id="modal"> </div>
 
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
@@ -201,10 +107,34 @@
 
     <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
-    <script>
+    
+    <script> 
 
-        let table = $('#ctrl_plan').DataTable();
+  
+        let table = $('#mydatatable').DataTable(
+        {
+        "language": {
+              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "zeroRecords": "Não há registros",
+              "info": "Mostrando a página _PAGE_ de _PAGES_",
+              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+              "search": "Pesquisar:",
+              "paginate":{
+              "next": "Próximo",
+              "previous":"Anterior",
+              },
+              "infoFiltered": "(Filtrando de   _MAX_ registros)",
+            }
+        });
 
+
+        let header = {{ header|safe }};
+        let equipe = {{ eq|safe }};
+        let list_init = Object.keys(equipe);
+        let iniciais = {{ mo|safe }};
+        let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
+        let login = {{ logins|safe }};
+        var nw_data_sis = {};
 
         $('.mydatatable thead th').each( function (){
             var title = $(this).text();
@@ -216,7 +146,7 @@
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
 
                 }
-            $(this).html('<input type="text" placeholder="'+title+'"/>');
+            $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
 
         table.columns().every( function () {
@@ -227,6 +157,240 @@
                 }
             });
         });
+
+        function avanca_sys_ajax (sys_rev){
+            console.log("vai dar boa!")
+            $.ajax({
+                    type: "POST",
+                    url: "avancar/",
+                    dataType: 'json',
+                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':sys_rev, 'num_os': num_os}),
+                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                    success: window.location.reload(1),
+                }).done(function (data){
+                    console.log("ola");
+
+            })
+
+        }
+
+        function cria_modal(idd){
+            let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','') + '_' + idd.split(',')[12].replace("'","").replace("'","").replace('[','').replace(' ','');
+            let dict_sis = {{ dict_sis|safe }};
+            let data_sis = dict_sis[sis];
+            var list_ids = [];
+            var txt_div_modal = '';
+            nw_data_sis = {}; // Reseta a variável
+            var btn_avanco = '';
+            for (h in header){
+                nw_data_sis[header[h]] = data_sis[h];
+            }
+
+            txt_div_modal = `
+                            <div class="modal fade" id="Modal_Edit_Flex" style="width: 90vw; child-align: middle" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                              <div class="modal-dialog" role="document" style="child-align: middle">
+                                <div class="modal-content" style="width: 180%;">
+                                  <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalLabel">Editar Sistema</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                      <span aria-hidden="true">&times;</span>
+                                    </button>
+                                  </div>
+                                  <div class="modal-body">
+                                      <div class="form-row">
+                                        <div id="divCheckbox" style="display: none;">
+                                          <input type="integer" name="os" class="form-control" value="{{ os }}" />
+                                        </div>
+                                        <div>
+                                          <h2>
+                                            OS{{os}}, Sistema: ${sis.split('_')[0]} e Revisão: ${data_sis[12]}
+                                          </h2>
+                                        </div>
+                                      </div>
+                                      `;
+
+            txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
+            for (h in header) { // Recebe os quatro primeiros elementos
+                if (h < 5){  // Primeira linha do formulario
+                    txt_div_modal += `<div class="form-group col-md">
+                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                      </div>`;
+                    list_ids.push(`${sis}_${header[h]}`);
+                } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
+                    if (nw_data_sis['status']==='Liberado para cálculo (F1)'){
+                        btn_avanco = `
+                        <div style="padding: 10px; max-width: 7em; vertical-align: baseline">
+                            <br>
+                            <button onclick = "avanca_sys_ajax('${sis}','${list_ids}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Avançar</button>
+                        </div>
+`;
+                    }
+                    txt_div_modal += `</div><div id="ln_01" class="row row-cols-5">
+                                              <div class="form-group col-md">
+                                                  <label>Status</label>
+
+                                                  <input id="${sis}_status" class="form-control" placeholder="${nw_data_sis['status']}" readonly/>
+                                              </div>
+                                              ${btn_avanco}
+                                              <div class="form-group col-md">
+                                                <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                                <select id = "${sis}_${header[h]}" class="form-control">
+                                                    <option>Não</option>
+                                                    <option>Sim Tub</option>
+                                                    <option>Sim Cliente</option>
+                                                    <option>Sim Flex</option>
+                                                </select>
+                                              </div>`;
+                    list_ids.push(`${sis}_status`);
+                    list_ids.push(`${sis}_${header[h]}`);
+
+                } else if (h > 5 && h < 10 ){
+                    txt_div_modal += `<div class="form-group col-md">
+                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
+                                      </div>`;
+                    list_ids.push(`${sis}_${header[h]}`);
+                } else if (h == 10){ // Terceira linha
+                    txt_div_modal += `</div><div id="ln_03" class="row row-cols-5">
+                                              <div class="form-group col-md">
+                                                  <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                                  <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                              </div>`;
+                    list_ids.push(`${sis}_${header[h]}`);
+                } else if (h > 10 && h < 14){
+                    if (header[h] != 'obs') {
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                          </div>`;
+                        list_ids.push(`${sis}_${header[h]}`);
+                    }
+                } else if (h == 14){
+                    var edit = '';
+                    if (!(list_init.includes(header[h]))) {  // Se o nome não está na lista de iniciais
+                        edit = 'readonly'; // Deixa editar
+                    } else {
+                        list_ids.push(`${sis}_${header[h]}`);
+                    }
+                    txt_div_modal += `</div><div id="ln_04" class="row row-cols-5">
+                                              <div class="form-group col-md">
+                                                  <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                                  <input id="${sis}_${header[h]}" type="number" min="0" step="0.5"  class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                              </div>`;
+
+                } else if(iniciais.includes(header[h])) {
+                    if (Object.keys(equipe).includes(header[h])){  // Se faz parte da equipe, deixa editar
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${sis}_${header[h]}" type="number" min="0" step="0.5"  class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                          </div>`;
+                        list_ids.push(`${sis}_${header[h]}`);
+                    } else {
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${sis}_${header[h]}" type="number" min="0" step="0.5" class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
+                                          </div>`;
+                    }
+                }
+            }
+
+            // Acrescenta mais ids na lista de ids para receber os dados posteriormente
+            list_ids.push(`${sis}_sus`);
+            list_ids.push(`${sis}_exp`);
+            list_ids.push(`${sis}_ope`);
+            list_ids.push(`${sis}_freq`);
+            list_ids.push(`${sis}_link`);
+            list_ids.push(`${sis}_obs`);
+            list_ids.push(`${sis}_notes`);
+
+            txt_div_modal += `          </div>
+                                          <div class="form-row">
+                                            <div class="form-group col-md-6">
+                                              <label>Observações (recebidos)</label>
+                                                <textarea id = "${sis}_obs" class="form-control" placeholder="${nw_data_sis['obs']}" rows="4" ></textarea>
+                                          </div>
+                                          <div class="form-group col-md-6">
+                                            <label>Comentários (enviados)</label>
+                                            <textarea id = "${sis}_notes" class="form-control" placeholder="${nw_data_sis['notes']}" rows="4" ></textarea>
+                                          </div>
+                                        </div>
+                                        <button onclick = "atualiza_ajax('${sis}','${list_ids}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
+
+                                    </div>
+                                </div>
+                              </div>
+                            </div>`;
+
+            document.getElementById('modal').innerHTML = txt_div_modal;
+
+                        // Acrescenta dois campos ao final da linha 3
+            document.getElementById('ln_03').insertAdjacentHTML('beforeend',`<div class="form-group col-md">
+                                                                                  <label>SUS</label>
+                                                                                  <input id="${sis}_sus" class="form-control" placeholder="${nw_data_sis['sus']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>EXP</label>
+                                                                                  <input id="${sis}_exp" class="form-control" placeholder="${nw_data_sis['exp_flx']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>OPE</label>
+                                                                                  <input id="${sis}_ope" class="form-control" placeholder="${nw_data_sis['ope']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>Freq</label>
+                                                                                  <input id="${sis}_freq" class="form-control" placeholder="${nw_data_sis['freq']}" />
+                                                                              </div>
+                                                                              <div class="form-group col-md">
+                                                                                  <label>Link</label>
+                                                                                  <input id="${sis}_link" class="form-control" placeholder="${nw_data_sis['link']}" />
+                                                                              </div>`);
+        }
+
+        function atualiza_ajax(sis, ids){
+            console.log(`O sistema a ser atualizado é: ${sis}`);
+            let idds = ids.split(',');
+            let num_os = {{ os }};
+            var dict_per = {}; //
+            var dict_ajax = {};
+
+            for (ix in idds){
+                let key = idds[ix].replace(`${sis}_`,'');  // Chave do docionário com replace do id
+
+                if (!(list_n_edit.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
+                    if (document.getElementById(idds[ix]).value != '' && !(list_init.includes(key)) && key != 'responsavel') {  // Verifica se há um valor naquele ID e se não é um nome
+                        if (list_init.includes(document.getElementById(idds[ix]).value)) {  // Se está na lista de iniciais, troca pelo login
+                            dict_ajax[key] = equipe[document.getElementById(idds[ix]).value];
+                        } else {
+                            dict_ajax[key] = document.getElementById(idds[ix]).value;
+                        }
+                    } else if (list_init.includes(key)){  // Se está na lista de iniciais, salva o ID e quantidade de horas no dict_per E não tem valor editado
+                        if (document.getElementById(idds[ix]).value != '' && key != 'responsavel') { // Se o nome está na lista de iniciais E não é vazio
+                            dict_per[equipe[key]] = parseFloat(document.getElementById(idds[ix]).value);
+                        } else {
+                            dict_per[equipe[key]] = nw_data_sis[key];
+                        }
+                    } else if (key == 'responsavel'){
+                        dict_ajax[key] = login[nw_data_sis[key]];  // TODO mudar para encontrar o login do dicionario de logins
+                    } else {
+                        dict_ajax[key] = nw_data_sis[key];
+                    }
+                }
+
+            }
+
+            // Acrescenta o dict per ao dicionário a ser enviado por AJAX
+            dict_ajax['per_horas'] = dict_per;
+            $.ajax({
+                    type: "POST",
+                    url: "editar/",
+                    dataType: 'json',
+                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
+                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                    success: window.location.reload(1),
+                });
+        }
+
     </script>
 
 {% endblock %}

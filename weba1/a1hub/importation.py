@@ -1,3 +1,6 @@
+# arquivo somente para consulta
+
+""""""
 import pandas as pd
 import os
 import csv
@@ -1100,3 +1103,4 @@ if (__name__ == "__main__"):
     #Export_list()
     #query = "SELECT TOP(1) tb_ssf_advance FROM dbo.tb_status_system_flex WHERE tb_ssf_id = (SELECT top(1) tb_ssf_id FROM dbo.tb_system_flex_time WHERE tb_sf_id =5 ORDER BY tb_sft_time_update DESC)"
     pass
+"""

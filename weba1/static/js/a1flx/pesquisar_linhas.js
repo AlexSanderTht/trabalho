@@ -18,7 +18,7 @@ document.getElementById("ResultadoPesquisa").style.display = "none";
     var request = new XMLHttpRequest();
 
 
-    request.open('GET', '/app/flexibilidade/PesquisarSistemas/PesquisarLinha/?linha='+Linha, true);
+    request.open('GET', '/app/flexibilidade/PesquisarSistemas/PesquisarLinha/?linha=$'+Linha, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
         var HtmlPesquisa = "<table id='pesquisaSistema'> <tr>"+

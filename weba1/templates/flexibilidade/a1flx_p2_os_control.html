@@ -30,7 +30,7 @@
 
     <div class="row mb-4">
       <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4"><b>Tela de Seleção de Projeto de Flexibilidade</b></h1>
+        <h1 class="display-4"><b>Seleção do Projeto de Flexibilidade</b></h1>
       </div>
     </div>
 
@@ -42,8 +42,9 @@
                     <h2 for="item">  Selecione o Projeto (OS): </h2>
                     <br>
                     <select onchange="this.form.submit()" type="submit" id="num_os" name="os" class="form-control" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
+                            <option value="selecione">Selecione</option>
                         {% for num_os in list_os %}
-                            <option value={{ num_os }} >{{ num_os }}</option>
+                            <option value={{ num_os }}>{{ num_os }}</option>
                         {% endfor %}
                     </select>
                     <br>

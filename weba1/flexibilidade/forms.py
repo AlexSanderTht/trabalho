@@ -8,6 +8,7 @@ class UploadForm(forms.ModelForm):
         fields = ('os', 'sistema', 'revisao','image', 'substituir',)
         widgets = {
             'substituir': forms.HiddenInput(),
+
         }
         labels = {
             "image": "",
@@ -19,7 +20,9 @@ class UploadForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(UploadForm, self).__init__(*args, **kwargs)
         self.fields['image'].required = False
-
+        self.fields['os'].widget.attrs['placeholder'] = 'OSXXXX'
+        self.fields['sistema'].widget.attrs['placeholder'] = 'SXXX'
+        self.fields['revisao'].widget.attrs['placeholder'] = 'RX'
 
 class FormConfirmacaoArquivo(forms.Form):
     Confirmacao = forms.CharField()

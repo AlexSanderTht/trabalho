@@ -1,8 +1,9 @@
 from django.urls import path, include
-from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, A1FlexVaso, A1FlexVasoExt, A1FlexDash,
-                    A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D, A1FlexUploadModelo,
-                    A1FlexAtualizar, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas, A1FlexRigidezEsf,
-                    A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs)
+from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, a1_flex_sup_rep, A1FlexVaso,
+                    A1FlexVasoExt, A1FlexDash, A1FlexPesquisarSistemas, A1FlexDetalhesSistema, A1FlexMostrarModelo3D,
+                    A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
+                    A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
+                    a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep, a1_flex_rig_cil_rep, a1_flex_rig_esf_rep, a1_flex_dil_rep)
 from rest_framework import routers
 from .api_rest.viewsets import *
 from django.conf.urls.static import static
@@ -40,19 +41,27 @@ route.register('RetornarAdmissiveisMaximos', RetornarAdmissiveisMaximos, 'Retorn
 urlpatterns = [
     # POSPOSTA 01
     path('vao/', A1FlexVao.as_view(), name='flex_vao'),
+    path('vao/report', a1_flex_vao_rep, name='flex_vao_rep'),
+    path('vao/vao_l', a1_flex_vao_rep_L, name='flex_vao_rep_l'),
     path('lira/', A1FlexLira.as_view(), name='flex_lira'),
+    path('lira/report', a1_flex_lira_rep, name='flex_lira_rep'),
     path('rigidez/', A1FlexRigidez.as_view(), name='flex_rigidez'),
     path('rigidez_cil/', A1FlexRigidezCil.as_view(), name='flex_rigidez_cil'),
+    path('rigidez_cil/report', a1_flex_rig_cil_rep, name='flex_rigidez_cil_rep'),
     path('rigidez_esf/', A1FlexRigidezEsf.as_view(), name='flex_rigidez_esf'),
+    path('rigidez_esf/report', a1_flex_rig_esf_rep, name='flex_rigidez_esf_rep'),
     path('dil/', A1FlexDil.as_view(), name='flex_dil'),
+    path('dil/report', a1_flex_dil_rep, name='flex_dil_rep'),
     path('sup/', A1FlexSup.as_view(), name='flex_sup'),
+    path('sup/report', a1_flex_sup_rep, name='flex_sup_rep'),
     path('vaso/', A1FlexVaso.as_view(), name='flex_vaso'),
     path('vasoext/', A1FlexVasoExt.as_view(), name='flex_vaso_ext'),
     # PROPOSTA 02
-    path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('sistemas/', A1FlexSisOs.as_view(), name='sel_os'),
     path('sistemas/editar/', A1FlexEditar.as_view(), name='editar'),  # Chama por Ajax
-    path('atualizar/', A1FlexAtualizar.as_view(), name='atualizar'),
+    path('sistemas/avancar/', A1FlexEditar.as_view(), name='avancar_sistema'),
+    path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
+    path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),

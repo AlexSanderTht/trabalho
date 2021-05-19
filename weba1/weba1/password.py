@@ -1,0 +1,25 @@
+
+class PassDevelIntranet:
+    host = 'devel.a1.ind.br'
+    password = 'An45kMEFQZoRk2T0RF6H'
+    user = 'a1fer'
+
+
+class PassMasterIntranet:
+    host = 'mysql.a1.ind.br'
+    password = 'An45kMEFQZoRk2T0RF6H'
+    user = 'a1fer'
+
+
+class PassDevelA1Hub:
+    host = '10.9.8.71'
+    #host = 'localhost'
+    password = 'An45kMEFQZoRk2T0RF6H'
+    user = 'a1fer'
+
+
+class PassMasterA1Hub:
+    host = '10.9.8.91'
+    password = 'An45kMEFQZoRk2T0RF6H'
+    user = 'a1fer'
+

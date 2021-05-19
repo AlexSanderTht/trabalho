@@ -1,30 +1,34 @@
 import math
+import pandas as pd
 import pyodbc
 from celery import shared_task, Task
+from weba1.settings import host_hub, password_hub, user_hub
 
-class DimensionamentoLira(Task):
+
+class DimensionamentoLira():
 
     # Recebe as variáveis inseridas pelo usuário no front-end
-    def __call__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         self.diametro = args[0]
         self.temperatura = args[1]
         self.material_tub = args[2]
         self.comprimento_trecho_reto = args[3]
         self.schedule = args[4]
         self.densidade_fluido = args[5]
+        self.conexao = pyodbc.connect("DRIVER={MySQL ODBC 3.51 DRIVER}; SERVER="+host_hub+"; DATABASE=db_a1hub; USER="+user_hub+"; PASSWORD="+password_hub+"")
 
-        return self.run(*args, **kwargs)
+        # return self.run(*args, **kwargs)
 
     # Carregar banco de dados
     def carregar_dados(self):
 
-        conexao = pyodbc.connect(
-            'DRIVER={MySQL ODBC 8.0 ANSI Driver}; SERVER=localhost; UID=root; PWD=1234; DATABASE=dados')
+        conexao = self.conexao
 
         try:
             with conexao.cursor() as cursor:
-                cursor.execute('''SELECT material, temperatura, densidade_fluido, nps, sch, peso_total_com_isolamento,
-                                  vao_maximo, carga_em_cada_apoio FROM banco_vao_lira''')
+                query = "SELECT tb_vl_material, tb_vl_temperatura, tb_vl_densidade_fluido, tb_vl_nps, " \
+                        "tb_vl_sch, tb_vl_peso_total_com_isolamento, tb_vl_vao_maximo, tb_vl_carga_em_cada_apoio FROM tb_vao_lira"
+                cursor.execute(query)
                 dados = cursor.fetchall()
                 # print(dados[0][0])
                 return tuple(dados)
@@ -32,8 +36,7 @@ class DimensionamentoLira(Task):
                 # de dados
         except ValueError:
             print('ERRO')
-        finally:
-            cursor.close()
+
 
     # Alocação da temperatura dentro dos vetores
     def aloc_temp(self, list_coef_temp1):
@@ -176,7 +179,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 3:
                 if dilat_term <= 23.4 or auxiliar == 0:
@@ -251,7 +253,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 4:
                 if dilat_term <= 19.7 or auxiliar == 0:
@@ -346,7 +347,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 6:
                 if dilat_term <= 12.8 or auxiliar == 0:
@@ -461,7 +461,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 8:
                 if dilat_term <= 8.9 or auxiliar == 0:
@@ -586,7 +585,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 10:
                 if dilat_term <= 4.9 or auxiliar == 0:
@@ -721,7 +719,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 12:
                 if dilat_term <= 28.1 or auxiliar == 0:
@@ -826,7 +823,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 14:
                 if dilat_term <= 19.4 or auxiliar == 0:
@@ -931,7 +927,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 16:
                 if dilat_term <= 15.4 or auxiliar == 0:
@@ -1046,7 +1041,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 18:
                 if dilat_term <= 12.3 or auxiliar == 0:
@@ -1161,7 +1155,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 20:
                 if dilat_term <= 41.4 or auxiliar == 0:
@@ -1246,7 +1239,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 22:
                 if dilat_term <= 35.2 or auxiliar == 0:
@@ -1321,7 +1313,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 24:
                 if dilat_term <= 35.7 or auxiliar == 0:
@@ -1406,7 +1397,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 26:
                 if dilat_term <= 31.1 or auxiliar == 0:
@@ -1491,7 +1481,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 28:
                 if dilat_term <= 58.3 or auxiliar == 0:
@@ -1566,7 +1555,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 30:
                 if dilat_term <= 51.8 or auxiliar == 0:
@@ -1641,7 +1629,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
 
             elif self.diametro == 32:
                 if dilat_term <= 46.7 or auxiliar == 0:
@@ -1716,7 +1703,6 @@ class DimensionamentoLira(Task):
                     dilat_term = 10_000
                 else:
                     k1 = 1
-                    react_anc_term1 = 0
         soma1 = react_anc_term1 + atrito
 
         return lira1, react_anc_term1, soma1, k1
@@ -1738,6 +1724,7 @@ class DimensionamentoLira(Task):
         cont1 = 0
         return cont1, lira1, react_anc_term1, soma, adm, atrito
 
+    # Corresponder os dados inputados com leitura de banco de dados
     # Corresponder os dados inputados com leitura de banco de dados
     def corresp_codigos(self, lira1):
         if self.material_tub == "AÇO CARBONO":
@@ -1785,7 +1772,7 @@ class DimensionamentoLira(Task):
                 i = i + 1
 
         if i == len(dados_planilha_vao1):
-            raise Exception("Combinação não encontrada")
+            return {'resposta':"Combinação não encontrada"}
 
         return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1
 
@@ -1824,7 +1811,7 @@ class DimensionamentoLira(Task):
         atrito = carga_ancoragem1 / 10
         soma = atrito + react_anc_term1
         if atrito > adm1:
-            raise Exception("Forças na ancoragem maiores que admissíveis. Por favor, dividir em mais trechos")
+           return {'resposta':"Forças na ancoragem maiores que admissíveis. Por favor, dividir em mais trechos"}
         else:
             contad = contad + 1
         return soma, contad
@@ -1869,14 +1856,15 @@ class DimensionamentoLira(Task):
                     = self.corresp_codigos(lira)
 
                 # Busca no banco de dados
-                vao_suportes, pesototalcomisolamento, carga_por_apoio = self.buscabancodados(dados_planilha_vao,
-                                                                                             material_banco,
-                                                                                             temperatura_banco_dados,
-                                                                                             dens_fluido_lista,
-                                                                                             nps, sch)
+                busca = self.buscabancodados(dados_planilha_vao, material_banco, temperatura_banco_dados, dens_fluido_lista, nps, sch)
+                if type(busca) == dict:
+                    return busca
+                else:
+                    vao_suportes, pesototalcomisolamento, carga_por_apoio = busca
 
                 # Chama a função para calcular número de suportes.
                 numero_suportes = self.calculonumerosuportes(vao_suportes)
+
 
                 # Chama a função para calcular número de apoios.
                 numero_apoios = self.calculonumeroapoios(vao_suportes, numero_suportes)
@@ -1892,8 +1880,7 @@ class DimensionamentoLira(Task):
                 soma, cont = self.somaancoragem(carga_ancoragem, react_anc_term, cont, adm)
 
         else:
-            raise Exception(
-                "Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor. Ex. 2 Liras => Trecho reto / 2")
+            return {'resposta':"Dilação maior que o admissível. Por favor, aumentar o número liras, isso resulta em um trecho reto menor. Ex. 2 Liras => Trecho reto / 2"}
 
         # print("\nCoeficiente de dilatação térmica calculado = " + str(round(coef_term, 5)) + " mm/(m.°C)")
         # print("\nDilatação térmica calculada = " + str(round(dilat_term, 2)) + " mm")
@@ -1919,6 +1906,7 @@ class DimensionamentoLira(Task):
 #schet = "10S"
 #denst = "Líquido (1 g/cm^3)"
 
-@shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
-def task_calc_vao(self, *args, **kwargs):
-    return self.main(*args, **kwargs)
+
+# @shared_task(bind=True, base=DimensionamentoLira, name='A1Flex.calc_vao')
+# def task_calc_vao(self, *args, **kwargs):
+#     return self.main(*args, **kwargs)

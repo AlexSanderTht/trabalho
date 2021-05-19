@@ -1,4 +1,5 @@
-from os import path as ospath, listdir, mkdir
+from os import path as ospath, listdir, mkdir, makedirs
+from shutil import copy as copy_file
 from tempfile import NamedTemporaryFile
 import zipfile
 from celery import shared_task, Task
@@ -97,6 +98,22 @@ def zip_path(tmp):
     return zip_file
 
 
+def copy_arq(origin, dest):
+    """
+    Função que move arquivos da origem ao destino especificado, criando pastas intermediarias
+    Input:
+        origin: str
+            Caminho de origem do arquivo em questão
+        dest: str
+            Destino do arquivo
+    Returns: None, uma vez que a função requerente já sabe o destino
+    """
+    if not(ospath.exists(ospath.dirname(dest))):  # Se o destino não existe, no caso de arquivo novo
+        makedirs(ospath.dirname(dest))
+
+    copy_file(origin, dest)
+
+
 def get_tool_db(tool_name, csv=False, full=True):
     if full:
         query = TbErrors.objects.filter(document_id__report_id__register_id__tool_id__tool_name=tool_name)
@@ -154,8 +171,21 @@ def update_task_worker(task_id, user='default'):
             return True
     return False
 
+def get_unique_tool_access(user, tool):
+    """
+
+    @param user:
+    @param tool:
+    @return:
+    """
+    query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=user, tb_to_ac_id_tool__tb_tool_name=tool)
+    if query:
+        query = query[0]
+    else:
+        return None
 
 def get_tool_access(**kwargs):
+
     # Verifica se o usuário está cadastrado, se não cadastra.
     if kwargs.get('username'):
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
@@ -167,8 +197,10 @@ def get_tool_access(**kwargs):
         models.TbPerson.objects.update_or_create(tb_per_id_ldap=kwargs['username'],
                                    defaults={'tb_per_name':kwargs['display_name'],
                                              'tb_per_initials':kwargs['initials']})
-        cad_tool_access([kwargs['username']], ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList',
-                                                'A1Tip', 'ConvertDocs'], 3)
+        basic_tools = ['RoboDoc', 'A1RevExcel', 'A1RevPdf', 'A1Listas', 'A1MatList', 'A1Tip', 'ConvertDocs',
+                       'A1FlexRemoverSistema', 'A1FlexMostrarModelo3D', 'A1FlexDetalhesSistema',
+                       'A1FlexPesquisarSuportes', 'A1FlexPesquisarLinhas', 'A1FlexPesquisarSistemas']
+        cad_tool_access([kwargs['username']], basic_tools, 3)
         query = models.TbToolAccess.objects.filter(tb_to_ac_id_per__tb_per_id_ldap=kwargs['username'])
     # cria o dicionário com a relação de ferramenta e nível de acesso.
     user_info = {x.tb_to_ac_id_tool.tb_tool_name
@@ -466,12 +498,13 @@ def get_sys_flex():
 
 from pyodbc import connect, IntegrityError
 import pandas as pd
+from weba1.settings import host_intra, password_intra, user_intra, host_hub, user_hub, password_hub
 
 class Query:
     def __init__(self):
 
-        self.conn = conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=10.9.8.71;DATABASE=db_a1hub;USER=root;PASSWORD=DLj5uA8qd!"
-        self.conn_intra = conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=devel.a1.ind.br;DATABASE=db_intranet;USER=root;PASSWORD=lembrei"
+        self.conn = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=" + host_hub + ";DATABASE=db_a1hub;USER=" + user_hub + ";PASSWORD=" + password_hub + ""
+        self.conn_intra = "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_intranet;USER="+user_intra+";PASSWORD="+password_intra+""
 
     def execute(self, query, intra=None):
         """
@@ -508,7 +541,7 @@ class Query:
         con.close()
         return data
 
-    def select_all(self, query, intra=None, data_frame = False):
+    def select_all(self, query, intra=None, data_frame=False):
         """
         Retorna todas as linhas do dado encontrado.
         """
