@@ -1120,8 +1120,8 @@ class DashBoardsFlex:
         """
         Função que computa o status de flexibilidade e retorna para as views
         """
-
-        df = self.df_sis
+        # Cria grupos semanais com o status F1
+        grupos_week = self.df_sis.groupby(pd.Grouper(key='liberado_F1', freq='W'))
 
         #df['Date'] = pd.to_datetime(df['Date']) - pd.to_timedelta(7, unit='d')
         #df = df.groupby(['Name', pd.Grouper(key='Date', freq='W-MON')])['Quantity'].sum().reset_index().sort_values('Date')
