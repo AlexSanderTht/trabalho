@@ -109,9 +109,10 @@
                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
             }).done(function (data){
                 alert(data['response']);
+                document.getElementById(`row_${idd[0]}`).remove();
             });
             console.log(idd[0]);
-            document.getElementById(`row_${idd[0]}`).remove()
+
 
         }
 
@@ -131,9 +132,10 @@
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}'},
                 }).done(function (data){
                     alert(data['response']);
+                    document.getElementById(`row_${idd[0]}`).remove();  // Descarta a linha aprovada
                 })
 
-                document.getElementById(`row_${idd[0]}`).remove();  // Descarta a linha aprovada
+
             } else {
                 alert('Se os comentários não foram atendidos, entre em contato com a Flexibilidade ou Revise o sistema')
             }
@@ -292,7 +294,7 @@
 
 
         function muda(){
-            if (ctrl === 1){  // Tela do requisitor
+            if (ctrl === 3){  // Tela do requisitor
                 console.log("estou aqui");
                 var select = `<div class="form-group col-12 p-0 " >
                                 <select class="form-control bg-gray" id="estados" onchange="tela_req()">
