@@ -1728,19 +1728,19 @@ class DimensionamentoLira():
     # Corresponder os dados inputados com leitura de banco de dados
     def corresp_codigos(self, lira1):
         if self.material_tub == "AÇO CARBONO":
-            material_banco = "Aço Carbono".strip()
+            material_banco = "Aco Carbono".strip()
         elif self.material_tub == "AÇO INOX (304, 305, 316, 317, 321, 347, 348)":
-            material_banco = "Aço Inox".strip()
+            material_banco = "Aco Inox".strip()
         elif self.material_tub == "AÇO INOX (309, 310, 315, XM-19)":
-            material_banco = "Aço Inox".strip()
+            material_banco = "Aco Inox".strip()
         else:
-            material_banco = "Aço Carbono".strip()
+            material_banco = "Aco Carbono".strip()
 
         # Escolhe a temperatura mais próxima e maior entre as temperaturas disponíveis.
         lista_temperatura_banco = [38, 93, 149, 204, 260, 316, 371]
         temperatura_banco_dados1 = next((t for t in lista_temperatura_banco if t >= self.temperatura), None)
 
-        nps1 = str(self.diametro)
+        nps1 = str(int(self.diametro))
         sch1 = str(self.schedule)
 
         comprimento_lira1 = float(lira1 / 1000) * 0.2
@@ -1753,28 +1753,29 @@ class DimensionamentoLira():
         return material_banco, temperatura_banco_dados1, comprimento_lira1, dens_fluido_lista1, nps1, sch1
 
     # Busca no banco de dados
-    def buscabancodados(self, dados_planilha_vao1, material_banco, temperatura_banco_dados, dens_fluido_lista1,
-                        nps1, sch1):
+    def buscabancodados(self, material_banco, temperatura_banco_dados, dens_fluido_lista1, nps1, sch1):
 
         vao_suportes1 = pesototalcomisolamento1 = carga_por_apoio1 = 0
-        i = 0
-        j = 0
-        while i < len(dados_planilha_vao1) and j == 0:
-            if dados_planilha_vao1[i][0] == material_banco and round(dados_planilha_vao1[i][1], 0) == round(
-                    temperatura_banco_dados, 0) and dados_planilha_vao1[i][2] == dens_fluido_lista1 and \
-                    dados_planilha_vao1[i][3].strip() == nps1.strip() and dados_planilha_vao1[i][4].strip() == sch1.strip():
-                linha = dados_planilha_vao1[i]
-                vao_suportes1 = linha[6]
-                pesototalcomisolamento1 = linha[5] * 10  # *10 para converter de kgf/m para N/m
-                carga_por_apoio1 = linha[7] * 10  # *10 para converter de kgf/m para N/m
-                j = 1
-            else:
-                i = i + 1
 
-        if i == len(dados_planilha_vao1):
-            return {'resposta':"Combinação não encontrada"}
+        with self.conexao.cursor() as cursor:
+            query = f"""SELECT tb_vl_material, tb_vl_temperatura, tb_vl_densidade_fluido, tb_vl_nps, 
+                    tb_vl_sch, tb_vl_peso_total_com_isolamento, tb_vl_vao_maximo, tb_vl_carga_em_cada_apoio FROM tb_vao_lira
+                    WHERE tb_vl_material = '{material_banco}' && tb_vl_temperatura = '{temperatura_banco_dados}' && 
+                    tb_vl_densidade_fluido = '{dens_fluido_lista1}' && tb_vl_nps = '{nps1}' && tb_vl_sch = '{sch1}'"""
+            cursor.execute(query)
+            data = cursor.fetchone()
 
-        return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1
+        if data:
+
+            vao_suportes1 = data[6]
+            pesototalcomisolamento1 = data[5] * 10  # *10 para converter de kgf/m para N/m
+            carga_por_apoio1 = data[7] * 10  # *10 para converter de kgf/m para N/m
+
+            return vao_suportes1, pesototalcomisolamento1, carga_por_apoio1
+
+        else:
+
+            return {'resposta': "Combinação não encontrada"}
 
     # Cálculo do número de suportes no trecho reto
     def calculonumerosuportes(self, vao_suportes1):
@@ -1856,7 +1857,7 @@ class DimensionamentoLira():
                     = self.corresp_codigos(lira)
 
                 # Busca no banco de dados
-                busca = self.buscabancodados(dados_planilha_vao, material_banco, temperatura_banco_dados, dens_fluido_lista, nps, sch)
+                busca = self.buscabancodados(material_banco, temperatura_banco_dados, dens_fluido_lista, nps, sch)
                 if type(busca) == dict:
                     return busca
                 else:
@@ -1895,7 +1896,7 @@ class DimensionamentoLira():
 
         # Retorna o relatório em forma de string
         return {'coef_term': f'{round(coef_term, 5)} mm/(m.°C)', 'dil_term': f'{round(dilat_term, 2)} mm', 'comp_lira':
-                f'{lira} mm', 'react_term': f'{round(react_anc_term, 2)} kgf', 'vao_sup': f'{vao_suportes}', 'n_sup':
+                f'{lira} mm', 'react_term': f'{round(react_anc_term, 2)} kgf', 'vao_sup': f'{round(vao_suportes,3)}', 'n_sup':
                 numero_suportes, 'n_apoios': numero_apoios, 'peso_ap': f'{round(carga_por_apoio / 9.76, 2)} kgf',
                 'carga_anc': f'{round(carga_ancoragem / 9.76, 2)} kgf', 'carga_lateral_anc': f'{round(soma, 1)} kgf'}
 

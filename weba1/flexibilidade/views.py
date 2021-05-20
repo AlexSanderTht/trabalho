@@ -111,16 +111,16 @@ def a1_flex_lira_rep(requests):
     diam = float(requests.GET.get('diam'))
     sch = requests.GET.get('sch')
     comp = float(requests.GET.get('comp'))
-    dados = DimensionamentoLira(diam,temp, mat, comp, diam, sch, dens).main()
+    dados = DimensionamentoLira(diam, temp, mat, comp, sch, dens).main()
 
 
     return JsonResponse(dados)
 
 
-    return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
-                f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
-                f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
-                'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
+    # return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
+    #             f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
+    #             f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
+    #             'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
 
 
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
