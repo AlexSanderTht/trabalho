@@ -109,9 +109,10 @@
                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
             }).done(function (data){
                 alert(data['response']);
+                document.getElementById(`row_${idd[0]}`).remove();
             });
             console.log(idd[0]);
-            document.getElementById(`row_${idd[0]}`).remove()
+
 
         }
 
@@ -131,9 +132,10 @@
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}'},
                 }).done(function (data){
                     alert(data['response']);
+                    document.getElementById(`row_${idd[0]}`).remove();  // Descarta a linha aprovada
                 })
 
-                document.getElementById(`row_${idd[0]}`).remove();  // Descarta a linha aprovada
+
             } else {
                 alert('Se os comentários não foram atendidos, entre em contato com a Flexibilidade ou Revise o sistema')
             }

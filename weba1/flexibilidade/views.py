@@ -406,8 +406,7 @@ class A1FlexReq(View):
             df = df.drop(['id_pend_log', 'demanda', 'nome_requerente', 'data_requerimento',
                           'obs_requerimento', 'data_solver', 'obs_solver', 'resultado_requisicao'], axis=1)
 
-            if ctrl == 3:
-
+            if ctrl != 3:
                 for i in plan:
                     if i[-1] == 'NOVO':
                         dict_req.append(i)
