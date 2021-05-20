@@ -47,7 +47,30 @@
 .ellipsis.multiline {
         white-space: normal;
 }
-
+.violet{
+    background-color:#aa80ff;
+}
+.grey_blue{
+    background-color: #80aaff;
+}
+.yellow{
+    background-color: #ffff1a;
+}
+.orange{
+    background-color:#ffb84d;
+}
+.nude{
+    background-color: #ffcc99;
+}
+.red{
+    background-color:  #ff471a;
+}
+.green{
+    background-color:#5cd65c;
+}
+.blue{
+    background-color: #4d94ff;
+}
   </style>
 
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
@@ -77,7 +100,7 @@
                   {% for rw in sis %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
                           <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
