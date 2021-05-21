@@ -793,9 +793,10 @@ class PendFlex:
         tb_sys_flex = ObjSFCtrl.select_last_sys_flex()
         last_status_pend_flex = ObjSFCtrl.last_status()
 
-        if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)':
+        if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)'\
+                or last_status_pend_flex == 'Liberado para cálculo (F1)' or last_status_pend_flex == 'Para revisão (F1)':
             # Verifica se ha alguma pendencia no banco, caso não haja nenhuma cadastrada, insere um valor em TbPendencyFlex
-            if last_status_pend_flex == 'Tubulação ajustada (F4)':
+            if last_status_pend_flex == 'Tubulação ajustada (F4)' or last_status_pend_flex == 'Aguardando Tubulação (F0)':
                 ObjSFCtrl.status_foward()
                 tb_sys_flex = ObjSFCtrl.sys_flex
             ObjSFCtrl.add_per_request(person)

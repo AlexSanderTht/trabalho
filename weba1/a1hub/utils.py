@@ -110,6 +110,7 @@ def copy_arq(origin, dest):
     """
     if not(ospath.exists(ospath.dirname(dest))):  # Se o destino não existe, no caso de arquivo novo
         makedirs(ospath.dirname(dest))
+        pass
 
     copy_file(origin, dest)
 
