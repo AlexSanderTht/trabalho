@@ -162,17 +162,21 @@
                         let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
                         console.log(nw_req);
                         let form = new FormData($("#form")[0]);
+                        console.log("depois do form");
                         $.ajax({
                             type: "POST",
                             url: "atualizar/",
                             dataType: 'json',
                             data: form,
                             contentType: false,
-                            processData: false
+                            processData: false,
+
                         }).done(function (data){
-                    alert(data['response'])
-                })
+                            console.log("depois do ajax (DONE)");
+                            alert(data['response']);
+                        })
                     }
+                    console.log("depois do ajax E DEPOIS DO DONE");
 
                 } else {
                     return alert('Sistema não encontrado, revise os campos "Sistema" e "revisão"')
