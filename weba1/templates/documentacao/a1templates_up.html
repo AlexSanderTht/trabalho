@@ -172,34 +172,40 @@
         });
 
         let previewTemplate = '' +
-            '        <div class="preview">\n' +
-            '            <li style="width: 300px; height: 130px; border-radius: 5px; ">\n' +
-            '                <div>\n' +
+            '          <div class="preview">\n' +
+            '            <li style="width: 15vw; height: 20vh; border-radius:6px;">\n' +
+            '                <div class="container-fluid">\n' +
             '                    <div class="dz-preview dz-file-preview">\n' +
-            '                      <div class="dz-details">\n' +
-            '                          <table ">\n' +
+            '                      <div >\n' +
+            '                          <table style="margin-top: 25px; ">\n' +
+            '                              <td>\n' +
+            '                                     <img style="width: 20px; height: 20px; cursor: pointer;float:right; " src="{% static "icon-cross-4.jpg" %}" alt="Clique aqui para remover esse arquivo." data-dz-remove />\n' +
+            '                                  </td>\n' +
             '                              <tr>\n' +
             '                                  <td>\n' +
-            '                                      <div class="dz-filename"><span data-dz-name></span></div>\n' +
-            '                                      <div class="dz-size" data-dz-size></div>\n' +
+            '                                      <div class="dz-filename"  ><span data-dz-name ></span></div><br>\n' +
+            '                                      <div class="dz-size" data-dz-size></div><br>\n' +
+            '                                  </td>\n' +
+            '                              </tr>\n' +
+            '                              <tr>\n' +
+            '                                  <td>\n' +
+            '                                      <div ><span class="dz-upload" data-dz-uploadprogress></span></div>\n' +
             '                                  </td>\n' +
             '                              </tr>\n' +
             '                              <tr>\n' +
 
             '                              </tr>\n' +
-            '                              <tr>\n' +
-            '                                  
-            '                              </tr>\n' +
             '                          </table>\n' +
             '                      </div>\n' +
             '                      <div class="dz-success-mark"><span></span></div>\n' +
-            '                      <div class="dz-error-mark"><span></span></div>\n' +
+            '                      <div class="dz-error-mark"><span></span></div> \n' +
             '                      <div class="dz-error-message"><span data-dz-errormessage></span></div>\n' +
             '                    </div>\n' +
             '                </div>\n' +
             '            </li>\n' +
             '        </div>\n' +
             '    ';
+
 
         let message =` <center><img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
                        `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
