@@ -1133,11 +1133,11 @@ class DashBoardsFlex:
         st_f0, st_f1, st_f2, st_f3, st_f4 = [all_linhas], [0], [0], [0], [0]  # Inicializa as quantidades de cada semana
         tt_f1, tt_f2, tt_f3, tt_f4 = 0, 0, 0, 0  # Inicia as quantidades totais de linhas nos status
         for wk in weeks:  # Para cada semana na lista de semanas
-            ln_wk = [dff.loc[(dff[stat] > wk) & (dff[stat] <= first_date + timedelta(7*(weeks.index(wk)) + 1))]['linhas_totais'].sum() for stat in list_status]
+            ln_wk = [dff.loc[(dff[stat] > wk) & (dff[stat] <= first_date + timedelta(7*(weeks.index(wk)) + 1))]['linhas_calculo'].sum() for stat in list_status]
             st_f4.append(tt_f4); tt_f4 += ln_wk[3]  # Incrementa a quantidade em status F4
             st_f3.append(tt_f3); tt_f3 += ln_wk[2]  # Incrementa a quantidade em status F3
-            st_f2.append(tt_f2); tt_f2 += ln_wk[1] - ln_wk[2]  # Incrementa a quantidade em status F2, subtraido dos F3
-            st_f1.append(tt_f1); tt_f1 += ln_wk[0] - ln_wk[1]  # Incrementa a quantidade em status F1, subtraido dos F2
+            st_f2.append(tt_f2); tt_f2 += ln_wk[1]  # Incrementa a quantidade em status F2, subtraido dos F3
+            st_f1.append(tt_f1); tt_f1 += ln_wk[0]  # Incrementa a quantidade em status F1, subtraido dos F2
             st_f0.append(all_linhas)  # Incrementa ao status F0 a quantidade de linhas
             all_linhas -= sum(ln_wk)  # Decrementa da quantidade total de linhas as que mudaram de status naquela semana
 
