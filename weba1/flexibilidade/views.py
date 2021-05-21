@@ -69,6 +69,7 @@ def a1_flex_vao_rep_L(requests):
 
     return JsonResponse({'dt': result, 'resposta': resposta})
 
+
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
     def __init__(self):
@@ -88,20 +89,6 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
         return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
 
-        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-    @verify_user(tool='A1FlexLira')
-    def post(self, requests):
-        diametrot = requests.POST.get('diam')  # Recebe o diâmetro inserido pelo usuário
-        temperaturat = requests.POST.get('temp')  # Recebe a temperatura informada pelo usuário
-        materialt = requests.POST.get('mat')  # Recebe o material do tubo
-        comprimentot = requests.POST.get('comp')  # Recebe o comprimento da tubulação
-        schet = requests.POST.get('sch')  # Spec. de schedule (espessura) do tubo
-        denst = requests.POST.get('dens')  # Desnidade do fluído transportado
-        dict_rep = task_calc_vao(diametrot, temperaturat, materialt, comprimentot, schet, denst)  # Resultado
-
-        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',
-                      {'report': dict_rep, 'dados_input': self.dict_input})
 
 def a1_flex_lira_rep(requests):
 
@@ -112,7 +99,6 @@ def a1_flex_lira_rep(requests):
     sch = requests.GET.get('sch')
     comp = float(requests.GET.get('comp'))
     dados = DimensionamentoLira(diam, temp, mat, comp, sch, dens).main()
-
 
     return JsonResponse(dados)
 

@@ -197,36 +197,26 @@
   </div>
 
     <script>
-        function verify(list_item) {
-            let dict_item = {'temp': temp, 'comp': comp};//Cria dicionário
-            let list_item = (Object.keys(dict_item));
-            console.log('entrou verify')
-            for(item in list_item) {
-              // let campo = list_item[item]
-              if(list_item == ''|| isNaN(list_item)){
-                  document.getElementById(item).classList.add('is-invalid');
-                  return false
-              } else {
-                  document.getElementById(item).classList.remove('is-invalid');
-                  console.log(dict_item[list_item]);
-                  return true
-              }
-            }
-        }
 
         function env_lira_ajax() {
-            console.log('entrou')
             let temp = document.getElementById('temp').value;
             let mat = document.getElementById('mat').value;
             let dens = document.getElementById('dens').value;
             let diam = document.getElementById('diam').value;
             let sch = document.getElementById('sch').value;
             let comp = document.getElementById('comp').value;
-            
-            if(!(verify(list_item))){
-              return false
-            } else { // Se passou pelos erros,
-                console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}})
+            let list_ids = ['temp', 'comp'];
+
+            if (temp == '' || typeof(parseInt(temp)) != 'number'){
+                document.getElementById('temp').classList.add('is-invalid');
+                document.getElementById('comp').classList.add('is-invalid');
+                return false
+            } else if (comp == '' || typeof(parseInt(comp)) != 'number'){
+                document.getElementById('comp').classList.add('is-invalid');
+                return false
+            } else {
+                for (idd in list_ids) {document.getElementById(list_ids[idd]).classList.remove('is-invalid');}
+                console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}});
                 $.ajax({
                     type: "GET",
                     url: "report",
@@ -234,22 +224,21 @@
                     data: {'diam': diam,'temp': temp, 'mat': mat, 'comp':comp,'sch': sch, 'dens': dens },
                 }).done(function (data) {
                     console.log(data);
-
                     if (Object.keys(data).includes('resposta')){
                         alert(data['resposta'])
                     } else {
                         document.getElementById('width').value = data['comp_lira'];
                         document.getElementById('height').value = data['comp_lira'];
-                        document.getElementById('large').value = document.getElementById('comp').value +' m'
+                        document.getElementById('large').value = document.getElementById('comp').value +' m';
                         document.getElementById('suportes').value = data['vao_sup'];
                         document.getElementById('apoio').value = data['n_apoios'];
                         document.getElementById('carga_apoio').value = data['peso_ap'];
                         document.getElementById('carga_ancoragem').value = data['carga_anc'];
                     }
-
-                    // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+                        // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
                 })
             }
+
         }
  
     </script>
