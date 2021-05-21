@@ -132,6 +132,23 @@ class TbPendencyFlexLogs(models.Model):
         unique_together = (('tb_pdf_log_id_pdf', 'tb_pdf_log_obs_rev_log'),)
 
 
+class TbSystemFlexHistory(models.Model):  # Tabela que armazena o histórico de flexibilidade em função das semanas
+    tb_sfh_id = models.AutoField(primary_key=True)
+    tb_sfh_id_os = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_sf_id_os')
+    tb_sfh_week = models.DateTimeField(blank=False, null=False)
+    tb_hpf_f0 = models.IntegerField()
+    tb_hpf_f1 = models.IntegerField()
+    tb_hpf_f2 = models.IntegerField()
+    tb_hpf_f3 = models.IntegerField()
+    tb_hpf_f4 = models.IntegerField()
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_sistem_flex_history'
+        unique_together = (('tb_sfh_id_os', 'tb_sfh_week'),)
+
+
 ################################### Proposta 1 ##########################
 class TbVaoLira(models.Model):
     tb_vl_id = models.AutoField(primary_key=True)
