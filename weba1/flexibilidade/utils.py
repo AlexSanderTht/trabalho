@@ -12,8 +12,8 @@ from tubulacao.utils import Pipe
 from a1hub.models import TbPerson, TbTool, TbToolAccess
 from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime, TbPipeFlex, TbPendencyFlex, TbPendencyFlexLogs
 from .models import TbStatusPendencyFlex
-from datetime import datetime
 from a1hub.utils import env_mail
+from datetime import timedelta, datetime
 
 class Table:
     pass
@@ -431,20 +431,31 @@ class Flexibilidade:
         @return: Caso o avanço foi bem sucedido a função retorna 'Avanço do status do sistema', caso o contrário
         retorna 'Não é possivel avançar o status'
         """
+        sys_flex = TbSystemFlex.objects.get(tb_sf_id=id_sys_flex)
+        pend_flex = TbPendencyFlex.objects.filter(tb_pdf_id_sf=sys_flex)
+        is_new = False
+        if pend_flex:
+            is_new = pend_flex.values('tb_pdf_id_spf__tb_spf_name')[0]['tb_pdf_id_spf__tb_spf_name'] == 'NOVO' or \
+                    pend_flex.values('tb_pdf_id_spf__tb_spf_name')[0]['tb_pdf_id_spf__tb_spf_name'] == 'REJEITADO'
+
         tb_sys_flex = TbSystemFlex.objects.get(tb_sf_id=id_sys_flex)
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' or last_status == 'Para revisão (F1)':
-            ctrl_sys_flex.status_foward()
-            return "Avanço do status do sistema"
+        if not is_new:
+            if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' \
+                    or last_status == 'Para revisão (F1)':
+                ctrl_sys_flex.status_foward()
+                return "Avanço do status do sistema"
+            else:
+                return "Não é possivel avançar o status"
         else:
-            return "Não é possivel avançar o status"
+            return "É necessário Aceitar a requisição primeiro antes de avaçar o status"
 
-    def valid_value(self, key, dict ):
-        if key in dict:
-            if dict[key]:
-                return dict[key]
+    def valid_value(self, key, dict_):
+        if key in dict_:
+            if dict_[key]:
+                return dict_[key]
         else:
             return None
 
@@ -590,6 +601,7 @@ class SysFlexCtrl:
         """
         timenow = datetime.now()
         last_status = self.last_status()
+
 
         if last_status == 'Aguardando Tubulação (F0)':
             self.sys_flex = TbSystemFlex(tb_sf_name=self.sys_flex.tb_sf_name, tb_sf_id_so=self.sys_flex.tb_sf_id_so,
@@ -781,9 +793,10 @@ class PendFlex:
         tb_sys_flex = ObjSFCtrl.select_last_sys_flex()
         last_status_pend_flex = ObjSFCtrl.last_status()
 
-        if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)':
+        if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)'\
+                or last_status_pend_flex == 'Liberado para cálculo (F1)' or last_status_pend_flex == 'Para revisão (F1)':
             # Verifica se ha alguma pendencia no banco, caso não haja nenhuma cadastrada, insere um valor em TbPendencyFlex
-            if last_status_pend_flex == 'Tubulação ajustada (F4)':
+            if last_status_pend_flex == 'Tubulação ajustada (F4)' or last_status_pend_flex == 'Aguardando Tubulação (F0)':
                 ObjSFCtrl.status_foward()
                 tb_sys_flex = ObjSFCtrl.sys_flex
             ObjSFCtrl.add_per_request(person)
@@ -903,8 +916,8 @@ class PendFlex:
             pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_name='ATENDIDO')
             pend_flex.save()
             ObjSFCtrl.status_foward()
-            return "Status avançado"
-        return "Status não permite esse avanço"
+            return "Comentários atendidos"
+        return "Não foi possivel atender os comentários."
 
     def list_pend_flex_to_flex(self):
         """
@@ -1120,13 +1133,30 @@ class DashBoardsFlex:
         """
         Função que computa o status de flexibilidade e retorna para as views
         """
-
+        # Cria grupos semanais com o status F1
         df = self.df_sis
+        list_status = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4']
+        dff = df.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
+        first_date = dff[list_status[0]].min()  # Primeira data de inserção dos pipes
+        last_date = dff[list_status[3]].max()  # Última data da inserção dos dados
+        num_weeks = int((last_date - first_date).days/7)  # Número de semanas entre as duas datas
+        weeks = [first_date + timedelta(7*wk) for wk in range(num_weeks)]
 
-        #df['Date'] = pd.to_datetime(df['Date']) - pd.to_timedelta(7, unit='d')
-        #df = df.groupby(['Name', pd.Grouper(key='Date', freq='W-MON')])['Quantity'].sum().reset_index().sort_values('Date')
+        all_linhas = dff['linhas_totais'].sum(axis=0, skipna=True)  # Total de linhas que é o valor inicial
+        st_f0, st_f1, st_f2, st_f3, st_f4 = [all_linhas], [0], [0], [0], [0]  # Inicializa as quantidades de cada semana
+        tt_f1, tt_f2, tt_f3, tt_f4 = 0, 0, 0, 0  # Inicia as quantidades totais de linhas nos status
+        for wk in weeks:  # Para cada semana na lista de semanas
+            ln_wk = [dff.loc[(dff[stat] > wk) & (dff[stat] <= first_date + timedelta(7*(weeks.index(wk)) + 1))]['linhas_calculo'].sum() for stat in list_status]
+            st_f4.append(tt_f4); tt_f4 += ln_wk[3]  # Incrementa a quantidade em status F4
+            st_f3.append(tt_f3); tt_f3 += ln_wk[2]  # Incrementa a quantidade em status F3
+            st_f2.append(tt_f2); tt_f2 += ln_wk[1]  # Incrementa a quantidade em status F2, subtraido dos F3
+            st_f1.append(tt_f1); tt_f1 += ln_wk[0]  # Incrementa a quantidade em status F1, subtraido dos F2
+            st_f0.append(all_linhas)  # Incrementa ao status F0 a quantidade de linhas
+            all_linhas -= sum(ln_wk)  # Decrementa da quantidade total de linhas as que mudaram de status naquela semana
 
-        pass
+        str_weeks = [datetime.strftime(wk, '%d/%m/%y') for wk in weeks]  # Converte as semanas de data para str
+
+        return {'F0': st_f0, 'F1': st_f1, 'F2': st_f2, 'F3': st_f3, 'F4': st_f4}, str_weeks
 
     def flex_dash_prog(self):
         """
@@ -1161,6 +1191,9 @@ class DashBoardsFlex:
 
         return {'ln_calc': dff['linhas_calculo'].sum(), 'ln_total': dff['linhas_totais'].sum(), 'h_geral': horas_g,
                 'h_linha': horas_ln, 'h_rev': horas_rev}
+
+
+
 
 
 class PigFlex:

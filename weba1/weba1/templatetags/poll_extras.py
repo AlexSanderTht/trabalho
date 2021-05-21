@@ -27,6 +27,29 @@ def limit_string(value, limit=60):
             value = value[:limit] + ' ...' 
     return value
 
+@register.filter(name='color_by_status')
+def color_by_status(value):
+    if type(value) is str:
+        if value == 'Em estudo':
+            return 'violet'
+        if value == 'OK, estudo concluído':
+            return 'grey_blue'
+        if value == 'Aguardando Tubulação (F0)':
+            return 'yellow'
+        if value == 'Liberado para cálculo (F1)':
+            return 'orange'
+        if value == 'Para revisão (F1)':
+            return 'nude'
+        if value == 'Em análise (F2)':
+            return 'red'
+        if value == 'Calculado (F3)':
+            return 'green'
+        if value == 'Tubulação ajustada (F4)':
+            return 'blue'
+    else:
+        return ''
+
+
 @register.filter(name='underline_off')
 def underline_off(value):
     """
