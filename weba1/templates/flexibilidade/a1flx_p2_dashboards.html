@@ -450,10 +450,8 @@
     const brandProduct3 = 'transparent';
     const brandService3 = 'transparent';
 
-    var data5 = [200, 60, 55, 50, 65, 80, 57, 115];
-    var data6 = [102, 70, 80, 100, 56, 53, 80, 90];
-    var data5 = [200, 60, 55, 50, 65, 80, 57, 115];
-    var data6 = [102, 70, 80, 100, 56, 53, 80, 90];
+    let semanas = {{ semanas|safe }};
+    let dict_dt = {{ dict_status|safe }};
 
     var avanco = document.getElementById("graph_av");
 
@@ -461,7 +459,7 @@
     var graph_avanco = new Chart(avanco, {
         type: 'line',
         data: {
-          labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', ],
+          labels: semanas,
           datasets: [
             {
               label: 'F0',
@@ -469,7 +467,7 @@
               borderColor: bd_brandService3,
               pointHoverBackgroundColor: '#fff',
               borderWidth: 1,
-              data: data5,
+              data: dict_dt['F0'],
               pointBackgroundColor: bd_brandService3
             },
             {
@@ -478,9 +476,36 @@
               borderColor: bd_brandProduct3,
               pointHoverBackgroundColor: '#fff',
               borderWidth: 1,
-              data: data6,
+              data: dict_dt['F1'],
               pointBackgroundColor: bd_brandProduct3
-            }
+            },
+            {
+              label: 'F2',
+              backgroundColor: brandService3,
+              borderColor: 'green',
+              pointHoverBackgroundColor: '#fff',
+              borderWidth: 1,
+              data: dict_dt['F2'],
+              pointBackgroundColor: 'green'
+            },
+            {
+              label: 'F3',
+              backgroundColor: brandService3,
+              borderColor: 'magenta',
+              pointHoverBackgroundColor: '#fff',
+              borderWidth: 1,
+              data: dict_dt['F3'],
+              pointBackgroundColor: 'magenta'
+            },
+            {
+              label: 'F4',
+              backgroundColor: brandService3,
+              borderColor: 'yellow',
+              pointHoverBackgroundColor: '#fff',
+              borderWidth: 1,
+              data: dict_dt['F4'],
+              pointBackgroundColor: 'yellow'
+            },
           ]
         },
         options: {
