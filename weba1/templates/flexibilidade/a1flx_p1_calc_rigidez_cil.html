@@ -51,43 +51,48 @@
                       <!-- linha 1-->
                       <div class="form-group col-12">
                         <label for="diam_equip">Diâmetro Equipamento (∅ S):</label>
-                        <input class="form-control" type="number" id="diam_equip" placeholder="">
+                        <input class="form-control" type="number" id="diam_equip" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres invalidos
+                        </div>
+
+
+
                       </div>
                       <!-- Fim-->
                       <!-- linha 2-->
                       <div class="form-group col-12">
                         <label for="espessura_equip">Espessura do Equipamento (T):</label>
-                        <input class="form-control" type="number" id="espessura_equip" placeholder="">
+                        <input class="form-control" type="number" id="espessura_equip" placeholder="mm">
                       </div>
                       <!-- Fim-->
                       <!-- linha 3-->
                       <div class="form-group col-12">
                         <label for="espessura_equip">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="number" id="diam_bocal" placeholder="">
+                        <input class="form-control" type="number" id="diam_bocal" placeholder="mm">
                       </div>
                       <!-- Fim-->
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
                         <label for="espessura_bocal">Espessura do Bocal (t):</label>
-                        <input class="form-control" type="number" id="espessura_bocal" placeholder="">
+                        <input class="form-control" type="number" id="espessura_bocal" placeholder="mm">
                       </div>
                       <!-- Fim-->
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
                         <label for="dist_refor">Distância até o reforço (M):</label>
-                        <input class="form-control" type="number" id="dist_refor" placeholder="">
+                        <input class="form-control" type="number" id="dist_refor" placeholder="mm">
                       </div>
                       <!-- Fim -->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="dist_refor_opos">Distância até o reforço oposto (N):</label>
-                        <input class="form-control" type="number" id="dist_refor_opos" placeholder="">
+                        <input class="form-control" type="number" id="dist_refor_opos" placeholder="mm">
                       </div>
                       <!-- Fim-->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="modul_elast">Módulo de Elasticidade do Material:</label>
-                        <input class="form-control" type="number" id="modul_elast" placeholder="">
+                        <input class="form-control" type="number" id="modul_elast" placeholder="MPa">
                       </div>   
                       <!-- Fim-->   
                     </div>
@@ -199,7 +204,7 @@
                                       </div>
                                       
                                       <div class="form-group col-12">
-                                        <label for="dist_equiv">Distância Equivalente:</label>
+                                        <label for="dist_equiv">Comprimento equivalente (Leq):</label>
                                         <input class="form-control" type="text" id="dist_equiv" placeholder="mm" readonly>
                                       </div>
                                       
@@ -212,32 +217,32 @@
                                       <div class="form-group marcador col-12">
                                         <div class="col-sm-8">
                                           <div class="form-group col-12">
-                                            <label for="alpha">Alpha:</label>
+                                            <label for="alpha">Alpha (Leq/R):</label>
                                             <input class="form-control" type="text" id="alpha" placeholder="" readonly>
                                           </div>
                                           
                                           <div class="form-group col-12">
-                                            <label for="beta">Beta: </label>
+                                            <label for="beta">Beta (r/R): </label>
                                             <input class="form-control" type="text" id="beta" placeholder="" readonly>
                                           </div>
                                           
                                           <div class="form-group col-12">
-                                            <label for="gama">Gama:</label>
+                                            <label for="gama">Gama (R/T):</label>
                                             <input class="form-control" type="text" id="gama" placeholder="" readonly>
                                           </div>
     
                                           <div class="form-group col-12">
-                                            <label for="coef_a0">Coeficiente A0:</label>
+                                            <label for="coef_a0">Coeficiente A0 (beta=0):</label>
                                             <input class="form-control" type="text" id="coef_a0" placeholder="" readonly>
                                           </div>
     
                                           <div class="form-group col-12">
-                                            <label for="coef_a8">Coeficiente A8:</label>
+                                            <label for="coef_a8">Coeficiente A8 (beta=0.125):</label>
                                             <input class="form-control" type="text" id="coef_a8" placeholder="" readonly>
                                           </div>
     
                                           <div class="form-group col-12">
-                                            <label for="coef_a4">Coeficiente A4:</label>
+                                            <label for="coef_a4">Coeficiente A4 (beta=0.250):</label>
                                             <input class="form-control" type="text" id="coef_a4" placeholder="" readonly>
                                           </div>
                                         </div>
@@ -274,7 +279,7 @@
             let modul_elast =document.getElementById('modul_elast').value;
 
 
-            if(diam_equip == ''){
+             if(diam_equip == ''){
                 alert("Insira um valor válido para Diâmetro Equipamento");
                 return false
             } else if(espessura_equip == ''){
@@ -307,14 +312,14 @@
                         alert(data['resposta'])
                     } else {
 
-                        document.getElementById('rig_kz').value = data['kz'];
-                        document.getElementById('rig_kx').value = data['kx'];
-                        document.getElementById('rig_ky').value = data['ky'];
-                        document.getElementById('mom_iner').value = data['m_iner'];
+                        document.getElementById('rig_kz').value = data['kz']+ ' N.m/deg';
+                        document.getElementById('rig_kx').value = data['kx']+ ' N.m/deg';
+                        document.getElementById('rig_ky').value = data['ky']+ ' N/mm';
+                        document.getElementById('mom_iner').value = data['m_iner']+ ' mm4';
                         document.getElementById('kbl').value = data['kbl'];
                         document.getElementById('kbc').value = data['kbc'];
-                        document.getElementById('menor_dist').value = data['men_dist'];
-                        document.getElementById('dist_equiv').value = data['dist_equ'];
+                        document.getElementById('menor_dist').value = data['men_dist'] + ' mm';
+                        document.getElementById('dist_equiv').value = data['dist_equ'] + ' mm';
                         document.getElementById('alpha').value = data['alpha'];
                         document.getElementById('beta').value = data['beta'];
                         document.getElementById('gama').value = data['gama'];
