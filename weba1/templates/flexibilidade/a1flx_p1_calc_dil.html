@@ -56,17 +56,26 @@
                     <div class="form-group col-10 p-0">
                         <label for="temp_amb">Temperatura Ambiente</label>
                         <input class="form-control" type="number" name="temp_amb" id="temperaturaAmb" placeholder="0°C - 50°C" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
 
                     <!-- linha 2 -->
                     <div class="form-group col-10 p-0">
                         <label for="emperaturaProj">Temperatura de Projeto</label>
                         <input class="form-control" type="number" name="temp_design" id="temperaturaProj" placeholder="0°C - 350°C" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <!-- linha 3 -->
                     <div class="form-group col-10 p-0">
                         <label for="temperaturaOpe">Temperatura de Operação</label>
                         <input class="form-control" type="number" name="temp_op" id="temperaturaOpe" placeholder="0°C - 350°C" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="material">Material</label>
@@ -82,14 +91,23 @@
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoX">Comprimento X</label>
                         <input class="form-control" type="number" id="comprimentoX" name="x" placeholder="0m - 1.000m" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoY">Comprimento Y</label>
                         <input class="form-control" type="number" id="comprimentoY" name="y" placeholder="0m - 1.000m" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoZ">Comprimento Z</label>
                         <input class="form-control" type="number" id="comprimentoZ" name="z" placeholder="0m - 1.000m" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                   </div>
                   <!-- Campo 3-->
@@ -171,12 +189,12 @@
       if(temp_ambiente == '' || typeof(parseInt(temp_ambiente))!= 'number' || 
           temp_design == '' || typeof(parseInt(temp_design)) != 'number' ||
           temp_ope == '' || typeof(parseInt(temp_ope)) != 'number'){
-          alert("Insira um valor válido para temperatura");
+            document.getElementById('temp').classList.add('is-invalid');
           return false
       } else if(lx == '' || typeof(parseInt(lx)) != 'number' ||
                 ly == '' || typeof(parseInt(ly)) != 'number' ||
                 lz == '' || typeof(parseInt(lz)) != 'number'){
-          alert("Insira um valor válido para comprimento");
+                  document.getElementById('temp').classList.add('is-invalid');
           return false
       } else { // Se passou pelos erros,
           $.ajax({
