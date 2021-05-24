@@ -468,12 +468,12 @@
                     } else if (key == 'responsavel'){
                         var resp = login[nw_data_sis[key]]; // Tenta encontrar o responsável
                         if (document.getElementById(idds[ix]).value != ''){ // Caso não seja fornecido responsável
-                            resp = document.getElementById(idds[ix]).value;
+                            resp = login[document.getElementById(idds[ix]).value];
                         }
                         if (resp != undefined){ // Se houver responsável com contrato ativo em 'login', ok
                             dict_ajax[key] = resp
                         } else {
-                            alert('O usuário não está mais com login ativo, consulte o RH ou insira novas INICIAIS de um novo responsável')
+                            alert('O usuário não está mais com login ativo, consulte o RH ou insira novas INICIAIS (VÁLIDAS E EM MAIÚSCULO) de um novo responsável');
                             return false
                         } // Senão, deixa o mesmo valor que estava antes.
                     } else {
@@ -491,8 +491,9 @@
                 data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}' }
             }).done( function () {
+                console.log('Feito');
                 alert('Dados atualizados com sucesso!');
-                location.reload();
+                href.location.reload();
             });
         }
 
