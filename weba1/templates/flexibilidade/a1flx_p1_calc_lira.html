@@ -199,21 +199,28 @@
     <script>
 
         function env_lira_ajax() {
+            let ctrl = 0;
             let temp = document.getElementById('temp').value;
             let mat = document.getElementById('mat').value;
             let dens = document.getElementById('dens').value;
             let diam = document.getElementById('diam').value;
             let sch = document.getElementById('sch').value;
             let comp = document.getElementById('comp').value;
-            let list_ids = ['temp', 'comp'];
-
-            if (temp == '' || typeof(parseInt(temp)) != 'number'){
-                document.getElementById('temp').classList.add('is-invalid');
-                document.getElementById('comp').classList.add('is-invalid');
-                return false
-            } else if (comp == '' || typeof(parseInt(comp)) != 'number'){
-                document.getElementById('comp').classList.add('is-invalid');
-                return false
+            
+            if(ctrl = 1){
+              if (temp == '' || typeof(parseInt(temp)) != 'number'){
+                  ctrl=1;
+                  document.getElementById('temp').classList.add('is-invalid');
+              } else{
+                  ctrl=1;
+                  document.getElementById('temp').classList.remove('is-invalid');
+              } if(comp == '' || typeof(parseInt(comp)) != 'number'){
+                  ctrl=1;
+                  document.getElementById('comp').classList.add('is-invalid');
+              } else{
+                  ctrl=1;
+                  document.getElementById('comp').classList.remove('is-invalid');
+              }
             } else {
                 for (idd in list_ids) {document.getElementById(list_ids[idd]).classList.remove('is-invalid');}
                 console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}});
