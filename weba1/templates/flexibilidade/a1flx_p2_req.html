@@ -128,10 +128,7 @@
                     document.getElementById(`row_${idd[0]}`).remove();  // Descarta a linha aprovada
                 })
 
-            } else {
-                alert('Se os comentários não foram atendidos, entre em contato com a Flexibilidade ou Revise o sistema')
-            }
-
+            } else { alert('Se os comentários não foram atendidos, entre em contato com a Flexibilidade ou Revise o sistema') }
         }
 
         function new_req(idd){
@@ -163,12 +160,8 @@
                             contentType: false,
                             processData: false,
 
-                        }).done(function (data){
-                            console.log("depois do ajax (DONE)");
-                            alert(data['response']);
-                        })
+                        }).done(function (data){ alert(data['response']) })
                     }
-                    console.log("depois do ajax E DEPOIS DO DONE");
 
                 } else {
                     return alert('Sistema não encontrado, revise os campos "Sistema" e "revisão"')
@@ -179,9 +172,7 @@
         }
 
         function muda_rev() {  // Função que altera a revisão do intup ao lado do sistema depois do sistema ter sido preenchido
-            console.log(document.getElementById('sistema').value);
             var sys = sis_last_rev[document.getElementById('sistema').value];
-            console.log(sys);
             if (typeof(sys) == 'undefined'){ sys = 'Revisão não encontrada' }
             document.getElementById('revisao').value = sys;
         }
@@ -189,7 +180,6 @@
         // Função que muda a tela de requisição
         function tela_req(){
             var rowx = '';
-            console.log("entrou");
                 //console.log(s);
             if (document.getElementById('estados').value == 'Liberar Sistemas') {  // Tela do requisitor
                 var sel = `<div class="form-group col-3 p-0 " >
@@ -232,9 +222,7 @@
                                       <button id="fim_${sistemas[s][0]}" onclick="finaliza_sis('${s}')" style="align: center; width: 100%; margin-left: 0px ;" type="button" class="efeito efeito-1">Finalizar Sistema</button>
                                     </div>
                                 </div>
-                            </div>
-                    `
-
+                            </div>`
                 }
 
             } else { // Se a opção for outra, volta à tela inicial
@@ -286,7 +274,43 @@
                 </table>`;
 
             document.getElementById('btn_holder').innerHTML = '';
-            altera_table('req');
+
+            let table_req = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
+                "language": {
+                      "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+                      "zeroRecords": "Não há registros",
+                      "info": "Mostrando a página _PAGE_ de _PAGES_",
+                      "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                      "search": "Pesquisar:",
+                      "paginate":{
+                      "next": "Próximo",
+                      "previous":"Anterior",
+                      },
+                      "infoFiltered": "(Filtrando de   _MAX_ registros)",
+                    }
+            });
+
+            // Opções da datatable
+            $(`.tab_req thead th`).each( function (){
+                var title = $(this).text();
+                var input = document.querySelectorAll('input');
+                    for(i=0; i<input.length; i++){
+                        if((input[i].getAttribute('placeholder').length-3)<=0)
+                            input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                        else
+                            input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+
+                    }
+                $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
+            });
+
+            table_req.columns().every( function () {
+                var that = this;
+                $('input', this.header() ).on( 'keyup change', function () {
+                    if ( that.search() !== this.value ) { that.search( this.value ).draw() }
+                });
+            });
+
         }
 
 
@@ -382,7 +406,43 @@
                         </table>`;
 
                 document.getElementById('btn_holder').innerHTML = btn;
-                tipo_tab = 'pipe'
+
+                let table_pipe = $('#tb_pipe').DataTable({  // Muda para português o idioma do datatable
+                "language": {
+                      "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+                      "zeroRecords": "Não há registros",
+                      "info": "Mostrando a página _PAGE_ de _PAGES_",
+                      "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                      "search": "Pesquisar:",
+                      "paginate":{
+                      "next": "Próximo",
+                      "previous":"Anterior",
+                      },
+                      "infoFiltered": "(Filtrando de   _MAX_ registros)",
+                    }
+                });
+
+                // Opções da datatable
+                $(`.tab_pipe thead th`).each( function (){
+                    var title = $(this).text();
+                    var input = document.querySelectorAll('input');
+                        for(i=0; i<input.length; i++){
+                            if((input[i].getAttribute('placeholder').length-3)<=0)
+                                input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
+                            else
+                                input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
+
+                        }
+                    $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
+                });
+
+                table_pipe.columns().every( function () {
+                    var that = this;
+                    $('input', this.header() ).on( 'keyup change', function () {
+                        if ( that.search() !== this.value ) { that.search( this.value ).draw() }
+                    });
+                });
+
 
             } else {  // Tela do aprovador de flexibilidade, cria também funções para copiar texto de botão
 
@@ -459,28 +519,19 @@
                 </table>`;
 
                 document.getElementById('btn_holder').innerHTML = '';
-                tipo_tab = 'req';
-            }
-            altera_table(tipo_tab);
-        }
-
-        muda();
-
-        function altera_table(tabela){
-            if (tabela == 'req'){
-                var table_req = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
-                "language": {
-                      "lengthMenu": " Apresetar  _MENU_ linhas por página.",
-                      "zeroRecords": "Não há registros",
-                      "info": "Mostrando a página _PAGE_ de _PAGES_",
-                      "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-                      "search": "Pesquisar:",
-                      "paginate":{
-                      "next": "Próximo",
-                      "previous":"Anterior",
-                      },
-                      "infoFiltered": "(Filtrando de   _MAX_ registros)",
-                    }
+                let table_req = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
+                    "language": {
+                          "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+                          "zeroRecords": "Não há registros",
+                          "info": "Mostrando a página _PAGE_ de _PAGES_",
+                          "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                          "search": "Pesquisar:",
+                          "paginate":{
+                          "next": "Próximo",
+                          "previous":"Anterior",
+                          },
+                          "infoFiltered": "(Filtrando de   _MAX_ registros)",
+                        }
                 });
 
                 // Opções da datatable
@@ -503,60 +554,11 @@
                         if ( that.search() !== this.value ) { that.search( this.value ).draw() }
                     });
                 });
-
-                table_req.columns().every( function () {
-                    var that = this;
-                    $('input', this.header() ).on( 'keyup change', function () {
-                        if ( that.search() !== this.value ) { that.search( this.value ).draw() }
-                    });
-                });
-            } else {
-                var table_pipe = $('#tb_pipe').DataTable({  // Muda para português o idioma do datatable
-                "language": {
-                      "lengthMenu": " Apresetar  _MENU_ linhas por página.",
-                      "zeroRecords": "Não há registros",
-                      "info": "Mostrando a página _PAGE_ de _PAGES_",
-                      "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-                      "search": "Pesquisar:",
-                      "paginate":{
-                      "next": "Próximo",
-                      "previous":"Anterior",
-                      },
-                      "infoFiltered": "(Filtrando de   _MAX_ registros)",
-                    }
-                });
-
-                // Opções da datatable
-                $(`.tab_pipe thead th`).each( function (){
-                    var title = $(this).text();
-                    var input = document.querySelectorAll('input');
-                        for(i=0; i<input.length; i++){
-                            if((input[i].getAttribute('placeholder').length-3)<=0)
-                                input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
-                            else
-                                input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-
-                        }
-                    $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
-                });
-
-                table_pipe.columns().every( function () {
-                    var that = this;
-                    $('input', this.header() ).on( 'keyup change', function () {
-                        if ( that.search() !== this.value ) { that.search( this.value ).draw() }
-                    });
-                });
-
-                table_pipe.columns().every( function () {
-                    var that = this;
-                    $('input', this.header() ).on( 'keyup change', function () {
-                        if ( that.search() !== this.value ) { that.search( this.value ).draw() }
-                    });
-                });
             }
 
         }
 
+        muda();
 
     </script>
 

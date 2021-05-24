@@ -157,9 +157,7 @@
       </table>
     </div>
 
-  
     <div id="modal"> </div>
-
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
@@ -266,7 +264,8 @@
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
                     //success: window.location.reload(1),
             }).done(function (data){
-                alert(data['dt'])
+                alert(data['dt']);
+                location.reload();
             })
         }
 
@@ -493,8 +492,21 @@
 
             alert('Dados atualizados com sucesso!');
             location.reload();
-
         }
+
+        var time = new Date().getTime();
+        $(document.body).bind("mousemove keypress", function(e) {
+             time = new Date().getTime();
+        });
+
+        function refresh() {
+             if(new Date().getTime() - time >= 300000)
+                 location.reload();
+             else
+                 setTimeout(refresh, 300000);
+        }
+
+        setTimeout(refresh, 300000);
 
     </script>
 
