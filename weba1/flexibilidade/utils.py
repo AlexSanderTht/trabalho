@@ -12,8 +12,8 @@ from tubulacao.utils import Pipe
 from a1hub.models import TbPerson, TbTool, TbToolAccess
 from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime, TbPipeFlex, TbPendencyFlex, TbPendencyFlexLogs
 from .models import TbStatusPendencyFlex
-from datetime import datetime
 from a1hub.utils import env_mail
+from datetime import timedelta, datetime
 
 class Table:
     pass
@@ -431,20 +431,31 @@ class Flexibilidade:
         @return: Caso o avanço foi bem sucedido a função retorna 'Avanço do status do sistema', caso o contrário
         retorna 'Não é possivel avançar o status'
         """
+        sys_flex = TbSystemFlex.objects.get(tb_sf_id=id_sys_flex)
+        pend_flex = TbPendencyFlex.objects.filter(tb_pdf_id_sf=sys_flex)
+        is_new = False
+        if pend_flex:
+            is_new = pend_flex.values('tb_pdf_id_spf__tb_spf_name')[0]['tb_pdf_id_spf__tb_spf_name'] == 'NOVO' or \
+                    pend_flex.values('tb_pdf_id_spf__tb_spf_name')[0]['tb_pdf_id_spf__tb_spf_name'] == 'REJEITADO'
+
         tb_sys_flex = TbSystemFlex.objects.get(tb_sf_id=id_sys_flex)
 
         ctrl_sys_flex = SysFlexCtrl(tb_sys_flex)
         last_status = ctrl_sys_flex.last_status()
-        if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' or last_status == 'Para revisão (F1)':
-            ctrl_sys_flex.status_foward()
-            return "Avanço do status do sistema"
+        if not is_new:
+            if last_status == 'Em análise (F2)' or last_status == 'Em estudo' or last_status == 'Liberado para cálculo (F1)' \
+                    or last_status == 'Para revisão (F1)':
+                ctrl_sys_flex.status_foward()
+                return "Avanço do status do sistema"
+            else:
+                return "Não é possivel avançar o status"
         else:
-            return "Não é possivel avançar o status"
+            return "É necessário Aceitar a requisição primeiro antes de avaçar o status"
 
-    def valid_value(self, key, dict ):
-        if key in dict:
-            if dict[key]:
-                return dict[key]
+    def valid_value(self, key, dict_):
+        if key in dict_:
+            if dict_[key]:
+                return dict_[key]
         else:
             return None
 
@@ -559,7 +570,7 @@ class SysFlexCtrl:
         tb_work_system_flex e tb_system_flex_time
         @param sys_flex: obj(TbSystemFlex) função vai controlar esse sistema de flexibilidade
         """
-        self.email_sender = 'rhsede@a1.ind.br'
+        self.email_sender = 'a1hub@a1.ind.br'
         self.sys_flex = sys_flex
         self.wsf = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=self.sys_flex)
         self.discipline = TbDiscipline.objects.get(tb_disc_name='FLEXIBILIDADE')
@@ -590,6 +601,7 @@ class SysFlexCtrl:
         """
         timenow = datetime.now()
         last_status = self.last_status()
+
 
         if last_status == 'Aguardando Tubulação (F0)':
             self.sys_flex = TbSystemFlex(tb_sf_name=self.sys_flex.tb_sf_name, tb_sf_id_so=self.sys_flex.tb_sf_id_so,
@@ -728,10 +740,11 @@ class SysFlexCtrl:
         else:
             time_now = time_now.strftime("%d-%m-%Y %H:%M")
 
-        string_mail += 'Nome do sistema: '+ self.sys_flex.tb_sf_name + " Revisão do sistema: " + str(self.sys_flex.tb_sf_rev) + '\n\n'
-        string_mail += 'Responsável flexibilidade: ' + name_solver+"\n\n"
-        string_mail += 'Responsável Tubulação' + name_request+"\n\n"
-        string_mail += string + "\n Foi enviado às " + time_now + "\n\n"
+        string_mail += 'Nome do sistema: '+ self.sys_flex.tb_sf_name + "\n\nRevisão do sistema: " + str(self.sys_flex.tb_sf_rev) + '\n\n'
+        if name_solver:
+            string_mail += 'Responsável flexibilidade: ' + name_solver+"\n\n"
+        string_mail += 'Responsável Tubulação: ' + name_request+"\n\n"
+        string_mail += string + "\nFoi enviado em " + time_now + "\n\n"
         if obs:
             string_mail +='Motivo:' + obs
         if string_mail:
@@ -781,9 +794,10 @@ class PendFlex:
         tb_sys_flex = ObjSFCtrl.select_last_sys_flex()
         last_status_pend_flex = ObjSFCtrl.last_status()
 
-        if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)':
+        if last_status_pend_flex == 'Aguardando Tubulação (F0)' or last_status_pend_flex == 'Tubulação ajustada (F4)'\
+                or last_status_pend_flex == 'Liberado para cálculo (F1)' or last_status_pend_flex == 'Para revisão (F1)':
             # Verifica se ha alguma pendencia no banco, caso não haja nenhuma cadastrada, insere um valor em TbPendencyFlex
-            if last_status_pend_flex == 'Tubulação ajustada (F4)':
+            if last_status_pend_flex == 'Tubulação ajustada (F4)' or last_status_pend_flex == 'Aguardando Tubulação (F0)':
                 ObjSFCtrl.status_foward()
                 tb_sys_flex = ObjSFCtrl.sys_flex
             ObjSFCtrl.add_per_request(person)
@@ -801,7 +815,7 @@ class PendFlex:
                                               tb_pdf_log_time_request=timenow, tb_pdf_log_obs_request=observacao,
                                               tb_pdf_log_obs_rev_log=0)
                 pend_log.save()
-                ObjSFCtrl.env_email('Pendencia inserida com sucesso! Sua pendencia foi aceita\n', time_now=timenow, obs=observacao)
+                ObjSFCtrl.env_email('\nSua pendencia foi aceita\n', time_now=timenow, obs=observacao)
                 return 'Pendencia inserida com sucesso!'
             else:
                 pend_flex_bank = pend_flex_bank[0]
@@ -824,8 +838,8 @@ class PendFlex:
                 status_pend_flex = TbStatusPendencyFlex.objects.get(tb_spf_name='NOVO')
                 pend_flex_bank.tb_pdf_id_spf = status_pend_flex
                 pend_flex_bank.save()
-                ObjSFCtrl.env_email('Pendencia inserida com sucesso! Sua pendencia foi Rejeitada\n', time_now=timenow, obs=observacao)
-                return 'Pendencia inserida com sucesso!'
+                ObjSFCtrl.env_email('Sua pendencia foi Rejeitada\n', time_now=timenow, obs=observacao)
+                return 'Pendência Rejeitada!'
             else:# caso a pendencia já foi aceita ou já foi atendida os comentários
                 return "Não foi possivel inserir mais pendências para essa revisão"
         else:
@@ -903,17 +917,24 @@ class PendFlex:
             pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_name='ATENDIDO')
             pend_flex.save()
             ObjSFCtrl.status_foward()
-            return "Status avançado"
-        return "Status não permite esse avanço"
+            return "Comentários atendidos"
+        return "Não foi possivel atender os comentários."
 
-    def list_pend_flex_to_flex(self):
+    def list_pend_flex_to_flex(self, Person=None):
         """
         Função para listar todas as pendencias para a flexibilidade
         @return: retorna um dataframe
         columns = ['id_sys_flex', 'nome_sys_flex', 'rev_sys_flex','nome_solver', 'resultado_requisicao',
         'data_resposta', 'obs_solver']
         """
-        list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os)
+        if Person is None:
+            list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os)
+        else:
+            person = TbPerson.objects.get(tb_per_id_ldap=Person)
+
+            list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os,
+                                                               tb_pdf_log_id_per_request=person)
+
         Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id', 'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
                                   'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev','tb_pdf_log_id_pdf__tb_pdf_path_iso',
                                   'tb_pdf_log_id_pdf__tb_pdf_path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf',
@@ -939,34 +960,6 @@ class PendFlex:
         #df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
         return df
 
-    def list_pend_flex_to_person(self, login):
-        """
-        Função para apresentar uma lista das pendencias de um determinado usuário, baseada no login
-        @param login: id do ldap -> nome.sobrenome
-        @return:Dataframe columns =['id_sys_flex', 'nome_sys_flex', 'rev_sys_flex', 'nome_solver','resultado_requisicao',.
-                                    'data_resposta', 'obs_solver']
-        """
-        person = TbPerson.objects.get(tb_per_id_ldap=login)
-
-        list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os,
-                                                           tb_pdf_log_id_per_request=person)
-
-        Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id','tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev', 'tb_pdf_log_id_per_solver__tb_per_name',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name', 'tb_pdf_log_time_solver', 'tb_pdf_log_obs_solver')
-
-        dict_rename = {'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id':'id_sys_flex', 'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name':'nome_sys_flex',
-                       'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex', 'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
-                       'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao', 'tb_pdf_log_time_solver':'data_resposta',
-                       'tb_pdf_log_obs_solver':'obs_solver'}
-
-        if Q:  # Se a query existe,
-            df = pd.DataFrame.from_records(Q)
-            df = df.rename(columns=dict_rename)
-        else:  # Se não existe retorna o dataframe apenas com a header para não dar erro em OS sem registros
-            df = pd.DataFrame(columns=[dict_rename[k] for k in dict_rename.keys()])
-
-        return df
 
     def tub_pend_ok(self, id_sys_flex):
         """
@@ -1089,7 +1082,7 @@ class DashBoardsFlex:
                      'Tubulação ajustada (F4)', 'F1': 'Liberado para cálculo (F1)', 'F0': 'Aguardando Tubulação (F0)'}
 
         # Redimensiona os dicionários e calcula o progresso
-        #dict_total = {k: sum([val for d, val in dict_prog.items() if d == key]) for k, key in dict_keys.items()}
+        # dict_total = {k: sum([val for d, val in dict_prog.items() if d == key]) for k, key in dict_keys.items()}
         total = {key: sum([k[0] for k, val in df[['linhas_totais', 'status']].value_counts().to_dict().items()
                           if key in k]) for key in keys}
         dict_total = {k: sum([val for d, val in total.items() if d == key]) for k, key in dict_keys.items()}
@@ -1120,13 +1113,30 @@ class DashBoardsFlex:
         """
         Função que computa o status de flexibilidade e retorna para as views
         """
-
+        # Cria grupos semanais com o status F1
         df = self.df_sis
+        list_status = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4']
+        dff = df.drop(['Nome', 'Iniciais', 'horas'], axis=1).drop_duplicates()  # Remove colunas e duplicados
+        first_date = dff[list_status[0]].min()  # Primeira data de inserção dos pipes
+        last_date = dff[list_status[3]].max()  # Última data da inserção dos dados
+        num_weeks = int((last_date - first_date).days/7)  # Número de semanas entre as duas datas
+        weeks = [first_date + timedelta(7*wk) for wk in range(num_weeks)]
 
-        #df['Date'] = pd.to_datetime(df['Date']) - pd.to_timedelta(7, unit='d')
-        #df = df.groupby(['Name', pd.Grouper(key='Date', freq='W-MON')])['Quantity'].sum().reset_index().sort_values('Date')
+        all_linhas = dff['linhas_totais'].sum(axis=0, skipna=True)  # Total de linhas que é o valor inicial
+        st_f0, st_f1, st_f2, st_f3, st_f4 = [all_linhas], [0], [0], [0], [0]  # Inicializa as quantidades de cada semana
+        tt_f1, tt_f2, tt_f3, tt_f4 = 0, 0, 0, 0  # Inicia as quantidades totais de linhas nos status
+        for wk in weeks:  # Para cada semana na lista de semanas
+            ln_wk = [dff.loc[(dff[stat] > wk) & (dff[stat] <= first_date + timedelta(7*(weeks.index(wk)) + 1))]['linhas_calculo'].sum() for stat in list_status]
+            st_f4.append(tt_f4); tt_f4 += ln_wk[3]  # Incrementa a quantidade em status F4
+            st_f3.append(tt_f3); tt_f3 += ln_wk[2]  # Incrementa a quantidade em status F3
+            st_f2.append(tt_f2); tt_f2 += ln_wk[1]  # Incrementa a quantidade em status F2, subtraido dos F3
+            st_f1.append(tt_f1); tt_f1 += ln_wk[0]  # Incrementa a quantidade em status F1, subtraido dos F2
+            st_f0.append(all_linhas)  # Incrementa ao status F0 a quantidade de linhas
+            all_linhas -= sum(ln_wk)  # Decrementa da quantidade total de linhas as que mudaram de status naquela semana
 
-        pass
+        str_weeks = [datetime.strftime(wk, '%d/%m/%y') for wk in weeks]  # Converte as semanas de data para str
+
+        return {'F0': st_f0, 'F1': st_f1, 'F2': st_f2, 'F3': st_f3, 'F4': st_f4}, str_weeks
 
     def flex_dash_prog(self):
         """
@@ -1161,6 +1171,9 @@ class DashBoardsFlex:
 
         return {'ln_calc': dff['linhas_calculo'].sum(), 'ln_total': dff['linhas_totais'].sum(), 'h_geral': horas_g,
                 'h_linha': horas_ln, 'h_rev': horas_rev}
+
+
+
 
 
 class PigFlex:
