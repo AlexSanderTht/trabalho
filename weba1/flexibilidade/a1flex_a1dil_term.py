@@ -2,14 +2,14 @@ from celery import shared_task, Task
 
 class A1FlexDilTerm:
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, args):
         self.temp_ambiente = args[0]
         self.temp_design = args[1]
         self.temp_ope = args[2]
         self.material = args[3]
-        self.lx = args[3]
-        self.ly = args[4]
-        self.lz = args[5]
+        self.lx = args[4]
+        self.ly = args[5]
+        self.lz = args[6]
         self.list_coef_temp = [-200, -100, -50, 20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300]
         #return self.run(*args, **kwargs)
 

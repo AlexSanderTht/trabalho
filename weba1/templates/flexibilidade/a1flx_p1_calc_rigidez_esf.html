@@ -51,37 +51,43 @@
                       <!-- linha 1-->
                       <div class="form-group col-12">
                         <label for="r_esf">Raio do Tampo Esférico (R T):</label>
-                        <input class="form-control" type="number" id="r_esf" placeholder="">
+                        <input class="form-control" type="number" id="r_esf" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 2-->
                       <div class="form-group col-12">
                         <label for="esp_tesf">Espessura do Tampo Esférico (t):</label>
-                        <input class="form-control" type="number" id="esp_tesf" placeholder="">
+                        <input class="form-control" type="number" id="esp_tesf" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 3-->
                       <div class="form-group col-12">
                         <label for="diam_bocal">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="number" id="diam_bocal" placeholder="">
+                        <input class="form-control" type="number" id="diam_bocal" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
                         <label for="esp_pad">Espessura do Pad (w):</label>
-                        <input class="form-control" type="number" id="esp_pad" placeholder="">
+                        <input class="form-control" type="number" id="esp_pad" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
                         <label for="diam_pad">Diâmetro do Pad (∅ P):</label>
-                        <input class="form-control" type="number" id="diam_pad" placeholder="">
+                        <input class="form-control" type="number" id="diam_pad" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim -->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="mod_young">Módulo de Elasticidade:</label>
-                        <input class="form-control" type="number" id="mod_young" placeholder="">
+                        <input class="form-control" type="number" id="mod_young" placeholder="MPa">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                     </div>
@@ -137,7 +143,7 @@
                                       </div>
 
                                       <div class="btncalc">
-                                        <button type="button" class="efeito efeito-1 "  >Calcular </button>
+                                        <button type="button" class="efeito efeito-1" data-dismiss="modal" aria-label="Close" style="margin-left: 70%;">Retornar </button>
                                       </div> 
                                     </div>
                                   </div>
@@ -179,7 +185,7 @@
                                       </div>
               
                                       <div class="form-group col-12">
-                                        <label for="param">O Parâmetro da Cabeça é:</label>
+                                        <label for="param">O Parâmetro do tampo é:</label>
                                         <input class="form-control" type="text" id="param" placeholder="" readonly>
                                       </div>
                                     </div>
@@ -224,34 +230,59 @@
            <script>
 
         function env_rig_esf_ajax() {
-            let r_esf = document.getElementById('r_esf').value;
-            let esp_tesf = document.getElementById('esp_tesf').value;
-            let diam_bocal = document.getElementById('diam_bocal').value;
-            let esp_pad = document.getElementById('esp_pad').value;
-            let diam_pad = document.getElementById('diam_pad').value;
-            let mod_young =document.getElementById('mod_young').value;
+            let ctrl = 0;
+            let r_esf = parseFloat(document.getElementById('r_esf').value);
+            let esp_tesf = parseFloat(document.getElementById('esp_tesf').value);
+            let diam_bocal = parseInt(document.getElementById('diam_bocal').value);
+            let esp_pad = parseFloat(document.getElementById('esp_pad').value);
+            let diam_pad = parseFloat(document.getElementById('diam_pad').value);
+            let mod_young = parseFloat(document.getElementById('mod_young').value);
 
 
 
-            if(r_esf == ''){
-                alert("Insira um valor válido para Raio do tampo esférico");
-                return false
-            } else if(esp_tesf == ''){
-                alert("Insira um valor válido para Espessura do tampo esférico");
-                return false
-            } else if(diam_bocal == ''){
-                alert("Insira um valor válido para Diametro do Bocal");
-                return false
-            } else if(esp_pad == ''){
-                alert("Insira um valor válido para Espessura do Pad");
-                return false
-            } else if(diam_pad == ''){
-                alert("Insira um valor válido para Diâmetro do Pad");
-                return false
-            } else if(mod_young == ''){
-                alert("Insira um valor válido para Distância até o Módulo de Elasticidade");
-                return false
-            } else { // Se passou pelos erros,
+            if(isNaN(r_esf)) {
+                ctrl = 1;
+                document.getElementById('r_esf').classList.add('is-invalid')
+            }
+             else {
+                document.getElementById('r_esf').classList.remove('is-invalid');
+            }
+            if(isNaN(esp_tesf)) {
+                ctrl = 1;
+                document.getElementById('esp_tesf').classList.add('is-invalid')
+            }
+            else {
+                document.getElementById('esp_tesf').classList.remove('is-invalid');
+            }
+            if(isNaN(diam_bocal)) {
+                ctrl = 1;
+                document.getElementById('diam_bocal').classList.add('is-invalid')
+            }
+            else {
+                document.getElementById('diam_bocal').classList.remove('is-invalid');
+            }
+            if(isNaN(esp_pad)) {
+                ctrl = 1;
+                document.getElementById('esp_pad').classList.add('is-invalid')
+            }
+            else {
+                document.getElementById('esp_pad').classList.remove('is-invalid');
+            }
+            if(isNaN(diam_pad)) {
+                ctrl = 1;
+                document.getElementById('diam_pad').classList.add('is-invalid')
+            }
+            else {
+                document.getElementById('diam_pad').classList.remove('is-invalid');
+            }
+            if(isNaN(mod_young)) {
+                ctrl = 1;
+                document.getElementById('mod_young').classList.add('is-invalid')
+            }
+            else {
+                document.getElementById('mod_young').classList.remove('is-invalid');
+            }
+            if (ctrl===0) {
                 $.ajax({
                     type: "GET",
                     url: "report",
@@ -262,10 +293,10 @@
                         alert(data['resposta'])
                     } else {
 
-                        document.getElementById('kx_ky').value = data['rig_rotac_kx_ky'];
-                        document.getElementById('kz').value = data['rig_axil_Kz'];
-                        document.getElementById('r_pad').value = data['raio_ef_pad'];
-                        document.getElementById('esp_equiv').value = data['esp_eq'];
+                        document.getElementById('kx_ky').value = data['rig_rotac_kx_ky']+ ' N.m/deg';
+                        document.getElementById('kz').value = data['rig_axil_Kz']+ ' N.m/mm';
+                        document.getElementById('r_pad').value = data['raio_ef_pad']+ ' mm';
+                        document.getElementById('esp_equiv').value = data['esp_eq'] + ' mm';
                         document.getElementById('param').value = data['param_cabeca'];
                         document.getElementById('alpha').value = data['fator_alpha'];
                         document.getElementById('beta').value = data['fator_beta'];

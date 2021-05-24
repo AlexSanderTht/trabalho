@@ -55,24 +55,33 @@
                     <!-- linha 1-->
                     <div class="form-group col-10 p-0">
                         <label for="temp_amb">Temperatura Ambiente</label>
-                        <input class="form-control" type="text" name="temp_amb" id="temp_amb" placeholder="21°C">
+                        <input class="form-control" type="number" name="temp_amb" id="temperaturaAmb" min="0" max="50" placeholder="0°C - 50°C" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
 
                     <!-- linha 2 -->
                     <div class="form-group col-10 p-0">
                         <label for="emperaturaProj">Temperatura de Projeto</label>
-                        <input class="form-control" type="text" name="temp_design" id="temperaturaProj" placeholder="Temperatura em °C">
+                        <input class="form-control" type="number" name="temp_design" id="temperaturaProj" min="0" max="350" placeholder="0°C - 350°C" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <!-- linha 3 -->
                     <div class="form-group col-10 p-0">
                         <label for="temperaturaOpe">Temperatura de Operação</label>
-                        <input class="form-control" type="text" name="temp_op" id="temperaturaOpe" placeholder="Temperatura em °C">
+                        <input class="form-control" type="number" name="temp_op" id="temperaturaOpe" min="0" max="350" placeholder="0°C - 350°C" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="material">Material</label>
                         <select class="form-control bg-gray" id="material" name="material">
                             {%for mat in dados_input%}
-                            <option>{{mat}}</option>
+                                <option>{{mat}}</option>
                             {%endfor%}
                         </select>
                       </div>
@@ -81,15 +90,24 @@
                   <div class="col-lg-3">
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoX">Comprimento X</label>
-                        <input class="form-control" type="text" id="comprimentoX" name="x" placeholder="Comprimento em mm">
+                        <input class="form-control" type="number" id="comprimentoX" name="x" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoY">Comprimento Y</label>
-                        <input class="form-control" type="text" id="comprimentoY" name="y" placeholder="Comprimento em mm">
+                        <input class="form-control" type="number" id="comprimentoY" name="y" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoZ">Comprimento Z</label>
-                        <input class="form-control" type="text" id="comprimentoZ" name="z" placeholder="Comprimento em mm">
+                        <input class="form-control" type="number" id="comprimentoZ" name="z" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <div class="invalid-feedback">
+                          Caracteres invalidos
+                        </div>
                     </div>
                   </div>
                   <!-- Campo 3-->
@@ -125,15 +143,15 @@
                       <label for="temperatura" class="col-12 p-0">Operação</label>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text" id="Op1" placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op1" placeholder="mm" readonly>
                         </div>
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text" id="Op2" placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op2" placeholder="mm" readonly>
                         </div> 
                         
                         <div class="col-12 mb-5 p-0">
-                          <input class="form-control" type="text" id="Op3"  placeholder="mm" readonly>  
+                          <input class="form-control" type="text" id="Op3"  placeholder="mm" readonly>
                         </div>    
                     </div>
                   </div>
@@ -160,29 +178,52 @@
 <script>
   function env_dil_ajax() 
     {
-      let temp_ambiente = document.getElementById('temp_amb').value;
-      let comp = document.getElementById('temperaturaProj').value;
-      let perf = document.getElementById('temperaturaOpe').value;
-      let tg = document.getElementById('material').value;
-      let elast = document.getElementById('x').value;
-      let comp = document.getElementById('y').value;
-      let perf = document.getElementById('z').value;
-     
-      if(elast == '' || typeof(parseInt(elast)) != 'number'){
-          alert("Insira um valor válido para elasticidade");
-          return false
-      } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
-          alert("Insira um valor válido para comprimento");
-          return false
-      } else if(tg == ""){
-          alert("Insira um valor válido para comprimento");
-          return false
-      } else { // Se passou pelos erros,
+      var ctrl = 0;
+      let temp_ambiente = parseFloat(document.getElementById('temperaturaAmb').value);
+      let temp_design = parseFloat(document.getElementById('temperaturaProj').value);
+      let temp_ope = parseFloat(document.getElementById('temperaturaOpe').value);
+      let material = parseFloat(document.getElementById('material').value);
+      let lx = parseFloat(document.getElementById('comprimentoX').value);
+      let ly = parseFloat(document.getElementById('comprimentoY').value);
+      let lz = parseFloat(document.getElementById('comprimentoZ').value);
+         
+      if (isNaN(temp_ambiente)){
+          ctrl == 1;       
+          document.getElementById('temperaturaAmb').classList.add('is-invalid');
+      } else{
+          document.getElementById('temperaturaAmb').classList.remove('is-invalid');
+      } if(isNaN(temp_design)){
+          ctrl == 1;      
+          document.getElementById('temperaturaProj').classList.add('is-invalid');
+      } else{      
+          document.getElementById('temperaturaProj').classList.remove('is-invalid');
+      } if (isNaN(temp_ope)){
+          ctrl == 1;      
+          document.getElementById('temperaturaOpe').classList.add('is-invalid');
+      } else{       
+          document.getElementById('temperaturaOpe').classList.remove('is-invalid');
+      } if(isNaN(lx)){   
+          ctrl == 1;   
+          document.getElementById('comprimentoX').classList.add('is-invalid');
+      } else{       
+          document.getElementById('comprimentoX').classList.remove('is-invalid');
+      } if (isNaN(ly)){     
+          ctrl == 1;     
+          document.getElementById('comprimentoY').classList.add('is-invalid');
+      } else{   
+          document.getElementById('comprimentoY').classList.remove('is-invalid');
+      } if(isNaN(lz)){   
+          ctrl == 1;  
+          document.getElementById('comprimentoZ').classList.add('is-invalid');
+      } else{
+          document.getElementById('comprimentoZ').classList.remove('is-invalid');
+      } if(ctrl == 0) { // Se passou pelos erros,
           $.ajax({
               type: "GET",
               url: "report",
               dataType: 'json',
-              data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
+              data: {'temp_amb':temp_ambiente, 'temp_design':temp_design, 'temp_ope':temp_ope, 
+                     'material':material, 'lx':lx, 'ly':ly, 'lz':lz},
           }).done(function (data) {
               console.log(data);
               document.getElementById('x').value = data["dil_design_x"];
