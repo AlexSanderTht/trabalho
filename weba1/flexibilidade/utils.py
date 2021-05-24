@@ -1102,7 +1102,7 @@ class DashBoardsFlex:
                      'Tubulação ajustada (F4)', 'F1': 'Liberado para cálculo (F1)', 'F0': 'Aguardando Tubulação (F0)'}
 
         # Redimensiona os dicionários e calcula o progresso
-        #dict_total = {k: sum([val for d, val in dict_prog.items() if d == key]) for k, key in dict_keys.items()}
+        # dict_total = {k: sum([val for d, val in dict_prog.items() if d == key]) for k, key in dict_keys.items()}
         total = {key: sum([k[0] for k, val in df[['linhas_totais', 'status']].value_counts().to_dict().items()
                           if key in k]) for key in keys}
         dict_total = {k: sum([val for d, val in total.items() if d == key]) for k, key in dict_keys.items()}
