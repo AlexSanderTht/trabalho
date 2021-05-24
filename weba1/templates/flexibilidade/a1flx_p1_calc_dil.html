@@ -55,7 +55,7 @@
                     <!-- linha 1-->
                     <div class="form-group col-10 p-0">
                         <label for="temp_amb">Temperatura Ambiente</label>
-                        <input class="form-control" type="number" name="temp_amb" id="temperaturaAmb" placeholder="0°C - 50°C" required>
+                        <input class="form-control" type="number" name="temp_amb" id="temperaturaAmb" min="0" max="50" placeholder="0°C - 50°C" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
@@ -64,7 +64,7 @@
                     <!-- linha 2 -->
                     <div class="form-group col-10 p-0">
                         <label for="emperaturaProj">Temperatura de Projeto</label>
-                        <input class="form-control" type="number" name="temp_design" id="temperaturaProj" placeholder="0°C - 350°C" required>
+                        <input class="form-control" type="number" name="temp_design" id="temperaturaProj" min="0" max="350" placeholder="0°C - 350°C" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
@@ -72,7 +72,7 @@
                     <!-- linha 3 -->
                     <div class="form-group col-10 p-0">
                         <label for="temperaturaOpe">Temperatura de Operação</label>
-                        <input class="form-control" type="number" name="temp_op" id="temperaturaOpe" placeholder="0°C - 350°C" required>
+                        <input class="form-control" type="number" name="temp_op" id="temperaturaOpe" min="0" max="350" placeholder="0°C - 350°C" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
@@ -90,21 +90,21 @@
                   <div class="col-lg-3">
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoX">Comprimento X</label>
-                        <input class="form-control" type="number" id="comprimentoX" name="x" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoX" name="x" min="0" max="1000" placeholder="0m - 1.000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoY">Comprimento Y</label>
-                        <input class="form-control" type="number" id="comprimentoY" name="y" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoY" name="y" min="0" max="1000" placeholder="0m - 1.000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoZ">Comprimento Z</label>
-                        <input class="form-control" type="number" id="comprimentoZ" name="z" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoZ" name="z" min="0" max="1000" placeholder="0m - 1.000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
@@ -178,25 +178,46 @@
 <script>
   function env_dil_ajax() 
     {
-      let temp_ambiente = document.getElementById('temperaturaAmb').value;
-      let temp_design = document.getElementById('temperaturaProj').value;
-      let temp_ope = document.getElementById('temperaturaOpe').value;
-      let material = document.getElementById('material').value;
-      let lx = document.getElementById('comprimentoX').value;
-      let ly = document.getElementById('comprimentoY').value;
-      let lz = document.getElementById('comprimentoZ').value;
-     
-      if(temp_ambiente == '' || typeof(parseInt(temp_ambiente))!= 'number' || 
-          temp_design == '' || typeof(parseInt(temp_design)) != 'number' ||
-          temp_ope == '' || typeof(parseInt(temp_ope)) != 'number'){
-            document.getElementById('temp').classList.add('is-invalid');
-          return false
-      } else if(lx == '' || typeof(parseInt(lx)) != 'number' ||
-                ly == '' || typeof(parseInt(ly)) != 'number' ||
-                lz == '' || typeof(parseInt(lz)) != 'number'){
-                  document.getElementById('temp').classList.add('is-invalid');
-          return false
-      } else { // Se passou pelos erros,
+      var ctrl = 0;
+      let temp_ambiente = parseFloat(document.getElementById('temperaturaAmb').value);
+      let temp_design = parseFloat(document.getElementById('temperaturaProj').value);
+      let temp_ope = parseFloat(document.getElementById('temperaturaOpe').value);
+      let material = parseFloat(document.getElementById('material').value);
+      let lx = parseFloat(document.getElementById('comprimentoX').value);
+      let ly = parseFloat(document.getElementById('comprimentoY').value);
+      let lz = parseFloat(document.getElementById('comprimentoZ').value);
+         
+      if (isNaN(temp_ambiente)){
+          ctrl == 1;       
+          document.getElementById('temperaturaAmb').classList.add('is-invalid');
+      } else{
+          document.getElementById('temperaturaAmb').classList.remove('is-invalid');
+      } if(isNaN(temp_design)){
+          ctrl == 1;      
+          document.getElementById('temperaturaProj').classList.add('is-invalid');
+      } else{      
+          document.getElementById('temperaturaProj').classList.remove('is-invalid');
+      } if (isNaN(temp_ope)){
+          ctrl == 1;      
+          document.getElementById('temperaturaOpe').classList.add('is-invalid');
+      } else{       
+          document.getElementById('temperaturaOpe').classList.remove('is-invalid');
+      } if(isNaN(lx)){   
+          ctrl == 1;   
+          document.getElementById('comprimentoX').classList.add('is-invalid');
+      } else{       
+          document.getElementById('comprimentoX').classList.remove('is-invalid');
+      } if (isNaN(ly)){     
+          ctrl == 1;     
+          document.getElementById('comprimentoY').classList.add('is-invalid');
+      } else{   
+          document.getElementById('comprimentoY').classList.remove('is-invalid');
+      } if(isNaN(lz)){   
+          ctrl == 1;  
+          document.getElementById('comprimentoZ').classList.add('is-invalid');
+      } else{
+          document.getElementById('comprimentoZ').classList.remove('is-invalid');
+      } if(ctrl == 0) { // Se passou pelos erros,
           $.ajax({
               type: "GET",
               url: "report",
