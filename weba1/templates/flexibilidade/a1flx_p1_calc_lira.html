@@ -57,7 +57,7 @@
                       <div class="row">
                         <div class="form-group col-12">
                           <label for="temperatura">Temperatura</label>
-                          <input class="form-control" type="number" id="temp" placeholder="21°C - 300°C">
+                          <input class="form-control" type="number" id="temp" min="21" max="300" placeholder="21°C - 300°C">
                           <div class="invalid-feedback">
                             Caracteres invalidos
                           </div>
@@ -199,29 +199,25 @@
     <script>
 
         function env_lira_ajax() {
-            let ctrl = 0;
-            let temp = document.getElementById('temp').value;
+            var ctrl = 0;
+            let temp = parseFloat(document.getElementById('temp').value);
             let mat = document.getElementById('mat').value;
             let dens = document.getElementById('dens').value;
             let diam = document.getElementById('diam').value;
             let sch = document.getElementById('sch').value;
-            let comp = document.getElementById('comp').value;
-            
-            if(ctrl = 1){
-              if (temp == '' || typeof(parseInt(temp)) != 'number'){
-                  ctrl=1;
-                  document.getElementById('temp').classList.add('is-invalid');
-              } else{
-                  ctrl=1;
-                  document.getElementById('temp').classList.remove('is-invalid');
-              } if(comp == '' || typeof(parseInt(comp)) != 'number'){
-                  ctrl=1;
-                  document.getElementById('comp').classList.add('is-invalid');
-              } else{
-                  ctrl=1;
-                  document.getElementById('comp').classList.remove('is-invalid');
-              }
-            } else {
+            let comp = parseFloat(document.getElementById('comp').value);
+          
+            if (isNaN(temp)){
+                ctrl = 1;
+                document.getElementById('temp').classList.add('is-invalid');
+            } else{
+                document.getElementById('temp').classList.remove('is-invalid');
+            } if(isNaN(comp)){
+                ctrl = 1
+                document.getElementById('comp').classList.add('is-invalid');
+            } else{
+                document.getElementById('comp').classList.remove('is-invalid');
+            } if(ctrl = 0) {
                 for (idd in list_ids) {document.getElementById(list_ids[idd]).classList.remove('is-invalid');}
                 console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}});
                 $.ajax({
