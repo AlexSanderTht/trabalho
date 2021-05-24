@@ -187,43 +187,31 @@
       let ly = document.getElementById('comprimentoY').value;
       let lz = document.getElementById('comprimentoZ').value;
      
-      if(ctrl = 0){
-          if (temp_ambiente == '' || typeof(parseInt(temp_ambiente))!= 'number'){
-              ctrl=1;
-              document.getElementById('temp_ambiente').classList.add('is-invalid');
+      if(ctrl = 1){
+          if (temp_ambiente == '' || typeof(parseInt(temp_ambiente))!= 'number'){   
+              document.getElementById('temperaturaAmb').classList.add('is-invalid');
+          } else{  
+              document.getElementById('temperaturaAmb').classList.remove('is-invalid');
+          } if(temp_design == '' || typeof(parseInt(temp_design)) != 'number'){ 
+              document.getElementById('temperaturaProj').classList.add('is-invalid');
+          } else{  
+              document.getElementById('temperaturaProj').classList.remove('is-invalid');
+          } if (temp_ope == '' || typeof(parseInt(temp_ope)) != 'number'){   
+              document.getElementById('temperaturaOpe').classList.add('is-invalid');
           } else{
-              ctrl=1;
-              document.getElementById('temp_ambiente').classList.remove('is-invalid');
-          } if(temp_design == '' || typeof(parseInt(temp_design)) != 'number'){
-              ctrl=1;
-              document.getElementById('temp_design').classList.add('is-invalid');
-          } else{
-              ctrl=1;
-              document.getElementById('temp_design').classList.remove('is-invalid');
-          } if (temp_ope == '' || typeof(parseInt(temp_ope)) != 'number'){
-              ctrl=1;
-              document.getElementById('temp_ope').classList.add('is-invalid');
-          } else{
-              ctrl=1;
-              document.getElementById('temp_ope').classList.remove('is-invalid');
+              document.getElementById('temperaturaOpe').classList.remove('is-invalid');
           } if(lx == '' || typeof(parseInt(lx)) != 'number'){
-              ctrl=1;
-              document.getElementById('lx').classList.add('is-invalid');
-          } else{
-              ctrl=1;
-              document.getElementById('lx').classList.remove('is-invalid');
+              document.getElementById('comprimentoX').classList.add('is-invalid');
+          } else{ 
+              document.getElementById('comprimentoX').classList.remove('is-invalid');
           } if (ly == '' || typeof(parseInt(ly)) != 'number'){
-              ctrl=1;
-              document.getElementById('ly').classList.add('is-invalid');
-          } else{
-              ctrl=1;
-              document.getElementById('ly').classList.remove('is-invalid');
+              document.getElementById('comprimentoY').classList.add('is-invalid');
+          } else{ 
+              document.getElementById('comprimentoY').classList.remove('is-invalid');
           } if(lz == '' || typeof(parseInt(lz)) != 'number'){
-              ctrl=1;
-              document.getElementById('lz').classList.add('is-invalid');
+              document.getElementById('comprimentoZ').classList.add('is-invalid');
           } else{
-              ctrl=1;
-              document.getElementById('lz').classList.remove('is-invalid');
+              document.getElementById('comprimentoZ').classList.remove('is-invalid');
           }
       } else { // Se passou pelos erros,
           $.ajax({
