@@ -271,6 +271,7 @@ class A1FlexSisOs(View):
     Classe do sistema de flexibilidade em que o usuário é capaz de visualizar pendências
     Input:
         View
+
     """
 
     @verify_user(tool='A1FlexCtrl')
@@ -368,12 +369,12 @@ class A1FlexReq(View):
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
-
+        login = request.session['user_info']['username']
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
 
         if ctrl == 3:  # Vai para tela do requisitor
-            df = PendFlex(num_os).list_pend_flex_to_flex()
+            df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
             # df = PendFlex(num_os).list_pend_flex_to_person(request.session['user_info']['username'])  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
         else:
             df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
@@ -423,7 +424,7 @@ class A1FlexReq(View):
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
             plan, header, plan_pipe, header_pipe, dict_req, last_rev, dict_pipe = [], [], [], [], {}, {}, {}
 
-        login = request.session['user_info']['username']
+
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
                  'last_rev': last_rev, 'plan_pipe': plan_pipe, 'header_pipe': header_pipe, 'dict_pipe': dict_pipe}
         request.session['dict_pipe'] = dict_pipe  # Salva o dicionário de requisições na sessão

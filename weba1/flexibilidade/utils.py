@@ -570,7 +570,7 @@ class SysFlexCtrl:
         tb_work_system_flex e tb_system_flex_time
         @param sys_flex: obj(TbSystemFlex) função vai controlar esse sistema de flexibilidade
         """
-        self.email_sender = 'rhsede@a1.ind.br'
+        self.email_sender = 'a1hub@a1.ind.br'
         self.sys_flex = sys_flex
         self.wsf = TbWorkSystemFlex.objects.get(tb_wsf_id_sf=self.sys_flex)
         self.discipline = TbDiscipline.objects.get(tb_disc_name='FLEXIBILIDADE')
@@ -740,10 +740,11 @@ class SysFlexCtrl:
         else:
             time_now = time_now.strftime("%d-%m-%Y %H:%M")
 
-        string_mail += 'Nome do sistema: '+ self.sys_flex.tb_sf_name + " Revisão do sistema: " + str(self.sys_flex.tb_sf_rev) + '\n\n'
-        string_mail += 'Responsável flexibilidade: ' + name_solver+"\n\n"
-        string_mail += 'Responsável Tubulação' + name_request+"\n\n"
-        string_mail += string + "\n Foi enviado às " + time_now + "\n\n"
+        string_mail += 'Nome do sistema: '+ self.sys_flex.tb_sf_name + "\n\nRevisão do sistema: " + str(self.sys_flex.tb_sf_rev) + '\n\n'
+        if name_solver:
+            string_mail += 'Responsável flexibilidade: ' + name_solver+"\n\n"
+        string_mail += 'Responsável Tubulação: ' + name_request+"\n\n"
+        string_mail += string + "\nFoi enviado em " + time_now + "\n\n"
         if obs:
             string_mail +='Motivo:' + obs
         if string_mail:
@@ -814,7 +815,7 @@ class PendFlex:
                                               tb_pdf_log_time_request=timenow, tb_pdf_log_obs_request=observacao,
                                               tb_pdf_log_obs_rev_log=0)
                 pend_log.save()
-                ObjSFCtrl.env_email('Pendencia inserida com sucesso! Sua pendencia foi aceita\n', time_now=timenow, obs=observacao)
+                ObjSFCtrl.env_email('\nSua pendencia foi aceita\n', time_now=timenow, obs=observacao)
                 return 'Pendencia inserida com sucesso!'
             else:
                 pend_flex_bank = pend_flex_bank[0]
@@ -837,8 +838,8 @@ class PendFlex:
                 status_pend_flex = TbStatusPendencyFlex.objects.get(tb_spf_name='NOVO')
                 pend_flex_bank.tb_pdf_id_spf = status_pend_flex
                 pend_flex_bank.save()
-                ObjSFCtrl.env_email('Pendencia inserida com sucesso! Sua pendencia foi Rejeitada\n', time_now=timenow, obs=observacao)
-                return 'Pendencia inserida com sucesso!'
+                ObjSFCtrl.env_email('Sua pendencia foi Rejeitada\n', time_now=timenow, obs=observacao)
+                return 'Pendência Rejeitada!'
             else:# caso a pendencia já foi aceita ou já foi atendida os comentários
                 return "Não foi possivel inserir mais pendências para essa revisão"
         else:
@@ -919,14 +920,21 @@ class PendFlex:
             return "Comentários atendidos"
         return "Não foi possivel atender os comentários."
 
-    def list_pend_flex_to_flex(self):
+    def list_pend_flex_to_flex(self, Person=None):
         """
         Função para listar todas as pendencias para a flexibilidade
         @return: retorna um dataframe
         columns = ['id_sys_flex', 'nome_sys_flex', 'rev_sys_flex','nome_solver', 'resultado_requisicao',
         'data_resposta', 'obs_solver']
         """
-        list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os)
+        if Person is None:
+            list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os)
+        else:
+            person = TbPerson.objects.get(tb_per_id_ldap=Person)
+
+            list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os,
+                                                               tb_pdf_log_id_per_request=person)
+
         Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id', 'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
                                   'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev','tb_pdf_log_id_pdf__tb_pdf_path_iso',
                                   'tb_pdf_log_id_pdf__tb_pdf_path_pd2', 'tb_pdf_log_id_pdf__tb_pdf_id_spf',
@@ -952,34 +960,6 @@ class PendFlex:
         #df['area'] = [regex_to_area(dict_encode, i) for i in df["TAG_FLEX"]]
         return df
 
-    def list_pend_flex_to_person(self, login):
-        """
-        Função para apresentar uma lista das pendencias de um determinado usuário, baseada no login
-        @param login: id do ldap -> nome.sobrenome
-        @return:Dataframe columns =['id_sys_flex', 'nome_sys_flex', 'rev_sys_flex', 'nome_solver','resultado_requisicao',.
-                                    'data_resposta', 'obs_solver']
-        """
-        person = TbPerson.objects.get(tb_per_id_ldap=login)
-
-        list_pend_flex = TbPendencyFlexLogs.objects.filter(tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id_so=self.t_os,
-                                                           tb_pdf_log_id_per_request=person)
-
-        Q = list_pend_flex.values('tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id','tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev', 'tb_pdf_log_id_per_solver__tb_per_name',
-                                  'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name', 'tb_pdf_log_time_solver', 'tb_pdf_log_obs_solver')
-
-        dict_rename = {'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_id':'id_sys_flex', 'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_name':'nome_sys_flex',
-                       'tb_pdf_log_id_pdf__tb_pdf_id_sf__tb_sf_rev':'rev_sys_flex', 'tb_pdf_log_id_per_solver__tb_per_name':'nome_solver',
-                       'tb_pdf_log_id_pdf__tb_pdf_id_spf__tb_spf_name':'resultado_requisicao', 'tb_pdf_log_time_solver':'data_resposta',
-                       'tb_pdf_log_obs_solver':'obs_solver'}
-
-        if Q:  # Se a query existe,
-            df = pd.DataFrame.from_records(Q)
-            df = df.rename(columns=dict_rename)
-        else:  # Se não existe retorna o dataframe apenas com a header para não dar erro em OS sem registros
-            df = pd.DataFrame(columns=[dict_rename[k] for k in dict_rename.keys()])
-
-        return df
 
     def tub_pend_ok(self, id_sys_flex):
         """
