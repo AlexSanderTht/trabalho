@@ -52,49 +52,64 @@
                       <div class="form-group col-12">
                         <label for="diam_equip">Diâmetro Equipamento (∅ S):</label>
                         <input class="form-control" type="number" id="diam_equip" placeholder="mm">
-                        <div class ="invalid-feedback">Caracteres invalidos
+                        <div class ="invalid-feedback">Caracteres inválidos
                         </div>
-
-
-
                       </div>
                       <!-- Fim-->
+
+
                       <!-- linha 2-->
                       <div class="form-group col-12">
                         <label for="espessura_equip">Espessura do Equipamento (T):</label>
                         <input class="form-control" type="number" id="espessura_equip" placeholder="mm">
-                      </div>
+                        <div class ="invalid-feedback">Caracteres inválidos
+                        </div>
+                        </div>
                       <!-- Fim-->
+
                       <!-- linha 3-->
                       <div class="form-group col-12">
-                        <label for="espessura_equip">Diâmetro do Bocal (∅ N):</label>
+                        <label for="diam_bocal">Diâmetro do Bocal (∅ N):</label>
                         <input class="form-control" type="number" id="diam_bocal" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos
+                        </div>
                       </div>
                       <!-- Fim-->
+
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
                         <label for="espessura_bocal">Espessura do Bocal (t):</label>
                         <input class="form-control" type="number" id="espessura_bocal" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
+
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
                         <label for="dist_refor">Distância até o reforço (M):</label>
                         <input class="form-control" type="number" id="dist_refor" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim -->
+
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="dist_refor_opos">Distância até o reforço oposto (N):</label>
                         <input class="form-control" type="number" id="dist_refor_opos" placeholder="mm">
+                        <div class ="invalid-feedback">Caracteres inválidos
+                        </div>
                       </div>
                       <!-- Fim-->
+
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="modul_elast">Módulo de Elasticidade do Material:</label>
                         <input class="form-control" type="number" id="modul_elast" placeholder="MPa">
+                        <div class ="invalid-feedback">Caracteres inválidos
+                        </div>
                       </div>   
-                      <!-- Fim-->   
+                      <!-- Fim-->
+
                     </div>
                   </div>
                   <!-- Campo 2-->
@@ -270,38 +285,67 @@
 
 
         function env_rig_cil_ajax() {
-            let diam_equip = document.getElementById('diam_equip').value;
-            let espessura_equip = document.getElementById('espessura_equip').value;
-            let diam_bocal = document.getElementById('diam_bocal').value;
-            let espessura_bocal = document.getElementById('espessura_bocal').value;
-            let dist_refor = document.getElementById('dist_refor').value;
-            let dist_refor_opos =document.getElementById('dist_refor_opos').value;
-            let modul_elast =document.getElementById('modul_elast').value;
+            let ctrl = 0;
+            let diam_equip = parseFloat(document.getElementById('diam_equip').value);
+            let espessura_equip = parseFloat(document.getElementById('espessura_equip').value);
+            let diam_bocal = parseFloat(document.getElementById('diam_bocal').value);
+            let espessura_bocal = parseFloat(document.getElementById('espessura_bocal').value);
+            let dist_refor = parseFloat(document.getElementById('dist_refor').value);
+            let dist_refor_opos = parseFloat(document.getElementById('dist_refor_opos').value);
+            let modul_elast = parseFloat(document.getElementById('modul_elast').value);
 
 
-             if(diam_equip == ''){
-                alert("Insira um valor válido para Diâmetro Equipamento");
-                return false
-            } else if(espessura_equip == ''){
-                alert("Insira um valor válido para Espessura do Equipamento");
-                return false
-            } else if(diam_bocal == ''){
-                alert("Insira um valor válido para Diametro do Bocal");
-                return false
-            } else if(espessura_bocal == ''){
-                alert("Insira um valor válido para Espessura do Bocal");
-                return false
-            } else if(dist_refor == ''){
-                alert("Insira um valor válido para Distância até o reforço");
-                return false
-            } else if(dist_refor_opos == ''){
-                alert("Insira um valor válido para Distância até o reforço oposto");
-                return false
-            } else if(modul_elast == ''){
-                alert("Insira um valor válido para Módulo de Elasticidade do Material");
-                return false
 
-            } else { // Se passou pelos erros,
+             if (isNaN(diam_equip)) {
+                  ctrl = 1;
+                  document.getElementById('diam_equip').classList.add('is-invalid')
+             }
+             else {
+                  document.getElementById('diam_equip').classList.remove('is-invalid');
+             }
+             if (isNaN(espessura_equip)) {
+                  ctrl = 1;
+                  document.getElementById('espessura_equip').classList.add('is-invalid');
+             }
+             else{
+                  document.getElementById('espessura_equip').classList.remove('is-invalid');
+             }
+             if (isNaN(diam_bocal)) {
+                  ctrl = 1;
+                  document.getElementById('diam_bocal').classList.add('is-invalid');
+             }
+             else{
+                  document.getElementById('diam_bocal').classList.remove('is-invalid');
+              }
+             if (isNaN(espessura_bocal)) {
+                  ctrl = 1;
+                  document.getElementById('espessura_bocal').classList.add('is-invalid');
+             }
+             else{
+                  document.getElementById('espessura_bocal').classList.remove('is-invalid');
+              }
+             if (isNaN(dist_refor)) {
+                  ctrl = 1;
+                  document.getElementById('dist_refor').classList.add('is-invalid');
+             }
+             else{
+                  document.getElementById('dist_refor').classList.remove('is-invalid');
+              }
+             if (isNaN(dist_refor_opos)) {
+                  ctrl = 1;
+                  document.getElementById('dist_refor_opos').classList.add('is-invalid');
+             }
+             else{
+                  document.getElementById('dist_refor_opos').classList.remove('is-invalid');
+              }
+             if (isNaN(modul_elast)) {
+                  ctrl = 1;
+                  document.getElementById('modul_elast').classList.add('is-invalid');
+             }
+             else{
+                  document.getElementById('modul_elast').classList.remove('is-invalid');
+            }
+             if (ctrl===0) {
                 $.ajax({
                     type: "GET",
                     url: "report",
@@ -334,8 +378,6 @@
                 })
             }
         }
-
-
     </script>
 
 
