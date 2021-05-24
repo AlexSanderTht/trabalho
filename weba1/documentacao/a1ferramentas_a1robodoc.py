@@ -1208,14 +1208,15 @@ class Robodoc(ProgressTask):
                             response_doc = response_doc[0]
                         nome_doc = response_doc.get('Nome_Documento')
                         break
+
+            print(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}")
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+            print(request1.text)
         #Falha na busca
-        if not request1.ok:
+        if not(request1.ok or request1.json()):
             raise Exception('Erro 11: Falha na busca')
-        else:
-            if not request1.json():
-                raise Exception('Erro 11: Falha na busca')
+
         response_doc = request1.json()
         #Obtem o número da revisão pelo ID.
         request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
