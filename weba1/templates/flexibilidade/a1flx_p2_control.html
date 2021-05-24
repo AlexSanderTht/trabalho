@@ -258,7 +258,6 @@
 
 
         function avanca_sys_ajax (sys_rev){
-            console.log("vai dar boa!");
             $.ajax({
                     type: "POST",
                     url: "avancar/",
@@ -492,7 +491,6 @@
                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}' }
             });
 
-            console.log('Feito');
             alert('Dados atualizados com sucesso!');
             location.reload();
 
