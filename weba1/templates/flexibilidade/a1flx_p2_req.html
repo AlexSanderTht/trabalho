@@ -395,7 +395,6 @@
                 //console.log(s);
                 console.log("oi");
                 for (s in sistemas) {
-                    console.log(s);
 
                     rowx += `
                             <div class="row row-cols-5" id = "row_${sistemas[s][0]}">
@@ -467,14 +466,14 @@
 
                 document.getElementById('btn_holder').innerHTML = '';
             }
-            altera_table();
+            altera_table('tb_req');
 
         }
 
         muda();
 
-        function altera_table(){
-            var table = $('#tb_req').DataTable({  // Muda para português o idioma do datatable
+        function altera_table(id_tb){
+            var table = $(id_tb).DataTable({  // Muda para português o idioma do datatable
             "language": {
                   "lengthMenu": " Apresetar  _MENU_ linhas por página.",
                   "zeroRecords": "Não há registros",
@@ -490,7 +489,7 @@
             });
 
             // Opções da datatable
-            $('.tb_req thead th').each( function (){
+            $(`.${id_tb} thead th`).each( function (){
                 var title = $(this).text();
                 var input = document.querySelectorAll('input');
                     for(i=0; i<input.length; i++){
