@@ -490,11 +490,12 @@
                 dataType: 'json',
                 data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}' }
-            }).done( function () {
-                console.log('Feito');
-                alert('Dados atualizados com sucesso!');
-                href.location.reload();
             });
+
+            console.log('Feito');
+            alert('Dados atualizados com sucesso!');
+            location.reload();
+
         }
 
     </script>
