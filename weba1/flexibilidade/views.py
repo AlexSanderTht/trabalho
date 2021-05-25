@@ -179,11 +179,14 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexDil')
     def get(self, requests):
+        acesso = requests.session['user_info']['A1FlexDil']
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
-
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
+        else:
+            return render(requests, 'error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
+    
 def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
     temp_ambiente = float(requests.GET.get('temp_amb'))  # Recebe a temperatura ambiente inserida pelo usuário
     temp_design = float(requests.GET.get('temp_design'))  # Recebe a temperatura do projeto informada pelo usuário
