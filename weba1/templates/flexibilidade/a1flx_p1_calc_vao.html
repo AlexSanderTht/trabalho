@@ -340,7 +340,7 @@
             let criterio = document.getElementById('criterio').value;
             let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
             let vao_criterio_l = parseFloat(document.getElementById('vao_usuario_l').value);
-
+            console.log(fluido);
             if (isNaN(temperatura)) {
                 ctrl=1;
                 document.getElementById('temperatura').classList.add('is-invalid')
@@ -368,11 +368,11 @@
                     document.getElementById('usuario_fluido').classList.add('is-invalid');
                 } else {
                     document.getElementById('usuario_fluido').classList.remove('is-invalid');
-                    fluido = document.getElementById('usuario_fluido').value;
+
                 }
             } else {
                 document.getElementById('usuario_fluido').classList.remove('is-invalid');
-                fluido = document.getElementById('usuario_fluido').value;
+
             }
             if (isolamento === 'Usuário') {
                 if (isNaN(isolamento_usuario)) {
@@ -380,7 +380,7 @@
                     document.getElementById('usuario_iso').classList.add('is-invalid');
                 } else {
                     document.getElementById('usuario_iso').classList.remove('is-invalid');
-                    isolamento = document.getElementById('usuario_iso').value;
+
                 }
             } else {
                     document.getElementById('usuario_iso').classList.remove('is-invalid');
@@ -390,8 +390,7 @@
                         ctrl=1;
                         document.getElementById('usuario_flexa').classList.add('is-invalid');
                     } else {
-                        document.getElementById('usuario_flexa').classList.remove('is-invalid');
-                        isolamento = document.getElementById('usuario_flexa').value;
+
                     }
             } else {
                 criterio_usuario = 0
@@ -419,7 +418,7 @@
                 'sobrecarga_distribuida': sobrecar_dist,
                 'valor_flecha_usuario': criterio_usuario
             };
-
+            console.log(dict_vao);
             if (ctrl === 0) {
                 $.ajax({
                     type: "GET",
