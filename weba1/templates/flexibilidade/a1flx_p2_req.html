@@ -224,17 +224,13 @@
                 alert(data['response']);
                 document.getElementById(`row_${idd[0]}`).remove();
             });
-            console.log(idd[0]);
         }
 
         function finaliza_sis(num_of_list){
             let idd = sistemas[num_of_list];
 
-            console.log(document.getElementById(`check_${num_of_list}`).checked);
-
             if (document.getElementById(`check_${num_of_list}`).checked === true) {
                 let list_req = [[idd][0][0], login]; // (id_sys_flex, login)
-                console.log(list_req);
                 $.ajax({
                     type: "POST",
                     url: "atualizar/",
@@ -270,9 +266,7 @@
                         return alert('Os Campos de arquivo são obrigatórios')
                     } else {
                         let nw_req = [id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login];
-                        console.log(nw_req);
                         let form = new FormData($("#form")[0]);
-                        console.log("depois do form");
                         $.ajax({
                             type: "POST",
                             url: "atualizar/",
@@ -301,7 +295,6 @@
         // Função que muda a tela de requisição
         function tela_req(){
             var rowx = '';
-            console.log(document.getElementById('estados').value);
             if (document.getElementById('estados').value === 'Liberar Sistemas') {  // Tela do requisitor
                 var sel = `<div class="form-group col-3 p-0 " >
                               <select class="form-control bg-gray" id="estados" onchange="tela_req()">
@@ -310,11 +303,8 @@
                               </select>
                            </div>`;
 
-                console.log(sistemas);
-                sistemas = [];
                 if (sistemas.length > 0) {
                     for (s in sistemas) {
-                        console.log(sistemas);
 
                         rowx += `
                                 <div class="row row-cols-5" id = "row_${sistemas[s][0]}">
