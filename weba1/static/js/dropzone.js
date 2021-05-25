@@ -440,7 +440,7 @@ function (_Emitter) {
         /**
          * The text used before any files are dropped.
          */
-        dictDefaultMessage: "Drop files here to upload",
+        dictDefaultMessage: "Clique aqui para remover esse arquivo.o upload",
 
         /**
          * The text that replaces the default message text it the browser is not supported.

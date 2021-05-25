@@ -1,5 +1,5 @@
 conda install -c conda-forge pypdf2==1.26.0
-conda install -c conda-forge pandas==1.0.5
+conda install -c conda-forge pandas==1.1.0
 conda install -c conda-forge pyodbc==4.0.30
 conda install -c conda-forge openpyxl==3.0.4
 conda install -c conda-forge xlrd==1.2.0

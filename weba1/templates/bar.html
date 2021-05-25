@@ -11,7 +11,7 @@
 <div id="agua">
     <div id="agua-modal-task" class="w3-modal">
         <div class="w3-modal-content modal-style"
-             style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+            style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
             <div class="w3-container modal-value">
                 <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
                 <table>
@@ -19,12 +19,13 @@
                         <td><br><h6>Tem certeza que deseja continuar o envio dos dados?</h6></td>
                         <td><label id="agua-percent"></label></td>
                     </tr>
-                </table>
+                
                     <tr>
                         <center><button type="button" class="subscribe btn btn-success  rounded-pill shadow-sm" onclick="bar_trigger()"> SIM </button>
                         <button type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="document.getElementById('agua-modal-task').style.display='none'">NÃO</button></center>
                         <span onclick="document.getElementById('agua-modal-task').style.display='none'" class="w3-button w3-display-topright">x</span>
                     </tr>
+                </table>    
             </div>
         </div>
     </div>

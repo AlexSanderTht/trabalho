@@ -157,9 +157,7 @@
       </table>
     </div>
 
-  
     <div id="modal"> </div>
-
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
@@ -242,7 +240,6 @@
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
                     else
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-
                 }
             $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
@@ -258,7 +255,6 @@
 
 
         function avanca_sys_ajax (sys_rev){
-            console.log("vai dar boa!");
             $.ajax({
                     type: "POST",
                     url: "avancar/",
@@ -267,7 +263,8 @@
                            'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
                     //success: window.location.reload(1),
             }).done(function (data){
-                alert(data['dt'])
+                alert(data['dt']);
+                location.reload();
             })
         }
 
@@ -307,7 +304,6 @@
                                       `;
 
             txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
-            console.log(h)
             for (h in header) { // Recebe os quatro primeiros elementos
                 if (h < 5){  // Primeira linha do formulario
                     txt_div_modal += `<div class="form-group col-md">
@@ -317,7 +313,6 @@
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
                     if ( (nw_data_sis['status']==='Liberado para cálculo (F1)') || (nw_data_sis['status']==='Para revisão (F1)') || (nw_data_sis['status']==='Em análise (F2)')){
-                        console.log("ok");
                         btn_avanco = `
                         <div style="padding: 10px; max-width: 7em; vertical-align: baseline">
                             <br>
@@ -357,13 +352,13 @@
                                               </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h > 10 && h < 14){
-                    if (header[h] != 'obs' && header[h] != 'rev') {
-                        txt_div_modal += `<div class="form-group col-md">
-                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                              <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
-                                          </div>`;
-                        list_ids.push(`${sis}_${header[h]}`);
-                    }
+                    var edit = 'readonly';
+                    if (header[h] != 'obs' && header[h] != 'rev') { edit = '' }  // Apenas para leitura
+                    txt_div_modal += `<div class="form-group col-md">
+                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                      </div>`;
+                    list_ids.push(`${sis}_${header[h]}`);
                 } else if (h == 14){
                     var edit = '';
                     if (!(list_init.includes(header[h]))) {  // Se o nome não está na lista de iniciais
@@ -446,7 +441,6 @@
         }
 
         function atualiza_ajax(sis, ids){
-            console.log(`O sistema a ser atualizado é: ${sis}`);
             let idds = ids.split(',');
             var dict_per = {}; //
             var dict_ajax = {};
@@ -467,26 +461,51 @@
                         } else {
                             dict_per[equipe[key]] = nw_data_sis[key];
                         }
+                        dict_ajax[key] = login[nw_data_sis[key]];
                     } else if (key == 'responsavel'){
-                        dict_ajax[key] = login[nw_data_sis[key]];  // TODO mudar para encontrar o login do dicionario de logins
+                        var resp = login[nw_data_sis[key]]; // Tenta encontrar o responsável
+                        if (document.getElementById(idds[ix]).value != ''){ // Caso não seja fornecido responsável
+                            resp = login[document.getElementById(idds[ix]).value];
+                        }
+                        if (resp != undefined){ // Se houver responsável com contrato ativo em 'login', ok
+                            dict_ajax[key] = resp
+                        } else {
+                            alert('O usuário não está mais com login ativo, consulte o RH ou insira novas INICIAIS (VÁLIDAS E EM MAIÚSCULO) de um novo responsável');
+                            return false
+                        } // Senão, deixa o mesmo valor que estava antes.
                     } else {
                         dict_ajax[key] = nw_data_sis[key];
                     }
                 }
-
             }
 
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
             dict_ajax['per_horas'] = dict_per;
             $.ajax({
-                    type: "POST",
-                    url: "editar/",
-                    dataType: 'json',
-                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
-                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
-                    success: window.location.reload(1),
-                });
+                type: "POST",
+                url: "editar/",
+                dataType: 'json',
+                data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
+                       'csrfmiddlewaretoken': '{{ csrf_token|safe }}' }
+            });
+
+            alert('Dados atualizados com sucesso!');
+            location.reload();
         }
+
+        var time = new Date().getTime();
+        $(document.body).bind("mousemove keypress", function(e) {
+             time = new Date().getTime();
+        });
+
+        function refresh() {
+             if(new Date().getTime() - time >= 300000)
+                 location.reload();
+             else
+                 setTimeout(refresh, 300000);
+        }
+
+        setTimeout(refresh, 300000);
 
     </script>
 
