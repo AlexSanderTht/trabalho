@@ -71,6 +71,7 @@ def a1_flex_vao_rep_L(requests):
 
     return JsonResponse({'dt': result, 'resposta': resposta})
 
+
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
     def __init__(self):
@@ -90,20 +91,6 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
         return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
 
-        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
-    @verify_user(tool='A1FlexLira')
-    def post(self, requests):
-        diametrot = requests.POST.get('diam')  # Recebe o diâmetro inserido pelo usuário
-        temperaturat = requests.POST.get('temp')  # Recebe a temperatura informada pelo usuário
-        materialt = requests.POST.get('mat')  # Recebe o material do tubo
-        comprimentot = requests.POST.get('comp')  # Recebe o comprimento da tubulação
-        schet = requests.POST.get('sch')  # Spec. de schedule (espessura) do tubo
-        denst = requests.POST.get('dens')  # Desnidade do fluído transportado
-        dict_rep = task_calc_vao(diametrot, temperaturat, materialt, comprimentot, schet, denst)  # Resultado
-
-        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',
-                      {'report': dict_rep, 'dados_input': self.dict_input})
 
 def a1_flex_lira_rep(requests):
 
@@ -113,16 +100,15 @@ def a1_flex_lira_rep(requests):
     diam = float(requests.GET.get('diam'))
     sch = requests.GET.get('sch')
     comp = float(requests.GET.get('comp'))
-    dados = DimensionamentoLira(diam,temp, mat, comp, diam, sch, dens).main()
-
+    dados = DimensionamentoLira(diam, temp, mat, comp, sch, dens).main()
 
     return JsonResponse(dados)
 
 
-    return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
-                f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
-                f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
-                'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
+    # return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
+    #             f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
+    #             f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
+    #             'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
 
 
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
@@ -202,13 +188,13 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
-    temp_ambiente = requests.GET.get('temp_amb')  # Recebe a temperatura ambiente inserida pelo usuário
-    temp_design = requests.GET.get('temp_design')  # Recebe a temperatura do projeto informada pelo usuário
-    temp_ope = requests.GET.get('temp_op')  # Recebe a temperatura de operação informada pelo usuário
+    temp_ambiente = float(requests.GET.get('temp_amb'))  # Recebe a temperatura ambiente inserida pelo usuário
+    temp_design = float(requests.GET.get('temp_design'))  # Recebe a temperatura do projeto informada pelo usuário
+    temp_ope = float(requests.GET.get('temp_ope'))  # Recebe a temperatura de operação informada pelo usuário
     material = requests.GET.get('material')  # Recebe o comprimento da tubulação
-    lx = requests.GET.get('x')  # Dilatação térmica para a temperatura de desing e comprimento X
-    ly = requests.GET.get('y')  # Dilatação térmica para a temperatura de desing e comprimento Y
-    lz = requests.GET.get('z')  # Dilatação térmica para a temperatura de desing e comprimento Z
+    lx = float(requests.GET.get('lx'))  # Dilatação térmica para a temperatura de desing e comprimento X
+    ly = float(requests.GET.get('ly'))  # Dilatação térmica para a temperatura de desing e comprimento Y
+    lz = float(requests.GET.get('lz'))  # Dilatação térmica para a temperatura de desing e comprimento Z
 
 
     report = A1FlexDilTerm(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz).calc_dil() # Resultado

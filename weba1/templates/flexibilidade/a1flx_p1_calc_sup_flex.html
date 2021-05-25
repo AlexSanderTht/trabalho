@@ -45,11 +45,17 @@
                           <div class="form-group col-12">
                             <div class="form-group col-12 p-0">
                                   <label for="elasticidade">Módulo de Elasticidade (E):</label>
-                                  <input class="form-control" type="number" name="elasticidade" id="elasticidade" placeholder="210 GPa">
+                                  <input class="form-control" type="number" name="elasticidade" id="elasticidade" min="100" max="500" placeholder="100GPa - 500GPa">
+                                  <div class="invalid-feedback">
+                                      Caracteres inválidos
+                                  </div>
                             </div>
                             <div class="form-group col-12 p-0">
                                   <label for="comprimento">Comprimento (L):</label>
-                                  <input class="form-control" type="number" name="comprimento" id="comprimento" placeholder="mm">
+                                  <input class="form-control" type="number" name="comprimento" id="comprimento" min="0" max="10000" placeholder="0mm - 10.000mm">
+                                  <div class="invalid-feedback">
+                                    Caracteres inválidos
+                                  </div>
                             </div>
                             <div class="form-group col-12 p-0">
                                   <label for="perfil">Perfil:</label>
@@ -62,6 +68,9 @@
                             <div class="form-group col-12 p-0">
                                   <label for="tag">Tag Suporte:</label>
                                   <input class="form-control" type="text" name="tag" id="tag" placeholder="Inserir TAG">
+                                  <div class="invalid-feedback">
+                                    Preencha este Campo
+                                  </div>
                             </div>
                           </div>
                       </div>
@@ -172,21 +181,29 @@
 
     function env_vao_ajax() {
 
-        let elast = document.getElementById('elasticidade').value;
-        let comp = document.getElementById('comprimento').value;
+        var ctrl = 0;
+        let elast = parseFloat(document.getElementById('elasticidade').value);
+        let comp = parseFloat(document.getElementById('comprimento').value);
         let perf = document.getElementById('perfil').value;
         let tg = document.getElementById('tag').value;
         console.log(typeof(parseInt(elast)));
-        if(elast == '' || typeof(parseInt(elast)) != 'number'){
-            alert("Insira um valor válido para elasticidade");
-            return false
-        } else if(comp == '' || typeof(parseInt(comp)) != 'number'){
-            alert("Insira um valor válido para comprimento");
-            return false
-        } else if(tg == ""){
-            alert("Insira um valor válido para comprimento");
-            return false
-        } else { // Se passou pelos erros,
+        
+        if(isNaN(elast)){
+            ctrl = 1;
+            document.getElementById("elasticidade").classList.add("is-invalid");
+        } else {
+            document.getElementById("elasticidade").classList.remove("is-invalid");
+        } if(isNaN(comp)){
+            ctrl = 1;  
+            document.getElementById("comprimento").classList.add("is-invalid");
+        } else{
+            document.getElementById("comprimento").classList.remove("is-invalid");
+        } if(tg == ""){
+            ctrl = 1;
+            document.getElementById("tag").classList.add("is-invalid");
+        }else{
+            document.getElementById("tag").classList.remove("is-invalid")
+        } if(ctrl == 0) { // Se passou pelos erros,
             $.ajax({
                 type: "GET",
                 url: "report",

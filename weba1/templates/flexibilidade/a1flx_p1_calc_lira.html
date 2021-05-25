@@ -50,14 +50,17 @@
 
               <form role="form" action="{% url 'a1rev' %}" method="POST" enctype="multipart/form-data" id="form">
                 {% csrf_token %}
-                <div class="row">
+              <div class="row">
                     <div class="col-4">
                       <!-- Campo 1-->
                       <!-- linha 1-->
                       <div class="row">
                         <div class="form-group col-12">
                           <label for="temperatura">Temperatura</label>
-                          <input class="form-control" type="number" id="temp" placeholder="Temperatura em °C">
+                          <input class="form-control" type="number" id="temp" min="21" max="300" placeholder="21°C - 300°C">
+                          <div class="invalid-feedback">
+                            Caracteres invalidos
+                          </div>
                         </div>
                         <!-- linha 2-->
                         <div class="form-group col-12">
@@ -69,7 +72,7 @@
                             </select>
                         </div>
                         <!-- linha 3-->
-                          <div class="form-group col-12"><label for="densidade">Fluido</label>
+                        <div class="form-group col-12"><label for="densidade">Fluido</label>
                             <select class="form-control bg-gray" id="dens" >
                                 {% for i in fluidos %}
                                     <option>{{ i }}</option>
@@ -78,7 +81,7 @@
                         </div>
                           <!-- linha 4-->
                         <div class="form-group col-12">
-                              <label for="diametro">NPS</label>
+                            <label for="diametro">NPS</label>
                             <select class="form-control bg-gray" id="diam">
                                 {% for i in diametros %}
                                 <option>{{ i }}</option>
@@ -87,7 +90,7 @@
                         </div>
                         <!-- linha 5-->
                         <div class="form-group col-12">
-                              <label for="sch">SCH</label>
+                            <label for="sch">SCH</label>
                             <select class="form-control bg-gray" id="sch" >
                                 {% for i in schs %}
                                 <option>{{ i }}</option>
@@ -98,7 +101,11 @@
                         <div class="form-group col-12">
                           <label for="comprimento">Comprimento do trecho</label>
                           <input class="form-control" type="number" id="comp" placeholder="Comprimento em metros">
+                          <div class="invalid-feedback">
+                            Caracteres invalidos
+                          </div>
                         </div>
+                        
                       </div>
                     </div>
                     <!-- fim do campo 1 -->
@@ -177,38 +184,42 @@
                         </div>
                       </div>
                   </div>
-                </div>
+              </div>
               </form>
             </div>
             <!-- End -->
           </div>
           <!-- End -->
-        </div>
+          </div>
         <br>
       </div>
     </div>
+  </div>
 
     <script>
 
-
         function env_lira_ajax() {
-            console.log('entrou')
-            let temp = document.getElementById('temp').value;
+            var ctrl = 0;
+            let temp = parseFloat(document.getElementById('temp').value);
             let mat = document.getElementById('mat').value;
             let dens = document.getElementById('dens').value;
             let diam = document.getElementById('diam').value;
             let sch = document.getElementById('sch').value;
-            let comp =document.getElementById('comp').value;
-
-
-            if(temp == ''){
-                alert("Insira um valor válido para temperatura");
-                return false
-            } else if(comp == ''){
-                alert("Insira um valor válido para comprimento");
-                return false
-            } else { // Se passou pelos erros,
-                console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}})
+            let comp = parseFloat(document.getElementById('comp').value);
+          
+            if (isNaN(temp)){
+                ctrl = 1;
+                document.getElementById('temp').classList.add('is-invalid');
+            } else{
+                document.getElementById('temp').classList.remove('is-invalid');
+            } if(isNaN(comp)){
+                ctrl = 1
+                document.getElementById('comp').classList.add('is-invalid');
+            } else{
+                document.getElementById('comp').classList.remove('is-invalid');
+            } if(ctrl = 0) {
+                for (idd in list_ids) {document.getElementById(list_ids[idd]).classList.remove('is-invalid');}
+                console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}});
                 $.ajax({
                     type: "GET",
                     url: "report",
@@ -216,25 +227,23 @@
                     data: {'diam': diam,'temp': temp, 'mat': mat, 'comp':comp,'sch': sch, 'dens': dens },
                 }).done(function (data) {
                     console.log(data);
-
                     if (Object.keys(data).includes('resposta')){
                         alert(data['resposta'])
                     } else {
                         document.getElementById('width').value = data['comp_lira'];
                         document.getElementById('height').value = data['comp_lira'];
-                        document.getElementById('large').value = document.getElementById('comp').value +' m'
+                        document.getElementById('large').value = document.getElementById('comp').value +' m';
                         document.getElementById('suportes').value = data['vao_sup'];
                         document.getElementById('apoio').value = data['n_apoios'];
                         document.getElementById('carga_apoio').value = data['peso_ap'];
                         document.getElementById('carga_ancoragem').value = data['carga_anc'];
                     }
-
-                    // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+                        // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
                 })
             }
+
         }
-
-
+ 
     </script>
 
 {% endblock %}
