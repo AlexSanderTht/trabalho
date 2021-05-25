@@ -244,7 +244,6 @@ var DataReturn = []
             DataReturn.push(Sist);
 
         })
-        // console.log(RestraintsTemp);
 
     };
     request.send();
@@ -260,7 +259,7 @@ var RestraintsTemp = []
             RestraintsTemp.push(Sist);
 
         })
-        // console.log(RestraintsTemp);
+
 
     };
     request.send();
