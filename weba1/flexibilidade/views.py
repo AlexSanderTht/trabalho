@@ -108,18 +108,12 @@ def a1_flex_lira_rep(requests):
     return JsonResponse(dados)
 
 
-    # return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
-    #             f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
-    #             f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
-    #             'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
-
-
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
