@@ -1214,7 +1214,7 @@ class Robodoc(ProgressTask):
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             print(request1.text)
         #Falha na busca
-        if not(request1.ok or request1.json()):
+        if not(request1.ok and request1.json()):
             raise Exception('Erro 11: Falha na busca')
 
         response_doc = request1.json()
