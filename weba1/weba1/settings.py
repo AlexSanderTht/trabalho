@@ -21,14 +21,15 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'
+SECRET_KEY = os.environ['A1_SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 # flag para ser alterada quando o banco for para a produção
-DEVEL = True
+DEVEL = os.environ['A1_HUB_ENV']
 
-if DEVEL:
+if DEVEL == 'dev':
+    DEBUG = True  # Se estiver
     host_hub = PassDevelA1Hub.host
     password_hub = PassDevelA1Hub.password
     user_hub = PassDevelIntranet.user
@@ -38,12 +39,12 @@ if DEVEL:
 else:
     host_hub = PassMasterA1Hub.host
     password_hub = PassMasterA1Hub.password
-    user_hub = PassDevelA1Hub.user
+    user_hub = PassMasterA1Hub.user
     host_intra = PassMasterIntranet.host
     password_intra = PassMasterIntranet.password
     user_intra = PassMasterIntranet.user
 
-ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br','10.9.8.71','localhost', '127.0.0.1', 'mic-359', 'mic-368']
+ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', 'localhost', '127.0.0.1', 'mic-359', 'mic-368']
 
 # Application definition
 INSTALLED_APPS = [
