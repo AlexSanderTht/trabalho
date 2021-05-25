@@ -33,15 +33,17 @@ NaT = pd.NaT
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexVao')
     def get(self, requests):
-        user_info = requests.session['user_info']
+        acesso = requests.session['user_info']['A1FlexVao']
 
-        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
-                          'material': A1Vao.lista_materiais,
-                          'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
-                          'fluid': A1Vao.fluidos}
-        # if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
-
+        if acesso < 3:
+            intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
+                            'material': A1Vao.lista_materiais,
+                            'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
+                            'fluid': A1Vao.fluidos}
+            # if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
+            return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
+        else:
+            return render(requests, 'error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
@@ -73,7 +75,6 @@ def a1_flex_vao_rep_L(requests):
 
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
-
     def __init__(self):
         # Lista de inputs
         list_diametro = [2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 26, 28, 30, 32]
@@ -86,11 +87,13 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexLira')
     def get(self, requests):
-        user_info = requests.session['user_info']
+        acesso = requests.session['user_info']['A1FlexLira']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-
-        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
-
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
+        else:
+            return render(requests, 'error.html')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1_flex_lira_rep(requests):
 
