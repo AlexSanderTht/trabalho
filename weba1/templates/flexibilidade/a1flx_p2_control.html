@@ -13,11 +13,12 @@
 {% block main %}
 
 <style>
-  .tooltip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-  }
+
+    .tooltip {
+        position: relative;
+        display: inline-block;
+        border-bottom: 1px dotted black;
+    }
   
   .tooltip .tooltiptext {
     visibility: hidden;
@@ -38,39 +39,40 @@
   }
 
 
+
   .ellipsis {
         white-space: nowrap;
         overflow: hidden;
         display: block;
-}
+    }
 
-.ellipsis.multiline {
-        white-space: normal;
-}
-.violet{
-    background-color:#aa80ff;
-}
-.grey_blue{
-    background-color: #80aaff;
-}
-.yellow{
-    background-color: #ffff1a;
-}
-.orange{
-    background-color:#ffb84d;
-}
-.nude{
-    background-color: #ffcc99;
-}
-.red{
-    background-color:  #ff471a;
-}
-.green{
-    background-color:#5cd65c;
-}
-.blue{
-    background-color: #4d94ff;
-}
+    .ellipsis.multiline {
+            white-space: normal;
+    }
+    .violet{
+        background-color:#aa80ff;
+    }
+    .grey_blue{
+        background-color: #80aaff;
+    }
+    .yellow{
+        background-color: #ffff1a;
+    }
+    .orange{
+        background-color:#ffb84d;
+    }
+    .nude{
+        background-color: #ffcc99;
+    }
+    .red{
+        background-color:  #ff471a;
+    }
+    .green{
+        background-color:#5cd65c;
+    }
+    .blue{
+        background-color: #4d94ff;
+    }
   </style>
 
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
@@ -83,7 +85,7 @@
     </div>
 
     <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; min-width: 140px;">
-      <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+      <table id = "ctrl_dt" class="table table-striped table-bordered table-responsive text-nowrap table-sm ctrl_dt"><!--table-responsive text-nowrap-->
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
               <tr id = "header">
@@ -100,9 +102,9 @@
                   {% for rw in sis %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw; max-height: 15px" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center; height: 35px; margin: 0px; padding: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -177,10 +179,10 @@
         var nw_data_sis = {};
         let num_os = {{ os }};
 
-        let table = $('#mydatatable').DataTable(
+        let table_ctrl = $('#ctrl_dt').DataTable(
         {
         "language": {
-              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "lengthMenu": " Aprensetar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
               "info": "Mostrando a página _PAGE_ de _PAGES_",
               "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
@@ -193,7 +195,7 @@
             }
         });
 
-        $('.mydatatable thead th').each( function (){
+        $('.ctrl_dt thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
                 for(i=0; i<input.length; i++){
@@ -206,7 +208,7 @@
             $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
 
-        table.columns().every( function () {
+        table_ctrl.columns().every( function () {
             var that = this;
             $('input', this.header() ).on( 'keyup change', function () {
                 if ( that.search() !== this.value ) {
@@ -219,7 +221,7 @@
         let table_pipe = $('#pipe_plan').DataTable(
         {
         "language": {
-              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "lengthMenu": " Aprensetar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
               "info": "Mostrando a página _PAGE_ de _PAGES_",
               "infoEmpty": "Mostrado 0 para 0 de 0 entradas",

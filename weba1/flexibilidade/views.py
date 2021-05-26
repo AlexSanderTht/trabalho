@@ -316,7 +316,6 @@ class A1FlexSisOs(View):
             header_pipe = df_pipe.columns.to_list()
 
             # Muda a ordem da tabela de flexibilidade
-            dff_ctrl =
             tb_ctrl = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in
                         dff.drop_duplicates().iterrows()]
 
@@ -419,7 +418,6 @@ class A1FlexReq(View):
             dict_pipe = {f'{rw[0]}_{rw[1]}': rw[10] for i, rw in df_pipe.iterrows()}
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
             plan, header, plan_pipe, header_pipe, dict_req, last_rev, dict_pipe = [], [], [], [], {}, {}, {}
-
 
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
                  'last_rev': last_rev, 'plan_pipe': plan_pipe, 'header_pipe': header_pipe, 'dict_pipe': dict_pipe}
