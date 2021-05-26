@@ -102,7 +102,7 @@
                   {% for rw in sis %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                              <td style="text-align:center; vertical-align: middle; min-width: 80px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
                           <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center; height: 35px; margin: 0px; padding: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
@@ -449,7 +449,7 @@
 
             for (ix in idds){
                 let key = idds[ix].replace(`${sis}_`,'');  // Chave do docionário com replace do id
-
+                console.log(key);
                 if (!(list_n_edit.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
                     if (document.getElementById(idds[ix]).value != '' && !(list_init.includes(key)) && key != 'responsavel') {  // Verifica se há um valor naquele ID e se não é um nome
                         if (list_init.includes(document.getElementById(idds[ix]).value)) {  // Se está na lista de iniciais, troca pelo login
@@ -477,12 +477,16 @@
                         } // Senão, deixa o mesmo valor que estava antes.
                     } else {
                         dict_ajax[key] = nw_data_sis[key];
+                        console.log(nw_data_sis);
                     }
                 }
             }
 
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
             dict_ajax['per_horas'] = dict_per;
+
+            console.log(nw_data_sis)
+            console.log(dict_ajax);
             $.ajax({
                 type: "POST",
                 url: "editar/",
