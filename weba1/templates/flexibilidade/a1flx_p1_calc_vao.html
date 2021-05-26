@@ -252,49 +252,52 @@
                                         <input class="form-control" type="text" id="vao_criterio_fleca" placeholder="m" readonly>
                                       </div>
                                     </div>
+                                </div>
+                                <div class="form-group marcador">
 
-
-                                    <div class="col-sm-4">
-                                      <div class="form-group col-12 p-0" >
-                                        <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                        <img hidden src="{% static 'a1_flex_images\a1_vao_img.png' %}" style="width: 35px ; margin-top: 70px;">
-                                      </div>
-                                    </div>
-
-                                    <div class="form-group col-3"> <!--style="margin-top: 60px; margin-left: 85%;" >-->
-
-                                        <input hidden class="form-control" type="text" id="sigma" readonly title="ζ">
-                                        <input hidden class="form-control" type="text" id="sigma_user" readonly title="ζ Usuário">
-                                    </div>
-
-                                    <div class="form-group col-3"> <!-- style="margin-top: 35px; margin-left: 25%;" >-->
-                                        <input hidden class="form-control" type="text" id="fixacao" readonly title="C">
-                                        <input hidden class="form-control" type="text" id="fixacao_usuario" readonly title="C Usuário">
-                                    </div>
-
-                                    <div class="form-group col-3"> <!--style="margin-top: -60px; margin-left: 95%;" >-->
-                                        <input hidden class="form-control" type="text" id="tamanho_L" readonly title="L">
-                                    </div>
-
-                                    <div hidden class="form-group col-3" id="vao_usuario_l" style="float: right;">
+                                    <div  class="form-group col-3" id="vao_usuario_l" style="float: right;">
                                       <label for="usuario">Vão usuário L</label>
-                                      <input class="form-control" type="number" id="value_vao_usuario_l" placeholder=""  title= "Valor menor que L=9,90 m" required>
-                                      <button type="submit" class="efeito efeito-1" id="btn_l_user" onclick="env_L_ajax()">Calcular L</button>
+                                      <input class="form-control" type="number" id="value_vao_usuario_l" onchange="env_L_ajax()" placeholder=""  title= "Valor menor que L=9,90 m" required>
+
+                                      <input  class="form-control" type="text" id="tamanho_L" readonly title="L">
                                     </div>
-                                    <div class="form-group col-1" style="float: left;">
+
+                                    <div class="form-group col-1" style="float: right;">
                                       <label hidden for="usuario">Resultado</label>
                                           <h4><span id="response_for_user"></span></h4>
                                     </div>
-                                      <input hidden class="form-control" type="text" id="modulo_elast" placeholder=""  title= "">
+
+                                    <div >
+                                      <div class="form-group" >
+                                        <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                                        <img  class="thumbnail img-responsive" src="{% static 'a1_flex_images\a1_vao_img.png' %}">
+                                      </div>
+                                    </div>
+
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="" style="margin-left: 14%"> <!--style="margin-top: 60px; margin-left: 85%;" >-->
+                                                <input  class="form-control w-50" type="text" id="sigma" readonly title="ζ">
+                                                <input  class="form-control w-50" type="text" id="sigma_user" readonly title="ζ Usuário">
+                                            </div>
+
+                                            <div class="col-2" style="margin-left: 40%"> <!-- style="margin-top: 35px; margin-left: 25%;" >-->
+                                                <input  class="form-control " type="text" id="fixacao" readonly title="C">
+                                                <input  class="form-control " type="text" id="fixacao_usuario" readonly title="C Usuário">
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div>
-                                  </div>
+                                      <input hidden class="form-control" type="text" id="modulo_elast" placeholder=""  title= "">
+                                    </div>
                                 </div>
                             </div>
                             <div class="btncalc">
                               <button type="submit" class="efeito efeito-1" id="btn_calc" onclick="env_vao_ajax()">Calcular Vão</button>
                             </div>
-                          </div>
                         </div>
+                    </div>
                         <!-- End -->
                     </div>
                   </div>
@@ -624,7 +627,7 @@
                 document.getElementById("fixacao").hidden = true;
                 document.getElementById("fixacao_usuario").hidden = true;
                 document.getElementById("tamanho_L").hidden = true;
-                document.getElementById("btn_l_user").hidden = true;
+                //document.getElementById("btn_l_user").hidden = true;
             } else if (option===2){
                 document.getElementById("sigma").hidden = false;
                 document.getElementById("vao_usuario_l").hidden = false;
@@ -632,7 +635,7 @@
                 document.getElementById("fixacao").hidden = false;
                 document.getElementById("fixacao_usuario").hidden = true;
                 document.getElementById("tamanho_L").hidden = false;
-                document.getElementById("btn_l_user").hidden = false;
+                //document.getElementById("btn_l_user").hidden = false;
             } else if (option===3){
                 document.getElementById("sigma").hidden = false;
                 document.getElementById("vao_usuario_l").hidden = false;
@@ -640,7 +643,7 @@
                 document.getElementById("fixacao").hidden = false;
                 document.getElementById("fixacao_usuario").hidden = false;
                 document.getElementById("tamanho_L").hidden = false;
-                document.getElementById("btn_l_user").hidden = false;
+                //document.getElementById("btn_l_user").hidden = false;
             }
         }
     </script>
