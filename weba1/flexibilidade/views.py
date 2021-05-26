@@ -123,9 +123,13 @@ class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
 class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
+        acesso = requests.session['user_info']['A1FlexRigidez']
+        # if user_info[2] in ('sea', 'gestores', 'flex'):
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
+        else:
+            return render(requests, 'error.html')
 
-        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
@@ -147,9 +151,13 @@ def a1_flex_rig_cil_rep(requests):
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        user_info = verify_user(requests)
+        acesso = requests.session['user_info']['A1FlexRigidez']
+        # if user_info[2] in ('sea', 'gestores', 'flex'):
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
+        else:
+            return render(requests, 'error.html')
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -355,6 +363,8 @@ class A1FlexReq(View):
                           AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
         list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
+
+
 
     @verify_user(tool='A1FlexReq')
     def post(self, request):
