@@ -33,14 +33,18 @@ NaT = pd.NaT
 class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexVao')
     def get(self, requests):
-        user_info = requests.session['user_info']
+        acesso = requests.session['user_info']['A1FlexVao']
 
-        intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
-                          'material': A1Vao.lista_materiais,
-                          'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
-                          'fluid': A1Vao.fluidos}
-        # if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
+        if acesso < 3:
+            intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
+                            'material': A1Vao.lista_materiais,
+                            'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
+                            'fluid': A1Vao.fluidos}
+            # if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
+            return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
+        else:
+            return render(requests, 'error.html')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def a1_flex_vao_rep(requests):
@@ -71,7 +75,6 @@ def a1_flex_vao_rep_L(requests):
 
 
 class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
-
     def __init__(self):
         # Lista de inputs
         list_diametro = [2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 26, 28, 30, 32]
@@ -84,11 +87,13 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexLira')
     def get(self, requests):
-        user_info = requests.session['user_info']
+        acesso = requests.session['user_info']['A1FlexLira']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-
-        return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
-
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
+        else:
+            return render(requests, 'error.html')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 def a1_flex_lira_rep(requests):
 
@@ -103,18 +108,12 @@ def a1_flex_lira_rep(requests):
     return JsonResponse(dados)
 
 
-    # return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
-    #             f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
-    #             f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
-    #             'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
-
-
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
-        return HttpResponse('Sem permissão para utilizar essa ferramenta')
+        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
@@ -124,9 +123,13 @@ class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
 class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
+        acesso = requests.session['user_info']['A1FlexRigidez']
+        # if user_info[2] in ('sea', 'gestores', 'flex'):
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
+        else:
+            return render(requests, 'error.html')
 
-        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
@@ -148,9 +151,13 @@ def a1_flex_rig_cil_rep(requests):
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        user_info = verify_user(requests)
+        acesso = requests.session['user_info']['A1FlexRigidez']
+        # if user_info[2] in ('sea', 'gestores', 'flex'):
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
+        else:
+            return render(requests, 'error.html')
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -180,11 +187,14 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexDil')
     def get(self, requests):
+        acesso = requests.session['user_info']['A1FlexDil']
 
-        return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
-
+        if acesso < 3:
+            return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
+        else:
+            return render(requests, 'error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
+    
 def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
     temp_ambiente = float(requests.GET.get('temp_amb'))  # Recebe a temperatura ambiente inserida pelo usuário
     temp_design = float(requests.GET.get('temp_design'))  # Recebe a temperatura do projeto informada pelo usuário
@@ -353,6 +363,8 @@ class A1FlexReq(View):
                           AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
         list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
+
+
 
     @verify_user(tool='A1FlexReq')
     def post(self, request):
