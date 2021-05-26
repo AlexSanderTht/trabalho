@@ -316,6 +316,10 @@ class A1FlexSisOs(View):
             header_pipe = df_pipe.columns.to_list()
 
             # Muda a ordem da tabela de flexibilidade
+            map = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
+                   'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'horas', 'conexao', 'obs', 'Nome',
+                   'Iniciais', 'rev', 'hyd', 'ope', 'sus', 'exp_flx', 'freq', 'notes', 'link', 'id_system_flex', 'status']
+            dff = dff.reindex(map, axis='columns')
             tb_ctrl = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in
                         dff.drop_duplicates().iterrows()]
 
