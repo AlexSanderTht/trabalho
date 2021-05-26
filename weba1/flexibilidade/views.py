@@ -42,8 +42,6 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
         # if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
         return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
 
-        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
-
 
 def a1_flex_vao_rep(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
@@ -362,7 +360,6 @@ class A1FlexReq(View):
         login = request.session['user_info']['username']
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
-        ctrl = 3
 
         if ctrl == 3:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
