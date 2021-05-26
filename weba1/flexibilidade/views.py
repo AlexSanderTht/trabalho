@@ -315,11 +315,16 @@ class A1FlexSisOs(View):
             plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
             header_pipe = df_pipe.columns.to_list()
 
+            # Muda a ordem da tabela de flexibilidade
+            dff_ctrl =
+            tb_ctrl = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in
+                        dff.drop_duplicates().iterrows()]
+
         else:
-            plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe = [], {}, [], [], [], {}, [], []
+            plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe, tb_ctrl = [], {}, [], [], [], {}, [], [], []
 
         env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
-                       'logins': logins, 'plan_pipe': plan_pipe, 'h_pipe': header_pipe}
+                       'logins': logins, 'plan_pipe': plan_pipe, 'h_pipe': header_pipe, 'tb_ctrl': tb_ctrl}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
