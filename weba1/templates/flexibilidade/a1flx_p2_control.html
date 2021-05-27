@@ -187,7 +187,7 @@
                 orderData: [0, 5]
             }],
             "language": {
-                "lengthMenu": " Aprensetar  _MENU_ linhas por página.",
+                "lengthMenu": " Apresentar  _MENU_ linhas por página.",
                 "zeroRecords": "Não há registros",
                 "info": "Mostrando a página _PAGE_ de _PAGES_",
                 "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
@@ -200,21 +200,6 @@
             }
         });
 
-        let table_ctrl = $('#ctrl_dt').DataTable(
-        {
-        "language": {
-              "lengthMenu": " Apresentar  _MENU_ linhas por página.",
-              "zeroRecords": "Não há registros",
-              "info": "Mostrando a página _PAGE_ de _PAGES_",
-              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-              "search": "Pesquisar:",
-              "paginate":{
-              "next": "Próximo",
-              "previous":"Anterior",
-              },
-              "infoFiltered": "(Filtrando de   _MAX_ registros)",
-            }
-        });
 
         $('.ctrl_dt thead th').each( function (){
             var title = $(this).text();
