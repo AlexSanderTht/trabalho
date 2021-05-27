@@ -84,8 +84,8 @@
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
               <tr id = "header">
-                  {% if header %}
-                      {% for h in header %}
+                  {% if ordem %}
+                      {% for h in ordem %}
                           <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
@@ -93,8 +93,8 @@
               </tr>
           </thead>
           <tbody id = "dados">
-              {% if sis %}
-                  {% for rw in sis %}
+              {% if sis_fl %}
+                  {% for rw in sis_fl %}
                       <tr>
                           {% for dt in rw %}
                               <td style="text-align:center; vertical-align: middle; min-width: 80px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
@@ -106,8 +106,8 @@
           </tbody>
           <tfoot class="thead-light">
               <tr id = "footer">
-                  {% if header %}
-                      {% for h in header %}
+                  {% if ordem %}
+                      {% for h in ordem %}
                           <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center">Editar</th>
@@ -171,8 +171,11 @@
         var nw_data_sis = {};
         let num_os = {{ os }};
         let ordem = {{ ordem|safe }};
+        let dict_index = {{ dt_in|safe }};
+        let dict_sis = {{ dict_sis|safe }};
 
         let table_ctrl = $('#ctrl_dt').DataTable({
+            "responsive": true,
             "language": {
                 "lengthMenu": " Apresentar  _MENU_ linhas por página.",
                 "zeroRecords": "Não há registros",
@@ -187,7 +190,6 @@
             }
         });
 
-
         $('.ctrl_dt thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
@@ -196,7 +198,6 @@
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
                     else
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-
                 }
             $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
@@ -263,9 +264,9 @@
         }
 
         function cria_modal(idd){
-            let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','') + '_' + idd.split(',')[12].replace("'","").replace("'","").replace('[','').replace(' ','');
-            let dict_sis = {{ dict_sis|safe }};
-            let data_sis = dict_sis[sis];
+            let sis = idd;
+            console.log(sis);
+            let data_sis = dict_sis[`${sis}`];
             var list_ids = [];
             var txt_div_modal = '';
             nw_data_sis = {}; // Reseta a variável
@@ -442,7 +443,6 @@
                                                                               </div>`);
         }
         function translate_decimals(id, decimal_places){
-                console.log((id));
                 const value = parseFloat(document.getElementById(id).value).toFixed(decimal_places)
                 if (isNaN(value)){
                     document.getElementById(id).value=0;
@@ -486,7 +486,6 @@
                         } // Senão, deixa o mesmo valor que estava antes.
                     } else {
                         dict_ajax[key] = nw_data_sis[key];
-                        console.log(nw_data_sis);
                     }
                 }
             }
@@ -494,8 +493,6 @@
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
             dict_ajax['per_horas'] = dict_per;
 
-            console.log(nw_data_sis)
-            console.log(dict_ajax);
             $.ajax({
                 type: "POST",
                 url: "editar/",
@@ -521,6 +518,21 @@
         }
 
         setTimeout(refresh, 300000);
+
+        $(document).ready(function() {
+            $('#ctrl_dt').DataTable( {
+                columnDefs: [ {
+                    targets: [ 0 ],
+                    orderData: [ 0, 1 ]
+                }, {
+                    targets: [ 1 ],
+                    orderData: [ 1, 0 ]
+                }, {
+                    targets: [ 4 ],
+                    orderData: [ 4, 0 ]
+                } ]
+            } );
+        } );
 
 
     </script>
