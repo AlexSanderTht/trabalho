@@ -182,22 +182,38 @@
 
         let table_ctrl = $('#ctrl_dt').DataTable({
             colReorder: true,
-            columnDefs: [ {
-                targets: [ 0 ],
-                orderData: [ 0, 5 ]
+            columnDefs: [{
+                targets: [0],
+                orderData: [0, 5]
             }],
             "language": {
-                  "lengthMenu": " Aprensetar  _MENU_ linhas por página.",
-                  "zeroRecords": "Não há registros",
-                  "info": "Mostrando a página _PAGE_ de _PAGES_",
-                  "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-                  "search": "Pesquisar:",
-                  "paginate":{
-                  "next": "Próximo",
-                  "previous":"Anterior",
-                  },
-                  "infoFiltered": "(Filtrando de   _MAX_ registros)",
-                }
+                "lengthMenu": " Aprensetar  _MENU_ linhas por página.",
+                "zeroRecords": "Não há registros",
+                "info": "Mostrando a página _PAGE_ de _PAGES_",
+                "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                "search": "Pesquisar:",
+                "paginate": {
+                    "next": "Próximo",
+                    "previous": "Anterior",
+                },
+                "infoFiltered": "(Filtrando de   _MAX_ registros)",
+            }
+        });
+
+        let table_ctrl = $('#ctrl_dt').DataTable(
+        {
+        "language": {
+              "lengthMenu": " Apresentar  _MENU_ linhas por página.",
+              "zeroRecords": "Não há registros",
+              "info": "Mostrando a página _PAGE_ de _PAGES_",
+              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+              "search": "Pesquisar:",
+              "paginate":{
+              "next": "Próximo",
+              "previous":"Anterior",
+              },
+              "infoFiltered": "(Filtrando de   _MAX_ registros)",
+            }
         });
 
         $('.ctrl_dt thead th').each( function (){
@@ -224,18 +240,19 @@
 
         let table_pipe = $('#pipe_plan').DataTable(
         {
-            "language": {
-                  "lengthMenu": " Aprensetar  _MENU_ linhas por página.",
-                  "zeroRecords": "Não há registros",
-                  "info": "Mostrando a página _PAGE_ de _PAGES_",
-                  "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-                  "search": "Pesquisar:",
-                  "paginate":{
-                  "next": "Próximo",
-                  "previous":"Anterior",
-                  },
-                  "infoFiltered": "(Filtrando de   _MAX_ registros)",
-                }
+
+        "language": {
+              "lengthMenu": " Apresentar  _MENU_ linhas por página.",
+              "zeroRecords": "Não há registros",
+              "info": "Mostrando a página _PAGE_ de _PAGES_",
+              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+              "search": "Pesquisar:",
+              "paginate":{
+              "next": "Próximo",
+              "previous":"Anterior",
+              },
+              "infoFiltered": "(Filtrando de   _MAX_ registros)",
+            }
         });
 
         $('.pipe_plan thead th').each( function (){
@@ -312,9 +329,14 @@
             txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
             for (h in header) { // Recebe os quatro primeiros elementos
                 if (h < 5){  // Primeira linha do formulario
+                    if (parseInt(h) === 0 || parseInt(h) === 1 || parseInt(h) === 3){ //
+                        edit = 'readonly';}
+                    else{
+                        edit= '';}
+
                     txt_div_modal += `<div class="form-group col-md">
                                           <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]} " ${edit} />
                                       </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
@@ -354,17 +376,20 @@
                     txt_div_modal += `</div><div id="ln_03" class="row row-cols-5">
                                               <div class="form-group col-md">
                                                   <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                                  <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                                  <input id="${sis}_${header[h]}" class="form-control" onchange="translate_decimals('${sis}_${header[h]}', 0)" placeholder="${nw_data_sis[header[h]]}" />
                                               </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h > 10 && h < 14){
+
                     var edit = 'readonly';
-                    if (header[h] != 'obs' && header[h] != 'rev') { edit = '' }  // Apenas para leitura
+
+                    if (header[h] === 'rev') { edit = ' readonly ';  // Apenas para leitura
                     txt_div_modal += `<div class="form-group col-md">
                                           <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}  />
                                       </div>`;
-                    list_ids.push(`${sis}_${header[h]}`);
+                    list_ids.push(`${sis}_${header[h]}`);}
+
                 } else if (h == 14){
                     var edit = '';
                     if (!(list_init.includes(header[h]))) {  // Se o nome não está na lista de iniciais
@@ -375,20 +400,20 @@
                     txt_div_modal += `</div><div id="ln_04" class="row row-cols-5">
                                               <div class="form-group col-md">
                                                   <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                                  <input id="${sis}_${header[h]}" type="number" min="0" step="0.5"  class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                                  <input id="${sis}_${header[h]}"  onchange="translate_decimals('${sis}_${header[h]}', 1)"  class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
                                               </div>`;
 
                 } else if(iniciais.includes(header[h])) {
                     if (Object.keys(equipe).includes(header[h])){  // Se faz parte da equipe, deixa editar
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                              <input id="${sis}_${header[h]}" type="number" min="0" step="0.5"  class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                              <input id="${sis}_${header[h]}"  onchange="translate_decimals('${sis}_${header[h]}', 1)" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
                                           </div>`;
                         list_ids.push(`${sis}_${header[h]}`);
                     } else {
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                              <input id="${sis}_${header[h]}" type="number" min="0" step="0.5" class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
+                                              <input id="${sis}_${header[h]}"  class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
                                           </div>`;
                     }
                 }
@@ -426,26 +451,35 @@
                         // Acrescenta dois campos ao final da linha 3
             document.getElementById('ln_03').insertAdjacentHTML('beforeend',`<div class="form-group col-md">
                                                                                   <label>SUS</label>
-                                                                                  <input id="${sis}_sus" class="form-control" placeholder="${nw_data_sis['sus']}" />
+                                                                                  <input id="${sis}_sus" onchange="translate_decimals('${sis}_sus', 0)" class="form-control" placeholder="${nw_data_sis['sus']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>EXP</label>
-                                                                                  <input id="${sis}_exp" class="form-control" placeholder="${nw_data_sis['exp_flx']}" />
+                                                                                  <input id="${sis}_exp" onchange="translate_decimals('${sis}_exp', 0)" class="form-control" placeholder="${nw_data_sis['exp_flx']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>OPE</label>
-                                                                                  <input id="${sis}_ope" class="form-control" placeholder="${nw_data_sis['ope']}" />
+                                                                                  <input id="${sis}_ope" onchange="translate_decimals('${sis}_ope', 0)" class="form-control" placeholder="${nw_data_sis['ope']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Freq</label>
-                                                                                  <input id="${sis}_freq" class="form-control" placeholder="${nw_data_sis['freq']}" />
+                                                                                  <input id="${sis}_freq" onchange="translate_decimals('${sis}_freq', 1)" class="form-control" placeholder="${nw_data_sis['freq']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Link</label>
                                                                                   <input id="${sis}_link" class="form-control" placeholder="${nw_data_sis['link']}" />
                                                                               </div>`);
         }
+        function translate_decimals(id, decimal_places){
+                console.log((id));
+                const value = parseFloat(document.getElementById(id).value).toFixed(decimal_places)
+                if (isNaN(value)){
+                    document.getElementById(id).value=0;
+                }else{
+                    document.getElementById(id).value= value ;
+                }
 
+        }
         function atualiza_ajax(sis, ids){
             let idds = ids.split(',');
             var dict_per = {}; //
