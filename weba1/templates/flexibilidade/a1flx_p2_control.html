@@ -12,71 +12,68 @@
 {% endblock %}
 {% block main %}
 
-<style>
+    <style>
 
-    .tooltip {
-        position: relative;
-        display: inline-block;
-        border-bottom: 1px dotted black;
-    }
-  
-  .tooltip .tooltiptext {
-    visibility: hidden;
-    width: 120px;
-    background-color: black;
-    color: #fff;
-    text-align: center;
-    border-radius: 6px;
-    padding: 5px 0;
-  
-    /* Position the tooltip */
-    position: absolute;
-    z-index: 1;
-  }
-  
-  .tooltip:hover .tooltiptext {
-    visibility: visible;
-  }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted black;
+        }
+
+      .tooltip .tooltiptext {
+        visibility: hidden;
+        width: 120px;
+        background-color: black;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px 0;
+
+        /* Position the tooltip */
+        position: absolute;
+        z-index: 1;
+      }
+
+      .tooltip:hover .tooltiptext {
+        visibility: visible;
+      }
 
 
 
-  .ellipsis {
-        white-space: nowrap;
-        overflow: hidden;
-        display: block;
-    }
+      .ellipsis {
+            white-space: nowrap;
+            overflow: hidden;
+            display: block;
+        }
 
-    .ellipsis.multiline {
-            white-space: normal;
-    }
-    .violet{
-        background-color:#aa80ff;
-    }
-    .grey_blue{
-        background-color: #80aaff;
-    }
-    .yellow{
-        background-color: #ffff1a;
-    }
-    .orange{
-        background-color:#ffb84d;
-    }
-    .nude{
-        background-color: #ffcc99;
-    }
-    .red{
-        background-color:  #ff471a;
-    }
-    .green{
-        background-color:#5cd65c;
-    }
-    .blue{
-        background-color: #4d94ff;
-    }
-  </style>
-
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
+        .ellipsis.multiline {
+                white-space: normal;
+        }
+        .violet{
+            background-color:#aa80ff;
+        }
+        .grey_blue{
+            background-color: #80aaff;
+        }
+        .yellow{
+            background-color: #ffff1a;
+        }
+        .orange{
+            background-color:#ffb84d;
+        }
+        .nude{
+            background-color: #ffcc99;
+        }
+        .red{
+            background-color:  #ff471a;
+        }
+        .green{
+            background-color:#5cd65c;
+        }
+        .blue{
+            background-color: #4d94ff;
+        }
+    </style>
 
     <div class="row mb-4">
         <div class="col-lg-8 mx-auto text-center">
@@ -181,11 +178,6 @@
         let ordem = {{ ordem|safe }};
 
         let table_ctrl = $('#ctrl_dt').DataTable({
-            colReorder: true,
-            columnDefs: [{
-                targets: [0],
-                orderData: [0, 5]
-            }],
             "language": {
                 "lengthMenu": " Apresentar  _MENU_ linhas por página.",
                 "zeroRecords": "Não há registros",

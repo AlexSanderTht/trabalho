@@ -1105,7 +1105,8 @@ class DashBoardsFlex:
         list_revs = list(df.rev.value_counts(dropna=True, ascending=True).to_dict().keys())
         list_revs.sort()  # Coloca em ordem crescente as revisões
         h_ln_rev = [round(df[df.rev == r]['horas'].mean(), 2) for r in list_revs]
-        list_revs = [f'R{r}' for r in list_revs]  # Formata para apresentar no front end
+        # Formata para apresentar no front end
+        list_revs = [f'R{r}: {round(df[df.rev == r]["horas"].mean(), 2)}h' for r in list_revs]
 
         return {'mean': h_ln_rev, 'rev': list_revs}
 
@@ -1171,9 +1172,6 @@ class DashBoardsFlex:
 
         return {'ln_calc': dff['linhas_calculo'].sum(), 'ln_total': dff['linhas_totais'].sum(), 'h_geral': horas_g,
                 'h_linha': horas_ln, 'h_rev': horas_rev}
-
-
-
 
 
 class PigFlex:
