@@ -293,8 +293,7 @@ class A1FlexSisOs(View):
                                                 df['atividade_sistema'] == sis[4]].iterrows()
                                             if (sys[2] == sis[4] and sys[0] == sis[3])] for i, sis in
                      df[['Nome', 'Iniciais', 'horas', 'rev', 'atividade_sistema']].iterrows()}
-            col_horas = list(
-                zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
+            col_horas = list(zip(*[[sum([r[i] for r in horas[revs]]) for i in range(0, len(flex))] for revs in horas.keys()]))
 
             for p in range(len(flex)):
                 dff.insert(ix, flex[p], col_horas[p])
@@ -304,8 +303,8 @@ class A1FlexSisOs(View):
             for c in dff.columns.to_list()[6:10]:
                 dff[c] = [f'{d.day}/{d.month}/{d.year}' if not (isnull(d) and d != 0) else '' for d in dff[c]]
 
-            plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in
-                    dff.drop_duplicates().iterrows()]
+            dff = dff.drop_duplicates()
+            plan = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in dff.iterrows()]
             header = dff.columns.to_list()
             # plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
             dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
@@ -316,12 +315,12 @@ class A1FlexSisOs(View):
             header_pipe = df_pipe.columns.to_list()
 
             # Muda a ordem da tabela de flexibilidade
-            map = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
-                   'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'horas', 'conexao', 'obs', 'Nome',
-                   'Iniciais', 'rev', 'hyd', 'ope', 'sus', 'exp_flx', 'freq', 'notes', 'link', 'id_system_flex', 'status']
-            dff = dff.reindex(map, axis='columns')
-            tb_ctrl = [[r if not (isnull(r)) and r != 'NULL' else '' for r in row.to_list()] for i, row in
-                        dff.drop_duplicates().iterrows()]
+            mapa = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
+                    'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'conexao', 'obs', 'rev', 'hyd', eq_flex.items(),
+                    'sus', 'exp_flx', 'ope', 'freq', 'notes', 'link',
+                    'id_system_flex', 'status']
+            dff = dff.reindex(mapa, axis='columns')
+            tb_ctrl = [[r if not (isnull(r)) and r != 'NULL' else '' for r in rw.to_list()] for i, rw in dff.iterrows()]
 
         else:
             plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe, tb_ctrl = [], {}, [], [], [], {}, [], [], []
