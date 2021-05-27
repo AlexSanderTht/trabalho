@@ -316,17 +316,18 @@ class A1FlexSisOs(View):
 
             # Muda a ordem da tabela de flexibilidade
             mapa = ['atividade_sistema', 'linhas_totais', 'linhas_calculo', 'projeto', 'responsavel', 'retrabalho',
-                    'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4', 'conexao', 'obs', 'rev', 'hyd', eq_flex.items(),
-                    'sus', 'exp_flx', 'ope', 'freq', 'notes', 'link',
-                    'id_system_flex', 'status']
+                    'liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4']
+            [mapa.append(inicial) for inicial in eq_flex.keys()]  # Acrescenta a equipe de flexibilidade à lista
+            [mapa.append(item) for item in ['conexao', 'obs', 'rev', 'hyd', 'ope', 'sus', 'exp_flx', 'freq', 'notes',
+                                            'link', 'id_system_flex', 'status']]
             dff = dff.reindex(mapa, axis='columns')
             tb_ctrl = [[r if not (isnull(r)) and r != 'NULL' else '' for r in rw.to_list()] for i, rw in dff.iterrows()]
 
         else:
-            plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe, tb_ctrl = [], {}, [], [], [], {}, [], [], []
+            plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe, tb_ctrl, mapa = [], {}, [], [], [], {}, [], [], [], []
 
         env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
-                       'logins': logins, 'plan_pipe': plan_pipe, 'h_pipe': header_pipe, 'tb_ctrl': tb_ctrl}
+                       'logins': logins, 'plan_pipe': plan_pipe, 'h_pipe': header_pipe, 'tb_ctrl': tb_ctrl, 'h_nw': mapa}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
 
