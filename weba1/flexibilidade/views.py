@@ -529,6 +529,22 @@ class A1FlexPesquisarSistemas(View):
         return render(request, 'flexibilidade/a1flx_p3_pesquisar_sistema.html', context=InfoImpDict)
 
 
+class A1FlexControleSistemas(View):
+
+    @verify_user(tool='A1FlexCtrl')
+    def get(self, request):
+        # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
+        acesso = request.session['user_info']['A1FlexCtrl']
+        if acesso < 3:
+            list_os = [TbServiceOrder.objects.get(tb_so_id=dict_os['tb_sf_id_so']).tb_so_num for dict_os in
+                       TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
+            return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
+        else:
+            return render(request, 'error.html')
+
+    def post(self, request):
+        return True
+
 class A1FlexPesquisarLinhas(View):
     @verify_user(tool='A1FlexPesquisarLinhas')
     def get(self, request):
