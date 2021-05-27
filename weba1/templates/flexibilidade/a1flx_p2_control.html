@@ -81,7 +81,7 @@
         </div>
     </div>
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; min-width: 140px;">
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden;">
       <table id = "ctrl_dt" class="table table-striped table-bordered table-responsive text-nowrap table-sm ctrl_dt"><!--table-responsive text-nowrap-->
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
@@ -101,7 +101,7 @@
                           {% for dt in rw %}
                               <td style="text-align:center; vertical-align: middle; min-width: 80px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center; height: 35px; margin: 0px; padding: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{ rw|id_rev }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center; height: 35px; margin: 0px; padding: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -162,8 +162,8 @@
     <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
 
-    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
     
     <script> 
 
