@@ -310,7 +310,7 @@ class A1FlexSisOs(View):
             dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
 
             df_pipe = Flexibilidade(num_os).get_list_pipe()
-            df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
+            df_pipe = df_pipe.drop(['sys_flex', 'rev', 'time_update'], axis=1)
             plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
             h_pipe = df_pipe.columns.to_list()
 
