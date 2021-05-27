@@ -89,8 +89,8 @@
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
               <tr id = "header">
-                  {% if header %}
-                      {% for h in header %}
+                  {% if h_nw %}
+                      {% for h in h_nw %}
                           <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
@@ -98,8 +98,8 @@
               </tr>
           </thead>
           <tbody id = "dados">
-              {% if sis %}
-                  {% for rw in sis %}
+              {% if tb_ctrl %}
+                  {% for rw in tb_ctrl %}
                       <tr>
                           {% for dt in rw %}
                               <td style="text-align:center; vertical-align: middle; min-width: 80px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
@@ -111,8 +111,8 @@
           </tbody>
           <tfoot class="thead-light">
               <tr id = "footer">
-                  {% if header %}
-                      {% for h in header %}
+                  {% if h_nw %}
+                      {% for h in h_nw %}
                           <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center">Editar</th>
