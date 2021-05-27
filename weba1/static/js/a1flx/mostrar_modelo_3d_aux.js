@@ -1842,7 +1842,7 @@ var DataReturn = []
             DataReturn.push(Sist);
 
         })
-        // console.log(RestraintsTemp);
+
 
     };
     request.send();
