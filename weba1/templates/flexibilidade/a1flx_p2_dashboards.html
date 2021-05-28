@@ -30,6 +30,45 @@
     </div>
     <!-- End -->
 
+    <style>
+        .tooltip {
+          position: relative;
+          display: inline-block;
+          border-bottom: 1px dotted black;
+        }
+
+        .tooltip .tooltiptext {
+          visibility: hidden;
+          width: 120px;
+          background-color: black;
+          color: #fff;
+          text-align: center;
+          border-radius: 6px;
+          padding: 5px 0;
+
+          /* Position the tooltip */
+          position: absolute;
+          z-index: 1;
+        }
+
+        .tooltip:hover .tooltiptext {
+          visibility: visible;
+        }
+
+
+        .ellipsis {
+              white-space: nowrap;
+              overflow: hidden;
+              display: block;
+      }
+
+      .ellipsis.multiline {
+              white-space: normal;
+      }
+
+    </style>
+
+
     <div class="row"  >
        <div class="col-lg-10 mx-auto " >
             <div id="nav-tab-card" class="tab-pane fade show active col-12">
@@ -207,7 +246,35 @@
                             <div >
                                 <div class="title-wrap">
                                     <h3 class="title-3">Status X Semana</h3>
+                                    <!--
+                                    <div class="chart-info-wrap">
+                                        <div class="chart-note mr-0">
+                                            <span class="webkit-dot dot--red"></span>
+                                            <span>F0</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--orange"></span>
+                                            <span>F1</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--green"></span>
+                                            <span>F2</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--yellow"></span>
+                                            <span>F3</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--blue"></span>
+                                            <span>F4</span>
+                                        </div>
+                                        <div class="chart-note mr-0">
+                                            <span class="dot dot--magenta"></span>
+                                            <span>F1 Revisão</span>
+                                        </div>
+                                    </div> -->
                                 </div>
+
                                 <div class="chart-wrap">
                                     <canvas id="graph_av"></canvas>
                                 </div>
@@ -280,10 +347,11 @@
     </div>
     <br>
     <br>
-
+    
+    
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
 
     <script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
