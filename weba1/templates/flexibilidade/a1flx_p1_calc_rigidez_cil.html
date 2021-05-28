@@ -26,7 +26,7 @@
   <!-- Titulo -->
   <div class="row mb-4">
     <div class="col-lg-8 mx-auto text-center">
-      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez</h1>
+      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez Cilíndrica</h1>
     </div>
   </div>
   <!-- fim -->
@@ -116,20 +116,18 @@
                     <div class="col-8">
                       <div class="row">
                         <div class="form-group marcador col-12">
-                          <div class="col-sm-4">
-                            <div class="form-group col-12 p-0" >
-                              <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                              <img src="{% static 'a1_flex_images\a1_rig_dia_img.png' %}" style="width: 25vw ; margin-top: 30px; margin-left: 60px;">
-                            </div> 
-                          </div>
-                        <div>
+                          <div class="form-group col-12 p-0 w-100 h-100 ml-auto row justify-content-md-center" >
+                            <!-- Carregar os estaticos com load static puxa a referência da pasta -->
+                            <img src="{% static 'a1_flex_images\a1_rig_dia_img.png' %}">
+                          </div> 
+                          
+                        <div> 
+                      </div>
+                      <div class=" row justify-content-md-center">
+                        <button onclick="env_rig_cil_ajax()" type="button" class="btncalc efeito efeito-1">Calcular </button>
+                        <br>
                       </div>
                     </div>
-                   
-                    <div class="btncalc"  style="margin-left: 430px;">
-                      <button onclick="env_rig_cil_ajax()" type="button" class="efeito efeito-1" style="margin-left: 70%;">Calcular </button>
-                      <br>
-                    </div> 
 
                     <!-- Modal -->
                     <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -176,12 +174,12 @@
                                    <div class="col-8">
                                      <div class="row">
                                         <div class="form-group marcador col-12">
-                                          <div class="col-sm-4">
-                                            <div class="form-group col-12 p-0" >
+
+                                            <div class="form-group col-12 p-0 w-auto h-auto" >
                                               <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}" style="width: 18vw ; margin-left: 40px;">
+                                              <img src="{% static 'a1_flex_images\a1_rig_cil_img1.png' %}">
                                             </div> 
-                                          </div>
+
                                         </div>
                                       </div>
                                     </div>
