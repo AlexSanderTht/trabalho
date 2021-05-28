@@ -86,7 +86,7 @@
               <tr id = "header">
                   {% if ordem %}
                       {% for h in ordem %}
-                          <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
+                          <th scope="col" style="text-align: center; min-width: 50px;" >{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
                   {% endif %}
@@ -97,7 +97,7 @@
                   {% for rw in sis_fl %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; vertical-align: middle; min-width: 80px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                              <td style="text-align:center; vertical-align: middle; min-width: 50px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
                           <td scope="col"><button id="{{ rw|id_rev }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center; height: 25px; margin: 0px; padding: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
@@ -136,7 +136,7 @@
                   {% for rw in plan_pipe %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 80px; max-width:35vw;" title="{{dt}}">{{dt|limit_string}}</td>
                           {% endfor %}
                       </tr>
                   {% endfor %}
