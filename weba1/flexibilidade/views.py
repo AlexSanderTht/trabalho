@@ -25,6 +25,7 @@ from flexibilidade.a1flex_a1vao import A1Vao
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
+
 import pandas as pd
 NaT = pd.NaT
 
@@ -536,14 +537,20 @@ class A1FlexControleSistemas(View):
         # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
         acesso = request.session['user_info']['A1FlexCtrl']
         if acesso < 3:
-            list_os = [TbServiceOrder.objects.get(tb_so_id=dict_os['tb_sf_id_so']).tb_so_num for dict_os in
-                       TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
+            list_obj_os = TbServiceOrder.objects.filter()
+            list_os = [os.tb_so_num for os in list_obj_os]
             return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
         else:
             return render(request, 'error.html')
 
     def post(self, request):
-        return True
+        return render(request, 'flexibilidade/a1flx_p2_insere_sistema.html')
+
+    @staticmethod
+    def insert_archive(request):
+        path = upload([file for key, file in request.FILES.items()])
+        return render(request, 'error.html')
+
 
 class A1FlexPesquisarLinhas(View):
     @verify_user(tool='A1FlexPesquisarLinhas')
@@ -564,8 +571,8 @@ class A1FlexDetalhesSistema(View):
         infoImp.os = OS
         infoImp.sistema = Sistema
         infoImp.revisão = Rev
-        Sistema = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Rev)[0];
-        IbelDatas = IbelData.objects.filter(ddsid=Sistema);
+        Sistema = Infoimports.objects.filter(os=OS, sistema=Sistema, revisão=Rev)[0]
+        IbelDatas = IbelData.objects.filter(ddsid=Sistema)
         Linhas = [x.line_no for x in IbelDatas if x.rigid_ptr == 0]
         LinhasUnico = sorted(list(dict.fromkeys(Linhas)))
         InputCtrl = InputControl.objects.filter(ddsid=Sistema)[0]

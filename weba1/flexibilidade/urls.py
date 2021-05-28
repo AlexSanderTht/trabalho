@@ -67,6 +67,7 @@ urlpatterns = [
     #path('s/', avanca_status, name='avancar_status'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('controle/', A1FlexControleSistemas.as_view(), name='controle_sistemas'),
+    path('controle/insert', A1FlexControleSistemas.insert_archive, name='controle_sistemas'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
     path('PesquisarLinhas/', A1FlexPesquisarLinhas.as_view(), name='PesquisarLinhas'),
