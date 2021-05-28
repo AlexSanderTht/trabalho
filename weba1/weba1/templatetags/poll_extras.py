@@ -63,7 +63,7 @@ def id_rev(value):
     """
     Retira underlines das strings recebidas, além de deixar a primeira letra maiúscula
     """
-    return f'{value[0]}_{value[12]}'
+    return f'{value[0]}_{int(value[-10])}'
 
 
 @register.simple_tag(name='query')
