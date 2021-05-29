@@ -282,7 +282,7 @@ class A1FlexSisOs(View):
 
     @verify_user(tool='A1FlexCtrl')
     def post(self, request):
-        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        num_os = request.POST.get('os')  # Unico item recebido da tela get
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
         df_uid = Flexibilidade(num_os).get_list_person_flex()
         all_login = Flexibilidade(num_os).get_list_person_flex(True)
@@ -344,7 +344,7 @@ class A1FlexEditar(View):
     @verify_user(tool='A1FlexEditar')
     def post(self, request):
         flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
-        num_os = int(loads(request.POST.get('dict_edit_flx'))['num_os'])  # Unico item recebido da tela get
+        num_os = loads(request.POST.get('dict_edit_flx'))['num_os']  # Unico item recebido da tela get
         Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
 
         return HttpResponse('Atualizado com Sucesso!')
@@ -544,11 +544,19 @@ class A1FlexControleSistemas(View):
             return render(request, 'error.html')
 
     def post(self, request):
+        request.session['num_os'] = request.POST.get('os')
         return render(request, 'flexibilidade/a1flx_p2_insere_sistema.html')
 
     @staticmethod
     def insert_archive(request):
         path = upload([file for key, file in request.FILES.items()])
+        num_os = request.session['num_os']
+        if num_os:
+            flex = Flexibilidade(num_os)
+            flex.import_system(path)
+            flex.import_lines(path)
+            flex.insert_first_hour()
+
         return render(request, 'error.html')
 
 

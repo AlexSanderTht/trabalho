@@ -96,7 +96,7 @@ class Flexibilidade:
         # Colunas para tb_system_flex e tb_work_system_flex
         system_flex_dict = {'B': 'tb_sf_name', 'A': 'tb_sf_id_so', 'P': 'tb_sf_rev'}
         work_system_flex_dict = {'X': 'tb_wsf_id_sf', 'N': 'tb_wsf_conn_sf', 'C': 'tb_wsf_total_lines',
-                                 'D': 'tb_wsf_calc_lines', 'E': 'tb_wsf_project', 'F': 'tb_wsf_resp_analyze',
+                                 'D': 'tb_wsf_calc_lines', 'E': 'tb_wsf_id_per_request', 'F': 'tb_wsf_id_per_resp_analyze',
                                  'O': 'tb_wsf_observ', 'H': 'tb_wsf_rework', 'Q': 'tb_wsf_hyd', 'R': 'tb_wsf_sus',
                                  'S': 'tb_wsf_exp', 'U': 'tb_wsf_freq_1', 'T': 'tb_wsf_ope', 'V': 'tb_wsf_notes',
                                  'W': 'tb_wsf_link'}
@@ -135,6 +135,8 @@ class Flexibilidade:
         # Cadastra work_system_flex
         unique_keys = ['tb_wsf_id_sf']
         default_keys = [x for x in work_system_flex_dict.values() if x not in unique_keys]
+        df['tb_wsf_id_per_request'] = [None for x in df['tb_wsf_id_per_request']]
+        df['tb_wsf_id_per_resp_analyze'] = [None for x in df['tb_wsf_id_per_resp_analyze']]
         objs = [TbWorkSystemFlex.objects.update_or_create(defaults=row[default_keys].to_dict(), **row[unique_keys])[0]
                 for index, row in df[work_system_flex_dict.values()].iterrows()]
         df['tb_wsf_id'] = objs
@@ -326,7 +328,7 @@ class Flexibilidade:
             on sft.tb_sft_id_sf = sf.tb_sf_id left join tb_status as st on st.tb_st_id = sft.tb_sft_id_st
             where st.tb_st_work_status = 'Tubulação ajustada (F4)') AS F4
             ON F4.id_sf_f4 = sf.tb_sf_id
-            WHERE so.tb_so_num = {self.os_num} order by sf.tb_sf_name;
+            WHERE so.tb_so_num = '{self.os_num}' order by sf.tb_sf_name;
         """
         q = Query()
         df = q.select_all(query, data_frame=True)
@@ -561,6 +563,19 @@ class Flexibilidade:
         else:
             hour_per = TbHourPersonFlex(tb_hpf_id_sf=sys_flex, tb_hpf_id_per=per, tb_hpf_hour=hour)
         hour_per.save()
+
+    def insert_first_hour(self):
+        """
+        Insere horas das pessoas que inicialmente poderão inserir horas no projeto.
+        sem essa função após a primeira inserção dos sistemas no banco não haverá pessoas para se atribuirem hora
+        @return: sem retorno
+        """
+        list_per_flex = TbToolAccess.objects.filter(tb_to_ac_id_tool__tb_tool_name='A1FlexSis', tb_to_ac_id_acc=2).values(
+            'tb_to_ac_id_per__tb_per_id_ldap')
+        first_sys_flex = TbSystemFlex.objects.filter(tb_sf_id_so=self.os_id)[0]
+
+        for i in list_per_flex:
+            self.insert_hour_per(first_sys_flex, i['tb_to_ac_id_per__tb_per_id_ldap'], 0.1)
 
 
 class SysFlexCtrl:
