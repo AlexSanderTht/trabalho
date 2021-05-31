@@ -58,6 +58,7 @@ def a1_flex_vao_rep(requests):
 
     return JsonResponse({'dt': result, 'resposta': resposta})
 
+
 def a1_flex_vao_rep_L(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
 
@@ -86,9 +87,6 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
 
     @verify_user(tool='A1FlexLira')
     def get(self, requests):
-        user_info = requests.session['user_info']
-        # if user_info[2] in ('sea', 'gestores', 'flex'):
-
         return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
 
 
@@ -105,16 +103,10 @@ def a1_flex_lira_rep(requests):
     return JsonResponse(dados)
 
 
-    # return JsonResponse({'coef_term': f'{round(0.5, 5)} mm/(m.°C)', 'dil_term': f'{round(2, 2)} mm', 'comp_lira':
-    #             f'{100} mm', 'react_term': f'{round(15, 2)} kgf', 'vao_sup': f'{10}', 'n_sup':
-    #             f'{4}', 'n_apoios': f'{4}', 'peso_ap': f'{round(500/9.76, 2)} kgf',
-    #             'carga_anc': f'{round(300/9.76, 2)} kgf', 'carga_lateral_anc': f'{round(200, 1)} kgf'})
-
-
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
+        return render(requests, 'error.html')
 
         return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -126,7 +118,7 @@ class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
 class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
+        return render(requests, 'error.html')
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -147,6 +139,7 @@ def a1_flex_rig_cil_rep(requests):
 
     return JsonResponse(dados)
 
+
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
@@ -159,6 +152,7 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def post(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
+
 
 def a1_flex_rig_esf_rep(requests):
 
@@ -173,6 +167,7 @@ def a1_flex_rig_esf_rep(requests):
 
     return JsonResponse(dados)
 
+
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
     def __init__(self):
@@ -186,6 +181,7 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
         return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
+
 
 def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
     temp_ambiente = float(requests.GET.get('temp_amb'))  # Recebe a temperatura ambiente inserida pelo usuário
@@ -211,6 +207,7 @@ class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+
 def a1_flex_sup_rep(requests):
     """
     Recebe os dados do front-end, processa e modifica o modal com o relatório gerado.
@@ -222,6 +219,7 @@ def a1_flex_sup_rep(requests):
     dados = A1SupFlex(elast, comp, perf, tag).calc_sup_flex()
 
     return JsonResponse({'dt': dados})
+
 
 class A1FlexVaso(View):
 
