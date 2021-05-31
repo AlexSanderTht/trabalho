@@ -175,9 +175,8 @@
         let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
         let login = {{ logins|safe }};
         var nw_data_sis = {};
-        let num_os = {{ os|safe }};
+        let num_os = {{ os }};
         let dict_sis = {{ dict_sis|safe }};
-        console.log(os);
         let table = $('#mydatatable').DataTable(
         {
         "language": {
@@ -271,8 +270,6 @@
 
         function cria_modal(idd){
             let sis = idd.split('_');
-
-
             let data_sis = dict_sis[''+sis[0]+'_'+sis[1]+''];
             var list_ids = [];
             var txt_div_modal = '';
@@ -297,11 +294,11 @@
                                   <div class="modal-body">
                                       <div class="form-row">
                                         <div id="divCheckbox" style="display: none;">
-                                          <input type="integer" name="os" class="form-control" value="{{ os }}" />
+                                          <input type="integer" name="os" class="form-control" value="${num_os}" />
                                         </div>
                                         <div>
                                           <h2>
-                                            OS{{os}}, Sistema: ${sis[0]} e Revisão: ${sis[1]}
+                                            OS ${num_os}, Sistema: ${sis[0]} e Revisão: ${sis[1]}
                                           </h2>
                                         </div>
                                       </div>
