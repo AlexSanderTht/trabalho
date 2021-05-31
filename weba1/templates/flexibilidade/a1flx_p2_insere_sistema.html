@@ -43,26 +43,22 @@
     </div>
     <div class="row">
         <div style="width: 80vw">
-            <center>
             <form action="/app/flexibilidade/controle/insert" id="form" method="GET" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
                 {% csrf_token %}
                 <div class="fallback" >
                 </div>
             </form>
-            </center>'''
         </div>
     </div>
     <br>
     <div class="row">
         <div class="col-lg-7 mx-auto" >
-            <div class="bg-white rounded-lg shadow-sm p-5" style="height: 320px">
+            <div class="bg-white rounded-lg shadow-sm p-5" style="height: 120px">
                 <div class="tab-content">
                     <div id="nav-tab-card" class="tab-pane fade show active">
-
                         <div style="margin-left: 0px; margin-right: 0px" ><!-- barra de progresso -->
                                 <button type="button" onclick="dropzone_trigger()" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Iniciar </button>
                         </div><!-- barra de progresso -->
-
                     </div>
                 </div>
             </div>
