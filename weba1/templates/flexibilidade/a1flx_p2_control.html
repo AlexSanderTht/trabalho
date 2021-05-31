@@ -99,10 +99,10 @@
               {% if sis %}
                   {% for rw in sis %}
                       <tr>
-                          {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                          {% for i, dt in rw %}
+                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:1}}_{{header|generate_id:i}}" style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:1}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -176,7 +176,7 @@
         let login = {{ logins|safe }};
         var nw_data_sis = {};
         let num_os = {{ os }};
-
+        console.log(os);
         let table = $('#mydatatable').DataTable(
         {
         "language": {
@@ -269,13 +269,17 @@
         }
 
         function cria_modal(idd){
-            let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','') + '_' + idd.split(',')[12].replace("'","").replace("'","").replace('[','').replace(' ','');
+            let sis = idd.split('_');
             let dict_sis = {{ dict_sis|safe }};
+            let header = {{ header|safe }}
             let data_sis = dict_sis[sis];
             var list_ids = [];
             var txt_div_modal = '';
+            var read_only = '';
             nw_data_sis = {}; // Reseta a variável
             var btn_avanco = '';
+            console.log(sis);
+            console.log(header);
             for (h in header){
                 nw_data_sis[header[h]] = data_sis[h];
             }
@@ -297,7 +301,7 @@
                                         </div>
                                         <div>
                                           <h2>
-                                            OS{{os}}, Sistema: ${sis.split('_')[0]} e Revisão: ${data_sis[12]}
+                                            OS{{os}}, Sistema: ${sis[0]} e Revisão: ${sis[1]}
                                           </h2>
                                         </div>
                                       </div>
@@ -306,9 +310,17 @@
             txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
             for (h in header) { // Recebe os quatro primeiros elementos
                 if (h < 5){  // Primeira linha do formulario
+                    if(parseInt(h) === 0 || parseInt(h) === 1 || parseInt(h) === 3){
+                        read_only = ' readonly';
+                    }
+                    else {
+                        read_only = '';
+                    }
+
+
                     txt_div_modal += `<div class="form-group col-md">
                                           <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${read_only}/>
                                       </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
@@ -353,12 +365,24 @@
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h > 10 && h < 14){
                     var edit = 'readonly';
-                    if (header[h] != 'obs' && header[h] != 'rev') { edit = '' }  // Apenas para leitura
-                    txt_div_modal += `<div class="form-group col-md">
-                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
-                                      </div>`;
-                    list_ids.push(`${sis}_${header[h]}`);
+                    if (header[h] === 'rev'){ edit = 'readonly'; }  // Apenas para leitura
+                    else{
+                        edit = '';
+                    }
+                    if(header[h] === 'obs'){}
+                    else if(header[h] === 'hyd') {
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit} onchange="translate_decimals('${sis}_${header[h]}',0)"/>
+                                          </div>`;
+                        list_ids.push(`${sis}_${header[h]}`);
+                    }else{
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                          </div>`;
+                        list_ids.push(`${sis}_${header[h]}`);
+                    }
                 } else if (h == 14){
                     var edit = '';
                     if (!(list_init.includes(header[h]))) {  // Se o nome não está na lista de iniciais
@@ -420,34 +444,44 @@
                         // Acrescenta dois campos ao final da linha 3
             document.getElementById('ln_03').insertAdjacentHTML('beforeend',`<div class="form-group col-md">
                                                                                   <label>SUS</label>
-                                                                                  <input id="${sis}_sus" class="form-control" placeholder="${nw_data_sis['sus']}" />
+                                                                                  <input id="${sis}_sus" class="form-control" onchange="translate_decimals('${sis}_sus', 0)" placeholder="${nw_data_sis['sus']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>EXP</label>
-                                                                                  <input id="${sis}_exp" class="form-control" placeholder="${nw_data_sis['exp_flx']}" />
+                                                                                  <input id="${sis}_exp" class="form-control" onchange="translate_decimals('${sis}_exp', 0)" placeholder="${nw_data_sis['exp_flx']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>OPE</label>
-                                                                                  <input id="${sis}_ope" class="form-control" placeholder="${nw_data_sis['ope']}" />
+                                                                                  <input id="${sis}_ope" class="form-control" onchange="translate_decimals('${sis}_ope', 0)" placeholder="${nw_data_sis['ope']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Freq</label>
-                                                                                  <input id="${sis}_freq" class="form-control" placeholder="${nw_data_sis['freq']}" />
+                                                                                  <input id="${sis}_freq" class="form-control" onchange="translate_decimals('${sis}_freq', 1)" placeholder="${nw_data_sis['freq']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Link</label>
-                                                                                  <input id="${sis}_link" class="form-control" placeholder="${nw_data_sis['link']}" />
+                                                                                  <input id="${sis}_link" class="form-control" onchange="translate_decimals('${sis}_link', 0)" placeholder="${nw_data_sis['link']}" />
                                                                               </div>`);
         }
+        function translate_decimals(id, decimal_places){
+                console.log((id));
+                const value = parseFloat(document.getElementById(id).value).toFixed(decimal_places)
+                if (isNaN(value)){
+                    document.getElementById(id).value=0;
+                }else{
+                    document.getElementById(id).value=(value).toString().replace('.',',') ;
+                }
 
+        }
         function atualiza_ajax(sis, ids){
+
             let idds = ids.split(',');
             var dict_per = {}; //
             var dict_ajax = {};
 
             for (ix in idds){
                 let key = idds[ix].replace(`${sis}_`,'');  // Chave do docionário com replace do id
-
+                console.log(key);
                 if (!(list_n_edit.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
                     if (document.getElementById(idds[ix]).value != '' && !(list_init.includes(key)) && key != 'responsavel') {  // Verifica se há um valor naquele ID e se não é um nome
                         if (list_init.includes(document.getElementById(idds[ix]).value)) {  // Se está na lista de iniciais, troca pelo login
@@ -478,9 +512,10 @@
                     }
                 }
             }
-
+            console.log(dict_ajax);
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
             dict_ajax['per_horas'] = dict_per;
+            console.log(num_os);
             $.ajax({
                 type: "POST",
                 url: "editar/",

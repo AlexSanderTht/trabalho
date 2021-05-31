@@ -283,6 +283,7 @@ class A1FlexSisOs(View):
     @verify_user(tool='A1FlexCtrl')
     def post(self, request):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
+        request.session['num_os'] = num_os
         df = Flexibilidade(num_os).get_dataframe()  # Recebe um dataframe de flexibilidade
         df_uid = Flexibilidade(num_os).get_list_person_flex()
         all_login = Flexibilidade(num_os).get_list_person_flex(True)
@@ -318,6 +319,9 @@ class A1FlexSisOs(View):
             header = dff.columns.to_list()
             # plan.reverse()  # Reverte a ordem para o usuário visualizar itens mais recentes no topo da tabela
             dict_sis = {f'{pl[0]}_{pl[header.index("rev")]}': pl for pl in plan}
+            plan2 = list()
+            for i in plan:
+                plan2.append(tuple(enumerate(i)))
 
             df_pipe = Flexibilidade(num_os).get_list_pipe()
             df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
@@ -325,9 +329,9 @@ class A1FlexSisOs(View):
             header_pipe = df_pipe.columns.to_list()
 
         else:
-            plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe = [], {}, [], [], [], {}, [], []
+            plan, dict_sis, header, eq_flex, flex, logins, plan_pipe, header_pipe, plan2 = [], {}, [], [], [], {}, [], [], []
 
-        env_control = {'sis': plan, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
+        env_control = {'sis': plan2, 'os': num_os, 'dict_sis': dict_sis, 'header': header, 'eq': eq_flex, 'mo': flex,
                        'logins': logins, 'plan_pipe': plan_pipe, 'h_pipe': header_pipe}
 
         return render(request, 'flexibilidade/a1flx_p2_control.html', env_control)
@@ -344,7 +348,7 @@ class A1FlexEditar(View):
     @verify_user(tool='A1FlexEditar')
     def post(self, request):
         flx_edit = loads(request.POST.get('dict_edit_flx'))['dict_flx']
-        num_os = loads(request.POST.get('dict_edit_flx'))['num_os']  # Unico item recebido da tela get
+        num_os = request.session['num_os']  # Unico item recebido da tela get
         Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
 
         return HttpResponse('Atualizado com Sucesso!')
