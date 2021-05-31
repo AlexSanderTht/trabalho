@@ -112,7 +112,7 @@ def a1_flex_lira_rep(requests):
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'error.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
