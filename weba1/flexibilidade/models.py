@@ -1451,13 +1451,7 @@ class SuportePrimario(models.Model):
     P8Label = models.CharField(db_column='tb_spflx_p8lbl', blank=True, null=True, max_length=45)
     P9Label = models.CharField(db_column='tb_spflx_p9lbl', blank=True, null=True, max_length=45)
     P10Label = models.CharField(db_column='tb_spflx_p10lbl', blank=True, null=True, max_length=45)
-    Imagem = models.CharField(db_column='tb_spflx_img', blank=True, null=True, max_length=45)
-    Area = models.CharField(db_column='tb_spflx_area', blank=True, null=True, max_length=45)
-    Comentario = models.TextField(db_column='tb_spflx_coment', blank=True, null=True)
-    Observacao = models.TextField(db_column='tb_spflx_obs', blank=True, null=True)
-    Responsavel = models.CharField(db_column='tb_spflx_resp', blank=True, null=True, max_length=45)
-    DataAtendido = models.DateField(db_column='tb_spflx_atend', blank=True, null=True)
-    Prioridade = models.ForeignKey(PrioridadeSuportePrim, models.DO_NOTHING, db_column='tb_inf_sp_id_prior', blank=True, null=True)  # Field name made lowercase.
+   
     class Meta:
         app_label = 'flexibilidade'
         managed = True
@@ -1480,6 +1474,17 @@ class InfoSuportePrimario(models.Model):
     P8Val = models.FloatField(db_column='tb_inf_sp_p8val', blank=True, null=True)
     P9Val = models.FloatField(db_column='tb_inf_sp_p9val', blank=True, null=True)
     P10Val = models.FloatField(db_column='tb_inf_sp_p10val', blank=True, null=True)
+    Imagem = models.CharField(db_column='tb_inf_sp_img', blank=True, null=True, max_length=45)
+    Area = models.CharField(db_column='tb_inf_sp_area', blank=True, null=True, max_length=45)
+    Comentario = models.TextField(db_column='tb_inf_sp_coment', blank=True, null=True)
+    Observacao = models.TextField(db_column='tb_inf_sp_obs', blank=True, null=True)
+    Responsavel = models.CharField(db_column='tb_inf_sp_resp', blank=True, null=True, max_length=45)
+    DataAtendido = models.DateField(db_column='tb_inf_sp_atend', blank=True, null=True)
+    Prioridade = models.ForeignKey(PrioridadeSuportePrim, models.DO_NOTHING, db_column='tb_inf_sp_id_prior', blank=True, null=True)
+    Diametro = models.FloatField(db_column='tb_inf_sp_diam', blank=True, null=True)
+    Linha = models.CharField(db_column='tb_inf_sp_linha', blank=True, null=True, max_length=100)
+    Material = models.CharField(db_column='tb_inf_sp_mat', blank=True, null=True, max_length=100)
+    Nome = models.CharField(db_column='tb_inf_sp_nome', blank=True, null=True, max_length=100)
     class Meta:
         app_label = 'flexibilidade'
         managed = True

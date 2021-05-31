@@ -113,3 +113,8 @@ class EsforcosAdmissiveisSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbAdmissiveismaximossuporte
         fields = "__all__"
+
+class InfoSuporteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InfoSuportePrimario
+        fields = "__all__"

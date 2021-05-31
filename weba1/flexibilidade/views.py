@@ -6,7 +6,7 @@ from .a1flex_a1rigidez import A1FlexRigCil
 from .a1flex_a1rigidez import A1FlexRigEsf
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse, JsonResponse
-from .forms import UploadForm
+from .forms import UploadForm, FormInfoSuportes
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
 from a1hub.models import TbServiceOrder
@@ -26,6 +26,7 @@ from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
 import pandas as pd
+import json
 NaT = pd.NaT
 
 
@@ -696,4 +697,16 @@ class A1FlexUploadModelo(View):
 class DefinicaoSuportes(View):
     @verify_user(tool='A1FlexUploadModelo')
     def get(self, request):
+        forms = FormInfoSuportes()
         return render(request, 'flexibilidade/a1flx_p3_definicao_suportes.html')
+
+    def post(self, request):
+        if request.POST.get('TextoNumero'):
+            TextoNumero = request.POST.get('TextoNumero')
+            ID = request.POST.get('IdInfoSuporte')
+            InfoSup = InfoSuportePrimario.objects.filter(id=ID).first()
+            InfoSup.Imagem = TextoNumero;
+            InfoSup.save()
+            response_data = {}
+            response_data['result'] = 'Post com Sucesso!'
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
