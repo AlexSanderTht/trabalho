@@ -89,7 +89,7 @@
               <tr id = "header">
                   {% if header %}
                       {% for h in header %}
-                          <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
+                          <th scope="col"  style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
                   {% endif %}
@@ -100,7 +100,7 @@
                   {% for rw in sis %}
                       <tr>
                           {% for i, dt in rw %}
-                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:12}}_{{header|generate_id:i}}" style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:12}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
                           <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:12}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
@@ -139,7 +139,7 @@
                   {% for rw in plan_pipe %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 80px; max-width:35vw; vertical-align: center;" class="align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
                       </tr>
                   {% endfor %}
@@ -175,7 +175,7 @@
         let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
         let login = {{ logins|safe }};
         var nw_data_sis = {};
-        let num_os = {{ os }};
+        let num_os = {{ os|safe }};
         let dict_sis = {{ dict_sis|safe }};
         console.log(os);
         let table = $('#mydatatable').DataTable(
@@ -373,7 +373,7 @@
                     else if(header[h] === 'hyd') {
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                              <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit} onchange="translate_decimals('${sis}_${header[h]}',0)"/>
+                                              <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit} onchange="translate_decimals('${sis[0]}_${sis[1]}_${header[h]}_editar',0)"/>
                                           </div>`;
                         list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
                     }else{
@@ -415,7 +415,7 @@
 
             // Acrescenta mais ids na lista de ids para receber os dados posteriormente
             list_ids.push(`${sis[0]}_${sis[1]}_sus_editar`);
-            list_ids.push(`${sis[0]}_${sis[1]}_exp_editar`);
+            list_ids.push(`${sis[0]}_${sis[1]}_exp_flx_editar`);
             list_ids.push(`${sis[0]}_${sis[1]}_ope_editar`);
             list_ids.push(`${sis[0]}_${sis[1]}_freq_editar`);
             list_ids.push(`${sis[0]}_${sis[1]}_link_editar`);
@@ -449,7 +449,7 @@
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>EXP</label>
-                                                                                  <input id="${sis[0]}_${sis[1]}_exp_editar" class="form-control" onchange="translate_decimals('${sis[0]}_${sis[1]}_exp_editar', 0)" placeholder="${nw_data_sis['exp_flx']}" />
+                                                                                  <input id="${sis[0]}_${sis[1]}_exp_flx_editar" class="form-control" onchange="translate_decimals('${sis[0]}_${sis[1]}_exp_flx_editar', 0)" placeholder="${nw_data_sis['exp_flx']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>OPE</label>
@@ -461,7 +461,7 @@
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Link</label>
-                                                                                  <input id="${sis[0]}_${sis[1]}_link_editar" class="form-control" onchange="translate_decimals('${sis[0]}_${sis[1]}_link_editar', 0)" placeholder="${nw_data_sis['link']}" />
+                                                                                  <input id="${sis[0]}_${sis[1]}_link_editar" class="form-control" placeholder="${nw_data_sis['link']}" />
                                                                               </div>`);
         }
         function translate_decimals(id, decimal_places){
@@ -481,64 +481,52 @@
             var dict_ajax = {};
             var list_n_edit_modify = []
             var list_init_modify = []
-            var ctrl = 1;
+            var ctrl = 0;
             for (const i of list_init){
                 list_init_modify.push(`${i}_editar`);
             }
             for(const i of list_n_edit){
                 list_n_edit_modify.push(`${i}_editar`);
             }
-            console.log(list_n_edit_modify, list_init_modify);
+
             for (ix in idds){
 
                 let key = idds[ix].replace(`${sis}_`,'');  // Chave do docionário com replace do id
 
                 if (!(list_n_edit_modify.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
 
-                    if (document.getElementById(idds[ix]).value !== '' && !(list_init_modify.includes(key)) && key !== 'responsavel_editar') {  // Verifica se há um valor naquele ID e se não é um nome
-                        if (list_init_modify.includes(document.getElementById(idds[ix]).value)) {  // Se está na lista de iniciais, troca pelo login
-                            dict_ajax[key] = equipe[document.getElementById(idds[ix]).value];
-                        } else {
-                            dict_ajax[key] = document.getElementById(idds[ix]).value;
-                        }
-                    } else if (list_init_modify.includes(key)){  // Se está na lista de iniciais, salva o ID e quantidade de horas no dict_per E não tem valor editado
-                        if (document.getElementById(idds[ix]).value !== '' && key !== 'responsavel_editar') { // Se o nome está na lista de iniciais E não é vazio
-                            dict_per[equipe[key]] = parseFloat(document.getElementById(idds[ix]).value);
-                        } else {
-                            dict_per[equipe[key]] = nw_data_sis[key];
-                        }
-                        dict_ajax[key] = login[nw_data_sis[key]];
-                    } else if (key === 'responsavel_editar'){
-                        var resp = login[nw_data_sis[key]]; // Tenta encontrar o responsável
-                        if (document.getElementById(idds[ix]).value !== ''){ // Caso não seja fornecido responsável
-                            resp = login[document.getElementById(idds[ix]).value];
-                        }
-                        if (resp !== undefined){ // Se houver responsável com contrato ativo em 'login', ok
-                            dict_ajax[key] = resp
-                        } else {
+                    if (key ==='responsavel_editar'){ //verifica se é a key do responsável, caso seja tenta achar uma correspondência da sigla inserida dentro do json equipe
+                        if(list_init.includes(value_or_placeholder(`${sis}_${key}`))){
+                            dict_ajax[key.replace('_editar','')] = equipe[value_or_placeholder(`${sis}_${key}`)];
+                        }else{
                             alert('O usuário não está mais com login ativo, consulte o RH ou insira novas INICIAIS (VÁLIDAS E EM MAIÚSCULO) de um novo responsável');
                             ctrl= 1;
-                        } // Senão, deixa o mesmo valor que estava antes.
-                    } else {
-                        dict_ajax[key] = nw_data_sis[key];
+                        }
+                    }else if(list_init_modify.includes(key)){ // verifica se a key corresponde a inserção de horas, algum campo foi modificado insere as iniciais e as horas em dict_per
+                        if(document.getElementById(idds[ix]).value !== undefined && document.getElementById(idds[ix]).value !== '') {
+                            dict_per[equipe[key.replace('_editar','')]] = value_or_placeholder(`${sis}_${key}`)
+                        }
+                    }else{ //outras keys que não cairam nos outros 2 ifs caem aqui!
+                         dict_ajax[key.replace('_editar','')] = value_or_placeholder(`${sis}_${key}`)
                     }
-                    dict_ajax[key.replace('_editar','')] = value_or_placeholder(idds[ix])
+
                 }
             }
-            console.log(dict_ajax);
+
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
             dict_ajax['per_horas'] = dict_per;
-            console.log(num_os);
+
             if (ctrl === 0) {
                 $.ajax({
                     type: "POST",
                     url: "editar/",
                     dataType: 'json',
                     data: {
-                        'dict_edit_flx': JSON.stringify({'dict_flx': dict_ajax, 'num_os': num_os}),
+                        'dict_edit_flx': JSON.stringify({'dict_flx': dict_ajax}),
                         'csrfmiddlewaretoken': '{{ csrf_token|safe }}'
                     }
                 });
+                change_sheet(sis, dict_ajax);
                 alert('Dados atualizados com sucesso!');
             }
 
@@ -549,6 +537,26 @@
         $(document.body).bind("mousemove keypress", function(e) {
              time = new Date().getTime();
         });
+
+        function change_sheet(idd, dict_modify){
+            var i;
+            delete dict_modify['per_horas'];
+            console.log(dict_modify);
+            for(i in dict_modify){
+
+                if (i==='obs' || i ==='notes' || i === 'link')
+                {
+                    document.getElementById(`${idd}_${i}`).innerText = dict_modify[i].toString().substring(0,60) + '...';
+                }else{
+                    document.getElementById(`${idd}_${i}`).innerText = dict_modify[`${i}`];
+
+                }
+                document.getElementById(`${idd}_${i}`).title = dict_modify[`${i}`];
+                console.log(dict_modify[i]);
+
+            }
+        }
+
         function value_or_placeholder(id){
             if (document.getElementById(id).value !== undefined && document.getElementById(id).value !== ''){
                 return document.getElementById(id).value;
