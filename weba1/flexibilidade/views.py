@@ -90,7 +90,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexLira']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
         else:
             return render(requests, 'error.html')
@@ -112,7 +112,7 @@ def a1_flex_lira_rep(requests):
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'error.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -126,7 +126,7 @@ class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexRigidez']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
         else:
             return render(requests, 'error.html')
@@ -155,7 +155,7 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexRigidez']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
         else:
             return render(requests, 'error.html')
@@ -193,7 +193,7 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexDil']
 
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
         else:
             return render(requests, 'error.html')

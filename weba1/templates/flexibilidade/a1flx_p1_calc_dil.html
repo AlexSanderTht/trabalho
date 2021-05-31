@@ -188,19 +188,14 @@
     }
 
     if(!(isNaN(item_val))){  // Caso não seja nulo
-        if(typeof(item_val) == 'number'){  //Se o tipo for número
-          if(item_val >= inf_lim && item_val <= up_lim){  //Só é válido se estiver nesse range
-            document.getElementById(item_id).classList.remove('is-invalid');
-            return true
-          } else {  // Se está fora do range, é inválido
-            return false
-          }
-        } else { // Se não é número, também é inválido
-          return false
-        }
-      } else { // Se é nulo, é inválido
-        return false
-      }
+      if(typeof(item_val) == 'number'){  //Se o tipo for número
+        if(item_val >= inf_lim && item_val <= up_lim){  //Só é válido se estiver nesse range
+          document.getElementById(item_id).classList.remove('is-invalid');
+          return true
+        } 
+      }  
+    }
+    return false
   }
 
   function env_dil_ajax() 
