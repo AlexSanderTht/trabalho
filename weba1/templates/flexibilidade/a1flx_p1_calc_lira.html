@@ -234,7 +234,7 @@
             }
           } else { // Se é nulo, é inválido
             document.getElementById('comp').classList.add('is-invalid');
-          }if(ctrl == 0){
+          }if(ctrl == 1){  // ctrl == 1, caso esteja correto 
               $.ajax({
                   type: "GET",
                   url: "report",
