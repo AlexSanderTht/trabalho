@@ -100,9 +100,9 @@
                   {% for rw in sis %}
                       <tr>
                           {% for i, dt in rw %}
-                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:1}}_{{header|generate_id:i}}" style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:12}}_{{header|generate_id:i}}" style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:1}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:12}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -176,6 +176,7 @@
         let login = {{ logins|safe }};
         var nw_data_sis = {};
         let num_os = {{ os }};
+        let dict_sis = {{ dict_sis|safe }};
         console.log(os);
         let table = $('#mydatatable').DataTable(
         {
@@ -270,9 +271,9 @@
 
         function cria_modal(idd){
             let sis = idd.split('_');
-            let dict_sis = {{ dict_sis|safe }};
-            let header = {{ header|safe }}
-            let data_sis = dict_sis[sis];
+
+
+            let data_sis = dict_sis[''+sis[0]+'_'+sis[1]+''];
             var list_ids = [];
             var txt_div_modal = '';
             var read_only = '';
@@ -280,6 +281,7 @@
             var btn_avanco = '';
             console.log(sis);
             console.log(header);
+            console.log(''+sis[0]+'_'+sis[1]+'')
             for (h in header){
                 nw_data_sis[header[h]] = data_sis[h];
             }
