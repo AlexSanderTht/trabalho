@@ -208,9 +208,7 @@ def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
     lx = float(requests.GET.get('lx'))  # Dilatação térmica para a temperatura de desing e comprimento X
     ly = float(requests.GET.get('ly'))  # Dilatação térmica para a temperatura de desing e comprimento Y
     lz = float(requests.GET.get('lz'))  # Dilatação térmica para a temperatura de desing e comprimento Z
-
-
-    report = A1FlexDilTerm(temp_ambiente, temp_design, temp_ope, material, lx, ly, lz).calc_dil() # Resultado
+    report = A1FlexDilTerm([temp_ambiente, temp_design, temp_ope, material, lx, ly, lz]).calc_dil() # Resultado
 
     return JsonResponse(report)
 
@@ -244,7 +242,7 @@ class A1FlexVaso(View):
     def get(self, requests):
         user_info = verify_user(requests)
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso.html')
+        return render(requests, 'error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexVaso')
@@ -258,7 +256,7 @@ class A1FlexVasoExt(View):
     def get(self, requests):
         user_info = verify_user(requests)
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_vaso_ext.html')
+        return render(requests, 'error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
     @verify_user(tool='A1FlexVasoExt')
