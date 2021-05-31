@@ -230,7 +230,7 @@
         
           for (idd in list_ids) { if (!(verify_value_num(list_ids[idd]))) { list_err.push(list_ids[idd]) } }
           
-          if((list_err.length == 0)){  // ctrl == 1, caso esteja correto 
+          if(list_err.length == 0){  // ctrl == 1, caso esteja correto 
               $.ajax({
                   type: "GET",
                   url: "report",
