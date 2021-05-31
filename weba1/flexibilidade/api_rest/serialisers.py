@@ -6,7 +6,6 @@ class InfoImportsSerializer(serializers.ModelSerializer):
         model = Infoimports
         fields = "__all__"
 
-
 class OutputStressesSerializerString(serializers.Serializer):
         case = serializers.CharField(max_length=256)
 

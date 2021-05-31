@@ -76,6 +76,7 @@ urlpatterns = [
     path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema.as_view(), name='DetalhesSistema'),
     path('RemoverSistema/<OS>/<Sistema>/<Rev>/', A1FlexRemoverSistema.as_view(), name='RemoverSistema'),
     path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D'),
-    path('DefinicaoSuportes/', DefinicaoSuportes.as_view(), name='PesquisarSistemas'),
+    path('DefinicaoSuportes/', DefinicaoSuportes.as_view(), name='DefinicaoSuportes'),
 ]
+
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

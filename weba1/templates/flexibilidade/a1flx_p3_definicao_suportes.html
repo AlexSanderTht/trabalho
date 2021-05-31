@@ -18,12 +18,20 @@
                 <div class="tab-content">
                     <div id="nav-tab-card" class="tab-pane fade show active">
                          {% csrf_token %}
-                        <h1><center>Definição Suporte Primário </center></h1>
+                        <h1 style="margin-bottom: 20px"><center>Definição Suporte Primário </center></h1>
                           <div class="input-group mb-3">
                           <div class="input-group-prepend">
                             <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
                           </div>
                           <select class="custom-select" id="SelectOS"></select>
+                                <div class="input-group-prepend">
+                            <label class="input-group-text" style="margin-left: 5px" for="SelectSistema">Selecione o Sistema:</label>
+                          </div>
+                          <select class="custom-select" id="SelectSistema"></select>
+                                <div class="input-group-prepend">
+                            <label class="input-group-text" for="SelectRev" style="margin-left: 5px">Selecione a Revisão:</label>
+                          </div>
+                          <select class="custom-select" id="SelectRev"></select>
                         </div>
                         <div class="loader" id="loader" style="display: none">
 
