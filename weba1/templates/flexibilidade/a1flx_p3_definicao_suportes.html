@@ -1,0 +1,48 @@
+
+{%extends 'base.html'%}
+
+{% load static %}
+
+
+{%block head %}
+<title>Definição Tipo Suporte Primário</title>
+<script type="text/javascript" src="{% static 'js/a1flx/jq_3.6.0.min.js' %}"></script>
+
+{%endblock%}
+
+{%block main %}
+
+
+  <div class="mx-auto">
+           <div class="bg-white rounded-lg shadow-sm p-5" style="margin-left:50px; margin-right:50px; margin-top: 50px">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                         {% csrf_token %}
+                        <h1><center>Definição Suporte Primário </center></h1>
+                          <div class="input-group mb-3">
+                          <div class="input-group-prepend">
+                            <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
+                          </div>
+                          <select class="custom-select" id="SelectOS"></select>
+                        </div>
+                        <div class="loader" id="loader" style="display: none">
+
+                        </div>
+
+                        <table id="TabelaSuportes" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;"></table>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+  
+<script>
+
+</script>
+   <script src="{% static 'js/a1flx/definicao_suportes.js' %}"></script>
+<link rel="stylesheet" href="{% static "css/a1flx.css" %}"/>
+{%endblock%}

@@ -692,3 +692,8 @@ class A1FlexUploadModelo(View):
 
             form.fields['image'].widget = forms.HiddenInput()
             return render(request, 'flexibilidade/a1flx_p3_upload_modelo.html', {'form': form})
+
+class DefinicaoSuportes(View):
+    @verify_user(tool='A1FlexUploadModelo')
+    def get(self, request):
+        return render(request, 'flexibilidade/a1flx_p3_definicao_suportes.html')
