@@ -186,75 +186,65 @@
         let comp = parseFloat(document.getElementById('comprimento').value);
         let perf = document.getElementById('perfil').value;
         let tg = document.getElementById('tag').value;
-        console.log(typeof(parseInt(elast)));
         
         if(!(isNaN(elast))){  // Caso não seja nulo
-        if(typeof(elast) == 'number'){  // Se o tipo for número
-          if(elast >= 0 && elast <= 50){  // Só é válido se estiver nesse range
-            ctrl = 1;
-            document.getElementById('temperaturaAmb').classList.remove('is-invalid');
-          } else {  // Se está fora do range, é inválido
-            document.getElementById('temperaturaAmb').classList.add('is-invalid');
+          if(typeof(elast) == 'number'){  // Se o tipo for número
+            if(elast >= 100 && elast <= 500){  // Só é válido se estiver nesse range
+              ctrl = 1;
+              document.getElementById('elasticidade').classList.remove('is-invalid');
+            } else {  // Se está fora do range, é inválido
+              ctrl = 0;
+              document.getElementById('elasticidade').classList.add('is-invalid');
+            }
+          } else {  // Se não é número, também é inválido
+            document.getElementById('elasticidade').classList.add('is-invalid');
           }
-        } else {  // Se não é número, também é inválido
-          document.getElementById('temperaturaAmb').classList.add('is-invalid');
+        } else {  // Se é nulo, é inválido
+          document.getElementById('elasticidade').classList.add('is-invalid');
         }
-      } else {  // Se é nulo, é inválido
-        document.getElementById('temperaturaAmb').classList.add('is-invalid');
-      }
-      if(!(isNaN(comp))){  // Caso não seja nulo
-        if(typeof(comp) == 'number'){  //Se o tipo for número
-          if(comp >= 0 && comp <= 350){  //Só é válido se estiver nesse range 
-            ctrl = 1;
-            document.getElementById('temperaturaProj').classList.remove('is-invalid');
-          } else {  // Se está fora do range, é inválido
-            document.getElementById('temperaturaProj').classList.add('is-invalid');
+        if(!(isNaN(comp))){  // Caso não seja nulo
+          if(typeof(comp) == 'number'){  //Se o tipo for número
+            if(comp >= 0 && comp <= 10000){  //Só é válido se estiver nesse range   
+              ctrl = 1;       
+              document.getElementById('comprimento').classList.remove('is-invalid');
+            } else {  // Se está fora do range, é inválido
+              ctrl = 0;
+              document.getElementById('comprimento').classList.add('is-invalid');
+            }
+          } else { // Se não é número, também é inválido
+            document.getElementById('comprimento').classList.add('is-invalid');
           }
+        } else { // Se é nulo, é inválido
+          document.getElementById('comprimento').classList.add('is-invalid');
+        }
+        if(tg == ''){  //Caso seja nulo
+          ctrl = 0;
+          document.getElementById('tag').classList.add('is-invalid');
         } else { // Se não é número, também é inválido
-          document.getElementById('temperaturaProj').classList.add('is-invalid');
-        }
-      } else { // Se é nulo, é inválido
-        document.getElementById('temperaturaProj').classList.add('is-invalid');
+          ctrl = 1;
+          document.getElementById('tag').classList.remove('is-invalid');
+        }        
+        if(ctrl == 1) { // Se passou pelos erros,
+          $.ajax({
+              type: "GET",
+              url: "report",
+              dataType: 'json',
+              data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
+          }).done(function (data) {
+              document.getElementById('temperatura').value = data['dt']["k_axial"];
+              document.getElementById('k-tran-1').value = data['dt']["k_transversal_2"];
+              document.getElementById('k-tran-2').value = data['dt']["k_transversal_1"];
+              document.getElementById('mensagem').value = data['dt']["title"];
+              document.getElementById('bk1').value = data['dt']["BK1"];
+              document.getElementById('bk2').value = data['dt']["BK2"];
+              document.getElementById('gk1').value = data['dt']["GK1"];
+              document.getElementById('gk2').value = data['dt']["GK2"];
+              // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+
+              $('#modal').modal('show')
+          })
       }
-      if(!(isNaN(tg))){  // Caso não seja nulo
-        if(typeof(tg) == 'number'){  //Se o tipo for número
-          if(tg >= 0 && tg <= 350){  //Só é válido se estiver nesse range 
-            ctrl = 1;
-            document.getElementById('temperaturaProj').classList.remove('is-invalid');
-          } else {  // Se está fora do range, é inválido
-            document.getElementById('temperaturaProj').classList.add('is-invalid');
-          }
-        } else { // Se não é número, também é inválido
-          document.getElementById('temperaturaProj').classList.add('is-invalid');
-        }
-      } else { // Se é nulo, é inválido
-        document.getElementById('temperaturaProj').classList.add('is-invalid');
-      }
-
-
-        } if(ctrl == 1) { // Se passou pelos erros,
-            $.ajax({
-                type: "GET",
-                url: "report",
-                dataType: 'json',
-                data: {'elast': elast, 'comp': comp, 'perf': perf, 'tag': tg},
-            }).done(function (data) {
-                document.getElementById('temperatura').value = data['dt']["k_axial"];
-                document.getElementById('k-tran-1').value = data['dt']["k_transversal_2"];
-                document.getElementById('k-tran-2').value = data['dt']["k_transversal_1"];
-                document.getElementById('mensagem').value = data['dt']["title"];
-                document.getElementById('bk1').value = data['dt']["BK1"];
-                document.getElementById('bk2').value = data['dt']["BK2"];
-                document.getElementById('gk1').value = data['dt']["GK1"];
-                document.getElementById('gk2').value = data['dt']["GK2"];
-                // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
-
-                $('#modal').modal('show')
-            })
-        }
     }
-
-
     </script>
 
 {% endblock %}
