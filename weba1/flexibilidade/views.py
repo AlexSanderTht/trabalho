@@ -519,7 +519,7 @@ class A1FlexDash(View):
         prog_percent = [round(100*p/sum(list_prog), 2) for p in list_prog]
         dict_dt = dash.flex_dash_dados()
 
-        ctrl = 0
+        ctrl = request.session['user_info']['A1FlexCtrl']
 
         dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
                  'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
