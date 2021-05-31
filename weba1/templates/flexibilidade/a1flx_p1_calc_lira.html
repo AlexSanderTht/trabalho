@@ -213,6 +213,7 @@
                 ctrl = 1;
                 document.getElementById('temp').classList.remove('is-invalid');
               } else {  // Se está fora do range, é inválido
+                ctrl = 0;
                 document.getElementById('temp').classList.add('is-invalid');
               }
             } else {  // Se não é número, também é inválido
@@ -227,6 +228,7 @@
                 ctrl = 1;
                 document.getElementById('comp').classList.remove('is-invalid');
               } else {  // Se está fora do range, é inválido
+                ctrl = 0;
                 document.getElementById('comp').classList.add('is-invalid');
               }
             } else { // Se não é número, também é inválido
