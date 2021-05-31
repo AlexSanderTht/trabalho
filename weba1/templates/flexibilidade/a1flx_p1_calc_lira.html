@@ -209,7 +209,7 @@
         
           if(!(isNaN(temp))){  // Caso não seja nulo
             if(typeof(temp) == 'number'){  // Se o tipo for número
-              if(temp > 20 && temp < 301){  // Só é válido se estiver nesse range
+              if(temp >= 21 && temp <= 300){  // Só é válido se estiver nesse range
                 ctrl = 1;
                 document.getElementById('temp').classList.remove('is-invalid');
               } else {  // Se está fora do range, é inválido

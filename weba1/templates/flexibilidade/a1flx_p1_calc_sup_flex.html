@@ -188,22 +188,51 @@
         let tg = document.getElementById('tag').value;
         console.log(typeof(parseInt(elast)));
         
-        if(isNaN(elast)){
+        if(!(isNaN(elast))){  // Caso não seja nulo
+        if(typeof(elast) == 'number'){  // Se o tipo for número
+          if(elast >= 0 && elast <= 50){  // Só é válido se estiver nesse range
             ctrl = 1;
-            document.getElementById("elasticidade").classList.add("is-invalid");
-        } else {
-            document.getElementById("elasticidade").classList.remove("is-invalid");
-        } if(isNaN(comp)){
-            ctrl = 1;  
-            document.getElementById("comprimento").classList.add("is-invalid");
-        } else{
-            document.getElementById("comprimento").classList.remove("is-invalid");
-        } if(tg == ""){
+            document.getElementById('temperaturaAmb').classList.remove('is-invalid');
+          } else {  // Se está fora do range, é inválido
+            document.getElementById('temperaturaAmb').classList.add('is-invalid');
+          }
+        } else {  // Se não é número, também é inválido
+          document.getElementById('temperaturaAmb').classList.add('is-invalid');
+        }
+      } else {  // Se é nulo, é inválido
+        document.getElementById('temperaturaAmb').classList.add('is-invalid');
+      }
+      if(!(isNaN(comp))){  // Caso não seja nulo
+        if(typeof(comp) == 'number'){  //Se o tipo for número
+          if(comp >= 0 && comp <= 350){  //Só é válido se estiver nesse range 
             ctrl = 1;
-            document.getElementById("tag").classList.add("is-invalid");
-        }else{
-            document.getElementById("tag").classList.remove("is-invalid")
-        } if(ctrl == 0) { // Se passou pelos erros,
+            document.getElementById('temperaturaProj').classList.remove('is-invalid');
+          } else {  // Se está fora do range, é inválido
+            document.getElementById('temperaturaProj').classList.add('is-invalid');
+          }
+        } else { // Se não é número, também é inválido
+          document.getElementById('temperaturaProj').classList.add('is-invalid');
+        }
+      } else { // Se é nulo, é inválido
+        document.getElementById('temperaturaProj').classList.add('is-invalid');
+      }
+      if(!(isNaN(tg))){  // Caso não seja nulo
+        if(typeof(tg) == 'number'){  //Se o tipo for número
+          if(tg >= 0 && tg <= 350){  //Só é válido se estiver nesse range 
+            ctrl = 1;
+            document.getElementById('temperaturaProj').classList.remove('is-invalid');
+          } else {  // Se está fora do range, é inválido
+            document.getElementById('temperaturaProj').classList.add('is-invalid');
+          }
+        } else { // Se não é número, também é inválido
+          document.getElementById('temperaturaProj').classList.add('is-invalid');
+        }
+      } else { // Se é nulo, é inválido
+        document.getElementById('temperaturaProj').classList.add('is-invalid');
+      }
+
+
+        } if(ctrl == 1) { // Se passou pelos erros,
             $.ajax({
                 type: "GET",
                 url: "report",
