@@ -60,6 +60,7 @@ def a1_flex_vao_rep(requests):
 
     return JsonResponse({'dt': result, 'resposta': resposta})
 
+
 def a1_flex_vao_rep_L(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
 
@@ -111,7 +112,7 @@ def a1_flex_lira_rep(requests):
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
+        return render(requests, 'error.html')
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -148,6 +149,7 @@ def a1_flex_rig_cil_rep(requests):
 
     return JsonResponse(dados)
 
+
 class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
@@ -165,6 +167,7 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     def post(self, requests):
         return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
 
+
 def a1_flex_rig_esf_rep(requests):
 
     r_esf = float(requests.GET.get('r_esf'))
@@ -177,6 +180,7 @@ def a1_flex_rig_esf_rep(requests):
     dados = A1FlexRigEsf(r_esf, esp_tesf, diam_bocal, mod_young, esp_pad, diam_pad).rodar_calculo_esferico()
 
     return JsonResponse(dados)
+
 
 class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
 
@@ -194,7 +198,8 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
         else:
             return render(requests, 'error.html')
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
-    
+
+
 def a1_flex_dil_rep(requests):# Item 04 - Proposta 01 de flexibilidade
     temp_ambiente = float(requests.GET.get('temp_amb'))  # Recebe a temperatura ambiente inserida pelo usuário
     temp_design = float(requests.GET.get('temp_design'))  # Recebe a temperatura do projeto informada pelo usuário
@@ -219,6 +224,7 @@ class A1FlexSup(View):  # Item 05 - Proposta 01 de flexibilidade
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
+
 def a1_flex_sup_rep(requests):
     """
     Recebe os dados do front-end, processa e modifica o modal com o relatório gerado.
@@ -230,6 +236,7 @@ def a1_flex_sup_rep(requests):
     dados = A1SupFlex(elast, comp, perf, tag).calc_sup_flex()
 
     return JsonResponse({'dt': dados})
+
 
 class A1FlexVaso(View):
 
