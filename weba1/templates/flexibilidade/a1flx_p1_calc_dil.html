@@ -181,41 +181,53 @@
       let temp_ambiente = parseFloat(document.getElementById('temperaturaAmb').value);
       let temp_design = parseFloat(document.getElementById('temperaturaProj').value);
       let temp_ope = parseFloat(document.getElementById('temperaturaOpe').value);
-      let material = parseFloat(document.getElementById('material').value);
+      let material = document.getElementById('material').value);
       let lx = parseFloat(document.getElementById('comprimentoX').value);
       let ly = parseFloat(document.getElementById('comprimentoY').value);
       let lz = parseFloat(document.getElementById('comprimentoZ').value);
-         
-      if (isNaN(temp_ambiente)){
-          ctrl == 1;       
-          document.getElementById('temperaturaAmb').classList.add('is-invalid');
-      } else{
-          document.getElementById('temperaturaAmb').classList.remove('is-invalid');
-      } if(isNaN(temp_design)){
-          ctrl == 1;      
-          document.getElementById('temperaturaProj').classList.add('is-invalid');
-      } else{      
-          document.getElementById('temperaturaProj').classList.remove('is-invalid');
-      } if (isNaN(temp_ope)){
-          ctrl == 1;      
-          document.getElementById('temperaturaOpe').classList.add('is-invalid');
-      } else{       
-          document.getElementById('temperaturaOpe').classList.remove('is-invalid');
-      } if(isNaN(lx)){   
-          ctrl == 1;   
-          document.getElementById('comprimentoX').classList.add('is-invalid');
-      } else{       
-          document.getElementById('comprimentoX').classList.remove('is-invalid');
-      } if (isNaN(ly)){     
-          ctrl == 1;     
-          document.getElementById('comprimentoY').classList.add('is-invalid');
-      } else{   
-          document.getElementById('comprimentoY').classList.remove('is-invalid');
-      } if(isNaN(lz)){   
-          ctrl == 1;  
-          document.getElementById('comprimentoZ').classList.add('is-invalid');
-      } else{
-          document.getElementById('comprimentoZ').classList.remove('is-invalid');
+      
+      if(typeof(temp_ambiente) == 'number'){
+          if (temp_ambiente < 0 || temp_ambiente > 50){
+            document.getElementById('temperaturaAmb').classList.add('is-invalid');
+          } else {
+            ctrl = 1;
+            document.getElementById('temperaturaAmb').classList.remove('is-invalid');
+          }
+      } else if(typeof(temp_design) == 'number'){
+          if (temp_design < 0 || temp_design > 350){
+            document.getElementById('temperaturaProj').classList.add('is-invalid');
+          } else {
+            ctrl = 1;
+            document.getElementById('temperaturaProj').classList.remove('is-invalid');
+          }
+      } else if(typeof(temp_ope) == 'number'){
+          if (temp_ope < 0 || temp_ope > 350){
+            document.getElementById('temperaturaOpe').classList.add('is-invalid');
+          } else {
+            ctrl = 1;
+            document.getElementById('temperaturaOpe').classList.remove('is-invalid');
+          }
+      } else if(typeof(lx) == 'number'){      
+          if (lx < 0 || lx > 350){
+            document.getElementById('comprimentoX').classList.add('is-invalid');
+          } else {
+            ctrl = 1;
+            document.getElementById('comprimentoX').classList.remove('is-invalid');
+          }
+      } else if(typeof(ly) == 'number'){
+          if (ly < 0 || ly > 350){
+            document.getElementById('comprimentoY').classList.add('is-invalid');
+          } else {
+            ctrl = 1;
+            document.getElementById('comprimentoY').classList.remove('is-invalid');
+          }
+      } else if(typeof(lz) == 'number'){       
+          if (lz < 0 || lz > 350){
+            document.getElementById('comprimentoZ').classList.add('is-invalid');
+          } else {
+            ctrl = 1;
+            document.getElementById('comprimentoZ').classList.remove('is-invalid');
+          }
       } if(ctrl == 0) { // Se passou pelos erros,
           $.ajax({
               type: "GET",

@@ -57,7 +57,7 @@
                       <div class="row">
                         <div class="form-group col-12">
                           <label for="temperatura">Temperatura</label>
-                          <input class="form-control" type="number" id="temp" min="21" max="300" placeholder="21°C - 300°C">
+                          <input class="form-control" type="number" id="temp"placeholder="21°C - 300°C">
                           <div class="invalid-feedback">
                             Caracteres invalidos
                           </div>
@@ -199,48 +199,66 @@
     <script>
 
         function env_lira_ajax() {
-            var ctrl = 0;
-            let temp = parseFloat(document.getElementById('temp').value);
-            let mat = document.getElementById('mat').value;
-            let dens = document.getElementById('dens').value;
-            let diam = document.getElementById('diam').value;
-            let sch = document.getElementById('sch').value;
-            let comp = parseFloat(document.getElementById('comp').value);
-          
-            if (isNaN(temp)){
-                ctrl = 1;
-                document.getElementById('temp').classList.add('is-invalid');
-            } else{
-                document.getElementById('temp').classList.remove('is-invalid');
-            } if(isNaN(comp)){
-                ctrl = 1
-                document.getElementById('comp').classList.add('is-invalid');
-            } else{
-                document.getElementById('comp').classList.remove('is-invalid');
-            } if(ctrl = 0) {
-                for (idd in list_ids) {document.getElementById(list_ids[idd]).classList.remove('is-invalid');}
-                console.log({'dt':{'temp': temp, 'mat': mat, 'dens': dens, 'diam': diam, 'sch': sch, 'comp':comp}});
-                $.ajax({
-                    type: "GET",
-                    url: "report",
-                    dataType: 'json',
-                    data: {'diam': diam,'temp': temp, 'mat': mat, 'comp':comp,'sch': sch, 'dens': dens },
-                }).done(function (data) {
-                    console.log(data);
-                    if (Object.keys(data).includes('resposta')){
-                        alert(data['resposta'])
-                    } else {
-                        document.getElementById('width').value = data['comp_lira'];
-                        document.getElementById('height').value = data['comp_lira'];
-                        document.getElementById('large').value = document.getElementById('comp').value +' m';
-                        document.getElementById('suportes').value = data['vao_sup'];
-                        document.getElementById('apoio').value = data['n_apoios'];
-                        document.getElementById('carga_apoio').value = data['peso_ap'];
-                        document.getElementById('carga_ancoragem').value = data['carga_anc'];
-                    }
-                        // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
-                })
+          var ctrl = 0;
+          let temp = parseFloat(document.getElementById('temp').value);
+          let mat = document.getElementById('mat').value;
+          let dens = document.getElementById('dens').value;
+          let diam = document.getElementById('diam').value;
+          let sch = document.getElementById('sch').value;
+          let comp = parseFloat(document.getElementById('comp').value);
+        
+          if(typeof(temp) == 'number'){
+            if(isNaN(temp)){
+              document.getElementById('temp').classList.add('is-invalid');
+            } else {
+              ctrl = 1;
+              document.getElementById('temp').classList.remove('is-invalid');
             }
+            if(temp < 21 || temp > 300){
+              document.getElementById('temp').classList.add('is-invalid');
+            } else {
+              ctrl = 1;
+              document.getElementById('temp').classList.remove('is-invalid');
+            }
+          } else {    
+            ctrl = 1;
+            document.getElementById('temp').classList.remove('is-invalid');
+          }
+          if(typeof(comp) == 'number'){
+            if(isNaN(comp)){
+              document.getElementById('comp').classList.add('is-invalid');
+            } else {
+              ctrl = 1;
+              document.getElementById('comp').classList.remove('is-invalid');
+            }
+            if(comp < 0 || comp > 1000000){
+              document.getElementById('comp').classList.add('is-invalid');
+            } else {
+              ctrl = 1;
+              document.getElementById('temp').classList.remove('is-invalid');
+            }
+          }if(ctrl == 0){
+              $.ajax({
+                  type: "GET",
+                  url: "report",
+                  dataType: 'json',
+                  data: {'diam': diam,'temp': temp, 'mat': mat, 'comp':comp,'sch': sch, 'dens': dens },
+              }).done(function (data) {
+                  console.log(data);
+                  if (Object.keys(data).includes('resposta')){
+                      alert(data['resposta'])
+                  } else {
+                      document.getElementById('width').value = data['comp_lira'];
+                      document.getElementById('height').value = data['comp_lira'];
+                      document.getElementById('large').value = document.getElementById('comp').value +' m';
+                      document.getElementById('suportes').value = data['vao_sup'];
+                      document.getElementById('apoio').value = data['n_apoios'];
+                      document.getElementById('carga_apoio').value = data['peso_ap'];
+                      document.getElementById('carga_ancoragem').value = data['carga_anc'];
+                  }
+                      // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+              })
+          }
 
         }
  
