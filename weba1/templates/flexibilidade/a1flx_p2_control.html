@@ -12,69 +12,66 @@
 {% endblock %}
 {% block main %}
 
-<style>
-  .tooltip {
-    position: relative;
-    display: inline-block;
-    border-bottom: 1px dotted black;
-  }
-  
-  .tooltip .tooltiptext {
-    visibility: hidden;
-    width: 120px;
-    background-color: black;
-    color: #fff;
-    text-align: center;
-    border-radius: 6px;
-    padding: 5px 0;
-  
-    /* Position the tooltip */
-    position: absolute;
-    z-index: 1;
-  }
-  
-  .tooltip:hover .tooltiptext {
-    visibility: visible;
-  }
+    <style>
 
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted black;
+        }
 
-  .ellipsis {
-        white-space: nowrap;
-        overflow: hidden;
-        display: block;
-}
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 120px;
+            background-color: black;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 0;
 
-.ellipsis.multiline {
-        white-space: normal;
-}
-.violet{
-    background-color:#aa80ff;
-}
-.grey_blue{
-    background-color: #80aaff;
-}
-.yellow{
-    background-color: #ffff1a;
-}
-.orange{
-    background-color:#ffb84d;
-}
-.nude{
-    background-color: #ffcc99;
-}
-.red{
-    background-color:  #ff471a;
-}
-.green{
-    background-color:#5cd65c;
-}
-.blue{
-    background-color: #4d94ff;
-}
-  </style>
+            /* Position the tooltip */
+            position: absolute;
+            z-index: 1;
+        }
 
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+        }
+
+        .ellipsis {
+            white-space: nowrap;
+            overflow: hidden;
+            display: block;
+        }
+
+        .ellipsis.multiline {
+            white-space: normal;
+        }
+        .violet{
+            background-color:#aa80ff;
+        }
+        .grey_blue{
+            background-color: #80aaff;
+        }
+        .yellow{
+            background-color: #ffff1a;
+        }
+        .orange{
+            background-color:#ffb84d;
+        }
+        .nude{
+            background-color: #ffcc99;
+        }
+        .red{
+            background-color:  #ff471a;
+        }
+        .green{
+            background-color:#5cd65c;
+        }
+        .blue{
+            background-color: #4d94ff;
+        }
+    </style>
 
     <div class="row mb-4">
         <div class="col-lg-8 mx-auto text-center">
@@ -82,35 +79,35 @@
         </div>
     </div>
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; min-width: 140px;">
-      <table id = "mydatatable" class="table table-striped table-bordered table-responsive text-nowrap table-sm mydatatable"><!--table-responsive text-nowrap-->
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px">
+      <table id = "ctrl_dt" class="table table-striped table-bordered table-responsive text-nowrap table-sm ctrl_dt"><!--table-responsive text-nowrap-->
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
               <tr id = "header">
-                  {% if header %}
-                      {% for h in header %}
-                          <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
+                  {% if ordem %}
+                      {% for h in ordem %}
+                          <th scope="col" style="text-align: center; min-width: 50px;" >{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center ; min-width: 70px;">Editar</th>
                   {% endif %}
               </tr>
           </thead>
           <tbody id = "dados">
-              {% if sis %}
-                  {% for rw in sis %}
+              {% if sis_fl %}
+                  {% for rw in sis_fl %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                              <td style="text-align:center; vertical-align: middle; min-width: 50px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{ rw }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{ rw|id_rev }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center; height: 25px; margin: 0px; padding: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
           </tbody>
           <tfoot class="thead-light">
               <tr id = "footer">
-                  {% if header %}
-                      {% for h in header %}
+                  {% if ordem %}
+                      {% for h in ordem %}
                           <th scope="col" style="text-align: center">{{ h|underline_off }}</th>
                       {% endfor %}
                           <th scope="col" style="text-align: center">Editar</th>
@@ -122,7 +119,7 @@
 
     <br><br>
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; min-width: 140px;">
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; min-width: 140px; font-size: 12px">
       <table id = "pipe_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm pipe_plan"><!--table-responsive text-nowrap-->
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
@@ -139,7 +136,7 @@
                   {% for rw in plan_pipe %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 80px; max-width:35vw;" title="{{dt}}">{{dt|limit_string}}</td>
                           {% endfor %}
                       </tr>
                   {% endfor %}
@@ -160,11 +157,8 @@
     <div id="modal"> </div>
 
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/poppder.js/1.14.7/umd/popper.min.js"></script> -->
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-
-    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
     
     <script> 
 
@@ -176,24 +170,27 @@
         let login = {{ logins|safe }};
         var nw_data_sis = {};
         let num_os = {{ os }};
+        let ordem = {{ ordem|safe }};
+        let dict_index = {{ dt_in|safe }};
+        let dict_sis = {{ dict_sis|safe }};
 
-        let table = $('#mydatatable').DataTable(
-        {
-        "language": {
-              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
-              "zeroRecords": "Não há registros",
-              "info": "Mostrando a página _PAGE_ de _PAGES_",
-              "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
-              "search": "Pesquisar:",
-              "paginate":{
-              "next": "Próximo",
-              "previous":"Anterior",
-              },
-              "infoFiltered": "(Filtrando de   _MAX_ registros)",
+        let table_ctrl = $('#ctrl_dt').DataTable({
+            "responsive": true,
+            "language": {
+                "lengthMenu": " Apresentar  _MENU_ linhas por página.",
+                "zeroRecords": "Não há registros",
+                "info": "Mostrando a página _PAGE_ de _PAGES_",
+                "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
+                "search": "Pesquisar:",
+                "paginate": {
+                    "next": "Próximo",
+                    "previous": "Anterior",
+                },
+                "infoFiltered": "(Filtrando de   _MAX_ registros)",
             }
         });
 
-        $('.mydatatable thead th').each( function (){
+        $('.ctrl_dt thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
                 for(i=0; i<input.length; i++){
@@ -201,12 +198,11 @@
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-1));
                     else
                         input[i].setAttribute('size',(input[i].getAttribute('placeholder').length-3));
-
                 }
             $(this).html('<input class="form-control" type="text" placeholder="'+title+'"/>');
         });
 
-        table.columns().every( function () {
+        table_ctrl.columns().every( function () {
             var that = this;
             $('input', this.header() ).on( 'keyup change', function () {
                 if ( that.search() !== this.value ) {
@@ -215,11 +211,10 @@
             });
         });
 
-
         let table_pipe = $('#pipe_plan').DataTable(
         {
         "language": {
-              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "lengthMenu": " Apresentar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
               "info": "Mostrando a página _PAGE_ de _PAGES_",
               "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
@@ -269,9 +264,9 @@
         }
 
         function cria_modal(idd){
-            let sis = idd.split(',')[0].replace("'","").replace("'","").replace('[','') + '_' + idd.split(',')[12].replace("'","").replace("'","").replace('[','').replace(' ','');
-            let dict_sis = {{ dict_sis|safe }};
-            let data_sis = dict_sis[sis];
+            let sis = idd;
+            console.log(sis);
+            let data_sis = dict_sis[`${sis}`];
             var list_ids = [];
             var txt_div_modal = '';
             nw_data_sis = {}; // Reseta a variável
@@ -306,9 +301,14 @@
             txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
             for (h in header) { // Recebe os quatro primeiros elementos
                 if (h < 5){  // Primeira linha do formulario
+                    if (parseInt(h) === 0 || parseInt(h) === 1 || parseInt(h) === 3){ //
+                        edit = 'readonly';}
+                    else{
+                        edit= '';}
+
                     txt_div_modal += `<div class="form-group col-md">
                                           <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]} " ${edit} />
                                       </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
@@ -348,17 +348,20 @@
                     txt_div_modal += `</div><div id="ln_03" class="row row-cols-5">
                                               <div class="form-group col-md">
                                                   <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                                  <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                                  <input id="${sis}_${header[h]}" class="form-control" onchange="translate_decimals('${sis}_${header[h]}', 0)" placeholder="${nw_data_sis[header[h]]}" />
                                               </div>`;
                     list_ids.push(`${sis}_${header[h]}`);
                 } else if (h > 10 && h < 14){
+
                     var edit = 'readonly';
-                    if (header[h] != 'obs' && header[h] != 'rev') { edit = '' }  // Apenas para leitura
+
+                    if (header[h] === 'rev') { edit = ' readonly ';  // Apenas para leitura
                     txt_div_modal += `<div class="form-group col-md">
                                           <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}  />
                                       </div>`;
-                    list_ids.push(`${sis}_${header[h]}`);
+                    list_ids.push(`${sis}_${header[h]}`);}
+
                 } else if (h == 14){
                     var edit = '';
                     if (!(list_init.includes(header[h]))) {  // Se o nome não está na lista de iniciais
@@ -369,20 +372,20 @@
                     txt_div_modal += `</div><div id="ln_04" class="row row-cols-5">
                                               <div class="form-group col-md">
                                                   <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                                  <input id="${sis}_${header[h]}" type="number" min="0" step="0.5"  class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                                  <input id="${sis}_${header[h]}"  onchange="translate_decimals('${sis}_${header[h]}', 1)"  class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
                                               </div>`;
 
                 } else if(iniciais.includes(header[h])) {
                     if (Object.keys(equipe).includes(header[h])){  // Se faz parte da equipe, deixa editar
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                              <input id="${sis}_${header[h]}" type="number" min="0" step="0.5"  class="form-control" placeholder="${nw_data_sis[header[h]]}" />
+                                              <input id="${sis}_${header[h]}"  onchange="translate_decimals('${sis}_${header[h]}', 1)" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
                                           </div>`;
                         list_ids.push(`${sis}_${header[h]}`);
                     } else {
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                              <input id="${sis}_${header[h]}" type="number" min="0" step="0.5" class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
+                                              <input id="${sis}_${header[h]}"  class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
                                           </div>`;
                     }
                 }
@@ -420,26 +423,34 @@
                         // Acrescenta dois campos ao final da linha 3
             document.getElementById('ln_03').insertAdjacentHTML('beforeend',`<div class="form-group col-md">
                                                                                   <label>SUS</label>
-                                                                                  <input id="${sis}_sus" class="form-control" placeholder="${nw_data_sis['sus']}" />
+                                                                                  <input id="${sis}_sus" onchange="translate_decimals('${sis}_sus', 0)" class="form-control" placeholder="${nw_data_sis['sus']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>EXP</label>
-                                                                                  <input id="${sis}_exp" class="form-control" placeholder="${nw_data_sis['exp_flx']}" />
+                                                                                  <input id="${sis}_exp" onchange="translate_decimals('${sis}_exp', 0)" class="form-control" placeholder="${nw_data_sis['exp_flx']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>OPE</label>
-                                                                                  <input id="${sis}_ope" class="form-control" placeholder="${nw_data_sis['ope']}" />
+                                                                                  <input id="${sis}_ope" onchange="translate_decimals('${sis}_ope', 0)" class="form-control" placeholder="${nw_data_sis['ope']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Freq</label>
-                                                                                  <input id="${sis}_freq" class="form-control" placeholder="${nw_data_sis['freq']}" />
+                                                                                  <input id="${sis}_freq" onchange="translate_decimals('${sis}_freq', 1)" class="form-control" placeholder="${nw_data_sis['freq']}" />
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Link</label>
                                                                                   <input id="${sis}_link" class="form-control" placeholder="${nw_data_sis['link']}" />
                                                                               </div>`);
         }
+        function translate_decimals(id, decimal_places){
+                const value = parseFloat(document.getElementById(id).value).toFixed(decimal_places)
+                if (isNaN(value)){
+                    document.getElementById(id).value=0;
+                }else{
+                    document.getElementById(id).value= value ;
+                }
 
+        }
         function atualiza_ajax(sis, ids){
             let idds = ids.split(',');
             var dict_per = {}; //
@@ -447,7 +458,7 @@
 
             for (ix in idds){
                 let key = idds[ix].replace(`${sis}_`,'');  // Chave do docionário com replace do id
-
+                console.log(key);
                 if (!(list_n_edit.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
                     if (document.getElementById(idds[ix]).value != '' && !(list_init.includes(key)) && key != 'responsavel') {  // Verifica se há um valor naquele ID e se não é um nome
                         if (list_init.includes(document.getElementById(idds[ix]).value)) {  // Se está na lista de iniciais, troca pelo login
@@ -481,6 +492,7 @@
 
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
             dict_ajax['per_horas'] = dict_per;
+
             $.ajax({
                 type: "POST",
                 url: "editar/",
@@ -506,6 +518,22 @@
         }
 
         setTimeout(refresh, 300000);
+
+        $(document).ready(function() {
+            $('#ctrl_dt').DataTable( {
+                columnDefs: [ {
+                    targets: [ 0 ],
+                    orderData: [ 0, 1 ]
+                }, {
+                    targets: [ 1 ],
+                    orderData: [ 1, 0 ]
+                }, {
+                    targets: [ 4 ],
+                    orderData: [ 4, 0 ]
+                } ]
+            } );
+        } );
+
 
     </script>
 

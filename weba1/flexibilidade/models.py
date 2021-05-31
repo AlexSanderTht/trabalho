@@ -1423,3 +1423,64 @@ class TbAdmissiveismaximossuporte(models.Model):
         app_label = 'flexibilidade'
         managed = False
         db_table = 'tb_admissiveismaximossuporte'
+
+class PrioridadeSuportePrim(models.Model):
+    id = models.AutoField(db_column='tb_spp_pr_id', primary_key=True)
+    Prioridade = models.CharField(db_column='tb_spp_pr_pr', blank=True, null=True, max_length=100)
+    class Meta:
+        managed = True
+        db_table = 'tb_spprim_prior'
+    def __unicode__(self):
+        return (self.Prioridade)
+
+    def __str__(self):
+        return self.Prioridade
+
+class SuportePrimario(models.Model):
+    id = models.AutoField(db_column='tb_spflx_id', primary_key=True)
+    diametro = models.FloatField(db_column='tb_spflx_diam', blank=True, null=True)
+    NomeSuporte = models.CharField(db_column='tb_spflx_nome', blank=True, null=True, max_length=45)
+    Spref = models.CharField(db_column='tb_spflx_spref', blank=True, null=True, max_length=45)
+    P1Label = models.CharField(db_column='tb_spflx_p1lbl', blank=True, null=True, max_length=45)
+    P2Label = models.CharField(db_column='tb_spflx_p2lbl', blank=True, null=True, max_length=45)
+    P3Label = models.CharField(db_column='tb_spflx_p3lbl', blank=True, null=True, max_length=45)
+    P4Label = models.CharField(db_column='tb_spflx_p4lbl', blank=True, null=True, max_length=45)
+    P5Label = models.CharField(db_column='tb_spflx_p5lbl', blank=True, null=True, max_length=45),
+    P6Label = models.CharField(db_column='tb_spflx_p6lbl', blank=True, null=True, max_length=45)
+    P7Label = models.CharField(db_column='tb_spflx_p7lbl', blank=True, null=True, max_length=45)
+    P8Label = models.CharField(db_column='tb_spflx_p8lbl', blank=True, null=True, max_length=45)
+    P9Label = models.CharField(db_column='tb_spflx_p9lbl', blank=True, null=True, max_length=45)
+    P10Label = models.CharField(db_column='tb_spflx_p10lbl', blank=True, null=True, max_length=45)
+    Imagem = models.CharField(db_column='tb_spflx_img', blank=True, null=True, max_length=45)
+    Area = models.CharField(db_column='tb_spflx_area', blank=True, null=True, max_length=45)
+    Comentario = models.TextField(db_column='tb_spflx_coment', blank=True, null=True)
+    Observacao = models.TextField(db_column='tb_spflx_obs', blank=True, null=True)
+    Responsavel = models.CharField(db_column='tb_spflx_resp', blank=True, null=True, max_length=45)
+    DataAtendido = models.DateField(db_column='tb_spflx_atend', blank=True, null=True)
+    Prioridade = models.ForeignKey(PrioridadeSuportePrim, models.DO_NOTHING, db_column='tb_inf_sp_id_prior', blank=True, null=True)  # Field name made lowercase.
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = True
+        db_table = 'tb_suportes_prim_flx'
+
+
+
+class InfoSuportePrimario(models.Model):
+    id = models.AutoField(db_column='tb_inf_sp_id', primary_key=True)  # Field name made lowercase.
+    ddsid = models.ForeignKey(Infoimports, models.DO_NOTHING, db_column='tb_inf_sp_id_InfI', blank=True, null=True)  # Field name made lowercase.
+    IDCaesar = models.IntegerField(db_column='tb_inf_sp_idflex')  # Field name made lowercase.
+    TipoPrimario = models.ForeignKey(SuportePrimario, models.DO_NOTHING, db_column='tb_inf_sp_tipo', blank=True, null=True)  # Field name made lowercase.
+    P1Val = models.FloatField(db_column='tb_inf_sp_p1val', blank=True, null=True)
+    P2Val = models.FloatField(db_column='tb_inf_sp_p2val', blank=True, null=True)
+    P3Val = models.FloatField(db_column='tb_inf_sp_p3val', blank=True, null=True)
+    P4Val = models.FloatField(db_column='tb_inf_sp_p4val', blank=True, null=True)
+    P5Val = models.FloatField(db_column='tb_inf_sp_p5val', blank=True, null=True)
+    P6Val = models.FloatField(db_column='tb_inf_sp_p6val', blank=True, null=True)
+    P7Val = models.FloatField(db_column='tb_inf_sp_p7val', blank=True, null=True)
+    P8Val = models.FloatField(db_column='tb_inf_sp_p8val', blank=True, null=True)
+    P9Val = models.FloatField(db_column='tb_inf_sp_p9val', blank=True, null=True)
+    P10Val = models.FloatField(db_column='tb_inf_sp_p10val', blank=True, null=True)
+    class Meta:
+        app_label = 'flexibilidade'
+        managed = True
+        db_table = 'tb_info_sup_prim'

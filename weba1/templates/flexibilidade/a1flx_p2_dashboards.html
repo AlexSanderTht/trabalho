@@ -30,9 +30,6 @@
     </div>
     <!-- End -->
 
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap4.min.css">
-
     <style>
         .tooltip {
           position: relative;
@@ -84,9 +81,27 @@
                                 <div class="au-skill-container">
                                     <div class="au-progress">
                                         <br>
-                                        <span class="au-progress__title">(F1) Para revisão</span>
+                                        <span class="au-progress__title">(F0) </span>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F0 }}">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="au-progress">
+                                        <br>
+                                        <span class="au-progress__title">(F1) Liberado para cálculo</span>
                                         <div class="au-progress__bar">
                                             <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F1_rev }}">
+                                                <span class="au-progress__value js-value"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="au-progress">
+                                        <br>
+                                        <span class="au-progress__title">(F1) Para revisão </span>
+                                        <div class="au-progress__bar">
+                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="90">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
@@ -114,24 +129,6 @@
                                         <span class="au-progress__title">(F4) Tubulação </span>
                                         <div class="au-progress__bar">
                                             <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F4 }}">
-                                                <span class="au-progress__value js-value"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="au-progress">
-                                        <br>
-                                        <span class="au-progress__title">(F1) Revisão </span>
-                                        <div class="au-progress__bar">
-                                            <div class="au-progress__inner_3 js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F1 }}">
-                                                <span class="au-progress__value js-value"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="au-progress">
-                                        <br>
-                                        <span class="au-progress__title">(F0) </span>
-                                        <div class="au-progress__bar">
-                                            <div class="au-progress__inner js-progressbar-simple" role="progressbar" data-transitiongoal="{{ linhas.F0 }}">
                                                 <span class="au-progress__value js-value"></span>
                                             </div>
                                         </div>
@@ -168,13 +165,14 @@
                     <div class="row"  style="justify-content: center;" >
                         <!--Início tabela 1-->
 
-                        <div class="container mb-4 mt-4" style="max-width: 62vw ; border-radius: 10%;">
-                            <table id = "tb_sis" class=" table-responsive text-nowrap table-sm sis_datatable table table-bordered"  style="border-radius: 10px; " >
+                        <div class="container mb-4 mt-4" style="max-width: 65vw ; font-size: 12px;border-radius: 10%;">
+                            <h3 class="title-3">titulo da tabela</h3>
+                            <table id = "tb_sis" class=" table-responsive text-nowrap table-sm sis_datatable table table-bordered"  style="border-radius: 10px; padding: 0%; " >
                                 <thead >
                                     <tr id = "header">
                                         {% if h_sis %}
                                             {% for h in h_sis %}
-                                                <th scope="col" style="text-align: center; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
+                                                <th scope="col" style="text-align: center; font-size: 1px; color: red; background-color: rgb(233, 160, 3);">{{ h }}</th>
                                             {% endfor %}
                                         {% endif %}
                                     </tr>
@@ -204,9 +202,11 @@
                         <!--Fim tabela 1-->
                     </div>
                     <br><br>
+                    
                     <div class="row"  >
                         <!--Início tabela 2-->
-                        <div  style="max-width: 32vw; margin-left: 110px;">
+                        <div  style="max-width: 32vw;  font-size:12px ;margin-left: 110px; ">
+                            <h3 class="title-3">titulo da tabela</h3>
                             <table id = "tb_pipe" class=" table-responsive text-nowrap table-sm pipe_datatable table table-bordered"  style="border-radius: 10px;" >
                                 <thead >
                                     <tr id = "header_pipe">
@@ -346,10 +346,9 @@
     <br>
     <br>
 
-    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap4.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script>
 
     <script>  // JS do gráfico de progresso de flexibilidade recebendo dados por jinjas conectados ao back-end
@@ -466,7 +465,7 @@
               backgroundColor: brandService3,
               borderColor: bd_brandService3,
               pointHoverBackgroundColor: '#fff',
-              borderWidth: 1,
+              borderWidth: .1,
               data: dict_dt['F0'],
               pointBackgroundColor: bd_brandService3
             },
@@ -475,7 +474,7 @@
               backgroundColor: brandProduct3,
               borderColor: bd_brandProduct3,
               pointHoverBackgroundColor: '#fff',
-              borderWidth: 1,
+              borderWidth: .1,
               data: dict_dt['F1'],
               pointBackgroundColor: bd_brandProduct3
             },
@@ -484,7 +483,7 @@
               backgroundColor: brandService3,
               borderColor: 'green',
               pointHoverBackgroundColor: '#fff',
-              borderWidth: 1,
+              borderWidth: .1,
               data: dict_dt['F2'],
               pointBackgroundColor: 'green'
             },
@@ -493,7 +492,7 @@
               backgroundColor: brandService3,
               borderColor: 'magenta',
               pointHoverBackgroundColor: '#fff',
-              borderWidth: 1,
+              borderWidth: .1,
               data: dict_dt['F3'],
               pointBackgroundColor: 'magenta'
             },
@@ -502,7 +501,7 @@
               backgroundColor: brandService3,
               borderColor: 'yellow',
               pointHoverBackgroundColor: '#fff',
-              borderWidth: 1,
+              borderWidth: .1,
               data: dict_dt['F4'],
               pointBackgroundColor: 'yellow'
             },

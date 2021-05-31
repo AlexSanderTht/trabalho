@@ -113,7 +113,6 @@ def a1pro_import_file(requests):
         status = ''.join((f'{key} : {status[key]}; ' for key in status.keys()))
         return JsonResponse({'status': status})
 
-
 class A1Pro(View):
     @verify_user(tool='A1Pro')
     def get(self, request):

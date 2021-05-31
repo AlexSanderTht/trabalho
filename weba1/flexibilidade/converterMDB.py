@@ -285,6 +285,10 @@ def Importar_Units(InfoModelo, cursor):
         tabela.trans = row.TRANS
         tabela.unif_load = row.UNIF_LOAD
         tabela.wind_load = row.WIND_LOAD
+        instance_variables = vars(tabela)
+        for key in instance_variables:
+            if(getattr(tabela, key) is None and key != "id"):
+                setattr(tabela, key, 0);
         tabela.save()
 
 def Importar_IBEL_DATA(InfoModelo, cursor):
@@ -293,6 +297,7 @@ def Importar_IBEL_DATA(InfoModelo, cursor):
     for row in cursor.fetchall():
         ibel = IbelData()
         ibel.ddsid = InfoModelo
+        columns = [column[0] for column in cursor.description]
         ibel.allow_ptr = row.ALLOW_PTR
         ibel.bend_ptr = row.BEND_PTR
         ibel.clad_density = row.CLAD_DENSITY
@@ -303,7 +308,7 @@ def Importar_IBEL_DATA(InfoModelo, cursor):
         ibel.delta_z = row.DELTA_Z
         ibel.diameter = row.DIAMETER
         ibel.disp_ptr = row.DISP_PTR
-        ibel.element_name = row.ELEMENT_NAME
+        if "ELEMENT_NAME" in columns: ibel.element_name = row.ELEMENT_NAME
         ibel.eoff_ptr = row.EOFF_PTR
         ibel.expj_ptr = row.EXPJ_PTR
         ibel.flange_ptr = row.FLANGE_PTR
@@ -463,13 +468,14 @@ def Importar_Input_Control(InfoModelo, cursor):
     list = []
     cursor.execute("select * from INPUT_CONTROL")
     for row in cursor.fetchall():
+        columns = [column[0] for column in cursor.description]
         tabela = InputControl()
         tabela.ddsid = InfoModelo
         tabela.version = row.VERSION
         tabela.nohgrs = row.NOHGRS
-        tabela.north_x = row.NORTH_X
-        tabela.north_y = row.NORTH_Y
-        tabela.north_z = row.NORTH_Z
+        if "NORTH_X" in columns: tabela.north_x = row.NORTH_X
+        if "NORTH_Y" in columns: tabela.north_y = row.NORTH_Y
+        if "NORTH_Z" in columns: tabela.north_z = row.NORTH_Z
         tabela.numallow = row.NUMALLOW
         tabela.numbend = row.NUMBEND
         tabela.numdisp = row.NUMDISP
@@ -487,6 +493,9 @@ def Importar_Input_Control(InfoModelo, cursor):
         tabela.vert_i = row.VERT_I
         tabela.vert_j = row.VERT_J
         tabela.vert_k = row.VERT_K
+        if (tabela.north_x == None): tabela.north_x = 0;
+        if (tabela.north_y == None): tabela.north_y = 0;
+        if (tabela.north_z == None): tabela.north_z = 0;
         list.append(tabela)
 
     InputControl.objects.bulk_create(list)
@@ -819,6 +828,7 @@ def Importar_Input_Restraints(InfoModelo, cursor):
     list = []
     cursor.execute("select * from INPUT_RESTRAINTS")
     for row in cursor.fetchall():
+        columns = [column[0] for column in cursor.description]
         tabela = InputRestraints()
         tabela.ddsid = InfoModelo
         tabela.cnode = row.CNODE
@@ -827,8 +837,8 @@ def Importar_Input_Restraints(InfoModelo, cursor):
         tabela.node_name = row.NODE_NAME
         tabela.node_num = row.NODE_NUM
         tabela.rest_ptr = row.REST_PTR
-        tabela.res_guid = row.RES_GUID
-        tabela.res_tag = row.RES_TAG
+        if("RES_GUID" in columns): tabela.res_guid = row.RES_GUID
+        if("RES_TAG" in columns): tabela.res_tag = row.RES_TAG
         tabela.res_typeid = row.RES_TYPEID
         tabela.stiffness = row.STIFFNESS
         tabela.xcosine = row.XCOSINE
@@ -841,10 +851,11 @@ def Importar_Input_Rigids(InfoModelo, cursor):
     list = []
     cursor.execute("select * from INPUT_RIGIDS")
     for row in cursor.fetchall():
+        columns = [column[0] for column in cursor.description]
         tabela = InputRigids()
         tabela.ddsid = InfoModelo
         tabela.rigid_ptr = row.RIGID_PTR
-        tabela.rigid_type = row.RIGID_TYPE
+        if "RIGID_TYPE" in columns: tabela.rigid_type = row.RIGID_TYPE
         tabela.rigid_wgt = row.RIGID_WGT
         list.append(tabela)
     InputRigids.objects.bulk_create(list)
