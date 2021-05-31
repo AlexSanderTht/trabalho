@@ -10,6 +10,7 @@ from pdf2image import convert_from_path
 base_dir = ospath.dirname(ospath.dirname(ospath.dirname(ospath.dirname(ospath.abspath(__file__)))))
 poppler_path = ospath.join(base_dir, 'poppler-0.68.0', 'bin')
 
+
 def path_format(path):
     """
     Verifica se é um arquivo ou uma pasta.
@@ -22,7 +23,6 @@ def path_format(path):
     else:
         raise Exception('path deve ser um arquivo ou diretório.')
     return list_dir, path
-
 
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
@@ -76,7 +76,6 @@ def dwg_to_pdf(self, path):
         file = ospath.join(path, file)
         if 'dwg' in file:
             dsdoc = dsapp.OpenDocument2(file, 0, 0)  # Default, Default.
-            #name = dsdoc.GetSheets()[0].Name  # Model
             name_list = [x.Name for x in dsdoc.GetSheets()[:2]]
             for name in name_list:
                 this_pdf = pdf_file.replace('.pdf', f'{name}.pdf')
@@ -125,11 +124,14 @@ def pdf_merge(self, path):
     progress_recorder.set_progress(c, len(list_dir), 'Criando arquivo agrupado')
     for pdf in list_dir:  # Varre pdf por pdf e insere no book
         if '.pdf' in pdf:
-            pdf_reader = PdfFileReader(ospath.join(path, pdf), strict=False)
-            if pdf_reader.isEncrypted:
-                pdf_reader.decrypt('')
-            for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
-                book.addPage(pdf_reader.getPage(page))
+            try:
+                pdf_reader = PdfFileReader(ospath.join(path, pdf), strict=False)
+                if pdf_reader.isEncrypted:
+                    pdf_reader.decrypt('')
+                for page in range(pdf_reader.getNumPages()):  # Varre as páginas do pdf em questão
+                    book.addPage(pdf_reader.getPage(page))
+            except:  # Não mescla caso tenha ocorrido erro, contudo não trava o usuário por conta de um único arquivo
+                pass
         c+=1
         progress_recorder.set_progress(c, len(list_dir), 'Criando arquivo agrupado')
     progress_recorder.set_progress(0, 1, 'Salvando arquivo')
@@ -141,6 +143,7 @@ def pdf_merge(self, path):
     progress_recorder.set_progress(1, 1, 'Salvando arquivo')
     return zip_file
 
+
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
     """
@@ -148,11 +151,8 @@ def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
     """
 
     pages = convert_from_path(pdf, poppler_path=poppler_path, single_file=modo, last_page=last_page)  # Converte pdf para imagem
-    ln = "Sem Cod. Zero";
-    err = "OK";
-    pg = 0;
+    pg = 0
     arq_pgs = []  # lista das páginas do arquivo
-    done = False  # Variável de controle para documentos já movidos
     for page in pages:
         pg += 1  # Incrementa a página
         fileimg = pdf.replace(pdf[-4:], f'_{pg}.jpeg')  # Cria a imagem da página 'c'
@@ -162,6 +162,7 @@ def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
             return fileimg #Faz só a primeira página
 
     return arq_pgs #Retorna o caminho completo
+
 
 @shared_task(bind=True, max_retries=2, default_retry_delay=5)
 def convert_docx_pdf(self, file):
