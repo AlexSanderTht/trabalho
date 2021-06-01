@@ -365,8 +365,6 @@ class A1FlexReq(View):
                    TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
-
-
     @verify_user(tool='A1FlexReq')
     def post(self, request):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
@@ -380,9 +378,7 @@ class A1FlexReq(View):
         else:
             df = PendFlex(num_os).list_pend_flex_to_flex()  # Dataframe com os dados das pendências## se ctrl=0 e se a pessoa estiver na ferramenta como usuário
 
-
-        df['data_requerimento'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in
-                                   df['data_requerimento']]
+        df['data_requerimento'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in df['data_requerimento']]
 
         df['data_solver'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT and i is not None) else None for i in df['data_solver']]
         # weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
@@ -425,7 +421,6 @@ class A1FlexReq(View):
         else:  # Se não há requisição ainda para a OS em questão, retorna listas e dicionários vazios
             plan, header, plan_pipe, header_pipe, dict_req, last_rev, dict_pipe = [], [], [], [], {}, {}, {}
 
-
         dados = {'sis': plan, 'header': header, 'lvl_ctrl': ctrl, 'dict_req': dict_req, 'os': num_os, 'log': login,
                  'last_rev': last_rev, 'plan_pipe': plan_pipe, 'header_pipe': header_pipe, 'dict_pipe': dict_pipe}
         request.session['dict_pipe'] = dict_pipe  # Salva o dicionário de requisições na sessão
@@ -445,7 +440,6 @@ def avanca_status(request):
     else:
         result = 'Sistema inválido'
     return JsonResponse({'dt': result})
-
 
 
 class A1FlexAtualizarReq(View):
