@@ -11,4 +11,4 @@ from django.shortcuts import render, redirect, get_object_or_404
 # Crie as views aqui
 class A1CivView(View):
     def get(self, request):
-        render(request, 'error.html')
+        return render(request, 'error.html')
