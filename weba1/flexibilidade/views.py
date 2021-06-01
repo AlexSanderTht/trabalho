@@ -479,7 +479,7 @@ class A1FlexAtualizarReq(View):
             base_flex = '\\\\carvalho\eng\APL\FLEX\SISTEMA_REQ'  # Caminho base dos sistemas de requisição
             for tp in ['arq-iso', 'arq-pd2']:  # Para cada tipo de arquivo enviado
                 arq = upload(request.FILES.getlist(tp))  # Recebe o arquivo do formulário na requisição AJAX
-                dest_arq = f'{base_flex}\OS_{os}\Sistema_{req[0]}\Rev_{sis[1]}\{tp.split("-")[1].upper()}\{ospath.basename(arq)}'
+                dest_arq = f'{base_flex}\OS_{os}\Sistema_{sis[0]}\Rev_{sis[1]}\{tp.split("-")[1].upper()}\{ospath.basename(arq)}'
                 copy_arq(arq, dest_arq)  # Copia o arquivo das pasta tempo ao arquivo de destino
                 req.append(dest_arq.replace('\\\\carvalho\\eng\\', 'P:/').replace('\\', '/'))  # Acrescenta à lista de requisição os arquivos ISO e PD2
 
