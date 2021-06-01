@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     'tubulacao',
     'rest_framework',
     'corsheaders',
+    'civil',
 ]
 
 MIDDLEWARE = [
@@ -119,6 +120,14 @@ DATABASES = {
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1flx',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306',
+    },
+    'a1civ_db': {  # Redefinir nome do banco
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1civ',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
