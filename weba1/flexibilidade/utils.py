@@ -601,7 +601,7 @@ class SysFlexCtrl:
         else:
             return None
 
-    def status_foward(self):
+    def status_foward(self, login_req=None):
         """
         Função para avançar o status de flexibilidade de forma geral, a regra utilizada é:
         Aguardando Tubulação (F0) => Liberado para cálculo (F1)
@@ -617,17 +617,25 @@ class SysFlexCtrl:
         timenow = datetime.now()
         last_status = self.last_status()
 
+        if login_req:
+            req = TbPerson.objects.get(tb_per_id_ldap=login_req)
+        else:
+            req = None
 
         if last_status == 'Aguardando Tubulação (F0)':
+            list_pipe_flex = TbPipeFlex.objects.filter(tb_pf_id_sf=self.sys_flex)
             self.sys_flex = TbSystemFlex(tb_sf_name=self.sys_flex.tb_sf_name, tb_sf_id_so=self.sys_flex.tb_sf_id_so,
                                         tb_sf_rev=1)
             self.sys_flex.save()
 
+            for pipe_flex in list_pipe_flex:
+                pipe_flex.tb_pf_id_sf = self.sys_flex
+                pipe_flex.save()
+                
             self.wsf = TbWorkSystemFlex(tb_wsf_id_sf=self.sys_flex, tb_wsf_conn_sf=self.wsf.tb_wsf_conn_sf,
                                         tb_wsf_total_lines=self.wsf.tb_wsf_total_lines,
                                         tb_wsf_calc_lines=self.wsf.tb_wsf_calc_lines,
-                                        tb_tb_wsf_id_per_request=self.wsf.tb_wsf_id_per_request,
-                                        tb_wsf_id_per_resp_analyze=self.wsf.tb_wsf_id_per_resp_analyze)
+                                        tb_wsf_id_per_request=req)
             self.wsf.save()
             status = TbStatus.objects.get(tb_st_work_status='Liberado para cálculo (F1)',tb_st_id_disc=self.discipline)
             sys_flex_time = TbSystemFlexTime(tb_sft_id_st=status,tb_sft_id_sf=self.sys_flex, tb_sft_time_update=timenow)
@@ -672,7 +680,7 @@ class SysFlexCtrl:
                                         tb_wsf_total_lines=self.wsf.tb_wsf_total_lines,
                                         tb_wsf_calc_lines=self.wsf.tb_wsf_calc_lines,
                                         tb_wsf_id_per_request=self.wsf.tb_wsf_id_per_request,
-                                        tb_wsf_id_per_resp_analyze=self.wsf.tb_wsf_id_per_resp_analyze)
+                                        tb_wsf_id_per_resp_analyze=req)
             self.wsf.save()
 
             status = TbStatus.objects.get(tb_st_work_status='Para revisão (F1)', tb_st_id_disc=self.discipline)
@@ -813,7 +821,7 @@ class PendFlex:
                 or last_status_pend_flex == 'Liberado para cálculo (F1)' or last_status_pend_flex == 'Para revisão (F1)':
             # Verifica se ha alguma pendencia no banco, caso não haja nenhuma cadastrada, insere um valor em TbPendencyFlex
             if last_status_pend_flex == 'Tubulação ajustada (F4)' or last_status_pend_flex == 'Aguardando Tubulação (F0)':
-                ObjSFCtrl.status_foward()
+                ObjSFCtrl.status_foward(login_req=login)
                 tb_sys_flex = ObjSFCtrl.sys_flex
             ObjSFCtrl.add_per_request(person)
 

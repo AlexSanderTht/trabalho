@@ -384,7 +384,7 @@ class A1FlexReq(View):
         df['data_requerimento'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in
                                    df['data_requerimento']]
 
-        df['data_solver'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT) else None for i in df['data_solver']]
+        df['data_solver'] = [f"{i.day}/{i.month}/{i.year} {i.hour}:{i.minute}" if (i is not NaT and i is not None) else None for i in df['data_solver']]
         # weba1.flexibilidade.utils.Flexibilidade.list_pend_flex_to_flex() se ctrl == 0 se a pessoa estiver na ferramenta mas como guest
         # weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
         df_pipe = Flexibilidade(num_os).get_list_pipe()
@@ -548,17 +548,16 @@ class A1FlexControleSistemas(View):
         request.session['num_os'] = request.POST.get('os')
         return render(request, 'flexibilidade/a1flx_p2_insere_sistema.html')
 
-    @staticmethod
-    def insert_archive(request):
-        path = upload([file for key, file in request.FILES.items()])
-        num_os = request.session['num_os']
-        if num_os:
-            flex = Flexibilidade(num_os)
-            flex.import_system(path)
-            flex.import_lines(path)
-            flex.insert_first_hour()
 
-        return render(request, 'error.html')
+def insert_archive(request):
+    path = upload([file for key, file in request.FILES.items()])
+    num_os = request.session['num_os']
+    if num_os:
+        flex = Flexibilidade(num_os)
+        flex.import_system(path)
+        flex.import_lines(path)
+        flex.insert_first_hour()
+    return JsonResponse({'response': 'Response!'})
 
 
 class A1FlexPesquisarLinhas(View):
