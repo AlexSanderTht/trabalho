@@ -94,12 +94,12 @@
           </thead>
           <tbody id = "dados">
               {% if sis_fl %}
-                  {% for rw in sis_fl %}
+                  {% for rw in sis %}
                       <tr>
-                          {% for dt in rw %}
-                              <td style="text-align:center; vertical-align: middle; min-width: 50px; max-width:35vw;" title="{{dt}}" class="{{dt|color_by_status}}">{{dt|limit_string}}</td>
+                          {% for i, dt in rw %}
+                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{ rw|id_rev }}" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center; height: 25px; margin: 0px; padding: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -136,7 +136,7 @@
                   {% for rw in plan_pipe %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw;" title="{{dt}}">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 80px; max-width:35vw; vertical-align: center;" class="align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
                       </tr>
                   {% endfor %}
@@ -250,27 +250,35 @@
 
 
         function avanca_sys_ajax (sys_rev){
-            $.ajax({
+            let vari =document.getElementById(`${sys_rev}_responsavel`).innerText
+            if((vari !== undefined) && (vari !== '')) {
+                $.ajax({
                     type: "POST",
                     url: "avancar/",
                     dataType: 'json',
-                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':sys_rev, 'os': num_os}),
-                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                    data: {
+                        'dict_edit_flx': JSON.stringify({'dict_flx': sys_rev, 'os': num_os}),
+                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}'
+                    },
                     //success: window.location.reload(1),
-            }).done(function (data){
-                alert(data['dt']);
-                location.reload();
-            })
+                }).done(function (data) {
+                    alert(data['dt']);
+                    location.reload();
+                })
+            }else{
+                alert("Não há uma pessoa atribuida, por favor adicione um responsável antes de avançar o status!")
+            }
         }
 
         function cria_modal(idd){
-            let sis = idd;
-            console.log(sis);
-            let data_sis = dict_sis[`${sis}`];
+            let sis = idd.split('_');
+            let data_sis = dict_sis[`${sis[0]}_${sis[1]}`];
             var list_ids = [];
             var txt_div_modal = '';
+            var read_only = '';
             nw_data_sis = {}; // Reseta a variável
             var btn_avanco = '';
+
             for (h in header){
                 nw_data_sis[header[h]] = data_sis[h];
             }
@@ -288,11 +296,11 @@
                                   <div class="modal-body">
                                       <div class="form-row">
                                         <div id="divCheckbox" style="display: none;">
-                                          <input type="integer" name="os" class="form-control" value="{{ os }}" />
+                                          <input type="integer" name="os" class="form-control" value="${num_os}" />
                                         </div>
                                         <div>
                                           <h2>
-                                            OS{{os}}, Sistema: ${sis.split('_')[0]} e Revisão: ${data_sis[12]}
+                                            OS ${num_os}, Sistema: ${sis[0]} e Revisão: ${sis[1]}
                                           </h2>
                                         </div>
                                       </div>
@@ -301,6 +309,7 @@
             txt_div_modal += `<div id="ln_01" class="row row-cols-5">`; // Primeira linha
             for (h in header) { // Recebe os quatro primeiros elementos
                 if (h < 5){  // Primeira linha do formulario
+
                     if (parseInt(h) === 0 || parseInt(h) === 1 || parseInt(h) === 3){ //
                         edit = 'readonly';}
                     else{
@@ -310,47 +319,47 @@
                                           <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
                                           <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]} " ${edit} />
                                       </div>`;
-                    list_ids.push(`${sis}_${header[h]}`);
+                    list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
-                    if ( (nw_data_sis['status']==='Liberado para cálculo (F1)') || (nw_data_sis['status']==='Para revisão (F1)') || (nw_data_sis['status']==='Em análise (F2)')){
+                    if ( (nw_data_sis['status']==='Liberado para cálculo (F1)') || (nw_data_sis['status']==='Para revisão (F1)') || (nw_data_sis['status']==='Em análise (F2)') || (nw_data_sis['status']==='Em estudo')){
                         btn_avanco = `
                         <div style="padding: 10px; max-width: 7em; vertical-align: baseline">
                             <br>
-                            <button onclick = "avanca_sys_ajax('${sis}','${list_ids}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Avançar</button>
+                            <button onclick = "avanca_sys_ajax('${sis[0]}_${sis[1]}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Avançar</button>
                         </div>`;
                     }
                     txt_div_modal += `</div><div id="ln_02" class="row row-cols-5">
                                               <div class="form-group col-md">
                                                   <label>Status</label>
 
-                                                  <input id="${sis}_status" class="form-control" placeholder="${nw_data_sis['status']}" readonly/>
+                                                  <input id="${sis[0]}_${sis[1]}_status_editar" class="form-control" placeholder="${nw_data_sis['status']}" readonly/>
                                               </div>
                                               ${btn_avanco}
                                               <div class="form-group col-md">
                                                 <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                                <select id = "${sis}_${header[h]}" class="form-control">
+                                                <select id = "${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control">
                                                     <option>Não</option>
                                                     <option>Sim Tub</option>
                                                     <option>Sim Cliente</option>
                                                     <option>Sim Flex</option>
                                                 </select>
                                               </div>`;
-                    list_ids.push(`${sis}_status`);
-                    list_ids.push(`${sis}_${header[h]}`);
+                    list_ids.push(`${sis[0]}_${sis[1]}_status_editar`);
+                    list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
 
                 } else if (h > 5 && h < 10 ){
                     txt_div_modal += `<div class="form-group col-md">
                                           <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis}_${header[h]}" class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
+                                          <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" placeholder="${nw_data_sis[header[h]]}" readonly />
                                       </div>`;
-                    list_ids.push(`${sis}_${header[h]}`);
+                    list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
                 } else if (h == 10){ // Terceira linha
                     txt_div_modal += `</div><div id="ln_03" class="row row-cols-5">
                                               <div class="form-group col-md">
                                                   <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
                                                   <input id="${sis}_${header[h]}" class="form-control" onchange="translate_decimals('${sis}_${header[h]}', 0)" placeholder="${nw_data_sis[header[h]]}" />
                                               </div>`;
-                    list_ids.push(`${sis}_${header[h]}`);
+                    list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
                 } else if (h > 10 && h < 14){
 
                     var edit = 'readonly';
@@ -367,21 +376,22 @@
                     if (!(list_init.includes(header[h]))) {  // Se o nome não está na lista de iniciais
                         edit = 'readonly'; // Deixa editar
                     } else {
-                        list_ids.push(`${sis}_${header[h]}`);
+                       edit = ''
                     }
+
                     txt_div_modal += `</div><div id="ln_04" class="row row-cols-5">
                                               <div class="form-group col-md">
                                                   <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
                                                   <input id="${sis}_${header[h]}"  onchange="translate_decimals('${sis}_${header[h]}', 1)"  class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
                                               </div>`;
-
+                    list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
                 } else if(iniciais.includes(header[h])) {
                     if (Object.keys(equipe).includes(header[h])){  // Se faz parte da equipe, deixa editar
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
                                               <input id="${sis}_${header[h]}"  onchange="translate_decimals('${sis}_${header[h]}', 1)" class="form-control" placeholder="${nw_data_sis[header[h]]}" />
                                           </div>`;
-                        list_ids.push(`${sis}_${header[h]}`);
+                        list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
                     } else {
                         txt_div_modal += `<div class="form-group col-md">
                                               <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
@@ -392,26 +402,26 @@
             }
 
             // Acrescenta mais ids na lista de ids para receber os dados posteriormente
-            list_ids.push(`${sis}_sus`);
-            list_ids.push(`${sis}_exp`);
-            list_ids.push(`${sis}_ope`);
-            list_ids.push(`${sis}_freq`);
-            list_ids.push(`${sis}_link`);
-            list_ids.push(`${sis}_obs`);
-            list_ids.push(`${sis}_notes`);
+            list_ids.push(`${sis[0]}_${sis[1]}_sus_editar`);
+            list_ids.push(`${sis[0]}_${sis[1]}_exp_flx_editar`);
+            list_ids.push(`${sis[0]}_${sis[1]}_ope_editar`);
+            list_ids.push(`${sis[0]}_${sis[1]}_freq_editar`);
+            list_ids.push(`${sis[0]}_${sis[1]}_link_editar`);
+            list_ids.push(`${sis[0]}_${sis[1]}_obs_editar`);
+            list_ids.push(`${sis[0]}_${sis[1]}_notes_editar`);
 
             txt_div_modal += `          </div>
                                           <div class="form-row">
                                             <div class="form-group col-md-6">
                                               <label>Observações (recebidos)</label>
-                                                <textarea id = "${sis}_obs" class="form-control" placeholder="${nw_data_sis['obs']}" rows="4" ></textarea>
+                                                <textarea id = "${sis[0]}_${sis[1]}_obs_editar" class="form-control" placeholder="${nw_data_sis['obs']}" rows="4" ></textarea>
                                           </div>
                                           <div class="form-group col-md-6">
                                             <label>Comentários (enviados)</label>
-                                            <textarea id = "${sis}_notes" class="form-control" placeholder="${nw_data_sis['notes']}" rows="4" ></textarea>
+                                            <textarea id = "${sis[0]}_${sis[1]}_notes_editar" class="form-control" placeholder="${nw_data_sis['notes']}" rows="4" ></textarea>
                                           </div>
                                         </div>
-                                        <button onclick = "atualiza_ajax('${sis}','${list_ids}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
+                                        <button onclick = "atualiza_ajax('${sis[0]}_${sis[1]}','${list_ids}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Atualizar Sistema</button>
 
                                     </div>
                                 </div>
@@ -439,69 +449,75 @@
                                                                               </div>
                                                                               <div class="form-group col-md">
                                                                                   <label>Link</label>
-                                                                                  <input id="${sis}_link" class="form-control" placeholder="${nw_data_sis['link']}" />
+                                                                                  <input id="${sis[0]}_${sis[1]}_link_editar" class="form-control" placeholder="${nw_data_sis['link']}" />
                                                                               </div>`);
         }
-        function translate_decimals(id, decimal_places){
-                const value = parseFloat(document.getElementById(id).value).toFixed(decimal_places)
-                if (isNaN(value)){
-                    document.getElementById(id).value=0;
-                }else{
-                    document.getElementById(id).value= value ;
-                }
 
+        function translate_decimals(id, decimal_places){
+            const value = parseFloat(document.getElementById(id).value).toFixed(decimal_places)
+            if (isNaN(value)){
+                document.getElementById(id).value=0;
+            } else {
+                document.getElementById(id).value=(value).toString().replace('.',',') ;
+            }
         }
+
         function atualiza_ajax(sis, ids){
+            console.log()
             let idds = ids.split(',');
             var dict_per = {}; //
             var dict_ajax = {};
+            var list_n_edit_modify = [];
+            var list_init_modify = [];
+            var ctrl = 0;
+            for (const i of list_init){
+                list_init_modify.push(`${i}_editar`);
+            }
+            for(const i of list_n_edit){
+                list_n_edit_modify.push(`${i}_editar`);
+            }
 
             for (ix in idds){
+
                 let key = idds[ix].replace(`${sis}_`,'');  // Chave do docionário com replace do id
-                console.log(key);
-                if (!(list_n_edit.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
-                    if (document.getElementById(idds[ix]).value != '' && !(list_init.includes(key)) && key != 'responsavel') {  // Verifica se há um valor naquele ID e se não é um nome
-                        if (list_init.includes(document.getElementById(idds[ix]).value)) {  // Se está na lista de iniciais, troca pelo login
-                            dict_ajax[key] = equipe[document.getElementById(idds[ix]).value];
-                        } else {
-                            dict_ajax[key] = document.getElementById(idds[ix]).value;
-                        }
-                    } else if (list_init.includes(key)){  // Se está na lista de iniciais, salva o ID e quantidade de horas no dict_per E não tem valor editado
-                        if (document.getElementById(idds[ix]).value != '' && key != 'responsavel') { // Se o nome está na lista de iniciais E não é vazio
-                            dict_per[equipe[key]] = parseFloat(document.getElementById(idds[ix]).value);
-                        } else {
-                            dict_per[equipe[key]] = nw_data_sis[key];
-                        }
-                        dict_ajax[key] = login[nw_data_sis[key]];
-                    } else if (key == 'responsavel'){
-                        var resp = login[nw_data_sis[key]]; // Tenta encontrar o responsável
-                        if (document.getElementById(idds[ix]).value != ''){ // Caso não seja fornecido responsável
-                            resp = login[document.getElementById(idds[ix]).value];
-                        }
-                        if (resp != undefined){ // Se houver responsável com contrato ativo em 'login', ok
-                            dict_ajax[key] = resp
+
+                if (!(list_n_edit_modify.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
+
+                    if (key ==='responsavel_editar'){ //verifica se é a key do responsável, caso seja tenta achar uma correspondência da sigla inserida dentro do json equipe
+                        if(list_init.includes(value_or_placeholder(`${sis}_${key}`))){
+                            dict_ajax[key.replace('_editar','')] = equipe[value_or_placeholder(`${sis}_${key}`)];
                         } else {
                             alert('O usuário não está mais com login ativo, consulte o RH ou insira novas INICIAIS (VÁLIDAS E EM MAIÚSCULO) de um novo responsável');
-                            return false
-                        } // Senão, deixa o mesmo valor que estava antes.
-                    } else {
-                        dict_ajax[key] = nw_data_sis[key];
+                            ctrl= 1;
+                        }
+                    } else if(list_init_modify.includes(key)) { // verifica se a key corresponde a inserção de horas, algum campo foi modificado insere as iniciais e as horas em dict_per
+                        if(document.getElementById(idds[ix]).value !== undefined && document.getElementById(idds[ix]).value !== '') {
+                            dict_per[equipe[key.replace('_editar','')]] = value_or_placeholder(`${sis}_${key}`)
+                        }
+                    } else { //outras keys que não cairam nos outros 2 ifs caem aqui!
+                         dict_ajax[key.replace('_editar','')] = value_or_placeholder(`${sis}_${key}`)
                     }
+
                 }
             }
 
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
             dict_ajax['per_horas'] = dict_per;
 
-            $.ajax({
-                type: "POST",
-                url: "editar/",
-                dataType: 'json',
-                data: {'dict_edit_flx':JSON.stringify({'dict_flx':dict_ajax, 'num_os': num_os}),
-                       'csrfmiddlewaretoken': '{{ csrf_token|safe }}' }
-            });
+            if (ctrl === 0) {
+                $.ajax({
+                    type: "POST",
+                    url: "editar/",
+                    dataType: 'json',
+                    data: {
+                        'dict_edit_flx': JSON.stringify({'dict_flx': dict_ajax}),
+                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}'
+                    }
+                });
+                change_sheet(sis, dict_ajax);
+                alert('Dados atualizados com sucesso!');
+            }
 
-            alert('Dados atualizados com sucesso!');
             location.reload();
         }
 
@@ -510,6 +526,34 @@
              time = new Date().getTime();
         });
 
+        function change_sheet(idd, dict_modify){
+            var i;
+            delete dict_modify['per_horas'];
+            console.log(dict_modify);
+            for(i in dict_modify){
+
+                if (i==='obs' || i ==='notes' || i === 'link')
+                {
+                    document.getElementById(`${idd}_${i}`).innerText = dict_modify[i].toString().substring(0,60) + '...';
+                }else{
+                    document.getElementById(`${idd}_${i}`).innerText = dict_modify[`${i}`];
+
+                }
+                document.getElementById(`${idd}_${i}`).title = dict_modify[`${i}`];
+                console.log(dict_modify[i]);
+
+            }
+        }
+
+        function value_or_placeholder(id){
+            if (document.getElementById(id).value !== undefined && document.getElementById(id).value !== ''){
+                return document.getElementById(id).value;
+            }
+            else{
+                return document.getElementById(id).placeholder;
+            }
+
+        }
         function refresh() {
              if(new Date().getTime() - time >= 300000)
                  location.reload();
