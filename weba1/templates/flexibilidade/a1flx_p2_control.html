@@ -180,7 +180,7 @@
         let table = $('#mydatatable').DataTable(
         {
         "language": {
-              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "lengthMenu": " Apresentar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
               "info": "Mostrando a página _PAGE_ de _PAGES_",
               "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
@@ -219,7 +219,7 @@
         let table_pipe = $('#pipe_plan').DataTable(
         {
         "language": {
-              "lengthMenu": " Apresetar  _MENU_ linhas por página.",
+              "lengthMenu": " Apresentar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
               "info": "Mostrando a página _PAGE_ de _PAGES_",
               "infoEmpty": "Mostrado 0 para 0 de 0 entradas",
@@ -255,17 +255,24 @@
 
 
         function avanca_sys_ajax (sys_rev){
-            $.ajax({
+            let vari =document.getElementById(`${sys_rev}_responsavel`).innerText
+            if((vari !== undefined) && (vari !== '')) {
+                $.ajax({
                     type: "POST",
                     url: "avancar/",
                     dataType: 'json',
-                    data: {'dict_edit_flx':JSON.stringify({'dict_flx':sys_rev, 'os': num_os}),
-                           'csrfmiddlewaretoken': '{{ csrf_token|safe }}' },
+                    data: {
+                        'dict_edit_flx': JSON.stringify({'dict_flx': sys_rev, 'os': num_os}),
+                        'csrfmiddlewaretoken': '{{ csrf_token|safe }}'
+                    },
                     //success: window.location.reload(1),
-            }).done(function (data){
-                alert(data['dt']);
-                location.reload();
-            })
+                }).done(function (data) {
+                    alert(data['dt']);
+                    location.reload();
+                })
+            }else{
+                alert("Não há uma pessoa atribuida, por favor adicione um responsável antes de avançar o status!")
+            }
         }
 
         function cria_modal(idd){
@@ -321,11 +328,11 @@
                                       </div>`;
                     list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
                 } else if (h == 5) {  // Cria a segunda linha e o primeiro elemento
-                    if ( (nw_data_sis['status']==='Liberado para cálculo (F1)') || (nw_data_sis['status']==='Para revisão (F1)') || (nw_data_sis['status']==='Em análise (F2)')){
+                    if ( (nw_data_sis['status']==='Liberado para cálculo (F1)') || (nw_data_sis['status']==='Para revisão (F1)') || (nw_data_sis['status']==='Em análise (F2)') || (nw_data_sis['status']==='Em estudo')){
                         btn_avanco = `
                         <div style="padding: 10px; max-width: 7em; vertical-align: baseline">
                             <br>
-                            <button onclick = "avanca_sys_ajax('${sis}','${list_ids}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Avançar</button>
+                            <button onclick = "avanca_sys_ajax('${sis[0]}_${sis[1]}')" type="submit" data-dismiss="modal" style="background-color:#ffbe47;" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Avançar</button>
                         </div>`;
                     }
                     txt_div_modal += `</div><div id="ln_02" class="row row-cols-5">

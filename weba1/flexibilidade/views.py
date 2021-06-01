@@ -361,19 +361,15 @@ class A1FlexReq(View):
 
     @verify_user(tool='A1FlexCtrl')
     def get(self, request):
-        con = connect(
-            "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER=mysql.a1.ind.br;DATABASE=db_materials;USER=sea;PASSWORD=IS5utac7o5mDQrfZWyOg")
-        cursor = con.cursor()
-        cursor.execute("""SELECT tb_os_num_os FROM db_intranet.tb_os WHERE tb_os_status LIKE '%Ativo' AND tb_os_id_cliente != 'NULL' 
-                          AND tb_os_trab_concluido = 'n' AND tb_os_num_os NOT LIKE '%-%' AND tb_os_exibir = 'sim' AND tb_os_unid_neg = '2'""")
-        list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
+        list_os = [TbServiceOrder.objects.get(tb_so_id=dict_os['tb_sf_id_so']).tb_so_num for dict_os in
+                   TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
         return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
 
 
 
     @verify_user(tool='A1FlexReq')
     def post(self, request):
-        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        num_os = request.POST.get('os')  # Unico item recebido da tela get
         login = request.session['user_info']['username']
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
@@ -393,7 +389,7 @@ class A1FlexReq(View):
         # weba1.flexibilidade.utils.Flexibilidade.get_list_pipe() se ctrl == 1
         df_pipe = Flexibilidade(num_os).get_list_pipe()
 
-        if not (df.empty) and not (df_pipe.empty):  # Se o dataframe não estiver vazio
+        if not (df_pipe.empty):  # Se o dataframe não estiver vazio
             # Cria tabela de pipes para envio de requisições da flexibilidade
             df_pipe = df_pipe.drop(['sys_flex', 'time_update'], axis=1)
             plan_pipe = [[r for r in rw] for i, rw in df_pipe.iterrows()]
@@ -440,10 +436,11 @@ class A1FlexReq(View):
 
 def avanca_status(request):
     system = loads(request.POST.get('dict_edit_flx'))['dict_flx']
-    os_num = loads(request.POST.get('dict_edit_flx'))['os']
+    os_num = request.session['num_os']
     if system:
         sys_split = system.split('_')
-        obj_sys_flex = TbSystemFlex.objects.get(tb_sf_name=sys_split[0], tb_sf_rev=sys_split[1])
+        os = TbServiceOrder.objects.get(tb_so_num=os_num)
+        obj_sys_flex = TbSystemFlex.objects.get(tb_sf_name=sys_split[0], tb_sf_rev=sys_split[1], tb_sf_id_so=os)
         result = Flexibilidade(os_num).status_foward(obj_sys_flex.tb_sf_id)
     else:
         result = 'Sistema inválido'
