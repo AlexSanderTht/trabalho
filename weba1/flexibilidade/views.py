@@ -525,7 +525,7 @@ class A1FlexDash(View):
 
     @verify_user(tool='A1FlexDash')
     def post(self, request):
-        num_os = int(request.POST.get('os'))  # Unico item recebido da tela get
+        num_os = request.POST.get('os')  # Unico item recebido da tela get
         dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
         plan_sis, header_sis = dash.flex_dash_table_sis()
         plan_pipe, header_pipe = dash.flex_dash_table_pipe()
