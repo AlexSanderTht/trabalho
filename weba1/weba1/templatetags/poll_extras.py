@@ -67,7 +67,16 @@ def underline_off(value):
     Retira underlines das strings recebidas, além de deixar a primeira letra maiúscula
     """
     return value[0].upper() + value[1:].replace('_', ' ')
-    
+
+
+@register.filter(name='id_rev')
+def id_rev(value):
+    """
+    Retira underlines das strings recebidas, além de deixar a primeira letra maiúscula
+    """
+    return f'{value[0]}_{int(value[-10])}'
+
+
 @register.simple_tag(name='query')
 def query(app, table, **kwargs):
     mod = __import__(f'{app}.models', fromlist=[table])
