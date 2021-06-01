@@ -541,36 +541,36 @@
                 alert("o Valor 'vão usuário L' deve ser menor do que "+ criterio_flecha+" m");
             }
             var dict_new_calc = {'vao_usuario':vao_usuario, 'modulo_elasticidade': modulo_elasticidade,
-                            'peso_total':peso_total, 'momento_inercia':momento_inercia}
+                                 'peso_total':peso_total, 'momento_inercia':momento_inercia};
             if (ctrl===0){
 
-            let temperatura = parseFloat(document.getElementById('temperatura').value);
-            let espessura_corrosao = parseFloat(document.getElementById('espessura').value);
-            let espessura_isolamento = parseFloat(document.getElementById('espessuraiso').value);
-            let sobrecar_dist = parseFloat(document.getElementById('sobrecarga').value);
-            let fluido = document.getElementById('fluido_vao').value;
-            let fluido_usuario = parseFloat(document.getElementById('usuario_fluido').value);
-            let isolamento = document.getElementById('isolamento').value;
-            let isolamento_usuario = parseFloat(document.getElementById('usuario_iso').value);
-            let criterio = document.getElementById('criterio').value;
-            let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
+                let temperatura = parseFloat(document.getElementById('temperatura').value);
+                let espessura_corrosao = parseFloat(document.getElementById('espessura').value);
+                let espessura_isolamento = parseFloat(document.getElementById('espessuraiso').value);
+                let sobrecar_dist = parseFloat(document.getElementById('sobrecarga').value);
+                let fluido = document.getElementById('fluido_vao').value;
+                let fluido_usuario = parseFloat(document.getElementById('usuario_fluido').value);
+                let isolamento = document.getElementById('isolamento').value;
+                let isolamento_usuario = parseFloat(document.getElementById('usuario_iso').value);
+                let criterio = document.getElementById('criterio').value;
+                let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
 
-            var dict_vao = {
-                'temp': temperatura,
-                'fluido': fluido,
-                'mat': document.getElementById('material').value,
-                'espess_corro': espessura_corrosao,
-                'isolam': isolamento,
-                'espessura_isolam': espessura_isolamento,
-                'crite_flecha': criterio,
-                'nps': document.getElementById('diametro').value,
-                'sch': document.getElementById('sch').value,
-                'vao_usuario': vao_criterio_l,
-                'densidade_fluido_usuario': fluido_usuario,
-                'densidade_isolamento_usuario': isolamento_usuario,
-                'sobrecarga_distribuida': sobrecar_dist,
-                'valor_flecha_usuario': criterio_usuario
-            };
+                var dict_vao = {
+                    'temp': temperatura,
+                    'fluido': fluido,
+                    'mat': document.getElementById('material').value,
+                    'espess_corro': espessura_corrosao,
+                    'isolam': isolamento,
+                    'espessura_isolam': espessura_isolamento,
+                    'crite_flecha': criterio,
+                    'nps': document.getElementById('diametro').value,
+                    'sch': document.getElementById('sch').value,
+                    'vao_usuario': vao_criterio_l,
+                    'densidade_fluido_usuario': fluido_usuario,
+                    'densidade_isolamento_usuario': isolamento_usuario,
+                    'sobrecarga_distribuida': sobrecar_dist,
+                    'valor_flecha_usuario': criterio_usuario
+                };
                 hidden_vao(3);
 
                 $.ajax({
@@ -578,7 +578,7 @@
                     url: "vao_l",
                     dataType: 'json',
                     data: {'dict_edit_flx': JSON.stringify({'dict_vao': dict_vao}),
-                            'dict_edit_flx_vao': JSON.stringify({'dict_vao': dict_new_calc})},
+                            'dict_edit_flx_vao': JSON.stringify({'dict_vao_usr': dict_new_calc})},
                     }).done(function (data) {
                         let dt_info = data['dt'];
                         if(dt_info !== null){
@@ -586,7 +586,7 @@
                             document.getElementById("sigma_user").value = parseFloat(dt_info['flecha_meio_vao']).toFixed(2) + " mm";
                         }
                 })
-            };
+            }
         }
 
         function hidden_vao(option){

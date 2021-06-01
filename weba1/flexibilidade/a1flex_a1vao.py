@@ -9,7 +9,8 @@ from celery import shared_task, Task
 from a1hub.utils import ProgressTask
 from weba1.settings import host_hub, password_hub, user_hub
 
-class A1Vao(ProgressTask):
+
+class A1Vao:
     # Definir no início do projeto
     coeficiente_seguranca = 2
     # Valor padrão
@@ -31,26 +32,23 @@ class A1Vao(ProgressTask):
                  '60', '30', '20', '100', '10', '-']
     lista_criterio_flecha = ['DN  1/2"', 'DN  3/4"', 'DN  1"', 'DN  1.1/2"', 'DN ≥ 2"', 'Usuário']
 
-    def __call__(self, *args, **kwargs):
-        self.start_task()
-        arg = args[0]
+    def __init__(self, dict_arg):
 
-        self.temperatura = float(arg['temp'])
-        self.fluido = arg['fluido']
-        self.densidade_fluido_usuario = arg['densidade_fluido_usuario']
-        self.material = arg['mat']
-        self.espessura_corrosao = float(arg['espess_corro'])
-        self.isolamento = arg['isolam']
-        self.densidade_isolamento_usuario = arg['densidade_fluido_usuario']
-        self.espessura_isolamento = arg['espessura_isolam']
-        self.criterio_flecha = arg['crite_flecha']
-        self.valor_flecha_usuario = arg['valor_flecha_usuario']
-        self.nps = arg['nps']
-        self.sch = arg['sch']
-        self.sobrecarga_distribuida = float(arg['sobrecarga_distribuida'])
-        self.vao_usuario = arg['vao_usuario']
-        self.req = arg['request']
-        return self.run(*args, **kwargs)
+        self.temperatura = float(dict_arg['temp'])
+        self.fluido = dict_arg['fluido']
+        self.densidade_fluido_usuario = dict_arg['densidade_fluido_usuario']
+        self.material = dict_arg['mat']
+        self.espessura_corrosao = float(dict_arg['espess_corro'])
+        self.isolamento = dict_arg['isolam']
+        self.densidade_isolamento_usuario = dict_arg['densidade_fluido_usuario']
+        self.espessura_isolamento = dict_arg['espessura_isolam']
+        self.criterio_flecha = dict_arg['crite_flecha']
+        self.valor_flecha_usuario = dict_arg['valor_flecha_usuario']
+        self.nps = dict_arg['nps']
+        self.sch = dict_arg['sch']
+        self.sobrecarga_distribuida = float(dict_arg['sobrecarga_distribuida'])
+        self.vao_usuario = dict_arg['vao_usuario']
+        self.req = dict_arg['request']
 
 
     def converte_temperatura(self):
@@ -372,10 +370,12 @@ class A1Vao(ProgressTask):
         vao_maximo = round(vao_maximo, 2)
         flecha_meio_vao = round(flecha_meio_vao, 2)
         carga_cada_apoio = round(carga_cada_apoio, 2)
-
-        flecha_meio_vao_usuario = self.calcula_flecha_meio_vao(self.vao_usuario, peso_total_com_isolamento,
-                                                               modulo_elasticidade, momento_inercia)
-        carga_cada_apoio_usuario = self.calcula_carga_cada_apoio(self.vao_usuario, peso_total_com_isolamento)
+        flecha_meio_vao_usuario = 0
+        carga_cada_apoio_usuario = 0
+        if self.vao_usuario:  # Só calcula se existe o vão do usuário
+            flecha_meio_vao_usuario = self.calcula_flecha_meio_vao(self.vao_usuario, peso_total_com_isolamento,
+                                                                   modulo_elasticidade, momento_inercia)
+            carga_cada_apoio_usuario = self.calcula_carga_cada_apoio(self.vao_usuario, peso_total_com_isolamento)
 
         resultado = {'Espessura': espessura, 'area_vazia': area_vazia, 'area_metal': area_metal, 'momento_res':
                      momento_resistente, 'peso_flu': peso_fluido, 'peso_tub': peso_tubo, 'peso_iso': peso_isolamento,
@@ -404,13 +404,3 @@ A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_i
 A1Vao(temperatura, fluido, material, espessura_corrosao, isolamento, espessura_isolamento, criterio_flecha, nps, sch,
       sobrecarga_distribuida, vao_usuario, peso_total_com_isolamento, modulo_elasticidade, momento_inercia)
 """
-
-from celery import Celery
-@shared_task(bind=True, base=A1Vao, name='task_flask_vao',time_limit=14400)
-def task_flex_vao(self, *args, **kwargs):
-    if not self.req:
-        return self.calc_vaos()
-    else:
-        values = self.req
-        return self.calcula_vao_flecha_carga_usuario(values['vao_usuario'], values['peso_total'], values['modulo_elasticidade'], values['momento_inercia'])
-
