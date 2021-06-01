@@ -48,7 +48,6 @@ class A1Vao:
         self.sch = dict_arg['sch']
         self.sobrecarga_distribuida = float(dict_arg['sobrecarga_distribuida'])
         self.vao_usuario = dict_arg['vao_usuario']
-        self.req = dict_arg['request']
 
 
     def converte_temperatura(self):

@@ -47,7 +47,6 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
 def a1_flex_vao_rep(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
-    result_user = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao_usr']
     result = A1Vao(result_post).calc_vaos()
 
     if type(result) == str:
@@ -61,8 +60,9 @@ def a1_flex_vao_rep(requests):
 
 def a1_flex_vao_rep_L(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
+    result_user = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao_usr']
 
-    result = A1Vao(result_post).calcula_vao_flecha_carga_usuario()
+    result = A1Vao(result_post).calcula_vao_flecha_carga_usuario(result_user)
     if type(result) == str:
         resposta= result
         result = None
