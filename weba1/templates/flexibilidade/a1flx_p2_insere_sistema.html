@@ -43,7 +43,7 @@
     </div>
     <div class="row">
         <div style="width: 80vw">
-            <form action="/app/flexibilidade/cadastro/insert" id="form" method="GET" onsubmit="redirect_to_sys()" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
+            <form action="/app/flexibilidade/cadastro/insert" id="form" method="GET" enctype="multipart/form-data" class="sortable dropzone" style="overflow: auto; height: 300px; border: 1px dashed black">
                 {% csrf_token %}
                 <div class="fallback" >
                 </div>
@@ -72,9 +72,6 @@
     $(document).ready(function(){
         $('.sortable').sortable();
     });
-    function redirect_to_sys(){
-        location.href('sistemas/')
-    }
 
     let previewTemplate = '' +
         '        <div class="preview">\n' +
@@ -130,7 +127,7 @@
             });
 
             this.on("success", function (event, data) {
-
+                window.location.href = '/app/flexibilidade/sistemas/';
             });
 
             this.on("addedfile", function(file) {

@@ -488,6 +488,35 @@ class A1FlexAtualizarReq(View):
         return JsonResponse({'response': dict_req_flex[requisicao](tuple(req))})
 
 
+class A1FlexControleSistemas(View):
+
+    @verify_user(tool='A1FlexCtrl')
+    def get(self, request):
+        # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
+        acesso = request.session['user_info']['A1FlexCtrl']
+        if acesso == 1:  # Apenas admins desenvolvedores podem usar esse funcionalidade
+            list_obj_os = TbServiceOrder.objects.filter()
+            list_os = [os.tb_so_num for os in list_obj_os]
+            return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
+        else:
+            return render(request, 'error.html')
+
+    def post(self, request):
+        request.session['num_os'] = request.POST.get('os')
+        return render(request, 'flexibilidade/a1flx_p2_insere_sistema.html')
+
+
+def insert_archive(request):
+    path = upload([file for key, file in request.FILES.items()])
+    num_os = request.session['num_os']
+    if num_os:
+        flex = Flexibilidade(num_os)
+        flex.import_system(path)
+        flex.import_lines(path)
+        flex.insert_first_hour()
+    return JsonResponse({'response': 'Response!'})
+
+
 class A1FlexDash(View):
 
     @verify_user(tool='A1FlexDash')
@@ -529,35 +558,6 @@ class A1FlexPesquisarSistemas(View):
         dadosler = Infoimports.objects.order_by('sistema')
         InfoImpDict = {'InfoImports_records': dadosler}
         return render(request, 'flexibilidade/a1flx_p3_pesquisar_sistema.html', context=InfoImpDict)
-
-
-class A1FlexControleSistemas(View):
-
-    @verify_user(tool='A1FlexCtrl')
-    def get(self, request):
-        # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
-        acesso = request.session['user_info']['A1FlexCtrl']
-        if acesso < 3:
-            list_obj_os = TbServiceOrder.objects.filter()
-            list_os = [os.tb_so_num for os in list_obj_os]
-            return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
-        else:
-            return render(request, 'error.html')
-
-    def post(self, request):
-        request.session['num_os'] = request.POST.get('os')
-        return render(request, 'flexibilidade/a1flx_p2_insere_sistema.html')
-
-
-def insert_archive(request):
-    path = upload([file for key, file in request.FILES.items()])
-    num_os = request.session['num_os']
-    if num_os:
-        flex = Flexibilidade(num_os)
-        flex.import_system(path)
-        flex.import_lines(path)
-        flex.insert_first_hour()
-    return JsonResponse({'response': 'Response!'})
 
 
 class A1FlexPesquisarLinhas(View):
