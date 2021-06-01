@@ -185,8 +185,6 @@
 
       if(!(isNaN(item_val))){  // Caso não seja nulo
         if(typeof(item_val) == 'number'){  //Se o tipo for número
-          console.log(item_val >= inf_lim && item_val <= sup_lim);
-          console.log(item_val);
           if (item_val >= inf_lim && item_val <= sup_lim) {//Só é válido se estiver nesse range
               document.getElementById(item_id).classList.remove('is-invalid');
               return true

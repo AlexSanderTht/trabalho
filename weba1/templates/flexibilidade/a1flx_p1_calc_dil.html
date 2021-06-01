@@ -90,21 +90,21 @@
                   <div class="col-lg-3">
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoX">Comprimento X</label>
-                        <input class="form-control" type="number" id="comprimentoX" name="x" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoX" name="x" min="0" max="1000" placeholder="0m - 1000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoY">Comprimento Y</label>
-                        <input class="form-control" type="number" id="comprimentoY" name="y" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoY" name="y" min="0" max="1000" placeholder="0m - 1000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoZ">Comprimento Z</label>
-                        <input class="form-control" type="number" id="comprimentoZ" name="z" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoZ" name="z" min="0" max="1000" placeholder="0m - 1000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
@@ -182,8 +182,6 @@
 
     if(!(isNaN(item_val))){  // Caso não seja nulo
       if(typeof(item_val) == 'number'){  //Se o tipo for número
-        console.log(item_val >= inf_lim && item_val <= sup_lim);
-        console.log(item_val);
         if (item_val >= inf_lim && item_val <= sup_lim) {//Só é válido se estiver nesse range
             document.getElementById(item_id).classList.remove('is-invalid');
             return true
@@ -216,7 +214,6 @@
               data: {'temp_amb':temp_ambiente, 'temp_design':temp_design, 'temp_ope':temp_ope, 
                      'material':material, 'lx':lx, 'ly':ly, 'lz':lz},
           }).done(function (data) {
-              console.log(data);
               document.getElementById('x').value = data["dil_design_x"];
               document.getElementById('y').value = data["dil_design_y"];
               document.getElementById('z').value = data["dil_design_z"];

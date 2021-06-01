@@ -57,7 +57,7 @@
                       <div class="row">
                         <div class="form-group col-12">
                           <label for="temperatura">Temperatura</label>
-                          <input class="form-control" type="number" id="temp"placeholder="21°C - 300°C">
+                          <input class="form-control" type="number" step="0.1" id="temp"placeholder="21°C - 300°C">
                           <div class="invalid-feedback">
                             Caracteres invalidos
                           </div>
@@ -100,7 +100,7 @@
                         <!-- linha 5-->
                         <div class="form-group col-12">
                           <label for="comprimento">Comprimento do trecho</label>
-                          <input class="form-control" type="number" id="comp" placeholder="Comprimento em metros">
+                          <input class="form-control" type="number" onchange="translate_decimals" id="comp" placeholder="Comprimento em metros">
                           <div class="invalid-feedback">
                             Caracteres invalidos
                           </div>
@@ -204,8 +204,6 @@
 
           if(!(isNaN(item_val))){  // Caso não seja nulo
             if(typeof(item_val) == 'number'){  //Se o tipo for número
-              console.log(item_val >= inf_lim && item_val <= sup_lim);
-              console.log(item_val);
               if (item_val >= inf_lim && item_val <= sup_lim) {//Só é válido se estiver nesse range
                   document.getElementById(item_id).classList.remove('is-invalid');
                   return true
@@ -235,7 +233,6 @@
                   dataType: 'json',
                   data: {'diam': diam,'temp': temp, 'mat': mat, 'comp':comp,'sch': sch, 'dens': dens },
               }).done(function (data) {
-                  console.log(data);
                   if (Object.keys(data).includes('resposta')){
                       alert(data['resposta'])
                   } else {
