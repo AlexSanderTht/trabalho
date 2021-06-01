@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
-
 from documentacao.models import (TbTools, TbRegisters, TbReports, TbDocuments, TbErrors,
                                  TbTipoItem, TbDisciplina, TbFinalidades, TbChaves, TbTemplates,
                                  TbListDoc, TbListDocStatus, TbHistory, TbCrops, TbProjects)
@@ -130,3 +129,4 @@ admin.site.register(TbHistory, HistoryAdmin)
 admin.site.register(TbTemplates,TemplatesAdmin)
 admin.site.register(TbCrops,CropsAdmin)
 admin.site.register(TbProjects,ProjAdmin)
+
