@@ -278,10 +278,21 @@
       <br>
 
       <script>
+        function verify_value_num(item_id) {
+          let item_val = parseFloat(document.getElementById(item_id).value);
 
+          if(!(isNaN(item_val))){  // Caso não seja nulo
+            if(typeof(item_val) == 'number'){  //Se o tipo for número
+              //Só é válido se estiver nesse range
+              document.getElementById(item_id).classList.remove('is-invalid');
+              return true
+              
+            }  
+          }
+          return false
+        }  
 
         function env_rig_cil_ajax() {
-            let ctrl = 0;
             let diam_equip = parseFloat(document.getElementById('diam_equip').value);
             let espessura_equip = parseFloat(document.getElementById('espessura_equip').value);
             let diam_bocal = parseFloat(document.getElementById('diam_bocal').value);
@@ -289,94 +300,47 @@
             let dist_refor = parseFloat(document.getElementById('dist_refor').value);
             let dist_refor_opos = parseFloat(document.getElementById('dist_refor_opos').value);
             let modul_elast = parseFloat(document.getElementById('modul_elast').value);
+            let list_ids = ['diam_equip', 'espessura_equip', 'diam_bocal', 'espessura_bocal', 'dist_refor', 'dist_refor_opos', 'modul_elast' ]
+            var list_err = [];
 
+            for (idd in list_ids) { if (!(verify_value_num(list_ids[idd]))) { list_err.push(list_ids[idd]) } }
 
+            if (list_err.length == 0) {
+              $.ajax({
+                  type: "GET",
+                  url: "report",
+                  dataType: 'json',
+                  data: {'diam_equip': diam_equip, 'espessura_equip': espessura_equip, 'diam_bocal': diam_bocal, 'espessura_bocal': espessura_bocal, 'dist_refor': dist_refor, 'dist_refor_opos':dist_refor_opos,'modul_elast':modul_elast},
+              }).done(function (data) {
+                  if (Object.keys(data).includes('resposta')){
+                      alert(data['resposta'])
+                  } else {
 
-             if (isNaN(diam_equip)) {
-                  ctrl = 1;
-                  document.getElementById('diam_equip').classList.add('is-invalid')
-             }
-             else {
-                  document.getElementById('diam_equip').classList.remove('is-invalid');
-             }
-             if (isNaN(espessura_equip)) {
-                  ctrl = 1;
-                  document.getElementById('espessura_equip').classList.add('is-invalid');
-             }
-             else{
-                  document.getElementById('espessura_equip').classList.remove('is-invalid');
-             }
-             if (isNaN(diam_bocal)) {
-                  ctrl = 1;
-                  document.getElementById('diam_bocal').classList.add('is-invalid');
-             }
-             else{
-                  document.getElementById('diam_bocal').classList.remove('is-invalid');
-              }
-             if (isNaN(espessura_bocal)) {
-                  ctrl = 1;
-                  document.getElementById('espessura_bocal').classList.add('is-invalid');
-             }
-             else{
-                  document.getElementById('espessura_bocal').classList.remove('is-invalid');
-              }
-             if (isNaN(dist_refor)) {
-                  ctrl = 1;
-                  document.getElementById('dist_refor').classList.add('is-invalid');
-             }
-             else{
-                  document.getElementById('dist_refor').classList.remove('is-invalid');
-              }
-             if (isNaN(dist_refor_opos)) {
-                  ctrl = 1;
-                  document.getElementById('dist_refor_opos').classList.add('is-invalid');
-             }
-             else{
-                  document.getElementById('dist_refor_opos').classList.remove('is-invalid');
-              }
-             if (isNaN(modul_elast)) {
-                  ctrl = 1;
-                  document.getElementById('modul_elast').classList.add('is-invalid');
-             }
-             else{
-                  document.getElementById('modul_elast').classList.remove('is-invalid');
-            }
-             if (ctrl===0) {
-                $.ajax({
-                    type: "GET",
-                    url: "report",
-                    dataType: 'json',
-                    data: {'diam_equip': diam_equip, 'espessura_equip': espessura_equip, 'diam_bocal': diam_bocal, 'espessura_bocal': espessura_bocal, 'dist_refor': dist_refor, 'dist_refor_opos':dist_refor_opos,'modul_elast':modul_elast},
-                }).done(function (data) {
-                    if (Object.keys(data).includes('resposta')){
-                        alert(data['resposta'])
-                    } else {
+                      document.getElementById('rig_kz').value = data['kz']+ ' N.m/deg';
+                      document.getElementById('rig_kx').value = data['kx']+ ' N.m/deg';
+                      document.getElementById('rig_ky').value = data['ky']+ ' N/mm';
+                      document.getElementById('mom_iner').value = data['m_iner']+ ' mm4';
+                      document.getElementById('kbl').value = data['kbl'];
+                      document.getElementById('kbc').value = data['kbc'];
+                      document.getElementById('menor_dist').value = data['men_dist'] + ' mm';
+                      document.getElementById('dist_equiv').value = data['dist_equ'] + ' mm';
+                      document.getElementById('alpha').value = data['alpha'];
+                      document.getElementById('beta').value = data['beta'];
+                      document.getElementById('gama').value = data['gama'];
+                      document.getElementById('coef_a0').value = data['coef_a0'];
+                      document.getElementById('coef_a8').value = data['coef_a8'];
+                      document.getElementById('coef_a4').value = data['coef_a4'];
 
-                        document.getElementById('rig_kz').value = data['kz']+ ' N.m/deg';
-                        document.getElementById('rig_kx').value = data['kx']+ ' N.m/deg';
-                        document.getElementById('rig_ky').value = data['ky']+ ' N/mm';
-                        document.getElementById('mom_iner').value = data['m_iner']+ ' mm4';
-                        document.getElementById('kbl').value = data['kbl'];
-                        document.getElementById('kbc').value = data['kbc'];
-                        document.getElementById('menor_dist').value = data['men_dist'] + ' mm';
-                        document.getElementById('dist_equiv').value = data['dist_equ'] + ' mm';
-                        document.getElementById('alpha').value = data['alpha'];
-                        document.getElementById('beta').value = data['beta'];
-                        document.getElementById('gama').value = data['gama'];
-                        document.getElementById('coef_a0').value = data['coef_a0'];
-                        document.getElementById('coef_a8').value = data['coef_a8'];
-                        document.getElementById('coef_a4').value = data['coef_a4'];
+                      $('#modal').modal('show')
+                  }
 
-                        $('#modal').modal('show')
-                    }
-
-                    // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
-                })
+                  // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
+              })
+            } else{
+              for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
             }
         }
     </script>
-
-
       {% endblock %}
      </div>
    </div>
