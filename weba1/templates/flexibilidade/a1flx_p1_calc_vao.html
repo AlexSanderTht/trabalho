@@ -306,6 +306,48 @@
         </div>
     </div>
     <script>
+        function verify_value_num(item_id) {
+          let item_val = parseFloat(document.getElementById(item_id).value);
+          let inf_lim = 0;
+          let up_lim = 1000000;
+          
+          if (item_id == 'temperatura') {
+              up_lim = 300;
+              inf_lim = 50;
+          } 
+          if (item_id == 'usuario_fluido') {
+              up_lim = 3000;
+              inf_lim = 0;
+          } 
+          if (item_id == 'usuario_iso') {
+              up_lim = 3000;
+              inf_lim = 0;
+          } 
+          if (item_id == 'usuario_flecha') {
+              up_lim = 25;
+              inf_lim = 0;
+          } 
+          if (item_id.includes('espessura')) {
+            if (item_id == 'espessuraiso') {
+                up_lim = 40;
+                inf_lim = 0;
+            }
+          } 
+          if (item_id == 'sobrecarga') {
+              up_lim = 1000000;
+              inf_lim = 0;
+          } 
+
+          if(!(isNaN(item_val))){  // Caso não seja nulo
+            if(typeof(item_val) == 'number'){  //Se o tipo for número
+              if(item_val >= inf_lim && item_val <= up_lim){  //Só é válido se estiver nesse range
+                document.getElementById(item_id).classList.remove('is-invalid');
+                return true
+              } 
+            }
+          }
+          return false  
+        }
         function isolacao_flex() {
             if (document.getElementById('isolamento').value == 'Usuário') {
                 document.getElementById('usuario_iso').readOnly = false;
@@ -343,67 +385,10 @@
             let criterio = document.getElementById('criterio').value;
             let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
             let vao_criterio_l = parseFloat(document.getElementById('vao_usuario_l').value);
-            console.log(fluido);
-            if (isNaN(temperatura)) {
-                ctrl=1;
-                document.getElementById('temperatura').classList.add('is-invalid')
-            } else {
-                document.getElementById('temperatura').classList.remove('is-invalid');
-            }
-            if (isNaN(espessura_corrosao)) {
-                ctrl=1;
-                document.getElementById('espessura').classList.add('is-invalid');
-            } else {
-                document.getElementById('espessura').classList.remove('is-invalid');
-            }
-            if (isNaN(espessura_isolamento)) {
-                ctrl=1;
-                document.getElementById('espessuraiso').classList.add('is-invalid');
-            } else {
-                document.getElementById('espessuraiso').classList.remove('is-invalid');
-            }
-            if (isNaN(vao_criterio_l)) {
-                vao_criterio_l = 0;
-            }
-            if (fluido === 'Usuário') {
-                if (isNaN(fluido_usuario)) {
-                    ctrl=1;
-                    document.getElementById('usuario_fluido').classList.add('is-invalid');
-                } else {
-                    document.getElementById('usuario_fluido').classList.remove('is-invalid');
-
-                }
-            } else {
-                document.getElementById('usuario_fluido').classList.remove('is-invalid');
-
-            }
-            if (isolamento === 'Usuário') {
-                if (isNaN(isolamento_usuario)) {
-                    ctrl=1;
-                    document.getElementById('usuario_iso').classList.add('is-invalid');
-                } else {
-                    document.getElementById('usuario_iso').classList.remove('is-invalid');
-
-                }
-            } else {
-                    document.getElementById('usuario_iso').classList.remove('is-invalid');
-            }
-            if (criterio_usuario === 'Usuário'){
-                if (isNaN(criterio_usuario)) {
-                        ctrl=1;
-                        document.getElementById('usuario_flexa').classList.add('is-invalid');
-                    } else {
-
-                    }
-            } else {
-                criterio_usuario = 0
-            }
-            if (isNaN(sobrecar_dist)) {
-                ctrl=1;
-                document.getElementById('sobrecarga').classList.add('is-invalid');
-            } else {
-                document.getElementById('sobrecarga').classList.remove('is-invalid');
-            }
+            let list_ids = ['temperatura', 'usuario_fluido', 'espessura', 'usuario_iso', 'espessuraiso', 'usuario_flecha', 'sobrecarga']
+            var list_err = [];
+            
+            for (idd in list_ids) { if (!(verify_value_num(list_ids[idd]))) { list_err.push(list_ids[idd]) } }
 
             var dict_vao = {
                 'temp': temperatura,
@@ -422,7 +407,7 @@
                 'valor_flecha_usuario': criterio_usuario
             };
             console.log(dict_vao);
-            if (ctrl === 0) {
+            if (list_err.length == 0) {
                 $.ajax({
                     type: "GET",
                     url: "report",
@@ -452,6 +437,7 @@
                         document.getElementById('peso_total').value = dt_info['peso_total'] + ' kgf/m';
                         document.getElementById('peso_isolamento').value = dt_info['peso_iso'] + ' kgf/m';
                         let rel_od_wall = parseFloat(dt_info['Rel_OD_Wall']);
+
                         if (rel_od_wall >= 100) {
                             document.getElementById('od_wall').classList.add('bg-danger');
                         } else {
@@ -483,6 +469,8 @@
                         }
                     }
                 });
+            } else {
+                for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
             }
         }
 
