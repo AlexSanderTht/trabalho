@@ -475,18 +475,18 @@
         }
 
         function result_calc_bad() {
-            document.getElementById('espessura_result').classList.add('bg-danger');
-            document.getElementById('area_vazia').classList.add('bg-danger');
-            document.getElementById('area_mental').classList.add('bg-danger');
-            document.getElementById('momento_inercia').classList.add('bg-danger');
-            document.getElementById('momento_resistente').classList.add('bg-danger');
-            document.getElementById('peso_fluido').classList.add('bg-danger');
-            document.getElementById('peso_tubo').classList.add('bg-danger');
-            document.getElementById('peso_total').classList.add('bg-danger');
-            document.getElementById('peso_isolamento').classList.add('bg-danger');
-            document.getElementById('od_wall').classList.add('bg-danger');
-            document.getElementById('vao_criterio_tesao').classList.add('bg-danger');
-            document.getElementById('vao_criterio_fleca').classList.add('bg-danger');
+            document.getElementById('espessura_result').classList.add('is-invalid');
+            document.getElementById('area_vazia').classList.add('is-invalid');
+            document.getElementById('area_mental').classList.add('is-invalid');
+            document.getElementById('momento_inercia').classList.add('is-invalid');
+            document.getElementById('momento_resistente').classList.add('is-invalid');
+            document.getElementById('peso_fluido').classList.add('is-invalid');
+            document.getElementById('peso_tubo').classList.add('is-invalid');
+            document.getElementById('peso_total').classList.add('is-invalid');
+            document.getElementById('peso_isolamento').classList.add('is-invalid');
+            document.getElementById('od_wall').classList.add('is-invalid');
+            document.getElementById('vao_criterio_tesao').classList.add('is-invalid');
+            document.getElementById('vao_criterio_fleca').classList.add('is-invalid');
 
             document.getElementById('espessura_result').value="Error";
             document.getElementById('area_vazia').value="Error";
@@ -502,36 +502,18 @@
             document.getElementById('vao_criterio_fleca').value="Error";
         }
         function result_calc_ok() {
-            document.getElementById('espessura_result').classList.remove('bg-danger');
-            document.getElementById('area_vazia').classList.remove('bg-danger');
-            document.getElementById('area_mental').classList.remove('bg-danger');
-            document.getElementById('momento_inercia').classList.remove('bg-danger');
-            document.getElementById('momento_resistente').classList.remove('bg-danger');
-            document.getElementById('peso_fluido').classList.remove('bg-danger');
-            document.getElementById('peso_tubo').classList.remove('bg-danger');
-            document.getElementById('peso_total').classList.remove('bg-danger');
-            document.getElementById('peso_isolamento').classList.remove('bg-danger');
-            document.getElementById('od_wall').classList.remove('bg-danger');
-            document.getElementById('vao_criterio_tesao').classList.remove('bg-danger');
-            document.getElementById('vao_criterio_fleca').classList.remove('bg-danger');
-        }
-        if(vao_criterio_l>criterio_flecha){
-            ctrl=1;
-            alert("o Valor 'vão usuário L' deve ser menor do que "+ criterio_flecha+" m");
-        }
-        var dict_new_calc = {'vao_usuario':vao_usuario, 'modulo_elasticidade': modulo_elasticidade,
-                             'peso_total':peso_total, 'momento_inercia':momento_inercia};
-        if (ctrl===0) {
-            let temperatura = parseFloat(document.getElementById('temperatura').value);
-            let espessura_corrosao = parseFloat(document.getElementById('espessura').value);
-            let espessura_isolamento = parseFloat(document.getElementById('espessuraiso').value);
-            let sobrecar_dist = parseFloat(document.getElementById('sobrecarga').value);
-            let fluido = document.getElementById('fluido_vao').value;
-            let fluido_usuario = parseFloat(document.getElementById('usuario_fluido').value);
-            let isolamento = document.getElementById('isolamento').value;
-            let isolamento_usuario = parseFloat(document.getElementById('usuario_iso').value);
-            let criterio = document.getElementById('criterio').value;
-            let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
+            document.getElementById('espessura_result').classList.remove('is-invalid');
+            document.getElementById('area_vazia').classList.remove('is-invalid');
+            document.getElementById('area_mental').classList.remove('is-invalid');
+            document.getElementById('momento_inercia').classList.remove('is-invalid');
+            document.getElementById('momento_resistente').classList.remove('is-invalid');
+            document.getElementById('peso_fluido').classList.remove('is-invalid');
+            document.getElementById('peso_tubo').classList.remove('is-invalid');
+            document.getElementById('peso_total').classList.remove('is-invalid');
+            document.getElementById('peso_isolamento').classList.remove('is-invalid');
+            document.getElementById('od_wall').classList.remove('is-invalid');
+            document.getElementById('vao_criterio_tesao').classList.remove('is-invalid');
+            document.getElementById('vao_criterio_fleca').classList.remove('is-invalid');
         }
 
         function env_L_ajax(){
@@ -545,10 +527,10 @@
 
             if (isNaN(vao_usuario)){
                 ctrl =1;
-                document.getElementById('vao_usuario_l').classList.add('bg-danger');
+                document.getElementById('vao_usuario_l').classList.add('is-invalid');
             }
             else{
-                document.getElementById('vao_usuario_l').classList.remove('bg-danger');
+                document.getElementById('vao_usuario_l').classList.remove('is-invalid');
             }
             if(isNaN(modulo_elasticidade) || isNaN(peso_total) || isNaN(momento_inercia)){
                 alert("Houve um erro inesperado, Contate o CTA1");
