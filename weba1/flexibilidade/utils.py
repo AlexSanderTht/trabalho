@@ -631,7 +631,7 @@ class SysFlexCtrl:
             for pipe_flex in list_pipe_flex:
                 pipe_flex.tb_pf_id_sf = self.sys_flex
                 pipe_flex.save()
-                
+
             self.wsf = TbWorkSystemFlex(tb_wsf_id_sf=self.sys_flex, tb_wsf_conn_sf=self.wsf.tb_wsf_conn_sf,
                                         tb_wsf_total_lines=self.wsf.tb_wsf_total_lines,
                                         tb_wsf_calc_lines=self.wsf.tb_wsf_calc_lines,
@@ -838,7 +838,7 @@ class PendFlex:
                                               tb_pdf_log_time_request=timenow, tb_pdf_log_obs_request=observacao,
                                               tb_pdf_log_obs_rev_log=0)
                 pend_log.save()
-                ObjSFCtrl.env_email('\nSua pendencia foi aceita\n', time_now=timenow, obs=observacao)
+                ObjSFCtrl.env_email('\nNova pendência criada\n', time_now=timenow, obs=observacao)
                 return 'Pendencia inserida com sucesso!'
             else:
                 pend_flex_bank = pend_flex_bank[0]
@@ -861,8 +861,8 @@ class PendFlex:
                 status_pend_flex = TbStatusPendencyFlex.objects.get(tb_spf_name='NOVO')
                 pend_flex_bank.tb_pdf_id_spf = status_pend_flex
                 pend_flex_bank.save()
-                ObjSFCtrl.env_email('Sua pendencia foi Rejeitada\n', time_now=timenow, obs=observacao)
-                return 'Pendência Rejeitada!'
+                ObjSFCtrl.env_email('Nova pendência criada\n', time_now=timenow, obs=observacao)
+                return 'Pendência Aceita!'
             else:# caso a pendencia já foi aceita ou já foi atendida os comentários
                 return "Não foi possivel inserir mais pendências para essa revisão"
         else:
@@ -907,10 +907,12 @@ class PendFlex:
                         work_sys_flex.tb_wsf_id_per_resp_analyze = person
                     work_sys_flex.tb_wsf_id_per_request = last_pend_log.tb_pdf_log_id_per_request
                     work_sys_flex.save()
+                    ObjSFCtrl.env_email(f"Pendência Aceita por {person.tb_per_name}")
 
                 else:  #status == 'REJEITADO'
                     pend_flex.tb_pdf_id_spf = TbStatusPendencyFlex.objects.get(tb_spf_name='REJEITADO')
                     pend_flex.save()
+                    ObjSFCtrl.env_email(f"Pendência rejeitada por {person.tb_per_name}")
                 last_pend_log.tb_pdf_log_obs_solver = observacao
                 last_pend_log.tb_pdf_log_time_solver = timenow
                 last_pend_log.tb_pdf_log_id_per_solver = person
