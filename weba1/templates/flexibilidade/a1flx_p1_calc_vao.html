@@ -315,12 +315,18 @@
               up_lim = 300;
               inf_lim = 50;
           } 
-          if (item_id.includes('usuario')) {
-            if (item_id == 'usuario_fluido') {
-                up_lim = 3000;
-                inf_lim = 0;
-            } 
-          }
+          if (item_id == 'usuario_fluido') {
+              up_lim = 3000;
+              inf_lim = 0;
+          } 
+          if (item_id == 'usuario_iso') {
+              up_lim = 3000;
+              inf_lim = 0;
+          } 
+          if (item_id == 'usuario_flecha') {
+              up_lim = 25;
+              inf_lim = 0;
+          } 
           if (item_id.includes('espessura')) {
             if (item_id == 'espessuraiso') {
                 up_lim = 40;
@@ -379,7 +385,7 @@
             let criterio = document.getElementById('criterio').value;
             let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
             let vao_criterio_l = parseFloat(document.getElementById('vao_usuario_l').value);
-            let list_ids = ['temperatura', 'usuario_fluido', 'material', 'espessura', 'usuario_iso', 'espessuraiso', 'usuario_flecha', 'sobrecarga']
+            let list_ids = ['temperatura', 'usuario_fluido', 'espessura', 'usuario_iso', 'espessuraiso', 'usuario_flecha', 'sobrecarga']
             var list_err = [];
             
             for (idd in list_ids) { if (!(verify_value_num(list_ids[idd]))) { list_err.push(list_ids[idd]) } }
@@ -432,8 +438,6 @@
                         document.getElementById('peso_isolamento').value = dt_info['peso_iso'] + ' kgf/m';
                         let rel_od_wall = parseFloat(dt_info['Rel_OD_Wall']);
 
-                        for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
-
                         if (rel_od_wall >= 100) {
                             document.getElementById('od_wall').classList.add('bg-danger');
                         } else {
@@ -465,6 +469,8 @@
                         }
                     }
                 });
+            } else {
+                for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
             }
         }
 
