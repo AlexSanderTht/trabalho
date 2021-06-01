@@ -178,29 +178,22 @@
     </div>
 
     <script>
-    function verify_value_num(item_id) {
+    function verify_value_num(item_id, lim) {
       let item_val = parseFloat(document.getElementById(item_id).value);
-      let inf_lim = 0;
-      let up_lim = 1000000000;
-      
-      if (item_id == 'elasticidade') {
-          up_lim = 500;
-          inf_lim = 100;
-      }
-      if (item_id == 'comprimento') {
-          up_lim = 10000;
-          inf_lim = 0;
-      }
-      
+      let inf_lim = lim[0];
+      let sup_lim = lim[1];
+
       if(!(isNaN(item_val))){  // Caso não seja nulo
         if(typeof(item_val) == 'number'){  //Se o tipo for número
-          if(item_val >= inf_lim && item_val <= up_lim){  //Só é válido se estiver nesse range
-            document.getElementById(item_id).classList.remove('is-invalid');
-            return true
+          console.log(item_val >= inf_lim && item_val <= sup_lim);
+          console.log(item_val);
+          if (item_val >= inf_lim && item_val <= sup_lim) {//Só é válido se estiver nesse range
+              document.getElementById(item_id).classList.remove('is-invalid');
+              return true
           }
-        }
-      } 
-      return false  
+        }  
+      }
+      return false
     }
 
     function env_vao_ajax() {
@@ -210,9 +203,10 @@
         let perf = document.getElementById('perfil').value;
         let tg = document.getElementById('tag').value;
         let list_ids = ['elasticidade', 'comprimento'];
+        let list_range = [[100,500], [0,10000]];
         var list_err = [];
         
-        for (idd in list_ids) { if (!(verify_value_num(list_ids[idd]))) { list_err.push(list_ids[idd]) } }
+        for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_range[idd]))) { list_err.push(list_ids[idd]) } }
         
         if(list_err.length == 0) { // Se passou pelos erros,
           $.ajax({
