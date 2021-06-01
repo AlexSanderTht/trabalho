@@ -306,37 +306,10 @@
         </div>
     </div>
     <script>
-        function verify_value_num(item_id) {
+        function verify_value_num(item_id, limites) {
           let item_val = parseFloat(document.getElementById(item_id).value);
-          let inf_lim = 0;
-          let up_lim = 1000000;
-          
-          if (item_id == 'temperatura') {
-              up_lim = 300;
-              inf_lim = 50;
-          } 
-          if (item_id == 'usuario_fluido') {
-              up_lim = 3000;
-              inf_lim = 0;
-          } 
-          if (item_id == 'usuario_iso') {
-              up_lim = 3000;
-              inf_lim = 0;
-          } 
-          if (item_id == 'usuario_flecha') {
-              up_lim = 25;
-              inf_lim = 0;
-          } 
-          if (item_id.includes('espessura')) {
-            if (item_id == 'espessuraiso') {
-                up_lim = 40;
-                inf_lim = 0;
-            }
-          } 
-          if (item_id == 'sobrecarga') {
-              up_lim = 1000000;
-              inf_lim = 0;
-          } 
+          let inf_lim = limites[0];
+          let up_lim = limites[1];
 
           if(!(isNaN(item_val))){  // Caso não seja nulo
             if(typeof(item_val) == 'number'){  //Se o tipo for número
@@ -348,6 +321,7 @@
           }
           return false  
         }
+
         function isolacao_flex() {
             if (document.getElementById('isolamento').value == 'Usuário') {
                 document.getElementById('usuario_iso').readOnly = false;
@@ -385,10 +359,22 @@
             let criterio = document.getElementById('criterio').value;
             let criterio_usuario = parseFloat(document.getElementById('usuario_flecha').value);
             let vao_criterio_l = parseFloat(document.getElementById('vao_usuario_l').value);
-            let list_ids = ['temperatura', 'usuario_fluido', 'espessura', 'usuario_iso', 'espessuraiso', 'usuario_flecha', 'sobrecarga']
+            let list_ids = ['temperatura', 'espessura', 'espessuraiso', 'sobrecarga']
+            let list_user_dt = ['fluido_vao', 'isolamento', 'criterio']  // Ids dos comboboxes
+            let list_user_input = ['usuario_fluido', 'usuario_iso', 'usuario_flecha']  // Ids dos inputs
+            let list_limites = [[50, 300], [0, 40], [0, 40], [0, 1000000]]
+            let list_limites_usr = [[0, 3000], [0,3000], [0, 25]]
             var list_err = [];
-            
-            for (idd in list_ids) { if (!(verify_value_num(list_ids[idd]))) { list_err.push(list_ids[idd]) } }
+
+            for (cmb in list_user_dt) {
+              console.log($(`#${list_user_dt[cmb]}`).val())
+              if ($(`#${list_user_dt[cmb]}`).val() == 'Usuário') {
+                list_ids.push(list_user_input[cmb]);
+                list_limites.push(list_limites_usr[cmb]);
+              } 
+            }
+
+            for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_limites[idd]))) { list_err.push(list_ids[idd]) } }
 
             var dict_vao = {
                 'temp': temperatura,

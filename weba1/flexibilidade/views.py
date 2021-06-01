@@ -60,9 +60,9 @@ def a1_flex_vao_rep(requests):
 
 def a1_flex_vao_rep_L(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
-    result_user = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao_usr']
+    dt_usr = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao_usr']
 
-    result = A1Vao(result_post).calcula_vao_flecha_carga_usuario(result_user)
+    result = A1Vao(result_post).calcula_vao_flecha_carga_usuario(dt_usr['vao_usuario'], dt_usr['modulo_elasticidade'], dt_usr['peso_total'], dt_usr['momento_inercia'])
     if type(result) == str:
         resposta= result
         result = None
