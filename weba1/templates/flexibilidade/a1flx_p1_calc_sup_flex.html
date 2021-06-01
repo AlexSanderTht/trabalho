@@ -178,53 +178,43 @@
     </div>
 
     <script>
+    function verify_value_num(item_id) {
+      let item_val = parseFloat(document.getElementById(item_id).value);
+      let inf_lim = 0;
+      let up_lim = 1000000000;
+      
+      if (item_id == 'elasticidade') {
+          up_lim = 500;
+          inf_lim = 100;
+      }
+      if (item_id == 'comprimento') {
+          up_lim = 10000;
+          inf_lim = 0;
+      }
+      
+      if(!(isNaN(item_val))){  // Caso não seja nulo
+        if(typeof(item_val) == 'number'){  //Se o tipo for número
+          if(item_val >= inf_lim && item_val <= up_lim){  //Só é válido se estiver nesse range
+            document.getElementById(item_id).classList.remove('is-invalid');
+            return true
+          }
+        }
+      } 
+      return false  
+    }
 
     function env_vao_ajax() {
-
         var ctrl = 0;
         let elast = parseFloat(document.getElementById('elasticidade').value);
         let comp = parseFloat(document.getElementById('comprimento').value);
         let perf = document.getElementById('perfil').value;
         let tg = document.getElementById('tag').value;
+        let list_ids = ['elasticidade', 'comprimento'];
+        var list_err = [];
         
-        if(!(isNaN(elast))){  // Caso não seja nulo
-          if(typeof(elast) == 'number'){  // Se o tipo for número
-            if(elast >= 100 && elast <= 500){  // Só é válido se estiver nesse range
-              ctrl = 1;
-              document.getElementById('elasticidade').classList.remove('is-invalid');
-            } else {  // Se está fora do range, é inválido
-              ctrl = 0;
-              document.getElementById('elasticidade').classList.add('is-invalid');
-            }
-          } else {  // Se não é número, também é inválido
-            document.getElementById('elasticidade').classList.add('is-invalid');
-          }
-        } else {  // Se é nulo, é inválido
-          document.getElementById('elasticidade').classList.add('is-invalid');
-        }
-        if(!(isNaN(comp))){  // Caso não seja nulo
-          if(typeof(comp) == 'number'){  //Se o tipo for número
-            if(comp >= 0 && comp <= 10000){  //Só é válido se estiver nesse range   
-              ctrl = 1;       
-              document.getElementById('comprimento').classList.remove('is-invalid');
-            } else {  // Se está fora do range, é inválido
-              ctrl = 0;
-              document.getElementById('comprimento').classList.add('is-invalid');
-            }
-          } else { // Se não é número, também é inválido
-            document.getElementById('comprimento').classList.add('is-invalid');
-          }
-        } else { // Se é nulo, é inválido
-          document.getElementById('comprimento').classList.add('is-invalid');
-        }
-        if(tg == ''){  //Caso seja nulo
-          ctrl = 0;
-          document.getElementById('tag').classList.add('is-invalid');
-        } else { // Se não é número, também é inválido
-          ctrl = 1;
-          document.getElementById('tag').classList.remove('is-invalid');
-        }        
-        if(ctrl == 1) { // Se passou pelos erros,
+        for (idd in list_ids) { if (!(verify_value_num(list_ids[idd]))) { list_err.push(list_ids[idd]) } }
+        
+        if(list_err.length == 0) { // Se passou pelos erros,
           $.ajax({
               type: "GET",
               url: "report",
@@ -243,8 +233,10 @@
 
               $('#modal').modal('show')
           })
+        } else {
+          for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
+        } 
       }
-    }
     </script>
 
 {% endblock %}

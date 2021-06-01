@@ -1,9 +1,10 @@
 
 from .a1flex_a1dim_lira import DimensionamentoLira
-from .a1flex_a1vao import task_flex_vao
 from .a1flex_a1dil_term import A1FlexDilTerm
 from .a1flex_a1rigidez import A1FlexRigCil
 from .a1flex_a1rigidez import A1FlexRigEsf
+from flexibilidade.a1flex_a1vao import A1Vao
+from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.utils import verify_user, upload
 from django.http import HttpResponse, JsonResponse
 from .forms import UploadForm
@@ -21,8 +22,6 @@ from json import loads
 from math import isnan
 from datetime import datetime
 from os import path as ospath
-from flexibilidade.a1flex_a1vao import A1Vao
-from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
 import pandas as pd
@@ -37,20 +36,18 @@ class A1FlexVao(View):  # Item 02 - Proposta 01 de flexibilidade
 
         if acesso < 3:
             intern_context = {'list_diameter': A1Vao.lista_nps, 'list_sch': A1Vao.lista_sch,
-                            'material': A1Vao.lista_materiais,
-                            'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
-                            'fluid': A1Vao.fluidos}
-            # if user_info['A1FlexVao'] in ('sea', 'gestores', 'flex'):
+                              'material': A1Vao.lista_materiais,
+                              'isulation': A1Vao.isolamentos, 'criterion': A1Vao.lista_criterio_flecha,
+                              'fluid': A1Vao.fluidos}
+
             return render(requests, 'flexibilidade/a1flx_p1_calc_vao.html', intern_context)
         else:
             return render(requests, 'error.html')
-        # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
 
 def a1_flex_vao_rep(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
-    result_post['request'] = None
-    result = task_flex_vao(result_post)
+    result = A1Vao(result_post).calc_vaos()
 
     if type(result) == str:
         resposta = result
@@ -63,9 +60,9 @@ def a1_flex_vao_rep(requests):
 
 def a1_flex_vao_rep_L(requests):
     result_post = loads(requests.GET.get('dict_edit_flx'))['dict_vao']
+    dt_usr = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao_usr']
 
-    result_post['request'] = loads(requests.GET.get('dict_edit_flx_vao'))['dict_vao']
-    result = task_flex_vao(result_post)
+    result = A1Vao(result_post).calcula_vao_flecha_carga_usuario(dt_usr['vao_usuario'], dt_usr['modulo_elasticidade'], dt_usr['peso_total'], dt_usr['momento_inercia'])
     if type(result) == str:
         resposta= result
         result = None
@@ -90,7 +87,7 @@ class A1FlexLira(View):  # Item 01 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexLira']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_lira.html',  self.dict_input)
         else:
             return render(requests, 'error.html')
@@ -112,7 +109,7 @@ def a1_flex_lira_rep(requests):
 class A1FlexRigidez(View):  # Item 03 - Proposta 01 de flexibilidade
     @verify_user(tool='A1FlexRigidez')
     def get(self, requests):
-        return render(requests, 'error.html')
+        return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez.html')
 
         # return HttpResponse('Sem permissão para utilizar essa ferramenta')
 
@@ -126,7 +123,7 @@ class A1FlexRigidezCil(View):  # Item 03 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexRigidez']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_cil.html')
         else:
             return render(requests, 'error.html')
@@ -155,7 +152,7 @@ class A1FlexRigidezEsf(View):  # Item 03 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexRigidez']
         # if user_info[2] in ('sea', 'gestores', 'flex'):
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_rigidez_esf.html')
         else:
             return render(requests, 'error.html')
@@ -193,7 +190,7 @@ class A1FlexDil(View):  # Item 04 - Proposta 01 de flexibilidade
     def get(self, requests):
         acesso = requests.session['user_info']['A1FlexDil']
 
-        if acesso < 3:
+        if acesso:
             return render(requests, 'flexibilidade/a1flx_p1_calc_dil.html', {'dados_input': self.list_mat})
         else:
             return render(requests, 'error.html')
