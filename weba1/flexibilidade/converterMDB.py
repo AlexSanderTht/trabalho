@@ -1245,6 +1245,3 @@ def Converter(self, OS, Sistema, Revisao, Arquivo):
     os.remove(Caminho)
     return ' '
 
-
-
-
