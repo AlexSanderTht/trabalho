@@ -1,7 +1,7 @@
 from ldap3 import Server, Connection
 from .ConfigsUser import *
 from .models import UsuarioCadastroAtividades, UsuarioAdministrador, UsuarioRelatorios
-def verify_user(requests):
+def verify_usert(requests):
     # (fulano.tal, Fulano de Tal, geral)
 
 
@@ -9,6 +9,7 @@ def verify_user(requests):
     pass_ldap = SenhaAD()
     username = requests.session.get('username')
     password = requests.session.get('password')
+    print(username)
     if username and password:
             server = Server('ad.a1.ind.br', 3268)
             conn = Connection(server, f'CN={auth_ldap},OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', pass_ldap)

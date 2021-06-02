@@ -7,9 +7,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from .models import *
-from validarUser import *
+from .validarUser import *
 from django import forms
-from forms import *
+from .forms import *
 from datetime import date
 import json
 from django.core.files.uploadedfile import TemporaryUploadedFile
@@ -25,10 +25,10 @@ def Logout(requests):
         del requests.session['username']
     if requests.session.get('password'):
         del requests.session['password']
-    return redirect('/')
+    return redirect('/login')
 
 def homegeral(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         return render(requests, 'base.html', context)
@@ -36,7 +36,7 @@ def homegeral(requests):
 
 
 def GerenciarAcessos(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         return render(requests, 'civil/GerenciarAcessos.html', context)
@@ -44,7 +44,7 @@ def GerenciarAcessos(requests):
 
 
 def GerenciarAcessosAdmin(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         context["Admins"] = UsuarioAdministrador.objects.all();
@@ -53,7 +53,7 @@ def GerenciarAcessosAdmin(requests):
 
 
 def GerenciarAcessosCadastroAtividades(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         context["UsuariosCadastroAtividades"] = UsuarioCadastroAtividades.objects.all();
@@ -62,7 +62,7 @@ def GerenciarAcessosCadastroAtividades(requests):
 
 
 def GerenciarAcessosRelatorios(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         context["UsuariosAcessoRelatorios"] = UsuarioRelatorios.objects.all();
@@ -71,7 +71,7 @@ def GerenciarAcessosRelatorios(requests):
 
 
 def GerenciarAcessosUserAtividades(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         context["Usuarios"] = Usuario.objects.all();
@@ -80,7 +80,7 @@ def GerenciarAcessosUserAtividades(requests):
 
 
 def ListaAtividades(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         context["OSs"] = OrdemServico.objects.all();
@@ -89,7 +89,7 @@ def ListaAtividades(requests):
 
 
 def ApagarUsuarioAdmin(request, IDUSR=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         IDUSR = IDUSR[1:]
@@ -102,7 +102,7 @@ def ApagarUsuarioAdmin(request, IDUSR=None):
 
 
 def ApagarUsuarioAcessoRelatorios(request, IDUSR=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         IDUSR = IDUSR[1:]
@@ -116,7 +116,7 @@ def ApagarUsuarioAcessoRelatorios(request, IDUSR=None):
 
 
 def ApagarUsuarioCadastroAtividades(request, IDUSR=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         IDUSR = IDUSR[1:]
@@ -129,7 +129,7 @@ def ApagarUsuarioCadastroAtividades(request, IDUSR=None):
 
 
 def ApagarUsuario(request, IDUSR=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         IDUSR = IDUSR[1:]
@@ -142,7 +142,7 @@ def ApagarUsuario(request, IDUSR=None):
 
 
 def AdicionarUsuario(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     form = AdicionarUsuarioForm(request.POST or None)
     if user_info:
         context = PermissoesUser(user_info)
@@ -165,7 +165,7 @@ def AdicionarUsuario(request):
 
 
 def AdicionarUsuarioAdmin(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     form = AdicionarUsuarioForm(request.POST or None)
     if user_info:
         context = PermissoesUser(user_info)
@@ -188,7 +188,7 @@ def AdicionarUsuarioAdmin(request):
 
 
 def AdicionarUsuarioRelatorios(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     form = AdicionarUsuarioForm(request.POST or None)
     if user_info:
         context = PermissoesUser(user_info)
@@ -211,7 +211,7 @@ def AdicionarUsuarioRelatorios(request):
 
 
 def AdicionarUsuarioCadastroAtividades(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     form = AdicionarUsuarioForm(request.POST or None)
     if user_info:
         context = PermissoesUser(user_info)
@@ -234,7 +234,7 @@ def AdicionarUsuarioCadastroAtividades(request):
 
 
 def GerenciarOrdensDeServico(requests):
-    user_info = verify_user(requests)
+    user_info = verify_usert(requests)
     if user_info:
         context = PermissoesUser(user_info)
         context["OSs"] = OrdemServico.objects.all()
@@ -243,7 +243,7 @@ def GerenciarOrdensDeServico(requests):
 
 
 def AdicionarOrdemDeServico(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     form = AdicionarOrdemDeServicoForm(request.POST or None)
     if user_info:
         context = PermissoesUser(user_info)
@@ -270,7 +270,7 @@ def AdicionarOrdemDeServico(request):
 
 
 def ApagarOrdemDeServico(request, IDUSR=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         IDUSR = IDUSR[1:]
@@ -289,7 +289,7 @@ def ApagarOrdemDeServico(request, IDUSR=None):
 
 
 def EditarOrdemDeServico(request, IDUSR=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     IDUSR = IDUSR[1:]
     form = AdicionarOrdemDeServicoForm(request.POST or None)
     if user_info:
@@ -317,55 +317,55 @@ def EditarOrdemDeServico(request, IDUSR=None):
     return redirect('/logout')
 
 
-def CadastrarAtividade(request):
-    user_info = verify_user(request)
-    form = CadastroAtividadeForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if ("Admin" in context or "PermissaoConf" in context):
-            if (request.method == 'POST'):
-                if form.is_valid():
-                    Ativd = Atividade()
-                    Ativd.OS = form.cleaned_data['OS']
-                    Ativd.Disciplina = form.cleaned_data['Disciplina']
-                    Ativd.Status = form.cleaned_data['Status']
-                    Ativd.Finalidade = form.cleaned_data['Finalidade']
-                    Ativd.Descricao = form.cleaned_data['Descricao']
-                    Ativd.CodigoDocumento = form.cleaned_data['CodigoDocumento']
-                    Ativd.Revisao = form.cleaned_data['Revisao']
-                    Ativd.QtdDesenhos = form.cleaned_data['QtdDesenhos']
-                    Ativd.Tag = form.cleaned_data['Tag']
-                    Ativd.ComentarioCliente = form.cleaned_data['ComentarioCliente']
-                    Ativd.StatusPDMSEngVolumetrica = form.cleaned_data['StatusPDMSEngVolumetrica']
-                    Ativd.AreaCorrespondente = form.cleaned_data['AreaCorrespondente']
-                    Ativd.TipoDocumento = form.cleaned_data['TipoDocumento']
-                    Ativd.ResponsavelEmissao = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEmissaoFrm'])[
-                        0].UsuarioLoginA1
-                    if (form.cleaned_data['DataPrazoEmissao']):
-                        Ativd.DataPrazoEmissao = form.cleaned_data['DataPrazoEmissao']
+class CadastrarAtividade(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request):
+        form = CadastroAtividadeForm(request.POST or None)
+        if form.is_valid():
+            Ativd = Atividade()
+            Ativd.OS = form.cleaned_data['OS']
+            Ativd.Disciplina = form.cleaned_data['Disciplina']
+            Ativd.Status = form.cleaned_data['Status']
+            Ativd.Finalidade = form.cleaned_data['Finalidade']
+            Ativd.Descricao = form.cleaned_data['Descricao']
+            Ativd.CodigoDocumento = form.cleaned_data['CodigoDocumento']
+            Ativd.Revisao = form.cleaned_data['Revisao']
+            Ativd.QtdDesenhos = form.cleaned_data['QtdDesenhos']
+            Ativd.Tag = form.cleaned_data['Tag']
+            Ativd.ComentarioCliente = form.cleaned_data['ComentarioCliente']
+            Ativd.StatusPDMSEngVolumetrica = form.cleaned_data['StatusPDMSEngVolumetrica']
+            Ativd.AreaCorrespondente = form.cleaned_data['AreaCorrespondente']
+            Ativd.TipoDocumento = form.cleaned_data['TipoDocumento']
+            Ativd.ResponsavelEmissao = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEmissaoFrm'])[
+                0].UsuarioLoginA1
+            if (form.cleaned_data['DataPrazoEmissao']):
+                Ativd.DataPrazoEmissao = form.cleaned_data['DataPrazoEmissao']
 
-                    Ativd.save()
-                    DataEstudo = form.cleaned_data['DataEstudo']
-                    DataCalculo = form.cleaned_data['DataCalculo']
-                    DataModelagem = form.cleaned_data['DataModelagem']
-                    DataDocumento = form.cleaned_data['DataDocumento']
-                    DataIntegracao = form.cleaned_data['DataPrazoIntegracao']
+            Ativd.save()
+            DataEstudo = form.cleaned_data['DataEstudo']
+            DataCalculo = form.cleaned_data['DataCalculo']
+            DataModelagem = form.cleaned_data['DataModelagem']
+            DataDocumento = form.cleaned_data['DataDocumento']
+            DataIntegracao = form.cleaned_data['DataPrazoIntegracao']
 
-                    CriarEstudo(Ativd, DataEstudo, form)
-                    CriarCalculo(Ativd, DataCalculo, form)
-                    CriarModeloEVerificacao(Ativd, DataModelagem, form)
-                    CriarDocumentoEVerificacao(Ativd, DataDocumento, form)
-                    CriarIntegracao(Ativd, DataIntegracao, form)
+            CriarEstudo(Ativd, DataEstudo, form)
+            CriarCalculo(Ativd, DataCalculo, form)
+            CriarModeloEVerificacao(Ativd, DataModelagem, form)
+            CriarDocumentoEVerificacao(Ativd, DataDocumento, form)
+            CriarIntegracao(Ativd, DataIntegracao, form)
 
-                    return redirect("CadastrarAtividade")
-                else:
-                    context['form'] = form
-                    return render(request, 'civil/CadastrarAtividade.html', context)
-            else:
-                form = CadastroAtividadeForm()
-                context['form'] = form
-                return render(request, 'civil/CadastrarAtividade.html', context)
-    return redirect('/logout')
+            return redirect("CadastrarAtividade")
+        else:
+            context = {}
+            context['form'] = form
+            return render(request, 'civil/CadastrarAtividade.html', context)
+
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def get(self, request):
+        form = CadastroAtividadeForm()
+        context = {}
+        context['form'] = form
+        return render(request, 'civil/CadastrarAtividade.html', context)
 
 
 def CriarIntegracao(Ativd, DataIntegracao, form):
@@ -572,7 +572,7 @@ def CriarEstudo(Ativd, DataEstudo, form):
 
 
 def DetalhesAtividade(request, ID=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         AtividadeSelecionada = Atividade.objects.filter(id=ID)[0]
@@ -593,7 +593,7 @@ def DetalhesAtividade(request, ID=None):
 
 
 def CriarProjetoReferencia(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         if request.method == 'POST':
@@ -622,7 +622,7 @@ def CriarProjetoReferencia(request):
 
 
 def CriarComentario(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         if request.method == 'POST':
@@ -652,7 +652,7 @@ def CriarComentario(request):
 
 
 def ApagarProjetoReferencia(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         if request.method == 'POST':
             IDProjReferencia = request.POST.get('ID')
@@ -673,7 +673,7 @@ def ApagarProjetoReferencia(request):
 
 
 def ApagarComentario(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         if request.method == 'POST':
             IDProjReferencia = request.POST.get('ID')
@@ -694,7 +694,7 @@ def ApagarComentario(request):
 
 
 def CriarHold(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         if request.method == 'POST':
@@ -725,7 +725,7 @@ def CriarHold(request):
 
 
 def EditarHold(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         context = PermissoesUser(user_info)
         if request.method == 'POST':
@@ -773,7 +773,7 @@ def EditarHold(request):
 
 
 def ApagarHold(request):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     if user_info:
         if request.method == 'POST':
             IDHold = request.POST.get('ID')
@@ -795,7 +795,7 @@ def ApagarHold(request):
 
 class Estudo(View):
     def get(self, request, IDEst=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             ConceitoEstudoRet = ConceitoEstudo.objects.filter(id=IDEst)[0]
@@ -811,7 +811,7 @@ class Estudo(View):
         return redirect('/logout')
 
     def post(self, request, IDEst=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             if (request.POST.get('IDEstudo') and request.POST.get('IDStatus') and request.POST.get(
@@ -849,7 +849,7 @@ class Estudo(View):
 
 class CalculoView(View):
     def get(self, request, IDCalculo=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             CalculoRetr = Calculo.objects.filter(id=IDCalculo)[0]
@@ -865,7 +865,7 @@ class CalculoView(View):
         return redirect('/logout')
 
     def post(self, request, IDCalculo=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             if (request.POST.get('IDCalculo') and request.POST.get('IDStatus') and request.POST.get(
@@ -915,7 +915,7 @@ class CalculoView(View):
 
 class ModeloView(View):
     def get(self, request, IDModelo=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             ModeloRetr = Modelo.objects.filter(id=IDModelo)[0]
@@ -931,7 +931,7 @@ class ModeloView(View):
         return redirect('/logout')
 
     def post(self, request, IDModelo=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             if (request.POST.get('IDModelo') and request.POST.get('IDStatus') and request.POST.get(
@@ -982,7 +982,7 @@ class ModeloView(View):
 
 class VerificacaoModeloView(View):
     def get(self, request, Funcao=None, IDVerificacao=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
@@ -1005,7 +1005,7 @@ class VerificacaoModeloView(View):
         return redirect('/logout')
 
     def post(self, request, Correcao=None, IDVerificacao=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             if (request.POST.get('IDVerificacao') and request.POST.get('IDStatus') and request.POST.get(
@@ -1105,7 +1105,7 @@ class VerificacaoModeloView(View):
 
 class VerificacaoDocumentoView(View):
     def get(self, request, Funcao=None, IDVerificacao=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
@@ -1129,7 +1129,7 @@ class VerificacaoDocumentoView(View):
         return redirect('/logout')
 
     def post(self, request, Correcao=None, IDVerificacao=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             if (request.POST.get('IDVerificacao') and request.POST.get('IDStatus') and request.POST.get(
@@ -1229,7 +1229,7 @@ class VerificacaoDocumentoView(View):
 
 class DocumentoView(View):
     def get(self, request, IDDocumento=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             DocumentoRetr = Documento.objects.filter(id=IDDocumento)[0]
@@ -1245,7 +1245,7 @@ class DocumentoView(View):
         return redirect('/logout')
 
     def post(self, request, IDDocumento=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             if (request.POST.get('IDDocumento') and request.POST.get('IDStatus') and request.POST.get(
@@ -1295,7 +1295,7 @@ class DocumentoView(View):
 
 
 def EditarAtividade(request, ID=None):
-    user_info = verify_user(request)
+    user_info = verify_usert(request)
     form = CadastroAtividadeForm(request.POST or None)
     if user_info:
         context = PermissoesUser(user_info)
@@ -1351,7 +1351,7 @@ def EditarAtividade(request, ID=None):
 
 class GerenciarLVEVerificacao(View):
     def get(self, requests):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info:
             context = PermissoesUser(user_info)
             form = AutoVerificacaoForm()
@@ -1360,7 +1360,7 @@ class GerenciarLVEVerificacao(View):
         return redirect('/')
 
     def post(self, requests):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info:
             if (requests.POST.get('Disciplina') and requests.POST.get('TipoVerifica') and requests.POST.get(
                     'Titulo') and requests.POST.get('NumeroDocumento')):
@@ -1406,14 +1406,14 @@ class GerenciarLVEVerificacao(View):
 
 class LVEs(View):
     def get(self, requests):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info:
             context = PermissoesUser(user_info)
             return render(requests, 'civil/LVEs.html', context)
         return redirect('/')
 
     def post(self, requests):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info and requests.is_ajax():
             Itens = json.loads(requests.POST.get('Itens'))
             IDAtualizar = requests.POST.get('IDAtualizar')
@@ -1433,14 +1433,14 @@ class LVEs(View):
 
 class PreenchimentoLVEView(View):
     def get(self, requests):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info:
             context = PermissoesUser(user_info)
             return render(requests, 'civil/LVEs.html', context)
         return redirect('/')
 
     def post(self, requests):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info and requests.is_ajax():
             if (requests.POST.get('Cadastrar')):
                 IDLve = requests.POST.get('IDLve')
@@ -1570,7 +1570,7 @@ class PreenchimentoLVEView(View):
 
 class IntegracaoView(View):
     def get(self, request, ID=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             AtividadeSelecionada = Atividade.objects.filter(id=ID).first()
@@ -1582,7 +1582,7 @@ class IntegracaoView(View):
         return redirect('/logout')
 
     def post(self, requests, ID=None):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info and requests.is_ajax():
             if (requests.POST.get('Cadastrar')):
                 AtividadeReq = Atividade.objects.filter(id=ID).first()
@@ -1658,7 +1658,7 @@ class IntegracaoView(View):
 
 class ItemIntegracaoView(View):
     def get(self, request, IDItemIntegracao=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             ItemIntegrReq = ItemIntegracao.objects.filter(id=IDItemIntegracao).first()
@@ -1679,7 +1679,7 @@ class ItemIntegracaoView(View):
         return redirect('/logout')
 
     def post(self, request, IDItemIntegracao=None):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info and request.is_ajax():
             if request.method == 'POST':
                 print("A")
@@ -1708,7 +1708,7 @@ class ItemIntegracaoView(View):
 
 class MinhasAtividadesView(View):
     def get(self, request):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info:
             context = PermissoesUser(user_info)
             return render(request, 'civil/Atividades/MinhasAtividades.html', context)
@@ -1717,7 +1717,7 @@ class MinhasAtividadesView(View):
 
 class UploadArquivoView(View):
     def post(self, request):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info and request.is_ajax():
             context = PermissoesUser(user_info)
             if request.method == 'POST' and 'Arquivo' in request.FILES:
@@ -1750,7 +1750,7 @@ class UploadArquivoView(View):
 
 class UploadArquivoIntegracaoView(View):
     def post(self, request):
-        user_info = verify_user(request)
+        user_info = verify_usert(request)
         if user_info and request.is_ajax():
             context = PermissoesUser(user_info)
             if request.method == 'POST' and 'Arquivo' in request.FILES:
@@ -1784,7 +1784,7 @@ class UploadArquivoIntegracaoView(View):
 
 class RelatoriosProgressoView(View):
     def get(self, requests):
-        user_info = verify_user(requests)
+        user_info = verify_usert(requests)
         if user_info:
             context = PermissoesUser(user_info)
             RelatForm = RelatoriosForm()

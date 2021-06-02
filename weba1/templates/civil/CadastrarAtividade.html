@@ -3,9 +3,9 @@
 
 {% load static %}
 
-{%block 'titulo'%}Cadastrar Atividade{%endblock%}
+<title>Cadastrar Atividade</title>
 
-{%block 'conteudo' %}
+{% block main %}
 <style>
 
 
@@ -18,7 +18,9 @@
     color: white;
 }
 </style>
- {% if Admin or PermissaoConf %}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVCadastrarAtividade %}
 <h1> <center>Cadastrar Atividade</center> </h1>
 
 

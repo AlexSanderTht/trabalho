@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from Controle_Atividades.models  import *
+from ..models import *
 
 class AtividadesSerializer(serializers.ModelSerializer):
     class Meta:

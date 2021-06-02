@@ -5,8 +5,8 @@ from rest_framework import routers
 from django.conf.urls.static import static
 from django.conf import settings
 from rest_framework import routers
-from api.viewsets import *
-from views import *
+from .api.viewsets import *
+from .views import *
 from django.views.generic import RedirectView
 from django.conf.urls import url
 
@@ -102,7 +102,7 @@ urlpatterns = [
     path('DetalhesAtividade/<ID>/', DetalhesAtividade, name='DetalhesAtividade'),
     path('AdicionarUsuarioCadastroAtividades/', AdicionarUsuarioCadastroAtividades,
          name='AdicionarUsuarioCadastroAtividades'),
-    path('CadastrarAtividade/', CadastrarAtividade, name='CadastrarAtividade'),
+    path('CadastrarAtividade/', CadastrarAtividade.as_view(), name='CadastrarAtividade'),
     path('ListaAtividades/', ListaAtividades, name='ListaAtividades'),
     path('CriarProjetoReferencia/', CriarProjetoReferencia, name='CriarProjetoReferencia'),
     path('CriarComentario/', CriarComentario, name='CriarComentario'),
