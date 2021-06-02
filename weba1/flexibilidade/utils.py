@@ -1115,7 +1115,7 @@ class DashBoardsFlex:
                                 if key in k]) for key in keys}
         dict_calc = {k: sum([val for d, val in calculados.items() if d == key]) for k, key in dict_keys.items()}
         # Calcula o progresso para cada status
-        dict_prog = {k: (round(100*dict_calc[k]/ln, 2) if (ln and round(100*dict_calc[k]/ln, 2) <= 100) else 0
+        dict_prog = {k: (str(round(100*dict_calc[k]/ln, 2)) if (ln and round(100*dict_calc[k]/ln, 2) <= 100) else 0
                      if (round(100*dict_calc[k]/ln, 2) <= 100) else 100) if (ln != 0) else 0 for k, ln in dict_total.items()}
 
         return dict_prog
