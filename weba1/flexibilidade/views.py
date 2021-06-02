@@ -481,7 +481,7 @@ class A1FlexAtualizarReq(View):
                 arq = upload(request.FILES.getlist(tp))  # Recebe o arquivo do formulário na requisição AJAX
                 dest_arq = ospath.join(base_flex, f'OS_{os}', f'Sistema_{sis[0]}', f'Rev_{sis[1]}', tp.split("-")[1].upper(), ospath.basename(arq))
                 copy_arq(arq, dest_arq)  # Copia o arquivo das pasta tempo ao arquivo de destino
-                req.append(dest_arq.replace('//carvalho/eng/', 'P:/'))  # Acrescenta à lista de requisição os arquivos ISO e PD2
+                req.append(dest_arq.replace('//carvalho/eng/', 'P:/').replace('\\', '/'))  # Acrescenta à lista de requisição os arquivos ISO e PD2
 
             req.append(request.POST.get('observacao'))  # Anexa o campo observação à requisição de flexibilidade
             requisicao = 'Atualizar'
