@@ -5,3 +5,4 @@ from __future__ import absolute_import, unicode_literals
 from .celery_setup import app as celery_app
 celery_app.autodiscover_tasks(None, related_name='aniv')
 __all__ = ('celery_app',)
+

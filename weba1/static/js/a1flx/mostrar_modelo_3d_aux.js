@@ -1,5 +1,6 @@
 $( document ).ready(function() {
 $.noConflict();
+
     head = document.getElementById("Mod3D").parentElement;
     head.classList.remove("py-5");
     head.classList.remove("container");
@@ -1842,7 +1843,7 @@ var DataReturn = []
             DataReturn.push(Sist);
 
         })
-        // console.log(RestraintsTemp);
+
 
     };
     request.send();

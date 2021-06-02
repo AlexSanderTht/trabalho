@@ -26,7 +26,7 @@ SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'  # os.environ[
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
-DEVEL = 'prod'  # os.environ['A1_HUB_ENV']
+DEVEL = 'dev'  # os.environ['A1_HUB_ENV']
 
 if DEVEL == 'dev':
     DEBUG = True  # Se estiver

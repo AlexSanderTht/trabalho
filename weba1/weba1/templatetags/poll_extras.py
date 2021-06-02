@@ -49,6 +49,17 @@ def color_by_status(value):
     else:
         return ''
 
+@register.filter(name='generate_id')
+def generate_id(row, index):
+
+    if (row is not None):
+        if len(row) >= index:
+            result = row[index]
+            if type(result) == tuple:
+                return result[1]
+            else:
+                return result
+    return None
 
 @register.filter(name='underline_off')
 def underline_off(value):
@@ -56,7 +67,16 @@ def underline_off(value):
     Retira underlines das strings recebidas, além de deixar a primeira letra maiúscula
     """
     return value[0].upper() + value[1:].replace('_', ' ')
-    
+
+
+@register.filter(name='id_rev')
+def id_rev(value):
+    """
+    Retira underlines das strings recebidas, além de deixar a primeira letra maiúscula
+    """
+    return f'{value[0]}_{int(value[-10])}'
+
+
 @register.simple_tag(name='query')
 def query(app, table, **kwargs):
     mod = __import__(f'{app}.models', fromlist=[table])
