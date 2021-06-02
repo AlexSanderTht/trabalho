@@ -97,9 +97,9 @@
                   {% for rw in sis %}
                       <tr>
                           {% for i, dt in rw %}
-                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw;" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
+                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw; max-height: 30px" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47;align-content: center" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47; align-content: center; max-height: 30px; padding: 0px" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -136,7 +136,7 @@
                   {% for rw in plan_pipe %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 80px; max-width:35vw; vertical-align: center;" class="align-middle">{{dt|limit_string}}</td>
+                              <td style="text-align:center; min-width: 110px; max-width:35vw; vertical-align: center;" class="align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
                       </tr>
                   {% endfor %}
@@ -169,7 +169,7 @@
         let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
         let login = {{ logins|safe }};
         var nw_data_sis = {};
-        let num_os = {{ os }};
+        let num_os = `{{ os }}`;  // Chama entre crases para ler em forma de texto
         let ordem = {{ ordem|safe }};
         let dict_index = {{ dt_in|safe }};
         let dict_sis = {{ dict_sis|safe }};
