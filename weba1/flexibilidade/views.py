@@ -371,7 +371,7 @@ class A1FlexReq(View):
     Página para criação de requisições ao setor de flexibilidade
     """
 
-    @verify_user(tool='A1FlexCtrl')
+    @verify_user(tool='A1FlexReq')
     def get(self, request):
         list_os = [TbServiceOrder.objects.get(tb_so_id=dict_os['tb_sf_id_so']).tb_so_num for dict_os in
                    TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
@@ -383,7 +383,6 @@ class A1FlexReq(View):
         login = request.session['user_info']['username']
         dict_req = []
         ctrl = request.session['user_info']['A1FlexReq']
-        ctrl = 3
 
         if ctrl == 3:  # Vai para tela do requisitor
             df = PendFlex(num_os).list_pend_flex_to_flex(Person=login)
@@ -476,12 +475,13 @@ class A1FlexAtualizarReq(View):
         if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
             sis = [str(request.POST.get(key)) for key in ['sistema', 'revisao']]
             req = [dict_req[f'{sis[0]}_{sis[1]}']]  # Cria lista de requisição iniciando com o id do sistema de flex
-            base_flex = r'\\carvalho\eng\APL\FLEX\SISTEMA_REQ'  # Caminho base dos sistemas de requisição
+            base_flex = '//carvalho/eng/APL/FLEX/SISTEMA_REQ'  # Caminho base dos sistemas de requisição
+
             for tp in ['arq-iso', 'arq-pd2']:  # Para cada tipo de arquivo enviado
                 arq = upload(request.FILES.getlist(tp))  # Recebe o arquivo do formulário na requisição AJAX
-                dest_arq = f'{base_flex}\OS_{os}\Sistema_{sis[0]}\Rev_{sis[1]}\{tp.split("-")[1].upper()}\{ospath.basename(arq)}'
+                dest_arq = ospath.join(base_flex, f'OS_{os}', f'Sistema_{sis[0]}', f'Rev_{sis[1]}', tp.split("-")[1].upper(), ospath.basename(arq))
                 copy_arq(arq, dest_arq)  # Copia o arquivo das pasta tempo ao arquivo de destino
-                req.append(dest_arq.replace(r'\\carvalho\\eng\\', 'P:/').replace('\\', '/'))  # Acrescenta à lista de requisição os arquivos ISO e PD2
+                req.append(dest_arq.replace('//carvalho/eng/', 'P:/').replace('\\', '/'))  # Acrescenta à lista de requisição os arquivos ISO e PD2
 
             req.append(request.POST.get('observacao'))  # Anexa o campo observação à requisição de flexibilidade
             requisicao = 'Atualizar'
@@ -529,7 +529,7 @@ class A1FlexDash(View):
     @verify_user(tool='A1FlexDash')
     def get(self, request):
         # Cria a lista com as OS em questão, que não se repitam e estejam associadas a algum sistema de flexibilidade
-        acesso = request.session['user_info']['A1FlexCtrl']
+        acesso = request.session['user_info']['A1FlexDash']
         if acesso < 3:
             list_os = [TbServiceOrder.objects.get(tb_so_id=dict_os['tb_sf_id_so']).tb_so_num for dict_os in TbSystemFlex.objects.values('tb_sf_id_so').distinct()]
             return render(request, 'flexibilidade/a1flx_p2_os_control.html', {'list_os': list_os})
