@@ -363,7 +363,7 @@ class A1FlexEditar(View):
         num_os = request.session['num_os']  # Unico item recebido da tela get
         Flexibilidade(num_os).insert_data(flx_edit)  # Cadastra o dado editado
 
-        return HttpResponse('Atualizado com Sucesso!')
+        return JsonResponse({'dt': 'Dados Atualizados!'})
 
 
 class A1FlexReq(View):

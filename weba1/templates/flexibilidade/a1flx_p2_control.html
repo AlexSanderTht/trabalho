@@ -169,7 +169,7 @@
         let list_n_edit = ['liberado_F1', 'analise_F2', 'calculado_F3', 'tub_ajust_F4'];
         let login = {{ logins|safe }};
         var nw_data_sis = {};
-        let num_os = {{ os }};
+        let num_os = sessionStorage.getItem('num_os');
         let ordem = {{ ordem|safe }};
         let dict_index = {{ dt_in|safe }};
         let dict_sis = {{ dict_sis|safe }};
@@ -365,13 +365,24 @@
                 } else if (h > 10 && h < 14){
 
                     var edit = 'readonly';
-
-                    if (header[h] === 'rev') { edit = ' readonly ';  // Apenas para leitura
-                    txt_div_modal += `<div class="form-group col-md">
-                                          <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
-                                          <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}  />
-                                      </div>`;
-                    list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);}
+                    if (header[h] === 'rev'){ edit = 'readonly'; }  // Apenas para leitura
+                    else{
+                        edit = '';
+                    }
+                    if(header[h] === 'obs'){}
+                    else if(header[h] === 'hyd') {
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit} onchange="translate_decimals('${sis[0]}_${sis[1]}_${header[h]}_editar',0)"/>
+                                          </div>`;
+                        list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
+                    }else{
+                        txt_div_modal += `<div class="form-group col-md">
+                                              <label>${header[h][0].toUpperCase() + header[h].replace('_',' ').substr(1)}</label>
+                                              <input id="${sis[0]}_${sis[1]}_${header[h]}_editar" class="form-control" placeholder="${nw_data_sis[header[h]]}" ${edit}/>
+                                          </div>`;
+                        list_ids.push(`${sis[0]}_${sis[1]}_${header[h]}_editar`);
+                    }
 
                 } else if (h == 14){
                     var edit = '';
@@ -467,9 +478,10 @@
 
         function atualiza_ajax(sis, ids){
 
-                      let idds = ids.split(',');
+           let idds = ids.split(',');
             var dict_per = {}; //
             var dict_ajax = {};
+            dict_ajax['per_horas'] = {}
             var list_n_edit_modify = []
             var list_init_modify = []
             var ctrl = 0;
@@ -487,27 +499,31 @@
                 if (!(list_n_edit_modify.includes(key))) { // Se a lista de itens não editáveis não contém a chave em questão
 
                     if (key ==='responsavel_editar'){ //verifica se é a key do responsável, caso seja tenta achar uma correspondência da sigla inserida dentro do json equipe
-                        console.log(`${sis}_${key}`);
                         if(list_init.includes(value_or_placeholder(`${sis}_${key}`).trim())){
-                            dict_ajax[key.replace('_editar','')] = equipe[value_or_placeholder(`${sis}_${key}`)];
+                            dict_ajax[key.replace('_editar','')] = equipe[value_or_placeholder(`${sis}_${key}`).trim()];
                         }else{
                             alert('O usuário não está mais com login ativo, consulte o RH ou insira novas INICIAIS (VÁLIDAS E EM MAIÚSCULO) de um novo responsável');
                             ctrl= 1;
                         }
                     }else if(list_init_modify.includes(key)){ // verifica se a key corresponde a inserção de horas, algum campo foi modificado insere as iniciais e as horas em dict_per
                         if(document.getElementById(idds[ix]).value !== undefined && document.getElementById(idds[ix]).value !== '') {
-                            dict_per[equipe[key.replace('_editar','')]] = value_or_placeholder(`${sis}_${key}`)
+
+                            dict_ajax['per_horas'][equipe[key.replace('_editar','')]] = parseFloat(value_or_placeholder(`${sis}_${key}`));
                         }
                     }else{ //outras keys que não cairam nos outros 2 ifs caem aqui!
-                         dict_ajax[key.replace('_editar','')] = value_or_placeholder(`${sis}_${key}`)
+                        if(key === 'atividade_sistema_editar'){
+                            dict_ajax[key.replace('_editar','')] = value_or_placeholder(`${sis}_${key}`).trim()
+                        }else {
+                            dict_ajax[key.replace('_editar', '')] = value_or_placeholder(`${sis}_${key}`)
+                        }
                     }
 
                 }
             }
 
             // Acrescenta o dict per ao dicionário a ser enviado por AJAX
-            dict_ajax['per_horas'] = dict_per;
 
+            console.log(dict_ajax);
             if (ctrl === 0) {
                 $.ajax({
                     type: "POST",
@@ -517,14 +533,17 @@
                         'dict_edit_flx': JSON.stringify({'dict_flx': dict_ajax}),
                         'csrfmiddlewaretoken': '{{ csrf_token|safe }}'
                     }
-                });
+                }).done(function (data){
+                    alert(data['dt']);}
+                )
                 change_sheet(sis, dict_ajax);
-                alert('Dados atualizados com sucesso!');
+
             }
 
             location.reload();
-
         }
+
+
 
         var time = new Date().getTime();
         $(document.body).bind("mousemove keypress", function(e) {
@@ -534,7 +553,7 @@
         function change_sheet(idd, dict_modify){
             var i;
             delete dict_modify['per_horas'];
-            console.log(dict_modify);
+
             for(i in dict_modify){
 
                 if (i==='obs' || i ==='notes' || i === 'link')
@@ -545,7 +564,7 @@
 
                 }
                 document.getElementById(`${idd}_${i}`).title = dict_modify[`${i}`];
-                console.log(dict_modify[i]);
+
 
             }
         }
