@@ -7,7 +7,7 @@
     <title>Tela de Controle</title>
 {% endblock %}
 {% block help %}
-    <h7><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h7>
+    <h3 style="font-size: 18px"><strong>"Tabela"</strong>> Em formato Excel, ao editar um item aqui, este será editado no banco de dados após confirmação de envio</h3>
     <br><br>
 {% endblock %}
 {% block main %}
@@ -71,16 +71,22 @@
         .blue{
             background-color: #4d94ff;
         }
+        thead input {
+            width: 100%;
+        }
+        .efeito efeito-1{
+            max-height: 20px;
+        }
     </style>
 
     <div class="row mb-4">
         <div class="col-lg-8 mx-auto text-center">
-            <h1 class="display-4">Tela de Controle de Flexibilidade da OS: {{ os }}</h1>
+            <h1 class="display-4" style="font-size: 35px">Tela de Controle de Flexibilidade da OS: {{ os }}</h1>
         </div>
     </div>
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px">
-      <table id = "ctrl_dt" class="table table-striped table-bordered table-responsive text-nowrap table-sm ctrl_dt"><!--table-responsive text-nowrap-->
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px; padding: 2px">
+      <table id = "ctrl_dt" class="table table-striped table-bordered table-responsive text-nowrap table-sm ctrl_dt" style="width:100%; margin: 0px"><!--table-responsive text-nowrap-->
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
               <tr id = "header">
@@ -97,9 +103,9 @@
                   {% for rw in sis %}
                       <tr>
                           {% for i, dt in rw %}
-                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw; max-height: 30px" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
+                              <td id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_{{header|generate_id:i}}" title="{{dt}}" style="text-align:center; min-width: 80px; max-width:35vw; max-height: 13px; padding: 0px" class="{{dt|color_by_status}} align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
-                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47; align-content: center; max-height: 30px; padding: 0px" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
+                          <td scope="col"><button id="{{rw|generate_id:0}}_{{rw|generate_id:-10}}_button" onclick = "cria_modal(this.id)" class="efeito efeito-1" data-toggle="modal" data-target="#Modal_Edit_Flex" style="background-color:#ffbe47; align-content: center; max-height: 20px; padding: 0px; margin: 0px;" type="button" class="subscribe btn btn-block btn-warning rounded-pill shadow-sm">Editar</button></td>
                       </tr>
                   {% endfor %}
               {% endif %}
@@ -117,16 +123,15 @@
       </table>
     </div>
 
-    <br><br>
 
-    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; min-width: 140px; font-size: 12px">
-      <table id = "pipe_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm pipe_plan"><!--table-responsive text-nowrap-->
+    <div class="container mb-2 mt-2" style="max-width: 85vw; max-height: 82vh; overflow-x: hidden; font-size: 12px; padding: 2px">
+      <table id = "pipe_plan" class="table table-striped table-bordered table-responsive text-nowrap table-sm pipe_plan" style="width:100%"><!--table-responsive text-nowrap-->
           <!-- style="width: 100%"> -->
           <thead class="thead-light">
-              <tr id = "header_pl_pipe">
+              <tr id = "header_pl_pipe" style="padding: 0px">
                   {% if h_pipe %}
                       {% for h in h_pipe %}
-                          <th scope="col" style="text-align: center; min-width: 70px;" >{{ h|underline_off }}</th>
+                          <th scope="col" style="text-align: center; min-width: 107px;" >{{ h|underline_off }}</th>
                       {% endfor %}
                   {% endif %}
               </tr>
@@ -136,7 +141,7 @@
                   {% for rw in plan_pipe %}
                       <tr>
                           {% for dt in rw %}
-                              <td style="text-align:center; min-width: 110px; max-width:35vw; vertical-align: center;" class="align-middle">{{dt|limit_string}}</td>
+                              <td style="text-align:center; vertical-align: center; padding: 2px; min-width: 107px" class="align-middle">{{dt|limit_string}}</td>
                           {% endfor %}
                       </tr>
                   {% endfor %}
@@ -174,8 +179,24 @@
         let dict_index = {{ dt_in|safe }};
         let dict_sis = {{ dict_sis|safe }};
 
+        $('#ctrl_dt thead tr').clone(true).appendTo( '#ctrl_dt thead' );
+        $('#ctrl_dt thead tr:eq(1) th').each( function (i) {
+            $(this).html( '<input type="text" placeholder="" class="form-control" style="vertical-align: center;"/>' );
+
+            $( 'input', this ).on( 'keyup change', function () {
+                if ( table_ctrl.column(i).search() !== this.value ) {
+                    table_ctrl
+                        .column(i)
+                        .search( this.value )
+                        .draw();
+                }
+            });
+        });
+
         let table_ctrl = $('#ctrl_dt').DataTable({
             "responsive": true,
+            "orderCellsTop": true,
+            "fixedHeader": true,
             "language": {
                 "lengthMenu": " Apresentar  _MENU_ linhas por página.",
                 "zeroRecords": "Não há registros",
@@ -190,6 +211,8 @@
             }
         });
 
+
+        /*
         $('.ctrl_dt thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
@@ -210,10 +233,28 @@
                 }
             });
         });
+         */
 
-        let table_pipe = $('#pipe_plan').DataTable(
-        {
-        "language": {
+        $('#pipe_plan thead tr').clone(true).appendTo( '#pipe_plan thead' );
+        $('#pipe_plan thead tr:eq(1) th').each( function (i) {
+            $(this).html( '<input type="text" class="form-control" style="vertical-align: center;"/>' );
+
+            $( 'input', this ).on( 'keyup change', function () {
+                if ( table_pipe.column(i).search() !== this.value ) {
+                    table_pipe
+                        .column(i)
+                        .search( this.value )
+                        .draw();
+                }
+            } );
+        } );
+
+
+        let table_pipe = $('#pipe_plan').DataTable({
+            "responsive": true,
+            "orderCellsTop": true,
+            "fixedHeader": true,
+            "language": {
               "lengthMenu": " Apresentar  _MENU_ linhas por página.",
               "zeroRecords": "Não há registros",
               "info": "Mostrando a página _PAGE_ de _PAGES_",
@@ -227,6 +268,7 @@
             }
         });
 
+        /*
         $('.pipe_plan thead th').each( function (){
             var title = $(this).text();
             var input = document.querySelectorAll('input');
@@ -247,6 +289,7 @@
                 }
             });
         });
+         */
 
 
         function avanca_sys_ajax (sys_rev){
