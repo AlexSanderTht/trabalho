@@ -182,7 +182,7 @@
 
         $('#ctrl_dt thead tr').clone(true).appendTo( '#ctrl_dt thead' );
         $('#ctrl_dt thead tr:eq(1) th').each( function (i) {
-            $(this).html( '<input type="text" placeholder="" class="form-control" style="vertical-align: center;"/>' );
+            $(this).html( '<input type="text" placeholder="" class="form-control" style="vertical-align: center;max-height: 25px"/>' );
 
             $( 'input', this ).on( 'keyup change', function () {
                 if ( table_ctrl.column(i).search() !== this.value ) {
