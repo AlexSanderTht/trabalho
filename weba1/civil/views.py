@@ -362,6 +362,8 @@ class CadastrarAtividade(View):
 
     @verify_user(tool='A1CIVCadastrarAtividade')
     def get(self, request):
+        user_info = request.session.get('user_info')
+        print(user_info)
         form = CadastroAtividadeForm()
         context = {}
         context['form'] = form
