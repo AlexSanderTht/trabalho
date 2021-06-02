@@ -367,7 +367,6 @@
             var list_err = [];
 
             for (cmb in list_user_dt) {
-              console.log($(`#${list_user_dt[cmb]}`).val())
               if ($(`#${list_user_dt[cmb]}`).val() == 'Usuário') {
                 list_ids.push(list_user_input[cmb]);
                 list_limites.push(list_limites_usr[cmb]);
@@ -392,7 +391,6 @@
                 'sobrecarga_distribuida': sobrecar_dist,
                 'valor_flecha_usuario': criterio_usuario
             };
-            console.log(dict_vao);
             if (list_err.length == 0) {
                 $.ajax({
                     type: "GET",
@@ -429,7 +427,6 @@
                         } else {
                             hidden_vao(2);
                             result_calc_ok();
-                            console.log(dt_info);
                             document.getElementById("modulo_elast").value = dt_info['mod_elast'];
                             document.getElementById("sigma").value = dt_info['flecha_meio_vao'] + ' mm';
                             document.getElementById("fixacao").value = dt_info['carga_apoio'] + ' kgf';
@@ -521,7 +518,6 @@
             if(isNaN(modulo_elasticidade) || isNaN(peso_total) || isNaN(momento_inercia)){
                 alert("Houve um erro inesperado, Contate o CTA1");
             }
-            console.log(vao_usuario, vao_criterio_l);
             if(vao_criterio_l>criterio_flecha){
                 ctrl=1;
                 alert("o Valor 'vão usuário L' deve ser menor do que "+ criterio_flecha+" m");
