@@ -39,7 +39,7 @@ def GerenciarAcessos(requests):
     user_info = verify_user(requests)
     if user_info:
         context = PermissoesUser(user_info)
-        return render(requests, 'GerenciarAcessos.html', context)
+        return render(requests, 'civil/GerenciarAcessos.html', context)
     return redirect('/')
 
 
@@ -48,7 +48,7 @@ def GerenciarAcessosAdmin(requests):
     if user_info:
         context = PermissoesUser(user_info)
         context["Admins"] = UsuarioAdministrador.objects.all();
-        return render(requests, 'GerenciarAcessosAdmin.html', context)
+        return render(requests, 'civil/GerenciarAcessosAdmin.html', context)
     return redirect('/')
 
 
@@ -57,7 +57,7 @@ def GerenciarAcessosCadastroAtividades(requests):
     if user_info:
         context = PermissoesUser(user_info)
         context["UsuariosCadastroAtividades"] = UsuarioCadastroAtividades.objects.all();
-        return render(requests, 'GerenciarAcessoUserCadastroAtividades.html', context)
+        return render(requests, 'civil/GerenciarAcessoUserCadastroAtividades.html', context)
     return redirect('/')
 
 
@@ -66,7 +66,7 @@ def GerenciarAcessosRelatorios(requests):
     if user_info:
         context = PermissoesUser(user_info)
         context["UsuariosAcessoRelatorios"] = UsuarioRelatorios.objects.all();
-        return render(requests, 'GerenciarAcessoUserRelatorios.html', context)
+        return render(requests, 'civil/GerenciarAcessoUserRelatorios.html', context)
     return redirect('/')
 
 
@@ -75,7 +75,7 @@ def GerenciarAcessosUserAtividades(requests):
     if user_info:
         context = PermissoesUser(user_info)
         context["Usuarios"] = Usuario.objects.all();
-        return render(requests, 'GerenciarUsuariosAtividades.html', context)
+        return render(requests, 'civil/GerenciarUsuariosAtividades.html', context)
     return redirect('/')
 
 
@@ -84,7 +84,7 @@ def ListaAtividades(requests):
     if user_info:
         context = PermissoesUser(user_info)
         context["OSs"] = OrdemServico.objects.all();
-        return render(requests, 'ListaDeAtividades.html', context)
+        return render(requests, 'civil/ListaDeAtividades.html', context)
     return redirect('/')
 
 
@@ -156,11 +156,11 @@ def AdicionarUsuario(request):
                     return redirect('GerenciarAcessosUserAtividades')
                 else:
                     context['form'] = form
-                    return render(request, 'AdicionarUsuarioAtividades.html', context)
+                    return render(request, 'civil/AdicionarUsuarioAtividades.html', context)
             else:
                 form = AdicionarUsuarioForm()
                 context['form'] = form;
-                return render(request, 'AdicionarUsuarioAtividades.html', context)
+                return render(request, 'civil/AdicionarUsuarioAtividades.html', context)
     return redirect('/logout')
 
 
@@ -179,11 +179,11 @@ def AdicionarUsuarioAdmin(request):
                     return redirect('GerenciarAcessosAdmin')
                 else:
                     context['form'] = form
-                    return render(request, 'AdicionarUsuarioAdmin.html', context)
+                    return render(request, 'civil/AdicionarUsuarioAdmin.html', context)
             else:
                 form = AdicionarUsuarioForm()
                 context['form'] = form;
-                return render(request, 'AdicionarUsuarioAdmin.html', context)
+                return render(request, 'civil/AdicionarUsuarioAdmin.html', context)
     return redirect('/logout')
 
 
@@ -202,11 +202,11 @@ def AdicionarUsuarioRelatorios(request):
                     return redirect('GerenciarAcessosRelatorios')
                 else:
                     context['form'] = form
-                    return render(request, 'AdicionarUsuarioAcessoRelatorios.html', context)
+                    return render(request, 'civil/AdicionarUsuarioAcessoRelatorios.html', context)
             else:
                 form = AdicionarUsuarioForm()
                 context['form'] = form;
-                return render(request, 'AdicionarUsuarioAcessoRelatorios.html', context)
+                return render(request, 'civil/AdicionarUsuarioAcessoRelatorios.html', context)
     return redirect('/logout')
 
 
@@ -225,11 +225,11 @@ def AdicionarUsuarioCadastroAtividades(request):
                     return redirect('GerenciarAcessosCadastroAtividades')
                 else:
                     context['form'] = form
-                    return render(request, 'AdicionarUsuarioCadastroAtividades.html', context)
+                    return render(request, 'civil/AdicionarUsuarioCadastroAtividades.html', context)
             else:
                 form = AdicionarUsuarioForm()
                 context['form'] = form
-                return render(request, 'AdicionarUsuarioCadastroAtividades.html', context)
+                return render(request, 'civil/AdicionarUsuarioCadastroAtividades.html', context)
     return redirect('/logout')
 
 
@@ -238,7 +238,7 @@ def GerenciarOrdensDeServico(requests):
     if user_info:
         context = PermissoesUser(user_info)
         context["OSs"] = OrdemServico.objects.all()
-        return render(requests, 'GerenciarOrdensDeServico.html', context)
+        return render(requests, 'civil/GerenciarOrdensDeServico.html', context)
     return redirect('/')
 
 
@@ -260,12 +260,12 @@ def AdicionarOrdemDeServico(request):
                 else:
                     context['form'] = form
                     context['TituloPg'] = "Adicionar Ordem de Serviço";
-                    return render(request, 'AdicionarOrdemDeServico.html', context)
+                    return render(request, 'civil/AdicionarOrdemDeServico.html', context)
             else:
                 form = AdicionarOrdemDeServicoForm()
                 context['form'] = form
                 context['TituloPg'] = "Adicionar Ordem de Serviço";
-                return render(request, 'AdicionarOrdemDeServico.html', context)
+                return render(request, 'civil/AdicionarOrdemDeServico.html', context)
     return redirect('/logout')
 
 
@@ -307,13 +307,13 @@ def EditarOrdemDeServico(request, IDUSR=None):
                     print(form)
                     context['form'] = form
                     context['TituloPg'] = "Editar Ordem de Serviço";
-                    return render(request, 'AdicionarOrdemDeServico.html', context)
+                    return render(request, 'civil/AdicionarOrdemDeServico.html', context)
             else:
                 OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
                 form = AdicionarOrdemDeServicoForm(request.POST or None, instance=OSSelecionada)
                 context['form'] = form
                 context['TituloPg'] = "Editar Ordem de Serviço";
-                return render(request, 'AdicionarOrdemDeServico.html', context)
+                return render(request, 'civil/AdicionarOrdemDeServico.html', context)
     return redirect('/logout')
 
 
@@ -360,11 +360,11 @@ def CadastrarAtividade(request):
                     return redirect("CadastrarAtividade")
                 else:
                     context['form'] = form
-                    return render(request, 'CadastrarAtividade.html', context)
+                    return render(request, 'civil/CadastrarAtividade.html', context)
             else:
                 form = CadastroAtividadeForm()
                 context['form'] = form
-                return render(request, 'CadastrarAtividade.html', context)
+                return render(request, 'civil/CadastrarAtividade.html', context)
     return redirect('/logout')
 
 
@@ -588,7 +588,7 @@ def DetalhesAtividade(request, ID=None):
             context["IDVerificacaoModelo"] = Verif.id;
         form = CadastroAtividadeForm(request.POST or None, instance=AtividadeSelecionada)
         context["form"] = form
-        return render(request, 'Atividades/DetalhesAtividade.html', context)
+        return render(request, 'civil/Atividades/DetalhesAtividade.html', context)
     return redirect('/logout')
 
 
@@ -807,7 +807,7 @@ class Estudo(View):
             context["IDEstudo"] = IDEst;
             FormComentarios = ComentariosForm()
             context["FormComentarios"] = FormComentarios;
-            return render(request, 'Atividades/Estudo.html', context)
+            return render(request, 'civil/Atividades/Estudo.html', context)
         return redirect('/logout')
 
     def post(self, request, IDEst=None):
@@ -861,7 +861,7 @@ class CalculoView(View):
             context["IDCalculo"] = IDCalculo;
             FormComentarios = ComentariosForm()
             context["FormComentarios"] = FormComentarios;
-            return render(request, 'Atividades/Calculo.html', context)
+            return render(request, 'civil/Atividades/Calculo.html', context)
         return redirect('/logout')
 
     def post(self, request, IDCalculo=None):
@@ -927,7 +927,7 @@ class ModeloView(View):
             context["IDModelo"] = IDModelo;
             FormComentarios = ComentariosForm()
             context["FormComentarios"] = FormComentarios;
-            return render(request, 'Atividades/Modelo.html', context)
+            return render(request, 'civil/Atividades/Modelo.html', context)
         return redirect('/logout')
 
     def post(self, request, IDModelo=None):
@@ -997,11 +997,11 @@ class VerificacaoModeloView(View):
             FormComentarios = ComentariosForm()
             context["FormComentarios"] = FormComentarios;
             if (Funcao == "Correcao"):
-                return render(request, 'Atividades/CorrecaoModelo.html', context)
+                return render(request, 'civil/Atividades/CorrecaoModelo.html', context)
             if (Funcao == "VerificacaoCorrecao"):
-                return render(request, 'Atividades/VerificacaoCorrecaoModelo.html', context)
+                return render(request, 'civil/Atividades/VerificacaoCorrecaoModelo.html', context)
             else:
-                return render(request, 'Atividades/VerificacaoModelo.html', context)
+                return render(request, 'civil/Atividades/VerificacaoModelo.html', context)
         return redirect('/logout')
 
     def post(self, request, Correcao=None, IDVerificacao=None):
@@ -1121,11 +1121,11 @@ class VerificacaoDocumentoView(View):
             context["FormComentarios"] = FormComentarios;
 
             if (Funcao == "Correcao"):
-                return render(request, 'Atividades/CorrecaoDocumento.html', context)
+                return render(request, 'civil/Atividades/CorrecaoDocumento.html', context)
             if (Funcao == "VerificacaoCorrecao"):
-                return render(request, 'Atividades/VerificacaoCorrecaoDocumento.html', context)
+                return render(request, 'civil/Atividades/VerificacaoCorrecaoDocumento.html', context)
             else:
-                return render(request, 'Atividades/VerificacaoDocumento.html', context)
+                return render(request, 'civil/Atividades/VerificacaoDocumento.html', context)
         return redirect('/logout')
 
     def post(self, request, Correcao=None, IDVerificacao=None):
@@ -1241,7 +1241,7 @@ class DocumentoView(View):
             context["IDDocumento"] = IDDocumento;
             FormComentarios = ComentariosForm()
             context["FormComentarios"] = FormComentarios;
-            return render(request, 'Atividades/Documento.html', context)
+            return render(request, 'civil/Atividades/Documento.html', context)
         return redirect('/logout')
 
     def post(self, request, IDDocumento=None):
@@ -1339,13 +1339,13 @@ def EditarAtividade(request, ID=None):
                     print("não valido")
                     # form = CadastroAtividadeForm(request.POST or None)
                     context['form'] = form
-                    return render(request, 'Atividades/EditarAtividade.html', context)
+                    return render(request, 'civil/Atividades/EditarAtividade.html', context)
             else:
                 AtividadeSelecionada = Atividade.objects.filter(id=ID)[0]
                 form = CadastroAtividadeForm(request.POST or None, instance=AtividadeSelecionada)
                 form.getDatas(ID)
                 context['form'] = form
-                return render(request, 'Atividades/EditarAtividade.html', context)
+                return render(request, 'civil/Atividades/EditarAtividade.html', context)
     return redirect('/logout')
 
 
@@ -1356,7 +1356,7 @@ class GerenciarLVEVerificacao(View):
             context = PermissoesUser(user_info)
             form = AutoVerificacaoForm()
             context["form"] = form
-            return render(requests, 'LVEsVerificacao.html', context)
+            return render(requests, 'civil/LVEsVerificacao.html', context)
         return redirect('/')
 
     def post(self, requests):
@@ -1409,7 +1409,7 @@ class LVEs(View):
         user_info = verify_user(requests)
         if user_info:
             context = PermissoesUser(user_info)
-            return render(requests, 'LVEs.html', context)
+            return render(requests, 'civil/LVEs.html', context)
         return redirect('/')
 
     def post(self, requests):
@@ -1436,7 +1436,7 @@ class PreenchimentoLVEView(View):
         user_info = verify_user(requests)
         if user_info:
             context = PermissoesUser(user_info)
-            return render(requests, 'LVEs.html', context)
+            return render(requests, 'civil/LVEs.html', context)
         return redirect('/')
 
     def post(self, requests):
@@ -1578,7 +1578,7 @@ class IntegracaoView(View):
             IntegrForm = IntegracaoForm()
             IntegrForm.getData(ID);
             context["IntegracaoForm"] = IntegrForm
-            return render(request, 'Atividades/Integracao.html', context)
+            return render(request, 'civil/Atividades/Integracao.html', context)
         return redirect('/logout')
 
     def post(self, requests, ID=None):
@@ -1675,7 +1675,7 @@ class ItemIntegracaoView(View):
             IntegrForm = ItemIntegracaoForm()
             IntegrForm.getData(AtividadeSelecionada.id, IDItemIntegracao);
             context["IntegracaoForm"] = IntegrForm
-            return render(request, 'Atividades/ItemIntegracao.html', context)
+            return render(request, 'civil/Atividades/ItemIntegracao.html', context)
         return redirect('/logout')
 
     def post(self, request, IDItemIntegracao=None):
@@ -1711,7 +1711,7 @@ class MinhasAtividadesView(View):
         user_info = verify_user(request)
         if user_info:
             context = PermissoesUser(user_info)
-            return render(request, 'Atividades/MinhasAtividades.html', context)
+            return render(request, 'civil/Atividades/MinhasAtividades.html', context)
         return redirect('/logout')
 
 
@@ -1789,5 +1789,5 @@ class RelatoriosProgressoView(View):
             context = PermissoesUser(user_info)
             RelatForm = RelatoriosForm()
             context["RelatoriosForm"] = RelatForm
-            return render(requests, 'Relatorios/Progresso.html', context)
+            return render(requests, 'civil/Relatorios/Progresso.html', context)
         return redirect('/')
