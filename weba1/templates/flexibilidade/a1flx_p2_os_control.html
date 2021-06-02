@@ -41,7 +41,7 @@
                     {% csrf_token %}
                     <h2 for="item">  Selecione o Projeto (OS): </h2>
                     <br>
-                    <select onchange="this.form.submit()" type="submit" id="num_os" name="os" class="form-control" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
+                    <select onchange="storage_os(this.id); this.form.submit();" type="submit" id="num_os" name="os" class="form-control" style="width: 10vw; justify-self: center; margin: auto; font-size: 16px; text-align: center">
                             <option value="selecione">Selecione</option>
                         {% for num_os in list_os %}
                             <option value={{ num_os }}>{{ num_os }}</option>
@@ -52,5 +52,11 @@
             </div>
         </div>
     </div>
+    <script>
+       function storage_os(id){
+           const num_os = document.getElementById(id).value
+           sessionStorage.setItem( 'num_os', num_os );
+       }
+    </script>
 
 {% endblock %}
