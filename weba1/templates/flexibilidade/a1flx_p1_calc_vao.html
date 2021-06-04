@@ -257,7 +257,7 @@
 
                                     <div hidden class="form-group col-3" id="vao_usuario_l" style="float: right; margin-right: 4em">
                                       <label for="usuario">Vão usuário L</label>
-                                      <input class="form-control" type="number" id="value_vao_usuario_l" onchange="env_L_ajax()" placeholder=""  title= "Valor menor que L=9,90 m" required>
+                                      <input class="form-control" type="number" id="value_vao_usuario_l" onchange="env_L_ajax()" placeholder=""  title= "Valor menor que L=9,90 m">
 
                                       <input  class="form-control" type="text" id="tamanho_L" readonly title="L">
                                     </div>
@@ -500,13 +500,14 @@
         }
 
         function env_L_ajax(){
+            console.log('Entrou no vao ajax')
             let vao_usuario = parseFloat(document.getElementById("value_vao_usuario_l").value);
-            let criterio_flecha = parseFloat(document.getElementById("vao_criterio_fleca").value)
+            let criterio_flecha = parseFloat(document.getElementById("vao_criterio_fleca").value);
             let modulo_elasticidade = parseFloat(document.getElementById("modulo_elast").value);
             let peso_total = parseFloat(document.getElementById("peso_total").value);
             let momento_inercia = parseFloat(document.getElementById("momento_inercia").value);
             let vao_criterio_l = parseFloat(document.getElementById('value_vao_usuario_l').value);
-            let ctrl = 0;
+            var ctrl = 0;
 
             if (isNaN(vao_usuario)){
                 ctrl =1;
