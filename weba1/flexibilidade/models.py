@@ -237,9 +237,9 @@ class TbVasoPressExterna(models.Model):
 
 class TbVpeCs1(models.Model):
     tb_vpe_id = models.AutoField(primary_key=True)
-    tb_vpe_t = models.IntegerField()
-    tb_vpe_a = models.FloatField()
-    tb_vpe_b = models.FloatField()
+    temp = models.FloatField(db_column='tb_vpe_t')
+    a = models.FloatField(db_column='tb_vpe_a')
+    b = models.FloatField(db_column='tb_vpe_b')
 
     class Meta:
         app_label = 'a1hub'
