@@ -74,7 +74,8 @@
 
 </style>
 {% endblock %}
-{%block main %}
+
+{% block main %}
 
 {% load poll_extras %}
 {% verify_tool as user_info %}
@@ -116,9 +117,9 @@
 
 
 
+{% endif %}
 
-
-<script src="{% static 'js/scriptsgb/ScriptsListaAtividades.js' %}"></script>
-<link rel="stylesheet" href="{% static 'css/jquery.dataTables.min.css' %}"/>
+<script src="{% static 'js/civil/ScriptsListaAtividades.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
 
 {%endblock%}

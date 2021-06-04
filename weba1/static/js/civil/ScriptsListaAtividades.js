@@ -574,7 +574,7 @@ ItensIntegracoes = await RetornaItensIntegracoesPorOS(OS)
 async function RetornaHolds(IDAtividade){
  let request;
       request = await $.ajax({
-      url: "/RetornarHoldsAtividade/",
+      url: "/app/civil/RetornarHoldsAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -587,7 +587,7 @@ async function RetornaHolds(IDAtividade){
 async function RetornaAtividades(OS){
  let request;
       request = await $.ajax({
-      url: "/RetornarAtividades/",
+      url: "/app/civil/RetornarAtividades/",
       method: "GET",
       data: { os: OS }
     });
@@ -599,7 +599,7 @@ async function RetornaAtividades(OS){
 async function RetornaStatusAtividade(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusAtividadeTds/",
+      url: "/app/civil/RetornarStatusAtividadeTds/",
       method: "GET",
       data: { }
     });
@@ -609,7 +609,7 @@ async function RetornaStatusAtividade(){
 async function RetornaTiposDocumentos(){
  let request;
       request = await $.ajax({
-      url: "/RetornarTipoDocumentoAtividade/",
+      url: "/app/civil/RetornarTipoDocumentoAtividade/",
       method: "GET",
       data: { }
     });
@@ -619,7 +619,7 @@ async function RetornaTiposDocumentos(){
 async function RetornaTiposDocumentosFinalidade(){
  let request;
       request = await $.ajax({
-      url: "/RetornarFinalidadesAtividade/",
+      url: "/app/civil/RetornarFinalidadesAtividade/",
       method: "GET",
       data: { }
     });
@@ -630,7 +630,7 @@ async function RetornaTiposDocumentosFinalidade(){
 async function RetornaDisciplinas(){
  let request;
       request = await $.ajax({
-      url: "/RetornarDisciplinasAtividade/",
+      url: "/app/civil/RetornarDisciplinasAtividade/",
       method: "GET",
       data: { }
     });
@@ -641,7 +641,7 @@ async function RetornaDisciplinas(){
 async function RetornaEstudos(OS){
 let request;
       request = await $.ajax({
-      url: "/RetornarEstudos/",
+      url: "/app/civil/RetornarEstudos/",
       method: "GET",
       data: { os: OS }
     });
@@ -652,7 +652,7 @@ let request;
 async function RetornaCalculos(OS){
 let request;
       request = await $.ajax({
-      url: "/RetornarCalculos/",
+      url: "/app/civil/RetornarCalculos/",
       method: "GET",
       data: { os: OS }
     });
@@ -664,7 +664,7 @@ async function RetornaModelos(OS){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarModelos/",
+      url: "/app/civil/RetornarModelos/",
       method: "GET",
       data: { os: OS }
     });
@@ -677,7 +677,7 @@ async function RetornaDocumentos(OS){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarDocumentos/",
+      url: "/app/civil/RetornarDocumentos/",
       method: "GET",
       data: { os: OS }
     });
@@ -691,7 +691,7 @@ async function RetornaVerificacoes(OS){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarVerificacoes/",
+      url: "/app/civil/RetornarVerificacoes/",
       method: "GET",
       data: { os: OS }
     });
@@ -704,7 +704,7 @@ async function RetornaItensIntegracoesPorOS(OS){
 
  let request;
       request = await $.ajax({
-      url: "/RetornaItensIntegracoesPorOS/",
+      url: "/app/civil/RetornaItensIntegracoesPorOS/",
       method: "GET",
       data: { os: OS }
     });
@@ -716,7 +716,7 @@ async function RetornaItensIntegracoesPorOS(OS){
 async function RetornaStatusVerificacoes(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusVerificacoes/",
+      url: "/app/civil/RetornarStatusVerificacoes/",
       method: "GET",
       data: { }
     });
@@ -728,7 +728,7 @@ async function RetornaStatusVerificacoes(){
 async function RetornaStatusEstudos(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusEstudo/",
+      url: "/app/civil/RetornarStatusEstudo/",
       method: "GET",
       data: { }
     });
@@ -739,7 +739,7 @@ async function RetornaStatusEstudos(){
 async function RetornaStatusAtividadeID(IDStatusAtividade, IDAtividade){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusAtividade/",
+      url: "/app/civil/RetornarStatusAtividade/",
       method: "GET",
       data: {"id": IDStatusAtividade, "atividade": IDAtividade }
     });
@@ -751,7 +751,7 @@ async function RetornaStatusAtividadeID(IDStatusAtividade, IDAtividade){
 async function RetornaStatusCalculo(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusCalculo/",
+      url: "/app/civil/RetornarStatusCalculo/",
       method: "GET",
       data: { }
     });
@@ -763,7 +763,7 @@ async function RetornaStatusCalculo(){
 async function RetornaStatusModelo(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusModelo/",
+      url: "/app/civil/RetornarStatusModelo/",
       method: "GET",
       data: { }
     });
@@ -774,7 +774,7 @@ async function RetornaStatusModelo(){
 async function RetornaStatusDocumento(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusDocumento/",
+      url: "/app/civil/RetornarStatusDocumento/",
       method: "GET",
       data: { }
     });
