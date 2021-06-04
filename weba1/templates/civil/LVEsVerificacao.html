@@ -3,9 +3,13 @@
 
 {% load static %}
 
-{%block 'titulo'%}Gerenciamento de LVEs de Verificação{%endblock%}
+<title>Gerenciamento de LVEs de Verificação</title>
+{% block head %}
 
-{%block 'conteudo' %}
+
+
+{% endblock %}
+{% block main %}
 <style>
 
 .loader {
@@ -33,7 +37,9 @@
     color: white;
 }
 </style>
- {% if Admin or PermissaoConf  %}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVGerenciamento %}
 <h1> <center>Gerenciamento de LVEs</center> </h1>
 
 
@@ -122,7 +128,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form method="post" id="AdicionarAutoVerificacaoPost">
+
                 <div class="modal-body">
 
 
@@ -176,15 +182,15 @@
 
             <div id="resultsComentarios"></div>
             <div class="modal-footer">
-                <div class="loader" id="loaderAdicionarAutoVerificacao" style="height: 200px; width:200px"></div>
+                <div class="loader" id="loaderAdicionarAutoVerificacao" style="height: 50; width:50; display: none"></div>
                 <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
                         data-dismiss="modal">Fechar
                 </button>
-                <button type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm">Salvar
+                <button  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="EnviarAutoVerificacao()">Salvar
                 </button>
 
             </div>
-             </form>
+
         </div>
 
 
@@ -254,7 +260,7 @@
 
 
                     <div class="modal-footer">
-                        <div class="loader" id="loaderEditarVerificacao" style="height: 200px; width:200px"></div>
+                        <div class="loader" id="loaderEditarVerificacao" style="height: 50px; width:50px; display: none" ></div>
                         <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
                                 data-dismiss="modal">Fechar
                         </button>
@@ -300,12 +306,15 @@
         </div>
     </div>
 </div>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
+<script src="{% static 'js/civil/LVEVerificacao.js' %}"></script>
 
 
 
 
 
-<script src="{% static 'js/scriptsgb/LVEVerificacao.js' %}"></script>
+
 
 {% else %}
     <h1> Acesso não permitido </h1>

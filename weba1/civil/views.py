@@ -1352,59 +1352,71 @@ def EditarAtividade(request, ID=None):
 
 
 class GerenciarLVEVerificacao(View):
+    @verify_user(tool='A1CIVGerenciamento')
     def get(self, requests):
-        user_info = verify_usert(requests)
-        if user_info:
-            context = PermissoesUser(user_info)
-            form = AutoVerificacaoForm()
-            context["form"] = form
-            return render(requests, 'civil/LVEsVerificacao.html', context)
-        return redirect('/')
+        #user_info = verify_usert(requests)
+        #context = PermissoesUser(user_info)
+        context = {}
+        form = AutoVerificacaoForm()
+        context["form"] = form
+        return render(requests, 'civil/LVEsVerificacao.html', context)
 
+
+    @verify_user(tool='A1CIVGerenciamento')
     def post(self, requests):
-        user_info = verify_usert(requests)
-        if user_info:
-            if (requests.POST.get('Disciplina') and requests.POST.get('TipoVerifica') and requests.POST.get(
-                    'Titulo') and requests.POST.get('NumeroDocumento')):
-                DisciplinaReq = requests.POST.get('Disciplina')
-                TipoVerificaReq = requests.POST.get('TipoVerifica')
-                TituloReq = requests.POST.get('Titulo')
-                NumeroDocumentoReq = requests.POST.get('NumeroDocumento')
-                DisciplinaRet = Disciplina.objects.filter(Nome=DisciplinaReq)[0]
-                TipoVerificacaoRet = TipoVerificacao.objects.filter(Nome=TipoVerificaReq)[0]
-                if (requests.POST.get('Apagar')):
-                    IDAtualizar = requests.POST.get('IDAtualizar')
-                    LVE = LVEVerificacao.objects.filter(id=IDAtualizar)[0]
-                    ItemLVEVerificacao.objects.filter(LVEVerificacao=LVE).delete()
-                    LVEVerificacao.objects.filter(id=IDAtualizar).delete()
-                    response_data = {}
-                    response_data['result'] = 'Create post successful!'
-                    return HttpResponse(json.dumps(response_data), content_type="application/json")
-                elif (requests.POST.get('IDAtualizar')):
-                    IDAtualizar = requests.POST.get('IDAtualizar')
-                    LVE = LVEVerificacao(id=IDAtualizar)
-                    LVE.Disciplina = DisciplinaRet
-                    LVE.TipoVerificacao = TipoVerificacaoRet
-                    LVE.Titulo = TituloReq
-                    LVE.CodigoDocumento = NumeroDocumentoReq
-                    LVE.save()
-                    response_data = {}
-                    response_data['result'] = 'Create post successful!'
-                    return HttpResponse(
-                        json.dumps(response_data),
-                        content_type="application/json"
-                    )
-                else:
-                    NovaAutoVer = LVEVerificacao(Disciplina=DisciplinaRet, TipoVerificacao=TipoVerificacaoRet,
-                                                 Titulo=TituloReq, CodigoDocumento=NumeroDocumentoReq)
-                    NovaAutoVer.save()
-                    response_data = {}
-                    response_data['result'] = 'Create post successful!'
-                    return HttpResponse(
-                        json.dumps(response_data),
-                        content_type="application/json"
-                    )
-
+        print("a")
+        print(requests.POST.get('Disciplina'))
+        print(requests.POST.get('TipoVerifica'))
+        print(requests.POST.get('Titulo'))
+        print(requests.POST.get('NumeroDocumento'))
+        if (requests.POST.get('Disciplina') and requests.POST.get('TipoVerifica') and requests.POST.get(
+                'Titulo') and requests.POST.get('NumeroDocumento')):
+            DisciplinaReq = requests.POST.get('Disciplina')
+            TipoVerificaReq = requests.POST.get('TipoVerifica')
+            TituloReq = requests.POST.get('Titulo')
+            NumeroDocumentoReq = requests.POST.get('NumeroDocumento')
+            DisciplinaRet = Disciplina.objects.filter(Nome=DisciplinaReq)[0]
+            TipoVerificacaoRet = TipoVerificacao.objects.filter(Nome=TipoVerificaReq)[0]
+            if (requests.POST.get('Apagar')):
+                IDAtualizar = requests.POST.get('IDAtualizar')
+                LVE = LVEVerificacao.objects.filter(id=IDAtualizar)[0]
+                ItemLVEVerificacao.objects.filter(LVEVerificacao=LVE).delete()
+                LVEVerificacao.objects.filter(id=IDAtualizar).delete()
+                response_data = {}
+                response_data['result'] = 'Create post successful!'
+                print("b")
+                return HttpResponse(json.dumps(response_data), content_type="application/json")
+            elif (requests.POST.get('IDAtualizar')):
+                IDAtualizar = requests.POST.get('IDAtualizar')
+                LVE = LVEVerificacao(id=IDAtualizar)
+                LVE.Disciplina = DisciplinaRet
+                LVE.TipoVerificacao = TipoVerificacaoRet
+                LVE.Titulo = TituloReq
+                LVE.CodigoDocumento = NumeroDocumentoReq
+                LVE.save()
+                response_data = {}
+                response_data['result'] = 'Create post successful!'
+                print("c")
+                return HttpResponse(
+                    json.dumps(response_data),
+                    content_type="application/json"
+                )
+            else:
+                NovaAutoVer = LVEVerificacao(Disciplina=DisciplinaRet, TipoVerificacao=TipoVerificacaoRet,
+                                             Titulo=TituloReq, CodigoDocumento=NumeroDocumentoReq)
+                NovaAutoVer.save()
+                response_data = {}
+                response_data['result'] = 'Create post successful!'
+                print("d")
+                return HttpResponse(
+                    json.dumps(response_data),
+                    content_type="application/json"
+                )
+        else:
+            print("e")
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 class LVEs(View):
     def get(self, requests):

@@ -1,7 +1,11 @@
-$( document ).ready(function() {
-$('#loaderAdicionarAutoVerificacao').hide();
-$('#loaderEditarVerificacao').hide();
-BotaoEditarReadOnly(false);
+$(document).ready(function() {
+    $('#loaderAdicionarAutoVerificacao').hide();
+    $('#loaderEditarVerificacao').hide();
+    BotaoEditarReadOnly(false);
+       $("#Tabela").on('click','.btnDelete',function(){
+             $(this).closest('tr').remove();
+                ReordenarNumerosTabela();
+          });
 });
 var IDLVeSelecionada = 0;
 function BotaoEditarReadOnly(Valor){
@@ -17,12 +21,6 @@ function BotaoEditarReadOnly(Valor){
 
     }
 }
-$(document).ready(function(){
-     $("#Tabela").on('click','.btnDelete',function(){
-         $(this).closest('tr').remove();
-            ReordenarNumerosTabela();
-      });
-  });
 
 function CarregarItensAutoVerificacao(Disciplina, TipoVerifica){
 
@@ -62,13 +60,12 @@ function PreencherTabela(){
 
         IDLVeSelecionada= $("#ListaAutoVerificacoes option:selected").val();
             var request = $.ajax({
-              url: "/RetornaItemLVEPorID/",
+              url: "/app/civil/RetornaItemLVEPorID/",
               method: "GET",
              data : { id : IDLVeSelecionada },
             });
             request.done(function( dt ) {
              var table = document.getElementById("Tabela");
-                      console.log(dt)
                         dt.forEach((ItemLVE) => {
 
                                var Linha = $('#Tabela tr').length;
@@ -83,7 +80,7 @@ function PreencherTabela(){
                                cell2.innerHTML = `<input type="text" value="${ItemLVE.Selecao}" style="width: 150px">`;
                                cell3.innerHTML = `<input type="text" value="${ItemLVE.Grupo}" style="width: 150px">`;
                                cell4.innerHTML = `<input type="text" value="${ItemLVE.Nome}" style="width: 100%">`;
-                               cell5.innerHTML = `<input type="number"  min="0" max="1" step=".05" value=${ItemLVE.PesoItem} style="width: 150px">`;
+                               cell5.innerHTML = `<input type="number"  min="5" max="100" step="5" value=${ItemLVE.PesoItem} style="width: 150px">`;
                                cell6.innerHTML = `<button type="button" class="centerbtn shadow-sm btn btn-danger btn-sm btnDelete" style="float: right; padding: 2px; width: 34px" title="Apagar Linha"> [X]</button>`;
                                ReordenarNumerosTabela();
                          })
@@ -99,6 +96,10 @@ function PreencherTabela(){
 
     }
 }
+document.getElementById("Disciplinas").addEventListener("change", (event)=> {
+    PreencherTabela();
+
+});
 $('#ListaAutoVerificacoes').change(function() {
     PreencherTabela();
 
@@ -129,7 +130,7 @@ function AdicionarLinhaNaTabela(){
 
 
            cell4.innerHTML = `<input type="text" style="width: 100%">`;
-           cell5.innerHTML = `<input type="number"  min="0" max="1" step=".05" style="width: 150px"  value="0.1" >`;
+           cell5.innerHTML = `<input type="number"  min="5" max="100" step="5" style="width: 150px"  value="5" >`;
            cell6.innerHTML = `<button type="button" class="centerbtn shadow-sm btn btn-danger btn-sm btnDelete" style="float: right; padding: 2px; width: 34px" title="Apagar Linha"> [X]</button>`;
            ReordenarNumerosTabela();
         }
@@ -137,6 +138,7 @@ function AdicionarLinhaNaTabela(){
 
 $('#TipoVerifica').change(function() {
     CheckSelections();
+
 });
 
 function ReordenarNumerosTabela()
@@ -196,7 +198,7 @@ function AplicarItensALve()
             $("#MensagemOKLve").html("Itens da LVE cadastrados com sucesso!");
         }
          $.ajax({
-                        url : "/LVES/", // the endpoint
+                        url : "/app/civil/LVES/", // the endpoint
                         type : "POST", // http method
                         dataType : "json",
                         data : { IDAtualizar: IDLVeSelecionada, Itens: JSON.stringify(LVEsAdd) }, // data sent with the post request
@@ -220,7 +222,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
 
     var DataReturn = [];
     var request = $.ajax({
-      url: "/RetornarLVEVerificacao/",
+      url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
       data: { Disciplina : Disciplina, TipoVerifica: TipoVerifica }
     });
@@ -274,7 +276,7 @@ function EditarAtividade(){
     {
      var DataReturn = [];
     var request = $.ajax({
-      url: "/RetornarLVEVerificacao/",
+      url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
      data : { ID : IDLVeSelecionada },
     });
@@ -383,11 +385,27 @@ $('#AdicionarAutoVerificacaoPost').on('submit', function(event){
     $('#loaderAdicionarAutoVerificacao').hide();
 });
 
+function EnviarAutoVerificacao()
+{
+alert("a")
+     $('#loaderAdicionarAutoVerificacao').show();
+
+    var Disciplina = $("#DisciplinaAdicionar option:selected").text();
+    var TipoVerifica = $("#TipoVerificacaoAdicionar option:selected").text();
+    var Titulo = $("#TituloAutoVerificacao").val();
+    var NumeroDocumento = $("#NumeroDocumentoAutoVerificacao").val();
+
+    AdicionarAutoVerificacao(Disciplina, TipoVerifica, Titulo, NumeroDocumento);
+
+    $('#loaderAdicionarAutoVerificacao').hide();
+}
+
 function AdicionarAutoVerificacao(Disciplina, TipoVerifica, Titulo, NumeroDocumento) {
+const csrf = document.getElementsByName("csrfmiddlewaretoken")
      $.ajax({
-        url : "/GerenciarLVEVerificacao/", // the endpoint
+        url : "/app/civil/GerenciarLVEVerificacao/", // the endpoint
         type : "POST", // http method
-        data : { Disciplina : Disciplina, TipoVerifica : TipoVerifica, Titulo : Titulo, NumeroDocumento : NumeroDocumento }, // data sent with the post request
+        data : { 'csrfmiddlewaretoken': csrf[0].value, Disciplina : Disciplina, TipoVerifica : TipoVerifica, Titulo : Titulo, NumeroDocumento : NumeroDocumento }, // data sent with the post request
 
         // handle a successful response
         success : function(json) {
