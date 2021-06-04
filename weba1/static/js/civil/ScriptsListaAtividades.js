@@ -193,7 +193,7 @@ function RetornarProgressoAtividade(Atividade){
         else if(ValorRetornar < 99.9) CorProgresso = "" //Azul
         else CorProgresso = "bg-success" //Verde
 
-        var HTML = `<div class="progress">
+        var HTML = `<div class="progress" style="margin-bottom: 0px">
                       <div class="progress-bar progress-bar-striped progress-bar-animated ${CorProgresso}" role="progressbar" aria-valuenow="${ValorRetornar}" aria-valuemin="0" aria-valuemax="100" style="width: ${ValorRetornar}%"></div>
                          <div class="progress-bar-title">${ValorRetornar}%</div>
                     </div>`;
@@ -212,7 +212,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
             var onclick = `onclick="window.location='/Estudo/${EstudoMaisAtual.id}'"`
-            HTML2 += `<button value="" class="centerbtn btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Estudo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[E]</button>`
+            HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Estudo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[E]</button>`
 
         }
          if(CalculoMaisAtual)
@@ -226,7 +226,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
             var onclick = `onclick="window.location='/Calculo/${CalculoMaisAtual.id}'"`
-            HTML2 += `<button value="" class="centerbtn  btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Cálculo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[C]</button>`
+            HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Cálculo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[C]</button>`
 
         }
           if(ModeloMaisAtual)
@@ -240,7 +240,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
             var onclick = `onclick="window.location='/Modelo/${ModeloMaisAtual.id}'"`
-            HTML2 += `<button value="" class="centerbtn  btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Modelo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[M]</button>`
+            HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Modelo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[M]</button>`
 
             var ProgrVerificacao = Math.round10(ProgStatus.ProgressoVerificacao * 100, -2);
             var CorProgressoVerificacao = "";
@@ -250,7 +250,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(ProgrVerificacao < 99.9) CorProgressoVerificacao = "btn-primary" //Azul
             else CorProgressoVerificacao = "btn-success" //Verde
             var onclick = `onclick="window.location='/VerificacaoModelo/${ProgStatus.id}'"`
-            HTML2 += `<button value="" class="centerbtn  btn ${CorProgressoVerificacao} btn-sm" style="padding: 2px; font-size:75%;" title="Verificação de Modelo ${ProgrVerificacao}%\n${ProgStatus.StatusVerificacao}" ${onclick}>[VM]</button>`
+            HTML2 += `<button value="" class="btn ${CorProgressoVerificacao} btn-sm" style="padding: 2px; font-size:75%;" title="Verificação de Modelo ${ProgrVerificacao}%\n${ProgStatus.StatusVerificacao}" ${onclick}>[VM]</button>`
 
 
         }
@@ -265,7 +265,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
             var onclick = `onclick="window.location='/Documento/${DocumentoMaisAtual.id}'"`
-            HTML2 += `<button value="" class="centerbtn  btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Documento ${Progr}%\n${ProgStatus.Status}" ${onclick}>[D]</button>`
+            HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Documento ${Progr}%\n${ProgStatus.Status}" ${onclick}>[D]</button>`
 
             var ProgrVerificacao = Math.round10(ProgStatus.ProgressoVerificacao * 100, -2);
             var CorProgressoVerificacao = "";
@@ -275,7 +275,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(ProgrVerificacao < 99.9) CorProgressoVerificacao = "btn-primary" //Azul
             else CorProgressoVerificacao = "btn-success" //Verde
             var onclick = `onclick="window.location='/VerificacaoDocumento/${ProgStatus.id}'"`
-            HTML2 += `<button value="" class="centerbtn  btn ${CorProgressoVerificacao} btn-sm" style="padding: 2px; font-size:75%;" title="Verificação de Documento ${ProgrVerificacao}%\n${ProgStatus.StatusVerificacao}" ${onclick}>[VD]</button>`
+            HTML2 += `<button value="" class="btn ${CorProgressoVerificacao} btn-sm" style="padding: 2px; font-size:75%;" title="Verificação de Documento ${ProgrVerificacao}%\n${ProgStatus.StatusVerificacao}" ${onclick}>[VD]</button>`
 
 
         }
@@ -288,8 +288,8 @@ function RetornarProgressoAtividade(Atividade){
             else CorProgressoIntegracao = "btn-success" //Verde
 
         var onclick = `onclick="window.location='/Integracao/${Atividade.id}'"`
-        HTML2 += `<button value="" class="centerbtn btn ${CorProgressoIntegracao} btn-sm" style="padding: 2px; font-size:75%;" title="Integração ${ProgressoIntegracaoCEM}% (${IntegracoesAtividadeAprovadas.length}/${ItensIntegracoes.length})\n" ${onclick}>[I]</button>`
-        HTML2 += `<button value="" class="centerbtn  btn btn-warning btn-sm" style="padding: 2px; font-size:75%;" title="Emissão %\nAinda não implementado">[EM]</button>`
+        HTML2 += `<button value="" class="btn ${CorProgressoIntegracao} btn-sm" style="padding: 2px; font-size:75%;" title="Integração ${ProgressoIntegracaoCEM}% (${IntegracoesAtividadeAprovadas.length}/${ItensIntegracoes.length})\n" ${onclick}>[I]</button>`
+        HTML2 += `<button value="" class="btn btn-warning btn-sm" style="padding: 2px; font-size:75%;" title="Emissão %\nAinda não implementado">[EM]</button>`
 
         HTML2+="</div>"
         Retornaveis.push(HTML2);
@@ -494,7 +494,7 @@ ItensIntegracoes = await RetornaItensIntegracoesPorOS(OS)
     var dataSetStress = [];
      for(var i = 0; i < Atividades.length; i++){
             var StatusAtiv = await RetornaStatusAtividadeID(Atividades[i].Status, Atividades[i].id);
-            console.log(StatusAtiv);
+        //    console.log(StatusAtiv);
             const date2 = Date.now();
             const date1 = new Date(Atividades[i].DataPrazoEmissao);
             const diffTime = date1 - date2;

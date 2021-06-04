@@ -4,7 +4,7 @@
 {% load static %}
 {% block head %}
 <title>Lista de Atividades</title>
-
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
 
 <style>
 .loader {
@@ -120,6 +120,7 @@
 {% endif %}
 
 <script src="{% static 'js/civil/ScriptsListaAtividades.js' %}"></script>
+<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 <link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
 
 {%endblock%}
