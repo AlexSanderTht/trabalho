@@ -75,7 +75,7 @@ async function RetornarTodosItensIntegracao(){
 
 let request;
       request = await $.ajax({
-      url: "/RetornarItensIntegracaoPorOSeUsuario/",
+      url: "/app/civil/RetornarItensIntegracaoPorOSeUsuario/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
     });
@@ -88,7 +88,7 @@ async function RetornarTodasIntegracoes(){
 
 let request;
       request = await $.ajax({
-      url: "/RetornaIntegracaoPorOS/",
+      url: "/app/civil/RetornaIntegracaoPorOS/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
     });
@@ -101,7 +101,7 @@ async function RetornarTodosCalculos(){
 
 let request;
       request = await $.ajax({
-      url: "/RetornarCalculosPorOSeUsuario/",
+      url: "/app/civil/RetornarCalculosPorOSeUsuario/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
     });
@@ -112,7 +112,7 @@ async function RetornarTodosDocumentos(){
 
 let request;
       request = await $.ajax({
-      url: "/RetornarDocumentosPorOSeUsuario/",
+      url: "/app/civil/RetornarDocumentosPorOSeUsuario/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
     });
@@ -123,7 +123,7 @@ async function RetornarTodosEstudos(){
 
 let request;
       request = await $.ajax({
-      url: "/RetornarEstudosPorOSeUsuario/",
+      url: "/app/civil/RetornarEstudosPorOSeUsuario/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
     });
@@ -136,7 +136,7 @@ async function RetornarTodosModelos(){
 
 let request;
       request = await $.ajax({
-      url: "/RetornarModelosPorOSeUsuario/",
+      url: "/app/civil/RetornarModelosPorOSeUsuario/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
     });
@@ -149,7 +149,7 @@ async function RetornarTodasVerificacoes(){
 
 let request;
       request = await $.ajax({
-      url: "/RetornarVerificacoesPorOSeUsuario/",
+      url: "/app/civil/RetornarVerificacoesPorOSeUsuario/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
     });
@@ -430,7 +430,7 @@ function PreencherDadosProgressoEtapas()
    if(isNaN(PercentualDocumento)) PercentualDocumento = 0;
    if(isNaN(PercentualVerificacao)) PercentualVerificacao = 0;
    if(isNaN(PercentualIntegracao)) PercentualIntegracao = 0;
-   console.log("proc:" + PercentualTotal);
+
     DtProgressoEtapas.push({"NomeStatus": "Progresso Total", "QtdTotal": SomaTotal, "QtdProcesso": ProgressoTotal, "ProgressoPercentual": PercentualTotal, "Cor": RetornaCor(PercentualTotal), "CorBorda": RetornaCorBorda(PercentualTotal)});
     DtProgressoEtapas.push({"NomeStatus": "Estudo/Conceito", "QtdTotal": TotalEstudo, "QtdProcesso": ProgressoEstudo, "ProgressoPercentual": PercentualEstudos, "Cor": RetornaCor(PercentualEstudos), "CorBorda": RetornaCorBorda(PercentualEstudos) });
     DtProgressoEtapas.push({"NomeStatus": "Cálculo", "QtdTotal": TotalCalculo, "QtdProcesso": ProgressoCalculo, "ProgressoPercentual": PercentualCalculo, "Cor": RetornaCor(PercentualCalculo), "CorBorda": RetornaCorBorda(PercentualCalculo)  });
@@ -903,6 +903,7 @@ var data = {};
                 for(var i = 0; i < DtEstudo.length; i++)
                  {
                         var Porc = Math.round10(DtEstudo[i].QtdTodos / QTDTotal * 100, -2);
+                        if(isNaN(Porc)) Porc = 0;
                        NomesStatus.push(DtEstudo[i].NomeStatus + `(${Porc}%)`);
                        QtdUsuario.push(DtEstudo[i].QtdUsuario);
                        QtdTodos.push(DtEstudo[i].QtdTodos);
@@ -1066,6 +1067,7 @@ var data = {};
                 for(var i = 0; i < DtCalculo.length; i++)
                  {
                         var Porc = Math.round10(DtCalculo[i].QtdTodos / QTDTotal * 100, -2);
+                        if(isNaN(Porc)) Porc = 0;
                        NomesStatus.push(DtCalculo[i].NomeStatus + `(${Porc}%)`);
                        QtdUsuario.push(DtCalculo[i].QtdUsuario);
                        QtdTodos.push(DtCalculo[i].QtdTodos);
@@ -1228,6 +1230,7 @@ var data = {};
                 for(var i = 0; i < DtCalculo.length; i++)
                  {
                         var Porc = Math.round10(DtCalculo[i].QtdTodos / QTDTotal * 100, -2);
+                        if(isNaN(Porc)) Porc = 0;
                        NomesStatus.push(DtCalculo[i].NomeStatus + `(${Porc}%)`);
                        QtdUsuario.push(DtCalculo[i].QtdUsuario);
                        QtdTodos.push(DtCalculo[i].QtdTodos);
@@ -1390,6 +1393,7 @@ var data = {};
                 for(var i = 0; i < DtModelos.length; i++)
                  {
                         var Porc = Math.round10(DtModelos[i].QtdTodos / QTDTotal * 100, -2);
+                        if(isNaN(Porc)) Porc = 0;
                        NomesStatus.push(DtModelos[i].NomeStatus + `(${Porc}%)`);
                        QtdUsuario.push(DtModelos[i].QtdUsuario);
                        QtdTodos.push(DtModelos[i].QtdTodos);
@@ -1545,6 +1549,7 @@ var data = {};
                 for(var i = 0; i < DtDocumentos.length; i++)
                  {
                         var Porc = Math.round10(DtDocumentos[i].QtdTodos / QTDTotal * 100, -2);
+                        if(isNaN(Porc)) Porc = 0;
                        NomesStatus.push(DtDocumentos[i].NomeStatus + `(${Porc}%)`);
                        QtdUsuario.push(DtDocumentos[i].QtdUsuario);
                        QtdTodos.push(DtDocumentos[i].QtdTodos);
@@ -1692,10 +1697,11 @@ var data = {};
             var QTds = [];
 
             ctx.width = 300;
-            console.log(DtProgressoEtapas);
+
                 for(var i = 0; i < DtProgressoEtapas.length; i++)
                  {
                        var Porc = DtProgressoEtapas[i].ProgressoPercentual;
+                       if(isNaN(Porc)) Porc = 0;
                        NomesEtapas.push(DtProgressoEtapas[i].NomeStatus + `(${Porc}%)`);
                        QTds.push(DtProgressoEtapas[i].ProgressoPercentual);
                        CoresFundo.push(DtProgressoEtapas[i].Cor);
@@ -1777,6 +1783,7 @@ var data = {};
                 for(var i = 0; i < DtIntegracoes.length; i++)
                  {
                        var Porc = Math.round10(DtIntegracoes[i].QtdTodos / QTDTotal * 100, -2);
+                       if(isNaN(Porc)) Porc = 0;
                        NomesStatus.push(DtIntegracoes[i].NomeStatus + `(${Porc}%)`);
                        QtdUsuario.push(DtIntegracoes[i].QtdUsuario);
                        QtdTodos.push(DtIntegracoes[i].QtdTodos);
@@ -1901,7 +1908,7 @@ var data = {};
 }
 function RetornaStatusVerificacao(){
     var request = $.ajax({
-      url: "/RetornarStatusVerificacoes/",
+      url: "/app/civil/RetornarStatusVerificacoes/",
       method: "GET",
       data: {  }
     });
@@ -1922,7 +1929,7 @@ function RetornaStatusVerificacao(){
 
 function RetornaStatusEstudo(){
     var request = $.ajax({
-      url: "/RetornarStatusEstudo/",
+      url: "/app/civil/RetornarStatusEstudo/",
       method: "GET",
       data: {  }
     });
@@ -1942,7 +1949,7 @@ function RetornaStatusEstudo(){
 }
 function RetornaStatusDocumento(){
     var request = $.ajax({
-      url: "/RetornarStatusDocumento/",
+      url: "/app/civil/RetornarStatusDocumento/",
       method: "GET",
       data: {  }
     });
@@ -1962,7 +1969,7 @@ function RetornaStatusDocumento(){
 }
 function RetornaStatusCalculo(){
     var request = $.ajax({
-      url: "/RetornarStatusCalculo/",
+      url: "/app/civil/RetornarStatusCalculo/",
       method: "GET",
       data: {  }
     });
@@ -1982,7 +1989,7 @@ function RetornaStatusCalculo(){
 }
 function RetornaStatusItemIntegracao(){
     var request = $.ajax({
-      url: "/RetornaStatusIntegracao/",
+      url: "/app/civil/RetornaStatusIntegracao/",
       method: "GET",
       data: {  }
     });
@@ -2002,7 +2009,7 @@ function RetornaStatusItemIntegracao(){
 }
 function RetornaStatusModelo(){
     var request = $.ajax({
-      url: "/RetornarStatusModelo/",
+      url: "/app/civil/RetornarStatusModelo/",
       method: "GET",
       data: {  }
     });
@@ -2027,7 +2034,7 @@ async function SelectOSChanged()
     {
         IDOS = $("#SelectOS option:selected").val();
         TodosEstudosOS = await RetornarTodosEstudos();
-        console.log(TodosEstudosOS);
+        //console.log(TodosEstudosOS);
         TodosCalculosOS = await RetornarTodosCalculos();
         TodosModelosOS = await RetornarTodosModelos();
         TodosDocumentosOS = await RetornarTodosDocumentos();

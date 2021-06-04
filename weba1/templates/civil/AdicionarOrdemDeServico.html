@@ -2,10 +2,14 @@
 {%extends 'base.html'%}
 
 {% load static %}
+{%block head %}
+<title>{{TituloPg}}</title>
+{%endblock%}
+{%block main %}
 
-{%block 'titulo'%}{{TituloPg}}{%endblock%}
-
-{%block 'conteudo' %}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVGerenciamento %}
 <style>
 
 
@@ -15,7 +19,7 @@
         }
 
 </style>
- {% if Admin or PermissaoConf %}
+
 <h1> <center>{{TituloPg}}</center> </h1>
 
 

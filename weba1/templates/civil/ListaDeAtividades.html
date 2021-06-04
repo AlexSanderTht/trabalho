@@ -2,10 +2,10 @@
 {%extends 'base.html'%}
 
 {% load static %}
+{% block head %}
+<title>Lista de Atividades</title>
 
-{%block 'titulo'%}Lista de Atividades{%endblock%}
 
-{%block 'conteudo' %}
 <style>
 .loader {
   border: 8px solid #A1A1A1;
@@ -73,7 +73,12 @@
 }
 
 </style>
+{% endblock %}
+{%block main %}
 
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVAtividades %}
 
  <div class="mx-auto">
            <div class="bg-white rounded-lg shadow-sm p-5" style="margin-left:50px; margin-right:50px; margin-top: 50px">

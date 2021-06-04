@@ -2,12 +2,14 @@
 {%extends 'base.html'%}
 
 {% load static %}
+{%block head%}
+<title>Gerenciamento de Ordens de Serviço</title>
+{%endblock%}
+{%block main %}
 
-{%block 'titulo'%}Gerenciamento de Ordens de Serviço{%endblock%}
-
-{%block 'conteudo' %}
-
- {% if Admin or PermissaoConf  %}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVGerenciamento %}
 <h1> <center>Gerenciar Ordens de Serviço</center> </h1>
 
 
@@ -33,13 +35,13 @@
                                         <td>{{ Os.OS }}</td>
                                         <td>{{ Os.Nome }}</td>
                                         <td>{{ Os.DataFinalPlanejamento|date:"d/m/Y" }}</td>
-                                        <td> <button value="RemoverOS" class="shadow-sm btn btn-danger btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/ApagarOrdemDeServico/%{{ Os.id }}'" title="Remover Ordem de Serviço">[X]</button>
-                                         <button value="RemoverOS" class="shadow-sm btn btn-success btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/EditarOrdemDeServico/%{{ Os.id }}'" title="Editar Ordem de Serviço">[E]</button></td>
+                                        <td> <button value="RemoverOS" class="shadow-sm btn btn-danger btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/app/civil/ApagarOrdemDeServico/%{{ Os.id }}'" title="Remover Ordem de Serviço">[X]</button>
+                                         <button value="RemoverOS" class="shadow-sm btn btn-success btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/app/civil/EditarOrdemDeServico/%{{ Os.id }}'" title="Editar Ordem de Serviço">[E]</button></td>
                                     </tr>
                                  {% endfor %}
                             </table>
                             <br/>
-                               <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location='/AdicionarOrdemDeServico';">Adicionar Ordem de Serviço</button>
+                               <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location='/app/civil/AdicionarOrdemDeServico';">Adicionar Ordem de Serviço</button>
                         </div>
                     </div>
                 </div>
@@ -47,7 +49,7 @@
         </div>
 
 
-
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
 {% else %}
     <h1> Acesso não permitido </h1>
 {% endif %}

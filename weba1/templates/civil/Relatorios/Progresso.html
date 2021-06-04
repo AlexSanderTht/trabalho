@@ -1,10 +1,9 @@
 {%extends 'base.html'%}
 
 {% load static %}
-
-{%block 'titulo'%}Progresso{%endblock%}
-
-{%block 'conteudo' %}
+{% block head %}
+<title>Relatórios de Progresso</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
         label
         {
@@ -55,7 +54,12 @@
 }
 
 </style>
-{% if PermissaoRelatorios %}
+{% endblock %}
+{% block main %}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVRelatorioProgresso %}
+
 
 
 
@@ -182,9 +186,10 @@
 <h1> Acesso não permitido </h1>
 {% endif %}
 
-<link rel="stylesheet" href="{% static 'css/jquery.dataTables.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
+<script src="{% static 'js/civil/ScriptsRelatorioProgresso.js' %}"></script>
 
-<script src="{% static 'js/scriptsgb/ScriptsRelatorioProgresso.js' %}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.1/chart.min.js" integrity="sha512-tOcHADT+YGCQqH7YO99uJdko6L8Qk5oudLN6sCeI4BQnpENq6riR6x9Im+SGzhXpgooKBRkPsget4EOoH5jNCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
 
 {%endblock%}

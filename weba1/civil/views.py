@@ -78,14 +78,13 @@ def GerenciarAcessosUserAtividades(requests):
         return render(requests, 'civil/GerenciarUsuariosAtividades.html', context)
     return redirect('/')
 
-
-def ListaAtividades(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
+class ListaAtividades(View):
+    @verify_user(tool='A1CIVAtividades')
+    def get(self, requests):
+        context = {}
         context["OSs"] = OrdemServico.objects.all();
         return render(requests, 'civil/ListaDeAtividades.html', context)
-    return redirect('/')
+
 
 
 def ApagarUsuarioAdmin(request, IDUSR=None):
@@ -232,89 +231,86 @@ def AdicionarUsuarioCadastroAtividades(request):
                 return render(request, 'civil/AdicionarUsuarioCadastroAtividades.html', context)
     return redirect('/logout')
 
-
-def GerenciarOrdensDeServico(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
+class GerenciarOrdensDeServico(View):
+    @verify_user(tool='A1CIVGerenciamento')
+    def get(self, requests):
+        context = {}
         context["OSs"] = OrdemServico.objects.all()
         return render(requests, 'civil/GerenciarOrdensDeServico.html', context)
-    return redirect('/')
 
 
-def AdicionarOrdemDeServico(request):
-    user_info = verify_usert(request)
-    form = AdicionarOrdemDeServicoForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if (("Admin" in context and context["Admin"] == 1) or (
-                "PermissaoConf" in context and context["PermissaoConf"] == 1)):
-            if (request.method == 'POST'):
-                if form.is_valid():
-                    Os = OrdemServico()
-                    Os.OS = form.cleaned_data['OS']
-                    Os.Nome = form.cleaned_data['Nome']
-                    Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
-                    Os.save()
-                    return redirect('GerenciarOrdensDeServico')
-                else:
-                    context['form'] = form
-                    context['TituloPg'] = "Adicionar Ordem de Serviço";
-                    return render(request, 'civil/AdicionarOrdemDeServico.html', context)
-            else:
-                form = AdicionarOrdemDeServicoForm()
-                context['form'] = form
-                context['TituloPg'] = "Adicionar Ordem de Serviço";
-                return render(request, 'civil/AdicionarOrdemDeServico.html', context)
-    return redirect('/logout')
+class AdicionarOrdemDeServico(View):
+    @verify_user(tool='A1CIVGerenciamento')
+    def get(self, request):
 
+        form = AdicionarOrdemDeServicoForm()
+        context = {}
+        context['form'] = form
+        context['TituloPg'] = "Adicionar Ordem de Serviço";
+        return render(request, 'civil/AdicionarOrdemDeServico.html', context)
 
-def ApagarOrdemDeServico(request, IDUSR=None):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
-        IDUSR = IDUSR[1:]
-        OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
-        if ("Admin" in context or "PermissaoConf" in context):
-            if (Atividade.objects.filter(OS=OSSelecionada).count() > 0):
-                context[
-                    "AvisoErro"] = "Não é possível remover {OsName} pois existem atividades cadastradas nela".format(
-                    OsName=OSSelecionada.OS)
-            else:
-                OrdemServico.objects.filter(id=IDUSR).delete()
-
-        if ("Admin" in context or "PermissaoConf" in context):
+    @verify_user(tool='A1CIVGerenciamento')
+    def post(self, request):
+        form = AdicionarOrdemDeServicoForm(request.POST or None)
+        if form.is_valid():
+            Os = OrdemServico()
+            Os.OS = form.cleaned_data['OS']
+            Os.Nome = form.cleaned_data['Nome']
+            Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
+            Os.save()
             return redirect('GerenciarOrdensDeServico')
-    return redirect('/logout')
+        else:
+            context = {}
+            context['form'] = form
+            context['TituloPg'] = "Adicionar Ordem de Serviço";
+            return render(request, 'civil/AdicionarOrdemDeServico.html', context)
 
 
-def EditarOrdemDeServico(request, IDUSR=None):
-    user_info = verify_usert(request)
-    IDUSR = IDUSR[1:]
-    form = AdicionarOrdemDeServicoForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if (("Admin" in context) or ("PermissaoConf" in context)):
-            if (request.method == 'POST'):
-                if form.is_valid():
-                    Os = OrdemServico.objects.filter(id=IDUSR)[0]
-                    Os.OS = form.cleaned_data['OS']
-                    Os.Nome = form.cleaned_data['Nome']
-                    Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
-                    Os.save()
-                    return redirect('GerenciarOrdensDeServico')
-                else:
-                    print(form)
-                    context['form'] = form
-                    context['TituloPg'] = "Editar Ordem de Serviço";
-                    return render(request, 'civil/AdicionarOrdemDeServico.html', context)
-            else:
-                OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
-                form = AdicionarOrdemDeServicoForm(request.POST or None, instance=OSSelecionada)
-                context['form'] = form
-                context['TituloPg'] = "Editar Ordem de Serviço";
-                return render(request, 'civil/AdicionarOrdemDeServico.html', context)
-    return redirect('/logout')
+class ApagarOrdemDeServico(View):
+    @verify_user(tool='A1CIVGerenciamento')
+    def get(self, request, IDUSRCIV):
+        IDUSR = IDUSRCIV[1:]
+        OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
+        if (Atividade.objects.filter(OS=OSSelecionada).count() > 0):
+            erroaviso = "Não é possível remover {OsName} pois existem atividades cadastradas nela".format(
+                OsName=OSSelecionada.OS)
+            return redirect('GerenciarOrdensDeServico', AvisoErro=erroaviso)
+        else:
+            OrdemServico.objects.filter(id=IDUSR).delete()
+            return redirect('GerenciarOrdensDeServico')
+
+
+
+class EditarOrdemDeServico(View):
+    @verify_user(tool='A1CIVGerenciamento')
+    def get(self, request, IDUSR=None):
+        IDUSR = IDUSR[1:]
+        context = {}
+        OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
+        form = AdicionarOrdemDeServicoForm(request.POST or None, instance=OSSelecionada)
+        context['form'] = form
+        context['TituloPg'] = "Editar Ordem de Serviço";
+        return render(request, 'civil/AdicionarOrdemDeServico.html', context)
+
+    @verify_user(tool='A1CIVGerenciamento')
+    def post(self, request, IDUSR=None):
+        IDUSR = IDUSR[1:]
+        form = AdicionarOrdemDeServicoForm(request.POST or None)
+        if form.is_valid():
+            Os = OrdemServico.objects.filter(id=IDUSR)[0]
+            Os.OS = form.cleaned_data['OS']
+            Os.Nome = form.cleaned_data['Nome']
+            Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
+            Os.save()
+            return redirect('GerenciarOrdensDeServico')
+        else:
+            context = {}
+            context['form'] = form
+            context['TituloPg'] = "Editar Ordem de Serviço";
+            return render(request, 'civil/AdicionarOrdemDeServico.html', context)
+
+
+
 
 
 class CadastrarAtividade(View):
@@ -1364,11 +1360,6 @@ class GerenciarLVEVerificacao(View):
 
     @verify_user(tool='A1CIVGerenciamento')
     def post(self, requests):
-        print("a")
-        print(requests.POST.get('Disciplina'))
-        print(requests.POST.get('TipoVerifica'))
-        print(requests.POST.get('Titulo'))
-        print(requests.POST.get('NumeroDocumento'))
         if (requests.POST.get('Disciplina') and requests.POST.get('TipoVerifica') and requests.POST.get(
                 'Titulo') and requests.POST.get('NumeroDocumento')):
             DisciplinaReq = requests.POST.get('Disciplina')
@@ -1384,7 +1375,6 @@ class GerenciarLVEVerificacao(View):
                 LVEVerificacao.objects.filter(id=IDAtualizar).delete()
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
-                print("b")
                 return HttpResponse(json.dumps(response_data), content_type="application/json")
             elif (requests.POST.get('IDAtualizar')):
                 IDAtualizar = requests.POST.get('IDAtualizar')
@@ -1396,7 +1386,6 @@ class GerenciarLVEVerificacao(View):
                 LVE.save()
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
-                print("c")
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
@@ -1413,7 +1402,6 @@ class GerenciarLVEVerificacao(View):
                     content_type="application/json"
                 )
         else:
-            print("e")
             response_data = {}
             response_data['result'] = 'Create post successful!'
             return HttpResponse(json.dumps(response_data), content_type="application/json")
@@ -1797,11 +1785,10 @@ class UploadArquivoIntegracaoView(View):
 
 
 class RelatoriosProgressoView(View):
+    @verify_user(tool='A1CIVRelatorioProgresso')
     def get(self, requests):
-        user_info = verify_usert(requests)
-        if user_info:
-            context = PermissoesUser(user_info)
-            RelatForm = RelatoriosForm()
-            context["RelatoriosForm"] = RelatForm
-            return render(requests, 'civil/Relatorios/Progresso.html', context)
-        return redirect('/')
+        context = {}
+        RelatForm = RelatoriosForm()
+        context["RelatoriosForm"] = RelatForm
+        return render(requests, 'civil/Relatorios/Progresso.html', context)
+
