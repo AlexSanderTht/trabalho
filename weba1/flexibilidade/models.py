@@ -224,15 +224,29 @@ class TbPropriedadesFrp(models.Model):
 
 class TbVasoPressExterna(models.Model):
     tb_vpe_id = models.AutoField(primary_key=True)
-    tb_vpe_t = models.FloatField()
-    tb_vpe_l = models.FloatField()
-    tb_vpe_a = models.FloatField()
+    dot = models.FloatField(db_column='tb_vpe_t')
+    ldo = models.FloatField(db_column='tb_vpe_l')
+    a = models.FloatField(db_column='tb_vpe_a')
 
     class Meta:
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_vaso_press_externa'
-        unique_together = (('tb_vpe_t', 'tb_vpe_l', 'tb_vpe_a'),)
+        unique_together = (('dot', 'ldo', 'a'),)
+
+
+class TbVpeCs1(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    temp = models.FloatField(db_column='tb_vpe_t')
+    a = models.FloatField(db_column='tb_vpe_a')
+    b = models.FloatField(db_column='tb_vpe_b')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vpe_cs1'
+        unique_together = (('tb_vpe_t', 'tb_vpe_a', 'tb_vpe_b'),)
+
 
 ######### Classes da flexibilidade - Proposta 03
 class Upload(models.Model):
