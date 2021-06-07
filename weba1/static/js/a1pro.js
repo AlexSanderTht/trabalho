@@ -11,15 +11,13 @@ function list_options(element_id) {
         columns = JSON.stringify(['tb_os_projeto.tb_os_p_id', 'tb_os_projeto.tb_os_p_num']);
         key = 'os';
     }
-    else if(element_id == 'area-type' || element_id == 'pro-area')
-    {
+    else if(element_id == 'area-type' || element_id == 'pro-area') {
         search = JSON.stringify({'tb_area.tb_area_id_os_p':'os'});
         table = 'TbArea';
         columns = JSON.stringify(['tb_area.tb_area_id', 'tb_area.tb_area_nome']);
         key = 'area';
     }
-    else if(element_id == 'sub-area-type')
-    {
+    else if(element_id == 'sub-area-type') {
         search = JSON.stringify({'tb_sub_area.tb_sub_area_id_area':'area'});
         table = 'TbSubArea';
         columns = JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']);
@@ -177,40 +175,15 @@ function set_radio_value(element, value) {
 function clear_inputs(owner_id) {
     console.log(owner_id);
     //Limpa as informações da tela.
-    if (owner_id == 'left-os'){
-        document.getElementById('os-num').value = '';
-        document.getElementById('os-client').value = '';
-        document.getElementById('os-project-num').value = '';
-        document.getElementById('os-unid-fabril').value = '';
-        document.getElementById('os-path').value = '';
-        document.getElementById('os-sep').value = '';
-        document.getElementById('os-client-initials').value = '';
-        document.getElementById('os-project').value = '';
-        document.getElementById('os-project').value = '';
-        document.getElementById('os-type').value = '';
-    }
-    else if (owner_id == 'left-area'){
-        document.getElementById('area-cod').value = '';
-        document.getElementById('area-desc').value = '';
-        document.getElementById('area-type').value = '';
-    }
-    else if (owner_id == 'left-sub-area'){
-        document.getElementById('sub-area-cod').value = '';
-        document.getElementById('sub-area-desc').value = '';
-        document.getElementById('sub-area-type').value = '';
-    }
-    else if(owner_id == 'left-motor-status')
-    {
-        document.getElementById('motor-status-desc').value = '';
-        document.getElementById('motor-status-cod').value = '';
-        document.getElementById('motor-status-type').value = '';
-    }
-    else if(owner_id == 'left-tipo-partida'){
-        document.getElementById('tipo-partida-type').value = '';
-        document.getElementById('tipo-partida-cod').value = '';
-        document.getElementById('tipo-partida-desc').value = '';
-        clear_radio(document.getElementsByName('tipo-partida-options'));
-    }
+    var dict_ids = {'left-os': ['os-num', 'os-client', 'os-project-num', 'os-unid-fabril', 'os-path', 'os-sep', 'os-client-initials', 'os-project', 'os-type'],
+                    'left-area': ['area-cod', 'area-desc', 'area-type'],
+                    'left-sub-area': ['sub-area-cod', 'sub-area-desc', 'sub-area-type'],
+                    'left-motor-status': ['motor-status-desc', 'motor-status-cod', 'motor-status-type'],
+                    'left-tipo-partida': ['tipo-partida-type', 'tipo-partida-cod', 'tipo-partida-desc']};
+
+    if(owner_id == 'left-tipo-partida') { clear_radio(document.getElementsByName('tipo-partida-options')) }
+    for (idd in dict_ids[owner_id]) { document.getElementById(dict_ids[owner_id][idd]).value = '' }
+
 }
 
 
@@ -254,7 +227,7 @@ function export_file(owner_id){
     myForm.submit();*/
     form_id = form_id+"-export";
     var str_html = `<input type="hidden" name="table" value=${table}>\n
-                    <input type="hidden" name="search" value=${search}>`
+                    <input type="hidden" name="search" value=${search}>`;
     document.getElementById(form_id).innerHTML = str_html;
     document.getElementById(form_id).submit();
 }
@@ -267,37 +240,19 @@ function import_file(token, owner_id, e){
     var search = '';
     var alert_id = '';
     var alert_desc = '';
-    if (owner_id == 'data-os'){
-        table = 'TbOsProjeto';
-        search = JSON.stringify({});
-        alert_id = 'os-alert';
-        alert_desc = 'da OS';
+    var owner_ids = {'data-os': [JSON.stringify({}), 'TbOsProjeto', 'os-alert', 'da OS'],
+                     'data-area': [JSON.stringify({}), 'TbArea', 'area-alert', 'da área'],
+                     'data-sub-area': [JSON.stringify({}), 'TbSubArea', 'sub-area-alert', 'da sub-área'],
+                     'data-motor-status': [JSON.stringify({}), 'TbStatus', 'motor-status-alert', 'do status do motor'],
+                     'data-tipo-partida': [JSON.stringify({}), 'TbTipoPartida', 'tipo-partida-alert', 'do tipo de partida']};
+
+    if(Object.keys(owner_ids).includes(owner_id)) {  // Se o id dono do arquivo estiver no dicionário com os demais ids
+        search = owner_ids[owner_id][0];
+        table = owner_ids[owner_id][1];
+        alert_id = owner_ids[owner_id][2];
+        alert_desc = owner_ids[owner_id][3];
     }
-    else if (owner_id == 'data-area'){
-        search = JSON.stringify({});
-        table = 'TbArea';
-        alert_id = 'area-alert';
-        alert_desc = 'da área';
-    }
-    else if (owner_id == 'data-sub-area'){
-        search = JSON.stringify({});
-        table = 'TbSubArea';
-        alert_id = 'sub-area-alert';
-        alert_desc = 'da sub-área';
-    }
-    else if(owner_id == 'data-motor-status')
-    {
-        search = JSON.stringify({});
-        table = 'TbStatus';
-        alert_id = 'motor-status-alert';
-        alert_desc = 'do status do motor';
-    }
-    else if(owner_id == 'data-tipo-partida'){
-        search = JSON.stringify({});
-        table = 'TbTipoPartida';
-        alert_id = 'tipo-partida-alert';
-        alert_desc = 'do tipo de partida';
-    }
+
     var formData = new FormData();
     formData.append('csrfmiddlewaretoken', token);
     formData.append('search', search);
@@ -311,14 +266,14 @@ function import_file(token, owner_id, e){
         contentType : false,
         processData : false
     }).done(function( data ) {
-        let message = ` Informações ${alert_desc}. ${data['status']}`
+        let message = ` Informações: ${alert_desc}.\n\n Status: ${data['status']}`;
         display_alert(message, alert_id);
     });
 
 }
 
 
-function display_alert(message, alert_id){
+function display_alert(message, alert_id) {
     var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
                        '    <strong>Atenção!</strong>'+message+'\n' +
                        '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
@@ -334,7 +289,7 @@ function display_alert(message, alert_id){
 
 function import_data(token, owner_id){
     //Insere os dados no banco.
-    console.log(owner_id)
+    console.log(owner_id);
     var data = {};
     var table = '';
     var alert_id = '';
@@ -415,7 +370,7 @@ function import_data(token, owner_id){
         }
     }).done(function( data ) {
         console.log(data);
-        let message = ` Informações ${alert_desc}. ${data['status']}`
+        let message = ` Informações ${alert_desc}. ${data['status']}`;
         display_alert(message, alert_id);
     });
 }
@@ -425,7 +380,7 @@ function exclude_selected_data(token, owner_id){
     console.log(owner_id);
     //Exclui do banco o dado selecionado.
     var table = '';
-    var key = ''
+    var key = '';
     var alert_id = '';
     var alert_desc = '';
     if (owner_id == 'right-os') {
@@ -473,7 +428,3 @@ function exclude_selected_data(token, owner_id){
         display_alert(message, alert_id);
     });
 }
-
-
-
-

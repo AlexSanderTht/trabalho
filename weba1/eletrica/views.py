@@ -4,13 +4,13 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
-from django.http import HttpResponse, FileResponse, JsonResponse
-from django.shortcuts import render, redirect
+from django.http import FileResponse, JsonResponse
+from django.shortcuts import render
 from django.views import View
-from json import loads, dumps
+from json import loads
 from .tables import Table
-
 from weba1.utils import verify_user, upload
+
 
 def a1pro_list_options(requests):
     """
@@ -113,7 +113,12 @@ def a1pro_import_file(requests):
         status = ''.join((f'{key} : {status[key]}; ' for key in status.keys()))
         return JsonResponse({'status': status})
 
+
 class A1Pro(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        return render(request, 'eletrica/a1pro.html')
+        acesso = request.session['user_info']['A1Pro']
+        if acesso:
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso})
+        else:
+            return render(request, 'error.html')

@@ -1,6 +1,9 @@
 from django.urls import path
 from .views import (A1Pro, a1pro_list_options, a1pro_select_insert, a1pro_exclude, a1pro_export_file,
-                   a1pro_import_file)
+                   a1pro_import_file, react_test)
+
+router = routers.DefaultRouter()
+router.register(r'todos', react_test, 'todo')
 
 urlpatterns = [
     path('a1pro/', A1Pro.as_view(), name='a1pro'),
