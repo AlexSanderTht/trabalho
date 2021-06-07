@@ -36,7 +36,7 @@ urlpatterns = [
     path('app/civil/', include('civil.urls')),
     path('app/eletrica/', include('eletrica.urls')),
     path('app/a1hub/', include('a1hub.urls')),
-    url(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
+    #url(r'^favicon\.ico$', RedirectView.as_view(url='/static/favicon.ico')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
