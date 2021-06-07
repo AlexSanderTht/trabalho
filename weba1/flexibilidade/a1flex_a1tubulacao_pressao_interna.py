@@ -37,18 +37,18 @@ class Espessura:
     Y: Coeficiente da tabela 304.1.1 (ASME B31.3)
     """
 
-    def __init__(self, norma_dimensional, material, nps1, nps2, sch, temperatura, espessura_corrosao,
-                 material_flange, classe_pressao, temps_faixa_aplicacao):
+    def __init__(self, norma_dimensional, norma_flange, classe_pressao, material, nps1, nps2, sch, temperatura, pressao, espessura_corrosao, material_flange):
         self.norma_dimensional = norma_dimensional.strip()
+        self.norma_flange = norma_flange.strip()
+        self.classe_pressao = classe_pressao
         self.material = material
         self.nps1 = nps1.strip()
         self.nps2 = nps2.strip()
         self.sch = sch.strip()
         self.temperatura = temperatura
+        self.pressao = pressao
         self.espessura_corrosao = espessura_corrosao
         self.material_flange = material_flange
-        self.classe_pressao = classe_pressao
-        self.faixa_aplicacao_temperatura = temps_faixa_aplicacao
 
     @staticmethod
     def conexao_banco():
@@ -70,15 +70,49 @@ class Espessura:
                 cursor.execute(sql1, self.material['material'])
                 dados_tubulacao = cursor.fetchall()
 
-                # Carrega os dados dimensionais da tubulação - ASME B36.10M ou ASME B36.19M
-                if norma_dimensional == 'ASME B36.10':
-                    sql2 = 'SELECT * FROM db_espessura.tb_b36_10 where tb_b36_10_sch = ? and tb_b36_10_nps between %s and %s' % (self.nps1, self.nps2)
-                    cursor.execute(sql2, self.sch)
-                    dados_tubulacao_dimensional = cursor.fetchall()
+                if self.sch:
+                    # Se o usuário informou o SCH puxa-se os dados para o cálculo com o SCH informado.
+                    # Carrega os dados dimensionais da tubulação - ASME B36.10M ou ASME B36.19M
+                    if self.norma_dimensional == 'ASME B36.10':
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_10 where tb_b36_10_sch = ? and tb_b36_10_nps between %s and %s' % (self.nps1, self.nps2)
+                        cursor.execute(sql2, self.sch)
+                        dados_tubulacao_dimensional = cursor.fetchall()
+                    else:
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_19 where tb_b36_19_sch = ? and tb_b36_19_nps between %s and %s' % (self.nps1, self.nps2)
+                        cursor.execute(sql2, self.sch)
+                        dados_tubulacao_dimensional = cursor.fetchall()
                 else:
-                    sql3 = 'SELECT * FROM db_espessura.tb_b36_19 where tb_b36_19_sch = ? and tb_b36_19_nps between %s and %s' % (self.nps1, self.nps2)
-                    cursor.execute(sql3, self.sch)
-                    dados_tubulacao_dimensional = cursor.fetchall()
+                    # Caso o usuário deixe o SCH em branco puxa-se os dados para calcular o tubo com SCH ideal nas condições de trabalho informada.
+                    # Carrega os dados dimensionais da tubulação - ASME B36.10M ou ASME B36.19M - em um dicionário que tem o SCH como chave.
+                    dados_tubulacao_dimensional = {}
+                    if self.norma_dimensional == 'ASME B36.10':
+                        # Carrega todos os SCHs (ASMEB36.10) disponíveis no banco de dados para a faixa de diâmetro informada.
+                        # Criará um dicionário tendo os SCHs como chaves.
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_10 where tb_b36_10_nps between %s and %s' % (self.nps1, self.nps2)
+                        cursor.execute(sql2)
+                        dados = cursor.fetchall()
+                        for dado in dados:
+                            # Percorre todos os dados retirados do banco de dados.
+                            if not dados_tubulacao_dimensional.get(dado[1]):
+                                # Verifica se a chave já existe no dicionário. Caso não exista, cria-se a chave.
+                                dados_tubulacao_dimensional[dado[1]] = [dado]
+                            else:
+                                dados_tubulacao_dimensional[dado[1]] += [dado]
+
+                    else:
+                        # Carrega todas os SCHs (ASMEB36.19) disponíveis no banco de dados para a faixa de diâmetro informada.
+                        # Variáveis que serão usadas para separar os dados por SCH.
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_19 where tb_b36_19_nps between %s and %s' % (self.nps1, self.nps2)
+                        cursor.execute(sql2)
+                        dados = cursor.fetchall()
+                        for dado in dados:
+                            # Percorre todos os dados retirados do banco de dados.
+                            if not dados_tubulacao_dimensional.get(dado[1]):
+                                # Verifica se a chave já existe no dicionário. Caso não exista, cria-se a chave.
+                                dados_tubulacao_dimensional[dado[1]] = [dado]
+                            else:
+                                # Alimenta o dicionário com os dados complementares para cada SCH
+                                dados_tubulacao_dimensional[dado[1]] += [dado]
 
                 # Carrega coeficientes E
                 sql4 = 'SELECT tb_a_e FROM db_espessura.tb_a_1a_1b where tb_a_spec = ? and tb_a_description = ?'
@@ -107,22 +141,138 @@ class Espessura:
         try:
             with conn.cursor() as cursor:
 
-                # Carrega dados do flange escolhido pelo usuário
-                sql1 = 'SELECT * FROM db_espessura.tb_b16_5_materiais where tb_b16_5_m_material = ?'
-                cursor.execute(sql1, self.material_flange)
-                dados_flange_material = cursor.fetchall()
+                if self.norma_flange == 'ASME B16.5':
+                    # Carrega a tabela de referência para o flange de material dado pelo usuário
+                    sql1 = 'SELECT tb_b16_5_m_tabela FROM db_espessura.tb_b16_5_materiais where tb_b16_5_m_material = ?'
+                    cursor.execute(sql1, self.material_flange)
+                    tabela_flange = cursor.fetchall()
 
-                # Carrega dados de pressão e temperatura do flange escolhido pelo usuário
-                sql2 = 'SELECT * FROM db_espessura.tb_b16_5_tabelas where tb_b16_5_t_tabela = ? and tb_b16_5_t_classe = ?'
-                cursor.execute(sql2, dados_flange_material[0][3], self.classe_pressao)
-                dados_flange_tabela = cursor.fetchall()
+                    if self.classe_pressao:
+                        # Se o usuário informou uma classe de pressão, calcula-se para a classe de pressão informada
+                        # Carrega dados de pressão e temperatura do flange escolhido pelo usuário
+                        sql2 = 'SELECT tb_b16_5_t_temp, tb_b16_5_t_pressao FROM db_espessura.tb_b16_5_tabelas where tb_b16_5_t_tabela = ? and tb_b16_5_t_classe = ?'
+                        cursor.execute(sql2, tabela_flange[0][0], self.classe_pressao)
+                        dados_flange_tabela = cursor.fetchall()
+                        return dados_flange_tabela
 
-                return dados_flange_tabela
+                    # Carrega todas as classes de pressão disponíveis no banco de dados.
+                    # Variáveis que serão usadas para separar os dados por classe de pressão.
+                    sql2 = 'SELECT distinct tb_b16_5_t_classe FROM db_espessura.tb_b16_5_tabelas'
+                    cursor.execute(sql2)
+                    classes_flange = cursor.fetchall()
+
+                    dados_flange_tabela = {}
+                    for classe in classes_flange:
+                        # Carrega dados de pressão e temperatura do flange escolhido pelo usuário em um dicionário, cada chave é uma classe de pressão
+                        sql3 = 'SELECT tb_b16_5_t_temp, tb_b16_5_t_pressao FROM db_espessura.tb_b16_5_tabelas where tb_b16_5_t_tabela = ? and tb_b16_5_t_classe = ?'
+                        cursor.execute(sql3, tabela_flange[0][0], classe[0])
+                        dados_flange_tabela[classe[0]] = cursor.fetchall()
+
+                    return dados_flange_tabela
+                else:
+                    raise Exception('Noma de flange não encontrada no banco de dados')
 
         except ValueError as erro:
             return erro
         finally:
             conn.close()
+
+    def calcula_flange_ideal_e_faixa_aplicacao(self):
+        # Método que calcula o flange ideal e faixa de aplicação. Com base nos dados de temperatura e pressão fornecidos
+        # pelo usuário, esse método escolhe o flange de menor classe de pressão que satisfaça a pressão de trabalho na
+        # temperatura fornecida (Caso o usuário não informe uma classe de pressão).
+        # Em seguida, calcula a faixa de aplicação até a temperatura fornecida pelo usuário.
+        classe_escolhida = 0
+        faixa_aplicacao_temperatura, faixa_aplicacao_pressao = [], []
+
+        conn = self.conexao_banco()
+        dados_flange_tabela = self.carrega_dados_flange(conn)
+
+        if self.classe_pressao:
+            # Se o usuário informou a classe de pressão.
+
+            # Interpolação dos dados usando a temperatura como referência.
+            # Antes de fazer a interpolação deve-se separar os dados retirados do banco de dados em listas.
+            # O banco de dados retorna uma lista de tuplas.
+            dados_ft_temp = [t[0] for t in dados_flange_tabela]
+
+            if self.temperatura > dados_ft_temp[-1]:
+                # Verifica se a temperatura inserida pelo usuário extrapola o limite da tabelada
+                raise Exception(f'A temperatura informada extrapola a temperatura máxima ({dados_ft_temp[-1]}°C) da '
+                                f'norma B16.5 para o material {self.material_flange}. Por favor, forneça outro valor'
+                                f' de temperatura ou escolha outro material para o flange.')
+
+            dados_ft_pressao = [p[1] for p in dados_flange_tabela]
+            pressao_flange = interp(self.temperatura, dados_ft_temp, dados_ft_pressao)
+
+            # Cálculo da faixa de aplicação.
+            if self.temperatura / 50 <= 10:
+                # Verifica se com uma escala de 50 o número de temperaturas exibidas são menores que 10.
+                faixa_aplicacao_temperatura += [t for t in range(50, self.temperatura, 50)]
+                faixa_aplicacao_temperatura += [self.temperatura]
+            elif self.temperatura / 100 <= 10:
+                # Verifica se com uma escala de 100 o número de temperaturas exibidas são menores que 10.
+                faixa_aplicacao_temperatura += [t for t in range(50, self.temperatura, 100)]
+                faixa_aplicacao_temperatura += [self.temperatura]
+            else:
+                # Cria uma escala maior que 100, baseado na temperatura de trabalho fornecida.
+                faixa_aplicacao_temperatura += [t for t in range(50, self.temperatura, int(self.temperatura / 9))]
+                faixa_aplicacao_temperatura += [self.temperatura]
+
+            for t in faixa_aplicacao_temperatura:
+                faixa_aplicacao_pressao += [interp(t, dados_ft_temp, dados_ft_pressao)]
+
+            faixa_aplicacao_temperatura = [round(temperatura, 2) for temperatura in faixa_aplicacao_temperatura]
+            faixa_aplicacao_pressao = [round(pressao, 2) for pressao in faixa_aplicacao_pressao]
+
+            return faixa_aplicacao_pressao, faixa_aplicacao_temperatura
+
+        else:
+            for classe in dados_flange_tabela.keys():
+                # Interpolação dos dados usando a temperatura como referência.
+                # Antes de fazer a interpolação deve-se separar os dados retirados do banco de dados em listas.
+                # O banco de dados retorna uma lista de tuplas.
+                dados_ft_temp = [t[0] for t in dados_flange_tabela[classe]]
+
+                if self.temperatura > dados_ft_temp[-1]:
+                    # Verifica se a temperatura inserida pelo usuário extrapola o limite da tabelada
+                    raise Exception(f'A temperatura informada extrapola a temperatura máxima ({dados_ft_temp[-1]}°C) da '
+                                    f'norma B16.5 para o material {self.material_flange}. Por favor, forneça outro valor'
+                                    f' de temperatura ou escolha outro material para o flange.')
+
+                dados_ft_pressao = [p[1] for p in dados_flange_tabela[classe]]
+                pressao_flange = interp(self.temperatura, dados_ft_temp, dados_ft_pressao)
+
+                if pressao_flange >= self.pressao:
+                    # Se a pressão do flange de dada classe for maior ou igual à apresentada pelo usuário, o flange irá
+                    # suportar as condições de trabalho. Portanto será a classe escolhida.
+                    classe_escolhida = classe
+
+                    # Cálculo da faixa de aplicação.
+
+                    if self.temperatura / 50 <= 10:
+                        # Verifica se com uma escala de 50 o número de temperaturas exibidas são menores que 10.
+                        faixa_aplicacao_temperatura += [t for t in range(50, self.temperatura, 50)]
+                        faixa_aplicacao_temperatura += [self.temperatura]
+                    elif self.temperatura / 100 <= 10:
+                        # Verifica se com uma escala de 100 o número de temperaturas exibidas são menores que 10.
+                        faixa_aplicacao_temperatura += [t for t in range(50, self.temperatura, 100)]
+                        faixa_aplicacao_temperatura += [self.temperatura]
+                    else:
+                        # Cria uma escala maior que 100, baseado na temperatura de trabalho fornecida.
+                        faixa_aplicacao_temperatura += [t for t in range(50, self.temperatura, int(self.temperatura / 9))]
+                        faixa_aplicacao_temperatura += [self.temperatura]
+
+                    for t in faixa_aplicacao_temperatura:
+                        faixa_aplicacao_pressao += [interp(t, dados_ft_temp, dados_ft_pressao)]
+
+                    faixa_aplicacao_temperatura = [round(temperatura, 2) for temperatura in faixa_aplicacao_temperatura]
+                    faixa_aplicacao_pressao = [round(pressao, 2) for pressao in faixa_aplicacao_pressao]
+
+                    return classe_escolhida, faixa_aplicacao_pressao, faixa_aplicacao_temperatura
+
+            # Caso nenhuma das classes de pressão suportem a condição dada no início retorna uma exceção
+            raise Exception(f'Nenhum dos flanges {self.material_flange} da norma B16.5 - 2013 suportam essas condições de trabalho')
 
     def lista_materiais_e_obs_flanges(self):
         # Método que cria a lista de materiais que deve ser apresentada no front-end e observações para os flanges.
@@ -143,7 +293,7 @@ class Espessura:
                 dados_flange = cursor.fetchall()
 
         except ValueError as erro:
-            print(erro)
+            return erro
         finally:
             conn.close()
 
@@ -192,10 +342,9 @@ class Espessura:
     def interpolacao_dados_tubo(self, dados_tub, dados_tub_dim, dados_coef_w, dados_coef_y):
         # Método que faz a interpolação dos dados usando a temperatura como referência.
 
-        """
-        Antes de fazer a interpolação deve-se separar os dados individuais em listas separadas.
-        O banco de dados retorna uma lista de tuplas.
-        """
+        # Antes de fazer a interpolação deve-se separar os dados individuais em listas separadas.
+        # O banco de dados retorna uma lista de tuplas.
+
         dados_tub_temp = [n[5] for n in dados_tub]
         dados_tub_tensao = [n[6] for n in dados_tub]
         dados_cw_temp = [n[0] for n in dados_coef_w]
@@ -206,126 +355,131 @@ class Espessura:
         # Interpolação dos dados
         tensao_adm = interp(self.temperatura, dados_tub_temp, dados_tub_tensao)
         coeficiente_w = interp(self.temperatura, dados_cw_temp, dados_cw_w)
-        coeficientes_y = []
-        for n in dados_tub_dim:
-            # Verifica a condição t < D / 6 para determinar o coeficiente Y
-            if (n[3] / n[4]) > 6:
-                coeficientes_y += [interp(self.temperatura, dados_cy_temp, dados_cy_y)]
-            else:
-                """
-                Y = (d + 2 * c) / (D + d + 2 * c) se D/t <= 6
-                """
-                coeficientes_y += [((n[3] - 2 * n[4]) - 2 * self.espessura_corrosao) / (
-                            2 * (n[3] - n[4] + self.espessura_corrosao))]
+
+        if self.sch:
+            coeficientes_y = []
+            for dado in dados_tub_dim:
+                # Verifica a condição t < D / 6 para determinar o coeficiente Y
+                if (dado[3] / dado[4]) > 6:
+                    coeficientes_y += [interp(self.temperatura, dados_cy_temp, dados_cy_y)]
+                else:
+                    """
+                    Y = (d + 2 * c) / (D + d + 2 * c) se D/t <= 6
+                    """
+                    """
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    
+                    (b) For t ≥ D/6 or for P/SE > 0.385, calculation of pres-
+                    sure design thickness for straight pipe requires special
+                    consideration of factors such as theory of failure,
+                    effects of fatigue, and thermal stress.
+
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    CHECK DE PRESSÃO
+                    """
+                    coeficientes_y += [((dado[3] - 2 * dado[4]) - 2 * self.espessura_corrosao) /
+                                       (2 * (dado[3] - dado[4] + self.espessura_corrosao))]
+        else:
+            coeficientes_y = {}
+            for sch in dados_tub_dim.keys():
+                for dados in dados_tub_dim[sch]:
+                    # Verifica a condição t < D / 6 para determinar o coeficiente Y
+                    if (dados[3] / dados[4]) > 6:
+                        if not coeficientes_y.get(sch):
+                            # Se a chave não existe, cria-se ela no dicionário.
+                            coeficientes_y[sch] = [interp(self.temperatura, dados_cy_temp, dados_cy_y)]
+                        else:
+                            coeficientes_y[sch] += [interp(self.temperatura, dados_cy_temp, dados_cy_y)]
+                    else:
+                        """
+                        Y = (d + 2 * c) / (D + d + 2 * c) se D/t <= 6
+                        """
+                        if not coeficientes_y.get(sch):
+                            coeficientes_y[sch] = [((dados[3] - 2 * dados[4]) - 2 * self.espessura_corrosao) /
+                                                   (2 * (dados[3] - dados[4] + self.espessura_corrosao))]
+                        else:
+                            coeficientes_y[sch] += [((dados[3] - 2 * dados[4]) - 2 * self.espessura_corrosao) /
+                                                    (2 * (dados[3] - dados[4] + self.espessura_corrosao))]
 
         return tensao_adm, coeficiente_w, coeficientes_y
 
-    def interpolacao_dados_flange(self, dados_flange_tabela):
-        # Método que faz a interpolação dos dados usando a temperatura como referência.
-
-        """
-        Antes de fazer a interpolação deve-se separar os dados individuais em listas separadas.
-        O banco de dados retorna uma lista de tuplas.
-        """
-        dados_ft_temp = [n[1] for n in dados_flange_tabela]
-        dados_ft_pressao = [n[3] for n in dados_flange_tabela]
-
-        pressao_flange = interp(self.temperatura, dados_ft_temp, dados_ft_pressao)
-
-        return pressao_flange
-
     def espessura_reduzida(self, spec, dados_tub_dimen):
-        if spec == 'A358':
-            # ASTM A358 (1998) - 7.1.4
-            espessuras = [((s[4] - 0.3) - self.espessura_corrosao) for s in dados_tub_dimen]
+        if self.sch:
+            if spec == 'A358':
+                # ASTM A358 (1998) - 7.1.4
+                espessuras = [((s[4] - 0.3) - self.espessura_corrosao) for s in dados_tub_dimen]
+            else:
+                # Tolarência de fabricação de 12,5%
+                espessuras = [((s[4] * 0.875) - self.espessura_corrosao) for s in dados_tub_dimen]
         else:
-            # Tolarência de fabricação de 12,5%
-            espessuras = [((s[4] * 0.875) - self.espessura_corrosao) for s in dados_tub_dimen]
+            espessuras = {}
+            if spec == 'A358':
+                # ASTM A358 (1998) - 7.1.4
+                for sch in dados_tub_dimen.keys():
+                    for dados in dados_tub_dimen[sch]:
+                        if not espessuras.get(sch):
+                            espessuras[sch] = [(dados[4] - 0.3) - self.espessura_corrosao]
+                        else:
+                            espessuras[sch] += [(dados[4] - 0.3) - self.espessura_corrosao]
+            else:
+                # Tolarência de fabricação de 12,5%
+                for sch in dados_tub_dimen.keys():
+                    for dados in dados_tub_dimen[sch]:
+                        if not espessuras.get(sch):
+                            espessuras[sch] = [(dados[4] * 0.875) - self.espessura_corrosao]
+                        else:
+                            espessuras[sch] += [(dados[4] * 0.875) - self.espessura_corrosao]
 
         return espessuras
 
     @staticmethod
     def calc_pmta(espess_red, tensao_adm, coef_e, coef_w, diam_ext, coef_y):
         p = (2 * espess_red * tensao_adm * coef_e * coef_w) / (diam_ext - 2 * espess_red * coef_y)
+        p = p * 10  # MPa para bar
         return p
-
-    @staticmethod
-    def calc_pressao_flange(pressao_fl):
-        # Converte de bar para MPa
-        return pressao_fl / 10
 
     def calcula_pmta_tubo(self):
         self.converte_nps()
         conexao = self.conexao_banco()
         dados_tub, dados_tub_dimen, coeficiente_e, dados_coef_w, dados_coef_y = self.carrega_dados_tubo(conexao)
         tensao_adm, coeficiente_w, coeficientes_y = self.interpolacao_dados_tubo(dados_tub, dados_tub_dimen, dados_coef_w, dados_coef_y)
-        espessuras_reduzida = self.espessura_reduzida(dados_tub[0][0], dados_tub_dimen)
-        pmtas = [self.calc_pmta(espessuras_reduzida[s], tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[s][3], coeficientes_y[s]) for s in range(len(dados_tub_dimen))]
+        espessuras_reduzidas = self.espessura_reduzida(dados_tub[0][0], dados_tub_dimen)
 
-        # faixa_aplicacao_pressao = self.faixa_aplicacao(dados_flange_tabela)
-
-        ##########              TESTE           #######
-
-        print(f'{[s for s in dados_tub_dimen]}\n{len(dados_tub_dimen)}')
-
-        print(f'nps1:', self.nps1)
-        print(f'nps2:', self.nps2)
-        print(f'sch:', self.sch)
-        ##########              TESTE           #######
-
-        pmta = round(min(pmtas), 2)  # recebe o menor valor das PMTAs calculadas
-
-        # self.faixa_aplicacao_temperatura = [round(temperatura, 2) for temperatura in self.faixa_aplicacao_temperatura]
-        # faixa_aplicacao_pressao = [round(pressao, 2) for pressao in faixa_aplicacao_pressao]
-
-        return pmta
-
-    def calcula_pmta_flange(self):
-        conexao = self.conexao_banco()
-        dados_flange_tabela = self.carrega_dados_flange(conexao)
-        pressao_fl = self.interpolacao_dados_flange(dados_flange_tabela)
-        pressao_flange = self.calc_pressao_flange(pressao_fl)
-        pressao_flange = round(pressao_flange, 2)
-        return pressao_flange
-
-    def calcula_faixa_aplicacao(self):
-        # Método para calcular a faixa de aplicação, dada a temperatura pega-se a pressão máxima de trabalho do flange.
-        faixa_aplic_p = []
-        conexao = self.conexao_banco()
-        dados_flange_tabela = self.carrega_dados_flange(conexao)
-        """
-        Antes de fazer a interpolação deve-se separar os dados individuais em listas separadas.
-        O banco de dados retorna uma lista de tuplas.
-        """
-        dados_ft_temp = [n[1] for n in dados_flange_tabela]
-        dados_ft_pressao = [n[3] for n in dados_flange_tabela]
-
-        if self.faixa_aplicacao_temperatura:
-            # verifica se o usuário informou valores de temperaturas nos campos da faixa de aplicação.
-            for temp in self.faixa_aplicacao_temperatura:
-                faixa_aplic_p += [interp(temp, dados_ft_temp, dados_ft_pressao)]
+        if self.sch:
+            pmtas = [self.calc_pmta(espessuras_reduzidas[s], tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[s][3], coeficientes_y[s]) for s in range(len(dados_tub_dimen))]
+            pmta = round(min(pmtas), 2)  # recebe o menor valor das PMTAs calculadas
+            return pmta
         else:
-            # Lógica para criar a lista de temperaturas da faixa de aplicação
-            if self.temperatura / 50 <= 10:
-                # Verifica se com uma escala de 50 o número de temperaturas exibidas são menores que 10.
-                self.faixa_aplicacao_temperatura += [n for n in range(50, self.temperatura, 50)]
-                self.faixa_aplicacao_temperatura += [self.temperatura]
-            elif self.temperatura / 100 <= 10:
-                # Verifica se com uma escala de 100 o número de temperaturas exibidas são menores que 10.
-                self.faixa_aplicacao_temperatura += [n for n in range(50, self.temperatura, 100)]
-                self.faixa_aplicacao_temperatura += [self.temperatura]
+            # Nesta parte do código será calculada as pmtas para cada SCH (chave do dicionário).
+            # Para que o funcionamento seja o mais correto preciso garantir que o cálculo seja feito na ordem do
+            # SCH menor para o maior. Não consigo garantir que o banco de dados e/ou o dicionário estarão na ordem.
+            # Para isso, criei uma lista ordenada do menor SCH para o maior.
+            # No futuro, se algum outro SCH for adicionado no banco a lista deve ser alterada.
+            if self.norma_dimensional == 'ASME B36.10':
+                # SCH 40 e STD têm espessuras de parede idênticas até NPS 10, diâmetros maiores têm espessuras de parede no SCH STD de 9,53 mm e SCH 40 maiores que 9,53 mm
+                # SCH 80 e XS têm espessuras de parede idênticas até NPS 8, diâmetros maiores têm espessuras de parede no SCH XS de 12,70 mm e SCH 40 maiores que 12,70 mm
+                # O NPS 12 é o único diâmetro no qual a espessura da parede do SCH 140 é maior que o XXS
+                sch_ordem = ['5', '10', '20', '30', 'STD', '40', '60', 'XS', '80', '100', '120', '140', 'XXS', '160']
             else:
-                # Cria uma escala maior que 100, baseado na temperatura de trabalho fornecida.
-                self.faixa_aplicacao_temperatura += [n for n in range(50, self.temperatura, int(self.temperatura / 10))]
-                self.faixa_aplicacao_temperatura += [self.temperatura]
-
-            for temp in self.faixa_aplicacao_temperatura:
-                faixa_aplic_p += [interp(temp, dados_ft_temp, dados_ft_pressao)]
-
-        self.faixa_aplicacao_temperatura = [round(temperatura, 2) for temperatura in self.faixa_aplicacao_temperatura]
-        faixa_aplic_p = [round(pressao, 2) for pressao in faixa_aplic_p]
-
-        return faixa_aplic_p, self.faixa_aplicacao_temperatura
+                sch_ordem = ['5S', '10S', '40S', '80S']
+            for sch in sch_ordem:
+                pmtas = [self.calc_pmta(espessuras_reduzidas[sch][s], tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[sch][s][3], coeficientes_y[sch][s])for s in range(len(dados_tub_dimen[sch]))]
+                print(f'Pressão mínima: {min(pmtas):.2f} | SCH: {sch}')
+                if min(pmtas) >= self.pressao:
+                    pmta = round(min(pmtas), 2)
+                    return pmta, sch
 
 
 if __name__ == '__main__':
@@ -333,13 +487,15 @@ if __name__ == '__main__':
     """
     Código abaixo para testar várias configurações.
     """
-    norma_dimensional = 'ASME B36.10'
-    nps1 = '1'
-    nps2 = '14'
-    sch = '80'
-    temperatura = 320
-    espessura_corrosao = 1.3
-    classe_pressao = 600
+    norma_dimen = 'ASME B36.10'
+    norma_fl = 'ASME B16.5'
+    classe_p = '150'
+    nps01 = '8'
+    nps02 = '14'
+    sch_ = ''
+    tmax = 330  # Em °C
+    pmax = 30  # Em bar
+    espessura_corr = 0
     temps_faixa_aplicacao = []
 
 
@@ -388,7 +544,7 @@ if __name__ == '__main__':
     print()
     escolha = int(input('Tag do material da tubulação: '))
     print(f'Material escolhido: \t{mater[escolha][0]} - {mater[escolha][1]}')
-    material = {'material': mater[escolha][0], 'fabricacao': mater[escolha][1]}
+    material_pipe = {'material': mater[escolha][0], 'fabricacao': mater[escolha][1]}
     print()
 
     # Cria uma lista para escolher o material e classe de pressão do flange
@@ -400,37 +556,51 @@ if __name__ == '__main__':
         m += 1
     print('=' * 100)
     print()
-    material_flange = int(input('Tag do material do flange: '))
-    print(materiais_flanges[material_flange][0])
-    material_flange = materiais_flanges[material_flange][0]
+    material_fl = int(input('Tag do material do flange: '))
+    print(materiais_flanges[material_fl][0])
+    material_fl = materiais_flanges[material_fl][0]
+
+    obj = Espessura(norma_dimen, norma_fl, classe_p, material_pipe, nps01, nps02, sch_, tmax, pmax, espessura_corr, material_fl)
+
+    if classe_p:
+        f_a_pressao, f_a_temp = obj.calcula_flange_ideal_e_faixa_aplicacao()
+    else:
+        classe_de, f_a_pressao, f_a_temp = obj.calcula_flange_ideal_e_faixa_aplicacao()
+
+    if sch_:
+        p_max = obj.calcula_pmta_tubo()
+        sch_ideal = ''
+    else:
+        p_max, sch_ideal = obj.calcula_pmta_tubo()
 
     print()
-    n_temps_faixa_aplicacao = int(input('Quantas temperaturas têm na faixa de aplicação? [0-10]: '))
-    for n in range(n_temps_faixa_aplicacao):
-        temps_faixa_aplicacao += [float(input(f'Digite o valor da {n+1}ª temperatura da faixa de aplicação: '))]
-
-    temps_faixa_aplicacao = sorted(temps_faixa_aplicacao)
-
-    obj = Espessura(norma_dimensional, material, nps1, nps2, sch, temperatura, espessura_corrosao,
-                    material_flange, classe_pressao, temps_faixa_aplicacao)
-
-    p_max = obj.calcula_pmta_tubo()
-    p_fl = obj.calcula_pmta_flange()
-    f_a_pressao, f_a_temp = obj.calcula_faixa_aplicacao()
-    print()
-    print("="*120)
+    print("=" * 120)
     print(f'{"FAIXA DE APLICAÇÃO":^120}')
     print('Temperatura (°C)', end='\t\t\t')
     for temp in f_a_temp:
-        print(f'{temp}', end='   ')
+        print(f'{temp:>10}', end='')
     print()
-    print('Pressão (bar)', end='\t\t\t')
-    for pressao in f_a_pressao:
-        print(f'{pressao}', end='   ')
+    print('Pressão (bar)   ', end='\t\t\t')
+    for p in f_a_pressao:
+        print(f'{p:>10}', end='')
     print()
-    print("="*120)
-    print(f'Pressão para o flange {material_flange}, de classe de pressao de {classe_pressao} a {temperatura} °C: {p_fl} MPa')
-    print(
-        f'Para a tubulação de material {material["material"]} - {material["fabricacao"]}, diâmetros entre {nps1.strip()}" e {nps2.strip()}", sch {sch.strip()} a '
-        f'temperatura de {temperatura}°C suporta pressão máxima de {p_max} MPa')
-    print(f'Como a PMTA do flange é maior que a PMTA do tubo essa configuração não é segura' if p_fl > p_max else f'OK')
+    print("=" * 120)
+    print()
+    print(f'Material do flange {material_fl}')
+
+    if classe_p:
+        print(f'Classe de pressão do flange: {int(classe_p)} lbs')
+        print(f'Essa classe de pressão não irá suportar a condição de trabalho informada visto que {f_a_pressao[-1]} bar é menor que {pmax} bar') if (f_a_pressao[-1] < pmax) else print('Essa classe de pressão irá suportar a condição de trabalho informada')
+    else:
+        print(f'Classe de pressão do flange: {int(classe_de)} lbs')
+    print()
+
+    if not sch_ideal:
+        print(
+            f'Para a tubulação de material {material_pipe["material"]} - {material_pipe["fabricacao"]}, diâmetros entre {nps01.strip()}" e {nps02.strip()}", SCH {sch_.strip()} e '
+            f'temperatura de {tmax}°C a pressão máxima suportada é de {p_max} Bar')
+        print(f'Como a PMTA ({p_max} bar) é menor que a Pressão de Projeto ({pmax} bar), recomenda-se escolher outra configuração.') if pmax > p_max else print(f'{p_max} bar > {pmax} bar. OK')
+    else:
+        print(
+            f'Para a tubulação de material {material_pipe["material"]} - {material_pipe["fabricacao"]}, diâmetros entre {nps01.strip()}" e {nps02.strip()}", '
+            f'a temperatura de {tmax}°C, recomenda-se o SCH de {sch_ideal.strip()} que suporta pressão máxima de {p_max} Bar')
