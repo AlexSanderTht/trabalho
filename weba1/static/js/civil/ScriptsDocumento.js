@@ -59,7 +59,7 @@ function EnviarArquivo()
 
         $.ajax({
             type: 'POST',
-            url: "/UploadArquivo/",
+            url: "/app/civil/UploadArquivo/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -109,7 +109,7 @@ function RetornaUsuariosECarregarJanelaArquivos(){
 
       Usuarios = [];
          var request = $.ajax({
-      url: "/RetornarUsuarios/",
+      url: "/app/civil/RetornarUsuarios/",
       method: "GET",
       data: { }
     });
@@ -142,7 +142,7 @@ function ExcluirArquivoConfirmado()
         fd.append("Excluir", true)
     $.ajax({
             type: 'POST',
-            url: "/UploadArquivo/",
+            url: "/app/civil/UploadArquivo/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -170,7 +170,7 @@ function CarregarArquivosEtapa()
 {
     var Arquivos = [];
          var request = $.ajax({
-      url: "/RetornaArquivosAtividade/",
+      url: "/app/civil/RetornaArquivosAtividade/",
       method: "GET",
       data: { IDAtividade: $("#IDAtiv").html(), Etapa: NomeEtapa}
     });
@@ -278,7 +278,7 @@ function PreencherItemsLVEVerificacao(){
 
 
             var request = $.ajax({
-              url: "/RetornaItensLVE/",
+              url: "/app/civil/RetornaItensLVE/",
               method: "GET",
             });
             request.done(function(dt) {
@@ -295,7 +295,7 @@ function SalvaPreenchimentoLVE(ItemLVE)
 {
     //console.log("IDPreenchimentoLVE: " + ItemLVE.ID + " Valor: " + ItemLVE.Valor)
       $.ajax({
-            url : "/PreenchimentoLVEView/", // the endpoint
+            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { SalvarUnitario : true, IDPreenchimentoLVE : ItemLVE.ID, Funcao: "AutoVerificacao", Valor: ItemLVE.Valor }, // data sent with the post request
 
@@ -509,7 +509,7 @@ OpcoesLVEs = [];
 
                             var el = jQuery(`
                                   ${HTMLHeader}
-                                  <div class="dropdown-menu SelectLVE" aria-labelledby="dropdownMenu${i}${j}${k}">
+                                  <div class="dropdown-menu SelectLVE" aria-labelledby="dropdownMenu${i}${j}${k}" style="display: none">
                                     <button class="dropdown-item btn-danger" style="background-color: #c82333; color: white" type="button" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', 'Х', '#dropdownMenu${i}${j}${k}')">Х (Não OK)</button>
                                     <button class="dropdown-item btn-success" type="button" style="background-color: #28a745; color: white" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', '✓', '#dropdownMenu${i}${j}${k}')">✓ (OK)</button>
                                     <button class="dropdown-item btn-secondary" type="button" style="background-color: #6c757d; color: white" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', 'Ⱥ', '#dropdownMenu${i}${j}${k}')">Ⱥ (Ñ se aplica)</button>
@@ -558,7 +558,7 @@ var OpcoesSemPreencher = [];
    else
    {
         $.ajax({
-            url : "/LVES/", // the endpoint
+            url : "/app/app/civil/civil/LVES/", // the endpoint
             type : "POST", // http method
             dataType : "json",
             data : { IDAtualizar: IDLVeSelecionada, Itens: JSON.stringify(OpcoesLVEs) }, // data sent with the post request
@@ -585,7 +585,7 @@ function PreencherTabela(){
         var IDPreenchimento= $("#SelectDetalhesPreenchimento option:selected").data('IDSist')
 
             var request = $.ajax({
-              url: "/RetornaPreenchimentosLVE/",
+              url: "/app/civil/RetornaPreenchimentosLVE/",
               method: "GET",
              data : { id : IDPreenchimento },
             });
@@ -634,7 +634,7 @@ $("#loaderVerificacao").show();
 
 var ID =  $("#SelectDetalhesPreenchimento").val();
   $.ajax({
-            url : "/PreenchimentoLVEView/", // the endpoint
+            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { RemoverPreenchimento : true, IDPreenchimento : ID}, // data sent with the post request
 
@@ -661,7 +661,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
 
     var DataReturn = [];
     var request = $.ajax({
-      url: "/RetornarLVEVerificacao/",
+      url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
       data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento' }
     });
@@ -689,7 +689,7 @@ function PreencherTiposLVE(Disciplina, TipoVerifica){
 
     var DataReturn = [];
     var request = $.ajax({
-      url: "/RetornarLVEVerificacao/",
+      url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
       data: {Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento'  }
     });
@@ -729,7 +729,7 @@ function PreencherSelectVerificacoes(){
 
     var DataReturn = [];
     var request = $.ajax({
-      url: "/RetornaDetalhesPreenchimentoPorIDAtividade/",
+      url: "/app/civil/RetornaDetalhesPreenchimentoPorIDAtividade/",
       method: "GET",
       data: { id : IDAtividade, IDDocumento: $("#IDDocumento").html() }
     });
@@ -769,7 +769,7 @@ function CadastrarPreenchimento(){
         //IDVerificacao
 
         $.ajax({
-            url : "/PreenchimentoLVEView/", // the endpoint
+            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: IDLVeSelecionadaCad, IDAtividade: IDAtividade, IDDocumento: $("#IDDocumento").html() }, // data sent with the post request
 
@@ -840,7 +840,7 @@ var Comentarios = []
 
 
      $.ajax({
-        url : "/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
+        url : "/app/civil/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
         type : "GET", // http method
         data : {  }, // data sent with the post request
 
@@ -927,7 +927,7 @@ if(IDSelecionado != "---------")
     var StatusNovo = $("#Status").val();
     var IDDocumento = $("#IDDocumento").html();
       $.ajax({
-            url : "/Documento/"+IDDocumento+"/", // the endpoint
+            url : "/app/civil/Documento/"+IDDocumento+"/", // the endpoint
             type : "POST", // http method
             data : { IDDocumento : IDDocumento, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data }, // data sent with the post request
 
@@ -967,7 +967,7 @@ $("#AvisoErroAtividades").html(HTML);
 
 function CriarComentarioForm() {
      $.ajax({
-        url : "/CriarComentario/", // the endpoint
+        url : "/app/civil/CriarComentario/", // the endpoint
         type : "POST", // http method
         data : { Comentario : $('#observacao-comentario').val(), AtividadeID : $('#IDAtiv').html(), Origem: "Documento" }, // data sent with the post request
 

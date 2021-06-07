@@ -539,7 +539,7 @@ async function CarregarMinhasAtividades(SemConcluidos)
 async function RetornarAtividades(){
  let request;
       request = await $.ajax({
-      url: "/RetornarTDAtividades/",
+      url: "/app/civil/RetornarTDAtividades/",
       method: "GET",
       data: {}
     });
@@ -549,7 +549,7 @@ async function RetornarAtividades(){
 async function RetornaOSs(){
  let request;
       request = await $.ajax({
-      url: "/RetornaOSs/",
+      url: "/app/civil/RetornaOSs/",
       method: "GET",
       data: {}
     });
@@ -559,7 +559,7 @@ async function RetornaOSs(){
 async function RetornaStatusIntegracao(){
  let request;
       request = await $.ajax({
-      url: "/RetornaStatusIntegracao/",
+      url: "/app/civil/RetornaStatusIntegracao/",
       method: "GET",
       data: {}
     });
@@ -569,7 +569,7 @@ async function RetornaStatusIntegracao(){
 async function RetornaStatusVerificacao(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusVerificacoes/",
+      url: "/app/civil/RetornarStatusVerificacoes/",
       method: "GET",
       data: {}
     });
@@ -579,7 +579,7 @@ async function RetornaStatusVerificacao(){
 async function RetornaStatusDocumentos(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusDocumento/",
+      url: "/app/civil/RetornarStatusDocumento/",
       method: "GET",
       data: {}
     });
@@ -589,7 +589,7 @@ async function RetornaStatusDocumentos(){
 async function RetornaStatusModelos(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusModelo/",
+      url: "/app/civil/RetornarStatusModelo/",
       method: "GET",
       data: {}
     });
@@ -599,7 +599,7 @@ async function RetornaStatusModelos(){
 async function RetornaStatusEstudos(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusEstudo/",
+      url: "/app/civil/RetornarStatusEstudo/",
       method: "GET",
       data: {}
     });
@@ -609,7 +609,7 @@ async function RetornaStatusEstudos(){
 async function RetornaStatusCalculos(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusCalculo/",
+      url: "/app/civil/RetornarStatusCalculo/",
       method: "GET",
       data: {}
     });
@@ -619,7 +619,7 @@ async function RetornaStatusCalculos(){
 async function RetornaIntegracoes(SemConcluidos){
  let request;
       request = await $.ajax({
-      url: "/RetornaIntegracaoPorUsuario/",
+      url: "/app/civil/RetornaIntegracaoPorUsuario/",
       method: "GET",
       data: { Usuario: $("#UsuarioCheck").html(), SemConcluidos: SemConcluidos}
     });
@@ -629,7 +629,7 @@ async function RetornaIntegracoes(SemConcluidos){
 async function RetornaItensIntegracao(SemConcluidos){
  let request;
       request = await $.ajax({
-      url: "/RetornaItensIntegracaoPorUsuario/",
+      url: "/app/civil/RetornaItensIntegracaoPorUsuario/",
       method: "GET",
       data: { Usuario: $("#UsuarioCheck").html(), SemConcluidos: SemConcluidos}
     });
@@ -639,7 +639,7 @@ async function RetornaItensIntegracao(SemConcluidos){
 async function RetornaVerificacoes(SemConcluidos){
  let request;
       request = await $.ajax({
-      url: "/RetornaVerificacoesPorUsuario/",
+      url: "/app/civil/RetornaVerificacoesPorUsuario/",
       method: "GET",
       data: { Usuario: $("#UsuarioCheck").html(), SemConcluidos: SemConcluidos}
     });
@@ -649,7 +649,7 @@ async function RetornaVerificacoes(SemConcluidos){
 async function RetornaDocumentos(SemConcluidos){
  let request;
       request = await $.ajax({
-      url: "/RetornaDocumentosPorUsuario/",
+      url: "/app/civil/RetornaDocumentosPorUsuario/",
       method: "GET",
       data: { Usuario: $("#UsuarioCheck").html(), SemConcluidos: SemConcluidos}
     });
@@ -660,7 +660,7 @@ async function RetornaDocumentos(SemConcluidos){
 async function RetornaEstudos(SemConcluidos){
  let request;
       request = await $.ajax({
-      url: "/RetornaEstudosPorUsuario/",
+      url: "/app/civil/RetornaEstudosPorUsuario/",
       method: "GET",
       data: { Usuario: $("#UsuarioCheck").html(), SemConcluidos: SemConcluidos}
     });
@@ -670,7 +670,7 @@ async function RetornaEstudos(SemConcluidos){
 async function RetornaCalculos(SemConcluidos){
  let request;
       request = await $.ajax({
-      url: "/RetornaCalculosPorUsuario/",
+      url: "/app/civil/RetornaCalculosPorUsuario/",
       method: "GET",
       data: { Usuario: $("#UsuarioCheck").html(), SemConcluidos: SemConcluidos}
     });
@@ -680,7 +680,7 @@ async function RetornaCalculos(SemConcluidos){
 async function RetornaModelos(SemConcluidos){
  let request;
       request = await $.ajax({
-      url: "/RetornaModelosPorUsuario/",
+      url: "/app/civil/RetornaModelosPorUsuario/",
       method: "GET",
       data: { Usuario: $("#UsuarioCheck").html(), SemConcluidos: SemConcluidos}
     });
@@ -691,7 +691,7 @@ function CarregarMinhasAtividadesasd()
 {
     var Atividades = [];
          var request = $.ajax({
-      url: "/RetornaMinhasAtividades/",
+      url: "/app/civil/RetornaMinhasAtividades/",
       method: "GET",
       data: { IDIntegracao: $("#SelectIntegracoes").val()}
     });
@@ -798,7 +798,7 @@ function CarregarMinhasAtividadesasd()
 function PegarUsuarios()
 {
      var request = $.ajax({
-      url: "/RetornarUsuariosLista/",
+      url: "/app/civil/RetornarUsuariosLista/",
       method: "GET",
       data: { }
     });

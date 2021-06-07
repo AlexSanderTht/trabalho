@@ -304,7 +304,7 @@ $('#ApagarLVE').on('click', function(event){
     var NumeroDocumento = $("#NumeroDocumentoVerificacaoEditar").val();
 
     $.ajax({
-        url : "/GerenciarLVEVerificacao/", // the endpoint
+        url : "/app/civil/GerenciarLVEVerificacao/", // the endpoint
         type : "POST", // http method
         data : { IDAtualizar: IDLVeSelecionada, Disciplina : Disciplina, TipoVerifica : TipoVerifica, Titulo : Titulo, NumeroDocumento : NumeroDocumento, Apagar : true }, // data sent with the post request
 
@@ -342,7 +342,7 @@ $('#EditarVerificacaoPost').on('submit', function(event){
     var NumeroDocumento = $("#NumeroDocumentoVerificacaoEditar").val();
 
     $.ajax({
-        url : "/GerenciarLVEVerificacao/", // the endpoint
+        url : "/app/civil/GerenciarLVEVerificacao/", // the endpoint
         type : "POST", // http method
         data : { IDAtualizar: IDLVeSelecionada, Disciplina : Disciplina, TipoVerifica : TipoVerifica, Titulo : Titulo, NumeroDocumento : NumeroDocumento }, // data sent with the post request
 
@@ -387,7 +387,6 @@ $('#AdicionarAutoVerificacaoPost').on('submit', function(event){
 
 function EnviarAutoVerificacao()
 {
-alert("a")
      $('#loaderAdicionarAutoVerificacao').show();
 
     var Disciplina = $("#DisciplinaAdicionar option:selected").text();

@@ -38,7 +38,7 @@ function EnviarArquivo()
 
         $.ajax({
             type: 'POST',
-            url: "/UploadArquivoIntegracao/",
+            url: "/app/civil/UploadArquivoIntegracao/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -98,7 +98,7 @@ function ExcluirArquivoConfirmado()
         fd.append("Excluir", true)
     $.ajax({
             type: 'POST',
-            url: "/UploadArquivoIntegracao/",
+            url: "/app/civil/UploadArquivoIntegracao/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -134,7 +134,7 @@ function CarregarArquivosIntegracao()
 {
     var Arquivos = [];
          var request = $.ajax({
-      url: "/RetornaArquivosIntegracao/",
+      url: "/app/civil/RetornaArquivosIntegracao/",
       method: "GET",
       data: { IDIntegracao: $("#SelectIntegracoes").val()}
     });
@@ -266,7 +266,7 @@ $('#SelectIntegracoes').change(function() {
         $('#Integracoes').html("");
           $('#BotaoRemoverIntegracao').prop("disabled", false);
       var request = $.ajax({
-      url: "/RetornaIntegracoesPorID/",
+      url: "/app/civil/RetornaIntegracoesPorID/",
       method: "GET",
       data: { IDA : $("#SelectIntegracoes").val()  }
     });
@@ -379,7 +379,7 @@ var table = document.getElementById("Tabela");
         }
 
           $.ajax({
-                      url : "/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
+                      url : "/app/civil/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
                         type : "POST", // http method
                         dataType : "json",
                         data : { CadastrarResponsaveis: true, IDAtualizar: $("#SelectIntegracoes").val(), Itens: JSON.stringify(Responsaveis) }, // data sent with the post request
@@ -433,7 +433,7 @@ function SalvarObservacaoIntegracao(){
   var OBS = $.trim($("#ObservacaoInt").val());
 
      $.ajax({
-            url : "/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
+            url : "/app/civil/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
             type : "POST", // http method
             data : { SalvarObservacao : true, Observacao : OBS, IDIntegracao : $("#SelectIntegracoes").val() }, // data sent with the post request
 
@@ -452,7 +452,7 @@ function SalvarObservacaoIntegracao(){
 function CriarIntegracao(){
    $("#loaderCriacaoIntegracao").show()
      $.ajax({
-            url : "/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
+            url : "/app/civil/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
             type : "POST", // http method
             data : { Cadastrar : true }, // data sent with the post request
 
@@ -472,7 +472,7 @@ function CriarIntegracao(){
 function PegarAreasIntegracao()
 {
      var request = $.ajax({
-      url: "/RetornaAreasIntegracao/",
+      url: "/app/civil/RetornaAreasIntegracao/",
       method: "GET",
       data: { }
     });
@@ -491,7 +491,7 @@ function PegarAreasIntegracao()
 function PegarItensIntegracaoEPreencherTabela()
 {
      var request = $.ajax({
-      url: "/RetornaItemIntegracoesPorIDItegracao/",
+      url: "/app/civil/RetornaItemIntegracoesPorIDItegracao/",
       method: "GET",
       data: { IDA: $("#SelectIntegracoes").val()}
     });
@@ -586,7 +586,7 @@ function ApagarIntegracao()
 {
      $("#loaderConfirmacaoApagarIntegracao").show();
  $.ajax({
-            url : "/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
+            url : "/app/civil/Integracao/"+$("#IDAtiv").html()+"/", // the endpoint
             type : "POST", // http method
             data : { Apagar : true, IDIntegracao : $("#SelectIntegracoes").val() }, // data sent with the post request
 
@@ -608,7 +608,7 @@ function ApagarIntegracao()
 function PegarStatusIntegracao()
 {
      var request = $.ajax({
-      url: "/RetornaStatusIntegracao/",
+      url: "/app/civil/RetornaStatusIntegracao/",
       method: "GET",
       data: { }
     });
@@ -627,7 +627,7 @@ function PegarStatusIntegracao()
 function PegarUsuarios()
 {
      var request = $.ajax({
-      url: "/RetornarUsuariosLista/",
+      url: "/app/civil/RetornarUsuariosLista/",
       method: "GET",
       data: { }
     });
@@ -647,7 +647,7 @@ function PreencherSelectIntegracoes(Disciplina, TipoVerifica){
 
     var DataReturn = [];
     var request = $.ajax({
-      url: "/RetornaIntegracoesPorIDAtividade/",
+      url: "/app/civil/RetornaIntegracoesPorIDAtividade/",
       method: "GET",
       data: {IDA : $('#IDAtiv').html()  }
     });

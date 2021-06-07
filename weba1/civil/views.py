@@ -840,70 +840,56 @@ class CalculoView(View):
 
 
 class ModeloView(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, request, IDModelo=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            ModeloRetr = Modelo.objects.filter(id=IDModelo)[0]
-            ModeloFrm = ModeloForm(instance=ModeloRetr)
-            ModeloFrm.getData(ModeloRetr.Atividade.id, IDModelo, context["UserA1"])
-            context["ModeloForm"] = ModeloFrm;
-            AtividadeSelecionada = ModeloRetr.Atividade;
-            context["IDAtividade"] = AtividadeSelecionada;
-            context["IDModelo"] = IDModelo;
-            FormComentarios = ComentariosForm()
-            context["FormComentarios"] = FormComentarios;
-            return render(request, 'civil/Atividades/Modelo.html', context)
-        return redirect('/logout')
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        ModeloRetr = Modelo.objects.filter(id=IDModelo)[0]
+        ModeloFrm = ModeloForm(instance=ModeloRetr)
+        ModeloFrm.getData(ModeloRetr.Atividade.id, IDModelo, context["UserA1"])
+        context["ModeloForm"] = ModeloFrm;
+        AtividadeSelecionada = ModeloRetr.Atividade;
+        context["IDAtividade"] = AtividadeSelecionada;
+        context["IDModelo"] = IDModelo;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        return render(request, 'civil/Atividades/Modelo.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request, IDModelo=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            if (request.POST.get('IDModelo') and request.POST.get('IDStatus') and request.POST.get(
-                    'IDPessoa') and request.POST.get('DataOp')):
-                IDModelo = request.POST.get('IDModelo')
-                IDStatus = request.POST.get('IDStatus')
-                NomePessoa = request.POST.get('IDPessoa')
-                Data = request.POST.get('DataOp')
-                ModeloRetr = Modelo.objects.filter(id=IDModelo)[0]
-                stat = StatusModelo.objects.filter(id=IDStatus)[0]
-                ModeloRetr.Status = stat;
-                # ModeloRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                if (stat.NomeStatus == "Concluído"):
-                    ModeloRetr.DataConclusao = Data
-                    ModeloRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                elif (stat.NomeStatus == "Não Iniciado"):
-                    ModeloRetr.DataNaoIniciado = Data
-                    ModeloRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    ModeloRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Em Andamento"):
-                    ModeloRetr.DataEmAndamento = Data
-                    ModeloRetr.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    ModeloRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Em Revisão"):
-                    ModeloRetr.DataEmRevisao = Data
-                    ModeloRetr.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    ModeloRetr.DataConclusao = None
-                else:
-                    ModeloRetr.DataConclusao = None
-                ModeloRetr.save()
-            form = ModeloForm(request.POST or None)
-            print(form.is_valid())
-            if (form.is_valid()):
-                if (isinstance(form.cleaned_data['ArquivoPDF'], TemporaryUploadedFile) == False):
-                    if (request.FILES):
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        if (request.POST.get('IDModelo') and request.POST.get('IDStatus') and request.POST.get(
+                'IDPessoa') and request.POST.get('DataOp')):
+            IDModelo = request.POST.get('IDModelo')
+            IDStatus = request.POST.get('IDStatus')
+            NomePessoa = request.POST.get('IDPessoa')
+            Data = request.POST.get('DataOp')
+            ModeloRetr = Modelo.objects.filter(id=IDModelo)[0]
+            stat = StatusModelo.objects.filter(id=IDStatus)[0]
+            ModeloRetr.Status = stat;
+            # ModeloRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            if (stat.NomeStatus == "Concluído"):
+                ModeloRetr.DataConclusao = Data
+                ModeloRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            elif (stat.NomeStatus == "Não Iniciado"):
+                ModeloRetr.DataNaoIniciado = Data
+                ModeloRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                ModeloRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Em Andamento"):
+                ModeloRetr.DataEmAndamento = Data
+                ModeloRetr.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                ModeloRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Em Revisão"):
+                ModeloRetr.DataEmRevisao = Data
+                ModeloRetr.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                ModeloRetr.DataConclusao = None
+            else:
+                ModeloRetr.DataConclusao = None
+            ModeloRetr.save()
 
-                        file_in_memory = request.FILES['ArquivoPDF']
-                        ModeloRetr = Modelo.objects.filter(id=IDModelo)[0]
-                        if (ModeloRetr.PDFModelo):
-                            ModeloRetr.PDFModelo.delete()
-                        ModeloRetr.PDFModelo = file_in_memory
-                        ModeloRetr.NomeArquivo = file_in_memory.name
-                        ModeloRetr.save();
+        return redirect('Modelo', IDModelo=IDModelo)
 
-            return redirect('Modelo', IDModelo=IDModelo)
-        return redirect('/logout')
 
 
 class VerificacaoModeloView(View):
@@ -1154,70 +1140,55 @@ class VerificacaoDocumentoView(View):
 
 
 class DocumentoView(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, request, IDDocumento=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            DocumentoRetr = Documento.objects.filter(id=IDDocumento)[0]
-            DocumentoFrm = DocumentoForm(instance=DocumentoRetr)
-            DocumentoFrm.getData(DocumentoRetr.Atividade.id, IDDocumento, context["UserA1"])
-            context["DocumentoForm"] = DocumentoFrm;
-            AtividadeSelecionada = DocumentoRetr.Atividade;
-            context["IDAtividade"] = AtividadeSelecionada;
-            context["IDDocumento"] = IDDocumento;
-            FormComentarios = ComentariosForm()
-            context["FormComentarios"] = FormComentarios;
-            return render(request, 'civil/Atividades/Documento.html', context)
-        return redirect('/logout')
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        DocumentoRetr = Documento.objects.filter(id=IDDocumento)[0]
+        DocumentoFrm = DocumentoForm(instance=DocumentoRetr)
+        DocumentoFrm.getData(DocumentoRetr.Atividade.id, IDDocumento, context["UserA1"])
+        context["DocumentoForm"] = DocumentoFrm;
+        AtividadeSelecionada = DocumentoRetr.Atividade;
+        context["IDAtividade"] = AtividadeSelecionada;
+        context["IDDocumento"] = IDDocumento;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        return render(request, 'civil/Atividades/Documento.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request, IDDocumento=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            if (request.POST.get('IDDocumento') and request.POST.get('IDStatus') and request.POST.get(
-                    'IDPessoa') and request.POST.get('DataOp')):
-                IDDocumento = request.POST.get('IDDocumento')
-                IDStatus = request.POST.get('IDStatus')
-                NomePessoa = request.POST.get('IDPessoa')
-                Data = request.POST.get('DataOp')
-                DocumentoRetr = Documento.objects.filter(id=IDDocumento)[0]
-                stat = StatusDocumento.objects.filter(id=IDStatus)[0]
-                DocumentoRetr.Status = stat;
-                # DocumentoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                if (stat.NomeStatus == "Concluído"):
-                    DocumentoRetr.DataConclusao = Data
-                    DocumentoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                elif (stat.NomeStatus == "Não Iniciado"):
-                    DocumentoRetr.DataNaoIniciado = Data
-                    DocumentoRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    DocumentoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Em Andamento"):
-                    DocumentoRetr.DataEmAndamento = Data
-                    DocumentoRetr.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    DocumentoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Em Revisão"):
-                    DocumentoRetr.DataEmRevisao = Data
-                    DocumentoRetr.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    DocumentoRetr.DataConclusao = None
-                else:
-                    DocumentoRetr.DataConclusao = None
-                DocumentoRetr.save()
-            form = DocumentoForm(request.POST or None)
-            print(form.is_valid())
-            if (form.is_valid()):
-                if (isinstance(form.cleaned_data['ArquivoPDF'], TemporaryUploadedFile) == False):
-                    if (request.FILES):
+        if (request.POST.get('IDDocumento') and request.POST.get('IDStatus') and request.POST.get(
+                'IDPessoa') and request.POST.get('DataOp')):
+            IDDocumento = request.POST.get('IDDocumento')
+            IDStatus = request.POST.get('IDStatus')
+            NomePessoa = request.POST.get('IDPessoa')
+            Data = request.POST.get('DataOp')
+            DocumentoRetr = Documento.objects.filter(id=IDDocumento)[0]
+            stat = StatusDocumento.objects.filter(id=IDStatus)[0]
+            DocumentoRetr.Status = stat;
+            # DocumentoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            if (stat.NomeStatus == "Concluído"):
+                DocumentoRetr.DataConclusao = Data
+                DocumentoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            elif (stat.NomeStatus == "Não Iniciado"):
+                DocumentoRetr.DataNaoIniciado = Data
+                DocumentoRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                DocumentoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Em Andamento"):
+                DocumentoRetr.DataEmAndamento = Data
+                DocumentoRetr.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                DocumentoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Em Revisão"):
+                DocumentoRetr.DataEmRevisao = Data
+                DocumentoRetr.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                DocumentoRetr.DataConclusao = None
+            else:
+                DocumentoRetr.DataConclusao = None
+            DocumentoRetr.save()
 
-                        file_in_memory = request.FILES['ArquivoPDF']
-                        DocumentoRetr = Documento.objects.filter(id=IDDocumento)[0]
-                        if (DocumentoRetr.PDFDocumento):
-                            DocumentoRetr.PDFDocumento.delete()
-                        DocumentoRetr.PDFDocumento = file_in_memory
-                        DocumentoRetr.NomeArquivo = file_in_memory.name
-                        DocumentoRetr.save();
 
-            return redirect('Documento', IDDocumento=IDDocumento)
-        return redirect('/logout')
+        return redirect('Documento', IDDocumento=IDDocumento)
+
 
 
 def EditarAtividade(request, ID=None):
@@ -1335,22 +1306,19 @@ class GerenciarLVEVerificacao(View):
             return HttpResponse(json.dumps(response_data), content_type="application/json")
 
 class LVEs(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, requests):
-        user_info = verify_usert(requests)
-        if user_info:
-            context = PermissoesUser(user_info)
-            return render(requests, 'civil/LVEs.html', context)
-        return redirect('/')
+        context = {}
+        return render(requests, 'civil/LVEs.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, requests):
-        user_info = verify_usert(requests)
-        if user_info and requests.is_ajax():
+        if requests.is_ajax():
             Itens = json.loads(requests.POST.get('Itens'))
             IDAtualizar = requests.POST.get('IDAtualizar')
             ItemLVEVerificacao.objects.filter(LVEVerificacao=IDAtualizar).delete()
             LVEVerificacaoSelecionada = LVEVerificacao.objects.filter(id=IDAtualizar)[0]
             for LVE in Itens:
-                print(LVE)
                 ItemAdd = ItemLVEVerificacao(Nome=LVE["Nome"], Grupo=LVE["Grupo"],
                                              LVEVerificacao=LVEVerificacaoSelecionada, PesoItem=LVE["Peso"],
                                              Selecao=LVE["Selecao"])
@@ -1362,16 +1330,14 @@ class LVEs(View):
 
 
 class PreenchimentoLVEView(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, requests):
-        user_info = verify_usert(requests)
-        if user_info:
-            context = PermissoesUser(user_info)
-            return render(requests, 'civil/LVEs.html', context)
-        return redirect('/')
+        context = {}
+        return render(requests, 'civil/LVEs.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, requests):
-        user_info = verify_usert(requests)
-        if user_info and requests.is_ajax():
+        if requests.is_ajax():
             if (requests.POST.get('Cadastrar')):
                 IDLve = requests.POST.get('IDLve')
                 IDPessoa = requests.POST.get('IDPessoa')

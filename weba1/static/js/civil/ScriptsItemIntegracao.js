@@ -62,7 +62,7 @@ $("#loaderSalvarIntegracao").show()
 
         $.ajax({
             type: 'POST',
-            url: "/ItemIntegracao/"+$("#IDItemIntegracao").html()+"/",
+            url: "/app/civil/ItemIntegracao/"+$("#IDItemIntegracao").html()+"/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -124,7 +124,7 @@ function CarregarArquivosIntegracao()
 {
     var Arquivos = [];
          var request = $.ajax({
-      url: "/RetornaArquivosIntegracao/",
+      url: "/app/civil/RetornaArquivosIntegracao/",
       method: "GET",
       data: { IDIntegracao: $("#IDIntegracao").html()}
     });
@@ -228,7 +228,7 @@ function CarregarArquivosIntegracao()
 function PegarAreasIntegracao()
 {
      var request = $.ajax({
-      url: "/RetornaAreasIntegracao/",
+      url: "/app/civil/RetornaAreasIntegracao/",
       method: "GET",
       data: { }
     });
@@ -247,7 +247,7 @@ function PegarAreasIntegracao()
 function PegarStatusIntegracao()
 {
      var request = $.ajax({
-      url: "/RetornaStatusIntegracao/",
+      url: "/app/civil/RetornaStatusIntegracao/",
       method: "GET",
       data: { }
     });
@@ -266,7 +266,7 @@ function PegarStatusIntegracao()
 function PegarUsuarios()
 {
      var request = $.ajax({
-      url: "/RetornarUsuariosLista/",
+      url: "/app/civil/RetornarUsuariosLista/",
       method: "GET",
       data: { }
     });
