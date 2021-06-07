@@ -206,7 +206,8 @@ function CarregarArquivosEtapa()
                        var Data = (date.getDate()) + "/" + (date.getMonth()+1) + "/" + date.getFullYear();
                         var NomeArquivo = Arquivos[i].Arquivo.split(/(\\|\/)/g).pop();
 
-                    var BotaoDownload = `<a href="${Arquivos[i].Arquivo}"  target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
+                                          var Path = "ArquivosAtividades" + Arquivos[i].Arquivo.split("ArquivosAtividades")[1];
+                    var BotaoDownload = `<a href="/app/civil/Download/${Path}" download target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
                         class="subscribe btn btn-warning  rounded-pill shadow-sm flex-item" id="download">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                          class="bi bi-download" viewBox="0 0 16 16">
@@ -820,7 +821,7 @@ $('input:file').change(
 function AjustarOSPorID(){
 IDOS = $("#AtividadeOS").val();
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornaOSPorID/?id='+IDOS, true);
+    request.open('GET', '/app/civil/RetornaOSPorID/?id='+IDOS, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {

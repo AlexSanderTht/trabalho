@@ -70,7 +70,7 @@ function EnviarArquivo()
 
         $.ajax({
             type: 'POST',
-            /app/civil: "/civil/app/UploadArquivo/",
+            url: "/app/civil/UploadArquivo/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -120,7 +120,7 @@ function RetornaUsuariosECarregarJanelaArquivos(){
 
       Usuarios = [];
          var request = $.ajax({
-      /app/civil: "/civil/app/RetornarUsuarios/",
+      url: "/app/civil/RetornarUsuarios/",
       method: "GET",
       data: { }
     });
@@ -153,7 +153,7 @@ function ExcluirArquivoConfirmado()
         fd.append("Excluir", true)
     $.ajax({
             type: 'POST',
-            /app/civil: "/civil/app/UploadArquivo/",
+            url: "/app/civil/UploadArquivo/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -181,7 +181,7 @@ function CarregarArquivosEtapa()
 {
     var Arquivos = [];
          var request = $.ajax({
-      /app/civil: "/civil/app/RetornaArquivosAtividade/",
+      url: "/app/civil/RetornaArquivosAtividade/",
       method: "GET",
       data: { IDAtividade: $("#IDAtiv").html(), Etapa: NomeEtapa}
     });
@@ -217,7 +217,8 @@ function CarregarArquivosEtapa()
                        var Data = (date.getDate()) + "/" + (date.getMonth()+1) + "/" + date.getFullYear();
                         var NomeArquivo = Arquivos[i].Arquivo.split(/(\\|\/)/g).pop();
 
-                    var BotaoDownload = `<a href="${Arquivos[i].Arquivo}" target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
+                                           var Path = "ArquivosAtividades" + Arquivos[i].Arquivo.split("ArquivosAtividades")[1];
+                    var BotaoDownload = `<a href="/app/civil/Download/${Path}" download target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
                         class="subscribe btn btn-warning  rounded-pill shadow-sm flex-item" id="download">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                          class="bi bi-download" viewBox="0 0 16 16">
@@ -285,7 +286,7 @@ function SalvaPreenchimentoLVE(IDItemLVE, Funcao, valor)
 {
     //console.log("IDPreenchimentoLVE: " + ItemLVE.ID + " Valor: " + ItemLVE.Valor)
       $.ajax({
-            /app/civil : "/civil/app/PreenchimentoLVEView/", // the endpoint
+            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { SalvarUnitario : true, IDPreenchimentoLVE : IDItemLVE, Funcao: Funcao, Valor: valor }, // data sent with the post request
 
@@ -559,7 +560,7 @@ function PreencherTabela(){
         var IDPreenchimento= $("#SelectDetalhesPreenchimento option:selected").data('IDSist')
 
             var request = $.ajax({
-              /app/civil: "/civil/app/RetornaPreenchimentosLVE/",
+              url: "/app/civil/RetornaPreenchimentosLVE/",
               method: "GET",
              data : { id : IDPreenchimento },
             });
@@ -607,7 +608,7 @@ $("#loaderVerificacao").show();
 
 var ID =  $("#SelectDetalhesPreenchimento").val();
   $.ajax({
-            /app/civil : "/civil/app/PreenchimentoLVEView/", // the endpoint
+            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { RemoverPreenchimento : true, IDPreenchimento : ID}, // data sent with the post request
 
@@ -635,7 +636,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
 
     var DataReturn = [];
     var request = $.ajax({
-      /app/civil: "/civil/app/RetornarLVEVerificacao/",
+      url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
       data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento' }
     });
@@ -663,7 +664,7 @@ function PreencherTiposLVE(Disciplina, TipoVerifica){
 
     var DataReturn = [];
     var request = $.ajax({
-      /app/civil: "/civil/app/RetornarLVEVerificacao/",
+      url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
       data: {Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento'  }
     });
@@ -704,7 +705,7 @@ function RetornaLVECorreta(idLVE)
 function PreencherSelectVerificacoes(){
     var DataReturn = [];
     var request = $.ajax({
-      /app/civil: "/civil/app/RetornaDetalhesPreenchimentoPorIDAtividade/",
+      url: "/app/civil/RetornaDetalhesPreenchimentoPorIDAtividade/",
       method: "GET",
       data: { id : IDAtividade, IDDocumento: $("#IDDocumento").html() }
     });
@@ -745,7 +746,7 @@ function CadastrarPreenchimento(){
         //IDVerificacao
 
         $.ajax({
-            /app/civil : "/civil/app/PreenchimentoLVEView/", // the endpoint
+            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
             type : "POST", // http method
             data : { Cadastrar : true, IDLve : IDLVeSelecionadaCad, IDPessoa: IDLVeSelecionadaCad, IDAtividade: IDAtividade, IDDocumento: $("#IDDocumento").html() }, // data sent with the post request
 
@@ -788,7 +789,7 @@ function CadastrarPreenchimento(){
 function AjustarOSPorID(){
 IDOS = $("#AtividadeOS").val();
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornaOSPorID/?id='+IDOS, true);
+    request.open('GET', '/app/civil/RetornaOSPorID/?id='+IDOS, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -808,7 +809,7 @@ var Comentarios = []
 
 
      $.ajax({
-        /app/civil : "/civil/app/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
+        url : "/app/civil/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
         type : "GET", // http method
         data : {  }, // data sent with the post request
 
@@ -896,7 +897,7 @@ var IDPree =  $("#SelectDetalhesPreenchimento").val();
     var IDVerificacao = $("#IDVerificacao").html();
 
       $.ajax({
-            /app/civil : "/civil/app/VerificacaoDocumento/"+IDVerificacao+"/", // the endpoint
+            url : "/app/civil/VerificacaoDocumento/"+IDVerificacao+"/", // the endpoint
             type : "POST", // http method
             data : { IDVerificacao : IDVerificacao, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data, IDPreenchimento: IDPree }, // data sent with the post request
 
@@ -938,7 +939,7 @@ $("#AvisoErroAtividades").html(HTML);
 
 function CriarComentarioForm() {
      $.ajax({
-        /app/civil : "/civil/app/CriarComentario/", // the endpoint
+        url : "/app/civil/CriarComentario/", // the endpoint
         type : "POST", // http method
         data : { Comentario : $('#observacao-comentario').val(), AtividadeID : $('#IDAtiv').html(), Origem: "Verificação Documento" }, // data sent with the post request
 
@@ -988,24 +989,24 @@ $(function() {
         // these HTTP methods do not require CSRF protection
         return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
     }
-    function sameOrigin(/app/civil) {
-        // test that a given /app/civil is a same-origin /app/civil
-        // /app/civil could be relative or scheme relative or absolute
+    function sameOrigin(url) {
+        // test that a given url is a same-origin URL
+        // url could be relative or scheme relative or absolute
         var host = document.location.host; // host + port
         var protocol = document.location.protocol;
         var sr_origin = '//' + host;
         var origin = protocol + sr_origin;
-        // Allow absolute or scheme relative /app/civils to same origin
-        return (/app/civil == origin || /app/civil.slice(0, origin.length + 1) == origin + '/') ||
-            (/app/civil == sr_origin || /app/civil.slice(0, sr_origin.length + 1) == sr_origin + '/') ||
-            // or any other /app/civil that isn't scheme relative or absolute i.e relative.
-            !(/^(\/\/|http:|https:).*/.test(/app/civil));
+        // Allow absolute or scheme relative URLs to same origin
+        return (url == origin || url.slice(0, origin.length + 1) == origin + '/') ||
+            (url == sr_origin || url.slice(0, sr_origin.length + 1) == sr_origin + '/') ||
+            // or any other URL that isn't scheme relative or absolute i.e relative.
+            !(/^(\/\/|http:|https:).*/.test(url));
     }
 
     $.ajaxSetup({
         beforeSend: function(xhr, settings) {
-            if (!csrfSafeMethod(settings.type) && sameOrigin(settings./app/civil)) {
-                // Send the token to same-origin, relative /app/civils only.
+            if (!csrfSafeMethod(settings.type) && sameOrigin(settings.url)) {
+                // Send the token to same-origin, relative URLs only.
                 // Send the token only if the method warrants CSRF protection
                 // Using the CSRFToken value acquired earlier
                 xhr.setRequestHeader("X-CSRFToken", csrftoken);

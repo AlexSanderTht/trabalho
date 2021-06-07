@@ -479,9 +479,7 @@ class Integracao(models.Model):
 
 
 
-def group_based_upload_to1(instance, filename):
-    folder = '//carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/'
-    return "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/{}/{}/{}".format(instance.Atividade.id, instance.EtapaArquivo, filename)
+
 
 def group_based_upload_to(instance, filename):
     return "ArquivosAtividades/{}/{}/{}".format(instance.Atividade.id, instance.EtapaArquivo, filename)
@@ -489,13 +487,14 @@ def group_based_upload_to(instance, filename):
 
 
 def ArquivoIntegracaoUpload(instance, filename):
-    return "/carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/{}/Integracoes/{}/{}".format(instance.Atividade.id, instance.Integracao.id, filename)
+    return "ArquivosAtividades/{}/Integracoes/{}/{}".format(instance.Atividade.id, instance.Integracao.id, filename)
 
 
 def AnexoItemIntegracaoUpload(instance, filename):
-    return "/carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/{}/Integracoes/Anexos/{}/{}/{}".format(instance.Atividade.id, instance.Integracao.id,instance.id,
+    return "ArquivosAtividades/{}/Integracoes/Anexos/{}/{}/{}".format(instance.Atividade.id, instance.Integracao.id,instance.id,
                                                                    filename)
-
+folder = "//carvalho/eng/APL/CIVIL/A1CIV/"
+fs = FileSystemStorage(location=folder)
 
 class ItemIntegracao(models.Model):
     id = models.AutoField(db_column='tb_itm_int_id', primary_key=True)
@@ -506,15 +505,14 @@ class ItemIntegracao(models.Model):
     ObservacaoIntegrador = models.TextField(db_column='tb_itm_int_obs_int', blank=True, null=True)
     DataPreenchimento = models.DateField(db_column='tb_itm_int_dt_pree', blank=True, null=True)
     StatusIntegracao = models.ForeignKey(StatusIntegracao, models.DO_NOTHING, db_column='tb_itm_int_stt_int', blank=True, null=True)
-    AnexoComentario = models.FileField(upload_to=AnexoItemIntegracaoUpload, db_column='tb_itm_int_anx', blank=True, null=True)
+    AnexoComentario = models.FileField(upload_to=AnexoItemIntegracaoUpload, storage=fs, db_column='tb_itm_int_anx', blank=True, null=True)
     DataPrazoIntegracao = models.DateField(db_column='tb_itm_int_dt_prz_int', blank=True, null=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_itm_int_id_os', blank=True, null=True)
     class Meta:
         managed = True
         db_table = 'tb_item_integracao'
 
-folder = "//carvalho/eng/APL/CIVIL/A1CIV/"
-fs = FileSystemStorage(location=folder)
+
 class Arquivos(models.Model):
     id = models.AutoField(db_column='tb_arq_id', primary_key=True)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='tb_arq_id_atv', blank=True, null=True)
@@ -533,7 +531,7 @@ class ArquivosIntegracao(models.Model):
     Integracao = models.ForeignKey(Integracao, models.DO_NOTHING, db_column='tb_arq_int_id_int', blank=True, null=True)
     DescricaoArquivo = models.TextField(db_column='tb_arq_int_desc_arq', blank=True, null=True)
     Responsavel = models.CharField(db_column='tb_arq_int_resp', blank=True, null=True, max_length=100)
-    Arquivo = models.FileField(upload_to=ArquivoIntegracaoUpload, db_column='tb_arq_int_arquivo', blank=True, null=True)
+    Arquivo = models.FileField(upload_to=ArquivoIntegracaoUpload, storage=fs, db_column='tb_arq_int_arquivo', blank=True, null=True)
     DataUpload = models.DateField(db_column='tb_arq_int_dt_up', blank=True, null=True)
     class Meta:
         managed = True

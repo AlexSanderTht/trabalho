@@ -2,9 +2,9 @@
 
 {% load static %}
 
-{%block 'titulo'%}Minhas Atividades{%endblock%}
+{%block head%}<title>Minhas Atividades</title>{%endblock%}
 
-{%block 'conteudo' %}
+{%block main %}
 <style>
 
 
@@ -168,8 +168,10 @@
 
 
 
-<script src="{% static 'js/scriptsgb/ScriptsMinhasAtividades.js' %}"></script>
-<link rel="stylesheet" href="{% static 'css/jquery.dataTables.min.css' %}"/>
+<script src="{% static 'js/civil/ScriptsMinhasAtividades.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
+<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 
 
 

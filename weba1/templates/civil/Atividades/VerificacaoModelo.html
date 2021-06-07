@@ -2,9 +2,9 @@
 
 {% load static %}
 
-{%block 'titulo'%}Verificação Modelo{%endblock%}
+{%block head%}<title>Verificação Modelo</title>{%endblock%}
 
-{%block 'conteudo' %}
+{%block main %}
     <style>
 
 
@@ -56,7 +56,9 @@
     }
 
     </style>
-        {% if Usuario and IDAtividade%}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVAtividades %}
 
 
     <p hidden id="IDAtiv">{{ IDAtividade.id }}</p>
@@ -68,7 +70,7 @@
 <h1><center>Verificação de Modelo</center></h1>
  <div style="display: grid; grid-template-rows: 1fr;  grid-template-columns: 1fr 1fr 1fr 1fr; grid-gap: 5px;">
     <button type="button" style="color: #343a40; margin: 10px 10px;" class="subscribe btn btn-outline-warning  rounded-pill shadow-sm"
-            onclick="window.location='/DetalhesAtividade/{{ IDAtividade.id }}'"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-square-fill" viewBox="0 0 16 16">
+            onclick="window.location='/app/civil/DetalhesAtividade/{{ IDAtividade.id }}'"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-square-fill" viewBox="0 0 16 16">
   <path d="M16 14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12zm-4.5-6.5H5.707l2.147-2.146a.5.5 0 1 0-.708-.708l-3 3a.5.5 0 0 0 0 .708l3 3a.5.5 0 0 0 .708-.708L5.707 8.5H11.5a.5.5 0 0 0 0-1z"/>
 </svg>
         <b>Voltar para Atividade</b>
@@ -509,7 +511,9 @@
         <h1> Acesso não permitido </h1>
         {% endif %}
 
-        <script src="{% static 'js/scriptsgb/ScriptsVerificacaoModelo.js' %}"></script>
-<link rel="stylesheet" href="{% static 'css/jquery.dataTables.min.css' %}"/>
+        <script src="{% static 'js/civil/ScriptsVerificacaoModelo.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
+<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 
 {%endblock%}

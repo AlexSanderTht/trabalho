@@ -3,9 +3,9 @@
 
 {% load static %}
 
-{%block 'titulo'%}Editar Atividade{%endblock%}
+{%block head %}<title> Editar Atividade</title>{%endblock%}
 
-{%block 'conteudo' %}
+{%block main %}
 <style>
 
 
@@ -18,7 +18,9 @@
     color: white;
 }
 </style>
- {% if Admin or PermissaoConf %}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVAtividades %}
 <h1> <center>Editar Atividade</center> </h1>
 <p hidden id="DataEstudo">{{form.DataEstudo.value|date:'Y-m-d' }}</p>
 <p hidden id="DataCalculo">{{form.DataCalculo.value|date:'Y-m-d' }}</p>
@@ -527,7 +529,9 @@
 
 
 
-<script src="{% static 'js/scriptsgb/EditarAtividades.js' %}"></script>
-
+<script src="{% static 'js/civil/EditarAtividades.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
+<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 
 {%endblock%}

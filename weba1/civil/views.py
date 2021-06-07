@@ -20,63 +20,6 @@ import os
 
 # Create your views here.
 
-def Logout(requests):
-    if requests.session.get('username'):
-        del requests.session['username']
-    if requests.session.get('password'):
-        del requests.session['password']
-    return redirect('/login')
-
-def homegeral(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
-        return render(requests, 'base.html', context)
-    return redirect('/')
-
-
-def GerenciarAcessos(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
-        return render(requests, 'civil/GerenciarAcessos.html', context)
-    return redirect('/')
-
-
-def GerenciarAcessosAdmin(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
-        context["Admins"] = UsuarioAdministrador.objects.all();
-        return render(requests, 'civil/GerenciarAcessosAdmin.html', context)
-    return redirect('/')
-
-
-def GerenciarAcessosCadastroAtividades(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
-        context["UsuariosCadastroAtividades"] = UsuarioCadastroAtividades.objects.all();
-        return render(requests, 'civil/GerenciarAcessoUserCadastroAtividades.html', context)
-    return redirect('/')
-
-
-def GerenciarAcessosRelatorios(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
-        context["UsuariosAcessoRelatorios"] = UsuarioRelatorios.objects.all();
-        return render(requests, 'civil/GerenciarAcessoUserRelatorios.html', context)
-    return redirect('/')
-
-
-def GerenciarAcessosUserAtividades(requests):
-    user_info = verify_usert(requests)
-    if user_info:
-        context = PermissoesUser(user_info)
-        context["Usuarios"] = Usuario.objects.all();
-        return render(requests, 'civil/GerenciarUsuariosAtividades.html', context)
-    return redirect('/')
 
 class ListaAtividades(View):
     @verify_user(tool='A1CIVAtividades')
@@ -85,151 +28,6 @@ class ListaAtividades(View):
         context["OSs"] = OrdemServico.objects.all();
         return render(requests, 'civil/ListaDeAtividades.html', context)
 
-
-
-def ApagarUsuarioAdmin(request, IDUSR=None):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
-        IDUSR = IDUSR[1:]
-        if ("Admin" in context and context["Admin"] == 1 and IDUSR):
-            UsuarioAdministrador.objects.filter(id=IDUSR).delete()
-        if ("Admin" in context):
-            return redirect('GerenciarAcessosAdmin')
-
-    return redirect('/logout')
-
-
-def ApagarUsuarioAcessoRelatorios(request, IDUSR=None):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
-        IDUSR = IDUSR[1:]
-        if ("Admin" in context and context["Admin"] == 1 and IDUSR):
-            UsuarioRelatorios.objects.filter(id=IDUSR).delete()
-
-        if ("Admin" in context):
-            return redirect('GerenciarAcessosRelatorios')
-
-    return redirect('/logout')
-
-
-def ApagarUsuarioCadastroAtividades(request, IDUSR=None):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
-        IDUSR = IDUSR[1:]
-        if ("Admin" in context and context["Admin"] == 1 and IDUSR):
-            UsuarioCadastroAtividades.objects.filter(id=IDUSR).delete()
-        if ("Admin" in context):
-            return redirect('GerenciarAcessosCadastroAtividades')
-
-    return redirect('/logout')
-
-
-def ApagarUsuario(request, IDUSR=None):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
-        IDUSR = IDUSR[1:]
-        if ("Admin" in context or "PermissaoConf" in context and IDUSR):
-            Usuario.objects.filter(id=IDUSR).delete()
-        if ("Admin" in context or "PermissaoConf" in context):
-            return redirect('GerenciarAcessosUserAtividades')
-
-    return redirect('/logout')
-
-
-def AdicionarUsuario(request):
-    user_info = verify_usert(request)
-    form = AdicionarUsuarioForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if ("Admin" in context or "PermissaoConf" in context):
-            if (request.method == 'POST'):
-                if (form.is_valid()):
-                    UsuarioAdm = Usuario()
-                    UsuarioAdm.Nome = form.cleaned_data['Nome']
-                    UsuarioAdm.UsuarioLoginA1 = form.cleaned_data['Usuario']
-                    UsuarioAdm.save()
-                    return redirect('GerenciarAcessosUserAtividades')
-                else:
-                    context['form'] = form
-                    return render(request, 'civil/AdicionarUsuarioAtividades.html', context)
-            else:
-                form = AdicionarUsuarioForm()
-                context['form'] = form;
-                return render(request, 'civil/AdicionarUsuarioAtividades.html', context)
-    return redirect('/logout')
-
-
-def AdicionarUsuarioAdmin(request):
-    user_info = verify_usert(request)
-    form = AdicionarUsuarioForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if ("Admin" in context and context["Admin"] == 1):
-            if (request.method == 'POST'):
-                if (form.is_valid()):
-                    UsuarioAdm = UsuarioAdministrador()
-                    UsuarioAdm.Nome = form.cleaned_data['Nome']
-                    UsuarioAdm.UsuarioLoginA1 = form.cleaned_data['Usuario']
-                    UsuarioAdm.save()
-                    return redirect('GerenciarAcessosAdmin')
-                else:
-                    context['form'] = form
-                    return render(request, 'civil/AdicionarUsuarioAdmin.html', context)
-            else:
-                form = AdicionarUsuarioForm()
-                context['form'] = form;
-                return render(request, 'civil/AdicionarUsuarioAdmin.html', context)
-    return redirect('/logout')
-
-
-def AdicionarUsuarioRelatorios(request):
-    user_info = verify_usert(request)
-    form = AdicionarUsuarioForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if ("Admin" in context and context["Admin"] == 1):
-            if (request.method == 'POST'):
-                if (form.is_valid()):
-                    UsuarioAdm = UsuarioRelatorios()
-                    UsuarioAdm.Nome = form.cleaned_data['Nome']
-                    UsuarioAdm.UsuarioLoginA1 = form.cleaned_data['Usuario']
-                    UsuarioAdm.save()
-                    return redirect('GerenciarAcessosRelatorios')
-                else:
-                    context['form'] = form
-                    return render(request, 'civil/AdicionarUsuarioAcessoRelatorios.html', context)
-            else:
-                form = AdicionarUsuarioForm()
-                context['form'] = form;
-                return render(request, 'civil/AdicionarUsuarioAcessoRelatorios.html', context)
-    return redirect('/logout')
-
-
-def AdicionarUsuarioCadastroAtividades(request):
-    user_info = verify_usert(request)
-    form = AdicionarUsuarioForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if ("Admin" in context and context["Admin"] == 1):
-            if (request.method == 'POST'):
-                if (form.is_valid()):
-                    Usuario = UsuarioCadastroAtividades()
-                    Usuario.Nome = form.cleaned_data['Nome']
-                    Usuario.UsuarioLoginA1 = form.cleaned_data['Usuario']
-                    Usuario.save()
-                    return redirect('GerenciarAcessosCadastroAtividades')
-                else:
-                    context['form'] = form
-                    return render(request, 'civil/AdicionarUsuarioCadastroAtividades.html', context)
-            else:
-                form = AdicionarUsuarioForm()
-                context['form'] = form
-                return render(request, 'civil/AdicionarUsuarioCadastroAtividades.html', context)
-    return redirect('/logout')
 
 class GerenciarOrdensDeServico(View):
     @verify_user(tool='A1CIVGerenciamento')
@@ -893,251 +691,241 @@ class ModeloView(View):
 
 
 class VerificacaoModeloView(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, request, Funcao=None, IDVerificacao=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
-            VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
-            VerificacaoFrm = VerificacaoForm(instance=VerificacaoRetr)
-            VerificacaoFrm.getData(VerificacaoRetr.Atividade.id, IDVerificacao, context["UserA1"])
-            context["VerificacaoForm"] = VerificacaoFrm;
-            AtividadeSelecionada = VerificacaoRetr.Atividade;
-            context["IDAtividade"] = AtividadeSelecionada;
-            context["IDVerificacao"] = IDVerificacao;
-            context["IDModelo"] = VerificacaoRetr.Modelo.id;
-            FormComentarios = ComentariosForm()
-            context["FormComentarios"] = FormComentarios;
-            if (Funcao == "Correcao"):
-                return render(request, 'civil/Atividades/CorrecaoModelo.html', context)
-            if (Funcao == "VerificacaoCorrecao"):
-                return render(request, 'civil/Atividades/VerificacaoCorrecaoModelo.html', context)
-            else:
-                return render(request, 'civil/Atividades/VerificacaoModelo.html', context)
-        return redirect('/logout')
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
+        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
+        VerificacaoFrm = VerificacaoForm(instance=VerificacaoRetr)
+        VerificacaoFrm.getData(VerificacaoRetr.Atividade.id, IDVerificacao, context["UserA1"])
+        context["VerificacaoForm"] = VerificacaoFrm;
+        AtividadeSelecionada = VerificacaoRetr.Atividade;
+        context["IDAtividade"] = AtividadeSelecionada;
+        context["IDVerificacao"] = IDVerificacao;
+        context["IDModelo"] = VerificacaoRetr.Modelo.id;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        if (Funcao == "Correcao"):
+            return render(request, 'civil/Atividades/CorrecaoModelo.html', context)
+        if (Funcao == "VerificacaoCorrecao"):
+            return render(request, 'civil/Atividades/VerificacaoCorrecaoModelo.html', context)
+        else:
+            return render(request, 'civil/Atividades/VerificacaoModelo.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request, Correcao=None, IDVerificacao=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            if (request.POST.get('IDVerificacao') and request.POST.get('IDStatus') and request.POST.get(
-                    'IDPessoa') and request.POST.get('DataOp')):
-                IDVerificacao = request.POST.get('IDVerificacao')
-                IDPreenchimento = request.POST.get('IDPreenchimento')
-                DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                IDStatus = request.POST.get('IDStatus')
-                NomePessoa = request.POST.get('IDPessoa')
-                Data = request.POST.get('DataOp')
-                VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
-                stat = StatusVerificacao.objects.filter(id=IDStatus)[0]
-                VerificacaoRetr.Status = stat;
-                # VerificacaoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                if (stat.NomeStatus == "Correção Aprovada"):
-                    VerificacaoRetr.DataConclusao = Data
-                    VerificacaoRetr.DataCorrecaoAprovada = Data
-                    VerificacaoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.ResponsavelCorrecaoAprovada = Usuario.objects.filter(Nome=NomePessoa)[
-                        0].UsuarioLoginA1
-                elif (stat.NomeStatus == "Correção Reprovada"):
-                    VerificacaoRetr.DataCorrecaoReprovada = Data
-                    VerificacaoRetr.ResponsavelCorrecaoReprovada = Usuario.objects.filter(Nome=NomePessoa)[
-                        0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Não Iniciada"):
-                    VerificacaoRetr.DataNaoIniciado = Data
-                    VerificacaoRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Verificado"):
-                    VerificacaoRetr.DataVerificado = Data
-                    VerificacaoRetr.ResponsavelVerificado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Corrigido"):
-                    VerificacaoRetr.DataCorrigido = Data
-                    VerificacaoRetr.ResponsavelCorrigido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                else:
-                    VerificacaoRetr.DataConclusao = None
+        if (request.POST.get('IDVerificacao') and request.POST.get('IDStatus') and request.POST.get(
+                'IDPessoa') and request.POST.get('DataOp')):
+            IDVerificacao = request.POST.get('IDVerificacao')
+            IDPreenchimento = request.POST.get('IDPreenchimento')
+            DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+            IDStatus = request.POST.get('IDStatus')
+            NomePessoa = request.POST.get('IDPessoa')
+            Data = request.POST.get('DataOp')
+            VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
+            stat = StatusVerificacao.objects.filter(id=IDStatus)[0]
+            VerificacaoRetr.Status = stat;
+            # VerificacaoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            if (stat.NomeStatus == "Correção Aprovada"):
+                VerificacaoRetr.DataConclusao = Data
+                VerificacaoRetr.DataCorrecaoAprovada = Data
+                VerificacaoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.ResponsavelCorrecaoAprovada = Usuario.objects.filter(Nome=NomePessoa)[
+                    0].UsuarioLoginA1
+            elif (stat.NomeStatus == "Correção Reprovada"):
+                VerificacaoRetr.DataCorrecaoReprovada = Data
+                VerificacaoRetr.ResponsavelCorrecaoReprovada = Usuario.objects.filter(Nome=NomePessoa)[
+                    0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Não Iniciada"):
+                VerificacaoRetr.DataNaoIniciado = Data
+                VerificacaoRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Verificado"):
+                VerificacaoRetr.DataVerificado = Data
+                VerificacaoRetr.ResponsavelVerificado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Corrigido"):
+                VerificacaoRetr.DataCorrigido = Data
+                VerificacaoRetr.ResponsavelCorrigido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            else:
+                VerificacaoRetr.DataConclusao = None
 
-                if (stat.NomeStatus == "Verificado"):
-                    DetPreenchimento.DataVerificacao = Data;
+            if (stat.NomeStatus == "Verificado"):
+                DetPreenchimento.DataVerificacao = Data;
 
-                if (stat.NomeStatus == "Corrigido"):
-                    DetPreenchimento.DataCorrecao = Data;
+            if (stat.NomeStatus == "Corrigido"):
+                DetPreenchimento.DataCorrecao = Data;
 
-                if (stat.NomeStatus == "Correção Reprovada"):
-                    DetPreenchimento.DataCorrecaoVerificacao = Data;
-                DetPreenchimento.save();
-                VerificacaoRetr.save()
-            form = VerificacaoForm(request.POST or None)
-            if (form.is_valid()):
-                if request.method == 'POST' and 'ArquivoPDF' in request.FILES:
-                    if (request.FILES):
-                        IDPreenchimento = request.POST.get('IDPreenchimento')
-                        file_in_memory = request.FILES['ArquivoPDF']
-                        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
-                        DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                        if (DetPreenchimento.PDFVerificacao):
-                            DetPreenchimento.PDFVerificacao.delete()
-                        DetPreenchimento.PDFVerificacao = file_in_memory
-                        DetPreenchimento.NomeArquivo = file_in_memory.name
-                        VerificacaoRetr.save();
-                        DetPreenchimento.save();
-                        # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
-                if request.method == 'POST' and 'ArquivoPDFCorrecao' in request.FILES:
-                    if (request.FILES):
-                        IDPreenchimento = request.POST.get('IDPreenchimento')
-                        file_in_memory = request.FILES['ArquivoPDFCorrecao']
-                        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
-                        DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                        if (DetPreenchimento.PDFCorrecao):
-                            DetPreenchimento.PDFCorrecao.delete()
-                        DetPreenchimento.PDFCorrecao = file_in_memory
-                        DetPreenchimento.NomeArquivoCorrecao = file_in_memory.name
-                        VerificacaoRetr.save();
-                        DetPreenchimento.save();
-                        # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
+            if (stat.NomeStatus == "Correção Reprovada"):
+                DetPreenchimento.DataCorrecaoVerificacao = Data;
+            DetPreenchimento.save();
+            VerificacaoRetr.save()
+        form = VerificacaoForm(request.POST or None)
+        if (form.is_valid()):
+            if request.method == 'POST' and 'ArquivoPDF' in request.FILES:
+                if (request.FILES):
+                    IDPreenchimento = request.POST.get('IDPreenchimento')
+                    file_in_memory = request.FILES['ArquivoPDF']
+                    VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
+                    DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+                    if (DetPreenchimento.PDFVerificacao):
+                        DetPreenchimento.PDFVerificacao.delete()
+                    DetPreenchimento.PDFVerificacao = file_in_memory
+                    DetPreenchimento.NomeArquivo = file_in_memory.name
+                    VerificacaoRetr.save();
+                    DetPreenchimento.save();
+                    # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
+            if request.method == 'POST' and 'ArquivoPDFCorrecao' in request.FILES:
+                if (request.FILES):
+                    IDPreenchimento = request.POST.get('IDPreenchimento')
+                    file_in_memory = request.FILES['ArquivoPDFCorrecao']
+                    VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
+                    DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+                    if (DetPreenchimento.PDFCorrecao):
+                        DetPreenchimento.PDFCorrecao.delete()
+                    DetPreenchimento.PDFCorrecao = file_in_memory
+                    DetPreenchimento.NomeArquivoCorrecao = file_in_memory.name
+                    VerificacaoRetr.save();
+                    DetPreenchimento.save();
+                    # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
 
-                if request.method == 'POST' and 'ArquivoPDFCorrecaoVerificacao' in request.FILES:
-                    if (request.FILES):
-                        IDPreenchimento = request.POST.get('IDPreenchimento')
-                        file_in_memory = request.FILES['ArquivoPDFCorrecaoVerificacao']
-                        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
-                        DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                        if (DetPreenchimento.PDFVerificacaoDaCorrecao):
-                            DetPreenchimento.PDFVerificacaoDaCorrecao.delete()
-                        DetPreenchimento.PDFVerificacaoDaCorrecao = file_in_memory
-                        DetPreenchimento.NomeArquivoVerificacaoCorrecao = file_in_memory.name
-                        VerificacaoRetr.save();
-                        DetPreenchimento.save();
-                        # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
+            if request.method == 'POST' and 'ArquivoPDFCorrecaoVerificacao' in request.FILES:
+                if (request.FILES):
+                    IDPreenchimento = request.POST.get('IDPreenchimento')
+                    file_in_memory = request.FILES['ArquivoPDFCorrecaoVerificacao']
+                    VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
+                    DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+                    if (DetPreenchimento.PDFVerificacaoDaCorrecao):
+                        DetPreenchimento.PDFVerificacaoDaCorrecao.delete()
+                    DetPreenchimento.PDFVerificacaoDaCorrecao = file_in_memory
+                    DetPreenchimento.NomeArquivoVerificacaoCorrecao = file_in_memory.name
+                    VerificacaoRetr.save();
+                    DetPreenchimento.save();
+                    # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
 
-            return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
-        return redirect('/logout')
-
+        return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
 
 class VerificacaoDocumentoView(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, request, Funcao=None, IDVerificacao=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
-            VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
-            VerificacaoFrm = VerificacaoForm(instance=VerificacaoRetr)
-            VerificacaoFrm.getData(VerificacaoRetr.Atividade.id, IDVerificacao, context["UserA1"])
-            context["VerificacaoForm"] = VerificacaoFrm;
-            AtividadeSelecionada = VerificacaoRetr.Atividade;
-            context["IDAtividade"] = AtividadeSelecionada;
-            context["IDVerificacao"] = IDVerificacao;
-            context["IDDocumento"] = VerificacaoRetr.Documento.id;
-            FormComentarios = ComentariosForm()
-            context["FormComentarios"] = FormComentarios;
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
+        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
+        VerificacaoFrm = VerificacaoForm(instance=VerificacaoRetr)
+        VerificacaoFrm.getData(VerificacaoRetr.Atividade.id, IDVerificacao, context["UserA1"])
+        context["VerificacaoForm"] = VerificacaoFrm;
+        AtividadeSelecionada = VerificacaoRetr.Atividade;
+        context["IDAtividade"] = AtividadeSelecionada;
+        context["IDVerificacao"] = IDVerificacao;
+        context["IDDocumento"] = VerificacaoRetr.Documento.id;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
 
-            if (Funcao == "Correcao"):
-                return render(request, 'civil/Atividades/CorrecaoDocumento.html', context)
-            if (Funcao == "VerificacaoCorrecao"):
-                return render(request, 'civil/Atividades/VerificacaoCorrecaoDocumento.html', context)
-            else:
-                return render(request, 'civil/Atividades/VerificacaoDocumento.html', context)
-        return redirect('/logout')
+        if (Funcao == "Correcao"):
+            return render(request, 'civil/Atividades/CorrecaoDocumento.html', context)
+        if (Funcao == "VerificacaoCorrecao"):
+            return render(request, 'civil/Atividades/VerificacaoCorrecaoDocumento.html', context)
+        else:
+            return render(request, 'civil/Atividades/VerificacaoDocumento.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request, Correcao=None, IDVerificacao=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            if (request.POST.get('IDVerificacao') and request.POST.get('IDStatus') and request.POST.get(
-                    'IDPessoa') and request.POST.get('DataOp')):
-                IDVerificacao = request.POST.get('IDVerificacao')
-                # IDPreenchimento = request.POST.get('IDPreenchimento')
-                # DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                IDStatus = request.POST.get('IDStatus')
-                NomePessoa = request.POST.get('IDPessoa')
-                Data = request.POST.get('DataOp')
-                VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
-                stat = StatusVerificacao.objects.filter(id=IDStatus)[0]
-                VerificacaoRetr.Status = stat;
-                # VerificacaoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                if (stat.NomeStatus == "Correção Aprovada"):
-                    VerificacaoRetr.DataConclusao = Data
-                    VerificacaoRetr.DataCorrecaoAprovada = Data
-                    VerificacaoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.ResponsavelCorrecaoAprovada = Usuario.objects.filter(Nome=NomePessoa)[
-                        0].UsuarioLoginA1
-                elif (stat.NomeStatus == "Correção Reprovada"):
-                    VerificacaoRetr.DataCorrecaoReprovada = Data
-                    VerificacaoRetr.ResponsavelCorrecaoReprovada = Usuario.objects.filter(Nome=NomePessoa)[
-                        0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Não Iniciada"):
-                    VerificacaoRetr.DataNaoIniciado = Data
-                    VerificacaoRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Verificado"):
-                    VerificacaoRetr.DataVerificado = Data
-                    VerificacaoRetr.ResponsavelVerificado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                elif (stat.NomeStatus == "Corrigido"):
-                    VerificacaoRetr.DataCorrigido = Data
-                    VerificacaoRetr.ResponsavelCorrigido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    VerificacaoRetr.DataConclusao = None
-                else:
-                    VerificacaoRetr.DataConclusao = None
+        if (request.POST.get('IDVerificacao') and request.POST.get('IDStatus') and request.POST.get(
+                'IDPessoa') and request.POST.get('DataOp')):
+            IDVerificacao = request.POST.get('IDVerificacao')
+            # IDPreenchimento = request.POST.get('IDPreenchimento')
+            # DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+            IDStatus = request.POST.get('IDStatus')
+            NomePessoa = request.POST.get('IDPessoa')
+            Data = request.POST.get('DataOp')
+            VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
+            stat = StatusVerificacao.objects.filter(id=IDStatus)[0]
+            VerificacaoRetr.Status = stat;
+            # VerificacaoRetr.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            if (stat.NomeStatus == "Correção Aprovada"):
+                VerificacaoRetr.DataConclusao = Data
+                VerificacaoRetr.DataCorrecaoAprovada = Data
+                VerificacaoRetr.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.ResponsavelCorrecaoAprovada = Usuario.objects.filter(Nome=NomePessoa)[
+                    0].UsuarioLoginA1
+            elif (stat.NomeStatus == "Correção Reprovada"):
+                VerificacaoRetr.DataCorrecaoReprovada = Data
+                VerificacaoRetr.ResponsavelCorrecaoReprovada = Usuario.objects.filter(Nome=NomePessoa)[
+                    0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Não Iniciada"):
+                VerificacaoRetr.DataNaoIniciado = Data
+                VerificacaoRetr.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Verificado"):
+                VerificacaoRetr.DataVerificado = Data
+                VerificacaoRetr.ResponsavelVerificado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            elif (stat.NomeStatus == "Corrigido"):
+                VerificacaoRetr.DataCorrigido = Data
+                VerificacaoRetr.ResponsavelCorrigido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                VerificacaoRetr.DataConclusao = None
+            else:
+                VerificacaoRetr.DataConclusao = None
 
-                # if (stat.NomeStatus == "Verificado"):
-                # DetPreenchimento.DataVerificacao = Data;
+            # if (stat.NomeStatus == "Verificado"):
+            # DetPreenchimento.DataVerificacao = Data;
 
-                # if (stat.NomeStatus == "Corrigido"):
-                # DetPreenchimento.DataCorrecao = Data;
+            # if (stat.NomeStatus == "Corrigido"):
+            # DetPreenchimento.DataCorrecao = Data;
 
-                # if (stat.NomeStatus == "Correção Reprovada"):
-                # DetPreenchimento.DataCorrecaoVerificacao = Data;
-                # DetPreenchimento.save();
-                VerificacaoRetr.save()
-            form = VerificacaoForm(request.POST or None)
-            if (form.is_valid()):
-                if request.method == 'POST' and 'ArquivoPDF' in request.FILES:
-                    if (request.FILES):
-                        IDPreenchimento = request.POST.get('IDPreenchimento')
-                        file_in_memory = request.FILES['ArquivoPDF']
-                        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
-                        DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                        if (DetPreenchimento.PDFVerificacao):
-                            DetPreenchimento.PDFVerificacao.delete()
-                        DetPreenchimento.PDFVerificacao = file_in_memory
-                        DetPreenchimento.NomeArquivo = file_in_memory.name
-                        VerificacaoRetr.save();
-                        DetPreenchimento.save();
-                        # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
-                if request.method == 'POST' and 'ArquivoPDFCorrecao' in request.FILES:
-                    if (request.FILES):
-                        IDPreenchimento = request.POST.get('IDPreenchimento')
-                        file_in_memory = request.FILES['ArquivoPDFCorrecao']
-                        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
-                        DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                        if (DetPreenchimento.PDFCorrecao):
-                            DetPreenchimento.PDFCorrecao.delete()
-                        DetPreenchimento.PDFCorrecao = file_in_memory
-                        DetPreenchimento.NomeArquivoCorrecao = file_in_memory.name
-                        VerificacaoRetr.save();
-                        DetPreenchimento.save();
-                        # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
+            # if (stat.NomeStatus == "Correção Reprovada"):
+            # DetPreenchimento.DataCorrecaoVerificacao = Data;
+            # DetPreenchimento.save();
+            VerificacaoRetr.save()
+        form = VerificacaoForm(request.POST or None)
+        if (form.is_valid()):
+            if request.method == 'POST' and 'ArquivoPDF' in request.FILES:
+                if (request.FILES):
+                    IDPreenchimento = request.POST.get('IDPreenchimento')
+                    file_in_memory = request.FILES['ArquivoPDF']
+                    VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
+                    DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+                    if (DetPreenchimento.PDFVerificacao):
+                        DetPreenchimento.PDFVerificacao.delete()
+                    DetPreenchimento.PDFVerificacao = file_in_memory
+                    DetPreenchimento.NomeArquivo = file_in_memory.name
+                    VerificacaoRetr.save();
+                    DetPreenchimento.save();
+                    # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
+            if request.method == 'POST' and 'ArquivoPDFCorrecao' in request.FILES:
+                if (request.FILES):
+                    IDPreenchimento = request.POST.get('IDPreenchimento')
+                    file_in_memory = request.FILES['ArquivoPDFCorrecao']
+                    VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
+                    DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+                    if (DetPreenchimento.PDFCorrecao):
+                        DetPreenchimento.PDFCorrecao.delete()
+                    DetPreenchimento.PDFCorrecao = file_in_memory
+                    DetPreenchimento.NomeArquivoCorrecao = file_in_memory.name
+                    VerificacaoRetr.save();
+                    DetPreenchimento.save();
+                    # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
 
-                if request.method == 'POST' and 'ArquivoPDFCorrecaoVerificacao' in request.FILES:
-                    if (request.FILES):
-                        IDPreenchimento = request.POST.get('IDPreenchimento')
-                        file_in_memory = request.FILES['ArquivoPDFCorrecaoVerificacao']
-                        VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
-                        DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
-                        if (DetPreenchimento.PDFVerificacaoDaCorrecao):
-                            DetPreenchimento.PDFVerificacaoDaCorrecao.delete()
-                        DetPreenchimento.PDFVerificacaoDaCorrecao = file_in_memory
-                        DetPreenchimento.NomeArquivoVerificacaoCorrecao = file_in_memory.name
-                        VerificacaoRetr.save();
-                        DetPreenchimento.save();
-                        # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
+            if request.method == 'POST' and 'ArquivoPDFCorrecaoVerificacao' in request.FILES:
+                if (request.FILES):
+                    IDPreenchimento = request.POST.get('IDPreenchimento')
+                    file_in_memory = request.FILES['ArquivoPDFCorrecaoVerificacao']
+                    VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao).first()
+                    DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+                    if (DetPreenchimento.PDFVerificacaoDaCorrecao):
+                        DetPreenchimento.PDFVerificacaoDaCorrecao.delete()
+                    DetPreenchimento.PDFVerificacaoDaCorrecao = file_in_memory
+                    DetPreenchimento.NomeArquivoVerificacaoCorrecao = file_in_memory.name
+                    VerificacaoRetr.save();
+                    DetPreenchimento.save();
+                    # return redirect('VerificacaoModelo', IDVerificacao=IDVerificacao)
 
-            return redirect('VerificacaoDocumento', IDVerificacao=IDVerificacao)
-        return redirect('/logout')
-
+        return redirect('VerificacaoDocumento', IDVerificacao=IDVerificacao)
 
 class DocumentoView(View):
     @verify_user(tool='A1CIVAtividades')
@@ -1190,60 +978,58 @@ class DocumentoView(View):
         return redirect('Documento', IDDocumento=IDDocumento)
 
 
+class EditarAtividade(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request, ID=None):
+        form = CadastroAtividadeForm(request.POST or None)
+        if form.is_valid():
+            Ativd = Atividade.objects.filter(id=ID)[0]
+            Ativd.OS = form.cleaned_data['OS']
+            Ativd.Disciplina = form.cleaned_data['Disciplina']
+            Ativd.Status = form.cleaned_data['Status']
+            Ativd.Finalidade = form.cleaned_data['Finalidade']
+            Ativd.Descricao = form.cleaned_data['Descricao']
+            Ativd.CodigoDocumento = form.cleaned_data['CodigoDocumento']
+            Ativd.Revisao = form.cleaned_data['Revisao']
+            Ativd.QtdDesenhos = form.cleaned_data['QtdDesenhos']
+            Ativd.Tag = form.cleaned_data['Tag']
+            Ativd.ComentarioCliente = form.cleaned_data['ComentarioCliente']
+            Ativd.StatusPDMSEngVolumetrica = form.cleaned_data['StatusPDMSEngVolumetrica']
+            Ativd.AreaCorrespondente = form.cleaned_data['AreaCorrespondente']
+            Ativd.TipoDocumento = form.cleaned_data['TipoDocumento']
+            if (form.cleaned_data['DataPrazoEmissao']):
+                Ativd.DataPrazoEmissao = form.cleaned_data['DataPrazoEmissao']
+            Ativd.ResponsavelEmissao = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEmissaoFrm'])[
+                0].UsuarioLoginA1
+            Ativd.save()
 
-def EditarAtividade(request, ID=None):
-    user_info = verify_usert(request)
-    form = CadastroAtividadeForm(request.POST or None)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if (("Admin" in context) or ("PermissaoConf" in context)):
-            if (request.method == 'POST'):
-                if form.is_valid():
-                    print("valido")
-                    Ativd = Atividade.objects.filter(id=ID)[0]
-                    Ativd.OS = form.cleaned_data['OS']
-                    Ativd.Disciplina = form.cleaned_data['Disciplina']
-                    Ativd.Status = form.cleaned_data['Status']
-                    Ativd.Finalidade = form.cleaned_data['Finalidade']
-                    Ativd.Descricao = form.cleaned_data['Descricao']
-                    Ativd.CodigoDocumento = form.cleaned_data['CodigoDocumento']
-                    Ativd.Revisao = form.cleaned_data['Revisao']
-                    Ativd.QtdDesenhos = form.cleaned_data['QtdDesenhos']
-                    Ativd.Tag = form.cleaned_data['Tag']
-                    Ativd.ComentarioCliente = form.cleaned_data['ComentarioCliente']
-                    Ativd.StatusPDMSEngVolumetrica = form.cleaned_data['StatusPDMSEngVolumetrica']
-                    Ativd.AreaCorrespondente = form.cleaned_data['AreaCorrespondente']
-                    Ativd.TipoDocumento = form.cleaned_data['TipoDocumento']
-                    if (form.cleaned_data['DataPrazoEmissao']):
-                        Ativd.DataPrazoEmissao = form.cleaned_data['DataPrazoEmissao']
-                    Ativd.ResponsavelEmissao = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEmissaoFrm'])[
-                        0].UsuarioLoginA1
-                    Ativd.save()
+            DataEstudo = form.cleaned_data['DataEstudo']
+            DataCalculo = form.cleaned_data['DataCalculo']
+            DataModelagem = form.cleaned_data['DataModelagem']
+            DataDocumento = form.cleaned_data['DataDocumento']
+            DataIntegracao = form.cleaned_data['DataPrazoIntegracao']
 
-                    DataEstudo = form.cleaned_data['DataEstudo']
-                    DataCalculo = form.cleaned_data['DataCalculo']
-                    DataModelagem = form.cleaned_data['DataModelagem']
-                    DataDocumento = form.cleaned_data['DataDocumento']
-                    DataIntegracao = form.cleaned_data['DataPrazoIntegracao']
+            CriarEstudo(Ativd, DataEstudo, form)
+            CriarCalculo(Ativd, DataCalculo, form)
+            CriarModeloEVerificacao(Ativd, DataModelagem, form)
+            CriarDocumentoEVerificacao(Ativd, DataDocumento, form)
+            CriarIntegracao(Ativd, DataIntegracao, form)
+            return redirect('DetalhesAtividade', ID=ID)
+        else:
+            context = request.session['user_info']
+            # form = CadastroAtividadeForm(request.POST or None)
+            context['form'] = form
+            return render(request, 'civil/Atividades/EditarAtividade.html', context)
 
-                    CriarEstudo(Ativd, DataEstudo, form)
-                    CriarCalculo(Ativd, DataCalculo, form)
-                    CriarModeloEVerificacao(Ativd, DataModelagem, form)
-                    CriarDocumentoEVerificacao(Ativd, DataDocumento, form)
-                    CriarIntegracao(Ativd, DataIntegracao, form)
-                    return redirect('DetalhesAtividade', ID=ID)
-                else:
-                    print("não valido")
-                    # form = CadastroAtividadeForm(request.POST or None)
-                    context['form'] = form
-                    return render(request, 'civil/Atividades/EditarAtividade.html', context)
-            else:
-                AtividadeSelecionada = Atividade.objects.filter(id=ID)[0]
-                form = CadastroAtividadeForm(request.POST or None, instance=AtividadeSelecionada)
-                form.getDatas(ID)
-                context['form'] = form
-                return render(request, 'civil/Atividades/EditarAtividade.html', context)
-    return redirect('/logout')
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def get(self, request, ID=None):
+        AtividadeSelecionada = Atividade.objects.filter(id=ID)[0]
+        form = CadastroAtividadeForm(request.POST or None, instance=AtividadeSelecionada)
+        form.getDatas(ID)
+        context = request.session['user_info']
+        context['form'] = form
+        return render(request, 'civil/Atividades/EditarAtividade.html', context)
+
 
 
 class GerenciarLVEVerificacao(View):
@@ -1465,21 +1251,21 @@ class PreenchimentoLVEView(View):
 
 
 class IntegracaoView(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, request, ID=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            AtividadeSelecionada = Atividade.objects.filter(id=ID).first()
-            context["IDAtividade"] = AtividadeSelecionada;
-            IntegrForm = IntegracaoForm()
-            IntegrForm.getData(ID);
-            context["IntegracaoForm"] = IntegrForm
-            return render(request, 'civil/Atividades/Integracao.html', context)
-        return redirect('/logout')
+        context = request.session['user_info']
+        AtividadeSelecionada = Atividade.objects.filter(id=ID).first()
+        context["IDAtividade"] = AtividadeSelecionada;
+        IntegrForm = IntegracaoForm()
+        IntegrForm.getData(ID);
+        context["IntegracaoForm"] = IntegrForm
+        return render(request, 'civil/Atividades/Integracao.html', context)
 
+
+    @verify_user(tool='A1CIVAtividades')
     def post(self, requests, ID=None):
-        user_info = verify_usert(requests)
-        if user_info and requests.is_ajax():
+        context = requests.session['user_info']
+        if requests.is_ajax():
             if (requests.POST.get('Cadastrar')):
                 AtividadeReq = Atividade.objects.filter(id=ID).first()
                 IntegracaoNv = Integracao(Atividade=AtividadeReq, DataCadastro=date.today(), OS=AtividadeReq.OS)
@@ -1554,60 +1340,49 @@ class IntegracaoView(View):
 
 class ItemIntegracaoView(View):
     def get(self, request, IDItemIntegracao=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            ItemIntegrReq = ItemIntegracao.objects.filter(id=IDItemIntegracao).first()
-            ItensInteg = ItemIntegracao.objects.filter(Integracao=ItemIntegrReq.Integracao).exclude(id=IDItemIntegracao)
-            if (context["UserA1"] == ItemIntegrReq.Responsavel):
-                context["UsuarioIntegracaoCorreto"] = True;
-            AtividadeSelecionada = ItemIntegrReq.Atividade;
-            context["IDAtividade"] = AtividadeSelecionada;
-            context["IDItemIntegracao"] = IDItemIntegracao;
-            context["IDIntegracao"] = ItemIntegrReq.Integracao.id
-            context["ArquivoInt"] = ItemIntegrReq.AnexoComentario
-            if (ItensInteg.count() > 0):
-                context["OutrasDisciplinas"] = ItensInteg;
-            IntegrForm = ItemIntegracaoForm()
-            IntegrForm.getData(AtividadeSelecionada.id, IDItemIntegracao);
-            context["IntegracaoForm"] = IntegrForm
-            return render(request, 'civil/Atividades/ItemIntegracao.html', context)
-        return redirect('/logout')
+        context = request.session['user_info']
+        ItemIntegrReq = ItemIntegracao.objects.filter(id=IDItemIntegracao).first()
+        ItensInteg = ItemIntegracao.objects.filter(Integracao=ItemIntegrReq.Integracao).exclude(id=IDItemIntegracao)
+        if (context["UserA1"] == ItemIntegrReq.Responsavel):
+            context["UsuarioIntegracaoCorreto"] = True;
+        AtividadeSelecionada = ItemIntegrReq.Atividade;
+        context["IDAtividade"] = AtividadeSelecionada;
+        context["IDItemIntegracao"] = IDItemIntegracao;
+        context["IDIntegracao"] = ItemIntegrReq.Integracao.id
+        context["ArquivoInt"] = ItemIntegrReq.AnexoComentario
+        if (ItensInteg.count() > 0):
+            context["OutrasDisciplinas"] = ItensInteg;
+        IntegrForm = ItemIntegracaoForm()
+        IntegrForm.getData(AtividadeSelecionada.id, IDItemIntegracao);
+        context["IntegracaoForm"] = IntegrForm
+        return render(request, 'civil/Atividades/ItemIntegracao.html', context)
 
     def post(self, request, IDItemIntegracao=None):
-        user_info = verify_usert(request)
-        if user_info and request.is_ajax():
-            if request.method == 'POST':
-                Observacao = request.POST.get('Observacao')
-                Status = request.POST.get('Status')
-                StatusReq = StatusIntegracao.objects.filter(id=Status).first()
-                ItemIntegrReq = ItemIntegracao.objects.filter(id=IDItemIntegracao).first()
-                if ('Arquivo' in request.FILES):
-                    file_in_memory = request.FILES['Arquivo']
-                    if (ItemIntegrReq.AnexoComentario):
-                        ItemIntegrReq.AnexoComentario.delete()
-                    ItemIntegrReq.AnexoComentario = file_in_memory
-                ItemIntegrReq.StatusIntegracao = StatusReq
-                ItemIntegrReq.ObservacaoIntegrador = Observacao;
-                ItemIntegrReq.DataPreenchimento = date.today();
-                ItemIntegrReq.save()
-                response_data = {}
-                response_data['result'] = 'Create post successful!'
-                response_data["Arquivo"] = ItemIntegrReq.AnexoComentario.name;
-                return HttpResponse(json.dumps(response_data), content_type="application/json")
-
+        if request.is_ajax():
+            Observacao = request.POST.get('Observacao')
+            Status = request.POST.get('Status')
+            StatusReq = StatusIntegracao.objects.filter(id=Status).first()
+            ItemIntegrReq = ItemIntegracao.objects.filter(id=IDItemIntegracao).first()
+            if ('Arquivo' in request.FILES):
+                file_in_memory = request.FILES['Arquivo']
+                if (ItemIntegrReq.AnexoComentario):
+                    ItemIntegrReq.AnexoComentario.delete()
+                ItemIntegrReq.AnexoComentario = file_in_memory
+            ItemIntegrReq.StatusIntegracao = StatusReq
+            ItemIntegrReq.ObservacaoIntegrador = Observacao;
+            ItemIntegrReq.DataPreenchimento = date.today();
+            ItemIntegrReq.save()
             response_data = {}
             response_data['result'] = 'Create post successful!'
+            response_data["Arquivo"] = ItemIntegrReq.AnexoComentario.name;
             return HttpResponse(json.dumps(response_data), content_type="application/json")
+
 
 
 class MinhasAtividadesView(View):
     def get(self, request):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            return render(request, 'civil/Atividades/MinhasAtividades.html', context)
-        return redirect('/logout')
+        context = request.session['user_info']
+        return render(request, 'civil/Atividades/MinhasAtividades.html', context)
 
 
 class UploadArquivoView(View):
@@ -1645,11 +1420,11 @@ class UploadArquivoView(View):
 
 
 class UploadArquivoIntegracaoView(View):
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request):
-        user_info = verify_usert(request)
-        if user_info and request.is_ajax():
-            context = PermissoesUser(user_info)
-            if request.method == 'POST' and 'Arquivo' in request.FILES:
+        if request.is_ajax():
+            context = request.session['user_info']
+            if 'Arquivo' in request.FILES:
                 if (request.FILES):
                     Descricao = request.POST.get('Descricao')
                     IDIntegracao = request.POST.get('IDIntegracao')
@@ -1667,7 +1442,7 @@ class UploadArquivoIntegracaoView(View):
                     response_data = {}
                     response_data['result'] = 'Create post successful!'
                     return HttpResponse(json.dumps(response_data), content_type="application/json")
-            elif request.method == 'POST' and request.POST.get('Excluir'):
+            elif request.POST.get('Excluir'):
                 IDArquivo = request.POST.get('IDArquivo')
                 ArquivoExcl = ArquivosIntegracao.objects.filter(id=IDArquivo).first()
                 if (ArquivoExcl.Arquivo):

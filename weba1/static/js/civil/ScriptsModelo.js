@@ -826,7 +826,7 @@ $('input:file').change(
 function AjustarOSPorID(){
 IDOS = $("#AtividadeOS").val();
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornaOSPorID/?id='+IDOS, true);
+    request.open('GET', '/app/civil/RetornaOSPorID/?id='+IDOS, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
