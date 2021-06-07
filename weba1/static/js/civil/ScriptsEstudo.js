@@ -17,7 +17,7 @@ function RetornaUsuariosECarregarJanelaArquivos(){
 
       Usuarios = [];
          var request = $.ajax({
-      url: "/RetornarUsuarios/",
+      url: "/app/civil/RetornarUsuarios/",
       method: "GET",
       data: { }
     });
@@ -50,7 +50,7 @@ function ExcluirArquivoConfirmado()
         fd.append("Excluir", true)
     $.ajax({
             type: 'POST',
-            url: "/UploadArquivo/",
+            url: "/app/civil/UploadArquivo/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -73,12 +73,12 @@ function ExcluirArquivoConfirmado()
         })
 
 }
-var NomeEtapa = "Conceito/Estudo";
+var NomeEtapa = "ConceitoEstudo";
 function CarregarArquivosEtapa()
 {
     var Arquivos = [];
          var request = $.ajax({
-      url: "/RetornaArquivosAtividade/",
+      url: "/app/civil/RetornaArquivosAtividade/",
       method: "GET",
       data: { IDAtividade: $("#IDAtiv").html(), Etapa: NomeEtapa}
     });
@@ -113,8 +113,8 @@ function CarregarArquivosEtapa()
                         date.setDate(date.getDate() + 1)
                        var Data = (date.getDate()) + "/" + (date.getMonth()+1) + "/" + date.getFullYear();
                         var NomeArquivo = Arquivos[i].Arquivo.split(/(\\|\/)/g).pop();
-
-                    var BotaoDownload = `<a href="${Arquivos[i].Arquivo}" target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
+                        var Path = "ArquivosAtividades" + Arquivos[i].Arquivo.split("ArquivosAtividades")[1];
+                    var BotaoDownload = `<a href="/app/civil/Download/${Path}" download target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
                         class="subscribe btn btn-warning  rounded-pill shadow-sm flex-item" id="download">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                          class="bi bi-download" viewBox="0 0 16 16">
@@ -220,7 +220,7 @@ var Comentarios = []
 
 
      $.ajax({
-        url : "/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
+        url : "/app/civil/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
         type : "GET", // http method
         data : {  }, // data sent with the post request
 
@@ -306,7 +306,7 @@ if(IDSelecionado != "---------")
     var StatusNovo = $("#Status").val();
     var IDEstudo = $("#IDEstudo").html();
       $.ajax({
-            url : "/Estudo/"+IDEstudo+"/", // the endpoint
+            url : "/app/civil/Estudo/"+IDEstudo+"/", // the endpoint
             type : "POST", // http method
             data : { IDEstudo : IDEstudo, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data}, // data sent with the post request
 
@@ -370,7 +370,7 @@ function EnviarArquivo()
 
         $.ajax({
             type: 'POST',
-            url: "/UploadArquivo/",
+            url: "/app/civil/UploadArquivo/",
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
@@ -428,7 +428,7 @@ $("#AvisoErroAtividades").html(HTML);
 
 function CriarComentarioForm() {
      $.ajax({
-        url : "/CriarComentario/", // the endpoint
+        url : "/app/civil/CriarComentario/", // the endpoint
         type : "POST", // http method
         data : { Comentario : $('#observacao-comentario').val(), AtividadeID : $('#IDAtiv').html(), Origem: "Estudo" }, // data sent with the post request
 

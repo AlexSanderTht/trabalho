@@ -194,8 +194,8 @@ function RetornarProgressoAtividade(Atividade){
         else CorProgresso = "bg-success" //Verde
 
         var HTML = `<div class="progress" style="margin-bottom: 0px">
-                      <div class="progress-bar progress-bar-striped progress-bar-animated ${CorProgresso}" role="progressbar" aria-valuenow="${ValorRetornar}" aria-valuemin="0" aria-valuemax="100" style="width: ${ValorRetornar}%"></div>
-                         <div class="progress-bar-title">${ValorRetornar}%</div>
+                      <div class="progress-bar progress-bar-striped progress-bar-animated ${CorProgresso}" role="progressbar" aria-valuenow="${ValorRetornar}" aria-valuemin="0" aria-valuemax="100" style="width: ${ValorRetornar}%;"></div>
+                         <div class="progress-bar-title" style="position: absolute; top: 50%; -ms-transform: translateY(-50%); transform: translateY(-50%);">${ValorRetornar}%</div>
                     </div>`;
         var Retornaveis = []
         Retornaveis.push(HTML);
@@ -211,7 +211,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 75) CorProgresso = "btn-info" //Verde musgo
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
-            var onclick = `onclick="window.location='/Estudo/${EstudoMaisAtual.id}'"`
+            var onclick = `onclick="window.location='/app/civil/Estudo/${EstudoMaisAtual.id}'"`
             HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Estudo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[E]</button>`
 
         }
@@ -225,7 +225,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 75) CorProgresso = "btn-info" //Verde musgo
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
-            var onclick = `onclick="window.location='/Calculo/${CalculoMaisAtual.id}'"`
+            var onclick = `onclick="window.location='/app/civil/Calculo/${CalculoMaisAtual.id}'"`
             HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Cálculo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[C]</button>`
 
         }
@@ -239,7 +239,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 75) CorProgresso = "btn-info" //Verde musgo
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
-            var onclick = `onclick="window.location='/Modelo/${ModeloMaisAtual.id}'"`
+            var onclick = `onclick="window.location='/app/civil/Modelo/${ModeloMaisAtual.id}'"`
             HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Modelo ${Progr}%\n${ProgStatus.Status}" ${onclick}>[M]</button>`
 
             var ProgrVerificacao = Math.round10(ProgStatus.ProgressoVerificacao * 100, -2);
@@ -249,7 +249,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(ProgrVerificacao < 75) CorProgressoVerificacao = "btn-info" //Verde musgo
             else if(ProgrVerificacao < 99.9) CorProgressoVerificacao = "btn-primary" //Azul
             else CorProgressoVerificacao = "btn-success" //Verde
-            var onclick = `onclick="window.location='/VerificacaoModelo/${ProgStatus.id}'"`
+            var onclick = `onclick="window.location='/app/civil/VerificacaoModelo/${ProgStatus.id}'"`
             HTML2 += `<button value="" class="btn ${CorProgressoVerificacao} btn-sm" style="padding: 2px; font-size:75%;" title="Verificação de Modelo ${ProgrVerificacao}%\n${ProgStatus.StatusVerificacao}" ${onclick}>[VM]</button>`
 
 
@@ -264,7 +264,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(Progr < 75) CorProgresso = "btn-info" //Verde musgo
             else if(Progr < 99.9) CorProgresso = "btn-primary" //Azul
             else CorProgresso = "btn-success" //Verde
-            var onclick = `onclick="window.location='/Documento/${DocumentoMaisAtual.id}'"`
+            var onclick = `onclick="window.location='/app/civil/Documento/${DocumentoMaisAtual.id}'"`
             HTML2 += `<button value="" class="btn ${CorProgresso} btn-sm" style="padding: 2px; font-size:75%;" title="Documento ${Progr}%\n${ProgStatus.Status}" ${onclick}>[D]</button>`
 
             var ProgrVerificacao = Math.round10(ProgStatus.ProgressoVerificacao * 100, -2);
@@ -274,7 +274,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(ProgrVerificacao < 75) CorProgressoVerificacao = "btn-info" //Verde musgo
             else if(ProgrVerificacao < 99.9) CorProgressoVerificacao = "btn-primary" //Azul
             else CorProgressoVerificacao = "btn-success" //Verde
-            var onclick = `onclick="window.location='/VerificacaoDocumento/${ProgStatus.id}'"`
+            var onclick = `onclick="window.location='/app/civil/VerificacaoDocumento/${ProgStatus.id}'"`
             HTML2 += `<button value="" class="btn ${CorProgressoVerificacao} btn-sm" style="padding: 2px; font-size:75%;" title="Verificação de Documento ${ProgrVerificacao}%\n${ProgStatus.StatusVerificacao}" ${onclick}>[VD]</button>`
 
 
@@ -287,7 +287,7 @@ function RetornarProgressoAtividade(Atividade){
             else if(ProgressoIntegracaoCEM < 99.9) CorProgressoIntegracao = "btn-primary" //Azul
             else CorProgressoIntegracao = "btn-success" //Verde
 
-        var onclick = `onclick="window.location='/Integracao/${Atividade.id}'"`
+        var onclick = `onclick="window.location='/app/civil/Integracao/${Atividade.id}'"`
         HTML2 += `<button value="" class="btn ${CorProgressoIntegracao} btn-sm" style="padding: 2px; font-size:75%;" title="Integração ${ProgressoIntegracaoCEM}% (${IntegracoesAtividadeAprovadas.length}/${ItensIntegracoes.length})\n" ${onclick}>[I]</button>`
         HTML2 += `<button value="" class="btn btn-warning btn-sm" style="padding: 2px; font-size:75%;" title="Emissão %\nAinda não implementado">[EM]</button>`
 

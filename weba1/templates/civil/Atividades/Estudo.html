@@ -1,10 +1,11 @@
 {%extends 'base.html'%}
 
 {% load static %}
+{% block head %}
+<title>Conceito/Estudo</title>
 
-{%block 'titulo'%}Conceito/Estudo{%endblock%}
-
-{%block 'conteudo' %}
+{% endblock %}
+{%block main %}
 <style>
 
 
@@ -57,7 +58,11 @@
 }
 
 </style>
-{% if Usuario and IDAtividade%}
+
+
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVAtividades %}
 
 
 <p hidden id="IDAtiv">{{ IDAtividade.id }}</p>
@@ -352,12 +357,14 @@
         </div>
     </form>
 </div>
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
+<script src="{% static 'js/civil/ScriptsEstudo.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 
 {% else %}
 <h1> Acesso não permitido </h1>
 {% endif %}
-<script src="{% static 'js/scriptsgb/ScriptsEstudo.js' %}"></script>
-<link rel="stylesheet" href="{% static 'css/jquery.dataTables.min.css' %}"/>
 
 
 

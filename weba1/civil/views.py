@@ -4,7 +4,7 @@ from django import forms
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, Http404
 from django.shortcuts import render, redirect
 from .models import *
 from .validarUser import *
@@ -792,57 +792,53 @@ def ApagarHold(request):
 
 
 class Estudo(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, request, IDEst=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            ConceitoEstudoRet = ConceitoEstudo.objects.filter(id=IDEst)[0]
-            ConcEstudoForm = ConceitoEstudoForm(instance=ConceitoEstudoRet)
-            ConcEstudoForm.getData(ConceitoEstudoRet.Atividade.id, IDEst, context["UserA1"])
-            context["ConceitoEstudoForm"] = ConcEstudoForm;
-            AtividadeSelecionada = ConceitoEstudoRet.Atividade;
-            context["IDAtividade"] = AtividadeSelecionada;
-            context["IDEstudo"] = IDEst;
-            FormComentarios = ComentariosForm()
-            context["FormComentarios"] = FormComentarios;
-            return render(request, 'civil/Atividades/Estudo.html', context)
-        return redirect('/logout')
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        ConceitoEstudoRet = ConceitoEstudo.objects.filter(id=IDEst)[0]
+        ConcEstudoForm = ConceitoEstudoForm(instance=ConceitoEstudoRet)
+        ConcEstudoForm.getData(ConceitoEstudoRet.Atividade.id, IDEst, context["UserA1"])
+        context["ConceitoEstudoForm"] = ConcEstudoForm;
+        AtividadeSelecionada = ConceitoEstudoRet.Atividade;
+        context["IDAtividade"] = AtividadeSelecionada;
+        context["IDEstudo"] = IDEst;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        return render(request, 'civil/Atividades/Estudo.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request, IDEst=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            if (request.POST.get('IDEstudo') and request.POST.get('IDStatus') and request.POST.get(
-                    'IDPessoa') and request.POST.get('DataOp')):
-                IDEstudo = request.POST.get('IDEstudo')
-                IDStatus = request.POST.get('IDStatus')
-                NomePessoa = request.POST.get('IDPessoa')
-                Data = request.POST.get('DataOp')
-                ConceitoEstudoRet = ConceitoEstudo.objects.filter(id=IDEstudo)[0]
-                stat = StatusConceitoEstudo.objects.filter(id=IDStatus)[0]
-                ConceitoEstudoRet.Status = stat;
-                # ConceitoEstudoRet.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                if (stat.NomeStatus == "Concluído"):
-                    ConceitoEstudoRet.DataConclusao = Data
-                    ConceitoEstudoRet.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                elif (stat.NomeStatus == "Não Iniciado"):
-                    ConceitoEstudoRet.DataNaoIniciado = Data
-                    ConceitoEstudoRet.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    ConceitoEstudoRet.DataConclusao = None
-                elif (stat.NomeStatus == "Em Andamento"):
-                    ConceitoEstudoRet.DataEmAndamento = Data
-                    ConceitoEstudoRet.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    ConceitoEstudoRet.DataConclusao = None
-                elif (stat.NomeStatus == "Em Revisão"):
-                    ConceitoEstudoRet.DataEmRevisao = Data
-                    ConceitoEstudoRet.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    ConceitoEstudoRet.DataConclusao = None
-                else:
-                    ConceitoEstudoRet.DataConclusao = None
-                ConceitoEstudoRet.save()
+        if (request.POST.get('IDEstudo') and request.POST.get('IDStatus') and request.POST.get(
+                'IDPessoa') and request.POST.get('DataOp')):
+            IDEstudo = request.POST.get('IDEstudo')
+            IDStatus = request.POST.get('IDStatus')
+            NomePessoa = request.POST.get('IDPessoa')
+            Data = request.POST.get('DataOp')
+            ConceitoEstudoRet = ConceitoEstudo.objects.filter(id=IDEstudo)[0]
+            stat = StatusConceitoEstudo.objects.filter(id=IDStatus)[0]
+            ConceitoEstudoRet.Status = stat;
+            if (stat.NomeStatus == "Concluído"):
+                ConceitoEstudoRet.DataConclusao = Data
+                ConceitoEstudoRet.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            elif (stat.NomeStatus == "Não Iniciado"):
+                ConceitoEstudoRet.DataNaoIniciado = Data
+                ConceitoEstudoRet.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                ConceitoEstudoRet.DataConclusao = None
+            elif (stat.NomeStatus == "Em Andamento"):
+                ConceitoEstudoRet.DataEmAndamento = Data
+                ConceitoEstudoRet.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                ConceitoEstudoRet.DataConclusao = None
+            elif (stat.NomeStatus == "Em Revisão"):
+                ConceitoEstudoRet.DataEmRevisao = Data
+                ConceitoEstudoRet.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                ConceitoEstudoRet.DataConclusao = None
+            else:
+                ConceitoEstudoRet.DataConclusao = None
+            ConceitoEstudoRet.save()
 
-            return redirect('Estudo', IDEst=IDEst)
-        return redirect('/logout')
+        return redirect('Estudo', IDEst=IDEst)
+
 
 
 class CalculoView(View):
@@ -1684,7 +1680,6 @@ class ItemIntegracaoView(View):
         user_info = verify_usert(request)
         if user_info and request.is_ajax():
             if request.method == 'POST':
-                print("A")
                 Observacao = request.POST.get('Observacao')
                 Status = request.POST.get('Status')
                 StatusReq = StatusIntegracao.objects.filter(id=Status).first()
@@ -1718,10 +1713,11 @@ class MinhasAtividadesView(View):
 
 
 class UploadArquivoView(View):
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request):
-        user_info = verify_usert(request)
-        if user_info and request.is_ajax():
-            context = PermissoesUser(user_info)
+        if request.is_ajax():
+            context = {}
+            context["UserA1"] = request.session['user_info']["username"];
             if request.method == 'POST' and 'Arquivo' in request.FILES:
                 if (request.FILES):
                     Descricao = request.POST.get('Descricao')
@@ -1732,7 +1728,7 @@ class UploadArquivoView(View):
                     ArquivoSalvar = Arquivos(EtapaArquivo=Etapa, DescricaoArquivo=Descricao,
                                              Responsavel=context["UserA1"], Atividade=AtividadeReq,
                                              DataUpload=date.today())
-                    ArquivoSalvar.save();
+                    ArquivoSalvar.save()
                     ArquivoSalvar.Arquivo = file_in_memory;
                     ArquivoSalvar.save();
 
@@ -1792,3 +1788,13 @@ class RelatoriosProgressoView(View):
         context["RelatoriosForm"] = RelatForm
         return render(requests, 'civil/Relatorios/Progresso.html', context)
 
+
+def download(request, base, id, etapa, arquivo):
+    folder = "//carvalho/eng/APL/CIVIL/A1CIV/"
+    file_path = os.path.join(folder, base, id, etapa, arquivo)
+    if os.path.exists(file_path):
+        with open(file_path, 'rb') as fh:
+            response = HttpResponse(fh.read(), content_type="application/octet-stream")
+            response['Content-Disposition'] = 'inline; filename=' + os.path.basename(file_path)
+            return response
+    raise Http404

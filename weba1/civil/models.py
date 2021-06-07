@@ -1,3 +1,4 @@
+from django.core.files.storage import FileSystemStorage
 from django.db import models
 from datetime import datetime
 from datetime import date
@@ -478,8 +479,14 @@ class Integracao(models.Model):
 
 
 
+def group_based_upload_to1(instance, filename):
+    folder = '//carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/'
+    return "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/{}/{}/{}".format(instance.Atividade.id, instance.EtapaArquivo, filename)
+
 def group_based_upload_to(instance, filename):
-    return "/carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/{}/{}/{}".format(instance.Atividade.id, instance.EtapaArquivo, filename)
+    return "ArquivosAtividades/{}/{}/{}".format(instance.Atividade.id, instance.EtapaArquivo, filename)
+
+
 
 def ArquivoIntegracaoUpload(instance, filename):
     return "/carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/{}/Integracoes/{}/{}".format(instance.Atividade.id, instance.Integracao.id, filename)
@@ -506,14 +513,15 @@ class ItemIntegracao(models.Model):
         managed = True
         db_table = 'tb_item_integracao'
 
-
+folder = "//carvalho/eng/APL/CIVIL/A1CIV/"
+fs = FileSystemStorage(location=folder)
 class Arquivos(models.Model):
     id = models.AutoField(db_column='tb_arq_id', primary_key=True)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='tb_arq_id_atv', blank=True, null=True)
     EtapaArquivo = models.CharField(db_column='tb_arq_etp_arq', blank=True, null=True, max_length=100)
     DescricaoArquivo = models.TextField(db_column='tb_arq_desc_arq', blank=True, null=True)
     Responsavel = models.CharField(db_column='tb_arq_resp', blank=True, null=True, max_length=100)
-    Arquivo = models.FileField(upload_to=group_based_upload_to, db_column='tb_arq_arquivo', blank=True, null=True)
+    Arquivo = models.FileField(upload_to=group_based_upload_to, storage=fs, db_column='tb_arq_arquivo', blank=True, null=True)
     DataUpload = models.DateField(db_column='tb_arq_dt_up', blank=True, null=True)
     class Meta:
         managed = True

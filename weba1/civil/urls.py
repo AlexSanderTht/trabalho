@@ -129,6 +129,7 @@ urlpatterns = [
          name='RetornaStatusIntegracao'),
     path('RelatoriosProgresso/', RelatoriosProgressoView.as_view(), name='RelatoriosProgresso'),
     path('RetornarUsuariosDaOS/<IDOS>/', RetornarUsuariosDaOS.as_view(), name='RetornarUsuariosDaOS'),
+    path('Download/<base>/<id>/<etapa>/<arquivo>/', download, name='Download'),
     path('', include(route.urls)),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

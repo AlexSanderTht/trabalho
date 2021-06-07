@@ -578,3 +578,11 @@ padding-top: 5px;
    background: #f58323;
    color: #343a40;
 }
+
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+    color: #fff;
+    background-color: #343a40;
+
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem !important;
+}
