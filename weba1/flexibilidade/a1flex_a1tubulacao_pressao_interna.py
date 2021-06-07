@@ -153,22 +153,29 @@ class Espessura:
                         sql2 = 'SELECT tb_b16_5_t_temp, tb_b16_5_t_pressao FROM db_espessura.tb_b16_5_tabelas where tb_b16_5_t_tabela = ? and tb_b16_5_t_classe = ?'
                         cursor.execute(sql2, tabela_flange[0][0], self.classe_pressao)
                         dados_flange_tabela = cursor.fetchall()
+
                         return dados_flange_tabela
 
-                    # Carrega todas as classes de pressão disponíveis no banco de dados.
-                    # Variáveis que serão usadas para separar os dados por classe de pressão.
-                    sql2 = 'SELECT distinct tb_b16_5_t_classe FROM db_espessura.tb_b16_5_tabelas'
-                    cursor.execute(sql2)
-                    classes_flange = cursor.fetchall()
+                    else:
+                        # Carrega todas as classes de pressão disponíveis no banco de dados.
+                        # Variáveis que serão usadas para separar os dados por classe de pressão.
 
-                    dados_flange_tabela = {}
-                    for classe in classes_flange:
                         # Carrega dados de pressão e temperatura do flange escolhido pelo usuário em um dicionário, cada chave é uma classe de pressão
-                        sql3 = 'SELECT tb_b16_5_t_temp, tb_b16_5_t_pressao FROM db_espessura.tb_b16_5_tabelas where tb_b16_5_t_tabela = ? and tb_b16_5_t_classe = ?'
-                        cursor.execute(sql3, tabela_flange[0][0], classe[0])
-                        dados_flange_tabela[classe[0]] = cursor.fetchall()
+                        sql2 = 'SELECT tb_b16_5_t_temp, tb_b16_5_t_pressao, tb_b16_5_t_classe FROM db_espessura.tb_b16_5_tabelas where tb_b16_5_t_tabela = ?'
+                        cursor.execute(sql2, tabela_flange[0][0])
+                        dados = cursor.fetchall()
 
-                    return dados_flange_tabela
+                        dados_flange_tabela = {}
+                        for dado in dados:
+                            # Percorre todos os dados retirados do banco de dados.
+                            if not dados_flange_tabela.get(dado[2]):
+                                # Verifica se a chave já existe no dicionário. Caso não exista, cria-se a chave.
+                                dados_flange_tabela[dado[2]] = [dado]
+                            else:
+                                # Alimenta o dicionário com os dados complementares para cada SCH
+                                dados_flange_tabela[dado[2]] += [dado]
+
+                        return dados_flange_tabela
                 else:
                     raise Exception('Noma de flange não encontrada no banco de dados')
 
@@ -182,7 +189,7 @@ class Espessura:
         # pelo usuário, esse método escolhe o flange de menor classe de pressão que satisfaça a pressão de trabalho na
         # temperatura fornecida (Caso o usuário não informe uma classe de pressão).
         # Em seguida, calcula a faixa de aplicação até a temperatura fornecida pelo usuário.
-        classe_escolhida = 0
+
         faixa_aplicacao_temperatura, faixa_aplicacao_pressao = [], []
 
         conn = self.conexao_banco()
@@ -203,7 +210,6 @@ class Espessura:
                                 f' de temperatura ou escolha outro material para o flange.')
 
             dados_ft_pressao = [p[1] for p in dados_flange_tabela]
-            pressao_flange = interp(self.temperatura, dados_ft_temp, dados_ft_pressao)
 
             # Cálculo da faixa de aplicação.
             if self.temperatura / 50 <= 10:
@@ -232,6 +238,7 @@ class Espessura:
                 # Interpolação dos dados usando a temperatura como referência.
                 # Antes de fazer a interpolação deve-se separar os dados retirados do banco de dados em listas.
                 # O banco de dados retorna uma lista de tuplas.
+                classe_escolhida = 0
                 dados_ft_temp = [t[0] for t in dados_flange_tabela[classe]]
 
                 if self.temperatura > dados_ft_temp[-1]:
@@ -446,9 +453,9 @@ class Espessura:
 
     @staticmethod
     def calc_pmta(espess_red, tensao_adm, coef_e, coef_w, diam_ext, coef_y):
-        p = (2 * espess_red * tensao_adm * coef_e * coef_w) / (diam_ext - 2 * espess_red * coef_y)
-        p = p * 10  # MPa para bar
-        return p
+        pressao = (2 * espess_red * tensao_adm * coef_e * coef_w) / (diam_ext - 2 * espess_red * coef_y)
+        pressao = pressao * 10  # MPa para bar
+        return pressao
 
     def calcula_pmta_tubo(self):
         self.converte_nps()
@@ -489,7 +496,7 @@ if __name__ == '__main__':
     """
     norma_dimen = 'ASME B36.10'
     norma_fl = 'ASME B16.5'
-    classe_p = '150'
+    classe_p = ''
     nps01 = '8'
     nps02 = '14'
     sch_ = ''
