@@ -171,12 +171,13 @@ async function CarregarMinhasAtividades(SemConcluidos)
             date1.setDate(date.getDate() + 1)
             DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
          }
-          HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+          HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/Estudo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-success btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Estudo">Estudo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/Estudo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-success btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Estudo">Estudo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Estudo/Conceito",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
     }
     for(var i = 0; i < Calculos.length; i++)
@@ -220,12 +221,13 @@ async function CarregarMinhasAtividades(SemConcluidos)
             date1.setDate(date.getDate() + 1)
             DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
          }
-         HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/Calculo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-warning btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Cálculo">Cálculo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/Calculo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-warning btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Cálculo">Cálculo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Cálculo",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
     }
     for(var i = 0; i < Modelos.length; i++)
@@ -269,12 +271,13 @@ async function CarregarMinhasAtividades(SemConcluidos)
             date1.setDate(date.getDate() + 1)
             DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
          }
-          HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+          HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/Modelo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-danger btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Modelo">Modelo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/Modelo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-danger btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Modelo">Modelo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Modelo",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
     }
     for(var i = 0; i < Documentos.length; i++)
@@ -318,12 +321,13 @@ async function CarregarMinhasAtividades(SemConcluidos)
             date1.setDate(date.getDate() + 1)
             DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
          }
-          HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+          HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/Documento/${OBJ.id}'" class="centerbtn shadow-sm btn btn-info btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Documento">Documento <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/Documento/${OBJ.id}'" class="centerbtn shadow-sm btn btn-info btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Documento">Documento <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Documento",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
     }
     for(var i = 0; i < Verificacoes.length; i++)
@@ -369,22 +373,24 @@ async function CarregarMinhasAtividades(SemConcluidos)
          }
          if(OBJ.Modelo)
          {
-          HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+          HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/VerificacaoModelo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-outline-danger btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Verificação de Modelo">Verificação Modelo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/VerificacaoModelo/${OBJ.id}'" class="centerbtn shadow-sm btn btn-outline-danger btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Verificação de Modelo">Verificação Modelo <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Verificação Modelo",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
         }
         else if(OBJ.Documento)
         {
-          HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+          HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/VerificacaoDocumento/${OBJ.id}'" class="centerbtn shadow-sm btn btn-outline-info btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Verificação de Documento">Verificação Documento <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/VerificacaoDocumento/${OBJ.id}'" class="centerbtn shadow-sm btn btn-outline-info btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Verificação de Documento">Verificação Documento <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Verificação Documento",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
         }
     }
@@ -425,12 +431,13 @@ async function CarregarMinhasAtividades(SemConcluidos)
             date1.setDate(date.getDate() + 1)
             DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
          }
-         HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/Integracao/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-secondary btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Integração">Integração <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/Integracao/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-secondary btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Integração">Integração <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Controle Integração",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
     }
     for(var i = 0; i < ItensIntegracao.length; i++)
@@ -482,12 +489,13 @@ async function CarregarMinhasAtividades(SemConcluidos)
             date1.setDate(date.getDate() + 1)
             DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
          }
-         HTMLBotao = `<button value="" onclick="window.location='/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${OBJ.Atividade}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
-         HTMLBotao += `<button value="" onclick="window.location='/ItemIntegracao/${OBJ.id}'" class="centerbtn shadow-sm btn btn-outline-dark btn-sm" style="padding: 2px; font-size:75%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Aprovação de Integração">Aprovação de Integração <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+         HTMLBotao += `<button value="" onclick="window.location='/app/civil/ItemIntegracao/${OBJ.id}'" class="centerbtn shadow-sm btn btn-outline-dark btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Aprovação de Integração">Aprovação de Integração <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
         </svg></button>`;
+        HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
         DataArquivos.push(["Aprovação de Integração",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
 
     }
@@ -729,7 +737,7 @@ function CarregarMinhasAtividadesasd()
                         var NomeArquivo = Atividades[i].Arquivo.split(/(\\|\/)/g).pop();
 
                                          var Path = "ArquivosAtividades" + Arquivos[i].Arquivo.split("ArquivosAtividades")[1];
-                    var BotaoDownload = `<a href="/app/civil/Download/${Path}" download target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
+                    var BotaoDownload = `<a href="/app/civil/Download/${Path}" download target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:100%"
                         class="subscribe btn btn-warning  rounded-pill shadow-sm flex-item" id="download">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                          class="bi bi-download" viewBox="0 0 16 16">
@@ -737,7 +745,7 @@ function CarregarMinhasAtividadesasd()
                         <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"></path>
                     </svg>
                 </button></a>`;
-                    var BotaoExcluir = `<button type="button" title="Excluir Arquivo" onclick="ExcluirArquivo(${Atividades[i].id})" style="height:32px; font-size:75%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important"
+                    var BotaoExcluir = `<button type="button" title="Excluir Arquivo" onclick="ExcluirArquivo(${Atividades[i].id})" style="height:32px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important"
                         class="subscribe btn btn-danger  rounded-pill shadow-sm flex-item" id="download">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-square" viewBox="0 0 16 16">
                       <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>

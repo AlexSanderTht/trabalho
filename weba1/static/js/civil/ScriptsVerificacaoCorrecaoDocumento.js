@@ -18,7 +18,8 @@ TiposLVE = await PreencherTiposLVEAs();
      $(':disabled').css({
         color:'#495057'
     });
-
+      PreencherSelectLVES();
+        PreencherSelectVerificacoes();
 });
 $('input:file').change(
     function(e){

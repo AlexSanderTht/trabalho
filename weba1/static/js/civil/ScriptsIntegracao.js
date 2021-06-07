@@ -172,7 +172,7 @@ function CarregarArquivosIntegracao()
                         var NomeArquivo = Arquivos[i].Arquivo.split(/(\\|\/)/g).pop();
 
                                           var Path = "ArquivosAtividades" + Arquivos[i].Arquivo.split("ArquivosAtividades")[1];
-                    var BotaoDownload = `<a href="/app/civil/Download/${Path}" download target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
+                    var BotaoDownload = `<a href="/app/civil/DownloadInt/${Path}" download target="_blank"><button type="button" title="Download ${NomeArquivo}" style="height:32px; font-size:75%"
                         class="subscribe btn btn-warning  rounded-pill shadow-sm flex-item" id="download">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                          class="bi bi-download" viewBox="0 0 16 16">
@@ -397,7 +397,7 @@ var table = document.getElementById("Tabela");
                                             if(row.cells[1].firstChild.value == json["IDS"][i].Area && row.cells[2].firstChild.value == json["IDS"][i].Responsavel)
                                             {
                                                 var CelulaLink = row.cells[4];
-                                                var HTMLLink = `<a href="/ItemIntegracao/${json["IDS"][i].ID}" style="width: 100%" class="btn btn-primary">Acessar</a>`
+                                                var HTMLLink = `<a href="/app/civil/ItemIntegracao/${json["IDS"][i].ID}" style="width: 100%" class="btn btn-primary">Acessar</a>`
                                                 CelulaLink.innerHTML = HTMLLink;
                                                 break;
                                             }
@@ -560,7 +560,7 @@ function PegarItensIntegracaoEPreencherTabela()
                     var HTMLSelectUsuarios = `<select class="custom-select">
                                     ${HTMLUsuarios}
                                   </select>`;
-                     var HTMLLink = `<a href="/ItemIntegracao/${Item.id}" style="width: 100%" class="btn btn-primary">Acessar</a>`
+                     var HTMLLink = `<a href="/app/civil/ItemIntegracao/${Item.id}" style="width: 100%" class="btn btn-primary">Acessar</a>`
                    cell1.innerHTML = Linha;
                    cell2.innerHTML = HTMLSelect;
                    cell3.innerHTML = HTMLSelectUsuarios;

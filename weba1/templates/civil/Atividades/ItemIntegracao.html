@@ -5,6 +5,7 @@
 {%block head%}<title>Aprovação Integração</title>{%endblock%}
 
 {%block main %}
+{% if Permissao %}
 <style>
 
 
@@ -217,9 +218,9 @@
 
                                 </div>
                                                     <div id="progress-box"></div>
-            <a id="DownloadA">
-                                  <button type="button" style="height:32px; font-size:75%; margin-left: 15px" id="BotaoDownload"
 
+            <a id="DownloadA">
+                         <button type="button" style="height:32px; font-size:75%; margin-left: 15px" id="BotaoDownload"
                         class="subscribe btn btn-warning  rounded-pill shadow-sm flex-item" id="download">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                          class="bi bi-download" viewBox="0 0 16 16">
@@ -286,5 +287,9 @@
 <script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 
 
+{% else %}
+<h1>Você não tem permissão</h1>
 
+</button>
+{% endif %}
 {%endblock%}

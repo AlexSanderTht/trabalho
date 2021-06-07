@@ -38,7 +38,7 @@ var StatusItensIntegracao= [];
 var ResultadoItensIntegracao = false;
 
 var DadosCalculo = [];
-
+Usuario = " ";
 $( document ).ready(function() {
 GetStatusEtapas();
 SelectOSChanged();

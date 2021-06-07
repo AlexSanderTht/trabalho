@@ -1081,7 +1081,6 @@ class GerenciarLVEVerificacao(View):
                 NovaAutoVer.save()
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
-                print("d")
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
@@ -1343,7 +1342,7 @@ class ItemIntegracaoView(View):
         context = request.session['user_info']
         ItemIntegrReq = ItemIntegracao.objects.filter(id=IDItemIntegracao).first()
         ItensInteg = ItemIntegracao.objects.filter(Integracao=ItemIntegrReq.Integracao).exclude(id=IDItemIntegracao)
-        if (context["UserA1"] == ItemIntegrReq.Responsavel):
+        if (context["username"] == ItemIntegrReq.Responsavel):
             context["UsuarioIntegracaoCorreto"] = True;
         AtividadeSelecionada = ItemIntegrReq.Atividade;
         context["IDAtividade"] = AtividadeSelecionada;
@@ -1355,6 +1354,8 @@ class ItemIntegracaoView(View):
         IntegrForm = ItemIntegracaoForm()
         IntegrForm.getData(AtividadeSelecionada.id, IDItemIntegracao);
         context["IntegracaoForm"] = IntegrForm
+        if(context["username"] == ItemIntegrReq.Responsavel or context["username"] == ItemIntegrReq.Integracao.Responsavel):
+            context["Permissao"] = "OK"
         return render(request, 'civil/Atividades/ItemIntegracao.html', context)
 
     def post(self, request, IDItemIntegracao=None):
@@ -1433,7 +1434,7 @@ class UploadArquivoIntegracaoView(View):
                     AtividadeReq = Atividade.objects.filter(id=IDAtividade).first()
                     file_in_memory = request.FILES['Arquivo']
                     ArquivoSalvar = ArquivosIntegracao(Integracao=IntegracaoReq, DescricaoArquivo=Descricao,
-                                                       Responsavel=context["UserA1"], Atividade=AtividadeReq,
+                                                       Responsavel=context["username"], Atividade=AtividadeReq,
                                                        DataUpload=date.today())
                     ArquivoSalvar.save();
                     ArquivoSalvar.Arquivo = file_in_memory;
@@ -1466,6 +1467,30 @@ class DownloadArquivosAtividades(View):
     def get(self, request, base, id, etapa, arquivo):
         Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/"
         Caminho = os.path.join(Pasta, base, id, etapa, arquivo)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+
+#http://127.0.0.1:8000/app/civil/DownloadInt/ArquivosAtividades/1/Integracoes/Anexos/1/1/04-tipos-dados-strings.html
+class DownloadArquivosIntegracao(View):
+    def get(self, request, base, id, inte,  etapa, arquivo):
+        Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/"
+        Caminho = os.path.join(Pasta, base, id, inte, etapa, arquivo)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+class DownloadAnexoIntegracao(View):
+    def get(self, request, base, id, inte, anex, etapa, idarq, arquivo):
+        Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/"
+        Caminho = os.path.join(Pasta, base, id, inte, anex, etapa, idarq, arquivo)
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(), content_type="application/octet-stream")

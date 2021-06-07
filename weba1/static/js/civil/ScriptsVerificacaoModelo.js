@@ -3,8 +3,9 @@ var OpcoesLVEs = [];
 var TiposLVE = [];
 var ItemsLVEVerificacao = [];
 var NomeEtapa = "Verificação de Modelo";
-$( document ).ready(async function() {
-TiposLVE = await PreencherTiposLVEAs();
+$( document ).ready( async function() {
+    TiposLVE = await PreencherTiposLVEAs();
+
         RetornaUsuariosECarregarJanelaArquivos();
 
 
@@ -18,7 +19,8 @@ TiposLVE = await PreencherTiposLVEAs();
      $(':disabled').css({
         color:'#495057'
     });
-
+      PreencherSelectLVES();
+        PreencherSelectVerificacoes();
 });
 var OpcoesLVEs = [];
 var TiposLVE = [];
@@ -680,7 +682,7 @@ async function PreencherTiposLVEAs(){
     });
 
    return request;
-   }
+ }
 function PreencherTiposLVE(Disciplina, TipoVerifica){
 
     var DataReturn = [];

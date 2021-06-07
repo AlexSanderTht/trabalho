@@ -315,7 +315,8 @@ $('#ApagarLVE').on('click', function(event){
              $('#AdicionarAutoVerificacao').modal('hide')
              BotaoEditarReadOnly(false);
               CheckSelections();
-             PreencherTabela();
+              $('#Tabela tr td').parents('tr').remove();
+                BotaoEditarReadOnly(false);
              $('#EditarVerificacao').modal('hide')
 
 
@@ -353,7 +354,8 @@ $('#EditarVerificacaoPost').on('submit', function(event){
              $('#AdicionarAutoVerificacao').modal('hide')
              BotaoEditarReadOnly(false);
               CheckSelections();
-           PreencherTabela();
+            $('#Tabela tr td').parents('tr').remove();
+                BotaoEditarReadOnly(false);
              $('#EditarVerificacao').modal('hide')
 
 
@@ -411,7 +413,8 @@ const csrf = document.getElementsByName("csrfmiddlewaretoken")
             $('#TituloAutoVerificacao').val('');
              $('#NumeroDocumentoAutoVerificacao').val('');
                CheckSelections();
-           PreencherTabela();
+            $('#Tabela tr td').parents('tr').remove();
+                BotaoEditarReadOnly(false);
              $('#AdicionarVerificacao').modal('hide')
 
 
