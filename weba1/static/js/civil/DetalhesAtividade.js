@@ -37,7 +37,7 @@ AjustarStatusPorID();
 async function RetornaStatusCalculo(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusCalculo/",
+      url: "/app/civil/RetornarStatusCalculo/",
       method: "GET",
       data: { }
     });
@@ -49,7 +49,7 @@ async function RetornaStatusCalculo(){
 async function RetornaStatusModelo(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusModelo/",
+      url: "/app/civil/RetornarStatusModelo/",
       method: "GET",
       data: { }
     });
@@ -62,7 +62,7 @@ async function RetornaStatusModelo(){
 async function RetornaStatusVerificacoes(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusVerificacoes/",
+      url: "/app/civil/RetornarStatusVerificacoes/",
       method: "GET",
       data: { }
     });
@@ -74,7 +74,7 @@ async function RetornaStatusVerificacoes(){
 async function RetornaStatusDocumento(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusDocumento/",
+      url: "/app/civil/RetornarStatusDocumento/",
       method: "GET",
       data: { }
     });
@@ -85,7 +85,7 @@ async function RetornaStatusDocumento(){
 async function RetornaStatusEstudos(){
  let request;
       request = await $.ajax({
-      url: "/RetornarStatusEstudo/",
+      url: "/app/civil/RetornarStatusEstudo/",
       method: "GET",
       data: { }
     });
@@ -116,7 +116,7 @@ $('#AdicionarHold').on('submit', function(event){
 
 function CriarHoldForm() {
      $.ajax({
-        url : "/CriarHold/", // the endpoint
+        url : "/app/civil/CriarHold/", // the endpoint
         type : "POST", // http method
         data : { TituloHold: $('#titulo-hold').val(), Comentarios : $('#comentario-hold').val(), AtividadeID : $('#IDAtiv').html() }, // data sent with the post request
 
@@ -139,7 +139,7 @@ function CriarHoldForm() {
 
 function CriarComentarioForm() {
      $.ajax({
-        url : "/CriarComentario/", // the endpoint
+        url : "/app/civil/CriarComentario/", // the endpoint
         type : "POST", // http method
         data : { Comentario : $('#observacao-comentario').val(), AtividadeID : $('#IDAtiv').html() }, // data sent with the post request
 
@@ -212,7 +212,7 @@ function JanelaEditarHold(IdHold){
 
 function ApagarHold(ID) {
      $.ajax({
-        url : "/ApagarHold/", // the endpoint
+        url : "/app/civil/ApagarHold/", // the endpoint
         type : "POST", // http method
         data : { ID : ID }, // data sent with the post request
 
@@ -237,7 +237,7 @@ function ApagarHold(ID) {
 
 function EditarHoldForm(NovoValorTitulo, NovoValorComentarios, NovoValorComentariosEmitidoComHold, NovoValorComentariosHoldResolvido, IDhold) {
      $.ajax({
-        url : "/EditarHold/", // the endpoint
+        url : "/app/civil/EditarHold/", // the endpoint
         type : "POST", // http method
         data : { TituloHold: NovoValorTitulo, IdHold : IDhold, Comentarios : NovoValorComentarios, ComentariosEmitidoComHold: NovoValorComentariosEmitidoComHold, ComentariosHoldResolvido: NovoValorComentariosHoldResolvido }, // data sent with the post request
 
@@ -261,7 +261,7 @@ function EditarHoldForm(NovoValorTitulo, NovoValorComentarios, NovoValorComentar
 };
 function CriarProjetoRefForm() {
      $.ajax({
-        url : "/CriarProjetoReferencia/", // the endpoint
+        url : "/app/civil/CriarProjetoReferencia/", // the endpoint
         type : "POST", // http method
         data : { Titulo : $('#titulo-referencia').val(), Descricao : $('#descricao-referencia').val(), AtividadeID : $('#IDAtiv').html() }, // data sent with the post request
 
@@ -285,7 +285,7 @@ function CriarProjetoRefForm() {
 function ApagarProjetoRefForm(ID) {
   document.getElementById("loader"+ID).style.display = "block";
      $.ajax({
-        url : "/ApagarProjetoReferencia/", // the endpoint
+        url : "/app/civil/ApagarProjetoReferencia/", // the endpoint
         type : "POST", // http method
         data : { ID : ID }, // data sent with the post request
 
@@ -308,7 +308,7 @@ function ApagarProjetoRefForm(ID) {
 function ApagarComentarioForm(ID) {
 
      $.ajax({
-        url : "/ApagarComentario/", // the endpoint
+        url : "/app/civil/ApagarComentario/", // the endpoint
         type : "POST", // http method
         data : { ID : ID }, // data sent with the post request
 
@@ -672,20 +672,20 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
 
          HTML += `
             <div class="input-group" >
-            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/Estudo/${EstudoMaisAtual.id}'">Acessar</button>
+            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/app/civil/Estudo/${EstudoMaisAtual.id}'">Acessar</button>
               <div class="input-group-prepend" >
                 <span style="height:34px; width: 200px" class="input-group-text" ><b>Estudo/Conceito:</b></span>
                  <span style="height:34px" class="input-group-text" >Responsável:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${NomePessoa}">
+              <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}" style="width: 300px">
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${Status}" style="width:5em">
+              <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${DataPrazo}">
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
@@ -770,20 +770,20 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
 
          HTML += `
             <div class="input-group" >
-            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/Calculo/${CalculoMaisAtual.id}'">Acessar</button>
+            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/app/civil/Calculo/${CalculoMaisAtual.id}'">Acessar</button>
               <div class="input-group-prepend" >
                 <span style="height:34px; width: 200px" class="input-group-text" ><b>Cálculo:</b></span>
                  <span style="height:34px" class="input-group-text" >Responsável:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${NomePessoa}">
+              <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}" style="width: 300px">
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${Status}" style="width:5em">
+            <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${DataPrazo}">
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
@@ -865,20 +865,20 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
 
         HTML += `
             <div class="input-group" >
-             <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/Modelo/${ModeloMaisAtual.id}'">Acessar</button>
+             <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/app/civil/Modelo/${ModeloMaisAtual.id}'">Acessar</button>
               <div class="input-group-prepend" >
                 <span style="height:34px; width: 200px" class="input-group-text" ><b>Modelo:</b></span>
                  <span style="height:34px" class="input-group-text" >Responsável:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${NomePessoa}">
+              <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}" style="width: 300px">
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${Status}" style="width:5em">
+            <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${DataPrazo}">
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
@@ -961,20 +961,20 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
 
         HTML += `
             <div class="input-group" >
-            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm"  onclick="window.location='/VerificacaoModelo/${VerificacaoModeloMaisAtual.id}'">Acessar</button>
+            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm"  onclick="window.location='/app/civil/VerificacaoModelo/${VerificacaoModeloMaisAtual.id}'">Acessar</button>
               <div class="input-group-prepend" >
                 <span style="height:34px; width: 200px" class="input-group-text" ><b>Verificação Modelo:</b></span>
                  <span style="height:34px" class="input-group-text" >Responsável:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${NomePessoa}">
+              <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}"  style="width: 300px">
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${Status}" style="width:5em">
+            <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${DataPrazo}">
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
@@ -1058,20 +1058,20 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
 
         HTML += `
             <div class="input-group" >
-            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/Documento/${DocumentoMaisAtual.id}'">Acessar</button>
+            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/app/civil/Documento/${DocumentoMaisAtual.id}'">Acessar</button>
               <div class="input-group-prepend" >
                 <span style="height:34px; width: 200px" class="input-group-text" ><b>Documento:</b></span>
                  <span style="height:34px" class="input-group-text" >Responsável:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${NomePessoa}">
+              <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}"  style="width: 300px">
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${Status}" style="width:5em">
+            <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${DataPrazo}">
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
@@ -1155,20 +1155,20 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
         HTML += `
 
             <div class="input-group" >
-            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/VerificacaoDocumento/${VerificacaoDocumentoMaisAtual.id}'">Acessar</button>
+            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/app/civil/VerificacaoDocumento/${VerificacaoDocumentoMaisAtual.id}'">Acessar</button>
               <div class="input-group-prepend" >
                 <span style="height:34px; width: 200px" class="input-group-text" ><b>Verificação Documento:</b></span>
                  <span style="height:34px" class="input-group-text" >Responsável:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${NomePessoa}">
+              <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}"  style="width: 300px">
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${Status}" style="width:5em">
+            <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${DataPrazo}">
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
@@ -1210,20 +1210,20 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
         }
           HTML += `
             <div class="input-group" >
-            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/Integracao/${IDAtividade}'">Acessar</button>
+            <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/app/civil/Integracao/${IDAtividade}'">Acessar</button>
               <div class="input-group-prepend" >
                 <span style="height:34px; width: 200px" class="input-group-text" ><b>Integração:</b></span>
                  <span style="height:34px" class="input-group-text" >Responsável:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${NomePessoa}">
+              <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}"  style="width: 300px">
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${StatusInt}" style="width:5em">
+            <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
-              <input readonly type="text" class="form-control" value="${DataPrazo}">
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
@@ -1259,6 +1259,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                         break;
                     }
                 }
+                Status = "Sem Status";
               HTML += `
                     <div class="input-group" >
                     <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm">Acessar</button>
@@ -1266,18 +1267,18 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                         <span style="height:34px; width: 200px" class="input-group-text" ><b>Emissão:</b></span>
                          <span style="height:34px" class="input-group-text" >Responsável:</span>
                       </div>
-                      <input readonly type="text" class="form-control" value="${NomePessoa}">
+                      <input readonly type="text" class="form-control" value="${NomePessoa}" title="${NomePessoa}" style="width: 300px">
                         <div class="input-group-prepend" >
                         <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
                       </div>
-                      <input readonly type="text" class="form-control" value="Sem Status" style="width:5em">
-                         <div class="input-group-prepend" >
-                        <span style="height:34px" class="input-group-text">Data Estimada:</span>
-                      </div>
-                      <input readonly type="text" class="form-control" value="${DataPrazo}">
-                       <div class="input-group-prepend" >
-                        <span style="height:34px" class="input-group-text" >Prazo:</span>
-                      </div>
+            <input readonly type="text" class="form-control" value="${Status}" style="width:100px">
+                 <div class="input-group-prepend" >
+                <span style="height:34px" class="input-group-text">Data Estimada:</span>
+              </div>
+              <input readonly type="text" class="form-control" value="${DataPrazo}" style="width: 50px">
+               <div class="input-group-prepend" >
+                <span style="height:34px" class="input-group-text" >Prazo:</span>
+              </div>
                       <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
                     </div>
                 `;
@@ -1291,7 +1292,7 @@ async function RetornaStatusIntegracao(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornaStatusFiltradoIntegracao/"+IDAtividade+"/",
+      url: "/app/civil/RetornaStatusFiltradoIntegracao/"+IDAtividade+"/",
       method: "GET",
       data: {  }
     });
@@ -1304,7 +1305,7 @@ async function RetornaIntegracaoPorId(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornaIntegracoesPorIDAtividade/",
+      url: "/app/civil/RetornaIntegracoesPorIDAtividade/",
       method: "GET",
       data: { IDA: IDAtividade }
     });
@@ -1318,7 +1319,7 @@ async function RetornaAtividadePorId(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornaAtividadesPorID/",
+      url: "/app/civil/RetornaAtividadesPorID/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1330,7 +1331,7 @@ async function RetornaVerificacoesPorIdAtividade(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarVerificacoesPorAtividade/",
+      url: "/app/civil/RetornarVerificacoesPorAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1343,7 +1344,7 @@ async function RetornaDocumentosPorIdAtividade(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarDocumentosPorAtividade/",
+      url: "/app/civil/RetornarDocumentosPorAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1356,7 +1357,7 @@ async function RetornaModelosPorIdAtividade(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarModelosPorAtividade/",
+      url: "/app/civil/RetornarModelosPorAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1371,7 +1372,7 @@ async function RetornaCalculosPorIdAtividade(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarCalculosPorAtividade/",
+      url: "/app/civil/RetornarCalculosPorAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1384,7 +1385,7 @@ async function RetornaCalculosPorIdAtividade(IDAtividade){
 async function RetornaEstudosPorIdAtividade(IDAtividade){
  let request;
       request = await $.ajax({
-      url: "/RetornarEstudosPorAtividade/",
+      url: "/app/civil/RetornarEstudosPorAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1394,7 +1395,7 @@ async function RetornaEstudosPorIdAtividade(IDAtividade){
 }
 function AjustarTipoDocumentoPorID(ID){
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornarTipoDocumentoID/?id='+ID, true);
+    request.open('GET', '/app/civil/RetornarTipoDocumentoID/?id='+ID, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1410,7 +1411,7 @@ function AjustarTipoDocumentoPorID(ID){
 
 function AjustarFinalidadePorID(ID){
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornarFinalidadesID/?id='+ID, true);
+    request.open('GET', '/app/civil/RetornarFinalidadesID/?id='+ID, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1426,7 +1427,7 @@ function AjustarFinalidadePorID(ID){
 
 function AjustarOSPorID(IDOS){
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornaOSPorID/?id='+IDOS, true);
+    request.open('GET', '/app/civil/RetornaOSPorID/?id='+IDOS, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1441,7 +1442,7 @@ function AjustarOSPorID(IDOS){
 }
 function AjustarDisciplinaPorID(ID){
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornarDisciplinaID/?id='+ID, true);
+    request.open('GET', '/app/civil/RetornarDisciplinaID/?id='+ID, true);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1458,7 +1459,7 @@ function AjustarStatusPorID(){
      var AtividadeID = $("#IDAtiv").html();
       var ID = $("#IDStatus").html();
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornarStatusAtividade/?id='+ID+'&atividade='+AtividadeID, true);
+    request.open('GET', '/app/civil/RetornarStatusAtividade/?id='+ID+'&atividade='+AtividadeID, true);
     request.onload = function () {
         var data = JSON.parse(this.response);
              data.forEach((Sist) => {
@@ -1473,7 +1474,7 @@ var Comentarios = []
 
 
      $.ajax({
-        url : "/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
+        url : "/app/civil/RetornarComentariosAtividade/?id="+IDAtividade, // the endpoint
         type : "GET", // http method
         data : {  }, // data sent with the post request
 
@@ -1488,6 +1489,7 @@ var Comentarios = []
 
            if(Comentarios.length == 0)
            {
+
                 var HTML = `<a href="#" class="list-group-item list-group-item-action flex-column align-items-start">
                     <div class="d-flex w-100 justify-content-between">
                       <h5 class="mb-1">Não existem comentários cadastrados!</h5>
@@ -1505,10 +1507,10 @@ var Comentarios = []
                for(var i = 0; i < Comentarios.length; i++)
                {
                      var Botao =
-                     `<button hidden type="button" class="btn btn-secondary" style="padding: 2px; font-size:75%;float: right" title="Remover Comentário" onclick="ApagarComentarioForm(${Comentarios[i].id})">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-excel" viewBox="0 0 16 16">
-                          <path d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z"></path>
-                          <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"></path>
+                     `<button type="button" class="btn btn-secondary" style="padding: 2px; font-size:75%;float: right" title="Remover Comentário" onclick="ApagarComentarioForm(${Comentarios[i].id})">
+                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-excel" viewBox="0 0 16 16">
+                          <path d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z"/>
+                          <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
                         </svg>
                       </button>
                       `;
@@ -1548,7 +1550,7 @@ async function RetornaProjetoReferencia(IDAtividade){
 
  let request;
       request = await $.ajax({
-      url: "/RetornarProjetosReferenciaAtividade/",
+      url: "/app/civil/RetornarProjetosReferenciaAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1561,7 +1563,7 @@ async function RetornaProjetoReferencia(IDAtividade){
 async function RetornaHolds(IDAtividade){
  let request;
       request = await $.ajax({
-      url: "/RetornarHoldsAtividade/",
+      url: "/app/civil/RetornarHoldsAtividade/",
       method: "GET",
       data: { id: IDAtividade }
     });
@@ -1574,7 +1576,7 @@ async function RetornaHolds(IDAtividade){
 function RetornarHoldPorID(IDHold){
 var DataReturn = [];
   var request = new XMLHttpRequest();
-    request.open('GET', '/RetornarHoldsPorID/?id='+IDHold, false);
+    request.open('GET', '/app/civil/RetornarHoldsPorID/?id='+IDHold, false);
     request.onload = function () {
         var data = JSON.parse(this.response)
             data.forEach((Sist) => {
@@ -1589,7 +1591,7 @@ var DataReturn = [];
 async function RetornaUsuarios(){
  let request;
       request = await $.ajax({
-      url: "/RetornarUsuarios/",
+      url: "/app/civil/RetornarUsuarios/",
       method: "GET",
       data: { }
     });

@@ -2,9 +2,11 @@
 
 {% load static %}
 
-{%block 'titulo'%}Detalhes Atividade{%endblock%}
+{% block head %}
+<title>Detalhes Atividade</title>
+{% endblock %}
 
-{%block 'conteudo' %}
+{% block main %}
 <style>
 
 [disabled="disabled"] {
@@ -37,7 +39,9 @@
 }
 
 </style>
-{% if Usuario and IDAtividade%}
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVAtividades %}
 <br/>
 
 <p hidden id="IDAtiv">{{ IDAtividade.id }}</p>
@@ -57,132 +61,132 @@
 </nav>
 <div class="tab-content" id="nav-tabContent">
     <div class="tab-pane fade show active" id="nav_detalhes" role="tabpanel" aria-labelledby="nav-detalhes-gerais">
-          <div class="loader" id="loader" style="height: 200px; width:200px"></div>
-         <form method="post" id="FormNaoEnviar">
-                    {% csrf_token %}
+        <div class="loader" id="loader" style="height: 200px; width:200px"></div>
+        <form method="post" id="FormNaoEnviar">
+            {% csrf_token %}
 
-                                      <div class="input-group mb-3">
-                                  <div class="input-group-prepend">
-                                    <label class="input-group-text" for="{{ form.OS.html_name }}">{{form.OS.label_tag}}</label>
-                                  </div>
-                                  <select disabled="disabled" class="custom-select" id="{{ form.OS.html_name }}" name="{{ form.OS.html_name }}" {%if form.OS.field.required%} required {%endif%}>
+            <div class="input-group mb-3">
+                <div class="input-group-prepend">
+                    <label class="input-group-text" for="{{ form.OS.html_name }}">{{form.OS.label_tag}}</label>
+                </div>
+                <select disabled="disabled" class="custom-select" id="{{ form.OS.html_name }}" name="{{ form.OS.html_name }}" {%if form.OS.field.required%} required {%endif%}>
 
-                                       {% for valor in form.OS %}
-                                            {%if valor %}
-                                                {{ valor }}
-                                            {%endif%}
-                                       {% endfor %}
-                                  </select>
-                                           <div class="input-group-prepend">
-                                    <label class="input-group-text" for="{{ form.Disciplina.html_name }}">{{form.Disciplina.label_tag}}</label>
-                                  </div>
-                                  <select disabled="disabled" class="custom-select" id="{{ form.Disciplina.html_name }}" name="{{ form.Disciplina.html_name }}" {%if form.Disciplina.field.required%} required {%endif%}>
+                    {% for valor in form.OS %}
+                    {%if valor %}
+                    {{ valor }}
+                    {%endif%}
+                    {% endfor %}
+                </select>
+                <div class="input-group-prepend">
+                    <label class="input-group-text" for="{{ form.Disciplina.html_name }}">{{form.Disciplina.label_tag}}</label>
+                </div>
+                <select disabled="disabled" class="custom-select" id="{{ form.Disciplina.html_name }}" name="{{ form.Disciplina.html_name }}" {%if form.Disciplina.field.required%} required {%endif%}>
 
-                                       {% for valor in form.Disciplina %}
-                                            {%if valor %}
-                                                {{ valor }}
-                                            {%endif%}
-                                       {% endfor %}
-                                  </select>
-                                </div>
-
-
+                    {% for valor in form.Disciplina %}
+                    {%if valor %}
+                    {{ valor }}
+                    {%endif%}
+                    {% endfor %}
+                </select>
+            </div>
 
 
 
-                                 <div class="input-group mb-3" >
-                                     <div class="input-group-prepend" >
-                                         <span style="height:38px" class="input-group-text" id="{{ form.CodigoDocumento.id_for_label }}" >{{form.CodigoDocumento.label_tag}}</span>
-                                     </div>
-                                     <input style="height:38px" readonly type="text" name="{{ form.CodigoDocumento.html_name }}" class="form-control" {% if form.CodigoDocumento.value %} value="{{form.CodigoDocumento.value }}" {%endif%} aria-describedby="{{ form.CodigoDocumento.id_for_label }}" {%if form.CodigoDocumento.field.required%} required {%endif%}>
-
-                                <div class="input-group-prepend" >
-                                         <span style="height:38px" class="input-group-text" id="{{ form.Status.id_for_label }}" >{{form.Status.label_tag}}</span>
-                                     </div>
-                                     <input style="height:38px" id="AtividadeStatus" readonly type="text" name="{{ form.Status.html_name }}" class="form-control" {% if form.Status.value %} value="{{form.Status.value }}" {%endif%} aria-describedby="{{ form.Status.id_for_label }}" >
-
-                                 </div>
-
-                                 <div class="input-group mb-3" >
-                                     <div class="input-group-prepend" >
-                                         <span style="height:34px" class="input-group-text" id="{{ form.Revisao.id_for_label }}" >{{form.Revisao.label_tag}}</span>
-                                     </div>
-                                     <input readonly type="text" name="{{ form.Revisao.html_name }}" class="form-control" {% if form.Revisao.value %} value="{{form.Revisao.value }}" {%endif%} aria-describedby="{{ form.Revisao.id_for_label }}" {%if form.Revisao.field.required%} required {%endif%}>
-                                     <div class="input-group-prepend" >
-                                         <span style="height:34px" class="input-group-text" id="{{ form.QtdDesenhos.id_for_label }}" >{{form.QtdDesenhos.label_tag}}</span>
-                                     </div>
-                                     <input readonly type="text" name="{{ form.QtdDesenhos.html_name }}" class="form-control" {% if form.QtdDesenhos.value %} value="{{form.QtdDesenhos.value }}" {%endif%} aria-describedby="{{ form.QtdDesenhos.id_for_label }}" {%if form.QtdDesenhos.field.required%} required {%endif%}>
-                                     <div class="input-group-prepend" >
-                                         <span style="height:34px" class="input-group-text" id="{{ form.Tag.id_for_label }}" >{{form.Tag.label_tag}}</span>
-                                     </div>
-                                     <input readonly type="text" name="{{ form.Tag.html_name }}" class="form-control" {% if form.Tag.value %} value="{{form.Tag.value }}" {%endif%} aria-describedby="{{ form.Tag.id_for_label }}" {%if form.Tag.field.required%} required {%endif%}>
-
-                                 </div>
-
-                                 <div class="input-group mb-3" >
-                                     <div class="input-group-prepend" >
-                                         <span style="height:34px" class="input-group-text" id="{{ form.ComentarioCliente.id_for_label }}" >{{form.ComentarioCliente.label_tag}}</span>
-                                     </div>
-                                     <input readonly type="text" name="{{ form.ComentarioCliente.html_name }}" class="form-control" {% if form.ComentarioCliente.value == False %} value="Não" {%else%} value="Sim" {%endif%} aria-describedby="{{ form.ComentarioCliente.id_for_label }}" {%if form.ComentarioCliente.field.required%} required {%endif%}>
-                                     <div class="input-group-prepend" >
-                                         <span style="height:34px" class="input-group-text" id="{{ form.StatusPDMSEngVolumetrica.id_for_label }}" >{{form.StatusPDMSEngVolumetrica.label_tag}}</span>
-                                     </div>
-                                     <input readonly type="text" name="{{ form.StatusPDMSEngVolumetrica.html_name }}" class="form-control" {% if form.StatusPDMSEngVolumetrica.value %} value="{{form.StatusPDMSEngVolumetrica.value }}" {%endif%} aria-describedby="{{ form.StatusPDMSEngVolumetrica.id_for_label }}" {%if form.StatusPDMSEngVolumetrica.field.required%} required {%endif%}>
-
-                                 </div>
 
 
+            <div class="input-group mb-3" >
+                <div class="input-group-prepend" >
+                    <span style="height:38px" class="input-group-text" id="{{ form.CodigoDocumento.id_for_label }}" >{{form.CodigoDocumento.label_tag}}</span>
+                </div>
+                <input style="height:38px" readonly type="text" name="{{ form.CodigoDocumento.html_name }}" class="form-control" {% if form.CodigoDocumento.value %} value="{{form.CodigoDocumento.value }}" {%endif%} aria-describedby="{{ form.CodigoDocumento.id_for_label }}" {%if form.CodigoDocumento.field.required%} required {%endif%}>
 
-                                 <div class="input-group mb-3" >
-                                     <div class="input-group-prepend" >
-                                         <span style="height:34px" class="input-group-text" id="{{ form.AreaCorrespondente.id_for_label }}" >{{form.AreaCorrespondente.label_tag}}</span>
-                                     </div>
-                                     <input readonly type="text" name="{{ form.AreaCorrespondente.html_name }}" class="form-control" {% if form.AreaCorrespondente.value %} value="{{form.AreaCorrespondente.value }}" {%endif%} aria-describedby="{{ form.AreaCorrespondente.id_for_label }}" {%if form.AreaCorrespondente.field.required%} required {%endif%}>
-                                 </div>
+                <div class="input-group-prepend" >
+                    <span style="height:38px" class="input-group-text" id="{{ form.Status.id_for_label }}" >{{form.Status.label_tag}}</span>
+                </div>
+                <input style="height:38px" id="AtividadeStatus" readonly type="text" name="{{ form.Status.html_name }}" class="form-control" {% if form.Status.value %} value="{{form.Status.value }}" {%endif%} aria-describedby="{{ form.Status.id_for_label }}" >
 
-                                 <div class="input-group mb-3" >
-                                     <div class="input-group-prepend" >
-                                         <span style="height:34px" class="input-group-text" id="{{ form.Descricao.id_for_label }}" >{{form.Descricao.label_tag}}</span>
-                                     </div>
-                                     <textarea readonly type="text" name="{{ form.Descricao.html_name }}" class="form-control"  aria-describedby="{{ form.Descricao.id_for_label }}" {%if form.Descricao.field.required%} required {%endif%}>{% if form.Descricao.value %}{{form.Descricao.value }}{%endif%}</textarea>
-                                 </div>
+            </div>
 
-                                 <div class="input-group mb-3" >
-                                     <div class="input-group-prepend" >
-                                         <span  class="input-group-text" id="{{ form.TipoDocumento.id_for_label }}" >{{form.TipoDocumento.label_tag}}</span>
-                                     </div>
-                                     <select " disabled="disabled" class="custom-select" id="{{ form.TipoDocumento.html_name }}" name="{{ form.TipoDocumento.html_name }}" {%if form.TipoDocumento.field.required%} required {%endif%}>
+            <div class="input-group mb-3" >
+                <div class="input-group-prepend" >
+                    <span style="height:34px" class="input-group-text" id="{{ form.Revisao.id_for_label }}" >{{form.Revisao.label_tag}}</span>
+                </div>
+                <input readonly type="text" name="{{ form.Revisao.html_name }}" class="form-control" {% if form.Revisao.value %} value="{{form.Revisao.value }}" {%endif%} aria-describedby="{{ form.Revisao.id_for_label }}" {%if form.Revisao.field.required%} required {%endif%}>
+                <div class="input-group-prepend" >
+                    <span style="height:34px" class="input-group-text" id="{{ form.QtdDesenhos.id_for_label }}" >{{form.QtdDesenhos.label_tag}}</span>
+                </div>
+                <input readonly type="text" name="{{ form.QtdDesenhos.html_name }}" class="form-control" {% if form.QtdDesenhos.value %} value="{{form.QtdDesenhos.value }}" {%endif%} aria-describedby="{{ form.QtdDesenhos.id_for_label }}" {%if form.QtdDesenhos.field.required%} required {%endif%}>
+                <div class="input-group-prepend" >
+                    <span style="height:34px" class="input-group-text" id="{{ form.Tag.id_for_label }}" >{{form.Tag.label_tag}}</span>
+                </div>
+                <input readonly type="text" name="{{ form.Tag.html_name }}" class="form-control" {% if form.Tag.value %} value="{{form.Tag.value }}" {%endif%} aria-describedby="{{ form.Tag.id_for_label }}" {%if form.Tag.field.required%} required {%endif%}>
 
-                                     {% for valor in form.TipoDocumento %}
-                                     {%if valor %}
-                                     {{ valor }}
-                                     {%endif%}
-                                     {% endfor %}
-                                     </select>
-                                     <div class="input-group-prepend" >
-                                         <span  class="input-group-text" id="{{ form.Finalidade.id_for_label }}" >{{form.Finalidade.label_tag}}</span>
-                                     </div>
-                                     <select disabled="disabled" class="custom-select" id="{{ form.Finalidade.html_name }}" name="{{ form.Finalidade.html_name }}" {%if form.Finalidade.field.required%} required {%endif%}>
+            </div>
 
-                                         {% for valor in form.Finalidade %}
-                                         {%if valor %}
-                                         {{ valor }}
-                                         {%endif%}
-                                         {% endfor %}
-                                     </select>
+            <div class="input-group mb-3" >
+                <div class="input-group-prepend" >
+                    <span style="height:34px" class="input-group-text" id="{{ form.ComentarioCliente.id_for_label }}" >{{form.ComentarioCliente.label_tag}}</span>
+                </div>
+                <input readonly type="text" name="{{ form.ComentarioCliente.html_name }}" class="form-control" {% if form.ComentarioCliente.value == False %} value="Não" {%else%} value="Sim" {%endif%} aria-describedby="{{ form.ComentarioCliente.id_for_label }}" {%if form.ComentarioCliente.field.required%} required {%endif%}>
+                <div class="input-group-prepend" >
+                    <span style="height:34px" class="input-group-text" id="{{ form.StatusPDMSEngVolumetrica.id_for_label }}" >{{form.StatusPDMSEngVolumetrica.label_tag}}</span>
+                </div>
+                <input readonly type="text" name="{{ form.StatusPDMSEngVolumetrica.html_name }}" class="form-control" {% if form.StatusPDMSEngVolumetrica.value %} value="{{form.StatusPDMSEngVolumetrica.value }}" {%endif%} aria-describedby="{{ form.StatusPDMSEngVolumetrica.id_for_label }}" {%if form.StatusPDMSEngVolumetrica.field.required%} required {%endif%}>
 
-                                 </div>
-                                <hr/>
+            </div>
 
-                                <div id="InformacoesProcesso">
 
-                                </div>
-                                 <hr/>
-                                     {% if Admin or PermissaoConf %}
-                                        <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location='/EditarAtividade/{{ IDAtividade.id }}';">Editar Atividade</button>
-                                    {% endif %}
 
-         </form>
+            <div class="input-group mb-3" >
+                <div class="input-group-prepend" >
+                    <span style="height:34px" class="input-group-text" id="{{ form.AreaCorrespondente.id_for_label }}" >{{form.AreaCorrespondente.label_tag}}</span>
+                </div>
+                <input readonly type="text" name="{{ form.AreaCorrespondente.html_name }}" class="form-control" {% if form.AreaCorrespondente.value %} value="{{form.AreaCorrespondente.value }}" {%endif%} aria-describedby="{{ form.AreaCorrespondente.id_for_label }}" {%if form.AreaCorrespondente.field.required%} required {%endif%}>
+            </div>
+
+            <div class="input-group mb-3" >
+                <div class="input-group-prepend" >
+                    <span style="height:34px" class="input-group-text" id="{{ form.Descricao.id_for_label }}" >{{form.Descricao.label_tag}}</span>
+                </div>
+                <textarea readonly type="text" name="{{ form.Descricao.html_name }}" class="form-control"  aria-describedby="{{ form.Descricao.id_for_label }}" {%if form.Descricao.field.required%} required {%endif%}>{% if form.Descricao.value %}{{form.Descricao.value }}{%endif%}</textarea>
+            </div>
+
+            <div class="input-group mb-3" >
+                <div class="input-group-prepend" >
+                    <span  class="input-group-text" id="{{ form.TipoDocumento.id_for_label }}" >{{form.TipoDocumento.label_tag}}</span>
+                </div>
+                <select " disabled="disabled" class="custom-select" id="{{ form.TipoDocumento.html_name }}" name="{{ form.TipoDocumento.html_name }}" {%if form.TipoDocumento.field.required%} required {%endif%}>
+
+                {% for valor in form.TipoDocumento %}
+                {%if valor %}
+                {{ valor }}
+                {%endif%}
+                {% endfor %}
+                </select>
+                <div class="input-group-prepend" >
+                    <span  class="input-group-text" id="{{ form.Finalidade.id_for_label }}" >{{form.Finalidade.label_tag}}</span>
+                </div>
+                <select disabled="disabled" class="custom-select" id="{{ form.Finalidade.html_name }}" name="{{ form.Finalidade.html_name }}" {%if form.Finalidade.field.required%} required {%endif%}>
+
+                    {% for valor in form.Finalidade %}
+                    {%if valor %}
+                    {{ valor }}
+                    {%endif%}
+                    {% endfor %}
+                </select>
+
+            </div>
+            <hr/>
+
+            <div id="InformacoesProcesso">
+
+            </div>
+            <hr/>
+            {% if Admin or PermissaoConf %}
+            <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location='/EditarAtividade/{{ IDAtividade.id }}';">Editar Atividade</button>
+            {% endif %}
+
+        </form>
     </div>
 
     <div class="tab-pane fade" id="nav-holds" role="tabpanel" aria-labelledby="nav-holds-tab">
@@ -211,7 +215,7 @@
 
                             {% csrf_token %}
 
-                               <div class="input-group mb-3">
+                            <div class="input-group mb-3">
                                 <div class="input-group-prepend">
                                     <span style="height:34px" class="input-group-text"
                                           id="{{ HoldForm.TituloHold.id_for_label }}">{{HoldForm.TituloHold.label_tag}}</span>
@@ -275,7 +279,7 @@
                         <form method="post" id="AlterarHold">
 
                             {% csrf_token %}
-                               <div class="input-group mb-3">
+                            <div class="input-group mb-3">
                                 <div class="input-group-prepend">
                                     <span style="height:34px" class="input-group-text"
                                           id="{{ HoldForm.TituloHold.id_for_label }}">{{HoldForm.TituloHold.label_tag}}</span>
@@ -325,7 +329,7 @@
                             </div>
                             {%endif%}
 
-                              <div class="input-group mb-3">
+                            <div class="input-group mb-3">
                                 <div class="input-group-prepend">
                                     <span style="height:34px" class="input-group-text"
                                           id="{{ HoldForm.ComentariosHoldResolvido.id_for_label }}">{{HoldForm.ComentariosHoldResolvido.label_tag}}</span>
@@ -343,7 +347,7 @@
 
                             <div id="resultsHoldEditar"></div>
                             <div class="modal-footer">
-                                 <button id="ExcluirHold" type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm"
+                                <button id="ExcluirHold" type="button" class="subscribe btn btn-danger  rounded-pill shadow-sm"
                                         data-dismiss="modal">Excluir
                                 </button>
                                 <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
@@ -499,57 +503,59 @@
         </div>
     </div>
 
-</div>
+
 </div>
 <div class="modal fade" id="MostrarVerificacaoModelo" tabindex="-1" role="dialog"
-             aria-labelledby="ModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="ModalLabel12">Escolha a Fase Desejada</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body" >
-                                <p>
-                                     <button type="button" style="width: 100%" class="subscribe btn btn-primary  rounded-pill shadow-sm" onclick="window.location='/VerificacaoModelo/{{IDVerificacaoModelo}}'">
-                                     Verificação
-                                    </button>
-                                </p>
-                                <p>
-                                     <button type="button" style="width: 100%" class="subscribe btn btn-success rounded-pill shadow-sm" onclick="window.location='/VerificacaoModelo/Correcao/{{IDVerificacaoModelo}}'">Correção
-                                    </button>
-                                </p>
-                                <p>
-                                    <button type="button" style="width: 100%" class="subscribe btn btn-info  rounded-pill shadow-sm">Verificação de Correção
-                                    </button>
-                                </p>
+     aria-labelledby="ModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ModalLabel12">Escolha a Fase Desejada</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" >
+                <p>
+                    <button type="button" style="width: 100%" class="subscribe btn btn-primary  rounded-pill shadow-sm" onclick="window.location='/VerificacaoModelo/{{IDVerificacaoModelo}}'">
+                        Verificação
+                    </button>
+                </p>
+                <p>
+                    <button type="button" style="width: 100%" class="subscribe btn btn-success rounded-pill shadow-sm" onclick="window.location='/VerificacaoModelo/Correcao/{{IDVerificacaoModelo}}'">Correção
+                    </button>
+                </p>
+                <p>
+                    <button type="button" style="width: 100%" class="subscribe btn btn-info  rounded-pill shadow-sm">Verificação de Correção
+                    </button>
+                </p>
 
 
-                            <div class="modal-footer">
+                <div class="modal-footer">
 
-                                <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
-                                        data-dismiss="modal">Fechar
-                                </button>
+                    <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
+                            data-dismiss="modal">Fechar
+                    </button>
 
-
-                            </div>
-
-
-                    </div>
 
                 </div>
+
+
             </div>
+
         </div>
+    </div>
+</div>
 
 
 {% else %}
 <h1> Acesso não permitido </h1>
 {% endif %}
 
-<script src="{% static 'js/scriptsgb/DetalhesAtividade.js' %}"></script>
+<script src="{% static 'js/civil/DetalhesAtividade.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
+<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 
 
-
-{%endblock%}
+{% endblock %}

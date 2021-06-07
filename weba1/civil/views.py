@@ -568,11 +568,10 @@ def CriarEstudo(Ativd, DataEstudo, form):
         if (len(Estudos) > 0):
             ConceitoEstudo.objects.filter(Atividade=Ativd).delete()
 
-
-def DetalhesAtividade(request, ID=None):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
+class DetalhesAtividade(View):
+    @verify_user(tool='A1CIVAtividades')
+    def get(self, request, ID=None):
+        context = {}
         AtividadeSelecionada = Atividade.objects.filter(id=ID)[0]
         context["IDAtividade"] = AtividadeSelecionada;
         FormProjReferencia = ProjetoReferenciaForm()
@@ -587,121 +586,90 @@ def DetalhesAtividade(request, ID=None):
         form = CadastroAtividadeForm(request.POST or None, instance=AtividadeSelecionada)
         context["form"] = form
         return render(request, 'civil/Atividades/DetalhesAtividade.html', context)
-    return redirect('/logout')
+
+class CriarProjetoReferencia(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        context = request.session['user_info']
+        Titulo = request.POST.get('Titulo')
+        Descricao = request.POST.get('Descricao')
+        AtividadeID = request.POST.get('AtividadeID')
+        Nome = context["name"]
+        response_data = {}
+        AtividadeSelecionada = Atividade.objects.filter(id=AtividadeID)[0]
+        post = ProjetoReferencia(Atividade=AtividadeSelecionada, Nome=Nome, Titulo=Titulo, Descricao=Descricao);
+        post.save()
+        response_data['result'] = 'Create post successful!'
+        response_data['postpk'] = post.pk
+        response_data['text'] = post.Titulo
+
+        return HttpResponse(
+            json.dumps(response_data),
+            content_type="application/json"
+        )
+
+class CriarComentario(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        context = request.session['user_info']
+        Comentario = request.POST.get('Comentario')
+        AtividadeID = request.POST.get('AtividadeID')
+        Nome = context["name"]
+        Origem = request.POST.get('Origem')
+        response_data = {}
+        AtividadeSelecionada = Atividade.objects.filter(id=AtividadeID)[0]
+        post = ComentarioAtividade(Atividade=AtividadeSelecionada, ResponsavelComentario=Nome,
+                                   Comentario=Comentario);
+        if (Origem):
+            post.TipoComentario = Origem;
+        post.save()
+        response_data['result'] = 'Create post successful!'
+        response_data['postpk'] = post.pk
+        return HttpResponse(
+            json.dumps(response_data),
+            content_type="application/json"
+        )
 
 
-def CriarProjetoReferencia(request):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if request.method == 'POST':
-            Titulo = request.POST.get('Titulo')
-            Descricao = request.POST.get('Descricao')
-            AtividadeID = request.POST.get('AtividadeID')
-            Nome = context["UserName"]
-            response_data = {}
-            AtividadeSelecionada = Atividade.objects.filter(id=AtividadeID)[0]
-            post = ProjetoReferencia(Atividade=AtividadeSelecionada, Nome=Nome, Titulo=Titulo, Descricao=Descricao);
-            post.save()
-            response_data['result'] = 'Create post successful!'
-            response_data['postpk'] = post.pk
-            response_data['text'] = post.Titulo
 
-            return HttpResponse(
-                json.dumps(response_data),
-                content_type="application/json"
-            )
-        else:
-            return HttpResponse(
-                json.dumps({"nothing to see": "this isn't happening"}),
-                content_type="application/json"
-            )
-    return redirect('/logout')
+class ApagarProjetoReferencia(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        IDProjReferencia = request.POST.get('ID')
+        response_data = {}
+        ProjetoReferencia.objects.filter(id=IDProjReferencia).delete()
+        response_data['result'] = 'Create post successful!'
+        response_data['text'] = IDProjReferencia
+        return HttpResponse(
+            json.dumps(response_data),
+            content_type="application/json"
+        )
 
 
-def CriarComentario(request):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
-        if request.method == 'POST':
-            Comentario = request.POST.get('Comentario')
-            AtividadeID = request.POST.get('AtividadeID')
-            Nome = context["UserName"]
-            Origem = request.POST.get('Origem')
-            response_data = {}
-            AtividadeSelecionada = Atividade.objects.filter(id=AtividadeID)[0]
-            post = ComentarioAtividade(Atividade=AtividadeSelecionada, ResponsavelComentario=Nome,
-                                       Comentario=Comentario);
-            if (Origem):
-                post.TipoComentario = Origem;
-            post.save()
-            response_data['result'] = 'Create post successful!'
-            response_data['postpk'] = post.pk
-            return HttpResponse(
-                json.dumps(response_data),
-                content_type="application/json"
-            )
-        else:
-            return HttpResponse(
-                json.dumps({"nothing to see": "this isn't happening"}),
-                content_type="application/json"
-            )
-    return redirect('/logout')
+class ApagarComentario(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        IDProjReferencia = request.POST.get('ID')
+        response_data = {}
+        ComentarioAtividade.objects.filter(id=IDProjReferencia).delete()
+        response_data['result'] = 'Create post successful!'
+        response_data['text'] = IDProjReferencia
+        return HttpResponse(
+            json.dumps(response_data),
+            content_type="application/json"
+        )
 
 
-def ApagarProjetoReferencia(request):
-    user_info = verify_usert(request)
-    if user_info:
-        if request.method == 'POST':
-            IDProjReferencia = request.POST.get('ID')
-            response_data = {}
-            ProjetoReferencia.objects.filter(id=IDProjReferencia).delete()
-            response_data['result'] = 'Create post successful!'
-            response_data['text'] = IDProjReferencia
-            return HttpResponse(
-                json.dumps(response_data),
-                content_type="application/json"
-            )
-        else:
-            return HttpResponse(
-                json.dumps({"nothing to see": "this isn't happening"}),
-                content_type="application/json"
-            )
-    return redirect('/logout')
-
-
-def ApagarComentario(request):
-    user_info = verify_usert(request)
-    if user_info:
-        if request.method == 'POST':
-            IDProjReferencia = request.POST.get('ID')
-            response_data = {}
-            ComentarioAtividade.objects.filter(id=IDProjReferencia).delete()
-            response_data['result'] = 'Create post successful!'
-            response_data['text'] = IDProjReferencia
-            return HttpResponse(
-                json.dumps(response_data),
-                content_type="application/json"
-            )
-        else:
-            return HttpResponse(
-                json.dumps({"nothing to see": "this isn't happening"}),
-                content_type="application/json"
-            )
-    return redirect('/logout')
-
-
-def CriarHold(request):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
+class CriarHold(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        context = request.session['user_info']
         if request.method == 'POST':
             Comentarios = request.POST.get('Comentarios')
             AtividadeID = request.POST.get('AtividadeID')
             TituloHold = request.POST.get('TituloHold')
-            Nome = context["UserName"]
+            Nome = context["name"]
             response_data = {}
-
             AtividadeSelecionada = Atividade.objects.filter(id=AtividadeID)[0]
             print(AtividadeSelecionada)
             post = Hold(Atividade=AtividadeSelecionada, ResponsavelHold=Nome, Comentarios=Comentarios,
@@ -714,27 +682,19 @@ def CriarHold(request):
                 json.dumps(response_data),
                 content_type="application/json"
             )
-        else:
-            return HttpResponse(
-                json.dumps({"nothing to see": "this isn't happening"}),
-                content_type="application/json"
-            )
-    return redirect('/logout')
 
-
-def EditarHold(request):
-    user_info = verify_usert(request)
-    if user_info:
-        context = PermissoesUser(user_info)
+class EditarHold(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        context = request.session['user_info']
         if request.method == 'POST':
             Comentarios = request.POST.get('Comentarios')
             IdHold = request.POST.get('IdHold')
             ComentariosEmitidoComHold = request.POST.get('ComentariosEmitidoComHold')
             ComentariosHoldResolvido = request.POST.get('ComentariosHoldResolvido')
             TituloHold = request.POST.get('TituloHold')
-            Nome = context["UserName"]
+            Nome = context["name"]
             response_data = {}
-            # print(IdHold)
             HoldSelecionado = Hold.objects.filter(id=IdHold)[0]
             if (Comentarios != '|&%Não%&|'):
                 HoldSelecionado.Comentarios = Comentarios
@@ -762,33 +722,20 @@ def EditarHold(request):
                 json.dumps(response_data),
                 content_type="application/json"
             )
-        else:
-            return HttpResponse(
-                json.dumps({"nothing to see": "this isn't happening"}),
-                content_type="application/json"
-            )
-    return redirect('/logout')
 
+class ApagarHold(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        IDHold = request.POST.get('ID')
+        response_data = {}
+        Hold.objects.filter(id=IDHold).delete()
+        response_data['result'] = 'Create post successful!'
+        response_data['text'] = IDHold
+        return HttpResponse(
+            json.dumps(response_data),
+            content_type="application/json"
+        )
 
-def ApagarHold(request):
-    user_info = verify_usert(request)
-    if user_info:
-        if request.method == 'POST':
-            IDHold = request.POST.get('ID')
-            response_data = {}
-            Hold.objects.filter(id=IDHold).delete()
-            response_data['result'] = 'Create post successful!'
-            response_data['text'] = IDHold
-            return HttpResponse(
-                json.dumps(response_data),
-                content_type="application/json"
-            )
-        else:
-            return HttpResponse(
-                json.dumps({"nothing to see": "this isn't happening"}),
-                content_type="application/json"
-            )
-    return redirect('/logout')
 
 
 class Estudo(View):
@@ -842,69 +789,54 @@ class Estudo(View):
 
 
 class CalculoView(View):
+    @verify_user(tool='A1CIVAtividades')
     def get(self, request, IDCalculo=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            CalculoRetr = Calculo.objects.filter(id=IDCalculo)[0]
-            CalculoFrm = CalculoForm(instance=CalculoRetr)
-            CalculoFrm.getData(CalculoRetr.Atividade.id, IDCalculo, context["UserA1"])
-            context["CalculoForm"] = CalculoFrm;
-            AtividadeSelecionada = CalculoRetr.Atividade;
-            context["IDAtividade"] = AtividadeSelecionada;
-            context["IDCalculo"] = IDCalculo;
-            FormComentarios = ComentariosForm()
-            context["FormComentarios"] = FormComentarios;
-            return render(request, 'civil/Atividades/Calculo.html', context)
-        return redirect('/logout')
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        CalculoRetr = Calculo.objects.filter(id=IDCalculo)[0]
+        CalculoFrm = CalculoForm(instance=CalculoRetr)
+        CalculoFrm.getData(CalculoRetr.Atividade.id, IDCalculo, context["UserA1"])
+        context["CalculoForm"] = CalculoFrm;
+        AtividadeSelecionada = CalculoRetr.Atividade;
+        context["IDAtividade"] = AtividadeSelecionada;
+        context["IDCalculo"] = IDCalculo;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        return render(request, 'civil/Atividades/Calculo.html', context)
 
+    @verify_user(tool='A1CIVAtividades')
     def post(self, request, IDCalculo=None):
-        user_info = verify_usert(request)
-        if user_info:
-            context = PermissoesUser(user_info)
-            if (request.POST.get('IDCalculo') and request.POST.get('IDStatus') and request.POST.get(
-                    'IDPessoa') and request.POST.get('DataOp')):
-                IDCalculo = request.POST.get('IDCalculo')
-                IDStatus = request.POST.get('IDStatus')
-                NomePessoa = request.POST.get('IDPessoa')
-                Data = request.POST.get('DataOp')
-                CalculoRet = Calculo.objects.filter(id=IDCalculo)[0]
-                stat = StatusCalculo.objects.filter(id=IDStatus)[0]
-                CalculoRet.Status = stat;
-                # CalculoRet.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                if (stat.NomeStatus == "Concluído"):
-                    CalculoRet.DataConclusao = Data
-                    CalculoRet.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                elif (stat.NomeStatus == "Não Iniciado"):
-                    CalculoRet.DataNaoIniciado = Data
-                    CalculoRet.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    CalculoRet.DataConclusao = None
-                elif (stat.NomeStatus == "Em Andamento"):
-                    CalculoRet.DataEmAndamento = Data
-                    CalculoRet.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    CalculoRet.DataConclusao = None
-                elif (stat.NomeStatus == "Em Revisão"):
-                    CalculoRet.DataEmRevisao = Data
-                    CalculoRet.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
-                    CalculoRet.DataConclusao = None
-                else:
-                    CalculoRet.DataConclusao = None
-                CalculoRet.save()
-            form = CalculoForm(request.POST or None)
-            print(form.is_valid())
-            if (form.is_valid()):
-                if (isinstance(form.cleaned_data['ArquivoPDF'], TemporaryUploadedFile) == False):
-                    if (request.FILES):
-                        file_in_memory = request.FILES['ArquivoPDF']
-                        CalculoRet = Calculo.objects.filter(id=IDCalculo)[0]
-                        if (CalculoRet.PDFCalculo):
-                            CalculoRet.PDFCalculo.delete()
-                        CalculoRet.PDFCalculo = file_in_memory
-                        CalculoRet.NomeArquivo = file_in_memory.name
-                        CalculoRet.save();
+        if (request.POST.get('IDCalculo') and request.POST.get('IDStatus') and request.POST.get(
+                'IDPessoa') and request.POST.get('DataOp')):
+            IDCalculo = request.POST.get('IDCalculo')
+            IDStatus = request.POST.get('IDStatus')
+            NomePessoa = request.POST.get('IDPessoa')
+            Data = request.POST.get('DataOp')
+            CalculoRet = Calculo.objects.filter(id=IDCalculo)[0]
+            stat = StatusCalculo.objects.filter(id=IDStatus)[0]
+            CalculoRet.Status = stat;
+            # CalculoRet.Responsavel = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            if (stat.NomeStatus == "Concluído"):
+                CalculoRet.DataConclusao = Data
+                CalculoRet.ResponsavelConcluido = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+            elif (stat.NomeStatus == "Não Iniciado"):
+                CalculoRet.DataNaoIniciado = Data
+                CalculoRet.ResponsavelNaoIniciado = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                CalculoRet.DataConclusao = None
+            elif (stat.NomeStatus == "Em Andamento"):
+                CalculoRet.DataEmAndamento = Data
+                CalculoRet.ResponsavelEmAndamento = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                CalculoRet.DataConclusao = None
+            elif (stat.NomeStatus == "Em Revisão"):
+                CalculoRet.DataEmRevisao = Data
+                CalculoRet.ResponsavelEmRevisao = Usuario.objects.filter(Nome=NomePessoa)[0].UsuarioLoginA1
+                CalculoRet.DataConclusao = None
+            else:
+                CalculoRet.DataConclusao = None
+            CalculoRet.save()
 
-            return redirect('Calculo', IDCalculo=IDCalculo)
-        return redirect('/logout')
+        return redirect('Calculo', IDCalculo=IDCalculo)
+
 
 
 class ModeloView(View):
@@ -1789,12 +1721,13 @@ class RelatoriosProgressoView(View):
         return render(requests, 'civil/Relatorios/Progresso.html', context)
 
 
-def download(request, base, id, etapa, arquivo):
-    folder = "//carvalho/eng/APL/CIVIL/A1CIV/"
-    file_path = os.path.join(folder, base, id, etapa, arquivo)
-    if os.path.exists(file_path):
-        with open(file_path, 'rb') as fh:
-            response = HttpResponse(fh.read(), content_type="application/octet-stream")
-            response['Content-Disposition'] = 'inline; filename=' + os.path.basename(file_path)
-            return response
-    raise Http404
+class DownloadArquivosAtividades(View):
+    def get(self, request, base, id, etapa, arquivo):
+        Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/"
+        Caminho = os.path.join(Pasta, base, id, etapa, arquivo)
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
