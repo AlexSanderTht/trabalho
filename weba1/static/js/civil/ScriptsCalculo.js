@@ -2,8 +2,8 @@ var Usuarios = []
 var OpcoesLVEs = [];
 var TiposLVE = [];
 var ItemsLVEVerificacao = [];
-$( document ).ready(function() {
-        PreencherTiposLVE();
+$( document ).ready(async function() {
+        TiposLVE = await PreencherTiposLVEAs();
         RetornaUsuariosECarregarJanelaArquivos();
         $('#FormNaoEnviar').hide();
         document.getElementById("loaderDetalhes").style.display = "block";
@@ -577,7 +577,19 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
 
 
 }
+async function PreencherTiposLVEAs(){
 
+ let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornarLVEVerificacao/",
+      method: "GET",
+      data: {Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Cálculo'  }
+    });
+
+   return request;
+
+
+}
 function PreencherTiposLVE(Disciplina, TipoVerifica){
 
     var DataReturn = [];
