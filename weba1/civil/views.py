@@ -55,6 +55,7 @@ class AdicionarOrdemDeServico(View):
             Os.OS = form.cleaned_data['OS']
             Os.Nome = form.cleaned_data['Nome']
             Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
+            Os.DataInicio = form.cleaned_data['DataInicio']
             Os.save()
             return redirect('GerenciarOrdensDeServico')
         else:
@@ -99,6 +100,7 @@ class EditarOrdemDeServico(View):
             Os.OS = form.cleaned_data['OS']
             Os.Nome = form.cleaned_data['Nome']
             Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
+            Os.DataInicio = form.cleaned_data['DataInicio']
             Os.save()
             return redirect('GerenciarOrdensDeServico')
         else:

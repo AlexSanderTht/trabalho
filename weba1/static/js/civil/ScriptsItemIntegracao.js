@@ -20,7 +20,7 @@ if($("#ArquivoInt").html() != "")
 }
 else
 {
- document.getElementById("DownloadA").style.display = "none";
+    document.getElementById("DownloadA").style.display = "none";
 }
 
 
@@ -92,17 +92,22 @@ $("#loaderSalvarIntegracao").show()
                 return xhr
             },
             success: function(response){
-                        $("#progress-box").html()
+                        $("#progress-box").html("")
                                 $("#ResultadoSalvar").html(`<div class="alert alert-success" role="alert">
                                        Dados atualizados com sucesso!
                                     </div>`);
                                   document.getElementById("loaderSalvarIntegracao").style.display = "none";
                                   if(response["Arquivo"] != "")
                                     {
-                                        $("#DownloadA").attr("href", "/media/" + response["Arquivo"]);
+                                        $("#DownloadA").attr("href", "/app/civil/DownloadAnex/" + response["Arquivo"]);
+                                        $("#DownloadA").show();
+
+
+
                                     }
                                     else
                                     {
+                                        document.getElementById("DownloadA").style.display = "none";
                                         $("#DownloadA").attr("href", "");
                                     }
 

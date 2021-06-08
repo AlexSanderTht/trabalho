@@ -9,6 +9,7 @@ class OrdemServico(models.Model): #Alterar nome campos BD e tabela
     id = models.AutoField(db_column='tb_os_id', primary_key=True)
     OS = models.CharField(db_column='tb_os_os', blank=True, null=True, max_length=100)
     Nome = models.CharField(db_column='tb_os_nome', blank=True, null=True, max_length=100)
+    DataInicio = models.DateField(db_column='tb_os_datainicio', blank=True, null=True, default=date.today)
     DataFinalPlanejamento = models.DateField(db_column='tb_os_datafinalplanejamento', blank=True, null=True)
     DataConclusao = models.DateField(db_column='tb_os_dataconclusao', blank=True, null=True)
     class Meta:
