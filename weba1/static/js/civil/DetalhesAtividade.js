@@ -305,18 +305,28 @@ function ApagarProjetoRefForm(ID) {
       document.getElementById("loader"+ID).style.display = "none";
 };
 
-function ApagarComentarioForm(ID) {
 
-     $.ajax({
+
+
+var IDComentarioApagar;
+function RemoverComentarioBD()
+{
+    if(IDComentarioApagar)
+    {
+      $("#loaderExcluirComentario").show()
+      $.ajax({
         url : "/app/civil/ApagarComentario/", // the endpoint
         type : "POST", // http method
-        data : { ID : ID }, // data sent with the post request
+        data : { ID : IDComentarioApagar }, // data sent with the post request
 
         // handle a successful response
         success : function(json) {
 
              var IDAtividade = $("#IDAtiv").html();
             CarregarComentarios(IDAtividade);
+            IDComentarioApagar = null;
+             document.getElementById("loaderExcluirComentario").style.display = "none";
+              $("#ExcluirComentario").modal("hide");
         },
 
         // handle a non-successful response
@@ -325,6 +335,13 @@ function ApagarComentarioForm(ID) {
                 " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
         }
     });
+    }
+}
+
+function ApagarComentarioForm(ID) {
+
+   IDComentarioApagar = ID;
+   $("#ExcluirComentario").modal("show");
 
 };
 

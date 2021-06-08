@@ -33,8 +33,11 @@ PreencherSelectLVES(Disciplina, TipoVerifica);
 
 function CheckSelections()
 {
+    $('#Tabela tr td').parents('tr').remove();
+     BotaoEditarReadOnly(false);
     var Disciplina = $("#Disciplinas option:selected").text();
     var TipoVerifica = $("#TipoVerifica option:selected").text();
+     $("#ListaAutoVerificacoes").empty();
     if(Disciplina != "---------" && TipoVerifica != "---------")
     {
         CarregarItensAutoVerificacao(Disciplina, TipoVerifica);
@@ -59,6 +62,7 @@ function PreencherTabela(){
          $('#Tabela tr td').parents('tr').remove();
 
         IDLVeSelecionada= $("#ListaAutoVerificacoes option:selected").val();
+
             var request = $.ajax({
               url: "/app/civil/RetornaItemLVEPorID/",
               method: "GET",
@@ -220,14 +224,17 @@ function AplicarItensALve()
 }
 function PreencherSelectLVES(Disciplina, TipoVerifica){
 
+  var Disc = $("#Disciplinas option:selected").text();
+    var Tip = $("#TipoVerifica option:selected").text();
     var DataReturn = [];
     var request = $.ajax({
       url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
-      data: { Disciplina : Disciplina, TipoVerifica: TipoVerifica }
+      data: { Disciplina : Disc, TipoVerifica: Tip }
     });
 
     request.done(function( dt ) {
+
                 $("#ListaAutoVerificacoes").empty();
              var o = new Option("---------", "");
                   $(o).html("---------");
