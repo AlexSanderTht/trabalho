@@ -2,9 +2,9 @@
 {%extends 'base.html'%}
 
 {% load static %}
-
+{% block head %}
 <title>Cadastrar Atividade</title>
-
+{% endblock %}
 {% block main %}
 <style>
 
@@ -507,11 +507,14 @@
                         </div>
 
                         <div class="modal-footer" style="width: 100%" >
+                            <a href="/app/civil/DownloadTemplateCadastroAtividades/"><button type="button" class="subscribe btn btn-success  rounded-pill shadow-sm"
+                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Download Template Preenchimento
+                            </button></a>
                             <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
                                     style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important" data-dismiss="modal">Cancelar
                             </button>
                             <button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                    onclick="EnviarArquivo()">Enviar
+                                    onclick="EnviarArquivo()" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Enviar
                             </button>
                             <div class="loader" id="loaderUploadArquivo" style="height: 50px; width:50px; display: none"></div>
                         </div>

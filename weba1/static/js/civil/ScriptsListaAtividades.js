@@ -175,8 +175,8 @@ function RetornarProgressoAtividade(Atividade){
     //    console.log("Documento " + ProgressoTotal);
         QtdEtapas+=2;//dois pq documento tem verificação
      }
-     var ProgressoIntegracao = (IntegracoesAtividadeAprovadas.length / ItensIntegracoes.length);
-     if(ItensIntegracoes.length == 0) ProgressoIntegracao = 0;
+     var ProgressoIntegracao = (IntegracoesAtividadeAprovadas.length / IntegracoesAtividade.length);
+     if(IntegracoesAtividade.length == 0) ProgressoIntegracao = 0;
     ProgressoTotal+= ProgressoIntegracao ;
      var TotalEtapas = QtdEtapas + 1; //Por causa da etapa de integração
      TotalEtapas += QtdEtapas/10; //10% para emissão
@@ -288,7 +288,7 @@ function RetornarProgressoAtividade(Atividade){
             else CorProgressoIntegracao = "btn-success" //Verde
 
         var onclick = `onclick="window.location='/app/civil/Integracao/${Atividade.id}'"`
-        HTML2 += `<button value="" class="btn ${CorProgressoIntegracao} btn-sm" style="padding: 2px; font-size:75%;" title="Integração ${ProgressoIntegracaoCEM}% (${IntegracoesAtividadeAprovadas.length}/${ItensIntegracoes.length})\n" ${onclick}>[I]</button>`
+        HTML2 += `<button value="" class="btn ${CorProgressoIntegracao} btn-sm" style="padding: 2px; font-size:75%;" title="Integração ${ProgressoIntegracaoCEM}% (${IntegracoesAtividadeAprovadas.length}/${IntegracoesAtividade.length})\n" ${onclick}>[I]</button>`
         HTML2 += `<button value="" class="btn btn-warning btn-sm" style="padding: 2px; font-size:75%;" title="Emissão %\nAinda não implementado">[EM]</button>`
 
         HTML2+="</div>"
@@ -504,7 +504,7 @@ ItensIntegracoes = await RetornaItensIntegracoesPorOS(OS)
             var HtmlDias = `<div style="color: ${corDias}"><b> ${diffDays}<b></div>`;
             var Obj = Atividades[i];
             var Retornaveis = RetornarProgressoAtividade(Obj);
-            var HTMLAcessar =`<button value="" onclick="window.location='/DetalhesAtividade/${Obj.id}'" class="centerbtn shadow-sm btn btn-secondary btn-sm" style="padding: 2px; font-size:75%;" title="Acessar Atividade">Acessar <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+            var HTMLAcessar =`<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${Obj.id}'" class="centerbtn shadow-sm btn btn-secondary btn-sm" style="padding: 2px; font-size:75%;" title="Acessar Atividade">Acessar <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"/>
 </svg></button>`;
            dataSetStress.push([Obj.CodigoDocumento, Obj.Revisao, Obj.Tag, Obj.AreaCorrespondente, StatusAtiv[0].Status,Obj.Descricao, PegarNomeDisciplina(Obj.Disciplina), PegarNomeFinalidade(Obj.Finalidade), PegarNomeTipoDocumento(Obj.TipoDocumento), Retornaveis[0], Retornaveis[1], HtmlDias, HTMLAcessar]);

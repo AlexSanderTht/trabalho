@@ -640,7 +640,7 @@ class RetornaIntegracaoPorOS(viewsets.ModelViewSet):
         return IntegracoesRet;
 
 class RetornarItensIntegracaoPorOSeUsuario(viewsets.ModelViewSet):
-    serializer_class = VerificacoesSerializer
+    serializer_class = ItemIntegracaoSerializer
     def get_queryset(self):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')

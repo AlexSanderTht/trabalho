@@ -36,7 +36,7 @@ var TodasIntegracoesOS = [];
 var TodosItensIntegracaoOS= [];
 var StatusItensIntegracao= [];
 var ResultadoItensIntegracao = false;
-
+var TodasOSs = []
 var DadosCalculo = [];
 Usuario = " ";
 $( document ).ready(function() {
@@ -44,7 +44,7 @@ GetStatusEtapas();
 SelectOSChanged();
 });
 
-function GetStatusEtapas()
+async function GetStatusEtapas()
 {
     RetornaStatusEstudo();
     RetornaStatusCalculo();
@@ -52,6 +52,8 @@ function GetStatusEtapas()
     RetornaStatusDocumento();
     RetornaStatusVerificacao();
     RetornaStatusItemIntegracao();
+
+
 }
 
 $('#SelectOS').change(function() {
@@ -81,9 +83,8 @@ let request;
     });
 
    return request;
-
-
 }
+
 async function RetornarTodasIntegracoes(){
 
 let request;
@@ -139,6 +140,20 @@ let request;
       url: "/app/civil/RetornarModelosPorOSeUsuario/",
       method: "GET",
       data: {"OS": IDOS, "Usuario": "Todos" }
+    });
+
+   return request;
+
+
+}
+
+async function RetornarOSs(){
+
+let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornaOSs/",
+      method: "GET",
+      data: { }
     });
 
    return request;
@@ -328,6 +343,9 @@ function PreencherDadosIntegracoes()
 }
 function PreencherDadosProgressoEtapas()
 {
+
+    var ProgressoOSPercentual = 0.0;
+    var ProgressoOSDias = 0;
     var ProgressoEstudo  = 0.0;
     var TotalEstudo  = 0;
     var ProgressoCalculo = 0.0;
@@ -412,6 +430,27 @@ function PreencherDadosProgressoEtapas()
             }
         }
     }
+    var IDOS = $("#SelectOS").val()
+    for(var i = 0; i < TodasOSs.length;i++)
+    {
+        if(TodasOSs[i].id == IDOS)
+        {
+            const date1 = new Date(TodasOSs[i].DataInicio);
+            const date2 = new Date(TodasOSs[i].DataFinalPlanejamento);
+            const diffTime = date2 - date1;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            //console.log(diffDays)
+            const date3 = new Date(TodasOSs[i].DataInicio);
+            const date4 = Date.now();
+            const diffTime2 = date4 - date3;
+            const diffDays2 = Math.ceil(diffTime2 / (1000 * 60 * 60 * 24));
+            ProgressoOSDias = diffDays2;
+            ProgressoOSPercentual = Math.round10(parseFloat(diffDays2 * 100 / diffDays),-2);
+            //console.log(ProgressoOSDias)
+            //console.log(ProgressoOSPercentual)
+            break;
+        }
+    }
     var SomaTotal = TotalEstudo + TotalCalculo + TotalModelos + TotalDocumentos + TotalVerificacoes + TotalIntegracao;
     var ProgressoTotal = ProgressoEstudo + ProgressoCalculo + ProgressoModelos + ProgressoDocumentos + ProgressoVerificacoes + ProgressoIntegracao;
    var DtProgressoEtapas = [];
@@ -430,7 +469,9 @@ function PreencherDadosProgressoEtapas()
    if(isNaN(PercentualDocumento)) PercentualDocumento = 0;
    if(isNaN(PercentualVerificacao)) PercentualVerificacao = 0;
    if(isNaN(PercentualIntegracao)) PercentualIntegracao = 0;
+    if(isNaN(ProgressoOSPercentual)) ProgressoOSPercentual = 0;
 
+    DtProgressoEtapas.push({"NomeStatus": "Avanço Até Data Entrega", "QtdTotal": ProgressoOSDias, "QtdProcesso": ProgressoOSDias, "ProgressoPercentual": ProgressoOSPercentual, "Cor": RetornaCor(ProgressoOSPercentual), "CorBorda": RetornaCorBorda(ProgressoOSPercentual)});
     DtProgressoEtapas.push({"NomeStatus": "Progresso Total", "QtdTotal": SomaTotal, "QtdProcesso": ProgressoTotal, "ProgressoPercentual": PercentualTotal, "Cor": RetornaCor(PercentualTotal), "CorBorda": RetornaCorBorda(PercentualTotal)});
     DtProgressoEtapas.push({"NomeStatus": "Estudo/Conceito", "QtdTotal": TotalEstudo, "QtdProcesso": ProgressoEstudo, "ProgressoPercentual": PercentualEstudos, "Cor": RetornaCor(PercentualEstudos), "CorBorda": RetornaCorBorda(PercentualEstudos) });
     DtProgressoEtapas.push({"NomeStatus": "Cálculo", "QtdTotal": TotalCalculo, "QtdProcesso": ProgressoCalculo, "ProgressoPercentual": PercentualCalculo, "Cor": RetornaCor(PercentualCalculo), "CorBorda": RetornaCorBorda(PercentualCalculo)  });
@@ -2041,17 +2082,22 @@ async function SelectOSChanged()
         TodasVerificacoesOS = await RetornarTodasVerificacoes();
         TodasIntegracoesOS = await RetornarTodasIntegracoes();
         TodosItensIntegracaoOS = await RetornarTodosItensIntegracao();
+        TodasOSs = await RetornarOSs();
         CriarGraficos();
     }
     else
     {
-            if(CalculosChart)
+            if(ProgressoEtapasChart)
             {
-                CalculosChart.destroy();
+                ProgressoEtapasChart.destroy();
             }
-            if(DataCalculosChart)
+            if(EstudoChart)
             {
-                DataCalculosChart.destroy();
+                EstudoChart.destroy();
+            }
+            if(DataEstudoChart)
+            {
+                DataEstudoChart.destroy();
             }
             if(CalculosChart)
             {
@@ -2084,6 +2130,14 @@ async function SelectOSChanged()
              if(DataVerificacoesChart)
             {
                 DataVerificacoesChart.destroy();
+            }
+            if(IntegracoesChart)
+            {
+                IntegracoesChart.destroy();
+            }
+            if(DataIntegracoesChart)
+            {
+                DataIntegracoesChart.destroy();
             }
 
 

@@ -116,7 +116,7 @@ urlpatterns = [
     path('Download/<base>/<id>/<etapa>/<arquivo>/', DownloadArquivosAtividades.as_view(), name='Download'),
     path('DownloadInt/<base>/<id>/<inte>/<etapa>/<arquivo>/', DownloadArquivosIntegracao.as_view(), name='DownloadArquivosIntegracao'),
     path('DownloadAnex/<base>/<id>/<inte>/<anex>/<etapa>/<idarq>/<arquivo>/', DownloadAnexoIntegracao.as_view(),  name='DownloadAnexoIntegracao'),
-
+    path('DownloadTemplateCadastroAtividades/', DownloadTemplateCadastroAtividades.as_view(),  name='DownloadTemplateCadastroAtividades'),
     path('', include(route.urls)),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

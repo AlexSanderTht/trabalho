@@ -159,7 +159,6 @@ class CadastrarAtividade(View):
     @verify_user(tool='A1CIVCadastrarAtividade')
     def get(self, request):
         user_info = request.session.get('user_info')
-        print(user_info)
         form = CadastroAtividadeForm()
         context = {}
         context['form'] = form
@@ -1283,6 +1282,7 @@ class IntegracaoView(View):
                     if (item.AnexoComentario):
                         item.AnexoComentario.delete()
                     item.delete()
+                ArquivosIntegracao.objects.filter(Integracao=IDIntegracao).delete()
                 Integracao.objects.filter(id=IDIntegracao).delete()
 
                 response_data = {}
@@ -1496,6 +1496,16 @@ class DownloadAnexoIntegracao(View):
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
+
+class DownloadTemplateCadastroAtividades(View):
+    def get(self, request):
+        Caminho = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosSistema/TemplateInserçãoVáriasAtividades.xlsx"
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
                 response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
