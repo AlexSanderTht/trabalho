@@ -1,0 +1,103 @@
+
+{%extends 'base.html'%}
+
+{% load static %}
+{%block head %}
+<title>{{TituloPg}}</title>
+{%endblock%}
+{%block main %}
+
+{% load poll_extras %}
+{% verify_tool as user_info %}
+{% if user_info.A1CIVGerenciamento %}
+<style>
+
+
+        label
+        {
+            margin-bottom: 0px;
+        }
+
+</style>
+
+<h1> <center>{{TituloPg}}</center> </h1>
+
+
+ <div class="col-lg-7 mx-auto">
+           <div class="bg-white rounded-lg shadow-sm p-5" style="width: 100%">
+                <div class="tab-content">
+                    <div id="nav-tab-card" class="tab-pane fade show active">
+                         <form method="post">
+                             {% csrf_token %}
+
+                                 <div class="input-group mb-3" >
+                                  <div class="input-group-prepend" >
+                                    <span style="height:34px" class="input-group-text" id="{{ form.OS.id_for_label }}" >{{form.OS.label_tag}}</span>
+                                  </div>
+                                  <input type="text" name="{{ form.OS.html_name }}" class="form-control" {% if form.OS.value %} value="{{form.OS.value }}" {%endif%} aria-describedby="{{ form.OS.id_for_label }}">
+                                </div>
+                              {% if form.OS.errors %}
+                              <div class="alert alert-danger" role="alert">
+                                    {{ form.OS.errors }}
+                              </div>
+                              {%endif%}
+
+                                 <div class="input-group mb-3" >
+                                  <div class="input-group-prepend" >
+                                    <span style="height:34px" class="input-group-text" id="{{ form.Nome.id_for_label }}" >{{form.Nome.label_tag}}</span>
+                                  </div>
+                                  <input type="text" name="{{ form.Nome.html_name }}" class="form-control" {% if form.Nome.value %} value="{{form.Nome.value }}" {%endif%} aria-describedby="{{ form.Nome.id_for_label }}">
+                                </div>
+                              {%if form.Nome.errors %}
+                              <div class="alert alert-danger" role="alert">
+                                    {{ form.Nome.errors }}
+                              </div>
+                              {%endif%}
+
+                                    <div class="input-group mb-3" >
+                                  <div class="input-group-prepend" >
+                                    <span style="height:34px" class="input-group-text" id="{{ form.DataInicio.id_for_label }}" >{{form.DataInicio.label_tag}}</span>
+                                  </div>
+                                  <input type="date" name="{{ form.DataInicio.html_name }}" class="form-control" {% if form.DataInicio.value %} value="{{form.DataInicio.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ form.DataInicio.id_for_label }}">
+                                </div>
+                              {%if form.DataInicio.errors %}
+                              <div class="alert alert-danger" role="alert">
+                                    {{ form.DataInicio.errors }}
+                              </div>
+                              {%endif%}
+
+                                 <div class="input-group mb-3" >
+                                  <div class="input-group-prepend" >
+                                    <span style="height:34px" class="input-group-text" id="{{ form.DataFinalPlanejamento.id_for_label }}" >{{form.DataFinalPlanejamento.label_tag}}</span>
+                                  </div>
+                                  <input type="date" name="{{ form.DataFinalPlanejamento.html_name }}" class="form-control" {% if form.DataFinalPlanejamento.value %} value="{{form.DataFinalPlanejamento.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ form.DataFinalPlanejamento.id_for_label }}">
+                                </div>
+                              {%if form.DataFinalPlanejamento.errors %}
+                              <div class="alert alert-danger" role="alert">
+                                    {{ form.DataFinalPlanejamento.errors }}
+                              </div>
+                              {%endif%}
+
+
+
+
+                             <input  type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm" value="Salvar">
+                         </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+{% else %}
+    <h1> Acesso não permitido </h1>
+{% endif %}
+
+
+
+
+
+
+
+{%endblock%}
