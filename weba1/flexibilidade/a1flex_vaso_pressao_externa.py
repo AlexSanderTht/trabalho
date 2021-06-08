@@ -22,6 +22,7 @@ def passo_1(l, do, t):
     ldo = l/do
     if dot < 4:
         a = 1.1/(pow(dot, 2))
+    return dot, ldo, a
 
 def passo_2_3(dot, ldo):
     dotexato = TbVasoPressExterna.objects.filter(dot=dot)
