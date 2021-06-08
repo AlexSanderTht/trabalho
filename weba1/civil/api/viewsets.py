@@ -655,7 +655,8 @@ class RetornarItensIntegracaoPorOSeUsuario(viewsets.ModelViewSet):
                 Ativ = Atividade.objects.filter(id=x.Atividade.id).first()
                 if (Ativ.OS.id == int(IDOS) and x.Responsavel == UsuarioA1):
                     ListIDs.append(x.id)
-        IntegracoesRet = Integracao.objects.filter(id__in=ListIDs)
+
+        IntegracoesRet = ItemIntegracao.objects.filter(id__in=ListIDs)
         for inte in IntegracoesRet:
             inte.OS = inte.Atividade.OS
 
