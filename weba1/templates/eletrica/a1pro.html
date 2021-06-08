@@ -116,10 +116,10 @@
                                 Motores / Cargas
                             </button>
                             <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                              <a class="dropdown-item" href="#">Cargas</a>
-                              <a class="dropdown-item" href="#">Motor status</a>
-                              <a class="dropdown-item" href="#">Tipo de partida</a>
-                              <a class="dropdown-item" href="#">Motor acessórios</a>
+                                <a class="dropdown-item" onclick="document.getElementById('cargas-modal').style.display='block'">Cargas</a>
+                                <a class="dropdown-item" onclick="document.getElementById('motor_status-modal').style.display='block'">Motor status</a>
+                                <a class="dropdown-item" onclick="document.getElementById('tipo_partida-modal').style.display='block'">Tipo de partida</a>
+                                <a class="dropdown-item" onclick="document.getElementById('motor_acessorios-modal').style.display='block'">Motor acessórios</a> 
                             </div>
                         </div>
 
@@ -199,7 +199,7 @@
                 </div>
                 <div id="cadastra_os" ><!-- Inicio cadastra_os -->
                     <div id="cadastra-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 780px; height: 700px;">
+                        <div class="w3-modal-content modal-style" style="width: 780px; height: 700px; ">
                             <div class="w3-container modal-value">
                                 {% include './cadastro_os.html' %}
                                 {% block cadastro_os %}
@@ -209,7 +209,73 @@
                        </div>
                     </div>
                 </div><!-- Fim  cadastra_os -->
-           </div>
+
+                <div id="area" ><!-- Inicio area -->
+                    <div id="area-modal" style="margin-right: 1vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 650px; height: 350px;">
+                            <div class="w3-container modal-value">
+                                {% include './cadastro_area.html' %}
+                                {% block cadastro_area %}
+                                {% endblock %}
+                                <span onclick="document.getElementById('area-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim area -->
+
+                <div id="cargas" ><!-- Inicio cargas-->
+                    <div id="cargas-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 1390px; height: 1190px;">
+                            <div class="w3-container modal-value">
+                            {% include './cadastro_cargas.html' %}
+                            {% block cadastro_cargas %}
+                            {% endblock %}
+                            <span onclick="document.getElementById('cargas-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim  cargas-->
+
+                <div id="motor_status" ><!-- Inicio motor_status-->
+                    <div id="motor_status-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 650px; height: 350px;">
+                            <div class="w3-container modal-value">
+                            {% include './motor_status.html' %}
+                            {% block motor_status %}
+                            {% endblock %}
+                            <span onclick="document.getElementById('motor_status-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim motor_status-->
+
+                <div id="tipo_partida" ><!-- Inicio tipo_partida-->
+                    <div id="tipo_partida-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 650px; height: 400px;">
+                            <div class="w3-container modal-value">
+                            {% include './tipo_partida.html' %}
+                            {% block tipo_partida %}
+                            {% endblock %}
+                            <span onclick="document.getElementById('tipo_partida-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim tipo_partida-->
+
+                <div id="motor_acessorios" ><!-- Inicio motor_acessorios-->
+                    <div id="motor_acessorios-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                        <div class="w3-modal-content modal-style" style="width: 700px; height: 550px;">
+                            <div class="w3-container modal-value">
+                            {% include './motor_acessorios.html' %}
+                            {% block motor_acessorios %}
+                            {% endblock %}
+                            <span onclick="document.getElementById('motor_acessorios-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- Fim motor_acessorios-->
+
+            </div>
         </div>
     </div>
 {% endblock %}
