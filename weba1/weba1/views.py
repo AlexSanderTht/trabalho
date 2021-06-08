@@ -23,7 +23,7 @@ from flexibilidade.a1flex_a1sup_flex import A1SupFlex
 from intranet.utils import Person
 from flexibilidade.models import TbSystemFlex
 from a1hub.utils import get_unique_tool_access
-
+from geral.aniv import main
 class DownLoad(View):
     @verify_user()
     def get(self, request):
@@ -105,7 +105,7 @@ class Test(View):
                                                         ' Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum',
                                                 'link':'c://teste', 'retrabalho': 'SIM', 'per_horas': {'doglas.anjos': '12', 'marcelo.filho': '1', 'maiara.mariano': '5'}}
         #df = flex
-        pf = PendFlex(2121)
+        #pf = PendFlex(2121)
         #p =Person()
         #list_ = flex.get_dataframe()
         #pf.tub_pend_ok(578, 'doglas.anjos')
@@ -121,12 +121,13 @@ class Test(View):
         #flex.insert_hour_per(sys_flex, 'thiago.oliveira', 5)
 
 
-        df = flex.insert_data(dict)
+        #df = flex.insert_data(dict)
 
         #req_flex = (560, 'doglas.anjos')
         #pf.request_flex_final(req_flex)
         #l = Lmt(r'C:\e\LMT\LMT-30-11-2020.xlsx', 2121)
         #l.import_lmt()
+        main()
         return render(request, 'test.html')
 
 
