@@ -505,6 +505,19 @@ class TbVasoPressExterna(models.Model):
         unique_together = (('tb_vpe_t', 'tb_vpe_l', 'tb_vpe_a'),)
 
 
+class TbVpe(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    tb_vpe_t = models.IntegerField()
+    tb_vpe_a = models.FloatField()
+    tb_vpe_b = models.FloatField()
+    tb_vpe_type = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_vpe'
+        unique_together = (('tb_vpe_t', 'tb_vpe_a', 'tb_vpe_b', 'tb_vpe_type'),)
+
+
 class TbWorkSystemFlex(models.Model):
     tb_wsf_id = models.AutoField(primary_key=True)
     tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
