@@ -182,7 +182,9 @@
 
             </div>
             <hr/>
-            {% if Admin or PermissaoConf %}
+            {% load poll_extras %}
+            {% verify_tool as user_info %}
+            {% if user_info.A1CIVCadastrarAtividade %}
             <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location='/EditarAtividade/{{ IDAtividade.id }}';">Editar Atividade</button>
             {% endif %}
 
