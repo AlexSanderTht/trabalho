@@ -861,7 +861,42 @@ IDOS = $("#AtividadeOS").val();
     };
     request.send();
 }
+var IDComentarioApagar;
+function RemoverComentarioBD()
+{
+    if(IDComentarioApagar)
+    {
+      $("#loaderExcluirComentario").show()
+      $.ajax({
+        url : "/app/civil/ApagarComentario/", // the endpoint
+        type : "POST", // http method
+        data : { ID : IDComentarioApagar }, // data sent with the post request
 
+        // handle a successful response
+        success : function(json) {
+
+             var IDAtividade = $("#IDAtiv").html();
+            CarregarComentarios(IDAtividade);
+            IDComentarioApagar = null;
+             document.getElementById("loaderExcluirComentario").style.display = "none";
+              $("#ExcluirComentario").modal("hide");
+        },
+
+        // handle a non-successful response
+        error : function(xhr,errmsg,err) {
+            $('#results').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
+                " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+        }
+    });
+    }
+}
+
+function ApagarComentarioForm(ID) {
+
+   IDComentarioApagar = ID;
+   $("#ExcluirComentario").modal("show");
+
+};
 var IDAtividade;
 function CarregarComentarios(IDAtividade){
 var Comentarios = []

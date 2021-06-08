@@ -244,7 +244,7 @@ class LVEVerificacao(models.Model):
 
 class ItemLVEVerificacao(models.Model):
     id = models.AutoField(db_column='tb_it_lve_v_Id', primary_key=True)
-    Nome = models.CharField(db_column='tb_it_lve_v_nom', blank=True, null=True, max_length=100)
+    Nome = models.CharField(db_column='tb_it_lve_v_nom', blank=True, null=True, max_length=250)
     Selecao = models.CharField(db_column='tb_it_lve_v_sel', blank=True, null=True, max_length=100)
     Grupo = models.CharField(db_column='tb_it_lve_v_grp', blank=True, null=True, max_length=100)
     LVEVerificacao = models.ForeignKey(LVEVerificacao, models.DO_NOTHING, db_column='tb_it_lve_v_id_lve', blank=True, null=True)
@@ -420,7 +420,7 @@ class PreenchimentoLVE(models.Model):
     ValorVerificacao = models.CharField(db_column='tb_prr_lve_vlr_ver', blank=True, null=True, max_length=100)
     ValorCorrecao = models.CharField(db_column='tb_prr_lve_vlr_corr', blank=True, null=True, max_length=100)
     ValorVerificacaoCorrecao = models.CharField(db_column='tb_prr_lve_vlr_ver_corr', blank=True, null=True, max_length=100)
-    Nome = models.CharField(db_column='Nome', blank=True, null=True, max_length=100)
+    Nome = models.CharField(db_column='Nome', blank=True, null=True, max_length=250)
     Selecao = models.CharField(db_column='Selecao', blank=True, null=True, max_length=100)
     Grupo = models.CharField(db_column='Grupo', blank=True, null=True, max_length=100)
     PesoItem = models.DecimalField(db_column='PesoItem', blank=True, null=True, decimal_places=2, max_digits=5)

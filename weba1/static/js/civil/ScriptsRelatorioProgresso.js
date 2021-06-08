@@ -46,13 +46,12 @@ SelectOSChanged();
 
 async function GetStatusEtapas()
 {
-    RetornaStatusEstudo();
-    RetornaStatusCalculo();
-    RetornaStatusModelo();
-    RetornaStatusDocumento();
-    RetornaStatusVerificacao();
-    RetornaStatusItemIntegracao();
-
+    StatusEstudos = await RetornaStatusEstudoAsync();
+    StatusCalculo = await RetornaStatusCalculoAsync();
+    StatusModelo = await RetornaStatusModeloAsync();
+    StatusDocumento = await RetornaStatusDocumentoAsync();
+    StatusVerificacao = await RetornaStatusVerificacaoAsync();
+    StatusItensIntegracao = await RetornaStatusItemIntegracaoAsync();
 
 }
 
@@ -62,9 +61,7 @@ $('#SelectOS').change(function() {
 
 function CriarGraficos()
 {
-    while(ResultadoItensIntegracao == false && ResultadoStatusEstudo == false && ResultadoStatusCalculo==false && ResultadoStatusModelo==false && ResultadoStatusDocumento==false && ResultadoStatusVerificacao == false && ResultadoTodosCalculo == false)
-    {
-    }
+
     CriarDadosEstudo();
     CriarDadosCalculos();
     CriarDadosModelos();
@@ -418,12 +415,14 @@ function PreencherDadosProgressoEtapas()
             }
         }
     }
+    console.log(TodosItensIntegracaoOS)
+    console.log(StatusItensIntegracao)
     for(var i= 0; i < TodosItensIntegracaoOS.length; i++)
     {
         TotalIntegracao++;
         for(var j = 0; j < StatusItensIntegracao.length; j++)
         {
-            if(StatusItensIntegracao[j].id == TodosItensIntegracaoOS[i].Status)
+            if(StatusItensIntegracao[j].id == TodosItensIntegracaoOS[i].StatusIntegracao)
             {
                 ProgressoIntegracao+=parseFloat(StatusItensIntegracao[j].Progresso);
                 break;
@@ -470,7 +469,7 @@ function PreencherDadosProgressoEtapas()
    if(isNaN(PercentualVerificacao)) PercentualVerificacao = 0;
    if(isNaN(PercentualIntegracao)) PercentualIntegracao = 0;
     if(isNaN(ProgressoOSPercentual)) ProgressoOSPercentual = 0;
-
+    console.log("Tot:" + TotalIntegracao + " - Prog: " + ProgressoIntegracao + " - Perc: " + PercentualIntegracao);
     DtProgressoEtapas.push({"NomeStatus": "Avanço Até Data Entrega", "QtdTotal": ProgressoOSDias, "QtdProcesso": ProgressoOSDias, "ProgressoPercentual": ProgressoOSPercentual, "Cor": RetornaCor(ProgressoOSPercentual), "CorBorda": RetornaCorBorda(ProgressoOSPercentual)});
     DtProgressoEtapas.push({"NomeStatus": "Progresso Total", "QtdTotal": SomaTotal, "QtdProcesso": ProgressoTotal, "ProgressoPercentual": PercentualTotal, "Cor": RetornaCor(PercentualTotal), "CorBorda": RetornaCorBorda(PercentualTotal)});
     DtProgressoEtapas.push({"NomeStatus": "Estudo/Conceito", "QtdTotal": TotalEstudo, "QtdProcesso": ProgressoEstudo, "ProgressoPercentual": PercentualEstudos, "Cor": RetornaCor(PercentualEstudos), "CorBorda": RetornaCorBorda(PercentualEstudos) });
@@ -1947,127 +1946,77 @@ var data = {};
                       document.getElementById("loaderIntegracoes").style.display = "none";
                       $("#GraficoIntegracoes").show()
 }
-function RetornaStatusVerificacao(){
-    var request = $.ajax({
+
+async function RetornaStatusVerificacaoAsync(){
+
+let request;
+      request = await $.ajax({
       url: "/app/civil/RetornarStatusVerificacoes/",
       method: "GET",
-      data: {  }
+      data: { }
     });
 
-    request.done(function( dt ) {
-              dt.forEach((Stts) => {
-                        StatusVerificacao.push(Stts);
-                     })
-                     ResultadoStatusVerificacao = true;
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
+   return request;
 }
 
-function RetornaStatusEstudo(){
-    var request = $.ajax({
+async function RetornaStatusEstudoAsync(){
+
+let request;
+      request = await $.ajax({
       url: "/app/civil/RetornarStatusEstudo/",
       method: "GET",
-      data: {  }
+      data: { }
     });
 
-    request.done(function( dt ) {
-              dt.forEach((Stts) => {
-                        StatusEstudos.push(Stts);
-                     })
-                     ResultadoStatusEstudo = true;
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
+   return request;
 }
-function RetornaStatusDocumento(){
-    var request = $.ajax({
+async function RetornaStatusDocumentoAsync(){
+
+let request;
+      request = await $.ajax({
       url: "/app/civil/RetornarStatusDocumento/",
       method: "GET",
-      data: {  }
+      data: { }
     });
 
-    request.done(function( dt ) {
-              dt.forEach((Stts) => {
-                        StatusDocumento.push(Stts);
-                     })
-                     ResultadoStatusDocumento = true;
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
+   return request;
 }
-function RetornaStatusCalculo(){
-    var request = $.ajax({
+
+async function RetornaStatusCalculoAsync(){
+
+let request;
+      request = await $.ajax({
       url: "/app/civil/RetornarStatusCalculo/",
       method: "GET",
-      data: {  }
+      data: { }
     });
 
-    request.done(function( dt ) {
-              dt.forEach((Stts) => {
-                        StatusCalculo.push(Stts);
-                     })
-                     ResultadoStatusCalculo = true;
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
+   return request;
 }
-function RetornaStatusItemIntegracao(){
-    var request = $.ajax({
+async function RetornaStatusItemIntegracaoAsync(){
+
+let request;
+      request = await $.ajax({
       url: "/app/civil/RetornaStatusIntegracao/",
       method: "GET",
-      data: {  }
+      data: {}
     });
 
-    request.done(function( dt ) {
-              dt.forEach((Stts) => {
-                        StatusItensIntegracao.push(Stts);
-                     })
-                     ResultadoItensIntegracao = true;
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
+   return request;
 }
-function RetornaStatusModelo(){
-    var request = $.ajax({
+
+async function RetornaStatusModeloAsync(){
+
+let request;
+      request = await $.ajax({
       url: "/app/civil/RetornarStatusModelo/",
       method: "GET",
-      data: {  }
+      data: {}
     });
 
-    request.done(function( dt ) {
-              dt.forEach((Stts) => {
-                        StatusModelo.push(Stts);
-                     })
-                     ResultadoStatusModelo = true;
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
+   return request;
 }
+
 async function SelectOSChanged()
 {
 
