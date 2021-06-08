@@ -235,17 +235,18 @@ class TbVasoPressExterna(models.Model):
         unique_together = (('dot', 'ldo', 'a'),)
 
 
-class TbVpeCs1(models.Model):
+class TbVpe(models.Model):
     tb_vpe_id = models.AutoField(primary_key=True)
     temp = models.FloatField(db_column='tb_vpe_t')
     a = models.FloatField(db_column='tb_vpe_a')
     b = models.FloatField(db_column='tb_vpe_b')
+    type = models.CharField(max_length=10, db_column='tb_vpe_type')
 
     class Meta:
         app_label = 'a1hub'
         managed = False
-        db_table = 'tb_vpe_cs1'
-        unique_together = (('tb_vpe_t', 'tb_vpe_a', 'tb_vpe_b'),)
+        db_table = 'tb_vpe'
+        unique_together = (('temp', 'a', 'b', 'type'),)
 
 
 ######### Classes da flexibilidade - Proposta 03
