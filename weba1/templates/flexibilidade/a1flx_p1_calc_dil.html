@@ -90,21 +90,21 @@
                   <div class="col-lg-3">
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoX">Comprimento X</label>
-                        <input class="form-control" type="number" id="comprimentoX" name="x" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoX" name="x" min="0" max="1000" placeholder="0m - 1000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoY">Comprimento Y</label>
-                        <input class="form-control" type="number" id="comprimentoY" name="y" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoY" name="y" min="0" max="1000" placeholder="0m - 1000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
                     </div>
                     <div class="form-group col-10 p-0">
                         <label for="comprimentoZ">Comprimento Z</label>
-                        <input class="form-control" type="number" id="comprimentoZ" name="z" min="0" max="1000" placeholder="0m - 1.000m" required>
+                        <input class="form-control" type="number" id="comprimentoZ" name="z" min="0" max="1000" placeholder="0m - 1000m" required>
                         <div class="invalid-feedback">
                           Caracteres invalidos
                         </div>
@@ -159,7 +159,6 @@
                 <div class="col-3">
                   <div class="progress-wrapper" >
                     <button type="button" onclick="env_dil_ajax()" class="teste teste-1 button button-1 subscribe btn btn-block btn-warning rounded-pill shadow-sm"> Enviar Requisição </button>
-                   
                     <br>
                   </div>
                 </div>
@@ -176,48 +175,38 @@
   </div>
 </div>
 <script>
+  function verify_value_num(item_id, lim) {
+    let item_val = parseFloat(document.getElementById(item_id).value);
+    let inf_lim = lim[0];
+    let sup_lim = lim[1];
+
+    if(!(isNaN(item_val))){  // Caso não seja nulo
+      if(typeof(item_val) == 'number'){  //Se o tipo for número
+        if (item_val >= inf_lim && item_val <= sup_lim) {//Só é válido se estiver nesse range
+            document.getElementById(item_id).classList.remove('is-invalid');
+            return true
+        }
+      }  
+    }
+    return false
+  } 
+
   function env_dil_ajax() 
     {
-      var ctrl = 0;
       let temp_ambiente = parseFloat(document.getElementById('temperaturaAmb').value);
       let temp_design = parseFloat(document.getElementById('temperaturaProj').value);
       let temp_ope = parseFloat(document.getElementById('temperaturaOpe').value);
-      let material = parseFloat(document.getElementById('material').value);
+      let material = document.getElementById('material').value;
       let lx = parseFloat(document.getElementById('comprimentoX').value);
       let ly = parseFloat(document.getElementById('comprimentoY').value);
       let lz = parseFloat(document.getElementById('comprimentoZ').value);
-         
-      if (isNaN(temp_ambiente)){
-          ctrl == 1;       
-          document.getElementById('temperaturaAmb').classList.add('is-invalid');
-      } else{
-          document.getElementById('temperaturaAmb').classList.remove('is-invalid');
-      } if(isNaN(temp_design)){
-          ctrl == 1;      
-          document.getElementById('temperaturaProj').classList.add('is-invalid');
-      } else{      
-          document.getElementById('temperaturaProj').classList.remove('is-invalid');
-      } if (isNaN(temp_ope)){
-          ctrl == 1;      
-          document.getElementById('temperaturaOpe').classList.add('is-invalid');
-      } else{       
-          document.getElementById('temperaturaOpe').classList.remove('is-invalid');
-      } if(isNaN(lx)){   
-          ctrl == 1;   
-          document.getElementById('comprimentoX').classList.add('is-invalid');
-      } else{       
-          document.getElementById('comprimentoX').classList.remove('is-invalid');
-      } if (isNaN(ly)){     
-          ctrl == 1;     
-          document.getElementById('comprimentoY').classList.add('is-invalid');
-      } else{   
-          document.getElementById('comprimentoY').classList.remove('is-invalid');
-      } if(isNaN(lz)){   
-          ctrl == 1;  
-          document.getElementById('comprimentoZ').classList.add('is-invalid');
-      } else{
-          document.getElementById('comprimentoZ').classList.remove('is-invalid');
-      } if(ctrl == 0) { // Se passou pelos erros,
+      let list_ids = ['temperaturaAmb', 'temperaturaProj', 'temperaturaOpe', 'comprimentoX', 'comprimentoY', 'comprimentoZ'];
+      let list_range = [[0,50], [0,350], [0,350], [0, 1000], [0, 1000], [0, 1000]];
+      var list_err = [];
+      
+      for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_range[idd]))) { list_err.push(list_ids[idd]) } }
+
+      if(list_err.length == 0) { // Se passou pelos erros,
           $.ajax({
               type: "GET",
               url: "report",
@@ -225,7 +214,6 @@
               data: {'temp_amb':temp_ambiente, 'temp_design':temp_design, 'temp_ope':temp_ope, 
                      'material':material, 'lx':lx, 'ly':ly, 'lz':lz},
           }).done(function (data) {
-              console.log(data);
               document.getElementById('x').value = data["dil_design_x"];
               document.getElementById('y').value = data["dil_design_y"];
               document.getElementById('z').value = data["dil_design_z"];
@@ -233,6 +221,8 @@
               document.getElementById('Op2').value = data["dil_op_y"];
               document.getElementById('Op3').value = data["dil_op_z"]; 
           })
+      } else {
+          for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
       }
     }
 </script>

@@ -678,9 +678,10 @@ def regex_to_area(dict_encode_area, tag_area):
     @param tag_area:A tag da area que será aplicado o regex
     @return: Retorna a area que contem na informaçao da tag, caso não seja encontrada a informação retorna None
     """
-    for encode in dict_encode_area:
-        if re.search(encode, tag_area):
-            return dict_encode_area[encode]
+    if dict_encode_area:
+        for encode in dict_encode_area:
+            if re.search(encode, tag_area):
+                    return dict_encode_area[encode]
     return None
 
 
