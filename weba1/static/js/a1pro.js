@@ -183,7 +183,6 @@ function clear_inputs(owner_id) {
 
     if(owner_id == 'left-tipo-partida') { clear_radio(document.getElementsByName('tipo-partida-options')) }
     for (idd in dict_ids[owner_id]) { document.getElementById(dict_ids[owner_id][idd]).value = '' }
-
 }
 
 

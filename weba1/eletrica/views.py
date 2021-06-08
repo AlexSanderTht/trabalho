@@ -10,6 +10,7 @@ from django.views import View
 from json import loads
 from .tables import Table
 from weba1.utils import verify_user, upload
+from rest_framework.decorators import api_view
 
 
 def a1pro_list_options(requests):
@@ -112,6 +113,15 @@ def a1pro_import_file(requests):
         status = data['status'].value_counts()
         status = ''.join((f'{key} : {status[key]}; ' for key in status.keys()))
         return JsonResponse({'status': status})
+
+
+@api_view(['GET', 'PUT', 'DELETE'])
+def angular_test(request, pk):
+    # find tutorial by pk (id)
+    try:
+        tutorial = Tutorial.objects.get(pk=pk)
+    except Tutorial.DoesNotExist:
+        return JsonResponse({'message': 'The tutorial does not exist'}, status=status.HTTP_404_NOT_FOUND)
 
 
 class A1Pro(View):

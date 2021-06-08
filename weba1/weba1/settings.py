@@ -47,6 +47,11 @@ else:
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'mic-359', 'mic-368',
                  'ferramentas.a1.ind.br']
 
+
+CORS_ORIGIN_ALLOW_ALL = False
+CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else f'http://{item}:8443' for item in
+                               ALLOWED_HOSTS])
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
