@@ -706,7 +706,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
 
             </div>
 
@@ -804,7 +804,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
 
             </div>
         `;
@@ -899,7 +899,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
 
             </div>
         `;
@@ -995,7 +995,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
 
             </div>
         `;
@@ -1092,7 +1092,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
 
             </div>
         `;
@@ -1189,7 +1189,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
 
             </div>
         `;
@@ -1236,7 +1236,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                 <div class="input-group-prepend" >
                 <span style="height:34px;width: 100px" class="input-group-text">Status:</span>
               </div>
-           <input readonly type="text" class="form-control" value="${Status}" style="width:170px">
+           <input readonly type="text" class="form-control" value="${StatusInt}" style="width:170px">
                  <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text">Data Estimada:</span>
               </div>
@@ -1244,7 +1244,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+              <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
             </div>
         `;
             }
@@ -1296,7 +1296,7 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                <div class="input-group-prepend" >
                 <span style="height:34px" class="input-group-text" >Prazo:</span>
               </div>
-                      <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:30em" value="${Estado}">
+                      <input readonly type="text" class="form-control" style="color: ${cor}; font-weight: bold; width:250px" value="${Estado}">
                     </div>
                 `;
 
