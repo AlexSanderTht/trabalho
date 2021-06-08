@@ -9,6 +9,8 @@ class CheckerRouter:
             return 'a1hub_db'
         elif model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
+        elif model._meta.app_label == 'civil':
+            return 'a1civ_db'
         elif model._meta.app_label == 'documentacao':
             return 'default'
         return 'default'
@@ -20,8 +22,10 @@ class CheckerRouter:
             return 'a1pro_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
-        if model._meta.app_label == 'flexibilidade':
+        elif model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
+        elif model._meta.app_label == 'civil':
+            return 'a1civ_db'
         elif model._meta.app_label == 'documentacao':
             return 'default'
         return 'default'
@@ -41,6 +45,8 @@ class CheckerRouter:
             return True
         elif obj1._meta.app_label == 'flexibilidade' or obj2._meta.app_label == 'flexibilidade':
             return True
+        elif obj1._meta.app_label == 'civil' or obj2._meta.app_label == 'civil':
+            return True
         elif 'flexibilidade' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
         elif 'documentacao' not in [obj1._meta.app_label, obj2._meta.app_label]:
@@ -56,6 +62,8 @@ class CheckerRouter:
             return db == 'a1hub_db'
         elif app_label == 'flexibilidade':
             return db == 'a1flx_db'
+        elif app_label == 'civil':
+            return db == 'a1civ_db'
         elif app_label == 'documentacao':
             return 'default'
         return None

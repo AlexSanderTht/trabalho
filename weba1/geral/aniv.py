@@ -28,7 +28,7 @@ path_mes = ospath.join(dir, "mensal")
 path_dia = ospath.join(dir, "diario")
 path_pessoa = ospath.join(dir, "pessoal")
 dir_db = ospath.join(dir, "data_db.txt")
-email_geral = []  # , "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
+email_geral = ['doglas.anjos@a1.ind.br']  # , "csc@a1.ind.br","gestores@a1.ind.br","engenharia@a1.ind.br","u.energia@a1.ind.br", "industria@a1.ind.br",
 # "claudemir.martinelli@a1.ind.br", "montagem@a1.ind.br"]
 
 subject_mes = "Aniversariantes do Mês"
@@ -560,63 +560,62 @@ def is_date_valid(date_str, day=None):
     return False
 
 
-def fluxo_principal(gerado_mes, time_now):
+def fluxo_principal(gerado_mes, time_now: datetime):
     """
     Função de funcionamento geral
     :param gerado_mes: É uma variavel bolleana, caso for True o programa vai gerar a lista de aniversariantes do Mes
     :return: Sem retorno
     """
-    # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
+    actual_month = time_now.month
+    actual_day = time_now.day
+
+    query_to_month = f"""SELECT tb_cg_id, tb_cg_nascimento FROM tb_cadastro_geral AS CG 
+                    INNER JOIN tb_cg_contrato AS contrato 
+                    ON CG.tb_cg_id = contrato.tb_cg_c_id_cg 
+                    WHERE contrato.tb_cg_c_status <> 2 AND MONTH(CG.tb_cg_nascimento) = {actual_month}"""
+
+    query_to_day = query_to_month + f""" AND DAY(CG.tb_cg_nascimento) = {actual_day}"""
     mysql_conn = Query(DB_MYSQL)
+    list_mes = []
+    list_dia = mysql_conn.select(query_to_day)
+    list_person_mes = []
+    list_person_dia = []
+    pessoa_list = []
+    if not gerado_mes:
+        list_mes = mysql_conn.select(query_to_month)
+    #list_day = mysql_conn.select(query_to_day)
+    for id_cg, birth in list_mes:
+        list_person_mes.append(generate_person(id_cg, birth, time_now))
+        list_person_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
 
-    # conexão com o ldap da A1
-    server = Server('ad.a1.ind.br', 3268)
-    conn = Connection(server, 'CN=intranet,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Intranet%..')
-    conn.bind()
-    conn.search(
-        search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
-        search_filter='(objectClass=group)',
-        search_scope='SUBTREE',
-        attributes=['member', 'sAMAccountName', 'uidNumber']
-    )
+    for id_cg, birth in list_dia:
+        list_person_dia.append(generate_person(id_cg, birth, time_now))
+        list_person_dia.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
 
-    list_pessoas = list()
-    # entry diz respeito aos grupos da a1, dentro de todos eles procura o grupo geral
-    for entry in conn.entries:
+    for pessoas in list_person_dia:
+        pessoa_list.append(gera_imagem_pessoa(pessoas, time_now))
 
-        if entry.sAMAccountName.values[0] == "geral":
-            # procura dentro do grupo geralo nome de todas as pessoas e as informações e cria-se objetos Pessoas
-            for pessoa in entry.member.values:
+    if gerado_mes == False:
+        list_mes = gera_list_pessoas_mes(list_person_mes, time_now)
+        if list_mes:
+            # envio o email para com os aniversáriantes do Mês
+            email_sender(list_mes, email_geral, subject_mes)
 
-                login = pessoa.split(',')[0].split('=')[1]
+    list_dia = gera_list_pessoas_dia(list_person_dia, time_now)
+    if list_dia:
+        # envio o email para com os aniversáriantes do dia
+        email_sender(list_dia, email_geral, subject_dia)
 
-                conn.search(
-                    search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
-                    search_filter=f'(&(sAMAccountName={login}))',
-                    attributes=['uidnumber', 'userPrincipalName', 'name', 'displayName', 'mail']
-                )
-                if len(conn.entries) == 0:
-                    conn.search(
-                        search_base='OU=UsersFab,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
-                        search_filter=f'(&(sAMAccountName={login}))',
-                        attributes=['uidnumber', 'userPrincipalName', 'name', 'displayName', 'mail']
-                    )
+    for email, path in pessoa_list:
+        # envia o email para a pessoa
+        if email:
+            email_sender(path, [email], subject_pessoa)
+    # conexão com o mysql para consulta das tabelas relacionadas ao cadastro geral
 
-                uidN = 0
-                user_mail = None
-                login = None
-                nome = None
-                data_nascimento = None
-                cod_area = None
+def generate_person(id_cg, birthday, time_now : datetime):
 
-                for entry2 in conn.entries:
-                    uidN = entry2.uidnumber.values[0]
-                    user_mail = entry2.userPrincipalName.values[0]
-                    login = entry2.name.values[0]
-                    nome = entry2.displayName.values[0]
-                # a query é para filtrar tudo e formatar as areas conforme o gosto do RH
-                query = f"""
-                    SELECT DISTINCT tb_cg_nascimento,  LEFT( 
+    query = f"""
+                    SELECT DISTINCT tb_cg_nome, tb_cg_id_login,  LEFT( 
                     CASE 
                         WHEN AR.tb_area_descricao LIKE '%ENP-ENG%'
                         THEN 'PROCESSO'
@@ -670,83 +669,100 @@ def fluxo_principal(gerado_mes, time_now):
 
                     END, 9) AS area_
                     FROM tb_cadastro_geral AS CG 
-                    INNER JOIN tb_cg_contrato AS contrato 
-                    ON CG.tb_cg_id = contrato.tb_cg_c_id_cg 
-                    INNER JOIN tb_areas AS AR 
-                    ON contrato.tb_cg_c_id_area = AR.tb_area_id 
-                    INNER JOIN tb_areas_grupo AS AG
-                    ON AR.tb_area_id_areas_grp = AG.tb_area_grp_id
-                    WHERE contrato.tb_cg_c_status <> {A1_CG_STATUS_INATIVO} AND tb_cg_id_login = {uidN}
-                    ORDER BY area_
-                """
+                        JOIN tb_cg_contrato AS contrato 
+                        ON CG.tb_cg_id = contrato.tb_cg_c_id_cg 
+                        JOIN tb_areas AS AR 
+                        ON contrato.tb_cg_c_id_area = AR.tb_area_id 
+                        JOIN tb_areas_grupo AS AG
+                        ON AR.tb_area_id_areas_grp = AG.tb_area_grp_id
+                    WHERE tb_cg_id = {id_cg} AND contrato.tb_cg_c_status <> 2
+                    ORDER BY area_"""
+    mysql_conn = Query(DB_MYSQL)
+    person_aux = mysql_conn.select(query)
 
-                result = mysql_conn.select(query)
-                if not result:
-                    continue
+    server = Server('ad.a1.ind.br', 3268)
+    conn = Connection(server, 'CN=intranet,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Intranet%..')
+    conn.bind()
+
+    if person_aux:
+        person_aux = person_aux[0]
+        name, id_ldap, area = person_aux
+        if id_ldap:
+
+            conn.search(
+                search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
+                search_filter=f'(&(uidNumber={id_ldap}))',
+                attributes=['uidnumber', 'userPrincipalName', 'name', 'displayName', 'mail']
+            )
+            if len(conn.entries) == 0:
+                conn.search(
+                    search_base='OU=UsersFab,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                    search_filter=f'(&(uidNumber={id_ldap}))',
+                    attributes=['uidnumber', 'userPrincipalName', 'name', 'displayName', 'mail']
+                )
+
+            if len(conn.entries) != 0:
+                uidN = 0
+                user_mail = None
+                login = None
+
+                for entry2 in conn.entries:
+                    uidN = entry2.uidnumber.values[0]
+                    user_mail = entry2.userPrincipalName.values[0]
+                    login = entry2.name.values[0]
+                    name = entry2.displayName.values[0]
+                person = Pessoa(login, user_mail, uidN, name, birthday, time_now, area)
+            else:
+                login = str(name).split(' ')
+                if len(login) >= 2:
+                    login = f'{login[0]}.{login[1]}'
                 else:
-                    result = result[0]
+                    login = f'{login[0]}'
+                person = Pessoa(login, None, None, name, birthday, time_now, area)
+            return person
+    else:
+        return None
 
-                    data_nascimento = result[0]
-                    cod_area = result[1]
-                    index_find_paretheses = cod_area.find("(")
-                    if index_find_paretheses != -1:
-                        cod_area = cod_area[:index_find_paretheses - 1]
-                    '''
-                    index_find_paretheses = cod_area.find(" E ")
-                    if index_find_paretheses != -1:
-                        cod_area = cod_area[:10]
-                    else:
+def generate_email_list():
 
-                        index_find_paretheses = cod_area.find(" ")
-                        if index_find_paretheses != -1:
-                            cod_area = cod_area[:index_find_paretheses]
-                            cod_area = cod_area[:10]'''
+    query = """     SELECT DISTINCT tb_cg_id_login
+                    FROM tb_cadastro_geral AS CG 
+                       JOIN tb_cg_contrato AS contrato 
+                       ON CG.tb_cg_id = contrato.tb_cg_c_id_cg 
+                       JOIN tb_areas AS AR 
+                       ON contrato.tb_cg_c_id_area = AR.tb_area_id 
+                       JOIN tb_areas_grupo AS AG
+                       ON AR.tb_area_id_areas_grp = AG.tb_area_grp_id
+                    WHERE contrato.tb_cg_c_status <> 2"""
+    mysql_conn = Query(DB_MYSQL)
+    list_ids = mysql_conn.select(query)
+    server = Server('ad.a1.ind.br', 3268)
+    conn = Connection(server, 'CN=intranet,OU=Sistemas,OU=A1,DC=ad,DC=a1,DC=ind,DC=br', 'Intranet%..')
+    conn.bind()
 
-                    try:
-                        # crio o objeto de Pessoa com todas as informações relacionadas a pessoa e coloco isso em uma
-                        # lista
-                        pessoa = Pessoa(login, user_mail, uidN, nome, data_nascimento, time_now, cod_area)
-                        list_pessoas.append(pessoa)
+    for id_ in list_ids:
+        id_ = id_[0]
+        if not id_:
+            continue
+        conn.search(
+            search_base='CN=Users,DC=ad,DC=a1,DC=ind,DC=br',
+            search_filter=f'(&(uidNumber={id_}))',
+            attributes=['mail']
+        )
+        if len(conn.entries) == 0:
+            conn.search(
+                search_base='OU=UsersFab,OU=A1,DC=ad,DC=a1,DC=ind,DC=br',
+                search_filter=f'(&(uidNumber={id_}))',
+                attributes=['mail'])
 
-                    except:
-                        continue
-
-    list_aniversario_mes = list()
-    list_aniversario_dia = list()
-    pessoa_list = list()
-
-    for pessoas in list_pessoas:
-        email_geral.append(pessoas.email)
-        if pessoas.is_mes_aniv is True:
-            # cria-se uma lista de pessoas que fazem aniversário naquele mês
-            list_aniversario_mes.append(pessoas)
-            list_aniversario_mes.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
-            if pessoas.is_dia_aniv is True:
-                # cria-se uma lista de pessoas que fazer aniversário no dia
-                pessoa_list.append(gera_imagem_pessoa(pessoas, time_now))
-                list_aniversario_dia.append(pessoas)
-                list_aniversario_dia.sort(key=lambda Pessoa: Pessoa.data_aniver_str)
-
-    # se caso gerado_mes = False significa que eu já gerei essa lista
-    if gerado_mes == False:
-
-        list_mes = gera_list_pessoas_mes(list_aniversario_mes, time_now)
-        if list_mes:
-            # envio o email para com os aniversáriantes do Mês
-            email_sender(list_mes, email_geral, subject_mes)
-
-    list_dia = gera_list_pessoas_dia(list_aniversario_dia, time_now)
-    if list_dia:
-        # envio o email para com os aniversáriantes do dia
-        email_sender(list_dia, email_geral, subject_dia)
-
-    for email, path in pessoa_list:
-        # envia o email para a pessoa
-        email_sender(path, [email], subject_pessoa)
+        if len(conn.entries) != 0:
+            email_geral.append(conn.entries[0].mail.value)
 
 
 @shared_task(bind=True, name='geral.aniver')
 def main(self):
+
+    generate_email_list()
     time_now = timezone.localtime(timezone.now())
     if is_date_valid(time_now.strftime("%Y/%m/%d"), True) != True:
         fluxo_principal(is_date_valid(time_now.strftime("%Y/%m/%d")), time_now)
