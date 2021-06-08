@@ -9,6 +9,7 @@ from django.shortcuts import render
 from django.views import View
 from json import loads
 from .tables import Table
+from .models import TbAcessoriosOs
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 
@@ -119,9 +120,9 @@ def a1pro_import_file(requests):
 def angular_test(request, pk):
     # find tutorial by pk (id)
     try:
-        tutorial = Tutorial.objects.get(pk=pk)
-    except Tutorial.DoesNotExist:
-        return JsonResponse({'message': 'The tutorial does not exist'}, status=status.HTTP_404_NOT_FOUND)
+        tutorial = TbAcessoriosOs.objects.get(pk=pk)
+    except TbAcessoriosOs.DoesNotExist:
+        return JsonResponse({'mensagem': 'A tabela não existe!'})
 
 
 class A1Pro(View):
