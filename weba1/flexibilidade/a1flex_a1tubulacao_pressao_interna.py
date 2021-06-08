@@ -197,7 +197,7 @@ class Espessura:
                 cursor.execute(sql6, dados_tubulacao[0][3])
                 dados_coef_y = cursor.fetchall()
 
-                if not dados_tubulacao or dados_tubulacao_dimensional or coef_e or dados_coef_w or dados_coef_y:
+                if not (dados_tubulacao and dados_tubulacao_dimensional and coef_e and dados_coef_w and dados_coef_y):
                     raise Exception('Dados da tubulução não encontrados no banco de dados.')
 
                 return dados_tubulacao, dados_tubulacao_dimensional, coef_e[0][0], dados_coef_w, dados_coef_y
@@ -311,7 +311,12 @@ class Espessura:
             return faixa_aplicacao_pressao, faixa_aplicacao_temperatura
 
         else:
-            for classe in dados_flange_tabela.keys():
+            # Para que o funcionamento seja o mais correto preciso garantir que o cálculo seja feito na ordem da
+            # menor para a maior classe de pressão. Não consigo garantir que o banco de dados e/ou o dicionário estarão
+            # sempre na ordem correta.
+            # Para isso, criei uma lista ordenada da menor classe de pressão para a maior.
+            classe_pressao_ordenada = [150, 300, 400, 600, 900, 1500, 2500]
+            for classe in classe_pressao_ordenada:
                 # Interpolação dos dados usando a temperatura como referência.
                 # Antes de fazer a interpolação deve-se separar os dados retirados do banco de dados em listas.
                 # O banco de dados retorna uma lista de tuplas.
@@ -537,8 +542,8 @@ if __name__ == '__main__':
     nps01 = '8'
     nps02 = '14'
     sch_ = ''
-    tmax = 330  # Em °C
-    pmax = 30  # Em bar
+    tmax = 293  # Em °C
+    pmax = 27  # Em bar
     espessura_corr = 0
     temps_faixa_aplicacao = []
 
