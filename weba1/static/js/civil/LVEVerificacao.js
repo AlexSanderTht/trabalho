@@ -240,7 +240,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -324,7 +324,7 @@ $('#ApagarLVE').on('click', function(event){
 
         // handle a non-successful response
         error : function(xhr,errmsg,err) {
-              alert(errmsg);
+              console.log(errmsg);
             $('#results').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
                 " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
         }

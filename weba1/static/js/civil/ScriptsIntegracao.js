@@ -232,7 +232,7 @@ function CarregarArquivosIntegracao()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 }
@@ -334,7 +334,7 @@ $('#SelectIntegracoes').change(function() {
                 });
 
                 request.fail(function( jqXHR, textStatus ) {
-                  alert( "Request failed: " + textStatus );
+                  console.log( "Request failed: " + textStatus );
                 });
     }
     else
@@ -485,7 +485,7 @@ function PegarAreasIntegracao()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 }
 
@@ -573,7 +573,7 @@ function PegarItensIntegracaoEPreencherTabela()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 }
 
@@ -621,7 +621,7 @@ function PegarStatusIntegracao()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 }
 
@@ -640,7 +640,7 @@ function PegarUsuarios()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 }
 
@@ -673,7 +673,7 @@ function PreencherSelectIntegracoes(Disciplina, TipoVerifica){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 

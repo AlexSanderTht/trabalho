@@ -797,7 +797,7 @@ function CarregarMinhasAtividadesasd()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 }
@@ -819,7 +819,7 @@ function PegarUsuarios()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 }
 
