@@ -1921,7 +1921,7 @@ function RetornaStatusVerificacao(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -1942,7 +1942,7 @@ function RetornaStatusEstudo(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -1962,7 +1962,7 @@ function RetornaStatusDocumento(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -1982,7 +1982,7 @@ function RetornaStatusCalculo(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -2002,7 +2002,7 @@ function RetornaStatusItemIntegracao(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -2022,7 +2022,7 @@ function RetornaStatusModelo(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 

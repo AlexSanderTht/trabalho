@@ -721,7 +721,7 @@ class VerificacaoModeloView(View):
                 'IDPessoa') and request.POST.get('DataOp')):
             IDVerificacao = request.POST.get('IDVerificacao')
             IDPreenchimento = request.POST.get('IDPreenchimento')
-            DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
+            #DetPreenchimento = DetalhesPreenchimento.objects.filter(id=IDPreenchimento).first()
             IDStatus = request.POST.get('IDStatus')
             NomePessoa = request.POST.get('IDPessoa')
             Data = request.POST.get('DataOp')
@@ -755,15 +755,15 @@ class VerificacaoModeloView(View):
             else:
                 VerificacaoRetr.DataConclusao = None
 
-            if (stat.NomeStatus == "Verificado"):
-                DetPreenchimento.DataVerificacao = Data;
-
-            if (stat.NomeStatus == "Corrigido"):
-                DetPreenchimento.DataCorrecao = Data;
-
-            if (stat.NomeStatus == "Correção Reprovada"):
-                DetPreenchimento.DataCorrecaoVerificacao = Data;
-            DetPreenchimento.save();
+            # if (stat.NomeStatus == "Verificado"):
+            #     DetPreenchimento.DataVerificacao = Data;
+            #
+            # if (stat.NomeStatus == "Corrigido"):
+            #     DetPreenchimento.DataCorrecao = Data;
+            #
+            # if (stat.NomeStatus == "Correção Reprovada"):
+            #     DetPreenchimento.DataCorrecaoVerificacao = Data;
+            #DetPreenchimento.save();
             VerificacaoRetr.save()
         form = VerificacaoForm(request.POST or None)
         if (form.is_valid()):
@@ -815,7 +815,7 @@ class VerificacaoDocumentoView(View):
     def get(self, request, Funcao=None, IDVerificacao=None):
         context = {}
         context["UserA1"] = request.session['user_info']["username"];
-        DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
+        #DetPreenchimento = DetalhesPreenchimento.objects.filter(Verificacao=IDVerificacao).first()
         VerificacaoRetr = Verificacao.objects.filter(id=IDVerificacao)[0]
         VerificacaoFrm = VerificacaoForm(instance=VerificacaoRetr)
         VerificacaoFrm.getData(VerificacaoRetr.Atividade.id, IDVerificacao, context["UserA1"])

@@ -134,7 +134,7 @@ function RetornaUsuariosECarregarJanelaArquivos(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 }
@@ -279,7 +279,7 @@ function CarregarArquivosEtapa()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 }
@@ -698,7 +698,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -734,7 +734,7 @@ function PreencherTiposLVE(Disciplina, TipoVerifica){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 
@@ -785,7 +785,7 @@ function PreencherSelectVerificacoes(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 

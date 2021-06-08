@@ -30,7 +30,7 @@ function RetornaUsuariosECarregarJanelaArquivos(){
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 }
@@ -174,7 +174,7 @@ function CarregarArquivosEtapa()
     });
 
     request.fail(function( jqXHR, textStatus ) {
-      alert( "Request failed: " + textStatus );
+      console.log( "Request failed: " + textStatus );
     });
 
 }
