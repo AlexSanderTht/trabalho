@@ -7,22 +7,17 @@ Referência: ASME B31.3 - 2018
 """
 import pyodbc
 from numpy import interp
+from natsort import natsorted
 
 """
 
         DEPOIS: FAZER LÓGICA E DEIXA COMO UM MÉTODO DENTRO DO CÓDIGO QUE O MARCELO PUXA DIRETO NO FRONT-END
 
 Listas para o front-end:
-    
-    classe de pressão = ['150', '300', '400', '600', '900', '1500', '2500']
-    
+        
     nps = ['1/2', '3/4', '1', '1 1/4', '1 1/2', '2', '2 1/2', '3', '3 1/2', '4', '5', '6', '8', '10', '12', '14', '13', 
     '16', '18', '20', '22', '24', '26', '28', '30', '32', '34', '36', '38', '40', '42', '44', '46', '48']
-    
-    norma_dimensional_tub = ['ASME B36.10', 'ASME B36.19']
-    sch_b36_10 = ['5', '10', '30', '40', 'STD', '80', '160', 'XS', 'XXS', '120', '20', '60', '100', '140']
-    sch_b36_19 = ['5S', '10S', '40S', '80S']
-    norma_flange = ['B16.5']
+
 """
 
 
@@ -109,6 +104,120 @@ class Espessura:
 
         return lista_materiais_tub, lista_materiais_flange, obs_flanges
 
+    def lista_nps(self):
+        # Método que cria a lista de nps que deve ser apresentada no front-end.
+        conn = self.conexao_banco()
+        try:
+            with conn.cursor() as cursor:
+                sql1 = 'SELECT distinct tb_b36_10_nps FROM db_espessura.tb_b36_10'
+                cursor.execute(sql1)
+                dados = cursor.fetchall()
+
+                lista = [n[0] for n in dados]
+
+                nps = {
+                    '1/8': 0.125,
+                    '1/4': 0.25,
+                    '3/8': 0.375,
+                    '1/2': 0.5,
+                    '3/4': 0.75,
+                    '1 1/4': 1.25,
+                    '1 1/2': 1.5,
+                    '2 1/2': 2.5,
+                    '3 1/2': 3.5,
+                    }
+
+                n = 0
+                for d in lista:
+                    if d.is_integer():
+                        lista[n] = int(lista[n])
+                    else:
+                        for chave, valor in nps.items():
+                            if valor == d:
+                                lista[n] = chave
+                                break
+                    n += 1
+
+                lista_nps = [str(n) for n in lista]
+                return lista_nps
+
+        except ValueError as erro:
+            return erro
+        finally:
+            conn.close()
+
+    @staticmethod
+    def lista_norma_dimensional_tubo():
+        # Método que cria a lista de norma dimensional do tubo que deve ser apresentada no front-end.
+        lista_norma_dimensional_tubo = ['ASME B36.10', 'ASME B36.19']
+        return lista_norma_dimensional_tubo
+
+    def lista_sch_b36_10(self):
+        # Método que cria a lista de SCH (B36.10) do tubo que deve ser apresentada no front-end.
+        conn = self.conexao_banco()
+        try:
+            with conn.cursor() as cursor:
+                sql1 = 'SELECT distinct tb_b36_10_sch FROM db_espessura.tb_b36_10'
+                cursor.execute(sql1)
+                dados = cursor.fetchall()
+
+                lista_sch_b36_10 = ['Sugestão da ferramenta']
+                lista = natsorted([sch[0] for sch in dados])
+                lista_sch_b36_10 += lista
+
+                return lista_sch_b36_10
+
+        except ValueError as erro:
+            return erro
+        finally:
+            conn.close()
+
+    def lista_sch_b36_19(self):
+        # Método que cria a lista de SCH (B36.19) do tubo que deve ser apresentada no front-end.
+        conn = self.conexao_banco()
+        try:
+            with conn.cursor() as cursor:
+                sql1 = 'SELECT distinct tb_b36_19_sch FROM db_espessura.tb_b36_19'
+                cursor.execute(sql1)
+                dados = cursor.fetchall()
+
+                lista_sch_b36_19 = ['Sugestão da ferramenta']
+                lista = natsorted([sch[0] for sch in dados])
+                # Sem esta linha a lista fica fora de uma ordem lógica: ['10S', '40S', '5S', '80S']
+                lista_sch_b36_19 += lista
+
+                return lista_sch_b36_19
+
+        except ValueError as erro:
+            return erro
+        finally:
+            conn.close()
+
+    @staticmethod
+    def lista_norma_flange():
+        # Método que cria a lista de norma do flange que deve ser apresentada no front-end.
+        lista_norma_flange = ['ASME B16.5']
+        return lista_norma_flange
+
+    def lista_classe_pressao(self):
+        # Método que cria a lista de classe de pressão que deve ser apresentada no front-end.
+        conn = self.conexao_banco()
+        try:
+            with conn.cursor() as cursor:
+                sql1 = 'SELECT distinct tb_b16_5_t_classe FROM db_espessura.tb_b16_5_tabelas'
+                cursor.execute(sql1)
+                dados = cursor.fetchall()
+
+                lista_classe_pressao = ['Sugestão da ferramenta']
+                lista_classe_pressao += [int(pressao[0]) for pressao in dados]
+
+                return lista_classe_pressao
+
+        except ValueError as erro:
+            return erro
+        finally:
+            conn.close()
+
     def carrega_dados_tubo(self, conn):
         # Método para carregar os dados da tubulação
         try:
@@ -122,7 +231,7 @@ class Espessura:
                 if not dados_tubulacao:
                     raise Exception('Material de tubo não encontrado no banco de dados.')
 
-                if self.sch:
+                if not self.sch == 'Sugestão da ferramenta':
                     # Se o usuário informou o SCH puxa-se os dados para o cálculo com o SCH informado.
                     # Carrega os dados dimensionais da tubulação - ASME B36.10M ou ASME B36.19M
                     if self.norma_dimensional == 'ASME B36.10':
@@ -221,7 +330,7 @@ class Espessura:
                     if not tabela_flange:
                         raise Exception('Material de flange não encontrado no banco de dados.')
 
-                    if self.classe_pressao:
+                    if not self.classe_pressao == 'Sugestão da ferramenta':
                         # Se o usuário informou uma classe de pressão, calcula-se para a classe de pressão informada
                         # Carrega dados de pressão e temperatura do flange escolhido pelo usuário
                         sql2 = 'SELECT tb_b16_5_t_temp, tb_b16_5_t_pressao FROM db_espessura.tb_b16_5_tabelas where tb_b16_5_t_tabela = ? and tb_b16_5_t_classe = ?'
@@ -272,7 +381,7 @@ class Espessura:
         conn = self.conexao_banco()
         dados_flange_tabela = self.carrega_dados_flange(conn)
 
-        if self.classe_pressao:
+        if not self.classe_pressao == 'Sugestão da ferramenta':
             # Se o usuário informou a classe de pressão.
 
             # Interpolação dos dados usando a temperatura como referência.
@@ -405,7 +514,7 @@ class Espessura:
         tensao_adm = interp(self.temperatura, dados_tub_temp, dados_tub_tensao)
         coeficiente_w = interp(self.temperatura, dados_cw_temp, dados_cw_w)
 
-        if self.sch:
+        if not self.sch == 'Sugestão da ferramenta':
             coeficientes_y = []
             for dado in dados_tub_dim:
                 # Verifica a condição t < D / 6 para determinar o coeficiente Y
@@ -465,7 +574,7 @@ class Espessura:
         return tensao_adm, coeficiente_w, coeficientes_y
 
     def espessura_reduzida(self, spec, dados_tub_dimen):
-        if self.sch:
+        if not self.sch == 'Sugestão da ferramenta':
             if spec == 'A358':
                 # ASTM A358 (1998) - 7.1.4
                 espessuras = [((s[4] - 0.3) - self.espessura_corrosao) for s in dados_tub_dimen]
@@ -506,7 +615,7 @@ class Espessura:
         tensao_adm, coeficiente_w, coeficientes_y = self.interpolacao_dados_tubo(dados_tub, dados_tub_dimen, dados_coef_w, dados_coef_y)
         espessuras_reduzidas = self.espessura_reduzida(dados_tub[0][0], dados_tub_dimen)
 
-        if self.sch:
+        if not self.sch == 'Sugestão da ferramenta':
             pmtas = [self.calc_pmta(espessuras_reduzidas[s], tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[s][3], coeficientes_y[s]) for s in range(len(dados_tub_dimen))]
             pmta = round(min(pmtas), 2)  # recebe o menor valor das PMTAs calculadas
             return pmta
@@ -538,12 +647,12 @@ if __name__ == '__main__':
     """
     norma_dimen = 'ASME B36.10'
     norma_fl = 'ASME B16.5'
-    classe_p = ''
-    nps01 = '8'
-    nps02 = '14'
-    sch_ = ''
+    classe_p = 'Sugestão da ferramenta'
+    nps01 = '2 1/2'
+    nps02 = '4'
+    sch_ = 'Sugestão da ferramenta'
     tmax = 293  # Em °C
-    pmax = 27  # Em bar
+    pmax = 25  # Em bar
     espessura_corr = 0
     temps_faixa_aplicacao = []
 
@@ -612,17 +721,30 @@ if __name__ == '__main__':
     material_fl = materiais_flanges_ordenados[material_fl][0]
 
     obj = Espessura(norma_dimen, norma_fl, classe_p, material_pipe, nps01, nps02, sch_, tmax, pmax, espessura_corr, material_fl)
+    print()
+    print(obj.lista_classe_pressao())
+    print(obj.lista_norma_flange())
+    print(obj.lista_sch_b36_19())
+    print(obj.lista_sch_b36_10())
+    print(obj.lista_norma_dimensional_tubo())
+    print(obj.lista_nps())
+    print(*obj.lista_materiais_e_obs_flanges(), sep='\n')
 
-    if classe_p:
+    print()
+    if not classe_p == 'Sugestão da ferramenta':
         f_a_pressao, f_a_temp = obj.calcula_flange_ideal_e_faixa_aplicacao()
     else:
         classe_de, f_a_pressao, f_a_temp = obj.calcula_flange_ideal_e_faixa_aplicacao()
 
-    if sch_:
+    if not sch_ == 'Sugestão da ferramenta':
         p_max = obj.calcula_pmta_tubo()
         sch_ideal = ''
     else:
         p_max, sch_ideal = obj.calcula_pmta_tubo()
+
+    print(f'Condições de trabalho')
+    print(f'Temperatura: {tmax} °C')
+    print(f'Pressão:     {pmax} bar')
 
     print()
     print("=" * 120)
@@ -639,16 +761,16 @@ if __name__ == '__main__':
     print()
     print(f'Material do flange {material_fl}')
 
-    if classe_p:
+    if not classe_p == 'Sugestão da ferramenta':
         print(f'Classe de pressão do flange: {int(classe_p)} lbs')
         print(f'Essa classe de pressão não irá suportar a condição de trabalho informada visto que {f_a_pressao[-1]} bar é menor que {pmax} bar') if (f_a_pressao[-1] < pmax) else print('Essa classe de pressão irá suportar a condição de trabalho informada')
     else:
         print(f'Classe de pressão do flange: {int(classe_de)} lbs')
     print()
 
-    if not sch_ideal:
+    if not sch_ideal == 'Sugestão da ferramenta':
         print(
-            f'Para a tubulação de material {material_pipe["material"]} - {material_pipe["fabricacao"]}, diâmetros entre {nps01.strip()}" e {nps02.strip()}", SCH {sch_.strip()} e '
+            f'Para a tubulação de material {material_pipe["material"]} - {material_pipe["fabricacao"]}, diâmetros entre {nps01.strip()}" e {nps02.strip()}", SCH {sch_ideal.strip()} e '
             f'temperatura de {tmax}°C a pressão máxima suportada é de {p_max} Bar')
         print(f'Como a PMTA ({p_max} bar) é menor que a Pressão de Projeto ({pmax} bar), recomenda-se escolher outra configuração.') if pmax > p_max else print(f'{p_max} bar > {pmax} bar. OK')
     else:
