@@ -1,32 +1,18 @@
 import os
-
+from a1hub.models import TbServiceOrder
 from django import forms
 from .models import *
 from .RetornarUserAtividade import *
 class AdicionarOrdemDeServicoForm(forms.ModelForm):
     class Meta:
         model = OrdemServico
-        fields = ('OS', "Nome", 'DataFinalPlanejamento', 'DataInicio')
-        widgets = {
-            'DataFinalPlanejamento': forms.DateInput(attrs={'required': 'required'}),
-        }
-
+        fields = ('DataFinalPlanejamento',)
 
     def __init__(self, *args, **kwargs):
         super(AdicionarOrdemDeServicoForm, self).__init__(*args, **kwargs)
-        self.fields['OS'].label = "OS:"
-        self.fields['Nome'].label = "Nome da OS:"
         self.fields['DataFinalPlanejamento'].label = "Prazo Final:"
-        self.fields['DataInicio'].label = "Data de Início dos Trabalhos:"
-        self.fields['OS'].required = True
-        self.fields['Nome'].required = True
         self.fields['DataFinalPlanejamento'].required = True
-        self.fields['DataInicio'].required = True
-        #self.fields['DataFinalPlanejamento'].input_formats = [ '%d/%m/%Y' ]
-        # self.fields['Descricao'].widget.attrs['class'] = 'Larg400'
-        # self.fields['OS'].widget.attrs['class'] = 'Larg400'
-        # self.fields['Nome'].widget.attrs['class'] = 'Larg400'
-        # self.fields['DataFinalPlanejamento'].widget.attrs['class'] = 'Larg400'
+
 
 class CadastroAtividadeForm(forms.ModelForm):
     DataEstudo = forms.DateField()
@@ -461,7 +447,7 @@ class AutoVerificacaoForm(forms.ModelForm):
         self.fields['TipoVerifica'].label = "Tipo:"
 
 class RelatoriosForm(forms.ModelForm):
-    OSs = forms.ModelChoiceField(queryset=OrdemServico.objects.order_by('OS').all())
+    OSs = forms.ModelChoiceField(queryset=OrdemServico.objects.all())
     class Meta:
         model=ComentarioAtividade
         fields = '__all__'

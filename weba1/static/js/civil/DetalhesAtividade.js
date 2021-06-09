@@ -1472,6 +1472,14 @@ function AjustarDisciplinaPorID(ID){
     };
     request.send();
 }
+function ExcluirAtividade()
+{
+    alert("Excluir")
+}
+function ModalExcluirAtividade()
+{
+    $("#ExcluirAtividadeModal").modal('show');
+}
 function AjustarStatusPorID(){
      var AtividadeID = $("#IDAtiv").html();
       var ID = $("#IDStatus").html();

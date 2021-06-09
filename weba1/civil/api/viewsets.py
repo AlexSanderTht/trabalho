@@ -10,8 +10,12 @@ class RetornarAtividades(viewsets.ModelViewSet):
     serializer_class = AtividadesSerializer
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-
-        OrdemSer = OrdemServico.objects.filter(OS=OSr)[0]
+        idos = -1;
+        for x in OrdemServico.objects.all():
+            if(x.OS == OSr):
+                idos = x.id
+                break
+        OrdemSer = OrdemServico.objects.filter(id=idos).first()
         queryset = Atividade.objects.filter(OS=OrdemSer)
         return queryset
 
@@ -32,8 +36,12 @@ class RetornarEstudos(viewsets.ModelViewSet):
     serializer_class = EstudosSerializer
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-
-        OrdemSer = OrdemServico.objects.filter(OS=OSr)[0]
+        idos = -1;
+        for x in OrdemServico.objects.all():
+            if (x.OS == OSr):
+                idos = x.id
+                break
+        OrdemSer = OrdemServico.objects.filter(id=idos)[0]
         queryset = ConceitoEstudo.objects.filter(OS=OrdemSer)
         return queryset
 
@@ -41,8 +49,11 @@ class RetornarCalculos(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-
-        OrdemSer = OrdemServico.objects.filter(OS=OSr)[0]
+        for x in OrdemServico.objects.all():
+            if (x.OS == OSr):
+                idos = x.id
+                break
+        OrdemSer = OrdemServico.objects.filter(id=idos)[0]
         queryset = Calculo.objects.filter(OS=OrdemSer)
         return queryset
 
@@ -50,8 +61,11 @@ class RetornarModelos(viewsets.ModelViewSet):
     serializer_class = ModelosSerializer
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-
-        OrdemSer = OrdemServico.objects.filter(OS=OSr)[0]
+        for x in OrdemServico.objects.all():
+            if (x.OS == OSr):
+                idos = x.id
+                break
+        OrdemSer = OrdemServico.objects.filter(id=idos)[0]
         queryset = Modelo.objects.filter(OS=OrdemSer)
         return queryset
 
@@ -59,8 +73,11 @@ class RetornarDocumentos(viewsets.ModelViewSet):
     serializer_class = DocumentosSerializer
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-
-        OrdemSer = OrdemServico.objects.filter(OS=OSr)[0]
+        for x in OrdemServico.objects.all():
+            if (x.OS == OSr):
+                idos = x.id
+                break
+        OrdemSer = OrdemServico.objects.filter(id=idos)[0]
         queryset = Documento.objects.filter(OS=OrdemSer)
         return queryset
 
@@ -112,7 +129,11 @@ class RetornarVerificacoes(viewsets.ModelViewSet):
     serializer_class = VerificacoesSerializer
     def get_queryset(self):
         OSr = self.request.query_params.get('os')
-        OrdemSer = OrdemServico.objects.filter(OS=OSr)[0]
+        for x in OrdemServico.objects.all():
+            if (x.OS == OSr):
+                idos = x.id
+                break
+        OrdemSer = OrdemServico.objects.filter(id=idos)[0]
         queryset = Verificacao.objects.filter(OS=OrdemSer)
         return queryset
 
@@ -336,7 +357,11 @@ class RetornaItensIntegracoesPorOS(viewsets.ModelViewSet):
     serializer_class = ItemIntegracaoSerializer
     def get_queryset(self):
         OS = self.request.query_params.get('os')
-        OrdemServicoReq = OrdemServico.objects.filter(OS=OS).first()
+        for x in OrdemServico.objects.all():
+            if (x.OS == OS):
+                idos = x.id
+                break
+        OrdemServicoReq = OrdemServico.objects.filter(id=idos).first()
         queryset = Integracao.objects.none()
         AtividadesReq = Atividade.objects.filter(OS=OrdemServicoReq)
         for Atividadet in AtividadesReq:

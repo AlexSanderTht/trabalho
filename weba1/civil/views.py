@@ -16,7 +16,7 @@ from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
 from django.core.files.storage import FileSystemStorage, default_storage
 import os
-
+from a1hub.models import TbServiceOrder
 
 # Create your views here.
 
@@ -43,6 +43,7 @@ class AdicionarOrdemDeServico(View):
 
         form = AdicionarOrdemDeServicoForm()
         context = {}
+        context["OSA1HUB"] = TbServiceOrder.objects.filter(tb_so_status__contains="Ativo").order_by('-tb_so_num')
         context['form'] = form
         context['TituloPg'] = "Adicionar Ordem de Serviço";
         return render(request, 'civil/AdicionarOrdemDeServico.html', context)
@@ -50,12 +51,12 @@ class AdicionarOrdemDeServico(View):
     @verify_user(tool='A1CIVGerenciamento')
     def post(self, request):
         form = AdicionarOrdemDeServicoForm(request.POST or None)
+        print(form.is_valid())
         if form.is_valid():
             Os = OrdemServico()
-            Os.OS = form.cleaned_data['OS']
-            Os.Nome = form.cleaned_data['Nome']
+            IDA1HUB = request.POST.get('SelectOSA1HUB')
+            Os.IDA1HUB = TbServiceOrder.objects.get(tb_so_id=IDA1HUB)
             Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
-            Os.DataInicio = form.cleaned_data['DataInicio']
             Os.save()
             return redirect('GerenciarOrdensDeServico')
         else:
@@ -73,7 +74,10 @@ class ApagarOrdemDeServico(View):
         if (Atividade.objects.filter(OS=OSSelecionada).count() > 0):
             erroaviso = "Não é possível remover {OsName} pois existem atividades cadastradas nela".format(
                 OsName=OSSelecionada.OS)
-            return redirect('GerenciarOrdensDeServico', AvisoErro=erroaviso)
+            context = {}
+            context["OSs"] = OrdemServico.objects.all()
+            context["AvisoErro"] = erroaviso
+            return render(request, 'civil/GerenciarOrdensDeServico.html', context)
         else:
             OrdemServico.objects.filter(id=IDUSR).delete()
             return redirect('GerenciarOrdensDeServico')
@@ -87,8 +91,10 @@ class EditarOrdemDeServico(View):
         context = {}
         OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
         form = AdicionarOrdemDeServicoForm(request.POST or None, instance=OSSelecionada)
+        context["OSA1HUB"] = TbServiceOrder.objects.filter(tb_so_status__contains="Ativo").order_by('-tb_so_num')
         context['form'] = form
         context['TituloPg'] = "Editar Ordem de Serviço";
+        context['IDOS'] = OSSelecionada.IDA1HUB.tb_so_id
         return render(request, 'civil/AdicionarOrdemDeServico.html', context)
 
     @verify_user(tool='A1CIVGerenciamento')
@@ -97,10 +103,9 @@ class EditarOrdemDeServico(View):
         form = AdicionarOrdemDeServicoForm(request.POST or None)
         if form.is_valid():
             Os = OrdemServico.objects.filter(id=IDUSR)[0]
-            Os.OS = form.cleaned_data['OS']
-            Os.Nome = form.cleaned_data['Nome']
+            IDA1HUB = request.POST.get('SelectOSA1HUB')
+            Os.IDA1HUB = TbServiceOrder.objects.get(tb_so_id=IDA1HUB)
             Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
-            Os.DataInicio = form.cleaned_data['DataInicio']
             Os.save()
             return redirect('GerenciarOrdensDeServico')
         else:
@@ -1460,6 +1465,9 @@ class RelatoriosProgressoView(View):
     @verify_user(tool='A1CIVRelatorioProgresso')
     def get(self, requests):
         context = {}
+        allos = OrdemServico.objects.all()
+        for x in allos:
+            print(x)
         RelatForm = RelatoriosForm()
         context["RelatoriosForm"] = RelatForm
         return render(requests, 'civil/Relatorios/Progresso.html', context)
