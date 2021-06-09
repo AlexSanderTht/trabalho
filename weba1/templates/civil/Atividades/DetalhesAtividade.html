@@ -188,7 +188,7 @@
             <button class="subscribe btn btn-warning  rounded-pill shadow-sm" style="background-color:#ffbe47;" onclick="window.location='/EditarAtividade/{{ IDAtividade.id }}';">Editar Atividade</button>
             {% endif %}
              {% if user_info.A1CIVCadastrarAtividade %}
-            <button class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="">Excluir Atividade</button>
+            <button class="subscribe btn btn-danger  rounded-pill shadow-sm" onclick="ModalExcluirAtividade()">Excluir Atividade</button>
             {% endif %}
 
         </form>
@@ -581,7 +581,37 @@
         </div>
     </form>
 </div>
+<div class="modal fade" id="ExcluirAtividadeModal" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <form method="post" enctype="multipart/form-data">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmação de Exclusão de Atividade</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {% csrf_token %}
+                        <p> Tem certeza que deseja excluir a atividade?</p>
+                        <p> <b>Isso irá remover todos os dados de todas as etapas, incluindo arquivos e notas de verificação</b></p>
+                        <br/>
 
+                        <div class="modal-footer" >
+                             <div class="loader" id="loaderExcluirAtividade" style="height: 50px; width:50px; display: none"></div>
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
+                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important" data-dismiss="modal">Não
+                            </button>
+                            <button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important"
+                                    onclick="ExcluirAtividade()">Sim
+                            </button>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
 {% else %}
 <h1> Acesso não permitido </h1>
 {% endif %}
