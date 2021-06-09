@@ -74,7 +74,10 @@ class ApagarOrdemDeServico(View):
         if (Atividade.objects.filter(OS=OSSelecionada).count() > 0):
             erroaviso = "Não é possível remover {OsName} pois existem atividades cadastradas nela".format(
                 OsName=OSSelecionada.OS)
-            return redirect('GerenciarOrdensDeServico', AvisoErro=erroaviso)
+            context = {}
+            context["OSs"] = OrdemServico.objects.all()
+            context["AvisoErro"] = erroaviso
+            return render(request, 'civil/GerenciarOrdensDeServico.html', context)
         else:
             OrdemServico.objects.filter(id=IDUSR).delete()
             return redirect('GerenciarOrdensDeServico')
