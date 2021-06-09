@@ -2,22 +2,30 @@ from django.core.files.storage import FileSystemStorage
 from django.db import models
 from datetime import datetime
 from datetime import date
+from a1hub.models import TbServiceOrder
 # Create your models here.
 #Comando Migration:  py manage.py migrate civil --database=a1civ_db
 
-class OrdemServico(models.Model): #Alterar nome campos BD e tabela
+class OrdemServico(models.Model):
     id = models.AutoField(db_column='tb_os_id', primary_key=True)
-    OS = models.CharField(db_column='tb_os_os', blank=True, null=True, max_length=100)
-    Nome = models.CharField(db_column='tb_os_nome', blank=True, null=True, max_length=100)
-    DataInicio = models.DateField(db_column='tb_os_datainicio', blank=True, null=True, default=date.today)
+    OS = models.CharField(max_length=100, db_column='tb_os_os', blank=True, null=True, )
+    DataInicio = models.DateTimeField(db_column='tb_os_datainicio', blank=True, null=True)
+    IDA1HUB = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_so_id_fk', blank=True, null=True)
     DataFinalPlanejamento = models.DateField(db_column='tb_os_datafinalplanejamento', blank=True, null=True)
     DataConclusao = models.DateField(db_column='tb_os_dataconclusao', blank=True, null=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if(self.IDA1HUB):
+            self.OS = (TbServiceOrder.objects.get(tb_so_id=self.IDA1HUB.tb_so_id)).tb_so_num
+            self.DataInicio = (TbServiceOrder.objects.get(tb_so_id=self.IDA1HUB.tb_so_id)).tb_so_open_date
+
     class Meta:
         managed = True
         db_table = 'tb_ordem_servico'
 
     def __unicode__(self):
-        return (self.OS)
+        return (TbServiceOrder.objects.get(tb_so_id=self.IDA1HUB.tb_so_id).tb_so_num)
 
     def __str__(self):
         return self.OS
@@ -402,12 +410,6 @@ class DetalhesPreenchimento(models.Model):
     DataCorrecao = models.DateField(db_column='tb_det_pre_dt_corr', blank=True, null=True)
     DataCorrecaoVerificacao = models.DateField(db_column='tb_det_pre_dt_corr_ver', blank=True, null=True)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='tb_det_pre_id_atv', blank=True, null=True)
-    #PDFVerificacao = models.FileField(upload_to='ArquivosAtividades/Verificacoes/', db_column='PDFVerificacao', blank=True, null=True)
-    #PDFCorrecao = models.FileField(upload_to='ArquivosAtividades/Correcoes/', db_column='PDFCorrecao', blank=True, null=True)
-    #PDFVerificacaoDaCorrecao = models.FileField(upload_to='ArquivosAtividades/VerificacaoDaCorrecao/', db_column='PDFVerificacaoDaCorrecao', blank=True, null=True)
-    #NomeArquivo = models.CharField(db_column='NomeArquivo', blank=True, null=True, max_length=200, default=" ")
-    #NomeArquivoCorrecao = models.CharField(db_column='NomeArquivoCorrecao', blank=True, null=True, max_length=200, default=" ")
-    #NomeArquivoVerificacaoCorrecao = models.CharField(db_column='NomeArquivoVerificacaoCorrecao', blank=True, null=True, max_length=200, default=" ")
     class Meta:
         managed = True
         db_table = 'tb_detalhes_preenchimento'
