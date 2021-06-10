@@ -1,10 +1,11 @@
 from a1hub.models import TbServiceOrder
-from .models import TbOsProjeto, TbArea
+from .models import TbOsProjeto, TbArea, TbSubArea
 
 
 class InputData:
     def __init__(self, num_os):
         pass
+
 
 def return_tb_os(num_os, **kwargs):
     """
@@ -14,10 +15,10 @@ def return_tb_os(num_os, **kwargs):
     @return: Retorna TbServiceOrder
     """
 
-    tb_os = TbServiceOrder.objects.filter(tb_so_num=num_os) #pesquisa os no A1hub
+    tb_os = TbServiceOrder.objects.filter(tb_so_num=num_os)  # pesquisa os no A1hub
     if tb_os:
         tb_os = tb_os[0]
-        tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os) #pesquisa os no A1pro
+        tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os)  # pesquisa os no A1pro
         # caso não haja algum registro cria-se um registro com valores default
         if tb_os_pro:
             tb_os_pro = tb_os_pro[0]
@@ -51,10 +52,47 @@ def return_tb_os(num_os, **kwargs):
             tb_os_pro.save()
             return tb_os_pro
 
-def return_tb_area(tb_os_pro: TbOsProjeto, area):
+
+def return_tb_area(tb_os_pro: TbOsProjeto, area, **kwargs):
+    """
+    Função para retornar a area TbArea e/ou criar um registro para aquela area
+    @param tb_os_pro: objeto de TbOsProjeto
+    @param area: str() nome da area
+    @param kwargs: desc: str()
+    @return: retorna TbArea
+    """
     tb_area = TbArea.objects.filter(tb_area_id_os_p=tb_os_pro, tb_area_nome=area)
     if not tb_area:
-        pass
+        tb_area = TbArea(tb_area_id_os_p=tb_os_pro, tb_area_nome=area, tb_area_desc='default')
     else:
         tb_area = tb_area[0]
-    pass
+    tb_area.save()
+    if kwargs:
+        for key, value in kwargs.items():
+            if key == 'desc':
+                tb_area.tb_area_desc = value
+        tb_area.save()
+    return tb_area
+
+
+def return_tb_sub_area(tb_area: TbArea, sub_area, **kwargs):
+    """
+    Função para retornar a area TbArea e/ou criar um registro para aquela area
+    @param tb_os_pro: objeto de TbOsProjeto
+    @param area: str() nome da area
+    @param kwargs: desc: str()
+    @return: retorna TbArea
+    """
+    tb_sub_area = TbSubArea.objects.filter(tb_sub_area_id_area=tb_area, tb_sub_area_nome=sub_area)
+    if not tb_sub_area:
+        tb_sub_area = TbSubArea(tb_sub_area_id_area=tb_area, tb_sub_area_nome=sub_area, tb_sub_area_desc='default')
+    else:
+        tb_sub_area = tb_sub_area[0]
+    tb_sub_area.save()
+    if kwargs:
+        for key, value in kwargs.items():
+            if key == 'desc':
+                tb_sub_area.tb_sub_area_desc = value
+        tb_sub_area.save()
+    return tb_sub_area
+

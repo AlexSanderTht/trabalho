@@ -12,7 +12,7 @@ from .tables import Table
 from .models import TbAcessoriosOs
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
-from .utils import return_tb_os
+
 
 def a1pro_list_options(requests):
     """
@@ -124,11 +124,13 @@ def angular_test(request, pk):
     except TbAcessoriosOs.DoesNotExist:
         return JsonResponse({'mensagem': 'A tabela não existe!'})
 
-
+from .utils import return_tb_os, return_tb_area, return_tb_sub_area
 class A1Pro(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        return_tb_os(2122)
+        Tb_os = return_tb_os(2122)
+        TbArea = return_tb_area(Tb_os, 'area_c', desc='Descrição da area C')
+        TbSubArea = return_tb_sub_area(TbArea, 'sub_areaC', desc='Descrição da subarea GG')
         acesso = request.session['user_info']['A1Pro']
         if acesso:
             return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso})
