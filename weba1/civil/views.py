@@ -983,6 +983,41 @@ class DocumentoView(View):
 
         return redirect('Documento', IDDocumento=IDDocumento)
 
+class RemoverAtividade(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request, ID=None):
+        if request.is_ajax():
+            AtividadeCad = Atividade.objects.get(id=ID)
+            ArqsDeletar = Arquivos.objects.filter(Atividade=AtividadeCad)
+            for arq in ArqsDeletar:
+                arq.Arquivo.delete()
+                arq.delete()
+
+            ArqsIntDeletar = ArquivosIntegracao.objects.filter(Atividade=AtividadeCad)
+            for arq in ArqsIntDeletar:
+                arq.Arquivo.delete()
+                arq.delete()
+
+            DetsPreench = DetalhesPreenchimento.objects.filter(Atividade=AtividadeCad)
+            for det in DetsPreench:
+                PreenchimentoLVE.objects.filter(DetalhesPreenchimento=det).delete()
+                det.delete()
+            ComentarioAtividade.objects.filter(Atividade=AtividadeCad).delete()
+            Hold.objects.filter(Atividade=AtividadeCad).delete()
+            ProjetoReferencia.objects.filter(Atividade=AtividadeCad).delete()
+            Verificacao.objects.filter(Atividade=AtividadeCad).delete()
+            ItensInt = ItemIntegracao.objects.filter(Atividade=AtividadeCad)
+            for item in ItensInt:
+                item.AnexoComentario.delete()
+                item.delete()
+            Integracao.objects.filter(Atividade=AtividadeCad).delete()
+            Calculo.objects.filter(Atividade=AtividadeCad).delete()
+            ConceitoEstudo.objects.filter(Atividade=AtividadeCad).delete()
+            Modelo.objects.filter(Atividade=AtividadeCad).delete()
+            Documento.objects.filter(Atividade=AtividadeCad).delete()
+            AtividadeCad.delete()
+            return redirect("ListaAtividades")
+
 
 class EditarAtividade(View):
     @verify_user(tool='A1CIVCadastrarAtividade')
