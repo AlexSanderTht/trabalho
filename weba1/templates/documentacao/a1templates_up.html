@@ -1,4 +1,5 @@
 {% extends '../base.html' %}
+{% load poll_extras %}
 {% load static %}
 <!DOCTYPE html>
 <html>
@@ -225,6 +226,7 @@
                 });
 
                 this.on("success", function (event, data) {
+                    alert(`Upload realizado com sucesso ${data}`);
                     window.location.href = '/app/documentacao/templates/';
                 });
 
@@ -244,13 +246,18 @@
         });
 
         function env_template(button){
-            console.log('Enviou');
+
+            let template = document.getElementsByName('nome')[0].value;
+            let tipo_item = document.getElementsByName('tipo')[0].value;
+
+            console.log({{ [template, tipo_item]|varify_data }});
+
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('projetos', document.getElementsByName('projetos')[0].value);
-            formData.append('tipo', document.getElementsByName('tipo')[0].value);
+            formData.append('tipo', tipo_item);
             formData.append('os', document.getElementsByName('os')[0].value);
             formData.append('disc', document.getElementsByName('disc')[0].value);
-            formData.append('nome', document.getElementsByName('nome')[0].value);
+            formData.append('nome', template);
             formData.append('button', button);});
             myDropzone.processQueue();
         }

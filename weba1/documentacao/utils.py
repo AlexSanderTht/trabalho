@@ -321,6 +321,7 @@ def cad_plans(id_temp, dict_plans):
             qr = TbCells(cells_id=id_temp, cells_atributo=atr, cells_plan=cell[0], cells_cel=cell[1])
             qr.save()  # Salva a querie executada
 
+
 def cad_crops(id, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte

@@ -1,5 +1,6 @@
 from django import template
 from flexibilidade.utils import PendFlex
+from documentacao.a1ferramentas_a1templates import get_campos
 import json
 register = template.Library()
 
@@ -103,3 +104,16 @@ def new_req(req):
         Contém os valores: (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
     """
     return PendFlex.request_flex_request(req)
+
+
+@register.filter(name='varify_data')
+def varify_data(dados):
+    """
+    Verifica se o template em questão existe, antes de enviar a requisição por ajax
+    @param:
+        req: list
+        Contém os valores: (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
+    """
+    if get_campos(dados[0], dados[1]):
+        return 1
+    return 0

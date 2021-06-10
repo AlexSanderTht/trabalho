@@ -298,17 +298,19 @@
         function envia_temp(token){
             document.getElementById('agua-modal').style.display='none';
             $.ajax({
-                    type: "POST",
-                    url: "env",
-                    dataType: 'json',
-                    data: {'dict_plans':JSON.stringify({'dict_plan':dict_plan}),
-                           'csrfmiddlewaretoken': token},
-                    success: window.location.href = '/app/documentacao/templates_up/'
-                    });
-        };
+                type: "POST",
+                url: "env",
+                dataType: 'json',
+                data: {'dict_plans':JSON.stringify({'dict_plan':dict_plan}),
+                       'csrfmiddlewaretoken': token},
+                onsuccess: alert('Template cadastrado com sucesso!')
+            })
+            window.location.href = '/app/documentacao/templates_up/'
+        }
 
         nova_linha(); // Cria a primeira linha ao iniciar a tela
 
+        /*  Permite que várias abas de planilhas sejam cadastradas
         var slideIndex = 1;
         showSlides(slideIndex);
 
@@ -335,6 +337,7 @@
           slides[slideIndex-1].style.display = "block";
           dots[slideIndex-1].className += " active";
         }
+         */
 
     </script>
 
