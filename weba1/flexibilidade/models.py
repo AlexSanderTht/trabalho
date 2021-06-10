@@ -248,6 +248,18 @@ class TbVpe(models.Model):
         db_table = 'tb_vpe'
         unique_together = (('temp', 'a', 'b', 'type'),)
 
+class TbVpeS(models.Model):
+    tb_vpe_s_id = models.AutoField(primary_key=True)
+    tb_vpe_s_t = models.IntegerField()
+    tb_vpe_s_s = models.FloatField()
+    tb_vpe_s_material = models.CharField(max_length=30)
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vpe_s'
+        unique_together = (('tb_vpe_s_t', 'tb_vpe_s_s', 'tb_vpe_s_material'),)
+
 
 ######### Classes da flexibilidade - Proposta 03
 class Upload(models.Model):
