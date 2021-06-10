@@ -1092,7 +1092,7 @@ class Robodoc(ProgressTask):
                 template = None
                 try:
                     if templates:
-                        file_data, template  = self.data_from_file(file, templates)
+                        file_data, template = self.data_from_file(file, templates)
                         text_error = {}
                         if not template:
                             raise Exception('O número do template não foi encontrado.')
