@@ -544,9 +544,11 @@ class ArquivosIntegracao(models.Model):
 
 class CadastroAtividadeLote(models.Model):
     id = models.AutoField(db_column='tb_cad_lote_id', primary_key=True)
+    OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_doc_id_os', blank=True, null=True)
     Responsavel = models.CharField(db_column='tb_cad_lote_resp', blank=True, null=True, max_length=100)
     ArquivoExcel = models.FileField(upload_to=ArquivoCadastroLote, storage=fs, db_column='tb_cad_lote_arquivo', blank=True, null=True)
     Data = models.DateField(db_column='tb_cad_lote_data', blank=True, null=True)
+    JaCadastrado = models.BooleanField(db_column='tb_cad_lote_cadastrado', blank=True, null=True, default=False)
     class Meta:
         managed = True
         db_table = 'tb_cadastro_lote'

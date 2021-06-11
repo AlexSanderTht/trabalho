@@ -114,10 +114,15 @@ urlpatterns = [
          name='RetornaStatusIntegracao'),
     path('RelatoriosProgresso/', RelatoriosProgressoView.as_view(), name='RelatoriosProgresso'),
     path('RetornarUsuariosDaOS/<IDOS>/', RetornarUsuariosDaOS.as_view(), name='RetornarUsuariosDaOS'),
+    path('RetornaDadosCadastroLote/<ID>/', RetornaDadosCadastroLote.as_view(), name='RetornaDadosCadastroLote'),
     path('Download/<base>/<id>/<etapa>/<arquivo>/', DownloadArquivosAtividades.as_view(), name='Download'),
     path('DownloadInt/<base>/<id>/<inte>/<etapa>/<arquivo>/', DownloadArquivosIntegracao.as_view(), name='DownloadArquivosIntegracao'),
     path('DownloadAnex/<base>/<id>/<inte>/<anex>/<etapa>/<idarq>/<arquivo>/', DownloadAnexoIntegracao.as_view(),  name='DownloadAnexoIntegracao'),
     path('DownloadTemplateCadastroAtividades/', DownloadTemplateCadastroAtividades.as_view(),  name='DownloadTemplateCadastroAtividades'),
+    path('UploadCadastroLote/', UploadCadastroLote.as_view(), name='UploadCadastroLote'),
+    path('RelatoriosProgressoView/<ID>/', RelatoriosProgressoView.as_view(), name='RelatoriosProgressoView'),
+    path('CadastroAtividadeLoteUnico/', CadastroAtividadeLoteUnico.as_view(), name='CadastroAtividadeLoteUnico'),
+
     path('', include(route.urls)),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

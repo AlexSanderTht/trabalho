@@ -1500,9 +1500,6 @@ class RelatoriosProgressoView(View):
     @verify_user(tool='A1CIVRelatorioProgresso')
     def get(self, requests):
         context = {}
-        allos = OrdemServico.objects.all()
-        for x in allos:
-            print(x)
         RelatForm = RelatoriosForm()
         context["RelatoriosForm"] = RelatForm
         return render(requests, 'civil/Relatorios/Progresso.html', context)
@@ -1519,8 +1516,6 @@ class DownloadArquivosAtividades(View):
                 return response
         raise Http404
 
-
-#http://127.0.0.1:8000/app/civil/DownloadInt/ArquivosAtividades/1/Integracoes/Anexos/1/1/04-tipos-dados-strings.html
 class DownloadArquivosIntegracao(View):
     def get(self, request, base, id, inte,  etapa, arquivo):
         Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/"
@@ -1552,3 +1547,91 @@ class DownloadTemplateCadastroAtividades(View):
                 response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
+
+class UploadCadastroLote(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request):
+        if request.is_ajax():
+            context = request.session['user_info']
+            if 'Arquivo' in request.FILES:
+                if (request.FILES):
+                    IDOS = request.POST.get('IDOS')
+                    file_in_memory = request.FILES['Arquivo']
+                    Resp = context["username"]
+                    OSSel = OrdemServico.objects.get(id=IDOS)
+                    Cadastro = CadastroAtividadeLote(OS=OSSel, Responsavel=Resp, Data=date.today())
+                    Cadastro.save()
+                    Cadastro.ArquivoExcel=file_in_memory
+                    Cadastro.save()
+                    response_data = {}
+                    response_data['id'] = Cadastro.id
+                    return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+class RelatoriosProgressoView(View):
+    @verify_user(tool='A1CIVRelatorioProgresso')
+    def get(self, requests, ID):
+        context = {}
+        Cadastro = CadastroAtividadeLote.objects.get(id=ID)
+        context["Cadastro"] = Cadastro
+        return render(requests, 'civil/CadastrarAtividadeLote.html', context)
+
+
+class CadastroAtividadeLoteUnico(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request):
+        if request.is_ajax():
+            context = request.session['user_info']
+            DadosAtividade = json.loads(request.POST.get('Atividade'))
+            IDCadastro = request.POST.get('IDCad')
+            CadastroAtividade = CadastroAtividadeLote.objects.get(id=IDCadastro)
+            Erro = CriarAtividadeLote(DadosAtividade, CadastroAtividade)
+            response_data = {}
+            response_data["Erros"] = Erro
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+def CriarAtividadeLote(DadosAtividade, Cadastro):
+    Erro = ""
+    Ativd = Atividade()
+    Ativd.OS = Cadastro.OS
+    DisciplinaCad = Disciplina.objects.get(Nome=DadosAtividade.Disciplina)
+    if(DisciplinaCad):
+        Ativd.Disciplina = DisciplinaCad
+    else:
+        Erro += "Disciplina, "
+    StatusAtiv = StatusAtividade.objects.get(Status=DadosAtividade.Status)
+    if (StatusAtiv):
+        Ativd.Status = StatusAtiv
+    else:
+        Erro += "Status, "
+    # Ativd.Finalidade = form.cleaned_data['Finalidade']
+    # Ativd.Descricao = form.cleaned_data['Descricao']
+    # Ativd.CodigoDocumento = form.cleaned_data['CodigoDocumento']
+    # Ativd.Revisao = form.cleaned_data['Revisao']
+    # Ativd.QtdDesenhos = form.cleaned_data['QtdDesenhos']
+    # Ativd.Tag = form.cleaned_data['Tag']
+    # Ativd.ComentarioCliente = form.cleaned_data['ComentarioCliente']
+    # Ativd.StatusPDMSEngVolumetrica = form.cleaned_data['StatusPDMSEngVolumetrica']
+    # Ativd.AreaCorrespondente = form.cleaned_data['AreaCorrespondente']
+    # Ativd.TipoDocumento = form.cleaned_data['TipoDocumento']
+    # Ativd.ResponsavelEmissao = Usuario.objects.filter(Nome=form.cleaned_data['ResponsavelEmissaoFrm'])[
+    #     0].UsuarioLoginA1
+    # if (form.cleaned_data['DataPrazoEmissao']):
+    #     Ativd.DataPrazoEmissao = form.cleaned_data['DataPrazoEmissao']
+    # if(Erro == ""):
+    #     Ativd.save()
+    #     DataEstudo = form.cleaned_data['DataEstudo']
+    #     DataCalculo = form.cleaned_data['DataCalculo']
+    #     DataModelagem = form.cleaned_data['DataModelagem']
+    #     DataDocumento = form.cleaned_data['DataDocumento']
+    #     DataIntegracao = form.cleaned_data['DataPrazoIntegracao']
+    #
+    #     CriarEstudo(Ativd, DataEstudo, form)
+    #     CriarCalculo(Ativd, DataCalculo, form)
+    #     CriarModeloEVerificacao(Ativd, DataModelagem, form)
+    #     CriarDocumentoEVerificacao(Ativd, DataDocumento, form)
+    #     CriarIntegracao(Ativd, DataIntegracao, form)
+
+    if(Erro == ""):
+        return "Sem Erros"
+    else:
+        return Erro
