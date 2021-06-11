@@ -54,25 +54,22 @@ def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, t
     report_query = TbReports.objects.get(id=report_id)
     time = timezone.localtime(timezone.now())  # Hora finalizado
     qr = TbDocuments(document_ext=ext, document_name=doc_name, document_file=file, document_os=num_os,
-                     document_status=status,
-                     document_reason=reason, document_disciplina=disc, document_type=tipo, document_act=act,
-                     document_rev=rev,
-                     document_time=time, document_dtime=dtime, report_id=report_query)
+                     document_status=status, document_reason=reason, document_disciplina=disc, document_type=tipo,
+                     document_act=act, document_rev=rev, document_time=time, document_dtime=dtime, report_id=report_query)
     qr.save()
     document_id = qr
-    # Cria os erros
-
+    err_mail = []  # Cria variável que armazena
+    # Cria/cadastra os erros
     if type(text_error) == dict:  # Se for dicionário veio do RoboDoc, uma vez que um doc pode apresentar 'n' erros
         for x in text_error:  # Cadastra cada um dos erros presentes
             keys = ('error_desc', 'error_expected_value', 'error_key', 'error_value')
             dict_error = dict(zip(keys, text_error[x]))
             query = TbErrors(error_item=x, document_id=qr, **dict_error)
             query.save()
-    elif type(
-            text_error) == tuple:  # A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc, mas acontece
 
-        query = TbErrors(error_desc=text_error[1], error_expected_value='',
-                         error_item=text_error[0], document_id=qr)
+    # A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc
+    elif type(text_error) == tuple:
+        query = TbErrors(error_desc=text_error[1], error_expected_value='', error_item=text_error[0], document_id=qr)
         query.save()
 
     return document_id.id
@@ -107,9 +104,8 @@ def list_doc_cad(doc_id, cod_gr, path_lds, data, autor):
     tz = tmz('America/Sao_Paulo')
     qr = TbDocuments.objects.get(id=doc_id)
     # status_rep = qr.id
-    query = TbListDoc(list_doc_id=qr, list_doc_gr=cod_gr, list_doc_path=path_lds,
-                      list_doc_date=datetime(int(data.split('/')[2]), int(data.split('/')[1]), int(data.split('/')[0]),
-                                             tzinfo=tz), list_doc_auth=autor)
+    dt = datetime(int(data.split('/')[2]), int(data.split('/')[1]), int(data.split('/')[0]), tzinfo=tz)
+    query = TbListDoc(list_doc_id=qr, list_doc_gr=cod_gr, list_doc_path=path_lds, list_doc_date=dt, list_doc_auth=autor)
     query.save()
     doc_id = query.id
     return doc_id
