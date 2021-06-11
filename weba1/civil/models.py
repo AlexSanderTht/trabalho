@@ -492,6 +492,8 @@ def group_based_upload_to(instance, filename):
 def ArquivoIntegracaoUpload(instance, filename):
     return "ArquivosAtividades/{}/Integracoes/{}/{}".format(instance.Atividade.id, instance.Integracao.id, filename)
 
+def ArquivoCadastroLote(instance, filename):
+    return "TabelasAtividadesImportadas/{}/{}".format(instance.id, filename)
 
 def AnexoItemIntegracaoUpload(instance, filename):
     return "ArquivosAtividades/{}/Integracoes/Anexos/{}/{}/{}".format(instance.Atividade.id, instance.Integracao.id,instance.id,
@@ -539,3 +541,20 @@ class ArquivosIntegracao(models.Model):
     class Meta:
         managed = True
         db_table = 'tb_arquivos_integracao'
+
+class CadastroAtividadeLote(models.Model):
+    id = models.AutoField(db_column='tb_cad_lote_id', primary_key=True)
+    Responsavel = models.CharField(db_column='tb_cad_lote_resp', blank=True, null=True, max_length=100)
+    ArquivoExcel = models.FileField(upload_to=ArquivoCadastroLote, storage=fs, db_column='tb_cad_lote_arquivo', blank=True, null=True)
+    Data = models.DateField(db_column='tb_cad_lote_data', blank=True, null=True)
+    class Meta:
+        managed = True
+        db_table = 'tb_cadastro_lote'
+
+class ErroCadastroLote(models.Model):
+    id = models.AutoField(db_column='tb_erro_lote_id', primary_key=True)
+    CadastroAtividadeLote = models.ForeignKey(CadastroAtividadeLote, models.DO_NOTHING, db_column='tb_erro_lote_id_cad', blank=True, null=True)
+    Erro = models.CharField(db_column='tb_erro_lote_err', blank=True, null=True, max_length=200)
+    class Meta:
+        managed = True
+        db_table = 'tb_erro_cad_lote'
