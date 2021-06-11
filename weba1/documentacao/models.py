@@ -179,10 +179,10 @@ class TbHistory(models.Model):
     id = models.BigAutoField(primary_key=True)
     history_document_name = models.CharField(max_length=25)  # Código da A1 para documentos.
     history_document_act = models.CharField(max_length=50)  # Atividade do documento.
-    history_document_rev = models.CharField(max_length=7)   #  Revisão cadastrada do documento
+    history_document_rev = models.CharField(max_length=7)   # Revisão cadastrada do documento
     history_document_os = models.CharField(max_length=10)
-    history_document_disciplina = models.CharField(max_length=35)   #  disciplina cadastrada no greendocs
-    history_document_type = models.CharField(max_length=50)   #  Tipo do documento cadastrado no greendocs
+    history_document_disciplina = models.CharField(max_length=35)   # disciplina cadastrada no greendocs
+    history_document_type = models.CharField(max_length=50)   # Tipo do documento cadastrado no greendocs
     history_date = models.DateField()
 
     class Meta:

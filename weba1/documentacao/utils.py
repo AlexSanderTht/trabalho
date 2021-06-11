@@ -142,9 +142,9 @@ def verify_doc_version(nome_doc, new_tool_version):
             return False
     return True
 
-#  Create your models here.
-def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
-                    data_inicial=None, data_final=None, all=True):
+
+def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None, data_inicial=None, data_final=None,
+                tudo=True):
     """
     Parameters
     os_doc : str
@@ -159,7 +159,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         Filtro para a data inicial. '12-20-2020'
     data_final : str
         Filtro para a data final. '2020-12-9'
-    all : bool
+    tudo : bool
         Se verdadeiro traz todos os dados filtrados, se falso traz o ultimo mês.
 
     Returns
@@ -184,7 +184,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
         date_range = [date_i, date_f]
         query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
-    elif not all:
+    elif not tudo:
         # Utiliza o dia de hoje como data final e o mês passado como data inicial.
         date_f = timezone.localtime(timezone.now()).date()
         date_i = date_f - timedelta(weeks=4)
@@ -322,12 +322,12 @@ def cad_plans(id_temp, dict_plans):
             qr.save()  # Salva a querie executada
 
 
-def cad_crops(id, cortes):  # Cadastra vários crops usando o ID e os cortes
+def cad_crops(id_cr, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
-            TbCrops.objects.filter(crop_id=id, crop_atributo=atrib).delete()
+            TbCrops.objects.filter(crop_id=id_cr, crop_atributo=atrib).delete()
             for corte in cortes[atrib]:
-                cad_crop(id, atrib, corte)
+                cad_crop(id_cr, atrib, corte)
 
 
 def cad_crop(tem_id, atributo, pos):
