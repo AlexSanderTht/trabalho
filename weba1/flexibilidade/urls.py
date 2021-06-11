@@ -4,7 +4,8 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
                     a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep, a1_flex_rig_cil_rep, a1_flex_rig_esf_rep,
-                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, insert_archive)
+                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive)
+
 
 from rest_framework import routers
 from .api_rest.viewsets import *
@@ -39,6 +40,7 @@ route.register('RetornarInputReducers', RetornarInputReducers, 'RetornarInputRed
 route.register('RetornarNodalCoordinates', RetornarNodalCoordinates, 'RetornarNodalCoordinates')
 route.register('RetornarRigids', RetornarRigids, 'RetornarRigids')
 route.register('RetornarAdmissiveisMaximos', RetornarAdmissiveisMaximos, 'RetornarAdmissiveisMaximos')
+route.register('RetornaInfoSuporte', RetornaInfoSuporte, 'RetornaInfoSuporte')
 
 urlpatterns = [
     # POSPOSTA 01
@@ -76,6 +78,8 @@ urlpatterns = [
     path('UploadModelo/', A1FlexUploadModelo.as_view(), name='UploadModelo'),
     path('DetalhesSistema/<OS>/<Sistema>/<Rev>/', A1FlexDetalhesSistema.as_view(), name='DetalhesSistema'),
     path('RemoverSistema/<OS>/<Sistema>/<Rev>/', A1FlexRemoverSistema.as_view(), name='RemoverSistema'),
-    path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D')
+    path('MostrarModelo3D/<OS>/<Sistema>/<Rev>/', A1FlexMostrarModelo3D.as_view(), name='MostrarModelo3D'),
+    path('DefinicaoSuportes/', DefinicaoSuportes.as_view(), name='DefinicaoSuportes'),
 ]
+
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

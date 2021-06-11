@@ -1244,7 +1244,3 @@ def Converter(self, OS, Sistema, Revisao, Arquivo):
     progress_recorder.set_progress(etapas, etapas, "Apagando arquivo base e finalizando...")
     os.remove(Caminho)
     return ' '
-
-
-
-
