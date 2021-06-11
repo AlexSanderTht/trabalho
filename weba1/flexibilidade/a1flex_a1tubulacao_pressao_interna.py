@@ -9,17 +9,6 @@ import pyodbc
 from numpy import interp
 from natsort import natsorted
 
-"""
-
-        DEPOIS: FAZER LÓGICA E DEIXA COMO UM MÉTODO DENTRO DO CÓDIGO QUE O MARCELO PUXA DIRETO NO FRONT-END
-
-Listas para o front-end:
-        
-    nps = ['1/2', '3/4', '1', '1 1/4', '1 1/2', '2', '2 1/2', '3', '3 1/2', '4', '5', '6', '8', '10', '12', '14', '13', 
-    '16', '18', '20', '22', '24', '26', '28', '30', '32', '34', '36', '38', '40', '42', '44', '46', '48']
-
-"""
-
 
 class Espessura:
 
@@ -470,7 +459,7 @@ class Espessura:
                     return classe_escolhida, faixa_aplicacao_pressao, faixa_aplicacao_temperatura
 
             # Caso nenhuma das classes de pressão suportem a condição dada no início retorna uma exceção
-            raise Exception(f'Nenhum dos flanges {self.material_flange} da norma B16.5 - 2013 suportam essas condições de trabalho')
+            raise Exception(f'Nenhum dos flanges {self.material_flange} da norma B16.5 - 2013 suportam essa condição de trabalho')
 
     def converte_nps(self):
         # Método para converter o valor de entrada do nps de string em float para fazer a busca no bd sem erros.
@@ -524,29 +513,6 @@ class Espessura:
                     """
                     Y = (d + 2 * c) / (D + d + 2 * c) se D/t <= 6
                     """
-                    """
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    
-                    (b) For t ≥ D/6 or for P/SE > 0.385, calculation of pres-
-                    sure design thickness for straight pipe requires special
-                    consideration of factors such as theory of failure,
-                    effects of fatigue, and thermal stress.
-
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    CHECK DE PRESSÃO
-                    """
                     coeficientes_y += [((dado[3] - 2 * dado[4]) - 2 * self.espessura_corrosao) /
                                        (2 * (dado[3] - dado[4] + self.espessura_corrosao))]
         else:
@@ -573,51 +539,70 @@ class Espessura:
 
         return tensao_adm, coeficiente_w, coeficientes_y
 
-    def espessura_reduzida(self, spec, dados_tub_dimen):
+    def espessura_reduzida(self, spec, dados_tub):
         if not self.sch == 'Sugestão da ferramenta':
             if spec == 'A358':
                 # ASTM A358 (1998) - 7.1.4
-                espessuras = [((s[4] - 0.3) - self.espessura_corrosao) for s in dados_tub_dimen]
+                for s in range(len(dados_tub)):
+                    dados_tub[s][4] = dados_tub[s][4] - 0.3 - self.espessura_corrosao
             else:
                 # Tolarência de fabricação de 12,5%
-                espessuras = [((s[4] * 0.875) - self.espessura_corrosao) for s in dados_tub_dimen]
+                for s in range(len(dados_tub)):
+                    dados_tub[s][4] = (dados_tub[s][4] * 0.875) - self.espessura_corrosao
         else:
-            espessuras = {}
             if spec == 'A358':
                 # ASTM A358 (1998) - 7.1.4
-                for sch in dados_tub_dimen.keys():
-                    for dados in dados_tub_dimen[sch]:
-                        if not espessuras.get(sch):
-                            espessuras[sch] = [(dados[4] - 0.3) - self.espessura_corrosao]
-                        else:
-                            espessuras[sch] += [(dados[4] - 0.3) - self.espessura_corrosao]
+                for sch in dados_tub.keys():
+                    n = 0
+                    for dados in dados_tub[sch]:
+                        dados_tub[sch][n][4] = (dados[4] - 0.3) - self.espessura_corrosao
+                        n += 1
             else:
                 # Tolarência de fabricação de 12,5%
-                for sch in dados_tub_dimen.keys():
-                    for dados in dados_tub_dimen[sch]:
-                        if not espessuras.get(sch):
-                            espessuras[sch] = [(dados[4] * 0.875) - self.espessura_corrosao]
-                        else:
-                            espessuras[sch] += [(dados[4] * 0.875) - self.espessura_corrosao]
+                for sch in dados_tub.keys():
+                    n = 0
+                    for dados in dados_tub[sch]:
+                        dados_tub[sch][n][4] = (dados[4] * 0.875) - self.espessura_corrosao
+                        n += 1
 
-        return espessuras
+        return dados_tub
 
     @staticmethod
-    def calc_pmta(espess_red, tensao_adm, coef_e, coef_w, diam_ext, coef_y):
+    def calc_pmta(tensao_adm, coef_e, coef_w, diam_ext, espess_red, coef_y):
+        # 304.1.2(b) For t ≥ D/6 or for P/SE > 0.385, calculation of pres-
+        # sure design thickness for straight pipe requires special
+        # consideration of factors such as theory of failure,
+        # effects of fatigue, and thermal stress.
+        #
+        # De acordo com 304.1.2(b) para D/t <= 6 ou P/SE > 0.385,
+        # requer-se considerações especiais de fatores tais como
+        # teoria da falha, efeitos da fadiga e tensões térmicas para
+        # cálculo da espessura de tubos retos devida à pressão interna.
+
         pressao = (2 * espess_red * tensao_adm * coef_e * coef_w) / (diam_ext - 2 * espess_red * coef_y)
         pressao = pressao * 10  # MPa para bar
+
+        if (diam_ext / espess_red) <= 6 or (pressao / (tensao_adm * coef_e)) > 0.385:
+            # Quando ocorre um caso como citado nos comentários acima a equação 3a da norma B31.3 não pode ser usada.
+            pressao = 0
+
         return pressao
 
     def calcula_pmta_tubo(self):
         self.converte_nps()
         conexao = self.conexao_banco()
         dados_tub, dados_tub_dimen, coeficiente_e, dados_coef_w, dados_coef_y = self.carrega_dados_tubo(conexao)
+        dados_tub_dimen = self.espessura_reduzida(dados_tub[0][0], dados_tub_dimen)
         tensao_adm, coeficiente_w, coeficientes_y = self.interpolacao_dados_tubo(dados_tub, dados_tub_dimen, dados_coef_w, dados_coef_y)
-        espessuras_reduzidas = self.espessura_reduzida(dados_tub[0][0], dados_tub_dimen)
 
         if not self.sch == 'Sugestão da ferramenta':
-            pmtas = [self.calc_pmta(espessuras_reduzidas[s], tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[s][3], coeficientes_y[s]) for s in range(len(dados_tub_dimen))]
+            pmtas = [self.calc_pmta(tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[s][3], dados_tub_dimen[s][4], coeficientes_y[s]) for s in range(len(dados_tub_dimen))]
             pmta = round(min(pmtas), 2)  # recebe o menor valor das PMTAs calculadas
+            if pmta == 0:
+                raise Exception(
+                    f'A configuração do tubo de {self.material["material"]} - {self.material["fabricacao"]}, '
+                    f'com faixa de diâmetro entre {self.nps1} e {self.nps2} e SCH de {self.sch} não suporta essa '
+                    f'condição de trabalho.')
             return pmta
         else:
             # Nesta parte do código será calculada as pmtas para cada SCH (chave do dicionário).
@@ -633,11 +618,18 @@ class Espessura:
             else:
                 sch_ordem = ['5S', '10S', '40S', '80S']
             for sch in sch_ordem:
-                pmtas = [self.calc_pmta(espessuras_reduzidas[sch][s], tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[sch][s][3], coeficientes_y[sch][s])for s in range(len(dados_tub_dimen[sch]))]
-                print(f'Pressão mínima: {min(pmtas):.2f} | SCH: {sch}')
+                pmtas = [self.calc_pmta(tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[sch][s][3], dados_tub_dimen[sch][s][4], coeficientes_y[sch][s]) for s in range(len(dados_tub_dimen[sch]))]
                 if min(pmtas) >= self.pressao:
                     pmta = round(min(pmtas), 2)
                     return pmta, sch
+
+            # Se saiu do laço significa que a configuração não suporta as condição de trabalho, isto é, nenhuma das
+            # menores PMTAs calculadas é maior que a pressão de trabalho informada pelo usuário ou a configuração
+            # foge do escopo da equação 3a da norma B31.3.
+            raise Exception(f'A configuração do tubo de {self.material["material"]} - {self.material["fabricacao"]}, '
+                            f'com faixa de diâmetro entre {self.nps1}" e {self.nps2}" não suporta essa condição de '
+                            f'trabalho para nenhum dos SCH disponíveis no banco de dados ou essa configuração foge do'
+                            f' escopo da equação 3a da norma B31.3.')
 
 
 if __name__ == '__main__':
@@ -645,11 +637,11 @@ if __name__ == '__main__':
     """
     Código abaixo para testar várias configurações.
     """
-    norma_dimen = 'ASME B36.10'
+    norma_dimen = 'ASME B36.19'
     norma_fl = 'ASME B16.5'
     classe_p = 'Sugestão da ferramenta'
-    nps01 = '2 1/2'
-    nps02 = '4'
+    nps01 = '1/2'
+    nps02 = '10'
     sch_ = 'Sugestão da ferramenta'
     tmax = 293  # Em °C
     pmax = 25  # Em bar
@@ -742,7 +734,7 @@ if __name__ == '__main__':
     else:
         p_max, sch_ideal = obj.calcula_pmta_tubo()
 
-    print(f'Condições de trabalho')
+    print(f'Condição de trabalho')
     print(f'Temperatura: {tmax} °C')
     print(f'Pressão:     {pmax} bar')
 
@@ -768,9 +760,9 @@ if __name__ == '__main__':
         print(f'Classe de pressão do flange: {int(classe_de)} lbs')
     print()
 
-    if not sch_ideal == 'Sugestão da ferramenta':
+    if not sch_ == 'Sugestão da ferramenta':
         print(
-            f'Para a tubulação de material {material_pipe["material"]} - {material_pipe["fabricacao"]}, diâmetros entre {nps01.strip()}" e {nps02.strip()}", SCH {sch_ideal.strip()} e '
+            f'Para a tubulação de material {material_pipe["material"]} - {material_pipe["fabricacao"]}, diâmetros entre {nps01.strip()}" e {nps02.strip()}", SCH {sch_.strip()} e '
             f'temperatura de {tmax}°C a pressão máxima suportada é de {p_max} Bar')
         print(f'Como a PMTA ({p_max} bar) é menor que a Pressão de Projeto ({pmax} bar), recomenda-se escolher outra configuração.') if pmax > p_max else print(f'{p_max} bar > {pmax} bar. OK')
     else:
