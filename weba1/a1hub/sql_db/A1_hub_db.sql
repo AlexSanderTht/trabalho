@@ -461,3 +461,11 @@ CREATE TABLE IF NOT EXISTS tb_vpe(
     PRIMARY KEY (tb_vpe_id),
     UNIQUE KEY ( tb_vpe_t, tb_vpe_a, tb_vpe_b, tb_vpe_type)
 );
+CREATE TABLE IF NOT EXISTS tb_vpe_s(
+    tb_vpe_s_id INT NOT  NULL AUTO_INCREMENT,
+    tb_vpe_s_t INT NOT NULL,
+    tb_vpe_s_s  FLOAT NOT NULL,
+    tb_vpe_s_material VARCHAR(30) NOT NULL,
+    PRIMARY KEY (tb_vpe_s_id),
+    UNIQUE KEY ( tb_vpe_s_t, tb_vpe_s_s , tb_vpe_s_material)
+);

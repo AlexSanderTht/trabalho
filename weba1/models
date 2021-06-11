@@ -518,6 +518,18 @@ class TbVpe(models.Model):
         unique_together = (('tb_vpe_t', 'tb_vpe_a', 'tb_vpe_b', 'tb_vpe_type'),)
 
 
+class TbVpeS(models.Model):
+    tb_vpe_s_id = models.AutoField(primary_key=True)
+    tb_vpe_s_t = models.IntegerField()
+    tb_vpe_s_s = models.FloatField()
+    tb_vpe_s_material = models.CharField(max_length=30)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_vpe_s'
+        unique_together = (('tb_vpe_s_t', 'tb_vpe_s_s', 'tb_vpe_s_material'),)
+
+
 class TbWorkSystemFlex(models.Model):
     tb_wsf_id = models.AutoField(primary_key=True)
     tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
