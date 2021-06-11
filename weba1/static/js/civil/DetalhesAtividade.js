@@ -1474,7 +1474,22 @@ function AjustarDisciplinaPorID(ID){
 }
 function ExcluirAtividade()
 {
-    alert("Excluir")
+     $.ajax({
+            url : "/app/civil/RemoverAtividade/"+$('#IDAtiv').html()+"/", // the endpoint
+            type : "POST", // http method
+            data : { }, // data sent with the post request
+
+            // handle a successful response
+            success : function(json) {
+                window.location.href = "/app/civil/ListaAtividades/";
+            },
+
+            // handle a non-successful response
+            error : function(xhr,errmsg,err) {
+
+            }
+        });
+
 }
 function ModalExcluirAtividade()
 {

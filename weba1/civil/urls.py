@@ -103,6 +103,7 @@ urlpatterns = [
          name='VerificacaoDocumento'),
     path('VerificacaoModelo/<Funcao>/<IDVerificacao>/', VerificacaoModeloView.as_view(), name='CorrecaoModelo'),
     path('EditarAtividade/<ID>/', EditarAtividade.as_view(), name='EditarAtividade'),
+    path('RemoverAtividade/<ID>/', RemoverAtividade.as_view(), name='RemoverAtividade'),
     path('Integracao/<ID>/', IntegracaoView.as_view(), name='EditarAtividade'),
     path('MinhasAtividades/', MinhasAtividadesView.as_view(), name='MinhasAtividades'),
     path('ItemIntegracao/<IDItemIntegracao>/', ItemIntegracaoView.as_view(), name='ItemIntegracao'),
