@@ -39,10 +39,8 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
         img_template = path
         temp_type = 'plan'
 
-    if not temp_dir and img_template:
-        # Local de salvamento do template
-        temp_dir = ospath.dirname(img_template).replace('Temp', r'a1ferramentas\weba1\media\templates')
-
+    # Cria o caminho para armazenar o template em questão
+    temp_dir = ospath.dirname(img_template).replace('Temp', r'a1ferramentas\weba1\media\templates')
     mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
     temp_loc = ospath.join(temp_dir, ospath.basename(img_template))
     move(img_template, temp_loc)
