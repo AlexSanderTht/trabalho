@@ -41,14 +41,14 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
 
     if not temp_dir and img_template:
         # Local de salvamento do template
-        temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\media\templates'))
+        temp_dir = ospath.dirname(img_template).replace('Temp', r'a1ferramentas\weba1\media\templates')
 
     mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
     temp_loc = ospath.join(temp_dir, ospath.basename(img_template))
     move(img_template, temp_loc)
 
-    id = cad_templates(ambiente, os, temp_loc, nome, user, tipo_item, disciplina)
-    return temp_loc, id, temp_type  # Retorna o caminho do template gerado em imagem, ID para cadasto dos cortes e o tipo
+    id_temp = cad_templates(ambiente, os, temp_loc, nome, user, tipo_item, disciplina)
+    return temp_loc, id_temp, temp_type  # Retorna o caminho do template gerado em imagem, ID para cadasto dos cortes e o tipo
 
 
 def get_campos(nome, tipo_item):

@@ -227,7 +227,7 @@ class CadTemplates(View):
         dict_values = {'image': template, 'campos': atributos, 'err': 0}
 
         cortes = loads(request.POST.get('dict_coord'))
-        if cortes: #Cadastra os cortes
+        if cortes:  # Cadastra os cortes
             cad_crops(TbTemplates.objects.filter(id=id_template)[0], cortes['dict_cords'])
             return JsonResponse('Cortes enviados e cadastrados!')
         return render(request, 'documentacao/a1templates_up.html', dict_values)
