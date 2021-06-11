@@ -124,13 +124,17 @@ def angular_test(request, pk):
     except TbAcessoriosOs.DoesNotExist:
         return JsonResponse({'mensagem': 'A tabela não existe!'})
 
-from .utils import return_tb_os, return_tb_area, return_tb_sub_area
+from .utils import return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao
 class A1Pro(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
         Tb_os = return_tb_os(2122)
         TbArea = return_tb_area(Tb_os, 'area_c', desc='Descrição da area C')
         TbSubArea = return_tb_sub_area(TbArea, 'sub_areaC', desc='Descrição da subarea GG')
+        TbTipoCabo1 = return_tb_tipo_cabo('T1', desc='descricao do cabo')
+        TbTipoCabo2 = return_tb_tipo_cabo('T2', desc='descricao do cabo2')
+        TbFuncao = return_tb_funcao(TbTipoCabo1, 'func001')
+        TbFuncao2 = return_tb_funcao(TbTipoCabo2, 'func002', desc='função 002, fins diversos')
         acesso = request.session['user_info']['A1Pro']
         if acesso:
             return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso})

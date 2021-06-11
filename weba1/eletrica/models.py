@@ -133,14 +133,12 @@ class TbFuncaoOs(models.Model):
     tb_fos_id = models.AutoField(primary_key=True)
     tb_fos_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_fos_id_fg')
     tb_fos_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fos_id_os')
-    tb_fos_nome = models.CharField(max_length=10, blank=True, null=True)
-    tb_fos_desc = models.CharField(max_length=100, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_funcao_os'
-        unique_together = (('tb_fos_nome', 'tb_fos_id_os', 'tb_fos_id_fg'),)
+        unique_together = (('tb_fos_id_os', 'tb_fos_id_fg'),)
 
 
 class TbGav(models.Model):

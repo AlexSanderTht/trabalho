@@ -68,10 +68,8 @@ CREATE TABLE IF NOT EXISTS tb_funcao_os(
     tb_fos_id INT NOT NULL AUTO_INCREMENT,
     tb_fos_id_fg INT NOT NULL,
     tb_fos_id_os INT NOT NULL,
-    tb_fos_nome VARCHAR(10),
-    tb_fos_desc VARCHAR(100),
     PRIMARY KEY (tb_fos_id),
-    UNIQUE KEY(tb_fos_nome,tb_fos_id_os, tb_fos_id_fg),
+    UNIQUE KEY(tb_fos_id_os, tb_fos_id_fg),
     FOREIGN KEY (tb_fos_id_os) REFERENCES tb_os_projeto(tb_os_p_id),
     FOREIGN KEY (tb_fos_id_fg) REFERENCES tb_funcao_geral(tb_fg_id)
 );

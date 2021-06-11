@@ -1,5 +1,5 @@
 from a1hub.models import TbServiceOrder
-from .models import TbOsProjeto, TbArea, TbSubArea
+from .models import TbOsProjeto, TbArea, TbSubArea, TbTipoCabo, TbFuncaoOs, TbFuncaoGeral
 
 
 class InputData:
@@ -96,3 +96,50 @@ def return_tb_sub_area(tb_area: TbArea, sub_area, **kwargs):
         tb_sub_area.save()
     return tb_sub_area
 
+
+def return_tb_tipo_cabo(tipo_cabo, **kwargs):
+    """
+    Função para retornar a area TbTipoCabo e/ou criar um registro para aquela area
+    @param tipo_cabo: str() nomde do cabo.
+    @param kwargs: desc: str()
+    @return: retorna TbTipoCabo
+    """
+    tb_tipo_cabo = TbTipoCabo.objects.filter(tb_tc_nome=tipo_cabo)
+    if not tb_tipo_cabo:
+        tb_tipo_cabo = TbTipoCabo(tb_tc_nome=tipo_cabo, tb_tc_desc='default')
+    else:
+        tb_tipo_cabo = tb_tipo_cabo[0]
+    tb_tipo_cabo.save()
+
+    if kwargs:
+        for key, value in kwargs.items():
+            if key == 'desc':
+                tb_tipo_cabo.tb_tc_desc = value
+        tb_tipo_cabo.save()
+    return tb_tipo_cabo
+
+
+def return_tb_funcao(tb_tipo_cabo: TbTipoCabo, tb_nome_func, **kwargs):
+    """
+    Função para retornar TbTipoCabo e/ou inserir um registro no banco de dados
+    @param tb_tipo_cabo: obj() TbTipoCabo
+    @param tb_nome_func: str() nome da função
+    @param kwargs: {desc=dict()}
+    @return: TbFuncaoGersal
+    """
+    tb_funcao = TbFuncaoGeral.objects.filter(tb_fg_is_tc=tb_tipo_cabo, tb_fg_nome=tb_nome_func)
+    if not tb_funcao:
+        tb_funcao = TbFuncaoGeral(tb_fg_is_tc=tb_tipo_cabo, tb_fg_nome=tb_nome_func)
+    else:
+        tb_funcao = tb_funcao[0]
+    tb_funcao.save()
+
+    if kwargs:
+        for key, value in kwargs.items():
+            if key == 'desc':
+                tb_funcao.tb_fg_desc = value
+        tb_funcao.save()
+    return tb_funcao
+
+def return_tb_fucao_os():
+    pass
