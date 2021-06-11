@@ -239,6 +239,45 @@ class TbPropriedadesFrp(models.Model):
         db_table = 'tb_propriedades_frp'
 
 
+class TbVasoPressExterna(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    dot = models.FloatField(db_column='tb_vpe_t')
+    ldo = models.FloatField(db_column='tb_vpe_l')
+    a = models.FloatField(db_column='tb_vpe_a')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vaso_press_externa'
+        unique_together = (('dot', 'ldo', 'a'),)
+
+
+class TbVpe(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    temp = models.FloatField(db_column='tb_vpe_t')
+    a = models.FloatField(db_column='tb_vpe_a')
+    b = models.FloatField(db_column='tb_vpe_b')
+    type = models.CharField(max_length=10, db_column='tb_vpe_type')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vpe'
+        unique_together = (('temp', 'a', 'b', 'type'),)
+
+class TbVpeS(models.Model):
+    tb_vpe_s_id = models.AutoField(primary_key=True)
+    tb_vpe_s_t = models.IntegerField()
+    tb_vpe_s_s = models.FloatField()
+    tb_vpe_s_material = models.CharField(max_length=30)
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vpe_s'
+        unique_together = (('tb_vpe_s_t', 'tb_vpe_s_s', 'tb_vpe_s_material'),)
+
+
 ######### Classes da flexibilidade - Proposta 03
 class Upload(models.Model):
     image = models.FileField(upload_to='a1flx', blank=True)

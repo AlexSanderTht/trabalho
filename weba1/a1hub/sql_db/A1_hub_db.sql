@@ -451,3 +451,21 @@ CREATE TABLE IF NOT EXISTS tb_hour_person_flex(
     FOREIGN KEY (tb_hpf_id_per) REFERENCES tb_person(tb_per_id),
     UNIQUE KEY (tb_hpf_id_sf, tb_hpf_id_per, tb_hpf_hour)
 );
+
+CREATE TABLE IF NOT EXISTS tb_vpe(
+    tb_vpe_id INT NOT  NULL AUTO_INCREMENT,
+    tb_vpe_t INT NOT NULL,
+    tb_vpe_a  FLOAT NOT NULL,
+    tb_vpe_b  FLOAT NOT NULL,
+    tb_vpe_type VARCHAR(10) NOT NULL,
+    PRIMARY KEY (tb_vpe_id),
+    UNIQUE KEY ( tb_vpe_t, tb_vpe_a, tb_vpe_b, tb_vpe_type)
+);
+CREATE TABLE IF NOT EXISTS tb_vpe_s(
+    tb_vpe_s_id INT NOT  NULL AUTO_INCREMENT,
+    tb_vpe_s_t INT NOT NULL,
+    tb_vpe_s_s  FLOAT NOT NULL,
+    tb_vpe_s_material VARCHAR(30) NOT NULL,
+    PRIMARY KEY (tb_vpe_s_id),
+    UNIQUE KEY ( tb_vpe_s_t, tb_vpe_s_s , tb_vpe_s_material)
+);
