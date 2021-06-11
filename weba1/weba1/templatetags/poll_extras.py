@@ -106,8 +106,8 @@ def new_req(req):
     return PendFlex.request_flex_request(req)
 
 
-@register.filter(name='varify_data')
-def varify_data(dados):
+@register.filter(name='verify_data')
+def verify_data(dados):
     """
     Verifica se o template em questão existe, antes de enviar a requisição por ajax
     @param:

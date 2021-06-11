@@ -83,7 +83,7 @@ class TbErrors(models.Model):
     error_key = models.CharField(max_length=50, null=True)
     error_value = models.CharField(max_length=100, null=True)
     error_item = models.IntegerField()
-    error_expected_value = models.CharField(max_length=100)
+    error_expected_value = models.CharField(max_length=250)
 
     class Meta:
         app_label = 'documentacao'

@@ -15,7 +15,6 @@ from datetime import datetime
 
 from .utils import cad_templates
 from engenharia.convertdocs import convert_pdf_jpeg, convert_docx_pdf, dwg_to_pdf
-from .a1ferramentas_a1verify import converte
 
 
 @shared_task(bind=True)
@@ -24,6 +23,8 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     Função que realiza upload do template
     """
     temp_type = 'img'  # Tipo padrão é imagem
+    temp_dir = ''  # Diretório temporário
+    img_template = ''  # Nome vazio para o documento
     if '.dwg' in path:
         pdf = dwg_to_pdf(path)  # Converte o dwg enviado para pdf e depois para imagem
         img_template = convert_pdf_jpeg(pdf[0], True)  # Converte o primeiro arquivo para jpeg
@@ -38,7 +39,10 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
         img_template = path
         temp_type = 'plan'
 
-    temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\media\templates'))  # Local de salvamento do template
+    if not temp_dir and img_template:
+        # Local de salvamento do template
+        temp_dir = ospath.dirname(img_template.replace('Temp', r'a1ferramentas\weba1\media\templates'))
+
     mkdir(temp_dir)  # Cria o diretório onde o template será armazenado para consulta
     temp_loc = ospath.join(temp_dir, ospath.basename(img_template))
     move(img_template, temp_loc)

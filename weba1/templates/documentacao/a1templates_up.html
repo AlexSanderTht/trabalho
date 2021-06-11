@@ -154,7 +154,6 @@
 
         let err = "{{ err|safe }}";
         if (err != '0'){
-            console.log(err);
             document.getElementById('nome').style.borderColor = 'red';
             document.getElementById('nome').style.borderStyle = 'solid';
             document.createElement(`<div class="alert alert-warning alert-dismissible fade show" role="alert">
@@ -167,10 +166,6 @@
             document.getElementById('nome').style.borderColor = '#ced4da';
             document.getElementById('nome').style.borderStyle = 'solid';
         }
-
-        $(document).ready(function(){
-            $('.sortable').sortable();
-        });
 
         let previewTemplate = '' +
             '          <div class="preview">\n' +
@@ -206,7 +201,6 @@
             '            </li>\n' +
             '        </div>\n' +
             '    ';
-
 
         let message =` <center><img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
                        `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
@@ -249,8 +243,6 @@
 
             let template = document.getElementsByName('nome')[0].value;
             let tipo_item = document.getElementsByName('tipo')[0].value;
-
-            console.log({{ [template, tipo_item]|varify_data }});
 
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('projetos', document.getElementsByName('projetos')[0].value);
