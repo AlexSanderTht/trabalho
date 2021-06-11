@@ -26,7 +26,7 @@
   <!-- Titulo -->
   <div class="row mb-4">
     <div class="col-lg-8 mx-auto text-center">
-      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez</h1>
+      <h1 class="display-4">A1 Rigidez - Cálculos de Rigidez Esférica</h1>
     </div>
   </div>
   <!-- fim -->
@@ -51,42 +51,42 @@
                       <!-- linha 1-->
                       <div class="form-group col-12">
                         <label for="r_esf">Raio do Tampo Esférico (R T):</label>
-                        <input class="form-control" type="number" id="r_esf" placeholder="mm">
+                        <input class="form-control" type="number" id="r_esf" placeholder="10mm - 20.000mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 2-->
                       <div class="form-group col-12">
                         <label for="esp_tesf">Espessura do Tampo Esférico (t):</label>
-                        <input class="form-control" type="number" id="esp_tesf" placeholder="mm">
+                        <input class="form-control" type="number" id="esp_tesf" placeholder="1mm - 30mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 3-->
                       <div class="form-group col-12">
                         <label for="diam_bocal">Diâmetro do Bocal (∅ N):</label>
-                        <input class="form-control" type="number" id="diam_bocal" placeholder="mm">
+                        <input class="form-control" type="number" id="diam_bocal" placeholder="21,3mm - 1321mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 4-->
                       <div class="form-group col-12 ">
                         <label for="esp_pad">Espessura do Pad (w):</label>
-                        <input class="form-control" type="number" id="esp_pad" placeholder="mm">
+                        <input class="form-control" type="number" id="esp_pad" placeholder="0,3mm - 100mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
                       <!-- linha 5-->
                       <div class="form-group col-12 ">
                         <label for="diam_pad">Diâmetro do Pad (∅ P):</label>
-                        <input class="form-control" type="number" id="diam_pad" placeholder="mm">
+                        <input class="form-control" type="number" id="diam_pad" placeholder="21,3mm - 1981,5mm">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim -->
                         <!-- linha 6-->
                       <div class="form-group col-12 ">
                         <label for="mod_young">Módulo de Elasticidade:</label>
-                        <input class="form-control" type="number" id="mod_young" placeholder="MPa">
+                        <input class="form-control" type="number" id="mod_young" placeholder="100.000MPa - 300.000MPa">
                         <div class ="invalid-feedback">Caracteres inválidos</div>
                       </div>
                       <!-- Fim-->
@@ -96,21 +96,19 @@
                     <div class="col-8">
                       <div class="row">
                         <div class="form-group marcador col-12">
-                          <div class="col-sm-4">
-                            <div class="form-group col-12 p-0" >
+                            <div class="form-group col-12 p-0 w-100 h-100 ml-auto row justify-content-md-center" >
                               <!-- Carregar os estaticos com load static puxa a referência da pasta -->
-                              <img src="{% static 'a1_flex_images\a1_rig_tam_img.png' %}" style="width: 25vw ; margin-top: 70px; margin-left: 60px;">
+                              <img src="{% static 'a1_flex_images\a1_rig_tam_img.png' %}">
                             </div> 
-                          </div>
+                            <div class="row justify-content-md-center mt-5">
+                              <button onclick="env_rig_esf_ajax()" type="button" class="btncalc efeito efeito-1" >Calcular </button>  
+                            </div> 
                         <div>
                       </div>
                     </div>
                     <br>
                    
-                    <div class="btncalc"  style="margin-left: 430px;">
-                      <button onclick="env_rig_esf_ajax()" type="button" class="efeito efeito-1" >Calcular </button>
-                      
-                    </div> 
+                    
                     
                               <!-- Modal -->
                     <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -152,12 +150,10 @@
                                    <div class="col-8">
                                      <div class="row">
                                         <div class="form-group marcador col-12">
-                                          <div class="col-sm-4">
-                                            <div class="form-group col-12 p-0" >
+                                            <div class="form-group col-12 p-0 row justify-content-md-center" >
                                               <!-- Carregar os estaticos com load static puxa a referência da pasta -->
                                               <img src="{% static 'a1_flex_images\a1_rig_rot_img.png' %}" style="width: 18vw ; margin-left: 40px;">
                                             </div> 
-                                          </div>
                                         </div>
                                       </div>
                                     </div>
@@ -205,7 +201,6 @@
                                             <label for="beta">O fator Beta é:</label>
                                             <input class="form-control" type="text" id="beta" placeholder="" readonly>
                                           </div>
-                                          
                                         </div>
                                       </div>
                                     </div>
@@ -217,73 +212,49 @@
                         </div>
                       </div> 
                     </div>
+                  </div>
                 </div>
-                </div>
-              </form>
-              
+              </form>  
             </div> 
-          </div>
-          
+          </div> 
         </div>
       </div> 
       <br>
-           <script>
+    </div>
+  </div>
+ </div>     
+    <script>
+        function verify_value_num(item_id, lim) {
+          let item_val = parseFloat(document.getElementById(item_id).value);
+          let inf_lim = lim[0];
+          let sup_lim = lim[1];
+
+          if(!(isNaN(item_val))){  // Caso não seja nulo
+            if(typeof(item_val) == 'number'){  //Se o tipo for número
+              if (item_val >= inf_lim && item_val <= sup_lim) {//Só é válido se estiver nesse range
+                  document.getElementById(item_id).classList.remove('is-invalid');
+                  return true
+              }
+            }  
+          }
+          return false
+        }  
 
         function env_rig_esf_ajax() {
-            let ctrl = 0;
-            let r_esf = parseFloat(document.getElementById('r_esf').value);
+          let r_esf = parseFloat(document.getElementById('r_esf').value);
             let esp_tesf = parseFloat(document.getElementById('esp_tesf').value);
             let diam_bocal = parseInt(document.getElementById('diam_bocal').value);
             let esp_pad = parseFloat(document.getElementById('esp_pad').value);
             let diam_pad = parseFloat(document.getElementById('diam_pad').value);
             let mod_young = parseFloat(document.getElementById('mod_young').value);
+            let list_ids = ['r_esf', 'esp_tesf', 'diam_bocal', 'esp_pad', 'diam_pad', 'mod_young'];
+            let list_range = [[10,20000], [1,30], [21.3,1321], [0.3, 100], [21.3, 1981.5], [100000, 300000]];
+            var list_err = [];
 
+            for (idd in list_ids) { if (!(verify_value_num(list_ids[idd], list_range[idd]))) { list_err.push(list_ids[idd]) } }
 
-
-            if(isNaN(r_esf)) {
-                ctrl = 1;
-                document.getElementById('r_esf').classList.add('is-invalid')
-            }
-             else {
-                document.getElementById('r_esf').classList.remove('is-invalid');
-            }
-            if(isNaN(esp_tesf)) {
-                ctrl = 1;
-                document.getElementById('esp_tesf').classList.add('is-invalid')
-            }
-            else {
-                document.getElementById('esp_tesf').classList.remove('is-invalid');
-            }
-            if(isNaN(diam_bocal)) {
-                ctrl = 1;
-                document.getElementById('diam_bocal').classList.add('is-invalid')
-            }
-            else {
-                document.getElementById('diam_bocal').classList.remove('is-invalid');
-            }
-            if(isNaN(esp_pad)) {
-                ctrl = 1;
-                document.getElementById('esp_pad').classList.add('is-invalid')
-            }
-            else {
-                document.getElementById('esp_pad').classList.remove('is-invalid');
-            }
-            if(isNaN(diam_pad)) {
-                ctrl = 1;
-                document.getElementById('diam_pad').classList.add('is-invalid')
-            }
-            else {
-                document.getElementById('diam_pad').classList.remove('is-invalid');
-            }
-            if(isNaN(mod_young)) {
-                ctrl = 1;
-                document.getElementById('mod_young').classList.add('is-invalid')
-            }
-            else {
-                document.getElementById('mod_young').classList.remove('is-invalid');
-            }
-            if (ctrl===0) {
-                $.ajax({
+            if (list_err.length == 0) {
+              $.ajax({
                     type: "GET",
                     url: "report",
                     dataType: 'json',
@@ -306,15 +277,11 @@
 
                     // TAG = INSERIR TAG Comprimento = 100mm Perfil = W 150 x 13,0 kg/m Rigidez (axial, max, min) = 3486000 10001250  1291500 N/mm
                 })
+            } else {
+                for(err in list_err){ document.getElementById(list_err[err]).classList.add('is-invalid') }
             }
         }
-
-
     </script>
-
-      {% endblock %}
-     </div>
-   </div>
-  </div>     
-</div>
+{% endblock %}
+     
 

@@ -49,6 +49,17 @@ def color_by_status(value):
     else:
         return ''
 
+@register.filter(name='generate_id')
+def generate_id(row, index):
+
+    if (row is not None):
+        if len(row) >= index:
+            result = row[index]
+            if type(result) == tuple:
+                return result[1]
+            else:
+                return result
+    return None
 
 @register.filter(name='underline_off')
 def underline_off(value):

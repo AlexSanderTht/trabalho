@@ -21,12 +21,12 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '&wt(n!&(79^#1)jk_&i2-1%s#e@17=+kb2auc^2ro&8ec*%=4$'  # os.environ['A1_SECRET_KEY']
+SECRET_KEY = os.environ['A1_SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
-DEVEL = 'dev'  # os.environ['A1_HUB_ENV']
+DEVEL = os.environ['A1_HUB_ENV']
 
 if DEVEL == 'dev':
     DEBUG = True  # Se estiver
@@ -44,7 +44,8 @@ else:
     password_intra = PassMasterIntranet.password
     user_intra = PassMasterIntranet.user
 
-ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'mic-359', 'mic-368']
+ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'mic-359', 'mic-368',
+                 'ferramentas.a1.ind.br']
 
 # Application definition
 INSTALLED_APPS = [
@@ -70,6 +71,7 @@ INSTALLED_APPS = [
     'tubulacao',
     'rest_framework',
     'corsheaders',
+    'civil',
 ]
 
 MIDDLEWARE = [
@@ -119,6 +121,14 @@ DATABASES = {
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'db_a1flx',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306',
+    },
+    'a1civ_db': {  # Redefinir nome do banco
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_a1civ',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
