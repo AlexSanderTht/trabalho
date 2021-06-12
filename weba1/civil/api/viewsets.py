@@ -221,6 +221,36 @@ class RetornarStatusAtividade(viewsets.ModelViewSet):
             queryset.append(hld)
         return queryset
 
+
+class RetornarStatusTodasAtividadesOS(generics.ListAPIView):
+    serializer_class = StatusAtivFiltradoSerializer
+    lookup_id = "IDOS"
+    def get_queryset(self):
+        IDOS = self.kwargs.get(self.lookup_id)
+        for x in OrdemServico.objects.all():
+            if (x.OS == IDOS):
+                idos = x.id
+                break
+        OS = OrdemServico.objects.get(id=idos)
+        Atividades = Atividade.objects.filter(OS=OS)
+        queryset = []
+
+        for Ativ in Atividades:
+            Holds = Hold.objects.filter(Atividade=Ativ)
+            Todos_Hold_OK = True;
+            for hld in Holds:
+                QtdCharComentHoldResolvido = 0;
+                QtdCharComentEmitdComHold = 0;
+                if(hld.ComentariosHoldResolvido): QtdCharComentHoldResolvido=len(hld.ComentariosHoldResolvido.strip())
+                if (hld.ComentariosEmitidoComHold): QtdCharComentEmitdComHold = len(hld.ComentariosEmitidoComHold.strip())
+                if (QtdCharComentHoldResolvido == 0 and QtdCharComentEmitdComHold == 0):
+                    Todos_Hold_OK = False
+            if(Todos_Hold_OK):
+                queryset.append({"IDAtividade":Ativ.id, "Status": Ativ.Status.Status })
+            else:
+                queryset.append({"IDAtividade":Ativ.id, "Status": "Hold" })
+        return queryset
+
 class RetornarStatusAtividadeTds(viewsets.ModelViewSet):
     serializer_class = StatusAtividadeSerializer
     def get_queryset(self):

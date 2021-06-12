@@ -142,6 +142,10 @@ class UsersSerializer(serializers.Serializer):
    Usuario = serializers.CharField()
    Iniciais = serializers.CharField()
 
+class StatusAtivFiltradoSerializer(serializers.Serializer):
+   IDAtividade = serializers.IntegerField()
+   Status = serializers.CharField()
+
 class CadastroLoteSerializer(serializers.Serializer):
    Nlinha = serializers.CharField()
    Disciplina = serializers.CharField()

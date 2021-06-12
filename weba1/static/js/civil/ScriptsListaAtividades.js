@@ -18,7 +18,7 @@ var ItensIntegracoes = []
 var StatusAtividades = []
 $( document ).ready(async function() {
     document.getElementById("loader").style.display = "block";
-    StatusAtividades = await RetornaStatusAtividade();
+
     TiposDocumentos = await RetornaTiposDocumentos();
     StatusEstudo = await RetornaStatusEstudos();
     StatusModelo = await RetornaStatusModelo();
@@ -49,6 +49,7 @@ async function CarregarTabela(OS){
         $("#TabelaAtividades tbody").empty();
         $("#TabelaAtividades thead").empty();
     }
+   StatusAtividades = await RetornaStatusAtividade(OS);
    await CriarTabelaAtividades(OS);
 
   document.getElementById("loader").style.display = "none";
@@ -493,8 +494,15 @@ ItensIntegracoes = await RetornaItensIntegracoesPorOS(OS)
 
     var dataSetStress = [];
      for(var i = 0; i < Atividades.length; i++){
-            var StatusAtiv = await RetornaStatusAtividadeID(Atividades[i].Status, Atividades[i].id);
-        //    console.log(StatusAtiv);
+            var StatusAtiv = "";
+            for(var k = 0; k < StatusAtividades.length; k++)
+            {
+                if(StatusAtividades[k].IDAtividade == Atividades[i].id)
+                {
+                    StatusAtiv = StatusAtividades[k].Status;
+                    break;
+                }
+            }
             const date2 = Date.now();
             const date1 = new Date(Atividades[i].DataPrazoEmissao);
             const diffTime = date1 - date2;
@@ -507,7 +515,7 @@ ItensIntegracoes = await RetornaItensIntegracoesPorOS(OS)
             var HTMLAcessar =`<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${Obj.id}'" class="centerbtn shadow-sm btn btn-secondary btn-sm" style="padding: 2px; font-size:75%;" title="Acessar Atividade">Acessar <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"/>
 </svg></button>`;
-           dataSetStress.push([Obj.CodigoDocumento, Obj.Revisao, Obj.Tag, Obj.AreaCorrespondente, StatusAtiv[0].Status,Obj.Descricao, PegarNomeDisciplina(Obj.Disciplina), PegarNomeFinalidade(Obj.Finalidade), PegarNomeTipoDocumento(Obj.TipoDocumento), Retornaveis[0], Retornaveis[1], HtmlDias, HTMLAcessar]);
+           dataSetStress.push([Obj.CodigoDocumento, Obj.Revisao, Obj.Tag, Obj.AreaCorrespondente, StatusAtiv,Obj.Descricao, PegarNomeDisciplina(Obj.Disciplina), PegarNomeFinalidade(Obj.Finalidade), PegarNomeTipoDocumento(Obj.TipoDocumento), Retornaveis[0], Retornaveis[1], HtmlDias, HTMLAcessar]);
         }
 
 
@@ -596,10 +604,10 @@ async function RetornaAtividades(OS){
 
 
 }
-async function RetornaStatusAtividade(){
+async function RetornaStatusAtividade(IDOS){
  let request;
       request = await $.ajax({
-      url: "/app/civil/RetornarStatusAtividadeTds/",
+      url: "/app/civil/RetornarStatusTodasAtividadesOS/"+IDOS+"/",
       method: "GET",
       data: { }
     });
