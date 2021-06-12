@@ -222,6 +222,19 @@ class RetornarStatusAtividade(viewsets.ModelViewSet):
         return queryset
 
 
+class RetornaEtapasArquivos(generics.ListAPIView):
+    serializer_class = EtapasArquivosAtividadeSerializer
+    lookup_id = "IDAtividade"
+    def get_queryset(self):
+        IDAtiv = self.kwargs.get(self.lookup_id)
+        AtividadeSel = Atividade.objects.get(id=IDAtiv)
+        ArquivosAtiv = Arquivos.objects.filter(Atividade=AtividadeSel)
+        queryset = []
+        for Arq in ArquivosAtiv:
+            queryset.append({"Etapa": Arq.EtapaArquivo})
+        return queryset
+
+
 class RetornarStatusTodasAtividadesOS(generics.ListAPIView):
     serializer_class = StatusAtivFiltradoSerializer
     lookup_id = "IDOS"

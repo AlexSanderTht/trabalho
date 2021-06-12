@@ -142,6 +142,10 @@ class UsersSerializer(serializers.Serializer):
    Usuario = serializers.CharField()
    Iniciais = serializers.CharField()
 
+class EtapasArquivosAtividadeSerializer(serializers.Serializer):
+   Etapa = serializers.CharField()
+
+
 class StatusAtivFiltradoSerializer(serializers.Serializer):
    IDAtividade = serializers.IntegerField()
    Status = serializers.CharField()

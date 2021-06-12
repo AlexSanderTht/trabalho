@@ -123,6 +123,8 @@ urlpatterns = [
     path('RelatoriosProgressoView/<ID>/', RelatoriosProgressoView.as_view(), name='RelatoriosProgressoView'),
     path('CadastroAtividadeLoteUnico/', CadastroAtividadeLoteUnico.as_view(), name='CadastroAtividadeLoteUnico'),
     path('RetornarStatusTodasAtividadesOS/<IDOS>/', RetornarStatusTodasAtividadesOS.as_view(), name='RetornarStatusTodasAtividadesOS'),
+    path('RetornaEtapasArquivos/<IDAtividade>/', RetornaEtapasArquivos.as_view(), name='RetornaEtapasArquivos'),
+
     path('', include(route.urls)),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)
