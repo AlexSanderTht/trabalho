@@ -105,7 +105,6 @@ class TbPendencyFlex(models.Model):
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
     tb_pdf_path_iso = models.CharField(max_length=1024)
     tb_pdf_path_pd2 = models.CharField(max_length=1024)
-    tb_pdf_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_id_spf')
     tb_pdf_demand = models.CharField(max_length=13)
     objects: models.Manager()
     class Meta:
@@ -116,6 +115,7 @@ class TbPendencyFlex(models.Model):
 
 class TbPendencyFlexLogs(models.Model):
     tb_pdf_log_id = models.AutoField(primary_key=True)
+    tb_pdf_log_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_log_id_spf')
     tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
     tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request', related_name='per_request')
     tb_pdf_log_time_request = models.DateTimeField()

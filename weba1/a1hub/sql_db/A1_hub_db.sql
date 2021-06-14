@@ -198,18 +198,17 @@ CREATE TABLE IF NOT EXISTS tb_status_pendency_flex(
 CREATE TABLE IF NOT EXISTS tb_pendency_flex(
     tb_pdf_id INT NOT NULL AUTO_INCREMENT,
     tb_pdf_id_sf INT NOT NULL,
-    tb_pdf_id_spf INT NOT NULL,
     tb_pdf_path_iso VARCHAR(1024) NOT NULL,
     tb_pdf_path_pd2 VARCHAR(1024) NOT NULL,
     tb_pdf_demand ENUM('TUBULAÇÃO', 'FLEXIBILIDADE', 'SUPORTAÇÃO', 'EQUIPAMENTOS', 'CLIENTE') NOT NULL,
     PRIMARY KEY (tb_pdf_id),
     FOREIGN KEY (tb_pdf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
-    FOREIGN KEY (tb_pdf_id_spf) REFERENCES tb_status_pendency_flex(tb_spf_id),
     UNIQUE KEY (tb_pdf_id_sf)
 );
 
 CREATE TABLE IF NOT EXISTS tb_pendency_flex_logs(
     tb_pdf_log_id INT NOT NULL AUTO_INCREMENT,
+    tb_pdf_log_id_spf INT NOT NULL,
     tb_pdf_log_id_pdf INT NOT NULL,
     tb_pdf_log_id_per_request INT NOT NULL,
     tb_pdf_log_time_request DATETIME NOT NULL,
@@ -222,6 +221,7 @@ CREATE TABLE IF NOT EXISTS tb_pendency_flex_logs(
     FOREIGN KEY (tb_pdf_log_id_pdf) REFERENCES tb_pendency_flex(tb_pdf_id),
     FOREIGN KEY (tb_pdf_log_id_per_request) REFERENCES tb_person(tb_per_id),
     FOREIGN KEY (tb_pdf_log_id_per_solver) REFERENCES tb_person(tb_per_id),
+    FOREIGN KEY (tb_pdf_log_id_spf) REFERENCES tb_status_pendency_flex(tb_spf_id),
     UNIQUE KEY (tb_pdf_log_id_pdf, tb_pdf_log_obs_rev_log)
 );
 

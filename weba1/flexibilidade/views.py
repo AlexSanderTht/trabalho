@@ -470,7 +470,7 @@ class A1FlexAtualizarReq(View):
         os = str(request.session.get('os'))
         dict_req = request.session.get('dict_pipe')
         dict_req_flex = {'Atualizar': PendFlex(os).request_flex_request, 'aceita_rejeita': PendFlex(os).solver_flex,
-                         'finaliza_sis': PendFlex(os).request_flex_final}  # , 'finaliza_sis': PendFlex(os).tub_pend_ok}
+                         'finaliza_sis': PendFlex(os).request_flex_final}
 
         # Carrega a variável de requisição, transforma em tupla e chama a respectiva função
         if 'observacao' in request.POST.keys():  # Caso especial, envolve arquivos
