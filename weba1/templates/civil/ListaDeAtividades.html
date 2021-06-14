@@ -104,7 +104,11 @@
                         </div>
 
                              <table id="TabelaAtividades" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;"></table>
-
+                        {% load poll_extras %}
+                        {% verify_tool as user_info %}
+                        {% if user_info.A1CIVCadastrarAtividade %}
+                         <button class="subscribe btn btn-danger  rounded-pill shadow-sm" id="BotaoExcluir" style="display: none" onclick="ModalExcluirAtividade()">Excluir Atividades Filtradas</button>
+                        {% endif %}
 
                     </div>
                 </div>
@@ -115,7 +119,46 @@
 
 
 
+<div class="modal fade" id="ExcluirAtividadeModal" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+    <form method="post" enctype="multipart/form-data">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmação de Exclusão de Atividade</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {% csrf_token %}
+                        <p> Tem certeza que deseja excluir as atividades da tabela?</p>
+                        <p> <b>Isso irá remover todos os dados de todas as etapas, incluindo arquivos e notas de verificação</b></p>
+                        <br/>
+                        <p> Para confirmar, digite <b>Excluir Atividades</b> abaixo</p>
+                    <div class="input-group mb-3">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text" id="inputGroup-sizing-default">Confirmação:</span>
+                      </div>
+                      <input type="text" class="form-control" aria-label="Default" id="TextoConfirmacao" aria-describedby="inputGroup-sizing-default" required>
 
+                    </div>
+                      <div id="progressExcluir"></div>
+                        <div id="ErroConfirmacao"></div>
+                        <div class="modal-footer" >
+                             <div class="loader" id="loaderExcluirAtividade" style="height: 50px; width:50px; display: none"></div>
+                            <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
+                                    style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important" data-dismiss="modal">Não
+                            </button>
+                            <button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important"
+                                    onclick="ExcluirAtividade()">Sim
+                            </button>
+                        </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
 
 {% endif %}
 
