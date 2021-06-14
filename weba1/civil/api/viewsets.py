@@ -122,7 +122,7 @@ class RetornarDisciplinasAtividade(viewsets.ModelViewSet):
 class RetornarStatusVerificacoes(viewsets.ModelViewSet):
     serializer_class = StatusVerificacoesSerializer
     def get_queryset(self):
-        queryset = StatusVerificacao.objects
+        queryset = StatusVerificacao.objects.all()
         return queryset
 
 class RetornarVerificacoes(viewsets.ModelViewSet):
