@@ -1484,7 +1484,8 @@ function ExcluirAtividade()
             // handle a successful response
             success : function(json) {
 
-
+                $("#loaderExcluirAtividade").hide()
+                window.location.href = "/app/civil/ListaAtividades/";
             },
 
             // handle a non-successful response
@@ -1493,7 +1494,7 @@ function ExcluirAtividade()
             }
         });
 
-         $("#loaderExcluirAtividade").hide()
+
 
 }
 function ModalExcluirAtividade()

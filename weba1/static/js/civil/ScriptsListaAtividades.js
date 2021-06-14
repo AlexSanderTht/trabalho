@@ -60,7 +60,7 @@ function ExcluirAtividade()
             for(var i = 0; i < IDS.length; i++)
             {
                   $.ajax({
-                    url : "/app/civil/RemoverAtividade/"+IDS[i]+"/", // the endpoint
+                    url : "/app/civil/ExportarAtividades/"+IDS[i]+"/", // the endpoint
                     type : "POST", // http method
                     data : { }, // data sent with the post request
 
@@ -85,6 +85,50 @@ function ExcluirAtividade()
           Texto de Confirmação Inválido!
             </div>`);
      }
+
+
+
+}
+function ExportarAtividades()
+{
+
+        var IDS = []
+        $("#loaderExportarAtividade").show();
+         var table = document.getElementById("TabelaAtividades");
+            for (let row of table.rows)
+            {
+                if(row.rowIndex > 0) //para evitar o header
+                {
+                    if(row.cells[12].firstChild )
+                    {
+                       var par = row.cells[12].firstChild;
+                       IDS.push(par.innerHTML)
+                    }
+
+                }
+            }
+
+
+              $.ajax({
+                url : "/app/civil/ExportarAtividades/", // the endpoint
+                type : "POST", // http method
+                dataType : "json",
+                data : { "Atividades":JSON.stringify(IDS) }, // data sent with the post request
+
+                // handle a successful response
+                success : function(json) {
+                   $("#loaderExportarAtividade").hide();
+                    var NomeArquivo = json["NomeArquivo"]
+                    window.open("/app/civil/DownloadReport/"+NomeArquivo, '_blank').focus();
+                },
+
+                // handle a non-successful response
+                error : function(xhr,errmsg,err) {
+
+                }
+            });
+
+
 
 
 
@@ -123,6 +167,7 @@ var table;
 async function CarregarTabela(OS){
 
     $("#BotaoExcluir").hide();
+    $("#BotaoExportar").hide();
   document.getElementById("loader").style.display = "block";
     if($( "#TabelaAtividades" ).html() != "")
     {
@@ -662,6 +707,7 @@ async function CriarTabelaAtividades(OS){
             table.row('.selected').remove().draw( false );
         } );
  $("#BotaoExcluir").show();
+ $("#BotaoExportar").show();
 
 }
 async function RetornaHolds(IDAtividade){
