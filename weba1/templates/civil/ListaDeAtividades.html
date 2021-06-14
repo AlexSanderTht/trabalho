@@ -90,9 +90,9 @@
 
                           <div class="input-group mb-3">
                           <div class="input-group-prepend">
-                            <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
+                            <label class="input-group-text" for="SelectOS" >Selecione a OS:</label>
                           </div>
-                          <select class="custom-select" id="SelectOS">
+                          <select disabled="disabled" class="custom-select" id="SelectOS">
                               {%for os in OSs %}
                                  <option >{{os}}</option>
                               {% endfor %}

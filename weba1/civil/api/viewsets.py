@@ -270,6 +270,12 @@ class RetornarStatusAtividadeTds(viewsets.ModelViewSet):
         queryset = StatusAtividade.objects.all()
         return queryset
 
+class RetornarStatusEmissao(viewsets.ModelViewSet):
+    serializer_class = StatusEmissaoSerializer
+    def get_queryset(self):
+        queryset = StatusEmissao.objects.all()
+        return queryset
+
 class RetornarEstudosPorAtividade(viewsets.ModelViewSet):
     serializer_class = EstudosSerializer
     def get_queryset(self):

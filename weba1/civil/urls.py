@@ -73,6 +73,7 @@ route.register('RetornarVerificacoesPorOSeUsuario', RetornarVerificacoesPorOSeUs
 route.register('RetornaIntegracaoPorOS', RetornaIntegracaoPorOS, 'A1CIV')
 route.register('RetornarItensIntegracaoPorOSeUsuario', RetornarItensIntegracaoPorOSeUsuario, 'A1CIV')
 route.register('RetornarStatusAtividadeTds', RetornarStatusAtividadeTds, 'A1CIV')
+route.register('RetornarStatusEmissao', RetornarStatusEmissao, 'A1CIV')
 
 urlpatterns = [
     path('RetornarUsuariosLista/', RetornarUsuariosLista.as_view(), name='RetornarUsuariosLista'),
@@ -126,6 +127,7 @@ urlpatterns = [
     path('ExportarAtividades/', ExportarAtividades.as_view(), name='ExportarAtividades'),
     path('RetornarStatusTodasAtividadesOS/<IDOS>/', RetornarStatusTodasAtividadesOS.as_view(), name='RetornarStatusTodasAtividadesOS'),
     path('RetornaEtapasArquivos/<IDAtividade>/', RetornaEtapasArquivos.as_view(), name='RetornaEtapasArquivos'),
+    path('Emissao/<IDAtividade>/', EmissaoView.as_view(), name='Emissao'),
 
     path('', include(route.urls)),
 ]

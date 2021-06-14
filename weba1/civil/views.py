@@ -641,6 +641,34 @@ class Estudo(View):
         return redirect('Estudo', IDEst=IDEst)
 
 
+class EmissaoView(View):
+    @verify_user(tool='A1CIVAtividades')
+    def get(self, request, IDAtividade=None):
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        Ativ = Atividade.objects.get(id=IDAtividade)
+        EmissaoFrm = EmissaoForm(instance=Ativ)
+        context["EmissaoForm"] = EmissaoFrm;
+        context["IDAtividade"] = Ativ;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        return render(request, 'civil/Atividades/Emissao.html', context)
+
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request, IDAtividade=None):
+        if (request.POST.get('IDAtividade') and request.POST.get('IDStatus') ):
+            IDAtividade = request.POST.get('IDAtividade')
+            IDStatus = request.POST.get('IDStatus')
+            AtividadeRet = Atividade.objects.filter(id=IDAtividade)[0]
+            stat = StatusEmissao.objects.filter(id=IDStatus)[0]
+            AtividadeRet.StatusEmissao = stat;
+            if(stat.NomeStatus == "Emitido"):
+                dataEmissao = request.POST.get('DataEmissao')
+                AtividadeRet.DataEmitido = dataEmissao
+            else:
+                AtividadeRet.DataEmitido = None
+            AtividadeRet.save()
+        return redirect('Emissao', IDAtividade=IDAtividade)
 
 class CalculoView(View):
     @verify_user(tool='A1CIVAtividades')
@@ -1537,7 +1565,6 @@ class DownloadReport(View):
     def get(self, request, NomeArquivo):
         Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"
         Caminho = os.path.join(Pasta, NomeArquivo + ".xlsx")
-        print(Caminho)
         if os.path.exists(Caminho):
             with open(Caminho, 'rb') as fh:
                 response = HttpResponse(fh.read(), content_type="application/octet-stream")
@@ -1650,6 +1677,9 @@ class ExportarAtividades(View):
             DocumentoAtiv = Documento.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
             Verificacoes = Verificacao.objects.filter(Atividade=Ativ).order_by("-DataCadastro")
             VerificacaoAtiv = Verificacoes.first()
+            StatusEmissaoAtiv = Ativ.StatusEmissao
+            if(StatusEmissaoAtiv is None):
+                StatusEmissaoAtiv = StatusEmissao.objects.filter(Progresso=0).first()
             for verif in Verificacoes:
                 if(verif.Status.Progresso < VerificacaoAtiv.Status.Progresso):
                     VerificacaoAtiv = verif
@@ -1703,7 +1733,8 @@ class ExportarAtividades(View):
             if(Ativ.DataPrazoEmissao):
                 worksheet.cell(row=NumeroLinha, column=32).value = Ativ.DataPrazoEmissao.strftime("%d/%m/%Y")
             worksheet.cell(row=NumeroLinha, column=33).value = Ativ.ResponsavelEmissao
-            worksheet.cell(row=NumeroLinha, column=34).value = "Sem Status"
+            worksheet.cell(row=NumeroLinha, column=34).value = StatusEmissaoAtiv.NomeStatus
+
             NumeroLinha+=1
         wb.save(ArquivoNovo)
 
