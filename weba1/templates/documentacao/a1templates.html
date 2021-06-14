@@ -174,8 +174,7 @@
     <div id="agua"><!-- agua -->
 
         <div id="agua-modal" class="w3-modal">
-            <div class="w3-modal-content modal-style"
-                 style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
+            <div class="w3-modal-content modal-style" style="position: absolute; margin-left: 890px ; top: 400px; width: 370px ; height: 140px;">
                 <div class="w3-container modal-value">
                     <br>
                     <table>
@@ -258,8 +257,6 @@
                     prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
                     cria_linha(); // Cria uma linha após acrescentar os dados à lista
                 }
-
-
             } else { // Incrementa e cria mais uma linha
                 prev_crop += 1;
                 dict_cords[$(`#campos_${prev_crop-1}`).val()] = [coords];

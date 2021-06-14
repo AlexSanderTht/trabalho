@@ -241,15 +241,12 @@
 
         function env_template(button){
 
-            let template = document.getElementsByName('nome')[0].value;
-            let tipo_item = document.getElementsByName('tipo')[0].value;
-
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('projetos', document.getElementsByName('projetos')[0].value);
-            formData.append('tipo', tipo_item);
+            formData.append('tipo', document.getElementsByName('tipo')[0].value);
             formData.append('os', document.getElementsByName('os')[0].value);
             formData.append('disc', document.getElementsByName('disc')[0].value);
-            formData.append('nome', template);
+            formData.append('nome', document.getElementsByName('nome')[0].value.replace(/\s/g, ''));
             formData.append('button', button);});
             myDropzone.processQueue();
         }
