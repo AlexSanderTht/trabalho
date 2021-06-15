@@ -1,6 +1,7 @@
 
 var AreasIntegracao = []
 var StatusIntegracao = []
+var StatusEmissao = []
 var Usuarios = []
 $( document ).ready(function() {
 PegarUsuarios();
@@ -62,6 +63,7 @@ async function CarregarMinhasAtividades(SemConcluidos)
     var ItensIntegracaoT = await RetornaItensIntegracao(SemConcluidos);
     var StatusIntegracao = await RetornaStatusIntegracao();
     var IntegracoesT = await RetornaIntegracoes(SemConcluidos);
+    StatusEmissao = await RetornaStatusEmissao();
     var Integracoes = [];
     var ItensIntegracao = []
     if(SemConcluidos)
@@ -397,7 +399,7 @@ async function CarregarMinhasAtividades(SemConcluidos)
     for(var i = 0; i < Integracoes.length; i++)
     {
         var OBJ = Integracoes[i];
-         var Atividade;
+        var Atividade;
         for(var j = 0; j < Atividades.length; j++)
         {
             if(OBJ.Atividade == Atividades[j].id)
@@ -499,6 +501,58 @@ async function CarregarMinhasAtividades(SemConcluidos)
         DataArquivos.push(["Aprovação de Integração",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
 
     }
+    for(var n = 0; n < Atividades.length; n++)
+        {
+             var dtPlanej = "Data Não Especificada";
+             if(Atividades[n].DataPrazoEmissao)
+             {
+                 var date = new Date(Atividades[n].DataPrazoEmissao);
+                 date.setDate(date.getDate() + 1)
+                 dtPlanej =  (date.getDate()) + "/" + (date.getMonth()+1) + "/" + date.getFullYear() ;
+             }
+             var DataConclusao = "Não Emitido";
+             if(Atividades[n].DataEmitido)
+             {
+               var date1 = new Date(Atividades[n].DataEmitido);
+                date1.setDate(date.getDate() + 1)
+                DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
+             }
+              var OS = "";
+            var Status = "";
+            for(var j = 0; j < OSs.length; j++)
+            {
+                if(OSs[j].id == Atividades[n].OS)
+                {
+                    OS = OSs[j].OS;
+                    break;
+                }
+            }
+            if(Atividades[n].StatusEmissao != null)
+            {
+                 for(var y = 0; y < StatusEmissao.length; y++)
+                {
+                    if(StatusEmissao[y].id == Atividades[n].StatusEmissao)
+                    {
+                        Status = StatusEmissao[y].NomeStatus;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                Status = "Não Iniciada"
+            }
+
+              HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${Atividades[n].id}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+              <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
+            </svg></button>`;
+             HTMLBotao += `<button value="" onclick="window.location='/app/civil/Emissao/${Atividades[n].id}'" class="centerbtn shadow-sm btn btn-outline-dark btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Aprovação de Integração">Emissão <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+              <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
+            </svg></button>`;
+            HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
+
+            DataArquivos.push(["Emissão",OS, Atividades[n].CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
+        }
     $('#TabelaAtividades').DataTable( {
         data: DataArquivos,
         columns: [
@@ -553,6 +607,17 @@ async function RetornarAtividades(){
     });
 
    return request;
+}
+async function RetornaStatusEmissao(){
+ let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornarStatusEmissao/",
+      method: "GET",
+      data: { }
+    });
+
+   return request;
+
 }
 async function RetornaOSs(){
  let request;

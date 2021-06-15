@@ -117,8 +117,12 @@
                     </div>
 
                             <div class="input-group mb-3">
+                                 <div class="input-group-prepend" >
+                                        <span style="height:34px" class="input-group-text" >Número GR:</span>
+                                      </div>
+                                      <input readonly id="NumeroGrTitulo" type="text" name="{{ EmissaoForm.NumeroGR.html_name }}" class="form-control" {% if EmissaoForm.NumeroGR.value %} value="{{EmissaoForm.NumeroGR.value }}" {%else%} value="Sem Número Cadastrado" {%endif%} aria-describedby="{{ EmissaoForm.NumeroGR.id_for_label }}" {%if EmissaoForm.NumeroGR.field.required%} required {%endif%}>
                                   <div class="input-group-prepend">
-                                    <label class="input-group-text" for="{{ EmissaoForm.StatusEmissao.html_name }}">Status</label>
+                                    <label class="input-group-text" style="height:34px" for="{{ EmissaoForm.StatusEmissao.html_name }}">Status</label>
                                   </div>
                                   <select class="custom-select" id="{{ EmissaoForm.StatusEmissao.html_name }}" name="{{ EmissaoForm.StatusEmissao.html_name }}" {%if EmissaoForm.StatusEmissao.field.required%} required {%endif%}>
 
@@ -230,11 +234,26 @@
                             <p id="AvisoErroAtividades"></p>
 
                             <div id="ErrorAlteracaoStatus"></div>
+
                             <div id="DataEmissaoDiv" class="input-group mb-3" >
-                                <div class="input-group-prepend" >
-                                    <span style="height:34px" class="input-group-text" id="{{ EmissaoForm.DataEmitido.id_for_label }}" >Data Emissão:</span>
-                                </div>
-                                <input type="date" id="DataEmissaoInput" name="{{ EmissaoForm.DataEmitido.html_name }}" class="form-control" {% if EmissaoForm.DataEmitido.value %} value="{{EmissaoForm.DataEmitido.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ EmissaoForm.DataEmitido.id_for_label }}"  required >
+                                    <div>
+                                        <div class="input-group-prepend" >
+                                            <span style="height:34px" class="input-group-text" id="{{ EmissaoForm.DataEmitido.id_for_label }}" >Data Emissão:</span>
+                                        </div>
+                                    </div>
+                                    <input type="date" id="DataEmissaoInput" name="{{ EmissaoForm.DataEmitido.html_name }}" class="form-control" {% if EmissaoForm.DataEmitido.value %} value="{{EmissaoForm.DataEmitido.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ EmissaoForm.DataEmitido.id_for_label }}"  required >
+                                   <div class="input-group mb-3" >
+                                      <div class="input-group-prepend" >
+                                        <span style="height:34px" class="input-group-text" id="{{ EmissaoForm.NumeroGR.id_for_label }}" >Número GR:</span>
+                                      </div>
+                                      <input type="text" id="NumeroGR" name="{{ EmissaoForm.NumeroGR.html_name }}" class="form-control" {% if EmissaoForm.NumeroGR.value %} value="{{EmissaoForm.NumeroGR.value }}" {%endif%} aria-describedby="{{ EmissaoForm.NumeroGR.id_for_label }}" {%if EmissaoForm.NumeroGR.field.required%} required {%endif%}>
+                                    </div>
+                                 {% if EmissaoForm.NumeroGR.errors %}
+                                      <div class="alert alert-danger" role="alert">
+                                            {{ EmissaoForm.NumeroGR.errors }}
+                                      </div>
+                                 {%endif%}
+
                             </div>
                             <div class="modal-footer" id="FooterContinuarEnvio">
                                 <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"

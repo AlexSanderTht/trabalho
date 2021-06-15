@@ -121,6 +121,7 @@ class Atividade(models.Model):
             self.StatusHold = self.Status.Status
 
 
+
 class ProjetoReferencia(models.Model):
     id = models.AutoField(db_column='tb_proj_ref_id', primary_key=True)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='Atividade', blank=True, null=True)

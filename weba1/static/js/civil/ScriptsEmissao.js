@@ -334,10 +334,26 @@ $('#AdicionarComentarioPost').on('submit', function(event){
 });
 
 function AlterarStatusEstudo(){
-var IDSelecionado = $( "#ResponsavelEstudo option:selected" ).text();
+var IDSelecionado = $( "#StatusEmissao option:selected" ).text();
 var Data = $("#DataEmissaoInput").val();
+var NumeroGR = $("#NumeroGR").val();
+var ValidacaoEmitido = true; //inicializa em verdadeiro pois só vai ser falso caso seja emitido sem data e numero gr
+if(IDSelecionado == "Emitido")
+{
+    if(Data && NumeroGR)
+    {
+        ValidacaoEmitido = true;
+    }
+    else
+    {
+        ValidacaoEmitido = false;
+    }
 
-if(IDSelecionado != "---------" && Data)
+}
+
+
+
+if(IDSelecionado != "---------" && ValidacaoEmitido)
 {
 
         document.getElementById("loaderStatus").style.display = "block";
@@ -346,13 +362,18 @@ if(IDSelecionado != "---------" && Data)
       $.ajax({
             url : "/app/civil/Emissao/"+IDAtividade+"/", // the endpoint
             type : "POST", // http method
-            data : { IDAtividade : IDAtividade, "IDStatus" : StatusNovo, DataEmissao: Data}, // data sent with the post request
+            data : { IDAtividade : IDAtividade, "IDStatus" : StatusNovo, DataEmissao: Data, "NumeroGR": NumeroGR}, // data sent with the post request
 
             // handle a successful response
             success : function(json) {
                  $('#AvisoAlteracaoStatusEstudo').modal('hide')
                   document.getElementById("loaderStatus").style.display = "none";
                    $("#ErrorAlteracaoStatus").html(" ")
+                   $("#NumeroGrTitulo").val(NumeroGR)
+                   if(IDSelecionado != "Emitido")
+                   {
+                        $("#NumeroGrTitulo").val("Sem Número Cadastrado")
+                   }
             },
 
             // handle a non-successful response

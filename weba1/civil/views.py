@@ -664,9 +664,12 @@ class EmissaoView(View):
             AtividadeRet.StatusEmissao = stat;
             if(stat.NomeStatus == "Emitido"):
                 dataEmissao = request.POST.get('DataEmissao')
+                NumeroGR = request.POST.get('NumeroGR')
                 AtividadeRet.DataEmitido = dataEmissao
+                AtividadeRet.NumeroGR = NumeroGR
             else:
                 AtividadeRet.DataEmitido = None
+                AtividadeRet.NumeroGR = None
             AtividadeRet.save()
         return redirect('Emissao', IDAtividade=IDAtividade)
 
@@ -1470,7 +1473,10 @@ class ItemIntegracaoView(View):
                 ItemIntegrReq.AnexoComentario = file_in_memory
             ItemIntegrReq.StatusIntegracao = StatusReq
             ItemIntegrReq.ObservacaoIntegrador = Observacao;
-            ItemIntegrReq.DataPreenchimento = date.today();
+            if(StatusReq.Progresso == 1):
+                ItemIntegrReq.DataPreenchimento = date.today();
+            else:
+                ItemIntegrReq.DataPreenchimento = None;
             ItemIntegrReq.save()
             response_data = {}
             response_data['result'] = 'Create post successful!'
