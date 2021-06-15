@@ -11,7 +11,7 @@ class OrdemServico(models.Model):
     id = models.AutoField(db_column='tb_os_id', primary_key=True)
     OS = models.CharField(max_length=100, db_column='tb_os_os', blank=True, null=True, )
     DataInicio = models.DateTimeField(db_column='tb_os_datainicio', blank=True, null=True)
-    IDA1HUB = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_so_id_fk', blank=True, null=True)
+    IDA1HUB = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_so_id_fk', blank=True)
     DataFinalPlanejamento = models.DateField(db_column='tb_os_datafinalplanejamento', blank=True, null=True)
     DataConclusao = models.DateField(db_column='tb_os_dataconclusao', blank=True, null=True)
 
