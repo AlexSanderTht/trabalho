@@ -74,6 +74,7 @@ route.register('RetornaIntegracaoPorOS', RetornaIntegracaoPorOS, 'A1CIV')
 route.register('RetornarItensIntegracaoPorOSeUsuario', RetornarItensIntegracaoPorOSeUsuario, 'A1CIV')
 route.register('RetornarStatusAtividadeTds', RetornarStatusAtividadeTds, 'A1CIV')
 route.register('RetornarStatusEmissao', RetornarStatusEmissao, 'A1CIV')
+route.register('RetornarEmissaoPorOSeUsuario', RetornarEmissaoPorOSeUsuario, 'A1CIV')
 
 urlpatterns = [
     path('RetornarUsuariosLista/', RetornarUsuariosLista.as_view(), name='RetornarUsuariosLista'),

@@ -638,6 +638,18 @@ class RetornarEstudosPorOSeUsuario(viewsets.ModelViewSet):
             queryset = ConceitoEstudo.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
+class RetornarEmissaoPorOSeUsuario(viewsets.ModelViewSet):
+    serializer_class = AtividadesSerializer
+    def get_queryset(self):
+        IDOS = self.request.query_params.get('OS')
+        UsuarioA1 = self.request.query_params.get('Usuario')
+        OrdemSer = OrdemServico.objects.filter(id=IDOS).first()
+        if(UsuarioA1 == "Todos"):
+            queryset = Atividade.objects.filter(OS=OrdemSer)
+        else:
+            queryset = Atividade.objects.filter(OS=OrdemSer, ResponsavelEmissao=UsuarioA1)
+        return queryset
+
 class RetornarCalculosPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
     def get_queryset(self):
