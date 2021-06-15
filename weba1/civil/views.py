@@ -1640,7 +1640,7 @@ class UploadCadastroLote(View):
                     response_data['id'] = Cadastro.id
                     return HttpResponse(json.dumps(response_data), content_type="application/json")
 
-class RelatoriosProgressoView(View):
+class RelatoriosProgressoCadastroView(View):
     @verify_user(tool='A1CIVRelatorioProgresso')
     def get(self, requests, ID):
         context = {}

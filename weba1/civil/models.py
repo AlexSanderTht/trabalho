@@ -115,10 +115,11 @@ class Atividade(models.Model):
         if(self.StatusEmissao is None):
             self.StatusEmissao = StatusEmissao.objects.get(Progresso=0)
         Holds = Hold.objects.filter(Atividade=self).filter(ComentariosHoldResolvido__isnull=True ,ComentariosEmitidoComHold__isnull=True)
-        if(len(Holds) > 0):
-            self.StatusHold = "Hold"
-        else:
-            self.StatusHold = self.Status.Status
+        if(self.id):
+            if(len(Holds) > 0):
+                self.StatusHold = "Hold"
+            else:
+                self.StatusHold = self.Status.Status
 
 
 

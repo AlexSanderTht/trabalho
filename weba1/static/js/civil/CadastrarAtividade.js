@@ -33,7 +33,7 @@ function EnviarArquivo(){
             },
             success: function(response){
                  var ID = response["id"]
-                 window.location.href = "/app/civil/RelatoriosProgressoView/"+ID+"/";
+                 window.location.href = "/app/civil/RelatoriosProgressoCadastro/"+ID+"/";
             },
             fail: function(error){
 

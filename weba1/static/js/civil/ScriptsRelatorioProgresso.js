@@ -38,6 +38,7 @@ var StatusItensIntegracao= [];
 var ResultadoItensIntegracao = false;
 var TodasOSs = []
 var DadosCalculo = [];
+var StatusEmissao = [];
 Usuario = " ";
 $( document ).ready(function() {
 GetStatusEtapas();
@@ -52,6 +53,7 @@ async function GetStatusEtapas()
     StatusDocumento = await RetornaStatusDocumentoAsync();
     StatusVerificacao = await RetornaStatusVerificacaoAsync();
     StatusItensIntegracao = await RetornaStatusItemIntegracaoAsync();
+    StatusEmissao = await RetornaStatusEmissao();
 
 }
 
@@ -2016,7 +2018,17 @@ let request;
 
    return request;
 }
+async function RetornaStatusEmissao(){
+ let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornarStatusEmissao/",
+      method: "GET",
+      data: { }
+    });
 
+   return request;
+
+}
 async function SelectOSChanged()
 {
 
