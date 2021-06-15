@@ -542,7 +542,6 @@ var CorRetornar = "";
 function PreencherDadosData()
 {
    var DtCalculo = [];
-
             var EstudoConcluidoStatus = "";
               for(var i = 0; i < StatusEstudos.length; i++)
               {
