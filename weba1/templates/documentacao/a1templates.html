@@ -239,19 +239,14 @@
                     // updateCoords(coords); // Altera a figura recordata da linha em questão
                     prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
                     cria_linha(); // Cria uma linha após acrescentar os dados à lista
+                    nw_crop(`prev_${prev_crop}`);  // Cria crop
                 }
 
             } else { // Incrementa e cria mais uma linha
                 prev_crop += 1;
-                let c = coords;
                 dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
                 cria_linha(); // Cria uma linha após acrescentar os dados à lista
                 nw_crop(`prev_${prev_crop}`);  // Cria crop
-                
-                let style_cell = `style="overflow: hidden; width: ${c[0] - c[2]}px; height: ${c[1] - c[3]}px; margin-left: -${c[0]}px; margin-top: -${c[1]}px" `;
-                $(`#cell_prev_${prev_crop-1}`).innerHTML = `<div id = "prev_${prev_crop-1}" ${style_cell} class="img-preview">
-                                                              <img id="preview_${prev_crop-1}" src="${img_path}">
-                                                            </div>`;
 
             }
         }
@@ -263,6 +258,8 @@
                     delete dict_cords[atrb]; //Remove aquelas coordenadas pela chave
                     $(`#row_view_${btn_id.split('_')[2]}`).remove() // Remove a linha d botão selecionado
                 }
+            } else {
+                alert(`O atributo ${atrb} ainda não tem um corte assiciado!`);
             }
         }
 
