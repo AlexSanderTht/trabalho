@@ -498,9 +498,6 @@ function PreencherDadosProgressoEtapas()
    var PercentualVerificacao = Math.round10(ProgressoVerificacoes/TotalVerificacoes * 100,-2) ;
    var PercentualIntegracao = Math.round10(ProgressoIntegracao/TotalIntegracao * 100,-2);
    var PercentualEmissao = Math.round10(ProgressoEmissao/TotalEmissao * 100,-2);
-   alert(ProgressoEmissao)
-   alert(TotalEmissao)
-   alert(parseFloat(ProgressoEmissao/TotalEmissao) * 100)
    if(isNaN(PercentualTotal)) PercentualTotal = 0;
    if(isNaN(PercentualEstudos)) PercentualEstudos = 0;
    if(isNaN(PercentualCalculo)) PercentualCalculo = 0;
