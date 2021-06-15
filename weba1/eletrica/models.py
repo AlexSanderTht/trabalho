@@ -144,6 +144,7 @@ class TbFuncaoOs(models.Model):
 class TbGav(models.Model):
     tb_gav_id = models.AutoField(primary_key=True)
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
+    tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=10, blank=True, null=True)
     objects: models.Manager()
     class Meta:
@@ -271,8 +272,8 @@ class TbSinaisOs(models.Model):
 
 class TbStatus(models.Model):
     tb_stt_id = models.AutoField(primary_key=True)
-    tb_stt_desc_pt = models.CharField(max_length=100)
-    tb_stt_desc_en = models.CharField(max_length=100)
+    tb_stt_desc_pt = models.CharField(max_length=100, blank=True)
+    tb_stt_desc_en = models.CharField(max_length=100, blank=True)
     tb_stt_nome = models.CharField(unique=True, max_length=100)
     objects: models.Manager()
     class Meta:
