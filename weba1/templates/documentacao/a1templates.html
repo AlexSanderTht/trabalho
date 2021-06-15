@@ -125,7 +125,7 @@
     <br>
 
     <div class="container testimonial-group"
-         style="max-width: 87vw; width: max-content; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: scroll">
+         style="max-width: 87vw; width: max-content; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: hidden">
         <div id="image-gallery" class="img-container">
             <img id="cropbox1" src="{{ image }}">
         </div>
@@ -133,22 +133,22 @@
     <br>
     <div class="row" style="child-align: middle">
         <div class="btn-group" style="padding-left: 37vw">
-            <button type="button" class="btn btn-primary" data-method="move" data-option="30" data-second-option="0" title="Move Left">
+            <button type="button" class="btn btn-primary" title="Move Left" onclick="cropper.move(30,0)">
                 <span class="docs-tooltip" data-toggle="tooltip" title="Mover para esquerda">
                   <span class="fa fa-arrow-left"></span>
                 </span>
             </button>
-            <button type="button" class="btn btn-primary" data-method="move" data-option="-30" data-second-option="0" title="Move Right">
+            <button type="button" class="btn btn-primary" onclick="cropper.move(-30,0)" title="Move Right">
                 <span class="docs-tooltip" data-toggle="tooltip" title="Mover para direita">
                   <span class="fa fa-arrow-right"></span>
                 </span>
             </button>
-            <button type="button" class="btn btn-primary" data-method="move" data-option="0" data-second-option="30" title="Move Up">
+            <button type="button" class="btn btn-primary" onclick="cropper.move(0,30)" title="Move Up">
                 <span class="docs-tooltip" data-toggle="tooltip" title="Mover para Cima">
                   <span class="fa fa-arrow-up"></span>
                 </span>
             </button>
-            <button type="button" class="btn btn-primary" data-method="move" data-option="0" data-second-option="-30" title="Move Down">
+            <button type="button" class="btn btn-primary" onclick="cropper.move(0,-30)" title="Move Down">
                 <span class="docs-tooltip" data-toggle="tooltip" title="Mover para baixo">
                   <span class="fa fa-arrow-down"></span>
                 </span>
@@ -198,8 +198,9 @@
         var coords = []; /* Variável em lista que armazena as coordenadas */
         var prev_crop = 0;  //Variável com o índice da última linha do crop
         var aux_crop = 0;
-        var options = '';
+        var list_atributos = '';
         var img_path = "{{ image|safe }}";
+        var options = '';
         var Cropper = window.Cropper;
         var container = document.querySelector('.img-container');
         var image = container.getElementsByTagName('img').item(0);
@@ -207,8 +208,6 @@
         var dataY = 0;
         var dataHeight = 0;
         var dataWidth = 0;
-        var dataScaleX = 1;
-        var dataScaleY = 1;
         var cropper = '';
         let table = document.getElementById('crop_table');
 
@@ -227,7 +226,7 @@
         {% endfor %}
 
         // Cria opções da combobox
-        for (campo in campos) { options += `<option value=${campos[campo]}>${campos[campo]}</option>` }
+        for (campo in campos) { list_atributos += `<option value=${campos[campo]}>${campos[campo]}</option>` }
 
         function make_crop(btn_id) {
             if (Object.keys(dict_cords).includes($(`#campos_${btn_id.split('_')[1]}`).val())) { // Se o campo já contém algum valor
@@ -243,30 +242,28 @@
                 }
 
             } else { // Incrementa e cria mais uma linha
-                nw_crop(`prev_${prev_crop}`);  // Cria crop
                 prev_crop += 1;
+                let c = coords;
                 dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
                 cria_linha(); // Cria uma linha após acrescentar os dados à lista
+                nw_crop(`prev_${prev_crop}`);  // Cria crop
+                
+                let style_cell = `style="overflow: hidden; width: ${c[0] - c[2]}px; height: ${c[1] - c[3]}px; margin-left: -${c[0]}px; margin-top: -${c[1]}px" `;
+                $(`#cell_prev_${prev_crop-1}`).innerHTML = `<div id = "prev_${prev_crop-1}" ${style_cell} class="img-preview">
+                                                              <img id="preview_${prev_crop-1}" src="${img_path}">
+                                                            </div>`;
+
             }
         }
 
-        function rmv_crop(btn_id) {
-            if (Object.keys(dict_cords).includes($(`#campos_${btn_id.split('_')[-1]}`).val())) { // Se o campo já contém algum valor
-                let confirme = confirm("Deseja mesmo excluir essa linha?");
-
-                if (confirme) {
-                    dict_cords[$(`#campos_${btn_id.split('_')[1]}`).val()].drop(coords); //Acrescenta novas coordenadas à chave
-                    aux_crop = prev_crop;
-                    prev_crop = btn_id.split('_')[1];
-                    // updateCoords(coords); // Altera a figura recordata da linha em questão
-                    prev_crop = aux_crop; // Equaçaõ de dupla troca, se funciona na química, aqui também vale
-                    remove_linha(); // Cria uma linha após acrescentar os dados à lista
+        function rmv_crop(btn_id) {  // Função que remove o crop
+            let atrb = $(`#campos_${btn_id.split('_')[2]}`).val();
+            if (Object.keys(dict_cords).includes(atrb)) { // Se o campo já contém algum valor
+                if (confirm("Deseja mesmo excluir essa linha?")) {
+                    delete dict_cords[atrb]; //Remove aquelas coordenadas pela chave
+                    $(`#row_view_${btn_id.split('_')[2]}`).remove() // Remove a linha d botão selecionado
                 }
             }
-        }
-        
-        function remove_linha() {
-            console.log('remover')
         }
 
         function cria_linha() {
@@ -276,13 +273,13 @@
                 var cell_i = row.insertCell(i);
                 if (i == 0) { // Combobox com o dado em questão
                     cell_i.id = `cell_sel_${prev_crop}`;
-                    cell_i.innerHTML = `<select id="campos_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${options}</select>`;
+                    cell_i.innerHTML = `<select id="campos_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${list_atributos}</select>`;
                     cell_i.style.width = '15vw';
                 } else if (i == 1) { // Preview da imagem em questão, TODO alinhar ao centro da célula a imagem ou div abaixo
+                    cell_i.id = `cell_prev_${prev_crop}`;
                     cell_i.innerHTML = `<div id = "prev_${prev_crop}" style="overflow: hidden; width: 600px; height: 150px" class="img-preview">
                                             <img id="preview_${prev_crop}" src="${img_path}">
                                         </div>`;
-                    cell_i.id = `cell_prev_${prev_crop}`;
                     cell_i.style.width = '70vw';
                     cell_i.className = "centered";
                 } else if (i == 2) { // Botão de acrescentar linha
@@ -319,26 +316,22 @@
         function nw_crop(preview) {
             'use strict';
 
-            if (parseInt(preview.split('_')[1]) != 0) { cropper.destroy() }
+            if (parseInt(preview.split('_')[1]) !== 0) { cropper.destroy() }
 
-            dataX = 0;
-            dataY = 0;
-            dataHeight = 0;
-            dataWidth = 0;
-            dataScaleX = 1;
-            dataScaleY = 1;
+            Cropper = window.Cropper;
+            container = document.querySelector('.img-container');
+            image = container.getElementsByTagName('img').item(0);
+
             options = {
                 aspectRatio: NaN,
                 preview: document.getElementById(preview),
                 crop: function (e) {
                     var data = e.detail;
-
-                    dataX = Math.round(data.x);
-                    dataY = Math.round(data.y);
-                    dataHeight = Math.round(data.height);
-                    dataWidth = Math.round(data.width);
-                    dataScaleX = typeof data.scaleX !== 'undefined' ? data.scaleX : '';
-                    dataScaleY = typeof data.scaleY !== 'undefined' ? data.scaleY : '';
+                    dataX = Math.round(data.x, 0);
+                    dataY = Math.round(data.y, 0);
+                    dataHeight = Math.round(data.height, 0);
+                    dataWidth = Math.round(data.width, 0);
+                    coords = [dataX, dataY, dataX + dataWidth, dataY + dataHeight];
                 }
             };
             cropper = new Cropper(image, options);
