@@ -62,7 +62,7 @@ function ExcluirAtividade()
             for(var i = 0; i < IDS.length; i++)
             {
                   $.ajax({
-                    url : "/app/civil/ExportarAtividades/"+IDS[i]+"/", // the endpoint
+                    url : "/app/civil/RemoverAtividade/"+IDS[i]+"/", // the endpoint
                     type : "POST", // http method
                     data : { }, // data sent with the post request
 
