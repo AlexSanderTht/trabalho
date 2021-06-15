@@ -119,8 +119,7 @@ class AdicionarOrdemDeServico(View):
 class ApagarOrdemDeServico(View):
     @verify_user(tool='A1CIVGerenciamento')
     def get(self, request, IDUSRCIV):
-        IDUSR = IDUSRCIV[1:]
-        OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
+        OSSelecionada = OrdemServico.objects.filter(id=IDUSRCIV)[0]
         if (Atividade.objects.filter(OS=OSSelecionada).count() > 0):
             erroaviso = "Não é possível remover {OsName} pois existem atividades cadastradas nela".format(
                 OsName=OSSelecionada.OS)
@@ -129,7 +128,7 @@ class ApagarOrdemDeServico(View):
             context["AvisoErro"] = erroaviso
             return render(request, 'civil/GerenciarOrdensDeServico.html', context)
         else:
-            OrdemServico.objects.filter(id=IDUSR).delete()
+            OrdemServico.objects.filter(id=IDUSRCIV).delete()
             return redirect('GerenciarOrdensDeServico')
 
 
@@ -137,7 +136,6 @@ class ApagarOrdemDeServico(View):
 class EditarOrdemDeServico(View):
     @verify_user(tool='A1CIVGerenciamento')
     def get(self, request, IDUSR=None):
-        IDUSR = IDUSR[1:]
         context = {}
         OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
         form = AdicionarOrdemDeServicoForm(request.POST or None, instance=OSSelecionada)
@@ -149,7 +147,6 @@ class EditarOrdemDeServico(View):
 
     @verify_user(tool='A1CIVGerenciamento')
     def post(self, request, IDUSR=None):
-        IDUSR = IDUSR[1:]
         form = AdicionarOrdemDeServicoForm(request.POST or None)
         if form.is_valid():
             Os = OrdemServico.objects.filter(id=IDUSR)[0]
