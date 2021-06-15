@@ -11,13 +11,14 @@ from .validarUser import *
 from django import forms
 from .forms import *
 from datetime import date
-import json
+import json, openpyxl
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
 from django.core.files.storage import FileSystemStorage, default_storage
-import os
+import os, time, sys
 from dateutil.parser import parse
 from a1hub.models import TbServiceOrder
+from shutil import copyfile
 
 # Create your views here.
 ##FUNCOES######
@@ -640,6 +641,37 @@ class Estudo(View):
         return redirect('Estudo', IDEst=IDEst)
 
 
+class EmissaoView(View):
+    @verify_user(tool='A1CIVAtividades')
+    def get(self, request, IDAtividade=None):
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        Ativ = Atividade.objects.get(id=IDAtividade)
+        EmissaoFrm = EmissaoForm(instance=Ativ)
+        context["EmissaoForm"] = EmissaoFrm;
+        context["IDAtividade"] = Ativ;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        return render(request, 'civil/Atividades/Emissao.html', context)
+
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request, IDAtividade=None):
+        if (request.POST.get('IDAtividade') and request.POST.get('IDStatus') ):
+            IDAtividade = request.POST.get('IDAtividade')
+            IDStatus = request.POST.get('IDStatus')
+            AtividadeRet = Atividade.objects.filter(id=IDAtividade)[0]
+            stat = StatusEmissao.objects.filter(id=IDStatus)[0]
+            AtividadeRet.StatusEmissao = stat;
+            if(stat.NomeStatus == "Emitido"):
+                dataEmissao = request.POST.get('DataEmissao')
+                NumeroGR = request.POST.get('NumeroGR')
+                AtividadeRet.DataEmitido = dataEmissao
+                AtividadeRet.NumeroGR = NumeroGR
+            else:
+                AtividadeRet.DataEmitido = None
+                AtividadeRet.NumeroGR = None
+            AtividadeRet.save()
+        return redirect('Emissao', IDAtividade=IDAtividade)
 
 class CalculoView(View):
     @verify_user(tool='A1CIVAtividades')
@@ -1037,7 +1069,12 @@ class RemoverAtividade(View):
     def post(self, request, ID=None):
         if request.is_ajax():
             RemoverAtividadeMTD(ID)
-            return redirect("ListaAtividades")
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
 
 
 
@@ -1436,7 +1473,10 @@ class ItemIntegracaoView(View):
                 ItemIntegrReq.AnexoComentario = file_in_memory
             ItemIntegrReq.StatusIntegracao = StatusReq
             ItemIntegrReq.ObservacaoIntegrador = Observacao;
-            ItemIntegrReq.DataPreenchimento = date.today();
+            if(StatusReq.Progresso == 1):
+                ItemIntegrReq.DataPreenchimento = date.today();
+            else:
+                ItemIntegrReq.DataPreenchimento = None;
             ItemIntegrReq.save()
             response_data = {}
             response_data['result'] = 'Create post successful!'
@@ -1527,6 +1567,16 @@ class RelatoriosProgressoView(View):
         context["RelatoriosForm"] = RelatForm
         return render(requests, 'civil/Relatorios/Progresso.html', context)
 
+class DownloadReport(View):
+    def get(self, request, NomeArquivo):
+        Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"
+        Caminho = os.path.join(Pasta, NomeArquivo + ".xlsx")
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
 
 class DownloadArquivosAtividades(View):
     def get(self, request, base, id, etapa, arquivo):
@@ -1590,13 +1640,118 @@ class UploadCadastroLote(View):
                     response_data['id'] = Cadastro.id
                     return HttpResponse(json.dumps(response_data), content_type="application/json")
 
-class RelatoriosProgressoView(View):
+class RelatoriosProgressoCadastroView(View):
     @verify_user(tool='A1CIVRelatorioProgresso')
     def get(self, requests, ID):
         context = {}
         Cadastro = CadastroAtividadeLote.objects.get(id=ID)
         context["Cadastro"] = Cadastro
         return render(requests, 'civil/CadastrarAtividadeLote.html', context)
+
+
+class ExportarAtividades(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        if request.is_ajax():
+            self.LimparArquivosVelhos()
+            context = request.session['user_info']
+            DadosAtividades = json.loads(request.POST.get('Atividades'))
+            date = datetime.now().strftime("%d_%m_%Y-%I_%M_%S_%p")
+            NomeArquivo = f"AtividadesExportadas_{date}"
+            ArquivoNovo = f"//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/{NomeArquivo}.xlsx"
+            ArquivoBase = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosSistema/TemplateInserçãoVáriasAtividades.xlsx"
+            copyfile(ArquivoBase, ArquivoNovo)
+            AtividadesExportar = []
+            for ID in DadosAtividades:
+                Ativ = Atividade.objects.get(id=ID)
+                AtividadesExportar.append(Ativ)
+            self.PreencherArquivo(AtividadesExportar, ArquivoNovo)
+            response_data = {}
+            response_data["NomeArquivo"] = NomeArquivo;
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+    def PreencherArquivo(self, Atividades, ArquivoNovo):
+        wb = openpyxl.load_workbook(ArquivoNovo, data_only=True)
+        worksheet = wb[wb.sheetnames[0]]
+        NumeroLinha = 11
+        NumeroColuna = 1
+        Contador = 1;
+        for Ativ in Atividades:
+            EstudoAtiv = ConceitoEstudo.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            CalculoAtiv = Calculo.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            ModeloAtiv = Modelo.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            DocumentoAtiv = Documento.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            Verificacoes = Verificacao.objects.filter(Atividade=Ativ).order_by("-DataCadastro")
+            VerificacaoAtiv = Verificacoes.first()
+            StatusEmissaoAtiv = Ativ.StatusEmissao
+            if(StatusEmissaoAtiv is None):
+                StatusEmissaoAtiv = StatusEmissao.objects.filter(Progresso=0).first()
+            for verif in Verificacoes:
+                if(verif.Status.Progresso < VerificacaoAtiv.Status.Progresso):
+                    VerificacaoAtiv = verif
+            IntegracaoAtiv = Integracao.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            worksheet.cell(row=NumeroLinha, column=1).value = Contador
+            worksheet.cell(row=NumeroLinha, column=2).value = Ativ.Disciplina.Nome
+            worksheet.cell(row=NumeroLinha, column=3).value = Ativ.Status.Status
+            worksheet.cell(row=NumeroLinha, column=4).value = Ativ.CodigoDocumento
+            worksheet.cell(row=NumeroLinha, column=5).value = Ativ.Revisao
+            worksheet.cell(row=NumeroLinha, column=6).value = Ativ.QtdDesenhos
+            worksheet.cell(row=NumeroLinha, column=7).value = Ativ.Tag
+            if(Ativ.ComentarioCliente == True):
+                worksheet.cell(row=NumeroLinha, column=8).value = "Sim"
+            else:
+                worksheet.cell(row=NumeroLinha, column=8).value = "Não"
+            worksheet.cell(row=NumeroLinha, column=9).value = Ativ.StatusPDMSEngVolumetrica
+            worksheet.cell(row=NumeroLinha, column=10).value = Ativ.AreaCorrespondente
+            worksheet.cell(row=NumeroLinha, column=11).value = Ativ.Descricao
+            worksheet.cell(row=NumeroLinha, column=12).value = Ativ.TipoDocumento.TipoDocumento
+            worksheet.cell(row=NumeroLinha, column=13).value = Ativ.Finalidade.Finalidade
+            if(EstudoAtiv):
+                if(EstudoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=14).value = EstudoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=15).value = EstudoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=16).value = EstudoAtiv.Status.NomeStatus
+            if(CalculoAtiv):
+                if(CalculoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=17).value = CalculoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=18).value = CalculoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=19).value = CalculoAtiv.Status.NomeStatus
+            if(ModeloAtiv):
+                if(ModeloAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=20).value = ModeloAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=21).value = ModeloAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=22).value = ModeloAtiv.Status.NomeStatus
+            if(DocumentoAtiv):
+                if(DocumentoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=23).value = DocumentoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=24).value = DocumentoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=25).value = DocumentoAtiv.Status.NomeStatus
+            if(VerificacaoAtiv):
+                if(VerificacaoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=26).value = VerificacaoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=27).value = VerificacaoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=28).value = VerificacaoAtiv.Status.NomeStatus
+            if(IntegracaoAtiv):
+                if(IntegracaoAtiv.DataPrazoIntegracao):
+                    worksheet.cell(row=NumeroLinha, column=29).value = IntegracaoAtiv.DataPrazoIntegracao.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=30).value = IntegracaoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=31).value = IntegracaoAtiv.StatusAutomatico
+            if(Ativ.DataPrazoEmissao):
+                worksheet.cell(row=NumeroLinha, column=32).value = Ativ.DataPrazoEmissao.strftime("%d/%m/%Y")
+            worksheet.cell(row=NumeroLinha, column=33).value = Ativ.ResponsavelEmissao
+            worksheet.cell(row=NumeroLinha, column=34).value = StatusEmissaoAtiv.NomeStatus
+
+            NumeroLinha+=1
+        wb.save(ArquivoNovo)
+
+
+    def LimparArquivosVelhos(self):
+        now = time.time()
+        folder = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"
+        for f in os.listdir(folder):
+            if os.stat(os.path.join(folder, f)).st_mtime < now - 7 * 86400:
+                if os.path.isfile(os.path.join(folder, f)):
+                    os.remove(os.path.join(folder, f))
 
 
 class CadastroAtividadeLoteUnico(View):

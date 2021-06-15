@@ -248,7 +248,9 @@
                                     <span style="height:34px" class="input-group-text" id="{{ ConceitoEstudoForm.DataEstudo.id_for_label }}" >{{ConceitoEstudoForm.DataEstudo.label_tag}}</span>
                                   </div>
                                   <input type="date" id="DataEstudoVlrForm" name="{{ ConceitoEstudoForm.DataEstudo.html_name }}" class="form-control" {% if ConceitoEstudoForm.DataEstudo.value %} value="{{ConceitoEstudoForm.DataEstudo.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ ConceitoEstudoForm.DataEstudo.id_for_label }}" {%if ConceitoEstudoForm.DataEstudo.field.required%} required {%endif%}>
+
                                 </div>
+
                         <div id="ErrorAlteracaoStatus"></div>
                     <div class="modal-footer" id="FooterContinuarEnvio">
                         <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;"

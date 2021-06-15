@@ -17,11 +17,13 @@ var Disciplinas = []
 var Finalidades = []
 var ItensIntegracoes = []
 var StatusAtividades = []
+var StatusEmissao = []
 $( document ).ready(async function() {
     document.getElementById("loader").style.display = "block";
 
     TiposDocumentos = await RetornaTiposDocumentos();
     StatusEstudo = await RetornaStatusEstudos();
+    StatusEmissao = await RetornaStatusEmissao();
     StatusModelo = await RetornaStatusModelo();
     StatusCalculo = await RetornaStatusCalculo();
     StatusDocumento = await RetornaStatusDocumento();
@@ -60,7 +62,7 @@ function ExcluirAtividade()
             for(var i = 0; i < IDS.length; i++)
             {
                   $.ajax({
-                    url : "/app/civil/RemoverAtividade/"+IDS[i]+"/", // the endpoint
+                    url : "/app/civil/ExportarAtividades/"+IDS[i]+"/", // the endpoint
                     type : "POST", // http method
                     data : { }, // data sent with the post request
 
@@ -85,6 +87,50 @@ function ExcluirAtividade()
           Texto de Confirmação Inválido!
             </div>`);
      }
+
+
+
+}
+function ExportarAtividades()
+{
+
+        var IDS = []
+        $("#loaderExportarAtividade").show();
+         var table = document.getElementById("TabelaAtividades");
+            for (let row of table.rows)
+            {
+                if(row.rowIndex > 0) //para evitar o header
+                {
+                    if(row.cells[12].firstChild )
+                    {
+                       var par = row.cells[12].firstChild;
+                       IDS.push(par.innerHTML)
+                    }
+
+                }
+            }
+
+
+              $.ajax({
+                url : "/app/civil/ExportarAtividades/", // the endpoint
+                type : "POST", // http method
+                dataType : "json",
+                data : { "Atividades":JSON.stringify(IDS) }, // data sent with the post request
+
+                // handle a successful response
+                success : function(json) {
+                   $("#loaderExportarAtividade").hide();
+                    var NomeArquivo = json["NomeArquivo"]
+                    window.open("/app/civil/DownloadReport/"+NomeArquivo, '_blank').focus();
+                },
+
+                // handle a non-successful response
+                error : function(xhr,errmsg,err) {
+
+                }
+            });
+
+
 
 
 
@@ -123,6 +169,8 @@ var table;
 async function CarregarTabela(OS){
 
     $("#BotaoExcluir").hide();
+    $("#BotaoExportar").hide();
+    document.getElementById("SelectOS").setAttribute("disabled", "disabled");
   document.getElementById("loader").style.display = "block";
     if($( "#TabelaAtividades" ).html() != "")
     {
@@ -131,9 +179,8 @@ async function CarregarTabela(OS){
         $("#TabelaAtividades tbody").empty();
         $("#TabelaAtividades thead").empty();
     }
-   StatusAtividades = await RetornaStatusAtividade(OS);
    await CriarTabelaAtividades(OS);
-
+ document.getElementById("SelectOS").removeAttribute("disabled");
   document.getElementById("loader").style.display = "none";
 
 }
@@ -258,13 +305,21 @@ function RetornarProgressoAtividade(Atividade){
     //    console.log("Documento " + ProgressoTotal);
         QtdEtapas+=2;//dois pq documento tem verificação
      }
+      var SttEmissao;
+        for(var n = 0; n < StatusEmissao.length; n++)
+        {
+            if(StatusEmissao[n].id == Atividade.StatusEmissao)
+            {
+                SttEmissao = StatusEmissao[n];
+                break;
+            }
+        }
      var ProgressoIntegracao = (IntegracoesAtividadeAprovadas.length / IntegracoesAtividade.length);
      if(IntegracoesAtividade.length == 0) ProgressoIntegracao = 0;
     ProgressoTotal+= ProgressoIntegracao ;
      var TotalEtapas = QtdEtapas + 1; //Por causa da etapa de integração
-     TotalEtapas += QtdEtapas/10; //10% para emissão
-
-
+     TotalEtapas += 1; //1 para emissão
+     ProgressoTotal += parseFloat(SttEmissao.Progresso)
      //Ao finar somar etapa emissão que é 10% do total;
         var ValorRetornar = Math.round10(ProgressoTotal / TotalEtapas * 100, -2);
         var CorProgresso = "";
@@ -372,7 +427,16 @@ function RetornarProgressoAtividade(Atividade){
 
         var onclick = `onclick="window.location='/app/civil/Integracao/${Atividade.id}'"`
         HTML2 += `<button value="" class="btn ${CorProgressoIntegracao} btn-sm" style="padding: 2px; font-size:75%;" title="Integração ${ProgressoIntegracaoCEM}% (${IntegracoesAtividadeAprovadas.length}/${IntegracoesAtividade.length})\n" ${onclick}>[I]</button>`
-        HTML2 += `<button value="" class="btn btn-warning btn-sm" style="padding: 2px; font-size:75%;" title="Emissão %\nAinda não implementado">[EM]</button>`
+
+         var ProgressoIntegracaoEM = Math.round10(SttEmissao.Progresso * 100, -2);
+            var CorProgressoEmissao="";
+           if(ProgressoIntegracaoEM < 25) CorProgressoEmissao = "btn-danger"; //vermelho
+            else if(ProgressoIntegracaoEM < 50) CorProgressoEmissao = "btn-warning" //Amarelo
+            else if(ProgressoIntegracaoEM < 75) CorProgressoEmissao = "btn-info" //Verde musgo
+            else if(ProgressoIntegracaoEM < 99.9) CorProgressoEmissao = "btn-primary" //Azul
+            else CorProgressoEmissao = "btn-success" //Verde
+            var onclickEM = `onclick="window.location='/app/civil/Emissao/${Atividade.id}'"`
+        HTML2 += `<button value="" class="btn ${CorProgressoEmissao} btn-sm" style="padding: 2px; font-size:75%;" title="Emissão ${ProgressoIntegracaoEM}%\n${SttEmissao.NomeStatus}" ${onclickEM}>[EM]</button>`
 
         HTML2+="</div>"
         Retornaveis.push(HTML2);
@@ -579,15 +643,6 @@ async function CriarTabelaAtividades(OS){
 
         var dataSetStress = [];
          for(var i = 0; i < Atividades.length; i++){
-                var StatusAtiv = "";
-                for(var k = 0; k < StatusAtividades.length; k++)
-                {
-                    if(StatusAtividades[k].IDAtividade == Atividades[i].id)
-                    {
-                        StatusAtiv = StatusAtividades[k].Status;
-                        break;
-                    }
-                }
                 const date2 = Date.now();
                 const date1 = new Date(Atividades[i].DataPrazoEmissao);
                 const diffTime = date1 - date2;
@@ -600,7 +655,7 @@ async function CriarTabelaAtividades(OS){
                 var HTMLAcessar =`<p style="display: none">${Obj.id}</p><button value="" onclick="window.location='/app/civil/DetalhesAtividade/${Obj.id}'" class="centerbtn shadow-sm btn btn-secondary btn-sm" style="padding: 2px; font-size:75%;" title="Acessar Atividade">Acessar <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
       <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"/>
     </svg></button>`;
-               dataSetStress.push([Obj.CodigoDocumento, Obj.Revisao, Obj.Tag, Obj.AreaCorrespondente, StatusAtiv,Obj.Descricao, PegarNomeDisciplina(Obj.Disciplina), PegarNomeFinalidade(Obj.Finalidade), PegarNomeTipoDocumento(Obj.TipoDocumento), Retornaveis[0], Retornaveis[1], HtmlDias, HTMLAcessar]);
+               dataSetStress.push([Obj.CodigoDocumento, Obj.Revisao, Obj.Tag, Obj.AreaCorrespondente, Obj.StatusHold ,Obj.Descricao, PegarNomeDisciplina(Obj.Disciplina), PegarNomeFinalidade(Obj.Finalidade), PegarNomeTipoDocumento(Obj.TipoDocumento), Retornaveis[0], Retornaveis[1], HtmlDias, HTMLAcessar]);
             }
 
 
@@ -662,6 +717,7 @@ async function CriarTabelaAtividades(OS){
             table.row('.selected').remove().draw( false );
         } );
  $("#BotaoExcluir").show();
+ $("#BotaoExportar").show();
 
 }
 async function RetornaHolds(IDAtividade){
@@ -817,7 +873,17 @@ async function RetornaStatusVerificacoes(){
    return request;
 
 }
+async function RetornaStatusEmissao(){
+ let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornarStatusEmissao/",
+      method: "GET",
+      data: { }
+    });
 
+   return request;
+
+}
 async function RetornaStatusEstudos(){
  let request;
       request = await $.ajax({

@@ -11,6 +11,8 @@ var VerificacoesChart;
 var DataVerificacoesChart;
 var IntegracoesChart;
 var DataIntegracoesChart;
+var EmissoesChart;
+var DataEmissoesChart;
 var ProgressoEtapasChart;
 var DataProgressoEtapasChart;
 var IDOS = "";
@@ -38,6 +40,8 @@ var StatusItensIntegracao= [];
 var ResultadoItensIntegracao = false;
 var TodasOSs = []
 var DadosCalculo = [];
+var TodasEmissoesOS = [];
+var StatusEmissao = [];
 Usuario = " ";
 $( document ).ready(function() {
 GetStatusEtapas();
@@ -52,7 +56,8 @@ async function GetStatusEtapas()
     StatusDocumento = await RetornaStatusDocumentoAsync();
     StatusVerificacao = await RetornaStatusVerificacaoAsync();
     StatusItensIntegracao = await RetornaStatusItemIntegracaoAsync();
-
+    StatusEmissao = await RetornaStatusEmissao();
+    document.getElementById("SelectOS").removeAttribute("disabled");
 }
 
 $('#SelectOS').change(function() {
@@ -69,6 +74,7 @@ function CriarGraficos()
     CriarDadosVerificacoes();
     CriarDadosIntegracoes();
     CriarDadosEtapas();
+    $("#loaderProgressoEtapas").hide();
 }
 async function RetornarTodosItensIntegracao(){
 
@@ -106,6 +112,18 @@ let request;
 
    return request;
 }
+async function RetornarTodasEmissoes(){
+
+let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornarEmissaoPorOSeUsuario/",
+      method: "GET",
+      data: {"OS": IDOS, "Usuario": "Todos" }
+    });
+
+   return request;
+}
+
 async function RetornarTodosDocumentos(){
 
 let request;
@@ -355,6 +373,8 @@ function PreencherDadosProgressoEtapas()
     var TotalVerificacoes = 0;
     var ProgressoIntegracao = 0.0;
     var TotalIntegracao = 0;
+     var ProgressoEmissao = 0.0;
+    var TotalEmissao = 0;
     for(var i= 0; i < TodosEstudosOS.length; i++)
     {
         TotalEstudo++;
@@ -415,8 +435,6 @@ function PreencherDadosProgressoEtapas()
             }
         }
     }
-    console.log(TodosItensIntegracaoOS)
-    console.log(StatusItensIntegracao)
     for(var i= 0; i < TodosItensIntegracaoOS.length; i++)
     {
         TotalIntegracao++;
@@ -428,6 +446,24 @@ function PreencherDadosProgressoEtapas()
                 break;
             }
         }
+    }
+    for(var i = 0; i < TodasEmissoesOS.length; i++)
+    {
+        TotalEmissao++;
+
+        if(TodasEmissoesOS[i].StatusEmissao)
+        {
+            for(var j = 0; j < TodasEmissoesOS.length; j++)
+            {
+                if(StatusEmissao[j].id == TodasEmissoesOS[i].StatusEmissao)
+                {
+                    ProgressoEmissao+=parseFloat(StatusEmissao[j].Progresso);
+                    break;
+                }
+            }
+
+        }
+
     }
     var IDOS = $("#SelectOS").val()
     for(var i = 0; i < TodasOSs.length;i++)
@@ -450,8 +486,8 @@ function PreencherDadosProgressoEtapas()
             break;
         }
     }
-    var SomaTotal = TotalEstudo + TotalCalculo + TotalModelos + TotalDocumentos + TotalVerificacoes + TotalIntegracao;
-    var ProgressoTotal = ProgressoEstudo + ProgressoCalculo + ProgressoModelos + ProgressoDocumentos + ProgressoVerificacoes + ProgressoIntegracao;
+    var SomaTotal = TotalEstudo + TotalCalculo + TotalModelos + TotalDocumentos + TotalVerificacoes + TotalIntegracao + TotalEmissao;
+    var ProgressoTotal = ProgressoEstudo + ProgressoCalculo + ProgressoModelos + ProgressoDocumentos + ProgressoVerificacoes + ProgressoIntegracao + ProgressoEmissao;
    var DtProgressoEtapas = [];
 
    var PercentualTotal = Math.round10((ProgressoTotal/SomaTotal) * 100,-2);
@@ -461,6 +497,7 @@ function PreencherDadosProgressoEtapas()
    var PercentualDocumento = Math.round10(ProgressoDocumentos/TotalDocumentos * 100,-2);
    var PercentualVerificacao = Math.round10(ProgressoVerificacoes/TotalVerificacoes * 100,-2) ;
    var PercentualIntegracao = Math.round10(ProgressoIntegracao/TotalIntegracao * 100,-2);
+   var PercentualEmissao = Math.round10(ProgressoEmissao/TotalEmissao * 100,-2);
    if(isNaN(PercentualTotal)) PercentualTotal = 0;
    if(isNaN(PercentualEstudos)) PercentualEstudos = 0;
    if(isNaN(PercentualCalculo)) PercentualCalculo = 0;
@@ -469,7 +506,7 @@ function PreencherDadosProgressoEtapas()
    if(isNaN(PercentualVerificacao)) PercentualVerificacao = 0;
    if(isNaN(PercentualIntegracao)) PercentualIntegracao = 0;
     if(isNaN(ProgressoOSPercentual)) ProgressoOSPercentual = 0;
-    console.log("Tot:" + TotalIntegracao + " - Prog: " + ProgressoIntegracao + " - Perc: " + PercentualIntegracao);
+    if(isNaN(PercentualEmissao)) PercentualEmissao = 0;
     DtProgressoEtapas.push({"NomeStatus": "Avanço Até Data Entrega", "QtdTotal": ProgressoOSDias, "QtdProcesso": ProgressoOSDias, "ProgressoPercentual": ProgressoOSPercentual, "Cor": RetornaCor(ProgressoOSPercentual), "CorBorda": RetornaCorBorda(ProgressoOSPercentual)});
     DtProgressoEtapas.push({"NomeStatus": "Progresso Total", "QtdTotal": SomaTotal, "QtdProcesso": ProgressoTotal, "ProgressoPercentual": PercentualTotal, "Cor": RetornaCor(PercentualTotal), "CorBorda": RetornaCorBorda(PercentualTotal)});
     DtProgressoEtapas.push({"NomeStatus": "Estudo/Conceito", "QtdTotal": TotalEstudo, "QtdProcesso": ProgressoEstudo, "ProgressoPercentual": PercentualEstudos, "Cor": RetornaCor(PercentualEstudos), "CorBorda": RetornaCorBorda(PercentualEstudos) });
@@ -478,6 +515,7 @@ function PreencherDadosProgressoEtapas()
     DtProgressoEtapas.push({"NomeStatus": "Documento", "QtdTotal": TotalDocumentos, "QtdProcesso": ProgressoDocumentos, "ProgressoPercentual": PercentualDocumento, "Cor": RetornaCor(PercentualDocumento), "CorBorda": RetornaCorBorda(PercentualDocumento) });
     DtProgressoEtapas.push({"NomeStatus": "Verificação", "QtdTotal": TotalVerificacoes, "QtdProcesso": ProgressoVerificacoes, "ProgressoPercentual": PercentualVerificacao, "Cor": RetornaCor(PercentualVerificacao), "CorBorda": RetornaCorBorda(PercentualVerificacao) });
     DtProgressoEtapas.push({"NomeStatus": "Integração", "QtdTotal": TotalIntegracao, "QtdProcesso": ProgressoIntegracao, "ProgressoPercentual": PercentualIntegracao, "Cor": RetornaCor(PercentualIntegracao), "CorBorda": RetornaCorBorda(PercentualIntegracao) });
+    DtProgressoEtapas.push({"NomeStatus": "Emissão", "QtdTotal": TotalEmissao, "QtdProcesso": ProgressoEmissao, "ProgressoPercentual": PercentualEmissao, "Cor": RetornaCor(PercentualEmissao), "CorBorda": RetornaCorBorda(PercentualEmissao) });
 
     return DtProgressoEtapas;
 }
@@ -2016,15 +2054,27 @@ let request;
 
    return request;
 }
+async function RetornaStatusEmissao(){
+ let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornarStatusEmissao/",
+      method: "GET",
+      data: { }
+    });
 
+   return request;
+
+}
 async function SelectOSChanged()
 {
 
      if($("#SelectOS option:selected").text() != "---------")
     {
+     $("#loaderProgressoEtapas").show();
         IDOS = $("#SelectOS option:selected").val();
         TodosEstudosOS = await RetornarTodosEstudos();
         //console.log(TodosEstudosOS);
+        TodasEmissoesOS = await RetornarTodasEmissoes();
         TodosCalculosOS = await RetornarTodosCalculos();
         TodosModelosOS = await RetornarTodosModelos();
         TodosDocumentosOS = await RetornarTodosDocumentos();
@@ -2088,7 +2138,14 @@ async function SelectOSChanged()
             {
                 DataIntegracoesChart.destroy();
             }
-
+              if(EmissoesChart)
+            {
+                EmissoesChart.destroy();
+            }
+            if(DataEmissoesChart)
+            {
+                DataEmissoesChart.destroy();
+            }
 
 
     }

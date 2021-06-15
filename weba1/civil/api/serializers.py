@@ -192,6 +192,11 @@ class ArquivosSerializer(serializers.ModelSerializer):
         model = Arquivos
         fields = "__all__"
 
+class StatusEmissaoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StatusEmissao
+        fields = "__all__"
+
 class ArquivosIntegracaoSerializer(serializers.ModelSerializer):
     class Meta:
         model = ArquivosIntegracao

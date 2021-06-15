@@ -3,6 +3,7 @@ from django.db import models
 from datetime import datetime
 from datetime import date
 from a1hub.models import TbServiceOrder
+from django.db.models import Q
 # Create your models here.
 #Comando Migration:  py manage.py migrate civil --database=a1civ_db
 
@@ -70,6 +71,20 @@ class FinalidadeAtividade(models.Model):
     def __str__(self):
         return self.Finalidade
 
+
+class StatusEmissao(models.Model):
+    id = models.AutoField(db_column='tb_st_emi_id', primary_key=True)
+    NomeStatus = models.CharField(db_column='tb_st_emi_nome', blank=True, null=True, max_length=100)
+    Progresso = models.DecimalField(db_column='tb_st_emi_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    class Meta:
+        managed = True
+        db_table = 'tb_status_emissao'
+    def __unicode__(self):
+        return (self.NomeStatus)
+
+    def __str__(self):
+        return self.NomeStatus
+
 class Atividade(models.Model):
     id = models.AutoField(db_column='tb_atv_id', primary_key=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_atv_os', blank=True, null=True)
@@ -88,10 +103,25 @@ class Atividade(models.Model):
     Finalidade = models.ForeignKey(FinalidadeAtividade, models.DO_NOTHING, db_column='tb_atv_final', blank=True, null=True)
     ResponsavelEmissao = models.CharField(db_column='tb_atv_resp_em', blank=True, null=True, max_length=100)
     DataPrazoEmissao = models.DateField(db_column='tb_atv_dt_prz_em', blank=True, null=True)
-
+    DataEmitido = models.DateField(db_column='tb_atv_dt_emitido', blank=True, null=True)
+    StatusEmissao = models.ForeignKey(StatusEmissao, models.DO_NOTHING, db_column='tb_atv_stt_emi', blank=True, null=True)
+    NumeroGR = models.CharField(db_column='tb_atv_num_gr', blank=True, null=True, max_length=100)
+    StatusHold = models.CharField(db_column='tb_atv_stt_hld', blank=True, null=True, max_length=100)
     class Meta:
         managed = True
         db_table = 'tb_atividades'
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if(self.StatusEmissao is None):
+            self.StatusEmissao = StatusEmissao.objects.get(Progresso=0)
+        Holds = Hold.objects.filter(Atividade=self).filter(ComentariosHoldResolvido__isnull=True ,ComentariosEmitidoComHold__isnull=True)
+        if(self.id):
+            if(len(Holds) > 0):
+                self.StatusHold = "Hold"
+            else:
+                self.StatusHold = self.Status.Status
+
+
 
 class ProjetoReferencia(models.Model):
     id = models.AutoField(db_column='tb_proj_ref_id', primary_key=True)
@@ -222,6 +252,7 @@ class StatusModelo(models.Model):
 
     def __str__(self):
         return self.NomeStatus
+
 
 class TipoVerificacao(models.Model):
     id = models.AutoField(db_column='tb_tp_ver_id', primary_key=True)
@@ -479,6 +510,24 @@ class Integracao(models.Model):
     class Meta:
         managed = True
         db_table = 'tb_integracao'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        Itens = ItemIntegracao.objects.filter(Atividade=self.Atividade.id)
+        self.StatusAutomatico = "Não Iniciado"
+        contagemAprovados = 0
+        for x in Itens:
+            Stat = StatusIntegracao.objects.filter(id=x.StatusIntegracao.id).first()
+            if (Stat.Status == "Aprovado"):
+                contagemAprovados += 1
+            elif (Stat.Status == "Reprovado"):
+                self.StatusAutomatico = "Integr. Reprovada"
+                break
+            else:
+                self.StatusAutomatico = "Aguard. Aprovações"
+
+        if (contagemAprovados == Itens.count() and contagemAprovados != 0):
+            self.StatusAutomatico = "Integr. Aprovadas"
 
 
 

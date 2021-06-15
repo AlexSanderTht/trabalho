@@ -73,6 +73,8 @@ route.register('RetornarVerificacoesPorOSeUsuario', RetornarVerificacoesPorOSeUs
 route.register('RetornaIntegracaoPorOS', RetornaIntegracaoPorOS, 'A1CIV')
 route.register('RetornarItensIntegracaoPorOSeUsuario', RetornarItensIntegracaoPorOSeUsuario, 'A1CIV')
 route.register('RetornarStatusAtividadeTds', RetornarStatusAtividadeTds, 'A1CIV')
+route.register('RetornarStatusEmissao', RetornarStatusEmissao, 'A1CIV')
+route.register('RetornarEmissaoPorOSeUsuario', RetornarEmissaoPorOSeUsuario, 'A1CIV')
 
 urlpatterns = [
     path('RetornarUsuariosLista/', RetornarUsuariosLista.as_view(), name='RetornarUsuariosLista'),
@@ -118,12 +120,15 @@ urlpatterns = [
     path('Download/<base>/<id>/<etapa>/<arquivo>/', DownloadArquivosAtividades.as_view(), name='Download'),
     path('DownloadInt/<base>/<id>/<inte>/<etapa>/<arquivo>/', DownloadArquivosIntegracao.as_view(), name='DownloadArquivosIntegracao'),
     path('DownloadAnex/<base>/<id>/<inte>/<anex>/<etapa>/<idarq>/<arquivo>/', DownloadAnexoIntegracao.as_view(),  name='DownloadAnexoIntegracao'),
+    path('DownloadReport/<NomeArquivo>/', DownloadReport.as_view(),  name='DownloadReport'),
     path('DownloadTemplateCadastroAtividades/', DownloadTemplateCadastroAtividades.as_view(),  name='DownloadTemplateCadastroAtividades'),
     path('UploadCadastroLote/', UploadCadastroLote.as_view(), name='UploadCadastroLote'),
-    path('RelatoriosProgressoView/<ID>/', RelatoriosProgressoView.as_view(), name='RelatoriosProgressoView'),
+    path('RelatoriosProgressoCadastro/<ID>/', RelatoriosProgressoCadastroView.as_view(), name='RelatoriosProgressoCadastroView'),
     path('CadastroAtividadeLoteUnico/', CadastroAtividadeLoteUnico.as_view(), name='CadastroAtividadeLoteUnico'),
+    path('ExportarAtividades/', ExportarAtividades.as_view(), name='ExportarAtividades'),
     path('RetornarStatusTodasAtividadesOS/<IDOS>/', RetornarStatusTodasAtividadesOS.as_view(), name='RetornarStatusTodasAtividadesOS'),
     path('RetornaEtapasArquivos/<IDAtividade>/', RetornaEtapasArquivos.as_view(), name='RetornaEtapasArquivos'),
+    path('Emissao/<IDAtividade>/', EmissaoView.as_view(), name='Emissao'),
 
     path('', include(route.urls)),
 ]

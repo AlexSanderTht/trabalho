@@ -90,9 +90,9 @@
 
                           <div class="input-group mb-3">
                           <div class="input-group-prepend">
-                            <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
+                            <label class="input-group-text" for="SelectOS" >Selecione a OS:</label>
                           </div>
-                          <select class="custom-select" id="SelectOS">
+                          <select disabled="disabled" class="custom-select" id="SelectOS">
                               {%for os in OSs %}
                                  <option >{{os}}</option>
                               {% endfor %}
@@ -107,9 +107,10 @@
                         {% load poll_extras %}
                         {% verify_tool as user_info %}
                         {% if user_info.A1CIVCadastrarAtividade %}
-                         <button class="subscribe btn btn-danger  rounded-pill shadow-sm" id="BotaoExcluir" style="display: none" onclick="ModalExcluirAtividade()">Excluir Atividades Filtradas</button>
+                         <button class="subscribe btn btn-danger  rounded-pill shadow-sm" id="BotaoExcluir" style="display: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important" onclick="ModalExcluirAtividade()">Excluir Atividades da Tela</button>
                         {% endif %}
-
+                         <button class="subscribe btn btn-primary  rounded-pill shadow-sm" id="BotaoExportar" style="display: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important" onclick="ExportarAtividades()">Exportar Atividades da Tela</button>
+                         <div class="loader" id="loaderExportarAtividade" style="height: 50px; width:50px; display: none"></div>
                     </div>
                 </div>
             </div>
