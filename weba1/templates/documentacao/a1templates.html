@@ -130,31 +130,32 @@
         </div>
     </div>
 
-    <div class="row" style="horiz-align: center">
-        <div class="btn-group">
-            <button type="button" class="btn btn-primary" title="Move Left" onclick="cropper.move(30,0)">
-                <span class="docs-tooltip" data-toggle="tooltip" title="Mover para esquerda">
-                  <span class="fa fa-arrow-left"></span>
-                </span>
-            </button>
-            <button type="button" class="btn btn-primary" onclick="cropper.move(-30,0)" title="Move Right">
-                <span class="docs-tooltip" data-toggle="tooltip" title="Mover para direita">
-                  <span class="fa fa-arrow-right"></span>
-                </span>
-            </button>
-            <button type="button" class="btn btn-primary" onclick="cropper.move(0,30)" title="Move Up">
-                <span class="docs-tooltip" data-toggle="tooltip" title="Mover para Cima">
-                  <span class="fa fa-arrow-up"></span>
-                </span>
-            </button>
-            <button type="button" class="btn btn-primary" onclick="cropper.move(0,-30)" title="Move Down">
-                <span class="docs-tooltip" data-toggle="tooltip" title="Mover para baixo">
-                  <span class="fa fa-arrow-down"></span>
-                </span>
-            </button>
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" title="Move Left" onclick="cropper.move(30,0)">
+                    <span class="docs-tooltip" data-toggle="tooltip" title="Mover para esquerda">
+                      <span class="fa fa-arrow-left"></span>
+                    </span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="cropper.move(-30,0)" title="Move Right">
+                    <span class="docs-tooltip" data-toggle="tooltip" title="Mover para direita">
+                      <span class="fa fa-arrow-right"></span>
+                    </span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="cropper.move(0,30)" title="Move Up">
+                    <span class="docs-tooltip" data-toggle="tooltip" title="Mover para Cima">
+                      <span class="fa fa-arrow-up"></span>
+                    </span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="cropper.move(0,-30)" title="Move Down">
+                    <span class="docs-tooltip" data-toggle="tooltip" title="Mover para baixo">
+                      <span class="fa fa-arrow-down"></span>
+                    </span>
+                </button>
+            </div>
         </div>
     </div>
-
     <br>
     <table id="crop_table" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460"></table>
     <br>
@@ -209,7 +210,10 @@
         var dataY = 0;
         var dataHeight = 0;
         var dataWidth = 0;
+        var dataScaleX = 1;
+        var dataScaleY = 1;
         var cropper = '';
+        var aux_coord = [];
         let table = document.getElementById('crop_table');
 
         table.insertAdjacentHTML('afterbegin', `<thead>
@@ -245,20 +249,19 @@
             } else { // Incrementa e cria mais uma linha
                 prev_crop += 1;
                 dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
-                let aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
+                aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
                 cria_linha(); // Cria uma linha após acrescentar os dados à lista
-                nw_crop(`prev_${prev_crop}`);  // Cria crop
-                console.log(aux_coord);
-                console.log(`#preview_${prev_crop-1}`);
-                $(`#cell_prev_${prev_crop-1}`).innerHTML = `<div id="prev_${prev_crop-1}" style="overflow: hidden; width: 600px; height: 150px" class="figure-img">
-                                                                <img id="preview_${prev_crop-1}" src="${img_path}">
+                $(`#prev_${prev_crop-1}`).remove()
+                $(`#cell_prev_${prev_crop-1}`).innerHTML = `<div id = "prev2_${prev_crop}" style="overflow: hidden; width: 600px; height: 150px">
+                                                                <img id="preview2_${prev_crop-1}" src="${img_path}">
                                                             </div>`;
-                $(`#preview_${prev_crop-1}`).css({
+                $(`#preview2_${prev_crop-1}`).css({
                     width: aux_coord[0] + 'px',
                     height: aux_coord[1] + 'px',
                     marginLeft: '-' + aux_coord[2] + 'px',
-                    marginTop: '-' + aux_coord[3] + 'px'
+                    marginTop: '-' + aux_coord[3] + 'px',
                 })
+                nw_crop(`prev_${prev_crop}`);  // Cria crop
             }
         }
 
@@ -279,18 +282,18 @@
             row.id = `row_view_${prev_crop}`;
             for (let i = 0; i < 4; i++) {
                 var cell_i = row.insertCell(i);
-                if (i == 0) { // Combobox com o dado em questão
+                if (i === 0) { // Combobox com o dado em questão
                     cell_i.id = `cell_sel_${prev_crop}`;
                     cell_i.innerHTML = `<select id="campos_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${list_atributos}</select>`;
                     cell_i.style.width = '15vw';
-                } else if (i == 1) { // Preview da imagem em questão, TODO alinhar ao centro da célula a imagem ou div abaixo
+                } else if (i === 1) { // Preview da imagem em questão, TODO alinhar ao centro da célula a imagem ou div abaixo
                     cell_i.id = `cell_prev_${prev_crop}`;
                     cell_i.innerHTML = `<div id = "prev_${prev_crop}" style="overflow: hidden; width: 600px; height: 150px" class="img-preview">
                                             <img id="preview_${prev_crop}" src="${img_path}">
                                         </div>`;
                     cell_i.style.width = '70vw';
                     cell_i.className = "centered";
-                } else if (i == 2) { // Botão de acrescentar linha
+                } else if (i === 2) { // Botão de acrescentar linha
                     cell_i.id = `cell_btn_${prev_crop}`;
                     cell_i.style.width = '8vw';
                     cell_i.className = "centered";
