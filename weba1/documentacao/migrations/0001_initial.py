@@ -180,8 +180,8 @@ class Migration(migrations.Migration):
                 ('report_path', models.CharField(max_length=250)),
                 ('report_user', models.CharField(max_length=50)),
                 ('report_desc', models.CharField(max_length=300)),
-                ('register_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.tbregisters')),
-                ('task_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='django_celery_results.taskresult')),
+                ('register_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.TbRegisters')),
+                ('task_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='django_celery_results.TaskResult')),
             ],
             options={
                 'db_table': 'documentacao_tbreports',
@@ -191,7 +191,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='tbregisters',
             name='tool_id',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.tbtools'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.TbTools'),
         ),
         migrations.CreateModel(
             name='TbListDoc',
@@ -201,7 +201,7 @@ class Migration(migrations.Migration):
                 ('list_doc_path', models.CharField(max_length=250)),
                 ('list_doc_date', models.DateField()),
                 ('list_doc_auth', models.CharField(max_length=50)),
-                ('list_doc_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.tbdocuments')),
+                ('list_doc_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.TbDocuments')),
             ],
             options={
                 'db_table': 'documentacao_tblistdoc',
@@ -217,7 +217,7 @@ class Migration(migrations.Migration):
                 ('error_value', models.CharField(max_length=100, null=True)),
                 ('error_item', models.IntegerField()),
                 ('error_expected_value', models.CharField(max_length=250)),
-                ('document_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.tbdocuments')),
+                ('document_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.TbDocuments')),
             ],
             options={
                 'db_table': 'documentacao_tberrors',
@@ -227,7 +227,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='tbdocuments',
             name='report_id',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.tbreports'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.TbReports'),
         ),
         migrations.CreateModel(
             name='TbCrops',
@@ -238,7 +238,7 @@ class Migration(migrations.Migration):
                 ('crop_x2', models.IntegerField()),
                 ('crop_y1', models.IntegerField()),
                 ('crop_y2', models.IntegerField()),
-                ('crop_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.tbtemplates')),
+                ('crop_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.TbTemplates')),
             ],
             options={
                 'db_table': 'documentacao_tbcrops',
@@ -252,7 +252,7 @@ class Migration(migrations.Migration):
                 ('cells_atributo', models.CharField(max_length=50)),
                 ('cells_plan', models.CharField(max_length=250)),
                 ('cells_cel', models.CharField(max_length=10)),
-                ('cells_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.tbtemplates')),
+                ('cells_id', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='documentacao.TbTemplates')),
             ],
             options={
                 'db_table': 'documentacao_tbcells',

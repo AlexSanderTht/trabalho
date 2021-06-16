@@ -482,6 +482,7 @@
      aria-hidden="true">
     <form method="post" enctype="multipart/form-data">
         <div class="modal-dialog modal-dialog-centered" role="document">
+            <form method="post" enctype="multipart/form-data">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Cadastrar Atividades em Lote</h5>
@@ -491,7 +492,19 @@
                 </div>
 
                 <div class="modal-body">
-                    {% csrf_token %}
+                      <div class="input-group mb-3">
+                                  <div class="input-group-prepend">
+                                    <label class="input-group-text" for="IDOS">{{form.OS.label_tag}}</label>
+                                  </div>
+                                  <select class="custom-select" id="IDOS" name="IDOS" required >
+
+                                       {% for valor in form.OS %}
+                                            {%if valor %}
+                                                {{ valor }}
+                                            {%endif%}
+                                       {% endfor %}
+                                  </select>
+                                </div>
                     <div class="input-group mb-3">
                         <div>Selecione o arquivo excel preenchido</div>
                         <div class="input-group mb-3">
@@ -513,7 +526,7 @@
                             <button type="button" class="subscribe btn btn-secondary  rounded-pill shadow-sm"
                                     style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important" data-dismiss="modal">Cancelar
                             </button>
-                            <button type="button" class="subscribe btn btn-warning  rounded-pill shadow-sm"
+                            <button type="submit" class="subscribe btn btn-warning  rounded-pill shadow-sm"
                                     onclick="EnviarArquivo()" style="box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important">Enviar
                             </button>
                             <div class="loader" id="loaderUploadArquivo" style="height: 50px; width:50px; display: none"></div>
@@ -523,10 +536,11 @@
                 </div>
                   <div id="progress-box"></div>
             </div>
+                </form>
         </div>
     </form>
 </div>
-<script src="{% static 'js/scriptsgb/CadastrarAtividade.js' %}"></script>
+<script src="{% static 'js/civil/CadastrarAtividade.js' %}"></script>
 {% else %}
     <h1> Acesso não permitido </h1>
 {% endif %}

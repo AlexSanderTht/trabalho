@@ -4,7 +4,7 @@ from .serializers import *
 from ..validarUser import *
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+import openpyxl
 
 class RetornarAtividades(viewsets.ModelViewSet):
     serializer_class = AtividadesSerializer
@@ -122,7 +122,7 @@ class RetornarDisciplinasAtividade(viewsets.ModelViewSet):
 class RetornarStatusVerificacoes(viewsets.ModelViewSet):
     serializer_class = StatusVerificacoesSerializer
     def get_queryset(self):
-        queryset = StatusVerificacao.objects
+        queryset = StatusVerificacao.objects.all()
         return queryset
 
 class RetornarVerificacoes(viewsets.ModelViewSet):
@@ -221,10 +221,59 @@ class RetornarStatusAtividade(viewsets.ModelViewSet):
             queryset.append(hld)
         return queryset
 
+
+class RetornaEtapasArquivos(generics.ListAPIView):
+    serializer_class = EtapasArquivosAtividadeSerializer
+    lookup_id = "IDAtividade"
+    def get_queryset(self):
+        IDAtiv = self.kwargs.get(self.lookup_id)
+        AtividadeSel = Atividade.objects.get(id=IDAtiv)
+        ArquivosAtiv = Arquivos.objects.filter(Atividade=AtividadeSel)
+        queryset = []
+        for Arq in ArquivosAtiv:
+            queryset.append({"Etapa": Arq.EtapaArquivo})
+        return queryset
+
+
+class RetornarStatusTodasAtividadesOS(generics.ListAPIView):
+    serializer_class = StatusAtivFiltradoSerializer
+    lookup_id = "IDOS"
+    def get_queryset(self):
+        IDOS = self.kwargs.get(self.lookup_id)
+        for x in OrdemServico.objects.all():
+            if (x.OS == IDOS):
+                idos = x.id
+                break
+        OS = OrdemServico.objects.get(id=idos)
+        Atividades = Atividade.objects.filter(OS=OS)
+        queryset = []
+
+        for Ativ in Atividades:
+            Holds = Hold.objects.filter(Atividade=Ativ)
+            Todos_Hold_OK = True;
+            for hld in Holds:
+                QtdCharComentHoldResolvido = 0;
+                QtdCharComentEmitdComHold = 0;
+                if(hld.ComentariosHoldResolvido): QtdCharComentHoldResolvido=len(hld.ComentariosHoldResolvido.strip())
+                if (hld.ComentariosEmitidoComHold): QtdCharComentEmitdComHold = len(hld.ComentariosEmitidoComHold.strip())
+                if (QtdCharComentHoldResolvido == 0 and QtdCharComentEmitdComHold == 0):
+                    Todos_Hold_OK = False
+            if(Todos_Hold_OK):
+                queryset.append({"IDAtividade":Ativ.id, "Status": Ativ.Status.Status })
+            else:
+                queryset.append({"IDAtividade":Ativ.id, "Status": "Hold" })
+        return queryset
+
 class RetornarStatusAtividadeTds(viewsets.ModelViewSet):
     serializer_class = StatusAtividadeSerializer
     def get_queryset(self):
         queryset = StatusAtividade.objects.all()
+        return queryset
+
+class RetornarStatusEmissao(viewsets.ModelViewSet):
+    serializer_class = StatusEmissaoSerializer
+    def get_queryset(self):
+        queryset = StatusEmissao.objects.all()
         return queryset
 
 class RetornarEstudosPorAtividade(viewsets.ModelViewSet):
@@ -589,6 +638,30 @@ class RetornarEstudosPorOSeUsuario(viewsets.ModelViewSet):
             queryset = ConceitoEstudo.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
+class RetornarEmissaoPorOSeUsuario(viewsets.ModelViewSet):
+    serializer_class = AtividadesSerializer
+    def get_queryset(self):
+        IDOS = self.request.query_params.get('OS')
+        UsuarioA1 = self.request.query_params.get('Usuario')
+        OrdemSer = OrdemServico.objects.filter(id=IDOS).first()
+        if(UsuarioA1 == "Todos"):
+            queryset = Atividade.objects.filter(OS=OrdemSer)
+        else:
+            queryset = Atividade.objects.filter(OS=OrdemSer, ResponsavelEmissao=UsuarioA1)
+        return queryset
+
+class RetornarAtividadesPorOSeUsuario(viewsets.ModelViewSet):
+    serializer_class = AtividadesSerializer
+    def get_queryset(self):
+        IDOS = self.request.query_params.get('OS')
+        UsuarioA1 = self.request.query_params.get('Usuario')
+        OrdemSer = OrdemServico.objects.filter(id=IDOS).first()
+        if(UsuarioA1 == "Todos"):
+            queryset = Atividade.objects.filter(OS=OrdemSer)
+        else:
+            queryset = Atividade.objects.filter(OS=OrdemSer, ResponsavelEmissao=UsuarioA1)
+        return queryset
+
 class RetornarCalculosPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
     def get_queryset(self):
@@ -631,10 +704,23 @@ class RetornarVerificacoesPorOSeUsuario(viewsets.ModelViewSet):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
         OrdemSer = OrdemServico.objects.filter(id=IDOS).first()
+
         if(UsuarioA1 == "Todos"):
-            queryset = Verificacao.objects.filter(OS=OrdemSer)
+            if (self.request.query_params.get('CalcularNota')):
+                Verifs =  Verificacao.objects.filter(OS=OrdemSer)
+                for verif in Verifs:
+                    verif.CalcularNota()
+                queryset = Verifs
+            else:
+                queryset = Verificacao.objects.filter(OS=OrdemSer)
         else:
-            queryset = Verificacao.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
+            if (self.request.query_params.get('CalcularNota')):
+                Verifs = Verificacao.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
+                for verif in Verifs:
+                    verif.CalcularNota()
+                queryset = Verifs
+            else:
+                queryset = Verificacao.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
 class RetornaIntegracaoPorOS(viewsets.ModelViewSet):
@@ -686,3 +772,51 @@ class RetornarItensIntegracaoPorOSeUsuario(viewsets.ModelViewSet):
             inte.OS = inte.Atividade.OS
 
         return IntegracoesRet;
+
+class RetornaDadosCadastroLote(generics.ListAPIView):
+    serializer_class = CadastroLoteSerializer
+    lookup_id = "ID"
+    def get_queryset(self):
+        ID = self.kwargs.get(self.lookup_id)
+        CadastroLote = CadastroAtividadeLote.objects.get(id=ID)
+        excel_file = CadastroLote.ArquivoExcel
+        wb = openpyxl.load_workbook(excel_file, data_only=True)
+        Dados = []
+        worksheet = wb[wb.sheetnames[0]]
+        NumeroLinha = 11
+        NumeroColuna = 1
+        Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
+        while(Cell.value != None):
+            DadosLinha = {}
+            DadosLinha["Nlinha"] = worksheet.cell(row=NumeroLinha, column=1).value
+            DadosLinha["Disciplina"] = worksheet.cell(row=NumeroLinha, column=2).value
+            DadosLinha["Status"] = worksheet.cell(row=NumeroLinha, column=3).value
+            DadosLinha["CodDoc"] = worksheet.cell(row=NumeroLinha, column=4).value
+            DadosLinha["Rev"] = worksheet.cell(row=NumeroLinha, column=5).value
+            DadosLinha["QtdDes"] = worksheet.cell(row=NumeroLinha, column=6).value
+            DadosLinha["TagRefe"] = worksheet.cell(row=NumeroLinha, column=7).value
+            DadosLinha["ComentCliente"] = worksheet.cell(row=NumeroLinha, column=8).value
+            DadosLinha["StatusPDMS"] = worksheet.cell(row=NumeroLinha, column=9).value
+            DadosLinha["AreaProjeto"] = worksheet.cell(row=NumeroLinha, column=10).value
+            DadosLinha["DescObs"] = worksheet.cell(row=NumeroLinha, column=11).value
+            DadosLinha["TipoDoc"] = worksheet.cell(row=NumeroLinha, column=12).value
+            DadosLinha["Finalidade"] = worksheet.cell(row=NumeroLinha, column=13).value
+            DadosLinha["DataEstudo"] = worksheet.cell(row=NumeroLinha, column=14).value
+            DadosLinha["RespEstudo"] = worksheet.cell(row=NumeroLinha, column=15).value
+            DadosLinha["DataCalculo"] = worksheet.cell(row=NumeroLinha, column=17).value
+            DadosLinha["RespCalculo"] = worksheet.cell(row=NumeroLinha, column=18).value
+            DadosLinha["DataModelo"] = worksheet.cell(row=NumeroLinha, column=20).value
+            DadosLinha["RespModelo"] = worksheet.cell(row=NumeroLinha, column=21).value
+            DadosLinha["DataDocumento"] = worksheet.cell(row=NumeroLinha, column=23).value
+            DadosLinha["RespDocumento"] = worksheet.cell(row=NumeroLinha, column=24).value
+            DadosLinha["DataVerificacao"] = worksheet.cell(row=NumeroLinha, column=26).value
+            DadosLinha["RespVerificacao"] = worksheet.cell(row=NumeroLinha, column=27).value
+            DadosLinha["DataIntegracao"] = worksheet.cell(row=NumeroLinha, column=29).value
+            DadosLinha["RespIntegracao"] = worksheet.cell(row=NumeroLinha, column=30).value
+            DadosLinha["DataEmissao"] = worksheet.cell(row=NumeroLinha, column=32).value
+            DadosLinha["ResponsavelEmissao"] = worksheet.cell(row=NumeroLinha, column=33).value
+            Dados.append(DadosLinha)
+            NumeroLinha+=1
+            Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
+
+        return Dados

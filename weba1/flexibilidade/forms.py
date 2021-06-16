@@ -1,5 +1,5 @@
 from django import forms
-from .models import Upload
+from .models import Upload, InfoSuportePrimario
 
 
 class UploadForm(forms.ModelForm):
@@ -26,3 +26,8 @@ class UploadForm(forms.ModelForm):
 
 class FormConfirmacaoArquivo(forms.Form):
     Confirmacao = forms.CharField()
+
+class FormInfoSuportes(forms.ModelForm):
+    class Meta:
+        model = InfoSuportePrimario
+        fields = ('__all__')

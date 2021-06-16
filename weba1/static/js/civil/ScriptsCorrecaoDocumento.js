@@ -969,37 +969,116 @@ $('#AdicionarComentarioPost').on('submit', function(event){
         event.preventDefault();
         CriarComentarioForm();
 });
-function AlterarStatus(){
+async function RetornaEtapasArquivos(){
+ let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornaEtapasArquivos/"+IDAtividade+"/",
+      method: "GET",
+      data: { }
+    });
+
+   return request;
+}
+async function CheckAlteracaoStatus()
+{
+    var StatusNovo = $("#Status option:selected").text();
+    if(StatusNovo == "Não Iniciada")
+       return true;
+
+    var Etapas = await RetornaEtapasArquivos()
+    if(StatusNovo == "Verificado")
+    {
+        var Achou = false;
+        for(var i = 0; i < Etapas.length; i++)
+        {
+            if(Etapas[i].Etapa == "Verificação de Documento")
+            {
+                Achou = true;
+                break;
+            }
+        }
+        return Achou;
+    }
+    if(StatusNovo == "Corrigido")
+    {
+         var Achou = false;
+        for(var i = 0; i < Etapas.length; i++)
+        {
+            if(Etapas[i].Etapa == "Correção de Documento")
+            {
+                Achou = true;
+                break;
+            }
+        }
+        return Achou;
+    }
+    if(StatusNovo == "Correção Aprovada" || StatusNovo == "Correção Reprovada")
+    {
+         var Achou = false;
+        for(var i = 0; i < Etapas.length; i++)
+        {
+            if(Etapas[i].Etapa == "Verificação da Correção de Documento")
+            {
+                Achou = true;
+                break;
+            }
+        }
+        return Achou;
+    }
+}
+
+async function AlterarStatus(){
 var IDSelecionado = $( "#ResponsavelVerificacao option:selected" ).text();
 var Data = $("#DataVlrForm").val();
 
-if(IDSelecionado != "---------")
-{
+    if(IDSelecionado != "---------")
+    {
+        var CheckAlteracaoStatusEtapa = await CheckAlteracaoStatus();
+        if(CheckAlteracaoStatusEtapa == true)
+        {
+
+            document.getElementById("loaderStatus").style.display = "block";
+            var IDPree =  $("#SelectDetalhesPreenchimento").val();
+            var StatusNovo = $("#Status").val();
+            var IDVerificacao = $("#IDVerificacao").html();
+
+          $.ajax({
+                url : "/app/civil/VerificacaoDocumento/"+IDVerificacao+"/", // the endpoint
+                type : "POST", // http method
+                data : { IDVerificacao : IDVerificacao, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data, IDPreenchimento: IDPree }, // data sent with the post request
+
+                // handle a successful response
+                success : function(json) {
+
+                     $('#AvisoAlteracaoStatus').modal('hide')
+                      document.getElementById("loaderStatus").style.display = "none";
 
 
-        document.getElementById("loaderStatus").style.display = "block";
-var IDPree =  $("#SelectDetalhesPreenchimento").val();
-    var StatusNovo = $("#Status").val();
-    var IDVerificacao = $("#IDVerificacao").html();
+                },
 
-      $.ajax({
-            url : "/app/civil/VerificacaoDocumento/"+IDVerificacao+"/", // the endpoint
-            type : "POST", // http method
-            data : { IDVerificacao : IDVerificacao, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data, IDPreenchimento: IDPree }, // data sent with the post request
-
-            // handle a successful response
-            success : function(json) {
-
-                 $('#AvisoAlteracaoStatus').modal('hide')
-                  document.getElementById("loaderStatus").style.display = "none";
-            },
-
-            // handle a non-successful response
-            error : function(xhr,errmsg,err) {
-                $('#resultsComentarios').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
-                    " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+                // handle a non-successful response
+                error : function(xhr,errmsg,err) {
+                    $('#resultsComentarios').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
+                        " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+                }
+            });
             }
-        });
+            else
+            {
+                  var NomeStatusAlterar = $("#Status option:selected").text();
+                var EtapaAlterar = "";
+                if(NomeStatusAlterar=="Verificado") EtapaAlterar = "Verificação de Documento";
+                else if(NomeStatusAlterar=="Corrigido") EtapaAlterar = "Correção de Documento";
+                else EtapaAlterar = "Verificação de Correção de Documento";
+                $("#ErrorAlteracaoStatus").html(`<div class="alert alert-danger" role="alert">
+
+              <h4 class="alert-heading">Não é possível alterar o status para <b>${NomeStatusAlterar}</b>!</h4>
+              <p>Para alterar o status, é necessário cadastrar um arquivo de comprovação de conclusão </p>
+              <hr>
+              <p class="mb-0">Por favor, cadastre o arquivo na <b>${EtapaAlterar}</b> antes de mudar o status</p>
+            </div>`)
+
+            }
     }
       else
     {

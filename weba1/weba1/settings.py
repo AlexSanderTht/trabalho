@@ -27,7 +27,6 @@ SECRET_KEY = os.environ['A1_SECRET_KEY']
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
 DEVEL = os.environ['A1_HUB_ENV']
-
 if DEVEL == 'dev':
     DEBUG = True  # Se estiver
     host_hub = PassDevelA1Hub.host

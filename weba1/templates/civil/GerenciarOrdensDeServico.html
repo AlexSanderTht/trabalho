@@ -33,8 +33,8 @@
                                     <tr>
                                         <td>{{ Os.OS }}</td>
                                         <td>{{ Os.DataFinalPlanejamento|date:"d/m/Y" }}</td>
-                                        <td> <button value="RemoverOS" class="shadow-sm btn btn-danger btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/app/civil/ApagarOrdemDeServico/%{{ Os.id }}'" title="Remover Ordem de Serviço">[X]</button>
-                                         <button value="RemoverOS" class="shadow-sm btn btn-success btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/app/civil/EditarOrdemDeServico/%{{ Os.id }}'" title="Editar Ordem de Serviço">[E]</button></td>
+                                        <td> <button value="RemoverOS" class="shadow-sm btn btn-danger btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/app/civil/ApagarOrdemDeServico/{{ Os.id }}'" title="Remover Ordem de Serviço">[X]</button>
+                                         <button value="RemoverOS" class="shadow-sm btn btn-success btn-sm" style="width: 25px; padding: 0px" onclick="window.location='/app/civil/EditarOrdemDeServico/{{ Os.id }}'" title="Editar Ordem de Serviço">[E]</button></td>
                                     </tr>
                                  {% endfor %}
                             </table>

@@ -161,6 +161,22 @@ class HoldsForm(forms.ModelForm):
         self.fields['TituloHold'].required = True
         self.fields['TituloHold'].label = "Título:"
 
+class EmissaoForm(forms.ModelForm):
+    CodigoDocumento = forms.CharField()
+    Revisao = forms.CharField()
+
+    class Meta:
+        model = Atividade
+        fields = '__all__'
+    def __init__(self, *args, **kwargs):
+        super(EmissaoForm, self).__init__(*args, **kwargs)
+        self.fields['OS'].label = "OS:"
+        self.fields['CodigoDocumento'].label = "Código do Documento:"
+        self.fields['Revisao'].label = "Revisão:"
+        self.fields['CodigoDocumento'].required = False
+        self.fields['Revisao'].required = False
+
+
 class ConceitoEstudoForm(forms.ModelForm):
     CodigoDocumento = forms.CharField()
     Revisao = forms.CharField()
@@ -454,6 +470,16 @@ class RelatoriosForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super(RelatoriosForm, self).__init__(*args, **kwargs)
+        self.fields['OSs'].label = "Selecione a OS:"
+
+class NotasAtividadesForm(forms.ModelForm):
+    OSs = forms.ModelChoiceField(queryset=OrdemServico.objects.all())
+    class Meta:
+        model=ComentarioAtividade
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        super(NotasAtividadesForm, self).__init__(*args, **kwargs)
         self.fields['OSs'].label = "Selecione a OS:"
 
 class AdicionarUsuarioForm(forms.Form):

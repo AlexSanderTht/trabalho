@@ -1,5 +1,5 @@
 $( document ).ready(function() {
-$.noConflict();
+
 
     head = document.getElementById("Mod3D").parentElement;
     head.classList.remove("py-5");

@@ -79,16 +79,16 @@
                         <div class="input-group-prepend">
                             <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
                         </div>
-                        <select class="custom-select" id="SelectOS">
+                        <select class="custom-select" id="SelectOS" disabled="disabled">
                             {%for os in RelatoriosForm.OSs %}
                             {{os}}
                             {% endfor %}
                         </select>
                     </div>
-
+                    <div class="loader" id="loaderProgressoEtapas" style="height: 100px; width:100px; display: none"></div>
                     </p>
                      <hr class="my-4">
-                    <div class="loader" id="loaderProgressoEtapas" style="height: 100px; width:100px; display: none"></div>
+
                     <h1 class="display-4">Progresso das Etapas</h1>
                     <div id="GraficoProgressoEtapas" style="height: 400px; display: inline-block">
                         <div style="width: 55%;" >
@@ -171,6 +171,20 @@
                         </div>
 
                     </div>
+
+                            <hr class="my-4">
+                    <div  class="loader" id="loaderEmissoes" style="height: 100px; width:100px; display: none"></div>
+                    <h1  class="display-4">Emissão</h1>
+                    <div  id="GraficoEmissoes" style="height: 400px; display: inline-block">
+                        <div style="width: 55%; float: left">
+                            <canvas id="EmissoesChart"  ></canvas>
+                        </div>
+                        <div style="width: 40%; float: right">
+                            <canvas id="DataEmissoesChart" style="width: 50%"></canvas>
+                        </div>
+
+                    </div>
+
 
                 </div>
 

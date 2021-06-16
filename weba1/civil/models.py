@@ -3,6 +3,7 @@ from django.db import models
 from datetime import datetime
 from datetime import date
 from a1hub.models import TbServiceOrder
+from django.db.models import Q
 # Create your models here.
 #Comando Migration:  py manage.py migrate civil --database=a1civ_db
 
@@ -10,13 +11,13 @@ class OrdemServico(models.Model):
     id = models.AutoField(db_column='tb_os_id', primary_key=True)
     OS = models.CharField(max_length=100, db_column='tb_os_os', blank=True, null=True, )
     DataInicio = models.DateTimeField(db_column='tb_os_datainicio', blank=True, null=True)
-    IDA1HUB = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_so_id_fk', blank=True, null=True)
+    IDA1HUB = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_so_id_fk', blank=True)
     DataFinalPlanejamento = models.DateField(db_column='tb_os_datafinalplanejamento', blank=True, null=True)
     DataConclusao = models.DateField(db_column='tb_os_dataconclusao', blank=True, null=True)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if(self.IDA1HUB):
+        if(self.pk):
             self.OS = (TbServiceOrder.objects.get(tb_so_id=self.IDA1HUB.tb_so_id)).tb_so_num
             self.DataInicio = (TbServiceOrder.objects.get(tb_so_id=self.IDA1HUB.tb_so_id)).tb_so_open_date
 
@@ -70,6 +71,20 @@ class FinalidadeAtividade(models.Model):
     def __str__(self):
         return self.Finalidade
 
+
+class StatusEmissao(models.Model):
+    id = models.AutoField(db_column='tb_st_emi_id', primary_key=True)
+    NomeStatus = models.CharField(db_column='tb_st_emi_nome', blank=True, null=True, max_length=100)
+    Progresso = models.DecimalField(db_column='tb_st_emi_prog', blank=True, null=True, decimal_places=2, max_digits=5)
+    class Meta:
+        managed = True
+        db_table = 'tb_status_emissao'
+    def __unicode__(self):
+        return (self.NomeStatus)
+
+    def __str__(self):
+        return self.NomeStatus
+
 class Atividade(models.Model):
     id = models.AutoField(db_column='tb_atv_id', primary_key=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_atv_os', blank=True, null=True)
@@ -88,10 +103,25 @@ class Atividade(models.Model):
     Finalidade = models.ForeignKey(FinalidadeAtividade, models.DO_NOTHING, db_column='tb_atv_final', blank=True, null=True)
     ResponsavelEmissao = models.CharField(db_column='tb_atv_resp_em', blank=True, null=True, max_length=100)
     DataPrazoEmissao = models.DateField(db_column='tb_atv_dt_prz_em', blank=True, null=True)
-
+    DataEmitido = models.DateField(db_column='tb_atv_dt_emitido', blank=True, null=True)
+    StatusEmissao = models.ForeignKey(StatusEmissao, models.DO_NOTHING, db_column='tb_atv_stt_emi', blank=True, null=True)
+    NumeroGR = models.CharField(db_column='tb_atv_num_gr', blank=True, null=True, max_length=100)
+    StatusHold = models.CharField(db_column='tb_atv_stt_hld', blank=True, null=True, max_length=100)
     class Meta:
         managed = True
         db_table = 'tb_atividades'
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if(self.StatusEmissao is None):
+            self.StatusEmissao = StatusEmissao.objects.get(Progresso=0)
+        Holds = Hold.objects.filter(Atividade=self).filter(ComentariosHoldResolvido__isnull=True ,ComentariosEmitidoComHold__isnull=True)
+        if(self.id):
+            if(len(Holds) > 0):
+                self.StatusHold = "Hold"
+            else:
+                self.StatusHold = self.Status.Status
+
+
 
 class ProjetoReferencia(models.Model):
     id = models.AutoField(db_column='tb_proj_ref_id', primary_key=True)
@@ -223,6 +253,7 @@ class StatusModelo(models.Model):
     def __str__(self):
         return self.NomeStatus
 
+
 class TipoVerificacao(models.Model):
     id = models.AutoField(db_column='tb_tp_ver_id', primary_key=True)
     Nome = models.CharField(db_column='tb_tp_ver_nom', blank=True, null=True, max_length=100)
@@ -352,12 +383,24 @@ class Verificacao(models.Model):
     ResponsavelCorrigido = models.CharField(db_column='tb_verif_resp_corr', blank=True, null=True, max_length=100)
     ResponsavelCorrecaoAprovada = models.CharField(db_column='tb_verif_resp_corr_ap', blank=True, null=True, max_length=100)
     ResponsavelCorrecaoReprovada = models.CharField(db_column='tb_verif_resp_corr_rep', blank=True, null=True, max_length=100)
+    NotaAutomaticaAtv = models.FloatField(db_column='tb_verif_nota_auto', blank=True, null=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_verif_id_os', blank=True, null=True)
     DataCadastro = models.DateTimeField(db_column='tb_verif_dt_cad', blank=True, null=True, default=datetime.now)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='tb_verif_id_ativ', blank=True, null=True)
     class Meta:
         managed = True
         db_table = 'tb_verificacao'
+    def CalcularNota(self):
+        if(self.Status.NomeStatus != "Não Iniciada"):
+            Preenchs = PreenchimentoLVE.objects.filter(Verificacao=self);
+            nota = 100;
+            for item in Preenchs:
+                if(item.ValorVerificacao == 'Х'):
+                    nota = nota - item.PesoItem
+            self.NotaAutomaticaAtv = nota;
+        else:
+            self.NotaAutomaticaAtv = None
+
 
 
 class UsuarioCadastroAtividades(models.Model):
@@ -480,6 +523,24 @@ class Integracao(models.Model):
         managed = True
         db_table = 'tb_integracao'
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        Itens = ItemIntegracao.objects.filter(Atividade=self.Atividade.id)
+        self.StatusAutomatico = "Não Iniciado"
+        contagemAprovados = 0
+        for x in Itens:
+            Stat = StatusIntegracao.objects.filter(id=x.StatusIntegracao.id).first()
+            if (Stat.Status == "Aprovado"):
+                contagemAprovados += 1
+            elif (Stat.Status == "Reprovado"):
+                self.StatusAutomatico = "Integr. Reprovada"
+                break
+            else:
+                self.StatusAutomatico = "Aguard. Aprovações"
+
+        if (contagemAprovados == Itens.count() and contagemAprovados != 0):
+            self.StatusAutomatico = "Integr. Aprovadas"
+
 
 
 
@@ -492,6 +553,8 @@ def group_based_upload_to(instance, filename):
 def ArquivoIntegracaoUpload(instance, filename):
     return "ArquivosAtividades/{}/Integracoes/{}/{}".format(instance.Atividade.id, instance.Integracao.id, filename)
 
+def ArquivoCadastroLote(instance, filename):
+    return "TabelasAtividadesImportadas/{}/{}".format(instance.id, filename)
 
 def AnexoItemIntegracaoUpload(instance, filename):
     return "ArquivosAtividades/{}/Integracoes/Anexos/{}/{}/{}".format(instance.Atividade.id, instance.Integracao.id,instance.id,
@@ -539,3 +602,22 @@ class ArquivosIntegracao(models.Model):
     class Meta:
         managed = True
         db_table = 'tb_arquivos_integracao'
+
+class CadastroAtividadeLote(models.Model):
+    id = models.AutoField(db_column='tb_cad_lote_id', primary_key=True)
+    OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_doc_id_os', blank=True, null=True)
+    Responsavel = models.CharField(db_column='tb_cad_lote_resp', blank=True, null=True, max_length=100)
+    ArquivoExcel = models.FileField(upload_to=ArquivoCadastroLote, storage=fs, db_column='tb_cad_lote_arquivo', blank=True, null=True)
+    Data = models.DateField(db_column='tb_cad_lote_data', blank=True, null=True)
+    JaCadastrado = models.BooleanField(db_column='tb_cad_lote_cadastrado', blank=True, null=True, default=False)
+    class Meta:
+        managed = True
+        db_table = 'tb_cadastro_lote'
+
+class ErroCadastroLote(models.Model):
+    id = models.AutoField(db_column='tb_erro_lote_id', primary_key=True)
+    CadastroAtividadeLote = models.ForeignKey(CadastroAtividadeLote, models.DO_NOTHING, db_column='tb_erro_lote_id_cad', blank=True, null=True)
+    Erro = models.CharField(db_column='tb_erro_lote_err', blank=True, null=True, max_length=200)
+    class Meta:
+        managed = True
+        db_table = 'tb_erro_cad_lote'

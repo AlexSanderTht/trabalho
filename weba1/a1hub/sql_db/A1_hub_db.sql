@@ -198,18 +198,17 @@ CREATE TABLE IF NOT EXISTS tb_status_pendency_flex(
 CREATE TABLE IF NOT EXISTS tb_pendency_flex(
     tb_pdf_id INT NOT NULL AUTO_INCREMENT,
     tb_pdf_id_sf INT NOT NULL,
-    tb_pdf_id_spf INT NOT NULL,
     tb_pdf_path_iso VARCHAR(1024) NOT NULL,
     tb_pdf_path_pd2 VARCHAR(1024) NOT NULL,
     tb_pdf_demand ENUM('TUBULAÇÃO', 'FLEXIBILIDADE', 'SUPORTAÇÃO', 'EQUIPAMENTOS', 'CLIENTE') NOT NULL,
     PRIMARY KEY (tb_pdf_id),
     FOREIGN KEY (tb_pdf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
-    FOREIGN KEY (tb_pdf_id_spf) REFERENCES tb_status_pendency_flex(tb_spf_id),
     UNIQUE KEY (tb_pdf_id_sf)
 );
 
 CREATE TABLE IF NOT EXISTS tb_pendency_flex_logs(
     tb_pdf_log_id INT NOT NULL AUTO_INCREMENT,
+    tb_pdf_log_id_spf INT NOT NULL,
     tb_pdf_log_id_pdf INT NOT NULL,
     tb_pdf_log_id_per_request INT NOT NULL,
     tb_pdf_log_time_request DATETIME NOT NULL,
@@ -222,6 +221,7 @@ CREATE TABLE IF NOT EXISTS tb_pendency_flex_logs(
     FOREIGN KEY (tb_pdf_log_id_pdf) REFERENCES tb_pendency_flex(tb_pdf_id),
     FOREIGN KEY (tb_pdf_log_id_per_request) REFERENCES tb_person(tb_per_id),
     FOREIGN KEY (tb_pdf_log_id_per_solver) REFERENCES tb_person(tb_per_id),
+    FOREIGN KEY (tb_pdf_log_id_spf) REFERENCES tb_status_pendency_flex(tb_spf_id),
     UNIQUE KEY (tb_pdf_log_id_pdf, tb_pdf_log_obs_rev_log)
 );
 
@@ -450,4 +450,22 @@ CREATE TABLE IF NOT EXISTS tb_hour_person_flex(
     FOREIGN KEY (tb_hpf_id_sf) REFERENCES tb_system_flex(tb_sf_id),
     FOREIGN KEY (tb_hpf_id_per) REFERENCES tb_person(tb_per_id),
     UNIQUE KEY (tb_hpf_id_sf, tb_hpf_id_per, tb_hpf_hour)
+);
+
+CREATE TABLE IF NOT EXISTS tb_vpe(
+    tb_vpe_id INT NOT  NULL AUTO_INCREMENT,
+    tb_vpe_t INT NOT NULL,
+    tb_vpe_a  FLOAT NOT NULL,
+    tb_vpe_b  FLOAT NOT NULL,
+    tb_vpe_type VARCHAR(10) NOT NULL,
+    PRIMARY KEY (tb_vpe_id),
+    UNIQUE KEY ( tb_vpe_t, tb_vpe_a, tb_vpe_b, tb_vpe_type)
+);
+CREATE TABLE IF NOT EXISTS tb_vpe_s(
+    tb_vpe_s_id INT NOT  NULL AUTO_INCREMENT,
+    tb_vpe_s_t INT NOT NULL,
+    tb_vpe_s_s  FLOAT NOT NULL,
+    tb_vpe_s_material VARCHAR(30) NOT NULL,
+    PRIMARY KEY (tb_vpe_s_id),
+    UNIQUE KEY ( tb_vpe_s_t, tb_vpe_s_s , tb_vpe_s_material)
 );
