@@ -472,6 +472,16 @@ class RelatoriosForm(forms.ModelForm):
         super(RelatoriosForm, self).__init__(*args, **kwargs)
         self.fields['OSs'].label = "Selecione a OS:"
 
+class NotasAtividadesForm(forms.ModelForm):
+    OSs = forms.ModelChoiceField(queryset=OrdemServico.objects.all())
+    class Meta:
+        model=ComentarioAtividade
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        super(NotasAtividadesForm, self).__init__(*args, **kwargs)
+        self.fields['OSs'].label = "Selecione a OS:"
+
 class AdicionarUsuarioForm(forms.Form):
     Nome = forms.CharField(required=True, widget=forms.TextInput(attrs={'required': "required"}))
     Usuario = forms.CharField(required=True, widget=forms.TextInput(attrs={'required': "required"}))

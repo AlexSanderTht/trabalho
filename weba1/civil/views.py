@@ -1564,6 +1564,14 @@ class RelatoriosProgressoView(View):
         context["RelatoriosForm"] = RelatForm
         return render(requests, 'civil/Relatorios/Progresso.html', context)
 
+class NotasAtividades(View):
+    @verify_user(tool='A1CIVNotasAtividades')
+    def get(self, requests):
+        context = {}
+        NotasAtivFrm = NotasAtividadesForm()
+        context["NotasAtividadesForm"] = NotasAtivFrm
+        return render(requests, 'civil/Relatorios/NotasAtividades.html', context)
+
 class DownloadReport(View):
     def get(self, request, NomeArquivo):
         Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"

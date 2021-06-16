@@ -58,7 +58,7 @@
 {% block main %}
 {% load poll_extras %}
 {% verify_tool as user_info %}
-{% if user_info.A1CIVRelatorioProgresso %}
+{% if user_info.A1CIVNotasAtividades %}
 
 
 
@@ -69,8 +69,8 @@
         <div class="tab-content">
             <div id="nav-tab-card" class="tab-pane fade show active">
                 <div class="jumbotron">
-                    <h1 class="display-4">Relatórios de Progresso da OS</h1>
-                    <p class="lead">Aqui são mostrados gráficos com informações sobre a OS Selecionada.</p>
+                    <h1 class="display-4">Notas das Atividades</h1>
+                    <p class="lead">Aqui são mostradas as notas de cada atividade.</p>
                     <hr class="my-4">
                     <p class="lead">
 
@@ -80,110 +80,15 @@
                             <label class="input-group-text" for="SelectOS">Selecione a OS:</label>
                         </div>
                         <select class="custom-select" id="SelectOS" disabled="disabled">
-                            {%for os in RelatoriosForm.OSs %}
+                            {%for os in NotasAtividadesForm.OSs %}
                             {{os}}
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="loader" id="loaderProgressoEtapas" style="height: 100px; width:100px; display: none"></div>
+                    <div class="loader" id="loaderProgresso" style="height: 100px; width:100px; display: none"></div>
                     </p>
                      <hr class="my-4">
-
-                    <h1 class="display-4">Progresso das Etapas</h1>
-                    <div id="GraficoProgressoEtapas" style="height: 400px; display: inline-block">
-                        <div style="width: 55%;" >
-                            <canvas id="ProgressoEtapasChart"  ></canvas>
-                        </div>
-                    </div>
-                    <hr class="my-4">
-                    <div class="loader" id="loaderEstudos" style="height: 100px; width:100px; display: none"></div>
-                    <h1 class="display-4">Conceito/Estudo</h1>
-                    <div id="GraficoEstudos" style="height: 400px; display: inline-block">
-                        <div style="width: 55%; float: left" >
-                            <canvas id="EstudosChart"  ></canvas>
-                        </div>
-                        <div style="width: 40%; float: right" >
-                            <canvas id="DataEstudosChart" style="width: 50%"></canvas>
-                        </div>
-                    </div>
-
-                     <hr class="my-4">
-                    <div class="loader" id="loaderCalculos" style="height: 100px; width:100px; display: none"></div>
-                    <h1 class="display-4">Cálculo</h1>
-                    <div id="GraficoCalculos" style="height: 400px; display: inline-block">
-                        <div style="width: 55%; float: left" >
-                            <canvas id="CalculosChart"  ></canvas>
-                        </div>
-                        <div style="width: 40%; float: right" >
-                            <canvas id="DataCalculosChart" style="width: 50%"></canvas>
-                        </div>
-
-                    </div>
-
-                     <hr class="my-4">
-                    <div class="loader" id="loaderModelos" style="height: 100px; width:100px; display: none"></div>
-                    <h1 class="display-4">Modelo</h1>
-                    <div id="GraficoModelos" style="height: 400px; display: inline-block">
-                        <div style="width: 55%; float: left">
-                            <canvas id="ModelosChart"  ></canvas>
-                        </div>
-                        <div style="width: 40%; float: right">
-                            <canvas id="DataModelosChart" style="width: 50%"></canvas>
-                        </div>
-
-                    </div>
-
-                        <hr class="my-4">
-                    <div class="loader" id="loaderDocumentos" style="height: 100px; width:100px; display: none"></div>
-                    <h1 class="display-4">Documento</h1>
-                    <div id="GraficoDocumentos" style="height: 400px; display: inline-block">
-                        <div style="width: 55%; float: left">
-                            <canvas id="DocumentosChart"  ></canvas>
-                        </div>
-                        <div style="width: 40%; float: right">
-                            <canvas id="DataDocumentosChart" style="width: 50%"></canvas>
-                        </div>
-
-                    </div>
-
-                         <hr class="my-4">
-                    <div class="loader" id="loaderVerificacoes" style="height: 100px; width:100px; display: none"></div>
-                    <h1 class="display-4">Verificação</h1>
-                    <div id="GraficoVerificacoes" style="height: 400px; display: inline-block">
-                        <div style="width: 55%; float: left">
-                            <canvas id="VerificacoesChart"  ></canvas>
-                        </div>
-                        <div style="width: 40%; float: right">
-                            <canvas id="DataVerificacoesChart" style="width: 50%"></canvas>
-                        </div>
-
-                    </div>
-
-                          <hr class="my-4">
-                    <div class="loader" id="loaderIntegracoes" style="height: 100px; width:100px; display: none"></div>
-                    <h1 class="display-4">Integração</h1>
-                    <div id="GraficoIntegracoes" style="height: 400px; display: inline-block">
-                        <div style="width: 55%; float: left">
-                            <canvas id="IntegracoesChart"  ></canvas>
-                        </div>
-                        <div style="width: 40%; float: right">
-                            <canvas id="DataIntegracoesChart" style="width: 50%"></canvas>
-                        </div>
-
-                    </div>
-
-                            <hr class="my-4">
-                    <div  class="loader" id="loaderEmissoes" style="height: 100px; width:100px; display: none"></div>
-                    <h1  class="display-4">Emissão</h1>
-                    <div  id="GraficoEmissoes" style="height: 400px; display: inline-block">
-                        <div style="width: 55%; float: left">
-                            <canvas id="EmissoesChart"  ></canvas>
-                        </div>
-                        <div style="width: 40%; float: right">
-                            <canvas id="DataEmissoesChart" style="width: 50%"></canvas>
-                        </div>
-
-                    </div>
+                       <table id="TabelaAtividades" class="display" style="padding: 0px; width:100%; font-size:75%; overflow-y: hidden;"></table>
 
 
                 </div>
@@ -201,8 +106,8 @@
 {% endif %}
 
 <link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
-<script src="{% static 'js/civil/scriptsGerais.js' %}"></script>
-<script src="{% static 'js/civil/ScriptsRelatorioProgresso.js' %}"></script>
+<script type="application/javascript" src="{% static 'js/civil/scriptsGerais.js' %}"></script>
+<script type="application/javascript" src="{% static 'js/civil/ScriptNotasAtividades.js' %}"></script>
 
 
 
