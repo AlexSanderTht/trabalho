@@ -5,15 +5,10 @@
 {% block head %}
     <title>Cadastra Templates Plan</title>
 
-    <link href="https://cdn.alloyui.com/3.1.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
-
     <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
     <script src="https://jsuites.net/v4/jsuites.js"></script>
     <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
     <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
-
 
     <style type="text/css">
 
@@ -232,7 +227,7 @@
                 tableOverflow:true,
                 colWidths: widths,
                 tableHeight:'74vh',
-                tableWidth: '88vw',
+                tableWidth: '84.5vw',
                 onselection: selectionActive,
                 onfocus: focus,
                 tableHeight:'50vh'
@@ -288,12 +283,12 @@
                     cell_i.style.width = '10vw';
                 } else if (i === 1) { // Planilha selecionada
                     //cell_i.innerHTML = `<select id="plans_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${html_plans}</select>`;
-                    cell_i.innerHTML = `<input type="text" id="plans_${prev_crop}" name="Linha" required minlength="1" maxlength="4">`;
+                    cell_i.innerHTML = `<input type="text" class="form-control" id="plans_${prev_crop}" name="Linha" required minlength="1" maxlength="4" style="width: 70px">`;
                     cell_i.id = `cell_plan_${prev_crop}`;
                     cell_i.style.width = '15vw';
                     cell_i.className = "centered";
                 } else if (i === 2) { // Preview da imagem em questão
-                    cell_i.innerHTML = `<input type="text" id="cell_${prev_crop}" name="Linha" required minlength="1" maxlength="4">`;
+                    cell_i.innerHTML = `<input type="text" class="form-control" id="cell_${prev_crop}" name="Linha" required minlength="1" maxlength="4" style="width: 70px">`;
                     cell_i.id = `cell_prev_${prev_crop}`;
                     cell_i.style.width = '15vw';
                     cell_i.className = "centered";
@@ -321,7 +316,7 @@
                 data: {'dict_plans':JSON.stringify({'dict_plan':dict_plan}),
                        'csrfmiddlewaretoken': token},
                 onsuccess: alert('Template cadastrado com sucesso!')
-            })
+            });
             window.location.href = '/app/documentacao/templates_up/'
         }
 

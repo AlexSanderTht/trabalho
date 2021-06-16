@@ -188,7 +188,7 @@
         </div>
     </div><!-- agua -->
 
-    <script src="https://unpkg.com/jquery@3/dist/jquery.slim.min.js" crossorigin="anonymous" type="application/javascript"></script>
+
     <script src="https://unpkg.com/bootstrap@4/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" type="application/javascript"></script>
     <script src="https://fengyuanchen.github.io/shared/google-analytics.js" crossorigin="anonymous" type="application/javascript"></script>
     <script src="{% static 'js/cropper.js' %}"></script>
@@ -251,16 +251,16 @@
                 dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
                 aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
                 cria_linha(); // Cria uma linha após acrescentar os dados à lista
-                $(`#prev_${prev_crop-1}`).remove()
+                $(`#prev_${prev_crop-1}`).remove();
                 $(`#cell_prev_${prev_crop-1}`).innerHTML = `<div id = "prev2_${prev_crop}" style="overflow: hidden; width: 600px; height: 150px">
                                                                 <img id="preview2_${prev_crop-1}" src="${img_path}">
                                                             </div>`;
-                $(`#preview2_${prev_crop-1}`).css({
+                $(`#preview_${prev_crop-1}`).css({
                     width: aux_coord[0] + 'px',
                     height: aux_coord[1] + 'px',
                     marginLeft: '-' + aux_coord[2] + 'px',
                     marginTop: '-' + aux_coord[3] + 'px',
-                })
+                });
                 nw_crop(`prev_${prev_crop}`);  // Cria crop
             }
         }
@@ -273,7 +273,7 @@
                     $(`#row_view_${btn_id.split('_')[2]}`).remove() // Remove a linha d botão selecionado
                 }
             } else {
-                alert(`O atributo ${atrb} ainda não tem um corte assiciado!`);
+                alert(`O atributo ${atrb} ainda não tem um corte associado!`);
             }
         }
 
@@ -314,14 +314,13 @@
             document.getElementById('agua-modal').style.display = 'none';
             $.ajax({
                 type: "POST",
-                url: "env", //url + /app/templates_up/ + env/
+                url: "env",
                 dataType: 'json',
-                data: {
-                    'dict_coord': JSON.stringify({'dict_cords': dict_cords}),
-                    'csrfmiddlewaretoken': token
-                },
-                success: window.location.href = '/app/documentacao/templates_up/'
+                data: {'dict_coord': JSON.stringify({'dict_cords': dict_cords}),
+                       'csrfmiddlewaretoken': token },
+                onsuccess: alert('Template cadastrado com sucesso!')
             });
+            window.location.href = '/app/documentacao/templates_up/';
         }
 
         function nw_crop(preview) {
