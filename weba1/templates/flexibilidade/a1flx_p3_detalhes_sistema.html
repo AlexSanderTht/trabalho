@@ -1,6 +1,7 @@
 {% extends '../base.html' %}
 {% load static %}
 {% block head %}
+
 <style>
     .loader {
   border: 8px solid #A1A1A1;
@@ -125,6 +126,8 @@
         </div>
     </div>
  </br>
+{% load poll_extras %}
+{% verify_tool as user_info %}
   {% if user_info.A1FlexUploadModelo %}
     <div class="col-lg-7 mx-auto">
         <div class="bg-white rounded-lg shadow-sm">

@@ -11,15 +11,65 @@ from .validarUser import *
 from django import forms
 from .forms import *
 from datetime import date
-import json
+import json, openpyxl
 from django.core.files.uploadedfile import TemporaryUploadedFile
 from django.views import View
 from django.core.files.storage import FileSystemStorage, default_storage
-import os
-
+import os, time, sys
+from dateutil.parser import parse
+from a1hub.models import TbServiceOrder
+from shutil import copyfile
 
 # Create your views here.
+##FUNCOES######
+def RemoverAtividadeMTD(ID):
+    AtividadeCad = Atividade.objects.get(id=ID)
+    ArqsDeletar = Arquivos.objects.filter(Atividade=AtividadeCad)
+    for arq in ArqsDeletar:
+        arq.Arquivo.delete()
+        arq.delete()
+    ArqsIntDeletar = ArquivosIntegracao.objects.filter(Atividade=AtividadeCad)
+    for arq in ArqsIntDeletar:
+        arq.Arquivo.delete()
+        arq.delete()
+    DetsPreench = DetalhesPreenchimento.objects.filter(Atividade=AtividadeCad)
+    for det in DetsPreench:
+        PreenchimentoLVE.objects.filter(DetalhesPreenchimento=det).delete()
+        det.delete()
+    ComentarioAtividade.objects.filter(Atividade=AtividadeCad).delete()
+    Hold.objects.filter(Atividade=AtividadeCad).delete()
+    ProjetoReferencia.objects.filter(Atividade=AtividadeCad).delete()
+    Verificacao.objects.filter(Atividade=AtividadeCad).delete()
+    ItensInt = ItemIntegracao.objects.filter(Atividade=AtividadeCad)
+    for item in ItensInt:
+        item.AnexoComentario.delete()
+        item.delete()
+    Integracao.objects.filter(Atividade=AtividadeCad).delete()
+    Calculo.objects.filter(Atividade=AtividadeCad).delete()
+    ConceitoEstudo.objects.filter(Atividade=AtividadeCad).delete()
+    Modelo.objects.filter(Atividade=AtividadeCad).delete()
+    Documento.objects.filter(Atividade=AtividadeCad).delete()
 
+    folder = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosAtividades/"+str(AtividadeCad.id)+"/"
+    AtividadeCad.delete()
+    fs = FileSystemStorage(location=folder)
+    dir_list = []
+    for root, dirs, files in os.walk(folder):
+        dir_list.append(root)
+    for root in dir_list[::-1]:
+        if not os.listdir(root):
+            os.rmdir(root)
+
+
+def is_valid_date(date):
+    if date:
+        try:
+            parse(date)
+            return True
+        except:
+            return False
+    return False
+#####
 
 class ListaAtividades(View):
     @verify_user(tool='A1CIVAtividades')
@@ -43,6 +93,7 @@ class AdicionarOrdemDeServico(View):
 
         form = AdicionarOrdemDeServicoForm()
         context = {}
+        context["OSA1HUB"] = TbServiceOrder.objects.filter(tb_so_status__contains="Ativo").order_by('-tb_so_num')
         context['form'] = form
         context['TituloPg'] = "Adicionar Ordem de Serviço";
         return render(request, 'civil/AdicionarOrdemDeServico.html', context)
@@ -50,12 +101,12 @@ class AdicionarOrdemDeServico(View):
     @verify_user(tool='A1CIVGerenciamento')
     def post(self, request):
         form = AdicionarOrdemDeServicoForm(request.POST or None)
+        print(form.is_valid())
         if form.is_valid():
             Os = OrdemServico()
-            Os.OS = form.cleaned_data['OS']
-            Os.Nome = form.cleaned_data['Nome']
+            IDA1HUB = request.POST.get('SelectOSA1HUB')
+            Os.IDA1HUB = TbServiceOrder.objects.get(tb_so_id=IDA1HUB)
             Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
-            Os.DataInicio = form.cleaned_data['DataInicio']
             Os.save()
             return redirect('GerenciarOrdensDeServico')
         else:
@@ -68,14 +119,16 @@ class AdicionarOrdemDeServico(View):
 class ApagarOrdemDeServico(View):
     @verify_user(tool='A1CIVGerenciamento')
     def get(self, request, IDUSRCIV):
-        IDUSR = IDUSRCIV[1:]
-        OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
+        OSSelecionada = OrdemServico.objects.filter(id=IDUSRCIV)[0]
         if (Atividade.objects.filter(OS=OSSelecionada).count() > 0):
             erroaviso = "Não é possível remover {OsName} pois existem atividades cadastradas nela".format(
                 OsName=OSSelecionada.OS)
-            return redirect('GerenciarOrdensDeServico', AvisoErro=erroaviso)
+            context = {}
+            context["OSs"] = OrdemServico.objects.all()
+            context["AvisoErro"] = erroaviso
+            return render(request, 'civil/GerenciarOrdensDeServico.html', context)
         else:
-            OrdemServico.objects.filter(id=IDUSR).delete()
+            OrdemServico.objects.filter(id=IDUSRCIV).delete()
             return redirect('GerenciarOrdensDeServico')
 
 
@@ -83,24 +136,23 @@ class ApagarOrdemDeServico(View):
 class EditarOrdemDeServico(View):
     @verify_user(tool='A1CIVGerenciamento')
     def get(self, request, IDUSR=None):
-        IDUSR = IDUSR[1:]
         context = {}
         OSSelecionada = OrdemServico.objects.filter(id=IDUSR)[0]
         form = AdicionarOrdemDeServicoForm(request.POST or None, instance=OSSelecionada)
+        context["OSA1HUB"] = TbServiceOrder.objects.filter(tb_so_status__contains="Ativo").order_by('-tb_so_num')
         context['form'] = form
         context['TituloPg'] = "Editar Ordem de Serviço";
+        context['IDOS'] = OSSelecionada.IDA1HUB.tb_so_id
         return render(request, 'civil/AdicionarOrdemDeServico.html', context)
 
     @verify_user(tool='A1CIVGerenciamento')
     def post(self, request, IDUSR=None):
-        IDUSR = IDUSR[1:]
         form = AdicionarOrdemDeServicoForm(request.POST or None)
         if form.is_valid():
             Os = OrdemServico.objects.filter(id=IDUSR)[0]
-            Os.OS = form.cleaned_data['OS']
-            Os.Nome = form.cleaned_data['Nome']
+            IDA1HUB = request.POST.get('SelectOSA1HUB')
+            Os.IDA1HUB = TbServiceOrder.objects.get(tb_so_id=IDA1HUB)
             Os.DataFinalPlanejamento = form.cleaned_data['DataFinalPlanejamento']
-            Os.DataInicio = form.cleaned_data['DataInicio']
             Os.save()
             return redirect('GerenciarOrdensDeServico')
         else:
@@ -586,6 +638,37 @@ class Estudo(View):
         return redirect('Estudo', IDEst=IDEst)
 
 
+class EmissaoView(View):
+    @verify_user(tool='A1CIVAtividades')
+    def get(self, request, IDAtividade=None):
+        context = {}
+        context["UserA1"] = request.session['user_info']["username"];
+        Ativ = Atividade.objects.get(id=IDAtividade)
+        EmissaoFrm = EmissaoForm(instance=Ativ)
+        context["EmissaoForm"] = EmissaoFrm;
+        context["IDAtividade"] = Ativ;
+        FormComentarios = ComentariosForm()
+        context["FormComentarios"] = FormComentarios;
+        return render(request, 'civil/Atividades/Emissao.html', context)
+
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request, IDAtividade=None):
+        if (request.POST.get('IDAtividade') and request.POST.get('IDStatus') ):
+            IDAtividade = request.POST.get('IDAtividade')
+            IDStatus = request.POST.get('IDStatus')
+            AtividadeRet = Atividade.objects.filter(id=IDAtividade)[0]
+            stat = StatusEmissao.objects.filter(id=IDStatus)[0]
+            AtividadeRet.StatusEmissao = stat;
+            if(stat.NomeStatus == "Emitido"):
+                dataEmissao = request.POST.get('DataEmissao')
+                NumeroGR = request.POST.get('NumeroGR')
+                AtividadeRet.DataEmitido = dataEmissao
+                AtividadeRet.NumeroGR = NumeroGR
+            else:
+                AtividadeRet.DataEmitido = None
+                AtividadeRet.NumeroGR = None
+            AtividadeRet.save()
+        return redirect('Emissao', IDAtividade=IDAtividade)
 
 class CalculoView(View):
     @verify_user(tool='A1CIVAtividades')
@@ -977,6 +1060,20 @@ class DocumentoView(View):
 
 
         return redirect('Documento', IDDocumento=IDDocumento)
+
+class RemoverAtividade(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request, ID=None):
+        if request.is_ajax():
+            RemoverAtividadeMTD(ID)
+            response_data = {}
+            response_data['result'] = 'Create post successful!'
+            return HttpResponse(
+                json.dumps(response_data),
+                content_type="application/json"
+            )
+
+
 
 
 class EditarAtividade(View):
@@ -1373,7 +1470,10 @@ class ItemIntegracaoView(View):
                 ItemIntegrReq.AnexoComentario = file_in_memory
             ItemIntegrReq.StatusIntegracao = StatusReq
             ItemIntegrReq.ObservacaoIntegrador = Observacao;
-            ItemIntegrReq.DataPreenchimento = date.today();
+            if(StatusReq.Progresso == 1):
+                ItemIntegrReq.DataPreenchimento = date.today();
+            else:
+                ItemIntegrReq.DataPreenchimento = None;
             ItemIntegrReq.save()
             response_data = {}
             response_data['result'] = 'Create post successful!'
@@ -1464,6 +1564,16 @@ class RelatoriosProgressoView(View):
         context["RelatoriosForm"] = RelatForm
         return render(requests, 'civil/Relatorios/Progresso.html', context)
 
+class DownloadReport(View):
+    def get(self, request, NomeArquivo):
+        Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"
+        Caminho = os.path.join(Pasta, NomeArquivo + ".xlsx")
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/octet-stream")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
 
 class DownloadArquivosAtividades(View):
     def get(self, request, base, id, etapa, arquivo):
@@ -1476,8 +1586,6 @@ class DownloadArquivosAtividades(View):
                 return response
         raise Http404
 
-
-#http://127.0.0.1:8000/app/civil/DownloadInt/ArquivosAtividades/1/Integracoes/Anexos/1/1/04-tipos-dados-strings.html
 class DownloadArquivosIntegracao(View):
     def get(self, request, base, id, inte,  etapa, arquivo):
         Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/"
@@ -1509,3 +1617,377 @@ class DownloadTemplateCadastroAtividades(View):
                 response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
                 return response
         raise Http404
+
+class UploadCadastroLote(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request):
+        if request.is_ajax():
+            context = request.session['user_info']
+            if 'Arquivo' in request.FILES:
+                if (request.FILES):
+                    IDOS = request.POST.get('IDOS')
+                    file_in_memory = request.FILES['Arquivo']
+                    Resp = context["username"]
+                    OSSel = OrdemServico.objects.get(id=IDOS)
+                    Cadastro = CadastroAtividadeLote(OS=OSSel, Responsavel=Resp, Data=date.today())
+                    Cadastro.save()
+                    Cadastro.ArquivoExcel=file_in_memory
+                    Cadastro.save()
+                    response_data = {}
+                    response_data['id'] = Cadastro.id
+                    return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+class RelatoriosProgressoCadastroView(View):
+    @verify_user(tool='A1CIVRelatorioProgresso')
+    def get(self, requests, ID):
+        context = {}
+        Cadastro = CadastroAtividadeLote.objects.get(id=ID)
+        context["Cadastro"] = Cadastro
+        return render(requests, 'civil/CadastrarAtividadeLote.html', context)
+
+
+class ExportarAtividades(View):
+    @verify_user(tool='A1CIVAtividades')
+    def post(self, request):
+        if request.is_ajax():
+            self.LimparArquivosVelhos()
+            context = request.session['user_info']
+            DadosAtividades = json.loads(request.POST.get('Atividades'))
+            date = datetime.now().strftime("%d_%m_%Y-%I_%M_%S_%p")
+            NomeArquivo = f"AtividadesExportadas_{date}"
+            ArquivoNovo = f"//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/{NomeArquivo}.xlsx"
+            ArquivoBase = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosSistema/TemplateInserçãoVáriasAtividades.xlsx"
+            copyfile(ArquivoBase, ArquivoNovo)
+            AtividadesExportar = []
+            for ID in DadosAtividades:
+                Ativ = Atividade.objects.get(id=ID)
+                AtividadesExportar.append(Ativ)
+            self.PreencherArquivo(AtividadesExportar, ArquivoNovo)
+            response_data = {}
+            response_data["NomeArquivo"] = NomeArquivo;
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+    def PreencherArquivo(self, Atividades, ArquivoNovo):
+        wb = openpyxl.load_workbook(ArquivoNovo, data_only=True)
+        worksheet = wb[wb.sheetnames[0]]
+        NumeroLinha = 11
+        NumeroColuna = 1
+        Contador = 1;
+        for Ativ in Atividades:
+            EstudoAtiv = ConceitoEstudo.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            CalculoAtiv = Calculo.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            ModeloAtiv = Modelo.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            DocumentoAtiv = Documento.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            Verificacoes = Verificacao.objects.filter(Atividade=Ativ).order_by("-DataCadastro")
+            VerificacaoAtiv = Verificacoes.first()
+            StatusEmissaoAtiv = Ativ.StatusEmissao
+            if(StatusEmissaoAtiv is None):
+                StatusEmissaoAtiv = StatusEmissao.objects.filter(Progresso=0).first()
+            for verif in Verificacoes:
+                if(verif.Status.Progresso < VerificacaoAtiv.Status.Progresso):
+                    VerificacaoAtiv = verif
+            IntegracaoAtiv = Integracao.objects.filter(Atividade=Ativ).order_by("-DataCadastro").first()
+            worksheet.cell(row=NumeroLinha, column=1).value = Contador
+            worksheet.cell(row=NumeroLinha, column=2).value = Ativ.Disciplina.Nome
+            worksheet.cell(row=NumeroLinha, column=3).value = Ativ.Status.Status
+            worksheet.cell(row=NumeroLinha, column=4).value = Ativ.CodigoDocumento
+            worksheet.cell(row=NumeroLinha, column=5).value = Ativ.Revisao
+            worksheet.cell(row=NumeroLinha, column=6).value = Ativ.QtdDesenhos
+            worksheet.cell(row=NumeroLinha, column=7).value = Ativ.Tag
+            if(Ativ.ComentarioCliente == True):
+                worksheet.cell(row=NumeroLinha, column=8).value = "Sim"
+            else:
+                worksheet.cell(row=NumeroLinha, column=8).value = "Não"
+            worksheet.cell(row=NumeroLinha, column=9).value = Ativ.StatusPDMSEngVolumetrica
+            worksheet.cell(row=NumeroLinha, column=10).value = Ativ.AreaCorrespondente
+            worksheet.cell(row=NumeroLinha, column=11).value = Ativ.Descricao
+            worksheet.cell(row=NumeroLinha, column=12).value = Ativ.TipoDocumento.TipoDocumento
+            worksheet.cell(row=NumeroLinha, column=13).value = Ativ.Finalidade.Finalidade
+            if(EstudoAtiv):
+                if(EstudoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=14).value = EstudoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=15).value = EstudoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=16).value = EstudoAtiv.Status.NomeStatus
+            if(CalculoAtiv):
+                if(CalculoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=17).value = CalculoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=18).value = CalculoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=19).value = CalculoAtiv.Status.NomeStatus
+            if(ModeloAtiv):
+                if(ModeloAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=20).value = ModeloAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=21).value = ModeloAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=22).value = ModeloAtiv.Status.NomeStatus
+            if(DocumentoAtiv):
+                if(DocumentoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=23).value = DocumentoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=24).value = DocumentoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=25).value = DocumentoAtiv.Status.NomeStatus
+            if(VerificacaoAtiv):
+                if(VerificacaoAtiv.DataPlanejamentoInterno):
+                    worksheet.cell(row=NumeroLinha, column=26).value = VerificacaoAtiv.DataPlanejamentoInterno.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=27).value = VerificacaoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=28).value = VerificacaoAtiv.Status.NomeStatus
+            if(IntegracaoAtiv):
+                if(IntegracaoAtiv.DataPrazoIntegracao):
+                    worksheet.cell(row=NumeroLinha, column=29).value = IntegracaoAtiv.DataPrazoIntegracao.strftime("%d/%m/%Y")
+                worksheet.cell(row=NumeroLinha, column=30).value = IntegracaoAtiv.Responsavel
+                worksheet.cell(row=NumeroLinha, column=31).value = IntegracaoAtiv.StatusAutomatico
+            if(Ativ.DataPrazoEmissao):
+                worksheet.cell(row=NumeroLinha, column=32).value = Ativ.DataPrazoEmissao.strftime("%d/%m/%Y")
+            worksheet.cell(row=NumeroLinha, column=33).value = Ativ.ResponsavelEmissao
+            worksheet.cell(row=NumeroLinha, column=34).value = StatusEmissaoAtiv.NomeStatus
+
+            NumeroLinha+=1
+        wb.save(ArquivoNovo)
+
+
+    def LimparArquivosVelhos(self):
+        now = time.time()
+        folder = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"
+        for f in os.listdir(folder):
+            if os.stat(os.path.join(folder, f)).st_mtime < now - 7 * 86400:
+                if os.path.isfile(os.path.join(folder, f)):
+                    os.remove(os.path.join(folder, f))
+
+
+class CadastroAtividadeLoteUnico(View):
+    @verify_user(tool='A1CIVCadastrarAtividade')
+    def post(self, request):
+        if request.is_ajax():
+            context = request.session['user_info']
+            DadosAtividade = json.loads(request.POST.get('Atividade'))
+            IDCadastro = request.POST.get('IDCad')
+            CadastroAtividade = CadastroAtividadeLote.objects.get(id=IDCadastro)
+            Erro = CriarAtividadeLote(DadosAtividade, CadastroAtividade, context)
+            response_data = {}
+            response_data["Erros"] = Erro
+            return HttpResponse(json.dumps(response_data), content_type="application/json")
+
+def CriarAtividadeLote(DadosAtividade, Cadastro, context):
+    FormatoData = '%Y-%m-%d %H:%M:%S';
+    UsuarioAtual = Usuario.objects.get(UsuarioLoginA1=context["username"])
+    Erro = ""
+    Ativd = Atividade()
+    Ativd.OS = Cadastro.OS
+    DisciplinaCad = Disciplina.objects.filter(Nome=DadosAtividade["Disciplina"]).first()
+    if(DisciplinaCad):
+        Ativd.Disciplina = DisciplinaCad
+    else:
+        Erro += "Disciplina, "
+    StatusAtiv = StatusAtividade.objects.filter(Status=DadosAtividade["Status"]).first()
+    if (StatusAtiv):
+        Ativd.Status = StatusAtiv
+    else:
+        Erro += "Status, "
+
+    FinalidAtiv = FinalidadeAtividade.objects.filter(Finalidade=DadosAtividade["Finalidade"] ).first()
+    if (FinalidAtiv):
+        Ativd.Finalidade = FinalidAtiv
+    else:
+        Erro += "Finalidade, "
+    Ativd.Descricao = DadosAtividade["DescObs"]
+    if(DadosAtividade["CodDoc"]):
+        Ativd.CodigoDocumento = DadosAtividade["CodDoc"]
+    else:
+        Erro += "Sem Cód Doc, "
+    if(DadosAtividade["Rev"]):
+        Ativd.Revisao = DadosAtividade["Rev"]
+    else:
+        Erro += "Revisão não indicada, "
+    Ativd.QtdDesenhos = DadosAtividade["QtdDes"]
+    Ativd.Tag = DadosAtividade["TagRefe"]
+    if(DadosAtividade["ComentCliente"]=="SIM"):
+        Ativd.ComentarioCliente = True
+    elif (DadosAtividade["ComentCliente"]=="NÃO"):
+        Ativd.ComentarioCliente = False
+    else:
+        Erro += "Comentário Cliente, "
+    Ativd.StatusPDMSEngVolumetrica = DadosAtividade["StatusPDMS"]
+    Ativd.AreaCorrespondente = DadosAtividade["AreaProjeto"]
+
+    TipoDoc = TipoDocumentoAtividade.objects.filter(TipoDocumento=DadosAtividade["TipoDoc"]).first()
+    if (TipoDoc):
+        Ativd.TipoDocumento = TipoDoc
+    else:
+        Erro += "Tipo Documento, "
+
+    RespEmissao = Usuario.objects.filter(UsuarioLoginA1=DadosAtividade["ResponsavelEmissao"]).first()
+    if (RespEmissao):
+        Ativd.ResponsavelEmissao = RespEmissao.UsuarioLoginA1
+    elif (UsuarioAtual):
+        Ativd.ResponsavelEmissao = UsuarioAtual.UsuarioLoginA1
+    else:
+        Erro += "Resp Emissão, "
+
+    if(Erro == ""):
+        Ativd.save()
+        if (DadosAtividade["DataEmissao"]):
+            if is_valid_date((datetime.strptime(DadosAtividade["DataEmissao"], FormatoData)).date() ):
+                Erro += "Data Emissão, "
+            else:
+                Ativd.DataPrazoEmissao = (datetime.strptime(DadosAtividade["DataEmissao"], FormatoData)).date()
+                Ativd.save()
+        else:
+            Erro += "Data Emissão, "
+
+        if(DadosAtividade["DataIntegracao"]):
+            if ((datetime.strptime(DadosAtividade["DataIntegracao"], FormatoData)).date()):
+                RespInt = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespIntegracao"] )
+                Inte = Integracao()
+                Inte.Atividade = Ativd
+                if is_valid_date((datetime.strptime(DadosAtividade["DataIntegracao"], FormatoData)).date()):
+                    Erro += "Data Integração, "
+                else:
+                    Inte.DataPrazoIntegracao = (datetime.strptime(DadosAtividade["DataIntegracao"], FormatoData)).date()
+                Inte.OS = Cadastro.OS
+                Inte.DataCadastro = date.today()
+                if (RespInt):
+                    Inte.Responsavel = RespInt.UsuarioLoginA1
+                elif (UsuarioAtual):
+                    Inte.Responsavel = UsuarioAtual.UsuarioLoginA1
+                Inte.save()
+            else:
+                Erro += "Data Integração, "
+
+        if(DadosAtividade["DataEstudo"]):
+            EstudoNIniciado = StatusConceitoEstudo.objects.filter(Progresso=0)[0]
+            ConceitoEst = ConceitoEstudo()
+            ConceitoEst.Status = EstudoNIniciado
+            ConceitoEst.Atividade = Ativd
+            ConceitoEst.DataNaoIniciado = date.today()
+            if is_valid_date((datetime.strptime(DadosAtividade["DataEstudo"], FormatoData)).date()):
+                Erro += "Data Estudo, "
+            else:
+                ConceitoEst.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataEstudo"], FormatoData)).date()
+            ConceitoEst.OS = Cadastro.OS
+            RespEstudo = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespEstudo"])
+            if (RespEstudo):
+                ConceitoEst.Responsavel = RespEstudo.UsuarioLoginA1
+            elif(UsuarioAtual):
+                ConceitoEst.Responsavel = UsuarioAtual.UsuarioLoginA1
+            if (UsuarioAtual):
+                ConceitoEst.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
+            ConceitoEst.save()
+
+        if(DadosAtividade["DataCalculo"]):
+            CalculoNIniciado = StatusCalculo.objects.filter(Progresso=0)[0]
+            Calc = Calculo()
+            Calc.Status = CalculoNIniciado
+            Calc.Atividade = Ativd
+            if is_valid_date((datetime.strptime(DadosAtividade["DataCalculo"], FormatoData)).date()):
+                Erro += "Data Cálculo, "
+            else:
+                Calc.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataCalculo"], FormatoData)).date()
+            Calc.OS = Cadastro.OS
+            Calc.DataNaoIniciado = date.today()
+            RespCalculo = Usuario.objects.filter(UsuarioLoginA1=DadosAtividade["RespCalculo"]).first()
+            if (RespCalculo):
+                Calc.Responsavel = RespCalculo.UsuarioLoginA1
+            elif (UsuarioAtual):
+                Calc.Responsavel = UsuarioAtual.UsuarioLoginA1
+            if (UsuarioAtual):
+                Calc.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
+            Calc.save()
+
+        if(DadosAtividade["DataModelo"]):
+            ModNIniciado = StatusModelo.objects.filter(Progresso=0)[0]
+            Mod = Modelo()
+            Mod.Status = ModNIniciado
+            Mod.Atividade = Ativd
+            if is_valid_date((datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()):
+                Erro += "Data Modelo, "
+            else:
+                Mod.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()
+            Mod.OS = Cadastro.OS
+            Mod.DataNaoIniciado = date.today()
+            Resp = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespModelo"] )
+            if (Resp):
+                Mod.Responsavel = Resp.UsuarioLoginA1
+            elif (UsuarioAtual):
+                Mod.Responsavel = UsuarioAtual.UsuarioLoginA1
+            if (UsuarioAtual):
+                Mod.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
+            Mod.save()
+            Verificacac = Verificacao()
+            VerifNIniciado = StatusVerificacao.objects.filter(Progresso=0)[0]
+            Verificacac.Status = VerifNIniciado
+            Verificacac.Modelo = Mod
+            Verificacac.DataNaoIniciado = date.today()
+            RespVer = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespVerificacao"])
+            if (RespVer):
+                Verificacac.Responsavel = RespVer.UsuarioLoginA1
+            elif (UsuarioAtual):
+                Verificacac.Responsavel = UsuarioAtual.UsuarioLoginA1
+            if (UsuarioAtual):
+                Verificacac.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
+            if (DadosAtividade["DataVerificacao"] ):
+                if (is_valid_date((datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date())):
+                    Erro += "Data Verificação, "
+                else:
+                    Verificacac.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date()
+            else:
+                if (is_valid_date((datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date())):
+                    Erro += "Data Modelo ou Verificação, "
+                else:
+                    Verificacac.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()
+            Verificacac.OS = Cadastro.OS
+            Verificacac.Atividade = Ativd
+            Verificacac.save()
+
+        if(DadosAtividade["DataDocumento"]):
+            DocNIniciado = StatusDocumento.objects.filter(Progresso=0)[0]
+            Doc = Documento()
+            Doc.Status = DocNIniciado
+            Doc.Atividade = Ativd
+            if (is_valid_date((datetime.strptime(DadosAtividade["DataDocumento"], FormatoData)).date())):
+                Erro += "Data Documento, "
+            else:
+                Doc.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataDocumento"], FormatoData)).date()
+            Doc.OS = Cadastro.OS
+            Doc.DataNaoIniciado = date.today()
+            Resp = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespDocumento"])
+            if (Resp):
+                Doc.Responsavel = Resp.UsuarioLoginA1
+            if (UsuarioAtual):
+                Doc.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
+            Doc.save()
+            Verificacac = Verificacao()
+            VerifNIniciado = StatusVerificacao.objects.filter(Progresso=0)[0]
+            Verificacac.Status = VerifNIniciado
+            Verificacac.Documento = Doc
+            Verificacac.DataNaoIniciado = date.today()
+            RespVer = Usuario.objects.get(UsuarioLoginA1=DadosAtividade["RespVerificacao"])
+            if (RespVer):
+                Verificacac.Responsavel = RespVer.UsuarioLoginA1
+            elif (UsuarioAtual):
+                Verificacac.Responsavel = UsuarioAtual.UsuarioLoginA1
+            if (UsuarioAtual):
+                Verificacac.ResponsavelNaoIniciado = UsuarioAtual.UsuarioLoginA1
+            if (DadosAtividade["DataVerificacao"]):
+                if (is_valid_date((datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date())):
+                    Erro += "Data Verificação, "
+                else:
+                    Verificacac.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataVerificacao"], FormatoData)).date()
+            else:
+                if (is_valid_date((datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date())):
+                    Erro += "Data Modelo, "
+                else:
+                    Verificacac.DataPlanejamentoInterno = (datetime.strptime(DadosAtividade["DataModelo"], FormatoData)).date()
+            Verificacac.OS = Cadastro.OS
+            Verificacac.Atividade = Ativd
+            Verificacac.save()
+
+        if(DadosAtividade["DataEstudo"] is None and DadosAtividade["DataCalculo"] is None and DadosAtividade["DataModelo"] is None and DadosAtividade["DataDocumento"] is None):
+            Erro += "Nenhuma Etapa Cadastrada, "
+
+    Ativd.save()
+    if (Erro != ""):
+        RemoverAtividadeMTD(Ativd.id)
+
+
+    if(Erro == ""):
+        return "Sem Erros"
+    else:
+        return "Não cadastrado, erros em: " + Erro[:-2]
+

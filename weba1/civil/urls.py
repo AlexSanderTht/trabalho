@@ -73,6 +73,8 @@ route.register('RetornarVerificacoesPorOSeUsuario', RetornarVerificacoesPorOSeUs
 route.register('RetornaIntegracaoPorOS', RetornaIntegracaoPorOS, 'A1CIV')
 route.register('RetornarItensIntegracaoPorOSeUsuario', RetornarItensIntegracaoPorOSeUsuario, 'A1CIV')
 route.register('RetornarStatusAtividadeTds', RetornarStatusAtividadeTds, 'A1CIV')
+route.register('RetornarStatusEmissao', RetornarStatusEmissao, 'A1CIV')
+route.register('RetornarEmissaoPorOSeUsuario', RetornarEmissaoPorOSeUsuario, 'A1CIV')
 
 urlpatterns = [
     path('RetornarUsuariosLista/', RetornarUsuariosLista.as_view(), name='RetornarUsuariosLista'),
@@ -103,6 +105,7 @@ urlpatterns = [
          name='VerificacaoDocumento'),
     path('VerificacaoModelo/<Funcao>/<IDVerificacao>/', VerificacaoModeloView.as_view(), name='CorrecaoModelo'),
     path('EditarAtividade/<ID>/', EditarAtividade.as_view(), name='EditarAtividade'),
+    path('RemoverAtividade/<ID>/', RemoverAtividade.as_view(), name='RemoverAtividade'),
     path('Integracao/<ID>/', IntegracaoView.as_view(), name='EditarAtividade'),
     path('MinhasAtividades/', MinhasAtividadesView.as_view(), name='MinhasAtividades'),
     path('ItemIntegracao/<IDItemIntegracao>/', ItemIntegracaoView.as_view(), name='ItemIntegracao'),
@@ -113,10 +116,20 @@ urlpatterns = [
          name='RetornaStatusIntegracao'),
     path('RelatoriosProgresso/', RelatoriosProgressoView.as_view(), name='RelatoriosProgresso'),
     path('RetornarUsuariosDaOS/<IDOS>/', RetornarUsuariosDaOS.as_view(), name='RetornarUsuariosDaOS'),
+    path('RetornaDadosCadastroLote/<ID>/', RetornaDadosCadastroLote.as_view(), name='RetornaDadosCadastroLote'),
     path('Download/<base>/<id>/<etapa>/<arquivo>/', DownloadArquivosAtividades.as_view(), name='Download'),
     path('DownloadInt/<base>/<id>/<inte>/<etapa>/<arquivo>/', DownloadArquivosIntegracao.as_view(), name='DownloadArquivosIntegracao'),
     path('DownloadAnex/<base>/<id>/<inte>/<anex>/<etapa>/<idarq>/<arquivo>/', DownloadAnexoIntegracao.as_view(),  name='DownloadAnexoIntegracao'),
+    path('DownloadReport/<NomeArquivo>/', DownloadReport.as_view(),  name='DownloadReport'),
     path('DownloadTemplateCadastroAtividades/', DownloadTemplateCadastroAtividades.as_view(),  name='DownloadTemplateCadastroAtividades'),
+    path('UploadCadastroLote/', UploadCadastroLote.as_view(), name='UploadCadastroLote'),
+    path('RelatoriosProgressoCadastro/<ID>/', RelatoriosProgressoCadastroView.as_view(), name='RelatoriosProgressoCadastroView'),
+    path('CadastroAtividadeLoteUnico/', CadastroAtividadeLoteUnico.as_view(), name='CadastroAtividadeLoteUnico'),
+    path('ExportarAtividades/', ExportarAtividades.as_view(), name='ExportarAtividades'),
+    path('RetornarStatusTodasAtividadesOS/<IDOS>/', RetornarStatusTodasAtividadesOS.as_view(), name='RetornarStatusTodasAtividadesOS'),
+    path('RetornaEtapasArquivos/<IDAtividade>/', RetornaEtapasArquivos.as_view(), name='RetornaEtapasArquivos'),
+    path('Emissao/<IDAtividade>/', EmissaoView.as_view(), name='Emissao'),
+
     path('', include(route.urls)),
 ]
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_URL)

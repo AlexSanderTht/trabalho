@@ -105,7 +105,6 @@ class TbPendencyFlex(models.Model):
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
     tb_pdf_path_iso = models.CharField(max_length=1024)
     tb_pdf_path_pd2 = models.CharField(max_length=1024)
-    tb_pdf_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_id_spf')
     tb_pdf_demand = models.CharField(max_length=13)
     objects: models.Manager()
     class Meta:
@@ -116,6 +115,7 @@ class TbPendencyFlex(models.Model):
 
 class TbPendencyFlexLogs(models.Model):
     tb_pdf_log_id = models.AutoField(primary_key=True)
+    tb_pdf_log_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_log_id_spf')
     tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
     tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request', related_name='per_request')
     tb_pdf_log_time_request = models.DateTimeField()
@@ -237,6 +237,45 @@ class TbPropriedadesFrp(models.Model):
         app_label = 'a1hub'
         managed = False
         db_table = 'tb_propriedades_frp'
+
+
+class TbVasoPressExterna(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    dot = models.FloatField(db_column='tb_vpe_t')
+    ldo = models.FloatField(db_column='tb_vpe_l')
+    a = models.FloatField(db_column='tb_vpe_a')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vaso_press_externa'
+        unique_together = (('dot', 'ldo', 'a'),)
+
+
+class TbVpe(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    temp = models.FloatField(db_column='tb_vpe_t')
+    a = models.FloatField(db_column='tb_vpe_a')
+    b = models.FloatField(db_column='tb_vpe_b')
+    type = models.CharField(max_length=10, db_column='tb_vpe_type')
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vpe'
+        unique_together = (('temp', 'a', 'b', 'type'),)
+
+class TbVpeS(models.Model):
+    tb_vpe_s_id = models.AutoField(primary_key=True)
+    tb_vpe_s_t = models.IntegerField()
+    tb_vpe_s_s = models.FloatField()
+    tb_vpe_s_material = models.CharField(max_length=30)
+
+    class Meta:
+        app_label = 'a1hub'
+        managed = False
+        db_table = 'tb_vpe_s'
+        unique_together = (('tb_vpe_s_t', 'tb_vpe_s_s', 'tb_vpe_s_material'),)
 
 
 ######### Classes da flexibilidade - Proposta 03
@@ -1451,13 +1490,7 @@ class SuportePrimario(models.Model):
     P8Label = models.CharField(db_column='tb_spflx_p8lbl', blank=True, null=True, max_length=45)
     P9Label = models.CharField(db_column='tb_spflx_p9lbl', blank=True, null=True, max_length=45)
     P10Label = models.CharField(db_column='tb_spflx_p10lbl', blank=True, null=True, max_length=45)
-    Imagem = models.CharField(db_column='tb_spflx_img', blank=True, null=True, max_length=45)
-    Area = models.CharField(db_column='tb_spflx_area', blank=True, null=True, max_length=45)
-    Comentario = models.TextField(db_column='tb_spflx_coment', blank=True, null=True)
-    Observacao = models.TextField(db_column='tb_spflx_obs', blank=True, null=True)
-    Responsavel = models.CharField(db_column='tb_spflx_resp', blank=True, null=True, max_length=45)
-    DataAtendido = models.DateField(db_column='tb_spflx_atend', blank=True, null=True)
-    Prioridade = models.ForeignKey(PrioridadeSuportePrim, models.DO_NOTHING, db_column='tb_inf_sp_id_prior', blank=True, null=True)  # Field name made lowercase.
+   
     class Meta:
         app_label = 'flexibilidade'
         managed = True
@@ -1480,6 +1513,17 @@ class InfoSuportePrimario(models.Model):
     P8Val = models.FloatField(db_column='tb_inf_sp_p8val', blank=True, null=True)
     P9Val = models.FloatField(db_column='tb_inf_sp_p9val', blank=True, null=True)
     P10Val = models.FloatField(db_column='tb_inf_sp_p10val', blank=True, null=True)
+    Imagem = models.CharField(db_column='tb_inf_sp_img', blank=True, null=True, max_length=45)
+    Area = models.CharField(db_column='tb_inf_sp_area', blank=True, null=True, max_length=45)
+    Comentario = models.TextField(db_column='tb_inf_sp_coment', blank=True, null=True)
+    Observacao = models.TextField(db_column='tb_inf_sp_obs', blank=True, null=True)
+    Responsavel = models.CharField(db_column='tb_inf_sp_resp', blank=True, null=True, max_length=45)
+    DataAtendido = models.DateField(db_column='tb_inf_sp_atend', blank=True, null=True)
+    Prioridade = models.ForeignKey(PrioridadeSuportePrim, models.DO_NOTHING, db_column='tb_inf_sp_id_prior', blank=True, null=True)
+    Diametro = models.FloatField(db_column='tb_inf_sp_diam', blank=True, null=True)
+    Linha = models.CharField(db_column='tb_inf_sp_linha', blank=True, null=True, max_length=100)
+    Material = models.CharField(db_column='tb_inf_sp_mat', blank=True, null=True, max_length=100)
+    Nome = models.CharField(db_column='tb_inf_sp_nome', blank=True, null=True, max_length=100)
     class Meta:
         app_label = 'flexibilidade'
         managed = True

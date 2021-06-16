@@ -162,7 +162,6 @@ class TbPendency(models.Model):
 class TbPendencyFlex(models.Model):
     tb_pdf_id = models.AutoField(primary_key=True)
     tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
-    tb_pdf_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_id_spf')
     tb_pdf_path_iso = models.CharField(max_length=1024)
     tb_pdf_path_pd2 = models.CharField(max_length=1024)
     tb_pdf_demand = models.CharField(max_length=13)
@@ -173,7 +172,8 @@ class TbPendencyFlex(models.Model):
 
 
 class TbPendencyFlexLogs(models.Model):
-    tb_pdf_log_id = models.IntegerField(primary_key=True)
+    tb_pdf_log_id = models.AutoField(primary_key=True)
+    tb_pdf_log_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_log_id_spf')
     tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
     tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request')
     tb_pdf_log_time_request = models.DateTimeField()
@@ -201,6 +201,35 @@ class TbPendencyTime(models.Model):
         managed = False
         db_table = 'tb_pendency_time'
         unique_together = (('tb_pdt_id_pd', 'tb_pdt_time', 'tb_pdt_status'),)
+
+
+class TbPerfil(models.Model):
+    tb_perfil_perf = models.CharField(max_length=30)
+    tb_perfil_peso = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_d = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_bf = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_tw = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_tf = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_h = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_dl = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_area = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_ix = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_wx = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_rx = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_zx = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_iy = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_wy = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_ry = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_zy = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_rt = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_it = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_cw = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_u = models.DecimalField(max_digits=20, decimal_places=6)
+    tb_perfil_x = models.DecimalField(max_digits=20, decimal_places=6)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_perfil'
 
 
 class TbPeriod(models.Model):
@@ -354,7 +383,7 @@ class TbStatus(models.Model):
 
 class TbStatusPendencyFlex(models.Model):
     tb_spf_id = models.AutoField(primary_key=True)
-    tb_spf_nome = models.CharField(unique=True, max_length=50, blank=True, null=True)
+    tb_spf_name = models.CharField(unique=True, max_length=50, blank=True, null=True)
     tb_spf_desc = models.CharField(max_length=500, blank=True, null=True)
 
     class Meta:
@@ -462,6 +491,43 @@ class TbVaoLira(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_vao_lira'
+
+
+class TbVasoPressExterna(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    tb_vpe_t = models.FloatField()
+    tb_vpe_l = models.FloatField()
+    tb_vpe_a = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'tb_vaso_press_externa'
+        unique_together = (('tb_vpe_t', 'tb_vpe_l', 'tb_vpe_a'),)
+
+
+class TbVpe(models.Model):
+    tb_vpe_id = models.AutoField(primary_key=True)
+    tb_vpe_t = models.IntegerField()
+    tb_vpe_a = models.FloatField()
+    tb_vpe_b = models.FloatField()
+    tb_vpe_type = models.CharField(max_length=10)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_vpe'
+        unique_together = (('tb_vpe_t', 'tb_vpe_a', 'tb_vpe_b', 'tb_vpe_type'),)
+
+
+class TbVpeS(models.Model):
+    tb_vpe_s_id = models.AutoField(primary_key=True)
+    tb_vpe_s_t = models.IntegerField()
+    tb_vpe_s_s = models.FloatField()
+    tb_vpe_s_material = models.CharField(max_length=30)
+
+    class Meta:
+        managed = False
+        db_table = 'tb_vpe_s'
+        unique_together = (('tb_vpe_s_t', 'tb_vpe_s_s', 'tb_vpe_s_material'),)
 
 
 class TbWorkSystemFlex(models.Model):

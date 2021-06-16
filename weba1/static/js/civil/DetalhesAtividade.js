@@ -4,7 +4,7 @@ var StatusModelo = []
 var StatusDocumento = []
 var StatusVerificacoes = []
 var Usuarios = []
-
+var StatusEmissao = []
 
 
 $( document ).ready(async function() {
@@ -21,6 +21,7 @@ $( document ).ready(async function() {
     StatusCalculo = await RetornaStatusCalculo();
     StatusDocumento = await RetornaStatusDocumento();
     StatusVerificacoes = await RetornaStatusVerificacoes();
+    StatusEmissao = await RetornaStatusEmissao()
     Usuarios = await RetornaUsuarios();
    CarregarProjetoReferencia(IDAtividade);
    CarregarComentarios(IDAtividade);
@@ -1250,24 +1251,53 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
             }
     }
             {
-            Data = new Date(Atividade.DataPrazoEmissao);
-            Data.setDate(Data.getDate() + 1)
-            DataPrazo = (Data.getDate()) + "/" + (Data.getMonth()+1) + "/" + Data.getFullYear();
-            cor = '#006600';
-            const date1 = new Date(Atividade.DataPrazoEmissao);
-            const date2 = Date.now();
-            const diffTime = date1 - date2;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            if(diffDays < 0)
-            {
-                Estado = "Atrasado em " + Math.abs(diffDays) + " dias";
-                cor = "red";
-            }
-            else
-            {
-                  Estado = "Dentro do prazo, falta(m) " + Math.abs(diffDays) + " dia(s)";
+                 cor = '#006600';
+                  Data = new Date(Atividade.DataPrazoEmissao);
+                        Data.setDate(Data.getDate() + 1)
+                 DataPrazo = (Data.getDate()) + "/" + (Data.getMonth()+1) + "/" + Data.getFullYear();
+                if(Atividade.DataEmitido)
+                {
+                    var Data = new Date(Atividade.DataEmitido);
+                    Data.setDate(Data.getDate() + 1)
+                    var DataConc = (Data.getDate()) + "/" + (Data.getMonth()+1) + "/" + Data.getFullYear();
+                        const diffInMs   = new Date(Atividade.DataPrazoEmissao) - new Date(Atividade.DataEmitido);
+                    const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
+                    if(diffInDays == 0)
+                    {
+                        Estado = "Concluído em " + DataConc + " (Na data limite)";
+                    }
+                    else
+                    if(diffInDays < 0)
+                    {
+                        cor = "orange";
+                        Estado = "Concluído em " + DataConc + " (Atrasado em " + Math.abs(diffInDays) + " dia(s))";
+                    }
+                    else
+                    {
+                         Estado = "Concluído em " + DataConc + " (Adiantado em " + Math.abs(diffInDays) + " dia(s))";
+                    }
+                }
+                else
+                {
 
-            }
+
+
+                        const date1 = new Date(Atividade.DataPrazoEmissao);
+                        const date2 = Date.now();
+                        const diffTime = date1 - date2;
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                  if(diffDays < 0)
+                        {
+                            Estado = "Atrasado em " + Math.abs(diffDays) + " dias";
+                            cor = "red";
+                        }
+                        else
+                        {
+                              Estado = "Dentro do prazo, falta(m) " + Math.abs(diffDays) + " dia(s)";
+
+                        }
+                }
+
               for(var i = 0; i < Usuarios.length; i++)
                 {
                     if(Usuarios[i].UsuarioLoginA1 == Atividade.ResponsavelEmissao)
@@ -1276,10 +1306,18 @@ var HTMLLoader = `<div class="loader" style="border: 8px solid #A1A1A1; border-t
                         break;
                     }
                 }
-                Status = "Sem Status";
+                for(var n = 0; n < StatusEmissao.length; n++)
+                {
+                    if(StatusEmissao[n].id == Atividade.StatusEmissao )
+                    {
+                         Status = StatusEmissao[n].NomeStatus
+                         break;
+                    }
+                }
+
               HTML += `
                     <div class="input-group" >
-                    <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm">Acessar</button>
+                    <button type="button" style="height:32px; margin:1px 5px;font-size:75%" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="window.location='/app/civil/Emissao/${IDAtividade}'">Acessar</button>
                       <div class="input-group-prepend" >
                         <span style="height:34px; width: 200px" class="input-group-text" ><b>Emissão:</b></span>
                          <span style="height:34px" class="input-group-text" >Responsável:</span>
@@ -1472,6 +1510,35 @@ function AjustarDisciplinaPorID(ID){
     };
     request.send();
 }
+function ExcluirAtividade()
+{
+        $("#loaderExcluirAtividade").show();
+
+     $.ajax({
+            url : "/app/civil/RemoverAtividade/"+$('#IDAtiv').html()+"/", // the endpoint
+            type : "POST", // http method
+            data : { }, // data sent with the post request
+
+            // handle a successful response
+            success : function(json) {
+
+                $("#loaderExcluirAtividade").hide()
+                window.location.href = "/app/civil/ListaAtividades/";
+            },
+
+            // handle a non-successful response
+            error : function(xhr,errmsg,err) {
+
+            }
+        });
+
+
+
+}
+function ModalExcluirAtividade()
+{
+    $("#ExcluirAtividadeModal").modal('show');
+}
 function AjustarStatusPorID(){
      var AtividadeID = $("#IDAtiv").html();
       var ID = $("#IDStatus").html();
@@ -1616,7 +1683,17 @@ async function RetornaUsuarios(){
    return request;
 }
 
+async function RetornaStatusEmissao(){
+ let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornarStatusEmissao/",
+      method: "GET",
+      data: { }
+    });
 
+   return request;
+
+}
 $(function() {
 
 

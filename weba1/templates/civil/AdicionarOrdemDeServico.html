@@ -29,48 +29,33 @@
                     <div id="nav-tab-card" class="tab-pane fade show active">
                          <form method="post">
                              {% csrf_token %}
-
-                                 <div class="input-group mb-3" >
-                                  <div class="input-group-prepend" >
-                                    <span style="height:34px" class="input-group-text" id="{{ form.OS.id_for_label }}" >{{form.OS.label_tag}}</span>
+                              <div class="input-group mb-3">
+                                 <div class="input-group-prepend">
+                                    <label class="input-group-text" for="SelectOSA1HUB">Selecione a OS que deseja Incluir no A1CIV</label>
                                   </div>
-                                  <input type="text" name="{{ form.OS.html_name }}" class="form-control" {% if form.OS.value %} value="{{form.OS.value }}" {%endif%} aria-describedby="{{ form.OS.id_for_label }}">
-                                </div>
-                              {% if form.OS.errors %}
-                              <div class="alert alert-danger" role="alert">
-                                    {{ form.OS.errors }}
-                              </div>
-                              {%endif%}
 
-                                 <div class="input-group mb-3" >
-                                  <div class="input-group-prepend" >
-                                    <span style="height:34px" class="input-group-text" id="{{ form.Nome.id_for_label }}" >{{form.Nome.label_tag}}</span>
-                                  </div>
-                                  <input type="text" name="{{ form.Nome.html_name }}" class="form-control" {% if form.Nome.value %} value="{{form.Nome.value }}" {%endif%} aria-describedby="{{ form.Nome.id_for_label }}">
-                                </div>
-                              {%if form.Nome.errors %}
-                              <div class="alert alert-danger" role="alert">
-                                    {{ form.Nome.errors }}
-                              </div>
-                              {%endif%}
+                                  <select class="custom-select" id="SelectOSA1HUB" name="SelectOSA1HUB" required >
+                                       {% for valor in OSA1HUB %}
+                                        {% if valor.tb_so_id == IDOS %}
+                                            <option value="{{valor.tb_so_id}}" selected>{{valor.tb_so_num}}</option>
+                                        {% else %}
+                                            <option value="{{valor.tb_so_id}}">{{valor.tb_so_num}}</option>
+                                        {% endif %}
+                                       {% endfor %}
+                                  </select>
 
-                                    <div class="input-group mb-3" >
-                                  <div class="input-group-prepend" >
-                                    <span style="height:34px" class="input-group-text" id="{{ form.DataInicio.id_for_label }}" >{{form.DataInicio.label_tag}}</span>
-                                  </div>
-                                  <input type="date" name="{{ form.DataInicio.html_name }}" class="form-control" {% if form.DataInicio.value %} value="{{form.DataInicio.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ form.DataInicio.id_for_label }}">
                                 </div>
-                              {%if form.DataInicio.errors %}
-                              <div class="alert alert-danger" role="alert">
-                                    {{ form.DataInicio.errors }}
-                              </div>
-                              {%endif%}
+
+
+
+
+
 
                                  <div class="input-group mb-3" >
                                   <div class="input-group-prepend" >
                                     <span style="height:34px" class="input-group-text" id="{{ form.DataFinalPlanejamento.id_for_label }}" >{{form.DataFinalPlanejamento.label_tag}}</span>
                                   </div>
-                                  <input type="date" name="{{ form.DataFinalPlanejamento.html_name }}" class="form-control" {% if form.DataFinalPlanejamento.value %} value="{{form.DataFinalPlanejamento.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ form.DataFinalPlanejamento.id_for_label }}">
+                                  <input type="date" name="{{ form.DataFinalPlanejamento.html_name }}" class="form-control" {% if form.DataFinalPlanejamento.value %} value="{{form.DataFinalPlanejamento.value|date:'Y-m-d' }}" {%endif%} aria-describedby="{{ form.DataFinalPlanejamento.id_for_label }}" required>
                                 </div>
                               {%if form.DataFinalPlanejamento.errors %}
                               <div class="alert alert-danger" role="alert">

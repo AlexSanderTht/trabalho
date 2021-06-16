@@ -142,6 +142,43 @@ class UsersSerializer(serializers.Serializer):
    Usuario = serializers.CharField()
    Iniciais = serializers.CharField()
 
+class EtapasArquivosAtividadeSerializer(serializers.Serializer):
+   Etapa = serializers.CharField()
+
+
+class StatusAtivFiltradoSerializer(serializers.Serializer):
+   IDAtividade = serializers.IntegerField()
+   Status = serializers.CharField()
+
+class CadastroLoteSerializer(serializers.Serializer):
+   Nlinha = serializers.CharField()
+   Disciplina = serializers.CharField()
+   Status = serializers.CharField()
+   CodDoc = serializers.CharField()
+   Rev = serializers.CharField()
+   QtdDes = serializers.CharField()
+   TagRefe = serializers.CharField()
+   ComentCliente = serializers.CharField()
+   StatusPDMS = serializers.CharField()
+   AreaProjeto = serializers.CharField()
+   DescObs = serializers.CharField()
+   TipoDoc = serializers.CharField()
+   Finalidade = serializers.CharField()
+   DataEstudo = serializers.CharField()
+   RespEstudo = serializers.CharField()
+   DataCalculo = serializers.CharField()
+   RespCalculo = serializers.CharField()
+   DataModelo = serializers.CharField()
+   RespModelo = serializers.CharField()
+   DataDocumento = serializers.CharField()
+   RespDocumento = serializers.CharField()
+   DataVerificacao = serializers.CharField()
+   RespVerificacao = serializers.CharField()
+   DataIntegracao = serializers.CharField()
+   RespIntegracao = serializers.CharField()
+   DataEmissao = serializers.CharField()
+   ResponsavelEmissao = serializers.CharField()
+
 class StatusIntegracaoFiltroSerializer(serializers.Serializer):
    Status = serializers.CharField()
 
@@ -153,6 +190,11 @@ class ItemIntegracaoSerializer(serializers.ModelSerializer):
 class ArquivosSerializer(serializers.ModelSerializer):
     class Meta:
         model = Arquivos
+        fields = "__all__"
+
+class StatusEmissaoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StatusEmissao
         fields = "__all__"
 
 class ArquivosIntegracaoSerializer(serializers.ModelSerializer):
