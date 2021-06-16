@@ -251,9 +251,6 @@
                 dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
                 aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
                 cria_linha(); // Cria uma linha após acrescentar os dados à lista
-                $(`#cell_prev_${prev_crop-1}`).innerHTML = `<div id = "prev2_${prev_crop}" style="overflow: hidden; width: 60vw; height: 15vh">
-                                                                <img id="preview2_${prev_crop-1}" src="${img_path}">
-                                                            </div>`;
                 $(`#preview_${prev_crop-1}`).css({
                     width: aux_coord[0] + 'px',
                     height: aux_coord[1] + 'px',
@@ -291,7 +288,7 @@
                     cell_i.id = `cell_sel_${prev_crop}`;
                     cell_i.innerHTML = `<select id="campos_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${list_atributos}</select>`;
                     cell_i.style.width = '15vw';
-                } else if (i === 1) { // Preview da imagem em questão, TODO alinhar ao centro da célula a imagem ou div abaixo
+                } else if (i === 1) { // Preview da imagem em questão
                     cell_i.id = `cell_prev_${prev_crop}`;
                     cell_i.innerHTML = `<div id = "prev_${prev_crop}" style="overflow: hidden; width: 60vw; height: 15vh" class="img-preview">
                                             <img id="preview_${prev_crop}" src="${img_path}">
@@ -331,7 +328,7 @@
         function nw_crop(preview) {
             'use strict';
 
-            if (parseInt(preview.split('_')[1]) !== 0) { cropper.destroy() }
+            if (prev_crop !== 0) { cropper.destroy() }
 
             Cropper = window.Cropper;
             container = document.querySelector('.img-container');
