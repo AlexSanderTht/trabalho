@@ -243,7 +243,6 @@ lotimo = l_otimo(t, l, do, p, pa, temperatura)
 #     print ('A espessura t satisfaz a condicao de pressao externa', pa)
 # else:
 #     print('A espessura t nao satisfaz a condicao de pressao externa', pa)
-
 # totimo = t_otimo(t, l, do, p, pa)
 # print(totimo)
 # if pa != p:
