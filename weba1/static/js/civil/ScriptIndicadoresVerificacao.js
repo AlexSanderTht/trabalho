@@ -65,15 +65,35 @@ checkbox.addEventListener('change', (event) => {
            document.getElementById("DataTo").setAttribute("disabled", "disabled");
   }
 })
- function ValidarData(element) {
-        var date = Date.parse(element.value.toString());
-        if (isNaN(date))
-            return null
-        else
-            return date
-    }
-function Buscar()
+
+function ValidarData(element)
 {
+    var date = Date.parse(element.value.toString());
+    if (isNaN(date))
+        return null
+    else
+        return date
+}
+function CheckSelections()
+{
+    var Disciplina = $("#Disciplinas option:selected").text();
+    var TipoVerifica = $("#TipoVerifica option:selected").text();
+     $("#ListaAutoVerificacoes").empty();
+    if(Disciplina != "---------" && TipoVerifica != "---------")
+    {
+        PreencherSelectLVES(Disciplina, TipoVerifica);
+    }
+    else
+    {
+      $("#ListaAutoVerificacoes").empty();
+      var o = new Option("---------", "");
+      $(o).html("---------");
+      $("#ListaAutoVerificacoes").append(o);
+    }
+}
+async function Buscar()
+{
+    $("#loaderDetalhes").show();
     var LVE = $("#ListaAutoVerificacoes option:selected").text();
     var OS = $("#SelectOS option:selected").text();
     var TodasASDatas = false;
@@ -91,6 +111,15 @@ function Buscar()
         {
             var HTML = `<div class="alert alert-danger" role="alert">
               Utilize datas válidas!
+            </div>`;
+             $("#error-Data").html(HTML);
+             DatasValidas = false;
+        }
+        else
+        if(dataTo < dataFrom)
+        {
+             var HTML = `<div class="alert alert-danger" role="alert">
+              A data <b>Até</b> deve ser maior que a data <b>De</b>!
             </div>`;
              $("#error-Data").html(HTML);
              DatasValidas = false;
@@ -132,25 +161,250 @@ function Buscar()
 
     if(DatasValidas && LVE != "---------" && OS != "---------")
     {
-        alert("Validações OK!")
+        var Filtrar = !TodasASDatas;
+        var IDOS = $("#SelectOS option:selected").val();
+        var IDLVE = $("#ListaAutoVerificacoes option:selected").val();
+        var Usuario = $("#SelectUsuario option:selected").val();
+        var Dados = await PegarInfo(IDOS, IDLVE, Usuario, Filtrar, document.getElementById('DataFrom').value, document.getElementById('DataTo').value);
+        console.log(Dados)
+        CriarTabelas(Dados, Usuario);
+
     }
+    $("#loaderDetalhes").hide();
 }
-function CheckSelections()
+function CriarTabelas(ItemsLVE, Usuario)
 {
-    var Disciplina = $("#Disciplinas option:selected").text();
-    var TipoVerifica = $("#TipoVerifica option:selected").text();
-     $("#ListaAutoVerificacoes").empty();
-    if(Disciplina != "---------" && TipoVerifica != "---------")
+    $("#ResultadoPesquisa").html("")
+    var Selecoes = [];
+    var ItemsSelecionados = [];
+    for(var i = 0; i < ItemsLVE.length; i++)
     {
-        PreencherSelectLVES(Disciplina, TipoVerifica);
+         if(!Selecoes.includes(ItemsLVE[i].Selecao))
+        {
+            Selecoes.push(ItemsLVE[i].Selecao);
+        }
+         ItemsSelecionados.push( ItemsLVE[i]);
+
     }
-    else
+
+
+
+      var HTMLLista= "";
+    for(var i = 0; i < Selecoes.length; i++)
     {
-      $("#ListaAutoVerificacoes").empty();
-      var o = new Option("---------", "");
-      $(o).html("---------");
-      $("#ListaAutoVerificacoes").append(o);
+        jQuery('<div/>', {
+            id: 'Selecoes'+i,
+            "class": 'row',
+            "style": "margin-left:0px; margin-right:0px; margin-top: 25px; margin-bottom: 25px"
+        }).appendTo('#ResultadoPesquisa');
+
+        jQuery('<div/>', {
+            id: 'ColDiv'+i,
+            "class": 'col-sm LVESelect'
+        }).appendTo('#Selecoes'+i);
+
+        jQuery('<p class="alert"><strong>'+Selecoes[i]+"</strong></p>", {
+            id: 'ColP'+i,
+            "style": 'margin: auto;'
+        }).appendTo('#ColDiv'+i);
+
+        var Grupos = [];
+
+        for(var j = 0; j < ItemsSelecionados.length; j++)
+        {
+            if(ItemsSelecionados[j].Selecao == Selecoes[i] && !Grupos.includes(ItemsSelecionados[j].Grupo))
+            {
+                Grupos.push(ItemsSelecionados[j].Grupo);
+            }
+        }
+
+        Grupos.sort();
+
+         for(var j = 0; j < Grupos.length; j++){
+                       jQuery('<div/>', {
+                        id: 'Grupos'+i+j,
+                        "class": 'row',
+                        }).appendTo('#ColDiv'+i);
+
+                        jQuery('<div/>', {
+                            id: 'ColDivGRP'+i+j,
+                            "class": 'col-8 col-sm LVEOpcao'
+                        }).appendTo('#Grupos'+i+j);
+
+                        jQuery('<p class="alert" style="margin-bottom: 0px !important"><strong>'+Grupos[j]+"</strong></p>", {
+                            id: 'ColP'+i+j,
+                            "style": 'margin: auto;'
+                        }).appendTo('#ColDivGRP'+i+j);
+
+
+
+
+                var DivAtual = "";
+                var QtdElementos = 0;
+                 for(var k = 0; k < ItemsSelecionados.length; k++){
+                   if(ItemsSelecionados[k].Grupo == Grupos[j] && ItemsSelecionados[k].Selecao == Selecoes[i])
+                   {
+                        if(QtdElementos == 0)
+                        {
+                           jQuery('<div/>', {
+                            id: 'LVEVerif'+i+j+k,
+                            "class": 'row',
+                            }).appendTo('#ColDivGRP'+i+j);
+                            DivAtual = '#LVEVerif'+i+j+k;
+
+                        }
+                       if(QtdElementos == 3)
+                       {
+                            QtdElementos = 0;
+                       }
+                       else
+                       {
+                             QtdElementos++;
+                       }
+
+
+                        jQuery('<div/>', {
+                            id: 'ColDivLVEVerif'+i+j+k,
+                            "class": 'col LVEItemSemDiv',
+                            "style": 'height: 250px;'
+                        }).appendTo(DivAtual);
+
+
+
+
+                        var el = jQuery(`<div style="display: table-cell; vertical-align: middle;">
+                        <p class="" >${ItemsSelecionados[k].Nome}</p>
+                        <div class="TextoHiddenGrafico">${ItemsSelecionados[k].QuantidadeErrosTodos};${ItemsSelecionados[k].QuantidadeErrosUser};${ItemsSelecionados[k].QuantidadeTotalTodos};${ItemsSelecionados[k].QuantidadeTotalUser};Chart-${i}-${j}-${k}</div>
+                        <canvas id="Chart-${i}-${j}-${k}" width="250" height="150" ></canvas>
+                        </div>`, {
+                            id: 'ColPDivLveVerif'+i+j+k,
+
+                        }).appendTo('#ColDivLVEVerif'+i+j+k);
+
+                     }
+                 }
+
+         }
     }
+    CriarGraficos(Usuario);
+}
+function CriarGraficos(Usuario)
+{
+    var TodosItens = $(".TextoHiddenGrafico").map(function() {
+        return this;
+    }).get();
+    for(var i = 0; i < TodosItens.length; i++)
+    {
+         var Elemento = TodosItens[i];
+         var Dados = Elemento.innerHTML.split(';')
+         var QuantidadeErrosTodos = Dados[0];
+         var QuantidadeErrosUser = Dados[1];
+         var QuantidadeTotalTodos = Dados[2];
+         var QuantidadeTotalUser = Dados[3];
+         var IDCanvas = Dados[4];
+        if(Usuario == "Todos")
+        {
+            var corTodos = "";
+            var Divisor = Math.round10(parseFloat(QuantidadeErrosTodos/QuantidadeTotalTodos),-1);
+
+            if(Divisor < 0.25) corTodos = "#01ff10";
+            else if(Divisor < 0.50) corTodos = "#01f7ff";
+            else if(Divisor < 0.75) corTodos = "#ffa601";
+            else corTodos = "#ff0101";
+            var ctx = document.getElementById(IDCanvas).getContext('2d');
+                 data = {
+                  labels: ["Erros(Todos)"],
+                  datasets: [
+                 {
+                      label: 'Erros Por Item',
+                      data: [Divisor],
+                       borderColor: [ corTodos ],
+                       backgroundColor: [ corTodos+"66"],
+                        borderWidth: 3
+                    }
+                  ]
+                };
+
+                 var DataChart = new Chart(ctx, {
+                              type: 'bar',
+                              data: data,
+                              options: {
+                              responsive: false,
+                              maintainAspectRatio: false,
+                                plugins: {
+                                  legend: {
+                                    position: 'top',
+                                    display: false,
+                                  },
+
+                                }
+                              },
+                            });
+
+        }
+        else
+        {
+
+            var Divisor = Math.round10(parseFloat(QuantidadeErrosTodos/QuantidadeTotalTodos),-1);
+            var DivisorUsuario = Math.round10(parseFloat(QuantidadeErrosUser/QuantidadeTotalUser),-1);
+
+            var corTodos = "";
+            if(Divisor < 0.25) corTodos = "#01ff10";
+            else if(Divisor < 0.50) corTodos = "#01f7ff";
+            else if(Divisor < 0.75) corTodos = "#ffa601";
+            else corTodos = "#ff0101";
+
+             var corUsuario = "";
+            if(DivisorUsuario < 0.25) corUsuario = "#01ff10";
+            else if(DivisorUsuario < 0.50) corUsuario = "#01f7ff";
+            else if(DivisorUsuario < 0.75) corUsuario = "#ffa601";
+            else corUsuario = "#ff0101";
+
+            var ctx = document.getElementById(IDCanvas).getContext('2d');
+                 data = {
+                  labels: ["Erros(Usuario)", "Erros(Todos)"],
+                  datasets: [
+                 {
+                      label:'Erros por Item',
+                      data: [DivisorUsuario, Divisor],
+                       borderColor: [ corUsuario, corTodos ],
+                       backgroundColor: [corUsuario+"66", corTodos+"66"],
+                        borderWidth: 3
+                    }
+                  ]
+                };
+
+                 var DataChart = new Chart(ctx, {
+                              type: 'bar',
+                              data: data,
+                              options: {
+                               responsive: false,
+                                plugins: {
+                                  legend: {
+                                    position: 'top',
+                                    display: false,
+                                  },
+
+                                }
+                              },
+                            });
+        }
+         Elemento.innerHTML = "";
+         Elemento.classList.remove("TextoHiddenGrafico");
+    }
+
+
+}
+async function PegarInfo(IDOS, IDLVE, Usuario, Filtrar, dataDe, dataAte){
+
+    let request;
+      request = await $.ajax({
+      url: "/app/civil/RetornaDadosNota/",
+      method: "GET",
+      data: { "IDOS" : IDOS, "IDLVE": IDLVE, "Usuario": Usuario, "Filtrar": Filtrar, "DataDe": dataDe, "DataAte": dataAte }
+    });
+
+   return request;
 }
 async function PegarUsuarios(){
 

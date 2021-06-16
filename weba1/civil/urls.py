@@ -119,6 +119,7 @@ urlpatterns = [
     path('RelatoriosProgresso/', RelatoriosProgressoView.as_view(), name='RelatoriosProgresso'),
     path('NotasAtividades/', NotasAtividades.as_view(), name='NotasAtividades'),
     path('IndicadoresVerificacao/', IndicadoresVerificacaoView.as_view(), name='IndicadoresVerificacao'),
+    path('IndicadoresVerificacaoPessoal/', IndicadoresVerificacaoPessoalView.as_view(), name='IndicadoresVerificacaoPessoalView'),
     path('RetornarUsuariosDaOS/<IDOS>/', RetornarUsuariosDaOS.as_view(), name='RetornarUsuariosDaOS'),
     path('RetornaDadosCadastroLote/<ID>/', RetornaDadosCadastroLote.as_view(), name='RetornaDadosCadastroLote'),
     path('Download/<base>/<id>/<etapa>/<arquivo>/', DownloadArquivosAtividades.as_view(), name='Download'),
@@ -133,6 +134,8 @@ urlpatterns = [
     path('RetornarStatusTodasAtividadesOS/<IDOS>/', RetornarStatusTodasAtividadesOS.as_view(), name='RetornarStatusTodasAtividadesOS'),
     path('RetornaEtapasArquivos/<IDAtividade>/', RetornaEtapasArquivos.as_view(), name='RetornaEtapasArquivos'),
     path('Emissao/<IDAtividade>/', EmissaoView.as_view(), name='Emissao'),
+    path('RetornaDadosNota/', RetornaDadosNota.as_view(), name='RetornaDadosNota'),
+
 
     path('', include(route.urls)),
 ]

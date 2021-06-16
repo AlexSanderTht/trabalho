@@ -820,3 +820,83 @@ class RetornaDadosCadastroLote(generics.ListAPIView):
             Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
 
         return Dados
+
+
+class RetornaDadosNota(generics.ListAPIView):
+    serializer_class = IndicadorLVESerializer
+    def get_queryset(self):
+        IDOS = self.request.query_params.get('IDOS')
+        IDLVE = self.request.query_params.get('IDLVE')
+        UsuarioA1 = self.request.query_params.get('Usuario')
+        Filtrar = self.request.query_params.get('Filtrar')
+        DataDe = self.request.query_params.get('DataDe')
+        DataAte = self.request.query_params.get('DataAte')
+        if(IDOS != "Todas"):
+            OS = OrdemServico.objects.filter(id=IDOS).first()
+        if(Filtrar == "true"):
+            DetalhesLVE = DetalhesPreenchimento.objects.filter(LVEVerificacao=IDLVE, DataCadastro__gte=DataDe, DataCadastro__lte= DataAte)
+        else:
+            DetalhesLVE = DetalhesPreenchimento.objects.filter(LVEVerificacao=IDLVE)
+
+        DetalhesFiltrados = []
+        DetalhesFiltradosTodos = []
+
+        for x in DetalhesLVE:
+            if(IDOS=="Todas" or x.Atividade.OS == OS):#Preenche a tabela de todos e só do usuário ao  mesmo tempo
+                DetalhesFiltradosTodos.append(x)
+                if (UsuarioA1 != "Todos"):
+                    if (x.Verificacao.Modelo):
+                           if(x.Verificacao.Modelo.Responsavel == UsuarioA1):
+                               DetalhesFiltrados.append(x)
+                    if (x.Verificacao.Documento):
+                           if (x.Verificacao.Documento.Responsavel == UsuarioA1):
+                               DetalhesFiltrados.append(x)
+
+        Dados = []
+        for x in DetalhesFiltrados:
+            Preenchimentos = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=x)
+            for preen in Preenchimentos:
+                Achou = False;
+                for Dt in Dados:
+                    if(Dt["Nome"]==preen.Nome and Dt["Grupo"]==preen.Grupo and Dt["Selecao"]==preen.Selecao):
+                        Achou = True
+                        if (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                            Dt["QuantidadeTotalUser"] +=1;
+                        if(preen.ValorVerificacao == 'Х'):
+                            Dt["QuantidadeErrosUser"] += 1;
+                        break
+                if(Achou == False):
+                    if (preen.ValorVerificacao == 'Х'):
+                        Dados.append({"Nome": preen.Nome,"Grupo": preen.Grupo,"Selecao":preen.Selecao, "QuantidadeErrosUser":1, "QuantidadeTotalUser":1, "QuantidadeTotalTodos":0, "QuantidadeErrosTodos": 0 })
+                    elif (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao, "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 1, "QuantidadeTotalTodos":0, "QuantidadeErrosTodos": 0})
+                    else:
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao, "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos":0, "QuantidadeErrosTodos": 0})
+
+        for x in DetalhesFiltradosTodos:
+            Preenchimentos = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=x)
+            for preen in Preenchimentos:
+                Achou = False;
+                for Dt in Dados:
+                    if(Dt["Nome"]==preen.Nome and Dt["Grupo"]==preen.Grupo and Dt["Selecao"]==preen.Selecao):
+                        Achou = True
+                        if (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                            Dt["QuantidadeTotalTodos"] +=1;
+                        if(preen.ValorVerificacao == 'Х'):
+                            Dt["QuantidadeErrosTodos"] += 1;
+                        break
+                if (Achou == False):
+                    if (preen.ValorVerificacao == 'Х'):
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao,
+                                      "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos": 1,
+                                      "QuantidadeErrosTodos": 1})
+                    elif (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao,
+                                      "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos": 1,
+                                      "QuantidadeErrosTodos": 0})
+                    else:
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao,
+                                      "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos": 0,
+                                      "QuantidadeErrosTodos": 0})
+
+        return Dados

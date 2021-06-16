@@ -1586,6 +1586,18 @@ class IndicadoresVerificacaoView(View):
         context["UsuariosList"] =  UsuariosRet
         return render(requests, 'civil/Relatorios/IndicadoresVerificacao.html', context)
 
+class IndicadoresVerificacaoPessoalView(View):
+    @verify_user(tool='A1CIVAtividades')
+    def get(self, requests):
+        context = requests.session['user_info']
+        NotasAtivFrm = NotasAtividadesForm()
+        context["NotasAtividadesForm"] = NotasAtivFrm
+        form = AutoVerificacaoForm()
+        context["form"] = form
+        UsuariosRet = [{"User": context["username"], "Nome": context["name"]}]
+        context["UsuariosList"] = UsuariosRet
+        return render(requests, 'civil/Relatorios/IndicadoresVerificacao.html', context)
+
 class DownloadReport(View):
     def get(self, request, NomeArquivo):
         Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"
