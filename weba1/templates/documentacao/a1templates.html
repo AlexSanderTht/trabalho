@@ -124,15 +124,14 @@
     <center><h1 class="display-4" style="font-size: 28px"><b>A1 Templates</b></h1></center>
     <br>
 
-    <div class="container testimonial-group"
-         style="max-width: 87vw; width: max-content; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: hidden">
+    <div class="container testimonial-group" style="max-width: 87vw; width: max-content; height: 70vh; alignment: center; margin-left: 2px; margin-right: 10px; overflow: hidden">
         <div id="image-gallery" class="img-container">
             <img id="cropbox1" src="{{ image }}">
         </div>
     </div>
-    <br>
-    <div class="row" style="child-align: middle">
-        <div class="btn-group" style="padding-left: 37vw">
+
+    <div class="row" style="horiz-align: center">
+        <div class="btn-group">
             <button type="button" class="btn btn-primary" title="Move Left" onclick="cropper.move(30,0)">
                 <span class="docs-tooltip" data-toggle="tooltip" title="Mover para esquerda">
                   <span class="fa fa-arrow-left"></span>
@@ -155,11 +154,13 @@
             </button>
         </div>
     </div>
+
     <br>
     <table id="crop_table" class="table" data-toggle="table" data-mobile-responsive="true" data-pagination="true" data-height="460"></table>
     <br>
     <center>
-        <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning rounded-pill shadow-sm" onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button>
+        <button type="button" style="background-color:#ffbe47;" class="subscribe btn btn-warning rounded-pill shadow-sm"
+                onclick="document.getElementById('agua-modal').style.display='block'">Finalizar Cadastro</button>
     </center>
     <br>
     <div id="agua"><!-- agua -->
@@ -241,13 +242,23 @@
                     cria_linha(); // Cria uma linha após acrescentar os dados à lista
                     nw_crop(`prev_${prev_crop}`);  // Cria crop
                 }
-
             } else { // Incrementa e cria mais uma linha
                 prev_crop += 1;
                 dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
+                let aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
                 cria_linha(); // Cria uma linha após acrescentar os dados à lista
                 nw_crop(`prev_${prev_crop}`);  // Cria crop
-
+                console.log(aux_coord);
+                console.log(`#preview_${prev_crop-1}`);
+                $(`#cell_prev_${prev_crop-1}`).innerHTML = `<div id="prev_${prev_crop-1}" style="overflow: hidden; width: 600px; height: 150px" class="figure-img">
+                                                                <img id="preview_${prev_crop-1}" src="${img_path}">
+                                                            </div>`;
+                $(`#preview_${prev_crop-1}`).css({
+                    width: aux_coord[0] + 'px',
+                    height: aux_coord[1] + 'px',
+                    marginLeft: '-' + aux_coord[2] + 'px',
+                    marginTop: '-' + aux_coord[3] + 'px'
+                })
             }
         }
 
@@ -324,10 +335,10 @@
                 preview: document.getElementById(preview),
                 crop: function (e) {
                     var data = e.detail;
-                    dataX = Math.round(data.x, 0);
-                    dataY = Math.round(data.y, 0);
-                    dataHeight = Math.round(data.height, 0);
-                    dataWidth = Math.round(data.width, 0);
+                    dataX = parseInt(data.x);
+                    dataY = parseInt(data.y);
+                    dataHeight = parseInt(data.height);
+                    dataWidth = parseInt(data.width);
                     coords = [dataX, dataY, dataX + dataWidth, dataY + dataHeight];
                 }
             };
