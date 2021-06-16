@@ -29,7 +29,7 @@ label.btn {
 .img-container {
   max-height: 70vh;
   min-height: 65vh;
-  min-width: 82vw;
+  min-width: 86vw;
 }
 
 @media (min-width: 82vw) {
