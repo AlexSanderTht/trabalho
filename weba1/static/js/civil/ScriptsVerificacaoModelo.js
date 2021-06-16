@@ -683,29 +683,7 @@ async function PreencherTiposLVEAs(){
 
    return request;
  }
-function PreencherTiposLVE(Disciplina, TipoVerifica){
 
-    var DataReturn = [];
-    var request = $.ajax({
-      url: "/app/civil/RetornarLVEVerificacao/",
-      method: "GET",
-      data: {Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Modelo'  }
-    });
-
-    request.done(function( dt ) {
-              dt.forEach((Sist) => {
-                        TiposLVE.push(Sist);
-                     })
-                                              PreencherSelectLVES();
-                        PreencherSelectVerificacoes();
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
-}
 
 
 function RetornaLVECorreta(idLVE)

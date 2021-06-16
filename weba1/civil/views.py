@@ -1294,6 +1294,37 @@ class PreenchimentoLVEView(View):
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
                 return HttpResponse(json.dumps(response_data), content_type="application/json")
+            elif (requests.POST.get('Copiar')):
+                IDLveCopiar = requests.POST.get('IDLveAtual')
+
+                DetPreeCopiar = DetalhesPreenchimento.objects.get(id=IDLveCopiar)
+
+                DetalhesPreenchimentoCadastar = DetalhesPreenchimento()
+                DetalhesPreenchimentoCadastar.DataCadastro = date.today()
+                DetalhesPreenchimentoCadastar.LVEVerificacao = DetPreeCopiar.LVEVerificacao
+                DetalhesPreenchimentoCadastar.Status = StatusVerificacao.objects.filter(NomeStatus="Não Iniciada")[0]
+                DetalhesPreenchimentoCadastar.Verificacao = DetPreeCopiar.Verificacao
+                DetalhesPreenchimentoCadastar.Atividade = DetPreeCopiar.Atividade
+                DetalhesPreenchimentoCadastar.save()
+
+                ItensLVE = ItemLVEVerificacao.objects.filter(LVEVerificacao=DetPreeCopiar.LVEVerificacao)
+                for ItemLVE in ItensLVE:
+                    PreenchimentoLVENv = PreenchimentoLVE()
+                    PreenchimentoLVENv.Grupo = ItemLVE.Grupo
+                    PreenchimentoLVENv.Nome = ItemLVE.Nome
+                    PreenchimentoLVENv.PesoItem = ItemLVE.PesoItem
+                    PreenchimentoLVENv.Selecao = ItemLVE.Selecao
+                    PreenchimentoLVENv.LVEVerificacao = DetPreeCopiar.LVEVerificacao
+                    PreenchimentoLVENv.Verificacao = DetPreeCopiar.Verificacao
+                    PreenchimentoLVENv.DetalhesPreenchimento = DetalhesPreenchimentoCadastar
+                    ItemLveAntiga = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=DetPreeCopiar, Grupo=ItemLVE.Grupo, Nome = ItemLVE.Nome,Selecao = ItemLVE.Selecao).first()
+                    if(ItemLveAntiga.ValorVerificacaoCorrecao == "Х"):
+                        PreenchimentoLVENv.ValorVerificacao = "Х"
+                    PreenchimentoLVENv.save()
+
+                response_data = {}
+                response_data['result'] = 'Create post successful!'
+                return HttpResponse(json.dumps(response_data), content_type="application/json")
             elif (requests.POST.get('SalvarUnitario')):
                 IDPreenchimentoLVE = requests.POST.get('IDPreenchimentoLVE')
                 Funcao = requests.POST.get('Funcao')

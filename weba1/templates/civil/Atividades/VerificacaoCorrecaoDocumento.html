@@ -54,7 +54,18 @@
       font-size: 16px;
       cursor: pointer;
     }
+.container {
+  position: relative;
+}
 
+.center {
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -ms-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
     </style>
 {% load poll_extras %}
 {% verify_tool as user_info %}
@@ -167,6 +178,13 @@
 
 
         <div class="tab-pane fade" id="nav-verificacao" role="tabpanel" aria-labelledby="nav-verificacao-tab">
+              <div class="container" style="height:0px" id="ConHeight">
+                 <div class="center">
+                        <button type="button" id="CriarNvVerifErr" class="subscribe btn btn-warning rounded-pill shadow-sm"
+                                        onclick="CriarNovaVerificacaoCopia()" style="margin-top: 10px; margin-bottom: 25px; display: none">Criar Nova Verificação Com Erros Não Corrigidos
+                                </button>
+                     </div>
+                </div>
 <div class="input-group mb-3">
                 <div class="input-group-prepend">
                     <label class="input-group-text" for="SelectDetalhesPreenchimento">Selecione uma Verificação:</label>
