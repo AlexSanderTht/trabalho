@@ -99,6 +99,7 @@ async function SelectOSChanged()
              }
 
         }
+
         for(var j = 0; j < Atividades.length; j++)
         {
             if(Atividades[j].id == AtividadesCadastradas[i])

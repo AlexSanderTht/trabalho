@@ -999,6 +999,7 @@ var Data = $("#DataVlrForm").val();
         if(CheckAlteracaoStatusEtapa == true)
         {
 
+
             document.getElementById("loaderStatus").style.display = "block";
             var IDPree =  $("#SelectDetalhesPreenchimento").val();
             var StatusNovo = $("#Status").val();
