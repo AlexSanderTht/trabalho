@@ -110,15 +110,16 @@ WSGI_APPLICATION = 'weba1.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_django_ctrl',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,
         'PORT': '3306',
+        'CONN_MAX_AGE': 3600,
     },
     'a1flx_db': {  # Redefinir nome do banco
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1flx',
         'USER': user_hub,
         'PASSWORD': password_hub,
@@ -126,7 +127,7 @@ DATABASES = {
         'PORT': '3306',
     },
     'a1civ_db': {  # Redefinir nome do banco
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1civ',
         'USER': user_hub,
         'PASSWORD': password_hub,
@@ -134,7 +135,7 @@ DATABASES = {
         'PORT': '3306',
     },
     'a1hub_db': {
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1hub',
         'USER': user_hub,
         'PASSWORD': password_hub,
@@ -142,7 +143,7 @@ DATABASES = {
         'PORT': '3306'
     },
     'a1pro_db': {
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1pro',
         'USER': user_hub,
         'PASSWORD': password_hub,
@@ -150,7 +151,7 @@ DATABASES = {
         'PORT': '3306'
     },
     'intranet_db': {
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_intranet',
         'USER': user_intra,
         'PASSWORD': password_intra,
@@ -246,7 +247,7 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
         'args': (('robodoc', 'A1 teste', 'sea'), True),
-        'kwargs': {'tipo_item': 30024},
+        'kwargs': {'tipo_item': 30024, 'ambiente': 30020},  # Corrige apenas documentos da A1 engenharia/Eng
         'options': {'time_limit': 960, 'expires': 960}
     },
     'update-history': {

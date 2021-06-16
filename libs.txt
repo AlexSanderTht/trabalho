@@ -26,4 +26,5 @@ pip install pyodbc==4.0.30
 pip install mysqlclient==2.0.1
 pip install djangorestframework==3.12.4
 pip install django-cors-headers==3.7.0
+pip install mysql_server_has_gone_away==2.0.0
 pip install natsort==7.1.1

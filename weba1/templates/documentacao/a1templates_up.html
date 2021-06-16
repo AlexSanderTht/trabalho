@@ -1,4 +1,5 @@
 {% extends '../base.html' %}
+{% load poll_extras %}
 {% load static %}
 <!DOCTYPE html>
 <html>
@@ -153,7 +154,6 @@
 
         let err = "{{ err|safe }}";
         if (err != '0'){
-            console.log(err);
             document.getElementById('nome').style.borderColor = 'red';
             document.getElementById('nome').style.borderStyle = 'solid';
             document.createElement(`<div class="alert alert-warning alert-dismissible fade show" role="alert">
@@ -166,10 +166,6 @@
             document.getElementById('nome').style.borderColor = '#ced4da';
             document.getElementById('nome').style.borderStyle = 'solid';
         }
-
-        $(document).ready(function(){
-            $('.sortable').sortable();
-        });
 
         let previewTemplate = '' +
             '          <div class="preview">\n' +
@@ -206,7 +202,6 @@
             '        </div>\n' +
             '    ';
 
-
         let message =` <center><img src="{% static 'icone.png' %}" style="margin-top: 30px; margin-left: 0">`+
                        `<br><center>Arraste a pasta com os arquivos aqui ou  </center>`+
                       ` <img src="{% static 'pp.png' %}" style="margin-top: 30px; margin-left: 0"><center>`
@@ -225,6 +220,7 @@
                 });
 
                 this.on("success", function (event, data) {
+                    alert(`Upload realizado com sucesso! ${Object.keys(data)}`);
                     window.location.href = '/app/documentacao/templates/';
                 });
 
@@ -244,13 +240,13 @@
         });
 
         function env_template(button){
-            console.log('Enviou');
+
             myDropzone.on("sending", function (file, xhr, formData) {
             formData.append('projetos', document.getElementsByName('projetos')[0].value);
             formData.append('tipo', document.getElementsByName('tipo')[0].value);
             formData.append('os', document.getElementsByName('os')[0].value);
             formData.append('disc', document.getElementsByName('disc')[0].value);
-            formData.append('nome', document.getElementsByName('nome')[0].value);
+            formData.append('nome', document.getElementsByName('nome')[0].value.replace(/\s/g, ''));
             formData.append('button', button);});
             myDropzone.processQueue();
         }
