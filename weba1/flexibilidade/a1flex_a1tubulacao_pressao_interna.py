@@ -30,8 +30,10 @@ class Espessura:
         self.norma_flange = norma_flange.strip()
         self.classe_pressao_entrada = classe_pressao
         self.material = material
-        self.nps1 = nps1.strip()
-        self.nps2 = nps2.strip()
+        self.nps1_entrada = nps1.strip()
+        self.nps1_convertido = 0
+        self.nps2_entrada = nps2.strip()
+        self.nps2_convertido = 0
         self.sch_entrada = sch.strip()
         self.temperatura = temperatura
         self.pressao = pressao
@@ -100,8 +102,9 @@ class Espessura:
 
         return lista_materiais_tub, lista_materiais_flange, obs_flanges
 
-    def lista_nps(self):
+    def lista_nps(self, verificacao_sch=False):
         # Método que cria a lista de nps que deve ser apresentada no front-end.
+        # Foi escolhido para puxar os dados da tabela tb_b36_10 pois essa tem um maior conjunto de diâmetros.
         conn = self.conexao_banco()
         try:
             with conn.cursor() as cursor:
@@ -135,10 +138,15 @@ class Espessura:
                     n += 1
 
                 lista_nps = [str(n) for n in lista]
+
+                if verificacao_sch:
+                    # retorna a lista com os valores dos diâmetros como float
+                    return [n[0] for n in dados]
+
                 return lista_nps
 
-        except ValueError as erro:
-            return erro
+        except ValueError as error:
+            return error
         finally:
             conn.close()
 
@@ -231,7 +239,7 @@ class Espessura:
                     # Se o usuário informou o SCH puxa-se os dados para o cálculo com o SCH informado.
                     # Carrega os dados dimensionais da tubulação - ASME B36.10M ou ASME B36.19M
                     if self.norma_dimensional == 'ASME B36.10':
-                        sql2 = 'SELECT * FROM db_espessura.tb_b36_10 where tb_b36_10_sch = ? and tb_b36_10_nps between %s and %s' % (self.nps1, self.nps2)
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_10 where tb_b36_10_sch = ? and tb_b36_10_nps between %s and %s' % (self.nps1_convertido, self.nps2_convertido)
                         cursor.execute(sql2, self.sch_escolhido)
                         dados_tubulacao_dimensional = cursor.fetchall()
 
@@ -239,7 +247,7 @@ class Espessura:
                             raise Exception('Dados dimensionais para o tubo não encontrados no banco de dados. Por favor revise a faixa de diâmetros ou o SCH.')
 
                     else:
-                        sql2 = 'SELECT * FROM db_espessura.tb_b36_19 where tb_b36_19_sch = ? and tb_b36_19_nps between %s and %s' % (self.nps1, self.nps2)
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_19 where tb_b36_19_sch = ? and tb_b36_19_nps between %s and %s' % (self.nps1_convertido, self.nps2_convertido)
                         cursor.execute(sql2, self.sch_escolhido)
                         dados_tubulacao_dimensional = cursor.fetchall()
 
@@ -256,7 +264,7 @@ class Espessura:
                         # Carrega todos os SCHs (ASME B36.10) disponíveis no banco de dados para a faixa de diâmetro
                         # informada.
                         # Criará um dicionário tendo os SCHs como chaves.
-                        sql2 = 'SELECT * FROM db_espessura.tb_b36_10 where tb_b36_10_nps between %s and %s' % (self.nps1, self.nps2)
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_10 where tb_b36_10_nps between %s and %s' % (self.nps1_convertido, self.nps2_convertido)
                         cursor.execute(sql2)
                         dados = cursor.fetchall()
 
@@ -275,7 +283,7 @@ class Espessura:
                         # Carrega todas os SCHs (ASME B36.19) disponíveis no banco de dados para a faixa de diâmetro
                         # informada.
                         # Variáveis que serão usadas para separar os dados por SCH.
-                        sql2 = 'SELECT * FROM db_espessura.tb_b36_19 where tb_b36_19_nps between %s and %s' % (self.nps1, self.nps2)
+                        sql2 = 'SELECT * FROM db_espessura.tb_b36_19 where tb_b36_19_nps between %s and %s' % (self.nps1_convertido, self.nps2_convertido)
                         cursor.execute(sql2)
                         dados = cursor.fetchall()
 
@@ -452,14 +460,14 @@ class Espessura:
             '3 1/2': 3.5,
         }
 
-        if nps.get(self.nps1):
-            self.nps1 = nps[self.nps1]
+        if nps.get(self.nps1_entrada):
+            self.nps1_convertido = nps[self.nps1_entrada]
         else:
-            self.nps1 = float(self.nps1)
-        if nps.get(self.nps2):
-            self.nps2 = nps[self.nps2]
+            self.nps1_convertido = float(self.nps1_entrada)
+        if nps.get(self.nps2_entrada):
+            self.nps2_convertido = nps[self.nps2_entrada]
         else:
-            self.nps2 = float(self.nps2)
+            self.nps2_convertido = float(self.nps2_entrada)
 
     def interpolacao_dados_tubo(self, dados_tub, dados_tub_dim, dados_coef_w, dados_coef_y, faixa_aplicacao=False):
         # Método que faz a interpolação dos dados usando a temperatura como referência.
@@ -517,6 +525,56 @@ class Espessura:
 
         return tensao_adm, coeficiente_w, coeficientes_y
 
+    def verificacao_sch_faixa_diametro(self, dados_tub_dim):
+        # Método para verificar se o SCH escolhido ou qual dos SCHs atende(m) a toda a faixa de diâmetro informada.
+
+        lista = self.lista_nps(verificacao_sch=True)
+        faixa_nps = lista[lista.index(self.nps1_convertido):lista.index(self.nps2_convertido) + 1]
+        # criação de uma lista com todos os diâmetros da faixa de diâmetros escolhida pelo usuário.
+
+        if self.sch_entrada != 'Sugestão da ferramenta':
+            # Verifica se o SCH informado pelo usuário cobre toda a faixa de diâmetro.
+            n = 0
+            d_faltantes = []
+            nps_banco = [d[0] for d in dados_tub_dim]
+
+            for d in faixa_nps:
+                if d in nps_banco:
+                    n += 1
+                    # Conta quantos diâmetros dos dados retirados do banco de dados para o SCH escolhido também tem na
+                    # faixa de nps. No final se o número divergir significa que o SCH não cobre a faixa de diâmetro
+                    # escolhida pelo usuário.
+                else:
+                    d_faltantes += [d]
+
+            if n == len(faixa_nps):
+                return
+            else:
+                raise Exception(f'O SCH {self.sch_escolhido} não atende a toda a faixa de diâmetro de {self.nps1_entrada}" '
+                                f'a {self.nps2_entrada}". '
+                                f'A norma {self.norma_dimensional} não cobre o(s) diâmetro(s) {d_faltantes}.')
+
+        else:
+            # Verifica quais SCHs do banco de dados cobrem toda a faixa de diâmetro.
+            sch_cobre = []
+            sch_n_cobre = []
+            for sch in dados_tub_dim:
+                n = 0
+                nps_banco = [d[0] for d in dados_tub_dim[sch]]
+                for d in faixa_nps:
+                    if d in nps_banco:
+                        n += 1
+
+                if n == len(faixa_nps):
+                    sch_cobre.append(sch)
+                else:
+                    sch_n_cobre.append(sch)
+
+            if sch_cobre:
+                return sch_cobre
+            else:
+                raise Exception(f'Nenhum dos SCHs disponíveis no banco de dados cobrem a faixa de diâmetro de {self.nps1_entrada} a {self.nps2_entrada}')
+
     def espessura_reduzida(self, spec, dados_tub, faixa_aplicacao=False):
         if self.sch_entrada != 'Sugestão da ferramenta' or faixa_aplicacao:
             if spec == 'A358':
@@ -548,6 +606,7 @@ class Espessura:
     def calcula_pmta_tubo(self):
 
         self.sch_escolhido = self.sch_entrada if self.sch_entrada != 'Sugestão da ferramenta' else 0
+
         self.converte_nps()
         conn = self.conexao_banco()
         dados_tub, dados_tub_dimen, coeficiente_e, dados_coef_w, dados_coef_y = self.carrega_dados_tubo(conn)
@@ -555,12 +614,15 @@ class Espessura:
         tensao_adm, coeficiente_w, coeficientes_y = self.interpolacao_dados_tubo(dados_tub, dados_tub_dimen, dados_coef_w, dados_coef_y)
 
         if self.sch_entrada != 'Sugestão da ferramenta':
+
+            self.verificacao_sch_faixa_diametro(dados_tub_dimen)
+
             pmtas = [self.calc_pmta(tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[s][3], dados_tub_dimen[s][4], coeficientes_y[s]) for s in range(len(dados_tub_dimen))]
             self.pmta_tubo = round(min(pmtas), 2)  # recebe o menor valor das PMTAs calculadas
             if self.pmta_tubo == 0:
                 raise Exception(
                     f'A configuração do tubo de {self.material["material"]} - {self.material["fabricacao"]}, '
-                    f'com faixa de diâmetro entre {self.nps1}" e {self.nps2}" nas condições informadas tem t ≥ D/6 ou '
+                    f'com faixa de diâmetro entre {self.nps1_entrada}" e {self.nps2_entrada}" nas condições informadas tem t ≥ D/6 ou '
                     f'P/SE > 0,385. Quando uma dessas relações não é atendida a equação 3a da norma B31.3 não pode '
                     f'ser usada.')
 
@@ -579,9 +641,11 @@ class Espessura:
             else:
                 sch_ordem = ['5S', '10S', '40S', '80S']
 
+            sch_possiveis = self.verificacao_sch_faixa_diametro(dados_tub_dimen)
+
             ocorrencias = 0
             for sch in sch_ordem:
-                if sch in dados_tub_dimen.keys():
+                if sch in dados_tub_dimen.keys() and sch in sch_possiveis:
                     # Verificação para evitar erro quando o usuário escolher uma faixa de diâmetro na qual não contenha
                     # algun(s) dos SCH da lista sch_ordem
                     pmtas = [self.calc_pmta(tensao_adm, coeficiente_e, coeficiente_w, dados_tub_dimen[sch][s][3], dados_tub_dimen[sch][s][4], coeficientes_y[sch][s]) for s in range(len(dados_tub_dimen[sch]))]
@@ -603,7 +667,7 @@ class Espessura:
             if ocorrencias > 0:
                 raise Exception(
                     f'A configuração do tubo de {self.material["material"]} - {self.material["fabricacao"]}, '
-                    f'com faixa de diâmetro entre {self.nps1}" e {self.nps2}" nas condições informadas tem t ≥ D/6 ou '
+                    f'com faixa de diâmetro entre {self.nps1_entrada}" e {self.nps2_entrada}" nas condições informadas tem t ≥ D/6 ou '
                     f'P/SE > 0,385. Quando uma dessas relações não é atendida a equação 3a da norma B31.3 não pode '
                     f'ser usada.')
             elif ocorrencias == 0:
@@ -612,7 +676,7 @@ class Espessura:
                 # trabalho informada pelo usuário.
                 raise Exception(
                     f'A configuração do tubo de {self.material["material"]} - {self.material["fabricacao"]}, '
-                    f'com faixa de diâmetro entre {self.nps1}" e {self.nps2}" não suporta essa condição de '
+                    f'com faixa de diâmetro entre {self.nps1_entrada}" e {self.nps2_entrada}" não suporta essa condição de '
                     f'trabalho para nenhum dos SCH disponíveis no banco de dados.')
             else:
                 raise Exception('Erro no cálculo da PMTA desconhecido. Por favor anote os dados de entrada e contate '
@@ -781,7 +845,7 @@ if __name__ == '__main__':
     classe_p = 'Sugestão da ferramenta'
     nps01 = '1/2'
     nps02 = '24'
-    sch_ = 'Sugestão da ferramenta'
+    sch_ = '80'
     tmax = 389  # Em °C
     pmax = 25  # Em bar
     espessura_corr = 1.3
