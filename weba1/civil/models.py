@@ -393,10 +393,11 @@ class Verificacao(models.Model):
     def CalcularNota(self):
         if(self.Status.NomeStatus != "Não Iniciada"):
             Preenchs = PreenchimentoLVE.objects.filter(Verificacao=self);
-            self.NotaAutomaticaAtv = 100
+            nota = 100;
             for item in Preenchs:
                 if(item.ValorVerificacao == 'Х'):
-                    self.NotaAutomaticaAtv -=item.PesoItem
+                    nota = nota - item.PesoItem
+            self.NotaAutomaticaAtv = nota;
         else:
             self.NotaAutomaticaAtv = None
 
