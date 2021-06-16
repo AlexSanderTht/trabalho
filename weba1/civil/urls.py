@@ -75,6 +75,8 @@ route.register('RetornarItensIntegracaoPorOSeUsuario', RetornarItensIntegracaoPo
 route.register('RetornarStatusAtividadeTds', RetornarStatusAtividadeTds, 'A1CIV')
 route.register('RetornarStatusEmissao', RetornarStatusEmissao, 'A1CIV')
 route.register('RetornarEmissaoPorOSeUsuario', RetornarEmissaoPorOSeUsuario, 'A1CIV')
+route.register('RetornarAtividadesPorOSeUsuario', RetornarAtividadesPorOSeUsuario, 'A1CIV')
+
 
 urlpatterns = [
     path('RetornarUsuariosLista/', RetornarUsuariosLista.as_view(), name='RetornarUsuariosLista'),
@@ -115,6 +117,8 @@ urlpatterns = [
     path('RetornaStatusFiltradoIntegracao/<ID>/', RetornaStatusFiltradoIntegracao.as_view(),
          name='RetornaStatusIntegracao'),
     path('RelatoriosProgresso/', RelatoriosProgressoView.as_view(), name='RelatoriosProgresso'),
+    path('NotasAtividades/', NotasAtividades.as_view(), name='NotasAtividades'),
+    path('IndicadoresVerificacao/', IndicadoresVerificacaoView.as_view(), name='IndicadoresVerificacao'),
     path('RetornarUsuariosDaOS/<IDOS>/', RetornarUsuariosDaOS.as_view(), name='RetornarUsuariosDaOS'),
     path('RetornaDadosCadastroLote/<ID>/', RetornaDadosCadastroLote.as_view(), name='RetornaDadosCadastroLote'),
     path('Download/<base>/<id>/<etapa>/<arquivo>/', DownloadArquivosAtividades.as_view(), name='Download'),

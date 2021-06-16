@@ -17,7 +17,7 @@ class OrdemServico(models.Model):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if(self.IDA1HUB):
+        if(self.pk):
             self.OS = (TbServiceOrder.objects.get(tb_so_id=self.IDA1HUB.tb_so_id)).tb_so_num
             self.DataInicio = (TbServiceOrder.objects.get(tb_so_id=self.IDA1HUB.tb_so_id)).tb_so_open_date
 
@@ -383,12 +383,24 @@ class Verificacao(models.Model):
     ResponsavelCorrigido = models.CharField(db_column='tb_verif_resp_corr', blank=True, null=True, max_length=100)
     ResponsavelCorrecaoAprovada = models.CharField(db_column='tb_verif_resp_corr_ap', blank=True, null=True, max_length=100)
     ResponsavelCorrecaoReprovada = models.CharField(db_column='tb_verif_resp_corr_rep', blank=True, null=True, max_length=100)
+    NotaAutomaticaAtv = models.FloatField(db_column='tb_verif_nota_auto', blank=True, null=True)
     OS = models.ForeignKey(OrdemServico, models.DO_NOTHING, db_column='tb_verif_id_os', blank=True, null=True)
     DataCadastro = models.DateTimeField(db_column='tb_verif_dt_cad', blank=True, null=True, default=datetime.now)
     Atividade = models.ForeignKey(Atividade, models.DO_NOTHING, db_column='tb_verif_id_ativ', blank=True, null=True)
     class Meta:
         managed = True
         db_table = 'tb_verificacao'
+    def CalcularNota(self):
+        if(self.Status.NomeStatus != "Não Iniciada"):
+            Preenchs = PreenchimentoLVE.objects.filter(Verificacao=self);
+            nota = 100;
+            for item in Preenchs:
+                if(item.ValorVerificacao == 'Х'):
+                    nota = nota - item.PesoItem
+            self.NotaAutomaticaAtv = nota;
+        else:
+            self.NotaAutomaticaAtv = None
+
 
 
 class UsuarioCadastroAtividades(models.Model):

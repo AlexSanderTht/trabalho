@@ -650,6 +650,18 @@ class RetornarEmissaoPorOSeUsuario(viewsets.ModelViewSet):
             queryset = Atividade.objects.filter(OS=OrdemSer, ResponsavelEmissao=UsuarioA1)
         return queryset
 
+class RetornarAtividadesPorOSeUsuario(viewsets.ModelViewSet):
+    serializer_class = AtividadesSerializer
+    def get_queryset(self):
+        IDOS = self.request.query_params.get('OS')
+        UsuarioA1 = self.request.query_params.get('Usuario')
+        OrdemSer = OrdemServico.objects.filter(id=IDOS).first()
+        if(UsuarioA1 == "Todos"):
+            queryset = Atividade.objects.filter(OS=OrdemSer)
+        else:
+            queryset = Atividade.objects.filter(OS=OrdemSer, ResponsavelEmissao=UsuarioA1)
+        return queryset
+
 class RetornarCalculosPorOSeUsuario(viewsets.ModelViewSet):
     serializer_class = CalculosSerializer
     def get_queryset(self):
@@ -692,10 +704,23 @@ class RetornarVerificacoesPorOSeUsuario(viewsets.ModelViewSet):
         IDOS = self.request.query_params.get('OS')
         UsuarioA1 = self.request.query_params.get('Usuario')
         OrdemSer = OrdemServico.objects.filter(id=IDOS).first()
+
         if(UsuarioA1 == "Todos"):
-            queryset = Verificacao.objects.filter(OS=OrdemSer)
+            if (self.request.query_params.get('CalcularNota')):
+                Verifs =  Verificacao.objects.filter(OS=OrdemSer)
+                for verif in Verifs:
+                    verif.CalcularNota()
+                queryset = Verifs
+            else:
+                queryset = Verificacao.objects.filter(OS=OrdemSer)
         else:
-            queryset = Verificacao.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
+            if (self.request.query_params.get('CalcularNota')):
+                Verifs = Verificacao.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
+                for verif in Verifs:
+                    verif.CalcularNota()
+                queryset = Verifs
+            else:
+                queryset = Verificacao.objects.filter(OS=OrdemSer, Responsavel=UsuarioA1)
         return queryset
 
 class RetornaIntegracaoPorOS(viewsets.ModelViewSet):

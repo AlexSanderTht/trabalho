@@ -999,13 +999,14 @@ var Data = $("#DataVlrForm").val();
         if(CheckAlteracaoStatusEtapa == true)
         {
 
+
             document.getElementById("loaderStatus").style.display = "block";
             var IDPree =  $("#SelectDetalhesPreenchimento").val();
             var StatusNovo = $("#Status").val();
             var IDVerificacao = $("#IDVerificacao").html();
 
           $.ajax({
-                url : "/app/civil/VerificacaoModelo/"+IDVerificacao+"/", // the endpoint
+                url : "/app/civil/VerificacaoDocumento/"+IDVerificacao+"/", // the endpoint
                 type : "POST", // http method
                 data : { IDVerificacao : IDVerificacao, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data, IDPreenchimento: IDPree }, // data sent with the post request
 
