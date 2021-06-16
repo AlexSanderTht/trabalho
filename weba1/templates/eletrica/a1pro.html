@@ -53,227 +53,229 @@
         <div class="row">
           <div class="col-lg-12 mx-auto">
                 <div class="bg-white rounded-lg shadow-sm p-5">
-                <!-- Credit card form content -->
-                <div class="tab-content row">
-                    <!-- credit card info-->
-                    <div id="nav-tab-card" class="tab-pane fade show active col-12">
-                        <div class="row">
-                            <div class="col-lg-4">
-                                <!-- Campo 1-->
-                                <!-- linha 1-->
-                                <div class="row" style="width: 1100px;">
-                                    <div >
-                                        <!--Inicio campo n_os-->
-                                        <h7>N° OS</h7>
-                                        <label class=objte for="tipo_os">
-                                            <input type="text" list="pro-os-list" id="pro-os" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                                            <datalist id="pro-os-list"></datalist>
-                                        </label>
+                  <!-- Credit card form content -->
+                    <div class="tab-content row">
+                        <!-- credit card info-->
+                        <div id="nav-tab-card" class="tab-pane fade show active col-12">
+                            <div class="row">
+                                <div class="col-lg-4">
+                                    <!-- Campo 1-->
+                                    <!-- linha 1-->
+                                    <div class="row" style="width: 1100px;">
+                                        <div >
+                                            <!--Inicio campo n_os-->
+                                            <h7>N° OS</h7>
+                                            <label class=objte for="tipo_os">
+                                                <input type="text" list="pro-os-list" id="pro-os" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
+                                                <datalist id="pro-os-list"></datalist>
+                                            </label>
 
-                                        <!--Fim campo n_os-->
-                                        <!--Inicio Botão cadastro de n_os -->
-                                        <div id="but" class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('cadastra-modal').style.display='block'">...</div>
-                                        <br>
-                                        <br>
-                                        <!--Fim Botão cadastro de n_os -->
-                                        <!--Inicio campo area-->
-                                        <h7>ÁREA</h7>
-                                        <label class=objte1  for="tipo_area">
-                                        <input type="text" list="pro-area-list" id="pro-area" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                                        <datalist id= "pro-area-list"> </datalist>
-                                        </label>
-                                        <!--Fim campo area-->
-                                        <!--Inicio Botão cadastro de area -->
-                                        <div id="but" class="subscribe btn btn-warning  rounded-pill shadow-sm"onclick="document.getElementById('area-modal').style.display='block'">...</div>
-                                        <!--Fim Botão cadastro de area -->
-                                        
-                                    </div>
+                                            <!--Fim campo n_os-->
+                                            <!--Inicio Botão cadastro de n_os -->
+                                            <div id="but" class="subscribe btn btn-warning  rounded-pill shadow-sm" data-toggle="modal" data-target="#cadastro">...</div>
+                                            <br>
+                                            <br>
+                                            <!--Fim Botão cadastro de n_os -->
+                                            <!--Inicio campo area-->
+                                            <h7>ÁREA</h7>
+                                            <label class=objte1  for="tipo_area">
+                                            <input type="text" list="pro-area-list" id="pro-area" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
+                                            <datalist id= "pro-area-list"> </datalist>
+                                            </label>
+                                            <!--Fim campo area-->
+                                            <!--Inicio Botão cadastro de area -->
+                                            <div id="but" class="subscribe btn btn-warning  rounded-pill shadow-sm" data-toggle="modal" data-target="#area">...</div>
+                                            <!--Fim Botão cadastro de area -->
+                                            
+                                        </div>
+                                    
+                                        <!--Incio area de descrição Principal--> 
+                                    
+                                        <div style="justify-content:flex-end; margin-left: 20%;">   
+                                            <label for='pro-os-project'>PROJETO:  </label>
+                                            <input id='pro-os-project' type='text' placeholder="" readonly>
+                                            <label for='pro-os-project-num'>N° PROJETO:  </label>
+                                            <input id='pro-os-project-num' type='text' placeholder="" readonly>
+                                            <br>
+                                            <br>
+                                            <br>
+                                            <label for='pro-os-unid-fabril'>UNIDADE: </label>
+                                            <input id='pro-os-unid-fabril' type='text' placeholder="" readonly>
+                                            <label for='pro-os-client'>CLIENTE:  </label>
+                                            <input id='pro-os-client' type='text' placeholder="" readonly>
+                                        </div>
+                                        <!--Fim de area de descrição Principal -->    
+                                </div> 
+                                <div style="border-width: 15px; color: black;"></div>
+                                </div>
                                 
-                                    <!--Incio area de descrição Principal--> 
-                                   
-                                    <div style="justify-content:flex-end; margin-left: 20%;">   
-                                        <label for='pro-os-project'>PROJETO:  </label>
-                                        <input id='pro-os-project' type='text' placeholder="" readonly>
-                                        <label for='pro-os-project-num'>N° PROJETO:  </label>
-                                        <input id='pro-os-project-num' type='text' placeholder="" readonly>
-                                        <br>
-                                        <br>
-                                        <br>
-                                        <label for='pro-os-unid-fabril'>UNIDADE: </label>
-                                        <input id='pro-os-unid-fabril' type='text' placeholder="" readonly>
-                                        <label for='pro-os-client'>CLIENTE:  </label>
-                                        <input id='pro-os-client' type='text' placeholder="" readonly>
-                                    </div>
-                                    <!--Fim de area de descrição Principal -->    
-                               </div> 
-                               <div style="border-width: 15px; color: black;"></div>
                             </div>
-                            
-                        </div>
-                        <br>
-                        <div class="btn-group" role="group">
-                            <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Motores / Cargas
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                <a class="dropdown-item" onclick="document.getElementById('cargas-modal').style.display='block'">Cargas</a>
-                                <a class="dropdown-item" onclick="document.getElementById('motor_status-modal').style.display='block'">Motor status</a>
-                                <a class="dropdown-item" onclick="document.getElementById('tipo_partida-modal').style.display='block'">Tipo de partida</a>
-                                <a class="dropdown-item" onclick="document.getElementById('motor_acessorios-modal').style.display='block'">Motor acessórios</a> 
+                            <br>
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Motores / Cargas
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#cargas">Cargas</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#motorstatus">Motor status</a>
+                                    <a class="dropdown-item" onclick="document.getElementById('tipo_partida-modal').style.display='block'">Tipo de partida</a>
+                                    <a class="dropdown-item" onclick="document.getElementById('motor_acessorios-modal').style.display='block'">Motor acessórios</a> 
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="btn-group" role="group">
-                            <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Paineis
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                              <a class="dropdown-item" href="#">Paineis</a>
-                              <a class="dropdown-item" href="#">Cubículos</a>
-                              <a class="dropdown-item" href="#">Gavetas</a>
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Paineis
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                <a class="dropdown-item" href="#">Paineis</a>
+                                <a class="dropdown-item" href="#">Cubículos</a>
+                                <a class="dropdown-item" href="#">Gavetas</a>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="btn-group" role="group">
-                            <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Cabos
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                              <a class="dropdown-item" href="#">Setup Sinais e Acess.</a>
-                              <a class="dropdown-item" href="#">Classe de Isolação</a>
-                              <a class="dropdown-item" href="#">Formação dos Cabos</a>
-                              <a class="dropdown-item" href="#">Critério Formação TAG</a>
-                              <a class="dropdown-item" href="#">Códigos - A1MAT</a>
-                              <a class="dropdown-item" href="#">Tipo de Cabo</a>
-                              <a class="dropdown-item" href="#">Tabela Resumo</a>
-                              <a class="dropdown-item" href="#">Lista de Cabos</a>
-                              <a class="dropdown-item" href="#">Contagem de cabos</a>
-                              <a class="dropdown-item" href="#">Bobinas</a>
-                              <a class="dropdown-item" href="#">Setup Cabos</a>
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Cabos
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                <a class="dropdown-item" href="#">Setup Sinais e Acess.</a>
+                                <a class="dropdown-item" href="#">Classe de Isolação</a>
+                                <a class="dropdown-item" href="#">Formação dos Cabos</a>
+                                <a class="dropdown-item" href="#">Critério Formação TAG</a>
+                                <a class="dropdown-item" href="#">Códigos - A1MAT</a>
+                                <a class="dropdown-item" href="#">Tipo de Cabo</a>
+                                <a class="dropdown-item" href="#">Tabela Resumo</a>
+                                <a class="dropdown-item" href="#">Lista de Cabos</a>
+                                <a class="dropdown-item" href="#">Contagem de cabos</a>
+                                <a class="dropdown-item" href="#">Bobinas</a>
+                                <a class="dropdown-item" href="#">Setup Cabos</a>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="btn-group" role="group">
-                            <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Gerar Documentos
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                              <a class="dropdown-item" href="#">Lista de Motores</a>
-                              <a class="dropdown-item" href="#">Lista de Cabos</a>
-                              <a class="dropdown-item" href="#">Plano de Corte Cabos</a>
-                              <a class="dropdown-item" href="#">Diagrama de interligação</a>
-                              <a class="dropdown-item" href="#">Lista de Materiais</a>
-                              <a class="dropdown-item" href="#">Memorial de Cálculo</a>
-                              <a class="dropdown-item" href="#">Diagrama Unifilar</a>
-                              <a class="dropdown-item" href="#">Det.Típicos</a>
-                              <a class="dropdown-item" href="#">Diagrama Trifilar</a>
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Gerar Documentos
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                <a class="dropdown-item" href="#">Lista de Motores</a>
+                                <a class="dropdown-item" href="#">Lista de Cabos</a>
+                                <a class="dropdown-item" href="#">Plano de Corte Cabos</a>
+                                <a class="dropdown-item" href="#">Diagrama de interligação</a>
+                                <a class="dropdown-item" href="#">Lista de Materiais</a>
+                                <a class="dropdown-item" href="#">Memorial de Cálculo</a>
+                                <a class="dropdown-item" href="#">Diagrama Unifilar</a>
+                                <a class="dropdown-item" href="#">Det.Típicos</a>
+                                <a class="dropdown-item" href="#">Diagrama Trifilar</a>
+                                </div>
                             </div>
-                        </div>
-                       
-                      
-                        <div class="btn-group" role="group">
-                            <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Auxiliares
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                              <a class="dropdown-item" href="#">Templates Interlig.</a>
-                              <a class="dropdown-item" href="#">Sinais de Contr.</a>
-                              <a class="dropdown-item" href="#">Transformadores</a>
-                              <a class="dropdown-item" href="#">Cargas Auxiliares</a>
-                            </div>
-                        </div>  
+                        
+                        
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Auxiliares
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                <a class="dropdown-item" href="#">Templates Interlig.</a>
+                                <a class="dropdown-item" href="#">Sinais de Contr.</a>
+                                <a class="dropdown-item" href="#">Transformadores</a>
+                                <a class="dropdown-item" href="#">Cargas Auxiliares</a>
+                                </div>
+                            </div>  
 
-                        <div class="btn-group" role="group">
-                            <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                Ferramentas Auxiliares
-                            </button>
-                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                              <a class="dropdown-item" href="#">Converter Típicos</a>
-                              <a class="dropdown-item" href="#">Dim. de Band.</a>
-                              <a class="dropdown-item" href="#"> Ferramentas A1</a>
-                              <a class="dropdown-item" href="#">Renomeia Arq.</a>
-                              <a class="dropdown-item" href="#">Ferramentas Ferrarin</a>
+                            <div class="btn-group" role="group">
+                                <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    Ferramentas Auxiliares
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                <a class="dropdown-item" href="#">Converter Típicos</a>
+                                <a class="dropdown-item" href="#">Dim. de Band.</a>
+                                <a class="dropdown-item" href="#"> Ferramentas A1</a>
+                                <a class="dropdown-item" href="#">Renomeia Arq.</a>
+                                <a class="dropdown-item" href="#">Ferramentas Ferrarin</a>
+                                </div>
                             </div>
                         </div>
                     </div>
+                    <!--Inicio cadastro_os-->
+                    <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 800px;">
+                                
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './cadastro_os.html' %}
+                                    {% block cadastro_os %}
+                                    {% endblock %}
+                            </div>
+                        </div>
+                        </div>
+                    </div><!-- Fim  cadastra_os -->
+
+                    <!--Inicio area-->
+                    <div class="modal fade" id="area" tabindex="-1" role="dialog" aria-labelledby="areaLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 600px;">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './cadastro_area.html' %}
+                                    {% block cadastro_area %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim area -->
+
+                    <!--inicio cargas-->
+                    <div class="modal fade" id="cargas" role="dialog" aria-labelledby="cargasLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 1260px; margin-left:-250px ;">
+                                <div class="w3-container modal-value" style="align-items: center;">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './cadastro_cargas.html' %}
+                                    {% block cadastro_cargas %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim  cargas-->
+
+
+                    <!--Inicio motor_status-->
+                    <div class="modal fade" id="motorstatus" tabindex="-1" role="dialog" aria-labelledby="motorstatusLabel" aria-hidden="true" >
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 600px;">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './motor_status.html' %}
+                                    {% block motor_status %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim motor_status-->
+
+                    <div id="tipo_partida" ><!-- Inicio tipo_partida-->
+                        <div id="tipo_partida-modal" style="margin-left: 7vw;"  class="w3-modal" >
+                            <div class="w3-modal-content modal-style" style="width: 650px; height: 400px;">
+                                <div class="w3-container modal-value">
+                                    {% include './tipo_partida.html' %}
+                                    {% block tipo_partida %}
+                                    {% endblock %}
+                                    <span onclick="document.getElementById('tipo_partida-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim tipo_partida-->
                 </div>
-                <div id="cadastra_os" ><!-- Inicio cadastra_os -->
-                    <div id="cadastra-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 780px; height: 700px; ">
-                            <div class="w3-container modal-value">
-                                {% include './cadastro_os.html' %}
-                                {% block cadastro_os %}
-                                {% endblock %}
-                                <span onclick="document.getElementById('cadastra-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                           </div>
-                       </div>
-                    </div>
-                </div><!-- Fim  cadastra_os -->
-
-                <div id="area" ><!-- Inicio area -->
-                    <div id="area-modal" style="margin-right: 1vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 650px; height: 350px;">
-                            <div class="w3-container modal-value">
-                                {% include './cadastro_area.html' %}
-                                {% block cadastro_area %}
-                                {% endblock %}
-                                <span onclick="document.getElementById('area-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- Fim area -->
-
-                <div id="cargas" ><!-- Inicio cargas-->
-                    <div id="cargas-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 1390px; height: 1190px;">
-                            <div class="w3-container modal-value">
-                            {% include './cadastro_cargas.html' %}
-                            {% block cadastro_cargas %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('cargas-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- Fim  cargas-->
-
-                <div id="motor_status" ><!-- Inicio motor_status-->
-                    <div id="motor_status-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 650px; height: 350px;">
-                            <div class="w3-container modal-value">
-                            {% include './motor_status.html' %}
-                            {% block motor_status %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('motor_status-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- Fim motor_status-->
-
-                <div id="tipo_partida" ><!-- Inicio tipo_partida-->
-                    <div id="tipo_partida-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 650px; height: 400px;">
-                            <div class="w3-container modal-value">
-                            {% include './tipo_partida.html' %}
-                            {% block tipo_partida %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('tipo_partida-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- Fim tipo_partida-->
-
-                <div id="motor_acessorios" ><!-- Inicio motor_acessorios-->
-                    <div id="motor_acessorios-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                        <div class="w3-modal-content modal-style" style="width: 700px; height: 550px;">
-                            <div class="w3-container modal-value">
-                            {% include './motor_acessorios.html' %}
-                            {% block motor_acessorios %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('motor_acessorios-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                            </div>
-                        </div>
-                    </div>
-                </div><!-- Fim motor_acessorios-->
 
             </div>
         </div>
