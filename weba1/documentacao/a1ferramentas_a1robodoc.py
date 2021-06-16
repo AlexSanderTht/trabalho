@@ -1019,6 +1019,7 @@ class Robodoc(ProgressTask):
         subject : str
             Mensagem que será exibida no título.
         """
+        print(f'Está enviando email: \n\n{subject} \n\n {message_text}')
         message = MIMEMultipart()
         env_email = 'robodoc@a1.ind.br'
         if self.send_email:
@@ -1057,9 +1058,9 @@ class Robodoc(ProgressTask):
 
         """
         elapsed_time0 = time()
-        #Cria a lista de documentos
+        # Cria a lista de documentos
         list_docs = self.get_docs(auto_check)
-        #Faz a verificação se existir documentos.
+        # Faz a verificação se existir documentos.
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         if list_docs:
             # Inicia o relatório no banco de dados.
@@ -1090,9 +1091,10 @@ class Robodoc(ProgressTask):
                              models.TbTemplates.objects.filter(template_nome__startswith=template)]
                 # Obtém o número do template pelo documento.
                 template = None
+                err = ''  # Erro padrão nulo
                 try:
                     if templates:
-                        file_data, template  = self.data_from_file(file, templates)
+                        file_data, template = self.data_from_file(file, templates)
                         text_error = {}
                         if not template:
                             raise Exception('O número do template não foi encontrado.')
@@ -1100,6 +1102,10 @@ class Robodoc(ProgressTask):
                         file_data, text_error = self.text_from_file(file), {}
                 except Exception as err:
                     file_data, text_error = None, {0: (str(err), '', 'erro interno', '')}
+                    msg_err = f'O RoboDoc não foi capaz de identificar informações dentro do arquivo {file} \n' \
+                              f'E apresentou o seguinte erro: \n {err}.'
+                    self.robodoc_emails(msg_err, ['ct@a1.ind.br'], '[RoboDoc] Erro interno durante leitura de dados')
+
                 # Busca os dados no greendocs.
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}, obtendo as informações do greendocs.')
                 ext = ospath.splitext(file)[-1].lower()
@@ -1117,6 +1123,12 @@ class Robodoc(ProgressTask):
                         text_error = self.get_text_error(file_data, greendocs_data, file, template)
                     else:
                         text_error = {0: ('Nenhuma informação foi encontrada dentro do arquivo.', '', 'erro interno', '')}
+                        # Avisa por email que houve erro interno
+                        msg_err = f'O RoboDoc não foi capaz de identificar informações dentro do arquivo {file} \n\n' \
+                                  'E não apresentou erros de excessões durante o processo, verifique o log em:' \
+                                  'C:/A1Fer/htdocs/a1ferramentas/weba1/logs'
+                        self.robodoc_emails(msg_err, ['ct@a1.ind.br'], '[RoboDoc] Erro interno na leitura de dados')
+
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}, atualizando os campos do greendocs.')
                 if self.put_info:
                     reason, status = self.put_text(text_error, meta['nome_doc'], meta['rev'], ospath.basename(file), clear)
@@ -1139,30 +1151,30 @@ class Robodoc(ProgressTask):
                                f'{report_text}' f'<br>Info: {reason}<br>' f'<br>{"-"*150}<br><br>')
                 report_list += report_text
                 c = self.update_progress(c, f'Arquivo {arq} de {tam}, cadastrando os dados no banco.')
-                #Cadastro no banco de dados.
+                # Cadastro no banco de dados.
                 dtime = timezone.localtime(timezone.now()) - time0
                 new_document(report_id, ext, meta['nome_doc'], file, meta['os_doc'], status, reason, meta['disciplina'],
                              meta['tipo_doc'], meta['nome_atividade'], meta['rev'], dtime, text_error)
                 if status == 'Verificação OK':
                     ratio_ok += 1
                 elif status == 'Não Conforme':
-                    ratio_error +=1
+                    ratio_error += 1
                 else:
                     ratio_fail += 1
-                #Para o processo após 15min de verificação automática.
+                # Para o processo após 15min de verificação automática.
                 elapsed_time = time() - elapsed_time0
                 if elapsed_time > 900 and auto_check:
                     tam = arq
                     break
                 arq += 1
-            #Atualiza as informações do report.
+            # Atualiza as informações do report.
             ratio_ok /= tam
             ratio_error /= tam
             ratio_fail /= tam
         else:
             return 'Done'
         update_report(report_id, tam, ratio_ok, ratio_error, ratio_fail)
-        #Manda o email para a documentação com o report.
+        # Manda o email para a documentação com o report.
         self.robodoc_emails(report_list, ['documentos@a1.ind.br'], '[RoboDoc] Verificação de Documentos')
         return 'Done'
 
@@ -1191,16 +1203,15 @@ class Robodoc(ProgressTask):
             Tipo do documento.
 
         """
-        #Verifica se o nome do documento está correto.
+        # Verifica se o nome do documento está correto.
         request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
-        #Verifica se o nome do documento não está no numero do cliente ou na tag.
+        # Verifica se o nome do documento não está no numero do cliente ou na tag.
         if not request1.ok:
             for key in ('Numero_do_cliente', 'TAG'):
                 campos = f'"{key}":"{nome_doc}"'
                 request1 = get((f"https://{self.ambiente}/api/v2/items?projeto={self.projeto}&idTipoItem={self.tipo_item}&"
-                                "camposPesquisa={" + campos + "}"),
-                               auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
+                                "camposPesquisa={" + campos + "}"), auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
                 if request1.ok:
                     if request1.json():
                         response_doc = request1.json()
@@ -1213,12 +1224,12 @@ class Robodoc(ProgressTask):
             request1 = get(f"https://{self.ambiente}/api/v2/items?NomeDocumento={nome_doc}&TipoItem={self.tipo_item}",
                            auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
             print(request1.text)
-        #Falha na busca
+        # Falha na busca
         if not(request1.ok and request1.json()):
             raise Exception('Erro 11: Falha na busca')
 
         response_doc = request1.json()
-        #Obtem o número da revisão pelo ID.
+        # Obtem o número da revisão pelo ID.
         request_id = get(f"https://{self.ambiente}/api/v2/items?ID_Revisao={response_doc['ID_Revisao']}",
                        auth=HTTPBasicAuth('api2@greendocs.net', 'Greendocs@2020'))
         if not request_id.ok:
@@ -1263,14 +1274,14 @@ class Robodoc(ProgressTask):
                 basename = ospath.splitext(basename)[0]
                 if basename not in dict_dir.keys():
                     dict_dir.update({basename: [ospath.join(self.path, file) for file in listdir(self.path) if basename in file]})
-        c=0
+        c = 0
         tam = len(dict_dir)
         self.new_progress(tam)
         self.update_progress(c, 'Carregando arquivos')
         report_list = ''
         ratio_ok, ratio_error, ratio_fail = 0, 0, 0
         for key in dict_dir:
-            file = dict_dir[key][0]#primeiro arquivo
+            file = dict_dir[key][0]  # primeiro arquivo
             nome_doc, ext = ospath.splitext(ospath.basename(file))
             time0 = timezone.localtime(timezone.now())
             reason, status, text_error, error = '-', '-', {}, False
@@ -1286,8 +1297,7 @@ class Robodoc(ProgressTask):
                 error = True
                 num_rev, nome_atividade, num_os, disciplina, tipo_doc = '-', '-', '-', '-', '-'
 
-            #Verifica se o documento não tem erros pelo A1Verify.
-
+            # Verifica se o documento não tem erros pelo A1Verify.
             a1verify_status = {}
             if num_os == '2121':
                 for sub_file in dict_dir[key]:
@@ -1297,17 +1307,17 @@ class Robodoc(ProgressTask):
                         while True:
                             if task.status not in ('PROGRESS', 'PENDING'):
                                 break
-                        if  task.status == 'SUCCESS':
+                        if task.status == 'SUCCESS':
                             a1verify_status = task.result
                         else:
                             a1verify_status = {0: (f'Tempo limite excedido', '')}
-                    elif '.zip' in sub_file: #Se for um arquivo zipado
-                        zip_path = sub_file.replace('.zip','')
+                    elif '.zip' in sub_file:  # Se for um arquivo zipado
+                        zip_path = sub_file.replace('.zip', '')
                         mkdir(zip_path)  # Cria um diretório a parte exclusivo para descompactar esse zip
-                        with ZipFile(sub_file) as myzip: #Abre o arquivo .zip
-                            myzip.extractall(zip_path) #Extrai o arquivo no caminho geral
-                        arqs = [ospath.join(zip_path,x) for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
-                        for arq in arqs: #Verifica arquivo por arquivo
+                        with ZipFile(sub_file) as myzip:  # Abre o arquivo .zip
+                            myzip.extractall(zip_path)  # Extrai o arquivo no caminho geral
+                        arqs = [ospath.join(zip_path, x) for x in listdir(zip_path) if 'ISO' in x and ('.dwg' in x or '.pdf' in x)] #Cria lista de arquivos descompactados
+                        for arq in arqs:  # Verifica arquivo por arquivo
                             task = a1_verify.delay(arq)
                             # Espera a tarefa terminar.
                             while True:
@@ -1317,12 +1327,12 @@ class Robodoc(ProgressTask):
                                 a1verify_status = task.result
                             else:
                                 a1verify_status = {0: (f'Tempo limite excedido', '')}
-                            if a1verify_status != {}: #Se o status não for OK, reprova o zip INTEIRO
-                                break #Se um arquivo for reprovado, todos são.
+                            if a1verify_status != {}:  # Se o status não for OK, reprova o zip INTEIRO
+                                break  # Se um arquivo for reprovado, todos são.
                     if a1verify_status != {}:  # Se o status não for OK, reprova o upload
                         break  # Se um arquivo for reprovado, todos são.
 
-            #Contabiliza o erro encontrado pelo A1Verify se houver.
+            # Contabiliza o erro encontrado pelo A1Verify se houver.
             if a1verify_status:  # Se o status não for um dicionário vazio
                 status = 'Não Conforme'
                 reason = 'não foram alterados.'
@@ -1331,7 +1341,7 @@ class Robodoc(ProgressTask):
                 if a1verify_status.get(2):  # Caso o erro 2 seja retornado pelo status do verify
                     error = True
 
-            #Realiza o upload e a atualização do documento no greendocs.
+            # Realiza o upload e a atualização do documento no greendocs.
             if not error:
                 try:
                     atividades = ('Upload Responsável', 'Upload Responsável EXT', 'Disponível para informação',

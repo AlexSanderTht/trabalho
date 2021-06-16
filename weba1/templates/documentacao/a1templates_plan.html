@@ -5,15 +5,10 @@
 {% block head %}
     <title>Cadastra Templates Plan</title>
 
-    <link href="https://cdn.alloyui.com/3.1.1/aui-css/css/bootstrap.min.css" rel="stylesheet"></link>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
-
     <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
     <script src="https://jsuites.net/v4/jsuites.js"></script>
     <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
     <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
-
 
     <style type="text/css">
 
@@ -188,7 +183,6 @@
         let table = document.getElementById('cell_table');
         var options = '';
         let nan = '';
-        console.log({{ dict_plan|safe }});
         let dict_plans = {{ dict_plan|safe }};
         let plans = Object.keys(dict_plans);
         var html_plans = [];
@@ -199,6 +193,7 @@
                                                     <th style="text-align: left">Planilha selecionada</th>
                                                     <th style="text-align: left">Célula</th>
                                                     <th style="text-align: left">Adicionar Atributo</th>
+                                                    <th style="text-align: left">Remover Atributo</th>
                                                   </tr>
                                                </thead>`);
 
@@ -232,7 +227,7 @@
                 tableOverflow:true,
                 colWidths: widths,
                 tableHeight:'74vh',
-                tableWidth: '88vw',
+                tableWidth: '84.5vw',
                 onselection: selectionActive,
                 onfocus: focus,
                 tableHeight:'50vh'
@@ -265,31 +260,48 @@
             }
         }
 
+        function rmv_cell(btn_id) {  // Função que remove o crop
+            let atrb = $(`#campos_${btn_id.split('_')[2]}`).val();
+            if (Object.keys(dict_plan).includes(atrb)) { // Se o campo já contém algum valor
+                if (confirm("Deseja mesmo excluir essa linha?")) {
+                    delete dict_plan[atrb]; //Remove aquelas coordenadas pela chave
+                    $(`#row_view_${btn_id.split('_')[2]}`).remove() // Remove a linha d botão selecionado
+                }
+            } else {
+                alert(`O atributo ${atrb} ainda não tem um corte assiciado!`);
+            }
+        }
+
         function nova_linha() {
             var row = table.insertRow(1); // Acrescenta ao FINAL da tabela novas linhas
             row.id = `row_view_${prev_crop}`;
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 5; i++) {
                 var cell_i = row.insertCell(i);
-                if (i == 0) { // Combobox com os atributos
+                if (i === 0) { // Combobox com os atributos
                     cell_i.id = `cell_sel_${prev_crop}`;
                     cell_i.innerHTML = `<select id="campos_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${options}</select>`;
                     cell_i.style.width = '10vw';
-                } else if (i == 1) { // Planilha selecionada
+                } else if (i === 1) { // Planilha selecionada
                     //cell_i.innerHTML = `<select id="plans_${prev_crop}" name="campos" class="form-control" style="width: 200px; height: 45px; alignment: center" required>${html_plans}</select>`;
-                    cell_i.innerHTML = `<input type="text" id="plans_${prev_crop}" name="Linha" required minlength="1" maxlength="4">`;
+                    cell_i.innerHTML = `<input type="text" class="form-control" id="plans_${prev_crop}" name="Linha" required minlength="1" maxlength="4" style="width: 70px">`;
                     cell_i.id = `cell_plan_${prev_crop}`;
                     cell_i.style.width = '15vw';
                     cell_i.className = "centered";
-                } else if (i == 2) { // Preview da imagem em questão
-                    cell_i.innerHTML = `<input type="text" id="cell_${prev_crop}" name="Linha" required minlength="1" maxlength="4">`;
+                } else if (i === 2) { // Preview da imagem em questão
+                    cell_i.innerHTML = `<input type="text" class="form-control" id="cell_${prev_crop}" name="Linha" required minlength="1" maxlength="4" style="width: 70px">`;
                     cell_i.id = `cell_prev_${prev_crop}`;
                     cell_i.style.width = '15vw';
                     cell_i.className = "centered";
-                } else { // Botão de acrescentar linha
+                } else if (i === 3) { // Botão de acrescentar linha
                     cell_i.id = `cell_btn_${prev_crop}`;
                     cell_i.style.width = '10vw';
                     let btn_id = `btn_${prev_crop}`;
-                    cell_i.innerHTML = `<button id="${btn_id}" class="btn btn-outline-success" onclick="make_cell('${btn_id}')" style="width: 120px"> Add </button>`
+                    cell_i.innerHTML = `<button id="${btn_id}" class="btn btn-outline-success" onclick="make_cell('${btn_id}')" style="width: 70px; font-size: 12px"> Adiciona </button>`
+                } else {
+                    cell_i.id = `cell_btn_del_${prev_crop}`;
+                    cell_i.style.width = '10vw';
+                    let btn_del_id = `btn_del_${prev_crop}`;
+                    cell_i.innerHTML = `<button id="${btn_del_id}" class="btn btn-outline-danger" onclick="rmv_cell('${btn_del_id}')" style="width: 70px; font-size: 12px"> Remove </button>`
                 }
                 cell_i.style.verticalAlign = "center"; // Alinha todas as células ao centro
             }
@@ -298,17 +310,19 @@
         function envia_temp(token){
             document.getElementById('agua-modal').style.display='none';
             $.ajax({
-                    type: "POST",
-                    url: "env",
-                    dataType: 'json',
-                    data: {'dict_plans':JSON.stringify({'dict_plan':dict_plan}),
-                           'csrfmiddlewaretoken': token},
-                    success: window.location.href = '/app/documentacao/templates_up/'
-                    });
-        };
+                type: "POST",
+                url: "env",
+                dataType: 'json',
+                data: {'dict_plans':JSON.stringify({'dict_plan':dict_plan}),
+                       'csrfmiddlewaretoken': token},
+                onsuccess: alert('Template cadastrado com sucesso!')
+            });
+            window.location.href = '/app/documentacao/templates_up/'
+        }
 
         nova_linha(); // Cria a primeira linha ao iniciar a tela
 
+        /*  Permite que várias abas de planilhas sejam cadastradas
         var slideIndex = 1;
         showSlides(slideIndex);
 
@@ -335,6 +349,7 @@
           slides[slideIndex-1].style.display = "block";
           dots[slideIndex-1].className += " active";
         }
+         */
 
     </script>
 

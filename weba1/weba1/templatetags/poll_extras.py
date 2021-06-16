@@ -1,24 +1,30 @@
 from django import template
 from flexibilidade.utils import PendFlex
+from documentacao.a1ferramentas_a1templates import get_campos
 import json
 register = template.Library()
+
 
 @register.filter(name='update_bar')
 def update_bar(value):
     if type(value) != str:
         return str(round(value, 2))
 
+
 @register.filter(name='to_json')
 def to_json(value):
     return json.dumps(value)
+
 
 @register.filter(name='format')
 def format(value):
     return value.replace(' ', '%')
 
+
 @register.simple_tag(name='verify_tool', takes_context=True)
 def verify_tool(context):
     return context.request.session['user_info']
+
 
 @register.filter(name='limit_string')
 def limit_string(value, limit=60):
@@ -26,6 +32,7 @@ def limit_string(value, limit=60):
         if len(value) > limit:
             value = value[:limit] + ' ...' 
     return value
+
 
 @register.filter(name='color_by_status')
 def color_by_status(value):
@@ -49,6 +56,7 @@ def color_by_status(value):
     else:
         return ''
 
+
 @register.filter(name='generate_id')
 def generate_id(row, index):
 
@@ -60,6 +68,7 @@ def generate_id(row, index):
             else:
                 return result
     return None
+
 
 @register.filter(name='underline_off')
 def underline_off(value):
@@ -82,7 +91,8 @@ def query(app, table, **kwargs):
     mod = __import__(f'{app}.models', fromlist=[table])
     table = getattr(mod, table)
     return table.objects.filter(**kwargs)
-    
+
+
 @register.filter(name='new_req')
 def new_req(req):
     """
@@ -103,3 +113,16 @@ def new_req(req):
         Contém os valores: (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
     """
     return PendFlex.request_flex_request(req)
+
+
+#@register.filter(name='verify_data')
+#def verify_data(dados):
+#    """
+#    Verifica se o template em questão existe, antes de enviar a requisição por ajax
+#    @param:
+#        req: list
+#        Contém os valores: (id_sys_flex, isometrico, arquivo_pd2c, observacao, demanda, login)
+#    """
+#    if get_campos(dados[0], dados[1]):
+#        return 1
+#    return 0
