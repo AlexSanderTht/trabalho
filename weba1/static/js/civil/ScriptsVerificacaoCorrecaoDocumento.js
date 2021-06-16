@@ -1078,7 +1078,7 @@ var Data = $("#DataVlrForm").val();
             var IDVerificacao = $("#IDVerificacao").html();
 
           $.ajax({
-                url : "/app/civil/VerificacaoModelo/"+IDVerificacao+"/", // the endpoint
+                url : "/app/civil/VerificacaoDocumento/"+IDVerificacao+"/", // the endpoint
                 type : "POST", // http method
                 data : { IDVerificacao : IDVerificacao, IDStatus : StatusNovo, IDPessoa: IDSelecionado, DataOp: Data, IDPreenchimento: IDPree }, // data sent with the post request
 

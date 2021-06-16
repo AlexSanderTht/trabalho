@@ -1572,6 +1572,20 @@ class NotasAtividades(View):
         context["NotasAtividadesForm"] = NotasAtivFrm
         return render(requests, 'civil/Relatorios/NotasAtividades.html', context)
 
+class IndicadoresVerificacaoView(View):
+    @verify_user(tool='A1CIVIndicadoresVerificacao')
+    def get(self, requests):
+        context = {}
+        NotasAtivFrm = NotasAtividadesForm()
+        context["NotasAtividadesForm"] = NotasAtivFrm
+        form = AutoVerificacaoForm()
+        context["form"] = form
+        UsuariosRet = []
+        for user in Usuario.objects.all():
+            UsuariosRet.append({"User": user.UsuarioLoginA1, "Nome": user.Nome})
+        context["UsuariosList"] =  UsuariosRet
+        return render(requests, 'civil/Relatorios/IndicadoresVerificacao.html', context)
+
 class DownloadReport(View):
     def get(self, request, NomeArquivo):
         Pasta = "//carvalho/eng/APL/CIVIL/A1CIV/ArquivosExportados/"
