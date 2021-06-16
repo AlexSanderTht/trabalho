@@ -1,7 +1,7 @@
 
 
 window.onload = function() {
-$.noConflict();
+
   document.getElementById("loader").style.display = "none";
      OS = $("#OSRef").html();
      Sistema = $("#SistemaRef").html();
