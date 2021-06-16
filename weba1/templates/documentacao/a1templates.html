@@ -267,14 +267,20 @@
 
         function rmv_crop(btn_id) {  // Função que remove o crop
             let atrb = $(`#campos_${btn_id.split('_')[2]}`).val();
-            if (Object.keys(dict_cords).includes(atrb)) { // Se o campo já contém algum valor
-                if (confirm("Deseja mesmo excluir essa linha?")) {
-                    delete dict_cords[atrb]; //Remove aquelas coordenadas pela chave
-                    $(`#row_view_${btn_id.split('_')[2]}`).remove() // Remove a linha d botão selecionado
+            console.log(parseInt(btn_id.split('_')[2]));
+            if (parseInt(btn_id.split('_')[2]) != prev_crop){
+                if (Object.keys(dict_cords).includes(atrb)) { // Se o campo já contém algum valor
+                    if (confirm("Deseja mesmo excluir essa linha?")) {
+                        delete dict_cords[atrb]; //Remove aquelas coordenadas pela chave
+                        $(`#row_view_${btn_id.split('_')[2]}`).remove() // Remove a linha d botão selecionado
+                    }
+                } else {
+                    alert(`O atributo ${atrb} ainda não tem um corte associado!`);
                 }
             } else {
-                alert(`O atributo ${atrb} ainda não tem um corte associado!`);
+                alert(`Novas linhas com cortes não associados não podem ser apagadas!`);
             }
+
         }
 
         function cria_linha() {
