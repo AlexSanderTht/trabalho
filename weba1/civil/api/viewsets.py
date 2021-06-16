@@ -336,9 +336,7 @@ class RetornarLVEVerificacao(viewsets.ModelViewSet):
             Disciplin = self.request.query_params.get('Disciplina')
             TipoVerifica = self.request.query_params.get('TipoVerifica')
             DisciplinaSelecionada = Disciplina.objects.filter(Nome=Disciplin)[0]
-
             TipoVerificacaoSelecionado = TipoVerificacao.objects.get(Nome=TipoVerifica)
-            print(TipoVerificacaoSelecionado)
             queryset = LVEVerificacao.objects.filter(TipoVerificacao=TipoVerificacaoSelecionado)
             return queryset
 
