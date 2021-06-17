@@ -331,15 +331,16 @@ class RetornarLVEVerificacao(viewsets.ModelViewSet):
             ID = self.request.query_params.get('ID')
             queryset = LVEVerificacao.objects.filter(id=ID)
             return queryset
-
         else:
             Disciplin = self.request.query_params.get('Disciplina')
             TipoVerifica = self.request.query_params.get('TipoVerifica')
             DisciplinaSelecionada = Disciplina.objects.filter(Nome=Disciplin)[0]
             TipoVerificacaoSelecionado = TipoVerificacao.objects.get(Nome=TipoVerifica)
-            queryset = LVEVerificacao.objects.filter(TipoVerificacao=TipoVerificacaoSelecionado)
+            if(self.request.query_params.get('VerificarDisc') == 'true'):
+                queryset = LVEVerificacao.objects.filter(TipoVerificacao=TipoVerificacaoSelecionado, Disciplina=DisciplinaSelecionada)
+            else:
+                queryset = LVEVerificacao.objects.filter(TipoVerificacao=TipoVerificacaoSelecionado)
             return queryset
-
 
 class RetornaItemLVEPorID(viewsets.ModelViewSet):
     serializer_class = ItemLVEVerificacaoSerializer
@@ -351,7 +352,6 @@ class RetornaItemLVEPorID(viewsets.ModelViewSet):
 class RetornaItensLVE(viewsets.ModelViewSet):
     serializer_class = ItemLVEVerificacaoSerializer
     def get_queryset(self):
-
         queryset = ItemLVEVerificacao.objects.all()
         return queryset
 
@@ -427,7 +427,6 @@ class RetornaStatusIntegracao(viewsets.ModelViewSet):
     def get_queryset(self):
         return StatusIntegracao.objects.all();
 
-
 class RetornarUsuariosLista(generics.ListAPIView):
     queryset = RetornaUsuarios()
     serializer_class = UsersSerializer
@@ -459,7 +458,6 @@ class RetornaArquivosAtividade(viewsets.ModelViewSet):
         IDAtividade = self.request.query_params.get('IDAtividade')
         Etapa = self.request.query_params.get('Etapa')
         return Arquivos.objects.filter(Atividade=IDAtividade, EtapaArquivo=Etapa);
-
 
 class RetornaArquivosIntegracao(viewsets.ModelViewSet):
     serializer_class = ArquivosIntegracaoSerializer
@@ -552,11 +550,7 @@ class RetornaIntegracaoPorUsuario(viewsets.ModelViewSet):
         for int in IntegracoesRet:
             int.StatusAutomatico = RetornaStatusIDAtividade(int.Atividade)[0]["Status"]
             int.OS = int.Atividade.OS
-
-
-
         return IntegracoesRet;
-
 
 def RetornaStatusIDAtividade(ID):
     ArrRet = []
@@ -572,7 +566,6 @@ def RetornaStatusIDAtividade(ID):
             break
         else:
             StatusRetr = "Aguard. Aprovações"
-
     if(contagemAprovados == Itens.count() and contagemAprovados != 0):
         StatusRetr = "Integr. Aprovadas"
 

@@ -71,7 +71,6 @@ function EnviarArquivo()
             data: fd,
             beforeSend: function(){
 
-
             },
             xhr: function (){
                 const xhr = new window.XMLHttpRequest();
@@ -86,7 +85,6 @@ function EnviarArquivo()
                         <p>${percent.toFixed(1)}%<p>
                         `
 
-
                    }
                 })
                 return xhr
@@ -100,10 +98,8 @@ function EnviarArquivo()
                         $('#id_NomeDoArquivolbl').html("Selecione um arquivo");
                           document.getElementById("progress-box").style.display = "none";
 
-
             },
             fail: function(error){
-
             },
             cache: false,
             contentType: false,
@@ -153,18 +149,14 @@ function ExcluirArquivoConfirmado()
             enctype: 'multipart/form-data',
             data: fd,
             beforeSend: function(){
-
-
             },
             success: function(response){
                         $("#progress-box").html()
                         document.getElementById("loaderExcluirArquivo").style.display = "none";
                         CarregarArquivosEtapa();
                         $('#ConfirmarExcluirArquivoModal').modal("hide");
-
             },
             fail: function(error){
-
             },
             cache: false,
             contentType: false,
@@ -651,7 +643,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
     var request = $.ajax({
       url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
-      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Modelo' }
+      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Modelo', VerificarDisc: true }
     });
 
     request.done(function( dt ) {
