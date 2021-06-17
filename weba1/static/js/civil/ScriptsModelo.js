@@ -322,38 +322,30 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao)
             SalvaPreenchimentoLVE(OpcoesLVEs[i]);
             if(valor == "Х")
             {
-                $(NomeBotao).css("background-color", "#c82333");
-                $(NomeBotao).css("border-color", "#c82333");
-                $(NomeBotao).html("X")
-                $(NomeBotao).removeClass( "btn-danger" )
-                $(NomeBotao).removeClass( "btn-success" )
-                $(NomeBotao).removeClass( "btn-secondary" )
-                $(NomeBotao).addClass( "btn-danger" )
-                $(NomeBotao).prop('title', 'Não OK');
-
+                $("#TituloAV"+NomeBotao).css("background-color", "#c8233366");
+                $("#TituloAV"+NomeBotao).css("border-color", "#c82333");
+                $("#TituloAV"+NomeBotao).prop('title', 'Auto Verificação - Com Erros');
+                $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d66");
+                $("#BotaoOK"+NomeBotao).css("background-color", "#6c757d66");
+                $("#BotaoNOK"+NomeBotao).css("background-color", "#c82333");
             }
             else if(valor == "✓")
             {
-                $(NomeBotao).css("background-color", "#28a745");
-                $(NomeBotao).css("border-color", "#28a745");
-                $(NomeBotao).html("✓")
-                $(NomeBotao).removeClass( "btn-danger" )
-                $(NomeBotao).removeClass( "btn-success" )
-                $(NomeBotao).removeClass( "btn-secondary" )
-                $(NomeBotao).addClass( "btn-success" )
-                $(NomeBotao).prop('title', 'OK');
-
+                $("#TituloAV"+NomeBotao).css("background-color", "#28a74566");
+                $("#TituloAV"+NomeBotao).css("border-color", "#28a745");
+                $("#TituloAV"+NomeBotao).prop('title', 'Auto Verificação - OK');
+                $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d66");
+                $("#BotaoOK"+NomeBotao).css("background-color", "#28a745");
+                $("#BotaoNOK"+NomeBotao).css("background-color", "#6c757d66");
             }
             else
             {
-                $(NomeBotao).css("background-color", "#6c757d");
-                $(NomeBotao).css("border-color", "#6c757d");
-                $(NomeBotao).html("Ⱥ")
-                $(NomeBotao).removeClass( "btn-danger" )
-                $(NomeBotao).removeClass( "btn-success" )
-                $(NomeBotao).removeClass( "btn-secondary" )
-                $(NomeBotao).addClass( "btn-secondary" )
-                $(NomeBotao).prop('title', 'Não se aplica');
+                $("#TituloAV"+NomeBotao).css("background-color", "#6c757d66");
+                $("#TituloAV"+NomeBotao).css("border-color", "#6c757d");
+                $("#TituloAV"+NomeBotao).prop('title', 'Auto Verificação - Não se aplica');
+                $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d");
+                $("#BotaoOK"+NomeBotao).css("background-color", "#6c757d66");
+                $("#BotaoNOK"+NomeBotao).css("background-color", "#6c757d66");
 
             }
             break;
@@ -483,36 +475,47 @@ OpcoesLVEs = [];
                             "class": 'grid-titulo',
                         }).appendTo('#ColDivLVEVerif'+i+j+k);
 
-                           var el = jQuery('<div class="tituloAV" title="Auto Verificação"><center>AV<center></div>', {
-                        }).appendTo('#GridBts'+i+j+k);
+
 
                             var HTMLHeader = "";
+                             var CorBotaoOK = "#6c757d66";
+                             var CorBotaoNOK = "#6c757d66";
+                             var CorBotaoNA = "#6c757d66";
                             if(ItemsSelecionados[k].ValorAutoVerificacao == "" || !ItemsSelecionados[k].ValorAutoVerificacao)
                             {
-                                HTMLHeader = `<button class="btn btn-secondary dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenu${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não escolhido">-</button>`;
+                                   var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style="width: 92px; background-color: #6c757d66" title="Auto Verificação - Não Preenchido"><center>AV<center></div>`, {
+                                 }).appendTo('#GridBts'+i+j+k);
+
                             }
                             else
                             if(ItemsSelecionados[k].ValorAutoVerificacao == "✓")
                             {
-                                HTMLHeader = `<button class="btn btn-success dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenu${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="OK">✓</button>`;
+                                   var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style="width: 92px; background-color: #28a74566" title="Auto Verificação - OK"><center>AV<center></div>`, {
+                                    }).appendTo('#GridBts'+i+j+k);
+                                       CorBotaoOK = "#28a745";
                             }
                              else
                             if(ItemsSelecionados[k].ValorAutoVerificacao == "Х")
                             {
-                                HTMLHeader = `<button class="btn btn-danger dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenu${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não OK">Х</button>`;
+                                    var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style="width: 92px; background-color: #c8233366" title="Auto Verificação - Com Erros"><center>AV<center></div>`, {
+                                    }).appendTo('#GridBts'+i+j+k);
+                                    CorBotaoNOK = "#c82333";
                             }
                             else
                             {
-                                HTMLHeader = `<button class="btn btn-secondary dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenu${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não se aplica">Ⱥ</button>`;
+                                   var el = jQuery(`<div class="tituloAV" id="TituloAV${i}${j}${k}" style="width: 92px; background-color: #6c757d66" title="Auto Verificação - Não se Aplica"><center>AV<center></div>`, {
+                                }).appendTo('#GridBts'+i+j+k);
+                                CorBotaoNA = "#6c757d";
                             }
 
                             var el = jQuery(`
                                   ${HTMLHeader}
-                                  <div class="dropdown-menu SelectLVE" aria-labelledby="dropdownMenu${i}${j}${k}" style="width: 0px; height: 0px">
-                                    <button class="dropdown-item btn-danger" style="background-color: #c82333; color: white" type="button" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', 'Х', '#dropdownMenu${i}${j}${k}')">Х (Não OK)</button>
-                                    <button class="dropdown-item btn-success" type="button" style="background-color: #28a745; color: white" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', '✓', '#dropdownMenu${i}${j}${k}')">✓ (OK)</button>
-                                    <button class="dropdown-item btn-secondary" type="button" style="background-color: #6c757d; color: white" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', 'Ⱥ', '#dropdownMenu${i}${j}${k}')">Ⱥ (Ñ se aplica)</button>
-                                  </div>
+
+                                </div>
+                                <div class="grid-titulo3" style="height: 35px">
+                                    <button class="btn-danger" id="BotaoNOK${i}${j}${k}" style="background-color: ${CorBotaoNOK}; color: white; width: 30px" type="button" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', 'Х', '${i}${j}${k}')" title="Com Erros">Х</button>
+                                    <button class="btn-success" id="BotaoOK${i}${j}${k}" type="button" style="background-color: ${CorBotaoOK}; color: white; width: 30px" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', '✓', '${i}${j}${k}')" title="OK">✓</button>
+                                    <button class="btn-secondary" id="BotaoNA${i}${j}${k}" type="button" style="background-color: ${CorBotaoNA}; color: white; width: 30px" onclick="AlterarValorLVE(this,'${ItemsSelecionados[k].id}', 'Ⱥ', '${i}${j}${k}')" title="Não se Aplica">N/A</button>
                                 </div>`, {
                             id: 'Select'+i+j+k
                         }).appendTo('#GridBts'+i+j+k);
@@ -662,7 +665,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
     var request = $.ajax({
       url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
-      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Modelo' }
+      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Modelo', VerificarDisc: true }
     });
 
     request.done(function( dt ) {

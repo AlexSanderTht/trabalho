@@ -3,7 +3,7 @@
 {% load static %}
 {% block head %}
 <title>Indicadores de Verificação</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
 <style>
         label
         {
@@ -70,7 +70,7 @@
             <div id="nav-tab-card1" class="tab-pane fade show active">
                 <div class="jumbotron">
                     <h1 class="display-4">Indicadores de Verificação</h1>
-                    <p class="lead">Aqui são mostrados os indicadores de erros por atividade, de cada usuário ou de todos.</p>
+                    <p class="lead">Aqui são mostrados os indicadores de erros por verificação, de cada usuário ou de todos.</p>
                     <hr class="my-4">
                     <p class="lead">
 
@@ -87,6 +87,7 @@
                             {%for os in NotasAtividadesForm.OSs %}
                             {{os}}
                             {% endfor %}
+                            <option value="Todas">Todas</option>
                         </select>
 
                     </div>
@@ -179,13 +180,11 @@
 
 
                     </div>
-
+                           <div class="loader" id="loaderDetalhes" style="height: 50px; width:50px; display: none"></div>
                         <div id="ResultadoPesquisa">
 
 
 
-                            <br/>
-                            <div style="margin-top: 30px; " id="ErrosAdicionarLVE"> </div>
                         </div>
                     </div>
                 </div>
@@ -206,10 +205,11 @@
 {% else %}
 <h1> Acesso não permitido </h1>
 {% endif %}
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <link rel="stylesheet" href="{% static 'css/civil/jquery.dataTables.min.css' %}"/>
 <script type="application/javascript" src="{% static 'js/civil/scriptsGerais.js' %}"></script>
 <script type="application/javascript" src="{% static 'js/civil/ScriptIndicadoresVerificacao.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'css/a1civ.css' %}"/>
 
 
 

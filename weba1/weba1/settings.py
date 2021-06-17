@@ -27,16 +27,20 @@ SECRET_KEY = os.environ['A1_SECRET_KEY']
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
 DEVEL = os.environ['A1_HUB_ENV']
+HOST = 'localhost'
+if os.environ['A1_HUB_HOST'] != HOST:
+    HOST = PassDevelA1Hub.host
+
 if DEVEL == 'dev':
     DEBUG = True  # Se estiver
-    host_hub = PassDevelA1Hub.host
+    host_hub = HOST  # PassDevelA1Hub.host
     password_hub = PassDevelA1Hub.password
     user_hub = PassDevelIntranet.user
     host_intra = PassDevelIntranet.host
     password_intra = PassDevelIntranet.password
     user_intra = PassDevelIntranet.user
 else:
-    host_hub = PassMasterA1Hub.host
+    host_hub = HOST  # PassMasterA1Hub.host
     password_hub = PassMasterA1Hub.password
     user_hub = PassMasterA1Hub.user
     host_intra = PassMasterIntranet.host
@@ -45,6 +49,11 @@ else:
 
 ALLOWED_HOSTS = ['a1fer-devel.a1.ind.br', '10.9.8.71', '10.9.8.91', 'localhost', '127.0.0.1', 'mic-359', 'mic-368',
                  'ferramentas.a1.ind.br']
+
+
+CORS_ORIGIN_ALLOW_ALL = False
+CORS_ORIGIN_WHITELIST = tuple([f'http://{item}:8000' if not('fer' in item) else f'http://{item}:8443' for item in
+                               ALLOWED_HOSTS])
 
 # Application definition
 INSTALLED_APPS = [
@@ -116,7 +125,7 @@ DATABASES = {
         'PASSWORD': password_hub,
         'HOST': host_hub,
         'PORT': '3306',
-        'CONN_MAX_AGE': 3600,
+        'CONN_MAX_AGE': 3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
     },
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'mysql_server_has_gone_away',

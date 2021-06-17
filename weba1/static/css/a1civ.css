@@ -316,6 +316,9 @@ box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.9);
   align-items: center;
   justify-content: center;
 }
+.TextoHiddenGrafico{
+    font-size: 0;
+}
 .TextoLVE{
  text-align: center;
   position: relative;
@@ -388,7 +391,7 @@ top: 1px;
 }
 .grid-titulo2 {
   display: grid;
-  grid-template-columns: 30px 30px;
+  grid-template-columns: 45.5px 45.5px;
   grid-template-rows: 24px 30px;
   grid-gap: 1px;
 
@@ -402,6 +405,14 @@ top: 1px;
 
 }
 
+.grid-BTN3 {
+  display: grid;
+  grid-template-columns: 40.3px 40.3px 40.3px;
+  grid-template-rows: 24px 30px;
+  grid-gap: 1px;
+
+}
+
 .grid-titulo4 {
   display: grid;
   grid-template-columns: 30px 30px 30px 30px;
@@ -410,12 +421,23 @@ top: 1px;
 
 }
 
+.LVEItemSemDiv{
+    background-color: white;
+    border: 1px solid #C0C0C0;
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-template-columns: 1fr;
+ grid-gap: 5px;
+ padding-bottom: 5px;
+padding-top: 5px;
+}
+
 .LVEItem{
     background-color: white;
     border: 1px solid #C0C0C0;
     display: grid;
     grid-template-rows: 1fr;
-    grid-template-columns: 3fr 30px;
+    grid-template-columns: 3fr 90px;
  grid-gap: 5px;
  padding-bottom: 5px;
 padding-top: 5px;
@@ -427,7 +449,7 @@ padding-top: 5px;
     border: 1px solid #C0C0C0;
     display: grid;
     grid-template-rows: 1fr;
-    grid-template-columns: 3fr 60px;
+    grid-template-columns: 3fr 90px;
  grid-gap: 5px;
  padding-bottom: 5px;
 padding-top: 5px;
