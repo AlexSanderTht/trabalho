@@ -16,7 +16,7 @@
 
                     <div class="col-sm-4" style="float: right; ">
                         <div class="form-group mb-4">
-                            <button type="button" style="background-color:#ffbe47; margin-top: 17px;" class="subscribe btn btn-warning  rounded-pill shadow-sm" data-target="#subarea">Sub-Área</button>
+                            <button type="button" style="background-color:#ffbe47; margin-top: 17px;" class="subscribe btn btn-warning  rounded-pill shadow-sm" data-toggle="modal" data-target="#subarea">Sub-Área</button>
                         </div>
                     </div>
                 </div>
@@ -55,13 +55,13 @@
 
     <div class="modal fade" id="subarea" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
         <div class="modal-dialog" role="document">
-            <div class="modal-content" >
+            <div class="modal-content" style="width: 550px ;">
                 <div class="w3-container modal-value">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                     <div class="modal-header">
-                        <h5 class="modal-title" id="subareaLabel">Área</h5>
+                        <h5 class="modal-title" id="subareaLabel">Sub-Área</h5>
                     </div>
                     <div class="modal-body">
                         <div class="row"  ><!-- dentro do sub_area-->
@@ -70,7 +70,7 @@
                                     <div class="col-sm-5" style="float: left;">
                                         <div class="form-group mb-4">
                                             <td data-toggle="tooltip" title="Inserir codigo ">Código
-                                            <input type="text" required class="form-control" id="sub-area-cod" >
+                                              <input type="text" required class="form-control" id="sub-area-cod" >
                                             </td>
                                         </div>
                                     </div>
@@ -101,14 +101,15 @@
                                 {% csrf_token %}
                             </form>
 
-                            <div class="modal-footer">
-            
-                                <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-                                <button type="button" class="btn btn-warning" style="margin-left:70px;">Excluir</button>
-                                <button type="button" class="btn btn-warning">Limpar</button>
-                                
-                            </div>
+                            <br>
                         </div><!-- dentro do area-->
+                        <div class="modal-footer">
+            
+                            <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+                            <button type="button" class="btn btn-warning" style="margin-left:100px;">Excluir</button>
+                            <button type="button" class="btn btn-warning">Limpar</button>
+                            
+                        </div>
                     </div>    
                 </div>
             </div>
