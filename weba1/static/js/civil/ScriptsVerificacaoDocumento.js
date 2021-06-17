@@ -5,7 +5,7 @@ var ItemsLVEVerificacao = [];
 var NomeEtapa = "Verificação de Documento";
 $( document ).ready(async function() {
 TiposLVE = await PreencherTiposLVEAs();
-        RetornaUsuariosECarregarJanelaArquivos();
+RetornaUsuariosECarregarJanelaArquivos();
 
 
     IDAtividade = $("#IDAtiv").html();
@@ -28,7 +28,6 @@ $('input:file').change(
 
 });
 var OpcoesLVEs = [];
-var TiposLVE = [];
 var ItemsLVEVerificacao = [];
 
   function MostrarModalAdicionarArquivo()
@@ -639,7 +638,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
     var request = $.ajax({
       url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
-      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento' }
+      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento', VerificarDisc: true }
     });
 
     request.done(function( dt ) {
@@ -647,7 +646,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
              var o = new Option("---------", "");
                   $(o).html("---------");
                   $("#SelectLVE").append(o);
-              dt.forEach((Sist) => {
+                dt.forEach((Sist) => {
                     var o = new Option(Sist.Titulo, Sist.id);
                           $(o).html(Sist.CodigoDocumento + " - " + Sist.Titulo);
                            $("#SelectLVE").append(o);
@@ -666,36 +665,14 @@ async function PreencherTiposLVEAs(){
       request = await $.ajax({
       url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
-      data: {Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento'  }
+      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento'  }
     });
 
    return request;
 
 
 }
-function PreencherTiposLVE(Disciplina, TipoVerifica){
 
-    var DataReturn = [];
-    var request = $.ajax({
-      url: "/app/civil/RetornarLVEVerificacao/",
-      method: "GET",
-      data: {Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento'  }
-    });
-
-    request.done(function( dt ) {
-              dt.forEach((Sist) => {
-                        TiposLVE.push(Sist);
-                     })
-                        PreencherSelectLVES();
-                    PreencherSelectVerificacoes();
-    });
-
-    request.fail(function( jqXHR, textStatus ) {
-      console.log( "Request failed: " + textStatus );
-    });
-
-
-}
 
 
 function RetornaLVECorreta(idLVE)
@@ -729,6 +706,7 @@ function PreencherSelectVerificacoes(){
                   $(o).html("---------");
                   $("#SelectDetalhesPreenchimento").append(o);
               dt.forEach((Sist) => {
+
                     var LVE = RetornaLVECorreta(Sist.LVEVerificacao);
                     var date = new Date(Sist.DataCadastro);
                     date.setDate(date.getDate() + 1)

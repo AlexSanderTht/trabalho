@@ -662,7 +662,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
     var request = $.ajax({
       url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
-      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Modelo' }
+      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Modelo', VerificarDisc: true }
     });
 
     request.done(function( dt ) {

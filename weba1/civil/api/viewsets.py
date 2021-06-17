@@ -331,15 +331,16 @@ class RetornarLVEVerificacao(viewsets.ModelViewSet):
             ID = self.request.query_params.get('ID')
             queryset = LVEVerificacao.objects.filter(id=ID)
             return queryset
-
         else:
             Disciplin = self.request.query_params.get('Disciplina')
             TipoVerifica = self.request.query_params.get('TipoVerifica')
             DisciplinaSelecionada = Disciplina.objects.filter(Nome=Disciplin)[0]
-            TipoVerificacaoSelecionado = TipoVerificacao.objects.filter(Nome=TipoVerifica)[0]
-            queryset = LVEVerificacao.objects.filter(Disciplina=DisciplinaSelecionada, TipoVerificacao=TipoVerificacaoSelecionado)
+            TipoVerificacaoSelecionado = TipoVerificacao.objects.get(Nome=TipoVerifica)
+            if(self.request.query_params.get('VerificarDisc') == 'true'):
+                queryset = LVEVerificacao.objects.filter(TipoVerificacao=TipoVerificacaoSelecionado, Disciplina=DisciplinaSelecionada)
+            else:
+                queryset = LVEVerificacao.objects.filter(TipoVerificacao=TipoVerificacaoSelecionado)
             return queryset
-
 
 class RetornaItemLVEPorID(viewsets.ModelViewSet):
     serializer_class = ItemLVEVerificacaoSerializer
@@ -351,7 +352,6 @@ class RetornaItemLVEPorID(viewsets.ModelViewSet):
 class RetornaItensLVE(viewsets.ModelViewSet):
     serializer_class = ItemLVEVerificacaoSerializer
     def get_queryset(self):
-
         queryset = ItemLVEVerificacao.objects.all()
         return queryset
 
@@ -427,7 +427,6 @@ class RetornaStatusIntegracao(viewsets.ModelViewSet):
     def get_queryset(self):
         return StatusIntegracao.objects.all();
 
-
 class RetornarUsuariosLista(generics.ListAPIView):
     queryset = RetornaUsuarios()
     serializer_class = UsersSerializer
@@ -459,7 +458,6 @@ class RetornaArquivosAtividade(viewsets.ModelViewSet):
         IDAtividade = self.request.query_params.get('IDAtividade')
         Etapa = self.request.query_params.get('Etapa')
         return Arquivos.objects.filter(Atividade=IDAtividade, EtapaArquivo=Etapa);
-
 
 class RetornaArquivosIntegracao(viewsets.ModelViewSet):
     serializer_class = ArquivosIntegracaoSerializer
@@ -552,11 +550,7 @@ class RetornaIntegracaoPorUsuario(viewsets.ModelViewSet):
         for int in IntegracoesRet:
             int.StatusAutomatico = RetornaStatusIDAtividade(int.Atividade)[0]["Status"]
             int.OS = int.Atividade.OS
-
-
-
         return IntegracoesRet;
-
 
 def RetornaStatusIDAtividade(ID):
     ArrRet = []
@@ -572,7 +566,6 @@ def RetornaStatusIDAtividade(ID):
             break
         else:
             StatusRetr = "Aguard. Aprovações"
-
     if(contagemAprovados == Itens.count() and contagemAprovados != 0):
         StatusRetr = "Integr. Aprovadas"
 
@@ -818,5 +811,85 @@ class RetornaDadosCadastroLote(generics.ListAPIView):
             Dados.append(DadosLinha)
             NumeroLinha+=1
             Cell = worksheet.cell(row=NumeroLinha, column=NumeroColuna)
+
+        return Dados
+
+
+class RetornaDadosNota(generics.ListAPIView):
+    serializer_class = IndicadorLVESerializer
+    def get_queryset(self):
+        IDOS = self.request.query_params.get('IDOS')
+        IDLVE = self.request.query_params.get('IDLVE')
+        UsuarioA1 = self.request.query_params.get('Usuario')
+        Filtrar = self.request.query_params.get('Filtrar')
+        DataDe = self.request.query_params.get('DataDe')
+        DataAte = self.request.query_params.get('DataAte')
+        if(IDOS != "Todas"):
+            OS = OrdemServico.objects.filter(id=IDOS).first()
+        if(Filtrar == "true"):
+            DetalhesLVE = DetalhesPreenchimento.objects.filter(LVEVerificacao=IDLVE, DataCadastro__gte=DataDe, DataCadastro__lte= DataAte)
+        else:
+            DetalhesLVE = DetalhesPreenchimento.objects.filter(LVEVerificacao=IDLVE)
+
+        DetalhesFiltrados = []
+        DetalhesFiltradosTodos = []
+
+        for x in DetalhesLVE:
+            if(IDOS=="Todas" or x.Atividade.OS == OS):#Preenche a tabela de todos e só do usuário ao  mesmo tempo
+                DetalhesFiltradosTodos.append(x)
+                if (UsuarioA1 != "Todos"):
+                    if (x.Verificacao.Modelo):
+                           if(x.Verificacao.Modelo.Responsavel == UsuarioA1):
+                               DetalhesFiltrados.append(x)
+                    if (x.Verificacao.Documento):
+                           if (x.Verificacao.Documento.Responsavel == UsuarioA1):
+                               DetalhesFiltrados.append(x)
+
+        Dados = []
+        for x in DetalhesFiltrados:
+            Preenchimentos = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=x)
+            for preen in Preenchimentos:
+                Achou = False;
+                for Dt in Dados:
+                    if(Dt["Nome"]==preen.Nome and Dt["Grupo"]==preen.Grupo and Dt["Selecao"]==preen.Selecao):
+                        Achou = True
+                        if (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                            Dt["QuantidadeTotalUser"] +=1;
+                        if(preen.ValorVerificacao == 'Х'):
+                            Dt["QuantidadeErrosUser"] += 1;
+                        break
+                if(Achou == False):
+                    if (preen.ValorVerificacao == 'Х'):
+                        Dados.append({"Nome": preen.Nome,"Grupo": preen.Grupo,"Selecao":preen.Selecao, "QuantidadeErrosUser":1, "QuantidadeTotalUser":1, "QuantidadeTotalTodos":0, "QuantidadeErrosTodos": 0 })
+                    elif (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao, "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 1, "QuantidadeTotalTodos":0, "QuantidadeErrosTodos": 0})
+                    else:
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao, "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos":0, "QuantidadeErrosTodos": 0})
+
+        for x in DetalhesFiltradosTodos:
+            Preenchimentos = PreenchimentoLVE.objects.filter(DetalhesPreenchimento=x)
+            for preen in Preenchimentos:
+                Achou = False;
+                for Dt in Dados:
+                    if(Dt["Nome"]==preen.Nome and Dt["Grupo"]==preen.Grupo and Dt["Selecao"]==preen.Selecao):
+                        Achou = True
+                        if (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                            Dt["QuantidadeTotalTodos"] +=1;
+                        if(preen.ValorVerificacao == 'Х'):
+                            Dt["QuantidadeErrosTodos"] += 1;
+                        break
+                if (Achou == False):
+                    if (preen.ValorVerificacao == 'Х'):
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao,
+                                      "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos": 1,
+                                      "QuantidadeErrosTodos": 1})
+                    elif (preen.ValorVerificacao != 'Ⱥ' and preen.ValorVerificacao != None):
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao,
+                                      "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos": 1,
+                                      "QuantidadeErrosTodos": 0})
+                    else:
+                        Dados.append({"Nome": preen.Nome, "Grupo": preen.Grupo, "Selecao": preen.Selecao,
+                                      "QuantidadeErrosUser": 0, "QuantidadeTotalUser": 0, "QuantidadeTotalTodos": 0,
+                                      "QuantidadeErrosTodos": 0})
 
         return Dados

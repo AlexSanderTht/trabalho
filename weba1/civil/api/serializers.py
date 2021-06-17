@@ -182,6 +182,16 @@ class CadastroLoteSerializer(serializers.Serializer):
 class StatusIntegracaoFiltroSerializer(serializers.Serializer):
    Status = serializers.CharField()
 
+class IndicadorLVESerializer(serializers.Serializer):
+   Nome = serializers.CharField()
+   Grupo = serializers.CharField()
+   Selecao = serializers.CharField()
+   QuantidadeErrosUser = serializers.IntegerField()
+   QuantidadeTotalUser = serializers.IntegerField()
+   QuantidadeTotalTodos = serializers.IntegerField()
+   QuantidadeErrosTodos = serializers.IntegerField()
+
+
 class ItemIntegracaoSerializer(serializers.ModelSerializer):
     class Meta:
         model = ItemIntegracao

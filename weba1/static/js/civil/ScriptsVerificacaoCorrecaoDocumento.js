@@ -360,7 +360,7 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
                 $(NomeBotao).prop('title', 'Não se aplica');
 
             }
-
+CheckBotaoAddVerif();
 
   // console.log(OpcoesLVEs)
 }
@@ -580,21 +580,21 @@ OpcoesLVEs = [];
                          HTMLHeader = "";
                             if(ItemsSelecionados[k].ValorVerificacaoCorrecao == "" || !ItemsSelecionados[k].ValorVerificacaoCorrecao)
                             {
-                                HTMLHeader = `<button class="btn btn-secondary dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não escolhido">-</button>`;
+                                HTMLHeader = `<button class="btn btn-secondary dropdown-toggle BotaoLVE VC" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não escolhido">-</button>`;
                             }
                             else
                             if(ItemsSelecionados[k].ValorVerificacaoCorrecao == "✓")
                             {
-                                HTMLHeader = `<button class="btn btn-success dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="OK">✓</button>`;
+                                HTMLHeader = `<button class="btn btn-success dropdown-toggle BotaoLVE VC" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="OK">✓</button>`;
                             }
                              else
                             if(ItemsSelecionados[k].ValorVerificacaoCorrecao == "Х")
                             {
-                                HTMLHeader = `<button class="btn btn-danger dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não OK">Х</button>`;
+                                HTMLHeader = `<button class="btn btn-danger dropdown-toggle BotaoLVE VC" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não OK">Х</button>`;
                             }
                             else
                             {
-                                HTMLHeader = `<button class="btn btn-secondary dropdown-toggle BotaoLVE" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não se aplica">Ⱥ</button>`;
+                                HTMLHeader = `<button class="btn btn-secondary dropdown-toggle BotaoLVE VC" style="width: 30px" type="button" id="dropdownMenuVC${i}${j}${k}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Não se aplica">Ⱥ</button>`;
                             }
 
                             var el = jQuery(`
@@ -640,6 +640,7 @@ function PreencherTabela(){
                                ItemsLVE.push(ItemLVE);
                          })
                 PreencherLVE(ItemsLVE);
+                CheckBotaoAddVerif();
             });
     }
     else
@@ -669,7 +670,7 @@ $('#SelectDetalhesPreenchimento').change(function() {
 
         $('#BotaoRemoverVerificacao').prop("disabled", true);
             $('#AutoVerificacao').html("");
-
+        CheckBotaoAddVerif();
 
        // jQuery(`<div class="flex"><button class="subscribe btn btn-warning  rounded-pill shadow-sm BotaoBorder flex-item" style="width: 50%; margin-top: 0px" data-toggle="modal" data-target="#CadastroPreenchimento"  data-target="#md-fade-scale">Criar Nova Auto Verificação</button></div>`).appendTo('#AutoVerificacao');
     }
@@ -714,7 +715,7 @@ function PreencherSelectLVES(Disciplina, TipoVerifica){
     var request = $.ajax({
       url: "/app/civil/RetornarLVEVerificacao/",
       method: "GET",
-      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento' }
+      data: { Disciplina : $('#IDDisciplina').html(), TipoVerifica: 'Documento', VerificarDisc: true }
     });
 
     request.done(function( dt ) {
@@ -1061,7 +1062,51 @@ async function CheckAlteracaoStatus()
         return Achou;
     }
 }
+function CriarNovaVerificacaoCopia()
+{
+ var IDVerificacaoAtual = $( "#SelectDetalhesPreenchimento option:selected" ).val();
+ $("#loaderVerificacao").show();
+    $.ajax({
+            url : "/app/civil/PreenchimentoLVEView/", // the endpoint
+            type : "POST", // http method
+            data : { Copiar : true, IDLveAtual : IDVerificacaoAtual}, // data sent with the post request
 
+            // handle a successful response
+            success : function(json) {
+
+                PreencherSelectVerificacoes();
+                $('#AutoVerificacao').html("");
+                   $('#BotaoRemoverVerificacao').prop("disabled", false);
+                   CheckBotaoAddVerif();
+                   $("#loaderVerificacao").hide();
+                   $('#CadastroPreenchimento').modal('hide')
+            },
+
+            // handle a non-successful response
+            error : function(xhr,errmsg,err) {
+                $('#resultsComentarios').html("<div class='alert-box alert radius' data-alert>Oops! We have encountered an error: "+errmsg+
+                    " <a href='#' class='close'>&times;</a></div>"); // add the error to the dom
+            }
+        });
+}
+function CheckBotaoAddVerif()
+{
+      var ItensComErro = $(".VC.btn-danger").map(function() {
+                return this;
+            }).get();
+            if(ItensComErro.length > 0)
+            {
+                $("#ConHeight").height("50px")
+                $("#CriarNvVerifErr").show()
+
+            }
+            else
+            {
+                $("#ConHeight").height("0px")
+                $("#CriarNvVerifErr").hide()
+
+            }
+}
 async function AlterarStatus(){
 var IDSelecionado = $( "#ResponsavelVerificacao option:selected" ).text();
 var Data = $("#DataVlrForm").val();
