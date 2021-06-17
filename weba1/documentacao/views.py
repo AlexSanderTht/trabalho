@@ -54,6 +54,7 @@ class ListDoc(View):
         num_os = request.POST.get('num_os')
         tipo = request.POST.get('tipo_item')
         user = request.session.get('user_info')['name']
+        email = f"{request.session.get('user_info')['login']}@a1.ind.br"
         ambiente = 'greendocs.a1.ind.br'
         if button == 'gerar_ld':
             task = task_gera_ld.delay(num_os, tipo, path, ambiente, user, 'gera')
