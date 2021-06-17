@@ -27,16 +27,20 @@ SECRET_KEY = os.environ['A1_SECRET_KEY']
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
 DEVEL = os.environ['A1_HUB_ENV']
+HOST = 'localhost'
+if os.environ['A1_HUB_HOST'] != HOST:
+    HOST = PassDevelA1Hub.host
+
 if DEVEL == 'dev':
     DEBUG = True  # Se estiver
-    host_hub = 'localhost'  # PassDevelA1Hub.host
+    host_hub = HOST  # PassDevelA1Hub.host
     password_hub = PassDevelA1Hub.password
     user_hub = PassDevelIntranet.user
     host_intra = PassDevelIntranet.host
     password_intra = PassDevelIntranet.password
     user_intra = PassDevelIntranet.user
 else:
-    host_hub = 'localhost'  # PassMasterA1Hub.host
+    host_hub = HOST  # PassMasterA1Hub.host
     password_hub = PassMasterA1Hub.password
     user_hub = PassMasterA1Hub.user
     host_intra = PassMasterIntranet.host
