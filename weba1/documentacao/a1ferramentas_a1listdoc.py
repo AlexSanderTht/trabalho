@@ -1535,4 +1535,5 @@ def week_report(self):
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess, fer_mail=email, versao=versao)
+    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess, fer_mail=env_email, versao=versao)
+    
