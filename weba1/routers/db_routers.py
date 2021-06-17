@@ -3,7 +3,7 @@ class CheckerRouter:
     def db_for_read(self, model, **hints):
         if model._meta.app_label == 'intranet':
             return 'intranet_db'
-        elif model._meta.app_label == 'a1pro':
+        elif model._meta.app_label == 'eletrica':
             return 'a1pro_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
@@ -18,7 +18,7 @@ class CheckerRouter:
     def db_for_write(self, model, **hints):
         if model._meta.app_label == 'intranet':
             return 'intranet_db'
-        elif model._meta.app_label == 'a1pro':
+        elif model._meta.app_label == 'eletrica':
             return 'a1pro_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
@@ -39,7 +39,7 @@ class CheckerRouter:
             return True
         elif 'a1hub' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
-        elif obj1._meta.app_label == 'a1pro' or obj2._meta.app_label == 'a1pro':
+        elif obj1._meta.app_label == 'eletrica' or obj2._meta.app_label == 'eletrica':
             return True
         elif 'a1pro' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
@@ -54,7 +54,7 @@ class CheckerRouter:
         return False
 
     def allow_migrate(self, db, app_label, model_name=None, **hints):
-        if app_label == 'a1pro':
+        if app_label == 'eletrica ':
             return db == 'a1pro_db'
         elif app_label == 'intranet':
             return db == 'intranet_db'
