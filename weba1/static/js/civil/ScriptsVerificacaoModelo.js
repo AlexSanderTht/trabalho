@@ -317,7 +317,7 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
                 $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d66");
                 $("#BotaoOK"+NomeBotao).css("background-color", "#6c757d66");
                 $("#BotaoNOK"+NomeBotao).css("background-color", "#c82333");
-                $("#TituloAV"+NomeBotao).prop('title', `${Funcao} - Com Erros`);
+                $("#TituloAV"+NomeBotao).prop('title', `Verificação - Com Erros`);
             }
             else if(valor == "✓")
             {
@@ -326,7 +326,7 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
                 $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d66");
                 $("#BotaoOK"+NomeBotao).css("background-color", "#28a745");
                 $("#BotaoNOK"+NomeBotao).css("background-color", "#6c757d66");
-                 $("#TituloAV"+NomeBotao).prop('title', `${Funcao} - OK`);
+                 $("#TituloAV"+NomeBotao).prop('title', `Verificação - OK`);
             }
             else
             {
@@ -335,7 +335,7 @@ function AlterarValorLVE(Elemento, ID, valor, NomeBotao, Funcao)
                 $("#BotaoNA"+NomeBotao).css("background-color", "#6c757d");
                 $("#BotaoOK"+NomeBotao).css("background-color", "#6c757d66");
                 $("#BotaoNOK"+NomeBotao).css("background-color", "#6c757d66");
-                 $("#TituloAV"+NomeBotao).prop('title', `${Funcao} - Não se Aplica`);
+                 $("#TituloAV"+NomeBotao).prop('title', `Verificação - Não se Aplica`);
 
             }
 

@@ -405,6 +405,14 @@ top: 1px;
 
 }
 
+.grid-BTN3 {
+  display: grid;
+  grid-template-columns: 40.3px 40.3px 40.3px;
+  grid-template-rows: 24px 30px;
+  grid-gap: 1px;
+
+}
+
 .grid-titulo4 {
   display: grid;
   grid-template-columns: 30px 30px 30px 30px;
