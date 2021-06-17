@@ -39,8 +39,7 @@ CREATE TABLE IF NOT EXISTS tb_sub_area(
 
 CREATE TABLE IF NOT EXISTS tb_status(
     tb_stt_id INT NOT NULL AUTO_INCREMENT,
-    tb_stt_desc_pt VARCHAR(100) NOT NULL,
-    tb_stt_desc_en VARCHAR(100) NOT NULL,
+    tb_stt_desc VARCHAR(100) NOT NULL,
     tb_stt_nome VARCHAR(100) NOT NULL,
     PRIMARY KEY (tb_stt_id),
     UNIQUE KEY(tb_stt_nome)
@@ -77,20 +76,20 @@ CREATE TABLE IF NOT EXISTS tb_funcao_os(
 CREATE TABLE IF NOT EXISTS tb_alimentador(
     tb_ali_id INT NOT NULL AUTO_INCREMENT,
     tb_ali_id_sub_area INT NOT NULL,
-    tb_ali_id_fos INT,
+    tb_ali_id_fos INT NOT NULL,
     tb_ali_id_stt INT,
-    tb_ali_tipo ENUM ('trafo', 'painel'),
+    tb_ali_tipo ENUM ('TRAFO', 'PAINEL') NOT NULL,
     tb_ali_nome VARCHAR(10) NOT NULL,
-    tb_ali_desc VARCHAR(100) NOT NULL,
-    tb_ali_fabricante VARCHAR(30) NOT NULL,
+    tb_ali_desc VARCHAR(100),
+    tb_ali_fabricante VARCHAR(30),
     tb_ali_local_planta VARCHAR(50),
-    tb_ali_rev VARCHAR(5) NOT NULL,
-    tb_ali_potencia FLOAT NOT NULL,
-    tb_ali_corrente FLOAT NOT NULL,
-    tb_ali_tensao FLOAT NOT NULL,
-    tb_ali_grau_protecao VARCHAR(5) NOT NULL,
+    tb_ali_rev VARCHAR(5),
+    tb_ali_potencia FLOAT,
+    tb_ali_corrente FLOAT,
+    tb_ali_tensao FLOAT,
+    tb_ali_grau_protecao VARCHAR(5),
     PRIMARY KEY (tb_ali_id),
-    UNIQUE KEY(tb_ali_id_sub_area, tb_ali_nome, tb_ali_tipo, tb_ali_potencia, tb_ali_corrente, tb_ali_tensao),
+    UNIQUE KEY(tb_ali_id_sub_area, tb_ali_nome, tb_ali_tipo, tb_ali_id_fos),
     FOREIGN KEY (tb_ali_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
     FOREIGN KEY (tb_ali_id_stt) REFERENCES tb_status(tb_stt_id),
     FOREIGN KEY (tb_ali_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id)
@@ -126,17 +125,18 @@ CREATE TABLE IF NOT EXISTS tb_rel_alimentador(
 
 CREATE TABLE IF NOT EXISTS tb_carga(
     tb_carga_id INT NOT NULL AUTO_INCREMENT,
-    tb_carga_id_fos INT ,
+    tb_carga_id_fos INT NOT NULL,
     tb_carga_id_sub_area INT NOT NULL,
-    tb_carga_id_stt INT,
-    tb_carga_potencia FLOAT NOT NULL,
-    tb_carga_tensao FLOAT NOT NULL,
-    tb_carga_corrente FLOAT NOT NULL,
+    tb_carga_tipo ENUM('C-AUX', 'MOTOR') NOT NULL,
     tb_carga_nome VARCHAR(10) NOT NULL,
-    tb_carga_fabricante VARCHAR(20) NOT NULL,
-    tb_carga_rev VARCHAR(5) NOT NULL,
+    tb_carga_id_stt INT,
+    tb_carga_potencia FLOAT,
+    tb_carga_tensao FLOAT,
+    tb_carga_corrente FLOAT,
+    tb_carga_fabricante VARCHAR(20) ,
+    tb_carga_rev VARCHAR(5),
     PRIMARY KEY (tb_carga_id),
-    UNIQUE KEY(tb_carga_id_sub_area, tb_carga_nome, tb_carga_potencia, tb_carga_tensao, tb_carga_corrente),
+    UNIQUE KEY(tb_carga_id_sub_area, tb_carga_nome, tb_carga_tipo, tb_carga_id_fos),
     FOREIGN KEY (tb_carga_id_fos) REFERENCES tb_funcao_os(tb_fos_id),
     FOREIGN KEY (tb_carga_id_sub_area) REFERENCES tb_sub_area(tb_sub_area_id),
     FOREIGN KEY (tb_carga_id_stt) REFERENCES tb_status(tb_stt_id)
@@ -217,9 +217,9 @@ CREATE TABLE IF NOT EXISTS tb_rel_carga_acess(
 CREATE TABLE IF NOT EXISTS tb_carga_auxiliar(
     tb_ca_id INT NOT NULL AUTO_INCREMENT,
     tb_ca_id_carga INT NOT NULL,
-    tb_ca_desc VARCHAR(100) NOT NULL,
+    tb_ca_desc VARCHAR(100),
     PRIMARY KEY (tb_ca_id),
-    UNIQUE KEY(tb_ca_id_carga, tb_ca_desc),
+    UNIQUE KEY(tb_ca_id_carga),
     FOREIGN KEY (tb_ca_id_carga) REFERENCES tb_carga(tb_carga_id)
 );
 

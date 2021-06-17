@@ -29,24 +29,24 @@ class TbAcessoriosOs(models.Model):
 class TbAlimentador(models.Model):
     tb_ali_id = models.AutoField(primary_key=True)
     tb_ali_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_ali_id_sub_area')
-    tb_ali_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_ali_id_fos', blank=True, null=True)
+    tb_ali_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_ali_id_fos')
     tb_ali_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_ali_id_stt', blank=True, null=True)
-    tb_ali_tipo = models.CharField(max_length=6, blank=True, null=True)
+    tb_ali_tipo = models.CharField(max_length=6)
     tb_ali_nome = models.CharField(max_length=10)
-    tb_ali_desc = models.CharField(max_length=100)
-    tb_ali_fabricante = models.CharField(max_length=30)
+    tb_ali_desc = models.CharField(max_length=100, blank=True, null=True)
+    tb_ali_fabricante = models.CharField(max_length=30, blank=True, null=True)
     tb_ali_local_planta = models.CharField(max_length=50, blank=True, null=True)
-    tb_ali_rev = models.CharField(max_length=5)
-    tb_ali_potencia = models.FloatField()
-    tb_ali_corrente = models.FloatField()
-    tb_ali_tensao = models.FloatField()
-    tb_ali_grau_protecao = models.CharField(max_length=5)
+    tb_ali_rev = models.CharField(max_length=5, blank=True, null=True)
+    tb_ali_potencia = models.FloatField(blank=True, null=True)
+    tb_ali_corrente = models.FloatField(blank=True, null=True)
+    tb_ali_tensao = models.FloatField(blank=True, null=True)
+    tb_ali_grau_protecao = models.CharField(max_length=5, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_alimentador'
-        unique_together = (('tb_ali_id_sub_area', 'tb_ali_nome', 'tb_ali_tipo', 'tb_ali_potencia', 'tb_ali_corrente', 'tb_ali_tensao'),)
+        unique_together = (('tb_ali_id_sub_area', 'tb_ali_nome', 'tb_ali_tipo', 'tb_ali_id_fos'),)
 
 
 class TbArea(models.Model):
@@ -74,35 +74,37 @@ class TbCarcaca(models.Model):
         unique_together = (('tb_carcaca_desc_bsp', 'tb_carcaca_desc_metrica'),)
 
 
+
 class TbCarga(models.Model):
     tb_carga_id = models.AutoField(primary_key=True)
-    tb_carga_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_carga_id_fos', blank=True, null=True)
+    tb_carga_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_carga_id_fos')
     tb_carga_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_carga_id_sub_area')
-    tb_carga_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_carga_id_stt', blank=True, null=True)
-    tb_carga_potencia = models.FloatField()
-    tb_carga_tensao = models.FloatField()
-    tb_carga_corrente = models.FloatField()
+    tb_carga_tipo = models.CharField(max_length=5)
     tb_carga_nome = models.CharField(max_length=10)
-    tb_carga_fabricante = models.CharField(max_length=20)
-    tb_carga_rev = models.CharField(max_length=5)
+    tb_carga_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_carga_id_stt', blank=True,
+                                        null=True)
+    tb_carga_potencia = models.FloatField(blank=True, null=True)
+    tb_carga_tensao = models.FloatField(blank=True, null=True)
+    tb_carga_corrente = models.FloatField(blank=True, null=True)
+    tb_carga_fabricante = models.CharField(max_length=20, blank=True, null=True)
+    tb_carga_rev = models.CharField(max_length=5, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_carga'
-        unique_together = (('tb_carga_id_sub_area', 'tb_carga_nome', 'tb_carga_potencia', 'tb_carga_tensao', 'tb_carga_corrente'),)
+        unique_together = (('tb_carga_id_sub_area', 'tb_carga_nome', 'tb_carga_tipo', 'tb_carga_id_fos'),)
 
 
 class TbCargaAuxiliar(models.Model):
     tb_ca_id = models.AutoField(primary_key=True)
-    tb_ca_id_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_ca_id_carga')
-    tb_ca_desc = models.CharField(max_length=100)
+    tb_ca_id_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_ca_id_carga', unique=True)
+    tb_ca_desc = models.CharField(max_length=100, blank=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_carga_auxiliar'
-        unique_together = (('tb_ca_id_carga', 'tb_ca_desc'),)
 
 
 class TbCub(models.Model):
@@ -143,7 +145,6 @@ class TbFuncaoOs(models.Model):
 
 class TbGav(models.Model):
     tb_gav_id = models.AutoField(primary_key=True)
-    tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=10, blank=True, null=True)
     objects: models.Manager()
@@ -272,8 +273,7 @@ class TbSinaisOs(models.Model):
 
 class TbStatus(models.Model):
     tb_stt_id = models.AutoField(primary_key=True)
-    tb_stt_desc_pt = models.CharField(max_length=100, blank=True)
-    tb_stt_desc_en = models.CharField(max_length=100, blank=True)
+    tb_stt_desc = models.CharField(max_length=100, blank=True)
     tb_stt_nome = models.CharField(unique=True, max_length=100)
     objects: models.Manager()
     class Meta:

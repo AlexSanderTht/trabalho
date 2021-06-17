@@ -229,23 +229,21 @@ def return_tb_status(nome, register=True, **kwargs):
     Função para retornar Tbstatus ou para deletar o status criado.
     @param nome: str() Nome do status para a criação ou a busca
     @param register: Bool() booleano para diferenciar a inserção da deleção
-    @param kwargs: {desc_en=descrição inglês, desc_pt = descrição português}
-    @return:
+    @param kwargs: {desc=descrição}
+    @return: Retorna instância de TbStatus ou (True/False) caso register=False
     """
     tb_status = TbStatus.objects.filter(tb_stt_nome=nome)
     if register:
         if not tb_status:
-            tb_status = TbStatus(tb_stt_nome=nome, tb_stt_desc_pt='', tb_stt_desc_en='')
+            tb_status = TbStatus(tb_stt_nome=nome, tb_stt_desc='')
         else:
             tb_status = tb_status[0]
         tb_status.save()
 
         if kwargs:
             for key, value in kwargs.items():
-                if key == 'desc_en':
-                    tb_status.tb_stt_desc_en = value
-                elif key == 'desc_pt':
-                    tb_status.tb_stt_desc_pt = value
+                if key == 'desc':
+                    tb_status.tb_stt_desc = value
             tb_status.save()
         return tb_status
     else:
@@ -258,37 +256,151 @@ def return_tb_status(nome, register=True, **kwargs):
                 return False
     return False
 
-def return_tb_alimentador(tb_subarea: TbSubArea, nome_ali,  **kwargs):
+def return_tb_alimentador(tb_subarea: TbSubArea, tb_func_os: TbFuncaoOs, nome_ali, tipo, register=True,  **kwargs):
+    """
+    Função para retornar Tbstatus ou para deletar o status criado.
+    @param tb_subarea: instância de TbSubArea
+    @param tb_func_os: instância de TbFuncaoOs
+    @param nome_ali: str() é o nome do alimentador 'sequencial'
+    @param tipo: str() 'TRAFO' ou 'PAINEL'
+    @param register: bool(), padrão retorna uma instancia de TbAlimentador, caso False exclui o registro
+    @param kwargs: {desc, fabricante, local_planta, rev, potencia, tensao, corrente, grau_protecao}
+    @return: retorna uma instância de TbAlimentador ou (True/False) caso register=False
+    """
+
+    tb_ali = TbAlimentador.objects.filter(tb_ali_id_sub_area=tb_subarea, tb_ali_id_fos=tb_func_os, tb_ali_nome=nome_ali,
+                                          tb_ali_tipo=tipo)
+    if register:
+        if not tb_ali:
+            tb_ali = TbAlimentador(tb_ali_id_sub_area=tb_subarea, tb_ali_id_fos=tb_func_os, tb_ali_nome=nome_ali,
+                                          tb_ali_tipo=tipo)
+        else:
+            tb_ali = tb_ali[0]
+        tb_ali.save()
+
+        if kwargs:
+            for key, value in kwargs.items():
+                if key == 'status':
+                    if isinstance(value, TbAlimentador):
+                        tb_ali.tb_ali_id_stt = value
+                elif key == 'desc':
+                    tb_ali.tb_ali_desc = value
+                elif key == 'fabricante':
+                    tb_ali.tb_ali_fabricante = value
+                elif key == 'local_planta':
+                    tb_ali.tb_ali_local_planta = value
+                elif key == 'rev':
+                    tb_ali.tb_ali_rev = value
+                elif key == 'potencia':
+                    tb_ali.tb_ali_potencia = value
+                elif key == 'tensao':
+                    tb_ali.tb_ali_tensao = value
+                elif key == 'corrente':
+                    tb_ali.tb_ali_corrente = value
+                elif key == 'grau_protecao':
+                    tb_ali.tb_ali_grau_protecao = value
+            tb_ali.save()
+        return tb_ali
+    else:
+        if tb_ali:
+            tb_ali = tb_ali[0]
+            try:
+                tb_ali.delete()
+                return True
+            except:
+                return False
+    return False
+
+
+def return_tb_carga(tb_subarea: TbSubArea, tb_func_os: TbFuncaoOs, nome_carga, tipo, register=True,  **kwargs):
+    """
+    Função para retornar Tbstatus ou para deletar o status criado.
+    @param tb_subarea: instância de TbSubArea
+    @param tb_func_os: instância de TbFuncaoOs
+    @param nome_ali: str() é o nome do alimentador 'sequencial'
+    @param tipo: str() 'C-AUX' ou 'MOTOR'
+    @param register: bool(), padrão retorna uma instancia de TbAlimentador, caso False exclui o registro
+    @param kwargs: {fabricante, rev, potencia, tensao, corrente}
+    @return: retorna uma instância de TbCarga ou (True/False) caso register=False
+    """
+    tb_carga = TbCarga.objects.filter(tb_carga_id_sub_area=tb_subarea, tb_carga_id_fos=tb_func_os, tb_carga_nome=nome_carga,
+                                          tb_carga_tipo=tipo)
+    if register:
+        if not tb_carga:
+            tb_carga = TbCarga(tb_carga_id_sub_area=tb_subarea, tb_carga_id_fos=tb_func_os, tb_carga_nome=nome_carga,
+                                          tb_carga_tipo=tipo)
+        else:
+            tb_carga = tb_carga[0]
+        tb_carga.save()
+
+        if kwargs:
+            for key, value in kwargs.items():
+                if key == 'status':
+                    if isinstance(value, TbCarga):
+                        tb_carga.tb_carga_id_stt = value
+                elif key == 'fabricante':
+                    tb_carga.tb_carga_fabricante = value
+                elif key == 'rev':
+                    tb_carga.tb_carga_rev = value
+                elif key == 'potencia':
+                    tb_carga.tb_carga_potencia = value
+                elif key == 'tensao':
+                    tb_carga.tb_carga_tensao = value
+                elif key == 'corrente':
+                    tb_carga.tb_carga_corrente = value
+            tb_carga.save()
+        return tb_carga
+    else:
+        if tb_carga:
+            tb_carga = tb_carga[0]
+            try:
+                tb_carga.delete()
+                return True
+            except:
+                return False
+    return False
+
+
+def return_carga_auxiliar(tb_carga: TbCarga, register=True, **kwargs):
     """
     Função para retornar Tbstatus ou para deletar o status criado.
     @param nome: str() Nome do status para a criação ou a busca
     @param register: Bool() booleano para diferenciar a inserção da deleção
     @param kwargs: {desc_en=descrição inglês, desc_pt = descrição português}
-    @return:
+    @return: Retorna instância de TbStatus ou (True/False) caso register=False
     """
-    '''
-    tb_status = TbStatus.objects.filter(tb_stt_nome=nome)
+    tb_carga_aux = TbCargaAuxiliar.objects.filter(tb_ca_id_carga=tb_carga)
     if register:
-        if not tb_status:
-            tb_status = TbStatus(tb_stt_nome=nome, tb_stt_desc_pt='', tb_stt_desc_en='')
+        if not tb_carga_aux:
+            tb_carga_aux = TbCargaAuxiliar(tb_ca_id_carga=tb_carga, tb_ca_desc='')
         else:
-            tb_status = tb_status[0]
-        tb_status.save()
+            tb_carga_aux = tb_carga_aux[0]
+        tb_carga_aux.save()
 
         if kwargs:
             for key, value in kwargs.items():
-                if key == 'desc_en':
-                    tb_status.tb_stt_desc_en = value
-                elif key == 'desc_pt':
-                    tb_status.tb_stt_desc_pt = value
-            tb_status.save()
-        return tb_status
+                if key == 'desc':
+                    tb_carga_aux.tb_ca_desc = value
+            tb_carga_aux.save()
+        return tb_carga_aux
     else:
-        if tb_status:
-            tb_status = tb_status[0]
+        if tb_carga_aux:
+            tb_carga_aux = tb_carga_aux[0]
             try:
-                tb_status.delete()
+                tb_carga_aux.delete()
                 return True
             except:
-                return False'''
+                return False
     return False
+
+
+def return_carcaca():
+    pass
+
+
+def return_tipo_partida():
+    pass
+
+
+def return_motor(tb_carga: TbCarga, register=True, **kwargs):
+    pass
