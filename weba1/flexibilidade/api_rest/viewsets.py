@@ -293,3 +293,35 @@ class RetornarAdmissiveisMaximos(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = TbAdmissiveismaximossuporte.objects.all()
         return queryset
+
+class RetornaInfoSuporte(viewsets.ModelViewSet):
+    serializer_class = InfoSuporteSerializer
+    def get_queryset(self):
+        IDSSID = self.request.query_params.get('IDSistema')
+        IDSSID = Infoimports.objects.filter(id=IDSSID).first()
+        Suportes = InputRestraints.objects.filter(ddsid=IDSSID);
+        ArrIDS = []
+        for x in Suportes:
+            if(x.res_tag):
+                if(x.res_tag.isnumeric()):
+                    Linha = IbelData.objects.filter(rest_ptr=x.rest_ptr).first()
+                    ArrIDS.append({"ID": x.res_tag, "Nome": x.node_name, "Linha": Linha.line_no, "Diametro": Linha.diameter, "Material": Linha.material_name})
+            elif("}" in x.node_name):
+                IDSP = x.node_name.split('}')
+                if(len(IDSP) > 0):
+                    if(IDSP[0].isnumeric()):
+                        Linha = IbelData.objects.filter(rest_ptr=x.rest_ptr).first()
+                        ArrIDS.append(
+                            {"ID": IDSP[0], "Nome": x.node_name, "Linha": Linha.line_no, "Diametro": Linha.diameter,
+                             "Material": Linha.material_name})
+
+
+        for id in ArrIDS:
+            SuporteInfo = InfoSuportePrimario.objects.filter(ddsid=IDSSID, IDCaesar=id["ID"]).first()
+            if(SuporteInfo is None):
+                SupNovo = InfoSuportePrimario(IDCaesar=id["ID"], ddsid=IDSSID, Diametro=id["Diametro"], Linha=id["Linha"], Material=id["Material"], Nome=id["Nome"])
+                SupNovo.save()
+
+        queryset = InfoSuportePrimario.objects.filter(ddsid=IDSSID);
+
+        return queryset

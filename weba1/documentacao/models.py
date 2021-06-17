@@ -21,6 +21,7 @@ class TbTools(models.Model):
         db_table = 'documentacao_tbtools'
         managed = True
 
+
 class TbRegisters(models.Model):
     id = models.BigAutoField(primary_key=True)
     tool_id = models.ForeignKey(TbTools, on_delete=models.CASCADE)
@@ -30,6 +31,7 @@ class TbRegisters(models.Model):
         app_label = 'documentacao'
         db_table = 'documentacao_tbregisters'
         managed = True
+
 
 class TbReports(models.Model):
     id = models.BigAutoField(primary_key=True)
@@ -50,6 +52,7 @@ class TbReports(models.Model):
         app_label = 'documentacao'
         db_table = 'documentacao_tbreports'
         managed = True
+
 
 class TbDocuments(models.Model):
     id = models.BigAutoField(primary_key=True)
@@ -72,6 +75,7 @@ class TbDocuments(models.Model):
         db_table = 'documentacao_tbdocuments'
         managed = True
 
+
 class TbErrors(models.Model):
     id = models.BigAutoField(primary_key=True)
     document_id = models.ForeignKey(TbDocuments, on_delete=models.CASCADE)
@@ -79,12 +83,13 @@ class TbErrors(models.Model):
     error_key = models.CharField(max_length=50, null=True)
     error_value = models.CharField(max_length=100, null=True)
     error_item = models.IntegerField()
-    error_expected_value = models.CharField(max_length=100)
+    error_expected_value = models.CharField(max_length=250)
 
     class Meta:
         app_label = 'documentacao'
         db_table = 'documentacao_tberrors'
         managed = True
+
 
 class TbListDocStatus(models.Model):  # Armazena os status possíveis no documento
     id = models.BigAutoField(primary_key=True)
@@ -94,6 +99,7 @@ class TbListDocStatus(models.Model):  # Armazena os status possíveis no documen
         app_label = 'documentacao'
         db_table = 'documentacao_tblistdocstatus'
         managed = True
+
 
 class TbListDoc(models.Model):
     id = models.BigAutoField(primary_key=True)
@@ -108,6 +114,7 @@ class TbListDoc(models.Model):
         db_table = 'documentacao_tblistdoc'
         managed = True
 
+
 class TbTipoItem(models.Model):
     """
     CLasse que cria a tabela dos tipos_item disponíveis
@@ -120,6 +127,7 @@ class TbTipoItem(models.Model):
         app_label = 'documentacao'
         db_table = 'documentacao_tbtipoitem'
         managed = True
+
 
 class TbDisciplina(models.Model):
     """
@@ -134,6 +142,7 @@ class TbDisciplina(models.Model):
         app_label = 'documentacao'
         db_table = 'documentacao_tbdisciplina'
         managed = True
+
 
 class TbFinalidades(models.Model):
     """
@@ -162,6 +171,7 @@ class TbChaves(models.Model):
         db_table = 'documentacao_tbchaves'
         managed = True
 
+
 class TbHistory(models.Model):
     """
     Armazena o histórico de documentos com suas respectivas propriedades.
@@ -169,16 +179,17 @@ class TbHistory(models.Model):
     id = models.BigAutoField(primary_key=True)
     history_document_name = models.CharField(max_length=25)  # Código da A1 para documentos.
     history_document_act = models.CharField(max_length=50)  # Atividade do documento.
-    history_document_rev = models.CharField(max_length=7)   #  Revisão cadastrada do documento
+    history_document_rev = models.CharField(max_length=7)   # Revisão cadastrada do documento
     history_document_os = models.CharField(max_length=10)
-    history_document_disciplina = models.CharField(max_length=35)   #  disciplina cadastrada no greendocs
-    history_document_type = models.CharField(max_length=50)   #  Tipo do documento cadastrado no greendocs
+    history_document_disciplina = models.CharField(max_length=35)   # disciplina cadastrada no greendocs
+    history_document_type = models.CharField(max_length=50)   # Tipo do documento cadastrado no greendocs
     history_date = models.DateField()
 
     class Meta:
         app_label = 'documentacao'
         db_table = 'documentacao_tbhistory'
         managed = True
+
 
 class TbTemplates(models.Model):
     """
@@ -199,6 +210,7 @@ class TbTemplates(models.Model):
         db_table = 'documentacao_tbtemplates'
         managed = True
 
+
 class TbCrops(models.Model):
     """
     Armazena o corte do template em questão, com as posições e a propriedade
@@ -216,6 +228,7 @@ class TbCrops(models.Model):
         db_table = 'documentacao_tbcrops'
         managed = True
 
+
 class TbCells(models.Model):
     """
     Tabela para armazenamento de posição das células das planilhas em função dos atributos
@@ -230,7 +243,8 @@ class TbCells(models.Model):
         app_label = 'documentacao'
         db_table = 'documentacao_tbcells'
         managed = True
-    
+
+
 class TbProjects(models.Model):
     """
     Tabela que armazena os projetos e seus respectivos números

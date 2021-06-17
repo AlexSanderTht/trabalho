@@ -4,13 +4,15 @@ Created on Mon Mar  9 16:59:22 2020
 
 @author: luiz.rocha
 """
-from django.http import HttpResponse, FileResponse, JsonResponse
-from django.shortcuts import render, redirect
+from django.http import FileResponse, JsonResponse
+from django.shortcuts import render
 from django.views import View
-from json import loads, dumps
+from json import loads
 from .tables import Table
-
+from .models import TbAcessoriosOs
 from weba1.utils import verify_user, upload
+from rest_framework.decorators import api_view
+
 
 def a1pro_list_options(requests):
     """
@@ -113,7 +115,35 @@ def a1pro_import_file(requests):
         status = ''.join((f'{key} : {status[key]}; ' for key in status.keys()))
         return JsonResponse({'status': status})
 
+
+@api_view(['GET', 'PUT', 'DELETE'])
+def angular_test(request, pk):
+    # find tutorial by pk (id)
+    try:
+        tutorial = TbAcessoriosOs.objects.get(pk=pk)
+    except TbAcessoriosOs.DoesNotExist:
+        return JsonResponse({'mensagem': 'A tabela não existe!'})
+
+from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
+                    return_tb_funcao_os, return_tb_status)
 class A1Pro(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
-        return render(request, 'eletrica/a1pro.html')
+        Tb_os = return_tb_os(2123)
+        TbArea1 = return_tb_area(Tb_os, 'area_c', desc='Descrição da area C')
+        TbSubArea1 = return_tb_sub_area(TbArea1, 'sub_areaC', desc='Descrição da subarea GG')
+        TbTipoCabo1 = return_tb_tipo_cabo('T1', desc='descricao do cabo')
+        TbTipoCabo2 = return_tb_tipo_cabo('T2', desc='descricao do cabo2')
+        TbFuncao = return_tb_funcao(TbTipoCabo1, 'func001')
+        TbFuncao2 = return_tb_funcao(TbTipoCabo2, 'func002', desc='função 002, fins diversos')
+        TbFuncaoOs = return_tb_funcao_os(TbFuncao, Tb_os, register=True)
+        TbFuncaoOs1 = return_tb_funcao_os(TbFuncao2, Tb_os, register=True)
+        TbFuncaoOs1 = return_tb_funcao_os(TbFuncao, Tb_os, register=False)
+        TbFuncaoOs2 = return_tb_funcao_os(TbFuncao2, Tb_os, register=False)
+        status = return_tb_status('status_1', register=True, desc_en='description', desc_pt='descricao')
+        status = return_tb_status('status_1', register=False, desc_en='description', desc_pt='descricao')
+        acesso = request.session['user_info']['A1Pro']
+        if acesso:
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso})
+        else:
+            return render(request, 'error.html')

@@ -3,12 +3,14 @@ class CheckerRouter:
     def db_for_read(self, model, **hints):
         if model._meta.app_label == 'intranet':
             return 'intranet_db'
-        elif model._meta.app_label == 'a1pro':
+        elif model._meta.app_label == 'eletrica':
             return 'a1pro_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
         elif model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
+        elif model._meta.app_label == 'civil':
+            return 'a1civ_db'
         elif model._meta.app_label == 'documentacao':
             return 'default'
         return 'default'
@@ -16,12 +18,14 @@ class CheckerRouter:
     def db_for_write(self, model, **hints):
         if model._meta.app_label == 'intranet':
             return 'intranet_db'
-        elif model._meta.app_label == 'a1pro':
+        elif model._meta.app_label == 'eletrica':
             return 'a1pro_db'
         elif model._meta.app_label == 'a1hub':
             return 'a1hub_db'
-        if model._meta.app_label == 'flexibilidade':
+        elif model._meta.app_label == 'flexibilidade':
             return 'a1flx_db'
+        elif model._meta.app_label == 'civil':
+            return 'a1civ_db'
         elif model._meta.app_label == 'documentacao':
             return 'default'
         return 'default'
@@ -35,11 +39,13 @@ class CheckerRouter:
             return True
         elif 'a1hub' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
-        elif obj1._meta.app_label == 'a1pro' or obj2._meta.app_label == 'a1pro':
+        elif obj1._meta.app_label == 'eletrica' or obj2._meta.app_label == 'eletrica':
             return True
         elif 'a1pro' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
         elif obj1._meta.app_label == 'flexibilidade' or obj2._meta.app_label == 'flexibilidade':
+            return True
+        elif obj1._meta.app_label == 'civil' or obj2._meta.app_label == 'civil':
             return True
         elif 'flexibilidade' not in [obj1._meta.app_label, obj2._meta.app_label]:
             return True
@@ -48,7 +54,7 @@ class CheckerRouter:
         return False
 
     def allow_migrate(self, db, app_label, model_name=None, **hints):
-        if app_label == 'a1pro':
+        if app_label == 'eletrica ':
             return db == 'a1pro_db'
         elif app_label == 'intranet':
             return db == 'intranet_db'
@@ -56,6 +62,8 @@ class CheckerRouter:
             return db == 'a1hub_db'
         elif app_label == 'flexibilidade':
             return db == 'a1flx_db'
+        elif app_label == 'civil':
+            return db == 'a1civ_db'
         elif app_label == 'documentacao':
             return 'default'
         return None

@@ -54,25 +54,22 @@ def new_document(report_id, ext, doc_name, file, num_os, status, reason, disc, t
     report_query = TbReports.objects.get(id=report_id)
     time = timezone.localtime(timezone.now())  # Hora finalizado
     qr = TbDocuments(document_ext=ext, document_name=doc_name, document_file=file, document_os=num_os,
-                     document_status=status,
-                     document_reason=reason, document_disciplina=disc, document_type=tipo, document_act=act,
-                     document_rev=rev,
-                     document_time=time, document_dtime=dtime, report_id=report_query)
+                     document_status=status, document_reason=reason, document_disciplina=disc, document_type=tipo,
+                     document_act=act, document_rev=rev, document_time=time, document_dtime=dtime, report_id=report_query)
     qr.save()
     document_id = qr
-    # Cria os erros
-
+    err_mail = []  # Cria variável que armazena
+    # Cria/cadastra os erros
     if type(text_error) == dict:  # Se for dicionário veio do RoboDoc, uma vez que um doc pode apresentar 'n' erros
         for x in text_error:  # Cadastra cada um dos erros presentes
             keys = ('error_desc', 'error_expected_value', 'error_key', 'error_value')
             dict_error = dict(zip(keys, text_error[x]))
             query = TbErrors(error_item=x, document_id=qr, **dict_error)
             query.save()
-    elif type(
-            text_error) == tuple:  # A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc, mas acontece
 
-        query = TbErrors(error_desc=text_error[1], error_expected_value='',
-                         error_item=text_error[0], document_id=qr)
+    # A maioria do ListDoc (99.95%) vem como Tuple, pois é quase improvável detectar dois erros no mesmo doc
+    elif type(text_error) == tuple:
+        query = TbErrors(error_desc=text_error[1], error_expected_value='', error_item=text_error[0], document_id=qr)
         query.save()
 
     return document_id.id
@@ -107,9 +104,8 @@ def list_doc_cad(doc_id, cod_gr, path_lds, data, autor):
     tz = tmz('America/Sao_Paulo')
     qr = TbDocuments.objects.get(id=doc_id)
     # status_rep = qr.id
-    query = TbListDoc(list_doc_id=qr, list_doc_gr=cod_gr, list_doc_path=path_lds,
-                      list_doc_date=datetime(int(data.split('/')[2]), int(data.split('/')[1]), int(data.split('/')[0]),
-                                             tzinfo=tz), list_doc_auth=autor)
+    dt = datetime(int(data.split('/')[2]), int(data.split('/')[1]), int(data.split('/')[0]), tzinfo=tz)
+    query = TbListDoc(list_doc_id=qr, list_doc_gr=cod_gr, list_doc_path=path_lds, list_doc_date=dt, list_doc_auth=autor)
     query.save()
     doc_id = query.id
     return doc_id
@@ -142,9 +138,9 @@ def verify_doc_version(nome_doc, new_tool_version):
             return False
     return True
 
-#  Create your models here.
-def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
-                    data_inicial=None, data_final=None, all=True):
+
+def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None, data_inicial=None, data_final=None,
+                tudo=True):
     """
     Parameters
     os_doc : str
@@ -159,7 +155,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         Filtro para a data inicial. '12-20-2020'
     data_final : str
         Filtro para a data final. '2020-12-9'
-    all : bool
+    tudo : bool
         Se verdadeiro traz todos os dados filtrados, se falso traz o ultimo mês.
 
     Returns
@@ -184,7 +180,7 @@ def get_history(os_doc=None, disciplina=None, tipo_doc=None,  description=None,
         date_f = datetime(data_final[0], data_final[1], data_final[2], tzinfo=tz)
         date_range = [date_i, date_f]
         query = TbHistory.objects.filter(history_date__range=date_range).order_by('history_date')
-    elif not all:
+    elif not tudo:
         # Utiliza o dia de hoje como data final e o mês passado como data inicial.
         date_f = timezone.localtime(timezone.now()).date()
         date_i = date_f - timedelta(weeks=4)
@@ -321,12 +317,13 @@ def cad_plans(id_temp, dict_plans):
             qr = TbCells(cells_id=id_temp, cells_atributo=atr, cells_plan=cell[0], cells_cel=cell[1])
             qr.save()  # Salva a querie executada
 
-def cad_crops(id, cortes):  # Cadastra vários crops usando o ID e os cortes
+
+def cad_crops(id_cr, cortes):  # Cadastra vários crops usando o ID e os cortes
     if cortes:
         for atrib in cortes.keys():  # Para cada atributo relacionado ao corte
-            TbCrops.objects.filter(crop_id=id, crop_atributo=atrib).delete()
+            TbCrops.objects.filter(crop_id=id_cr, crop_atributo=atrib).delete()
             for corte in cortes[atrib]:
-                cad_crop(id, atrib, corte)
+                cad_crop(id_cr, atrib, corte)
 
 
 def cad_crop(tem_id, atributo, pos):

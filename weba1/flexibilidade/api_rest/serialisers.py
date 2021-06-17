@@ -6,7 +6,6 @@ class InfoImportsSerializer(serializers.ModelSerializer):
         model = Infoimports
         fields = "__all__"
 
-
 class OutputStressesSerializerString(serializers.Serializer):
         case = serializers.CharField(max_length=256)
 
@@ -113,4 +112,9 @@ class InputRigidsSerializer(serializers.ModelSerializer):
 class EsforcosAdmissiveisSerializer(serializers.ModelSerializer):
     class Meta:
         model = TbAdmissiveismaximossuporte
+        fields = "__all__"
+
+class InfoSuporteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = InfoSuportePrimario
         fields = "__all__"
