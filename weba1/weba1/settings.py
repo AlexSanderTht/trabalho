@@ -29,14 +29,14 @@ DEBUG = False
 DEVEL = os.environ['A1_HUB_ENV']
 if DEVEL == 'dev':
     DEBUG = True  # Se estiver
-    host_hub = PassDevelA1Hub.host
+    host_hub = 'localhost'  # PassDevelA1Hub.host
     password_hub = PassDevelA1Hub.password
     user_hub = PassDevelIntranet.user
     host_intra = PassDevelIntranet.host
     password_intra = PassDevelIntranet.password
     user_intra = PassDevelIntranet.user
 else:
-    host_hub = PassMasterA1Hub.host
+    host_hub = 'localhost'  # PassMasterA1Hub.host
     password_hub = PassMasterA1Hub.password
     user_hub = PassMasterA1Hub.user
     host_intra = PassMasterIntranet.host
@@ -121,7 +121,7 @@ DATABASES = {
         'PASSWORD': password_hub,
         'HOST': host_hub,
         'PORT': '3306',
-        'CONN_MAX_AGE': 3600,
+        'CONN_MAX_AGE': 3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
     },
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'mysql_server_has_gone_away',
