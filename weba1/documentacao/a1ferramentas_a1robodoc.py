@@ -58,8 +58,8 @@ class Robodoc(ProgressTask):
         Caso verdadeiro envia email para a documentação com o report.
     """
     tool_name = 'Robodoc'
-    tool_version = '2.13.1'
-    ambiente_map = {1:'greendocs.a1.ind.br', 2:'a1.hom.greendocs.net'}
+    tool_version = '2.14.0'
+    ambiente_map = {1: 'greendocs.a1.ind.br', 2: 'a1.hom.greendocs.net'}
     def __call__(self, *args, **kwargs):
         """In celery task this function call the run method, here you can
         set some environment variable before the run of the task"""
@@ -70,7 +70,7 @@ class Robodoc(ProgressTask):
         greendocs = kwargs.get('greendocs', 1)
         self.projeto = kwargs.get('projeto')
         self.path = kwargs.get('path', None)
-        self.ambiente = self.ambiente_map.get(greendocs, None)
+        self.ambiente = self.ambiente_map.get(greendocs, 1)
         self.put_info = kwargs.get('put_info', True)
         self.send_email = kwargs.get('send_email', True)
         if not self.tipo_item:
