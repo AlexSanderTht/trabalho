@@ -125,7 +125,7 @@ DATABASES = {
         'PASSWORD': password_hub,
         'HOST': host_hub,
         'PORT': '3306',
-        'CONN_MAX_AGE': 3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+        'CONN_MAX_AGE': 290,
     },
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'mysql_server_has_gone_away',
@@ -256,7 +256,7 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
         'args': (('robodoc', 'A1 teste', 'sea'), True),
-        'kwargs': {'tipo_item': 30024, 'ambiente': 30020},  # Corrige apenas documentos da A1 engenharia/Eng
+        'kwargs': {'tipo_item': 30024, 'projeto': 30020},
         'options': {'time_limit': 960, 'expires': 960}
     },
     'update-history': {
