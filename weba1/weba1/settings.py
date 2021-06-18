@@ -125,7 +125,7 @@ DATABASES = {
         'PASSWORD': password_hub,
         'HOST': host_hub,
         'PORT': '3306',
-        'CONN_MAX_AGE': 3600000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+        'CONN_MAX_AGE': 290,
     },
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'mysql_server_has_gone_away',
