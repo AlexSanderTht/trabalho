@@ -44,6 +44,7 @@
             <form action="{% url 'export_file' %}" method="GET" id="area-form" enctype="multipart/form-data">
                 {% csrf_token %}
             </form>
+<<<<<<< HEAD
         </div>    
     </div>
     <div class="modal-footer">
@@ -109,6 +110,14 @@
                     </div>    
                 </div>
             </div>
+=======
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+            <button type="button" class="btn btn-warning" style="margin-left:70px;">Excluir</button>
+            <button type="button" class="btn btn-warning">Limpar</button>
+>>>>>>> a9b0d4d6045023424b4e118767f6443ca71e1686
         </div>
     </div>
+
 {% endblock %}
