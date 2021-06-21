@@ -1,4 +1,4 @@
-
+var SomenteNaoConcluidos = true;
 var AreasIntegracao = []
 var StatusIntegracao = []
 var StatusEmissao = []
@@ -28,18 +28,24 @@ $("#RemoverConcluídos").change(async function() {
         if(($(this).attr("checked")) != "checked")
         {
             Texto = ':checked';
+
         }
         else
         {
             Texto = ":not(:checked)";
+
         }
 
+
     }
+
     if(Texto == ":not(:checked)") {
+        SomenteNaoConcluidos = true;
         await CarregarMinhasAtividades(true);
     }
     else
     {
+            SomenteNaoConcluidos = false;
         await CarregarMinhasAtividades(false);
     }
 });
@@ -501,60 +507,64 @@ async function CarregarMinhasAtividades(SemConcluidos)
         DataArquivos.push(["Aprovação de Integração",OS, Atividade.CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
 
     }
+
     var UserName = $("#UsuarioCheck").html();
     for(var n = 0; n < Atividades.length; n++)
         {
             if(Atividades[n].ResponsavelEmissao == UserName)
             {
-                 var dtPlanej = "Data Não Especificada";
-                 if(Atividades[n].DataPrazoEmissao)
+                 if((SomenteNaoConcluidos==true && Atividades[n].DataEmitido == null) || SomenteNaoConcluidos==false)
                  {
-                     var date = new Date(Atividades[n].DataPrazoEmissao);
-                     date.setDate(date.getDate() + 1)
-                     dtPlanej =  (date.getDate()) + "/" + (date.getMonth()+1) + "/" + date.getFullYear() ;
-                 }
-                 var DataConclusao = "Não Emitido";
-                 if(Atividades[n].DataEmitido)
-                 {
-                   var date1 = new Date(Atividades[n].DataEmitido);
-                    date1.setDate(date.getDate() + 1)
-                    DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
-                 }
-                  var OS = "";
-                var Status = "";
-                for(var j = 0; j < OSs.length; j++)
-                {
-                    if(OSs[j].id == Atividades[n].OS)
+                     var dtPlanej = "Data Não Especificada";
+                     if(Atividades[n].DataPrazoEmissao)
+                     {
+                         var date = new Date(Atividades[n].DataPrazoEmissao);
+                         date.setDate(date.getDate() + 1)
+                         dtPlanej =  (date.getDate()) + "/" + (date.getMonth()+1) + "/" + date.getFullYear() ;
+                     }
+                     var DataConclusao = "Não Emitido";
+                     if(Atividades[n].DataEmitido)
+                     {
+                       var date1 = new Date(Atividades[n].DataEmitido);
+                        date1.setDate(date.getDate() + 1)
+                        DataConclusao =  (date1.getDate()) + "/" + (date1.getMonth()+1) + "/" + date1.getFullYear() ;
+                     }
+                      var OS = "";
+                    var Status = "";
+                    for(var j = 0; j < OSs.length; j++)
                     {
-                        OS = OSs[j].OS;
-                        break;
-                    }
-                }
-                if(Atividades[n].StatusEmissao != null)
-                {
-                     for(var y = 0; y < StatusEmissao.length; y++)
-                    {
-                        if(StatusEmissao[y].id == Atividades[n].StatusEmissao)
+                        if(OSs[j].id == Atividades[n].OS)
                         {
-                            Status = StatusEmissao[y].NomeStatus;
+                            OS = OSs[j].OS;
                             break;
                         }
                     }
-                }
-                else
-                {
-                    Status = "Não Iniciada"
-                }
+                    if(Atividades[n].StatusEmissao != null)
+                    {
+                         for(var y = 0; y < StatusEmissao.length; y++)
+                        {
+                            if(StatusEmissao[y].id == Atividades[n].StatusEmissao)
+                            {
+                                Status = StatusEmissao[y].NomeStatus;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        Status = "Não Iniciada"
+                    }
 
-                  HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${Atividades[n].id}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
-                  <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
-                </svg></button>`;
-                 HTMLBotao += `<button value="" onclick="window.location='/app/civil/Emissao/${Atividades[n].id}'" class="centerbtn shadow-sm btn btn-outline-dark btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Aprovação de Integração">Emissão <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
-                  <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
-                </svg></button>`;
-                HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
+                      HTMLBotao = `<button value="" onclick="window.location='/app/civil/DetalhesAtividade/${Atividades[n].id}'" class="centerbtn shadow-sm btn btn-primary btn-sm" style="padding: 2px; font-size:100%; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important; margin-right: 5px" title="Acessar Atividade">Atividade <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+                      <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
+                    </svg></button>`;
+                     HTMLBotao += `<button value="" onclick="window.location='/app/civil/Emissao/${Atividades[n].id}'" class="centerbtn shadow-sm btn btn-outline-dark btn-sm" style="padding: 2px; font-size:100%;box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.9) !important;" title="Acessar Aprovação de Integração">Emissão <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle" viewBox="0 0 16 16">
+                      <path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H4.5z"></path>
+                    </svg></button>`;
+                    HTMLBotao = `<div style="display: inline-flex;">` + HTMLBotao + "</div>"
 
-                DataArquivos.push(["Emissão",OS, Atividades[n].CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
+                    DataArquivos.push(["Emissão",OS, Atividades[n].CodigoDocumento, dtPlanej, DataConclusao, Status, HTMLBotao])
+                }
             }
         }
     $('#TabelaAtividades').DataTable( {
