@@ -115,16 +115,11 @@
                                             <label for='pro-os-client'>CLIENTE: </label>
                                             <input id='pro-os-client' type='text' placeholder="" readonly>
                                         </div>
-<<<<<<< HEAD
                                         <!--Fim de area de descrição Principal -->  
                                           
                                 </div> 
                                 <div style="border-width: 15px; color: black;"></div>
-=======
-                                        <!--Fim de area de descrição Principal -->
-                                    </div>
-                                    <div style="border-width: 15px; color: black;"></div>
->>>>>>> a9b0d4d6045023424b4e118767f6443ca71e1686
+
                                 </div>
                                 
                             </div>
@@ -234,13 +229,8 @@
                                     {% include './cadastro_os.html' %}
                                     {% block cadastro_os %}
                                     {% endblock %}
-<<<<<<< HEAD
+                               </div>
                             </div>
-                        </div>
-=======
-                                </div>
-                            </div>
->>>>>>> a9b0d4d6045023424b4e118767f6443ca71e1686
                         </div>
                     </div><!-- Fim  cadastra_os -->
 
@@ -264,7 +254,7 @@
                     <!-- As DIVs dos modais devem estar na MESMA hierarquia -->
                     <div class="modal fade" id="subarea" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" >
+                            <div class="modal-content" style="width: 550px;" >
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -274,7 +264,7 @@
                                     </div>
                                     <div class="modal-body">
                                         <div class="row"  ><!-- dentro do sub_area-->
-                                            <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;padding-right: 0px;">
+                                            <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;">
                                                 <div>
                                                     <div class="col-sm-5" style="float: left;">
                                                         <div class="form-group mb-4">
@@ -295,11 +285,11 @@
                                             </div>
 
                                             <div >
-                                                <div class="col-sm-8" style="float: left;" >
+                                                <div class="col-sm-9"  >
                                                     <div class="form-group mb-4">
                                                         <td  for="area-type">
                                                             Sub-áreas Cadastradas
-                                                            <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control" style="width:240 px;" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
+                                                            <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control"  onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
                                                             <datalist id="sub-area-type-list"></datalist>
                                                         </td>
                                                     </div>
@@ -310,18 +300,18 @@
                                                 {% csrf_token %}
                                             </form>
                                         </div><!-- dentro do area-->
-                                        <div class="modal-footer">
-
-                                            <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-                                            <button type="button" class="btn btn-warning" style="margin-left:100px;">Excluir</button>
-                                            <button type="button" class="btn btn-warning">Limpar</button>
-
-                                        </div>
+                                    </div>    
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+                                        <button type="button" class="btn btn-warning" style="margin-left:80px;">Excluir</button>
+                                        <button type="button" class="btn btn-warning">Limpar</button>
                                     </div>
+                                    
                                 </div>
                             </div>
                         </div>
                     </div>
+
 
                     <!--inicio cargas-->
                     <div class="modal fade" id="cargas" role="dialog" aria-labelledby="cargasLabel" aria-hidden="true">
@@ -338,6 +328,57 @@
                             </div>
                         </div>
                     </div><!-- Fim  cargas-->
+
+                    <!-- As DIVs dos modais devem estar na MESMA hierarquia -->
+                    <div class="modal fade" id="acessorios" tabindex="-1" role="dialog" aria-labelledby="acessoriosLabel" aria-hidden="true" >
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 550px;" >
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="acessoriosLabel">Sub-Área</h5>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row"  ><!-- dentro do sub_area-->
+                                            <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;">
+                                                <div>
+                                                    <div class="col-sm-5" style="float: left;">
+                                                        <div class="form-group mb-4">
+                                                            <td data-toggle="tooltip" title="Inserir codigo ">Código
+                                                              <input type="text" required class="form-control"  >
+                                                            </td>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-12" style="float: left;">
+                                                        <div class="form-group mb-4">
+                                                            <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
+                                                                <input type="text"  required class="form-control"  >
+                                                            </td>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                       
+
+                                            <form action="{% url 'export_file' %}" method="GET" id="sub-area-form" enctype="multipart/form-data">
+                                                {% csrf_token %}
+                                            </form>
+                                        </div><!-- dentro do area-->
+                                    </div>    
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+                                        <button type="button" class="btn btn-warning" style="margin-left:80px;">Excluir</button>
+                                        <button type="button" class="btn btn-warning">Limpar</button>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
 
                     <!--Inicio motor_status-->
@@ -371,7 +412,6 @@
                         </div>
                     </div><!-- Fim tipo_partida-->
                 </div>
-
             </div>
         </div>
     </div>

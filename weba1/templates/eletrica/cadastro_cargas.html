@@ -16,7 +16,7 @@
             <br>
             <div style="border-right: 2px solid rgb(161, 158, 158); float: left ; padding-right:30px; height: 950px; ">
                 <div class="bg-white">
-                    <button type="button" style="background-color:#ffbe47;" id="bot-exclude"  class="subscribe btn btn-warning  rounded-pill shadow-sm" data-toggle="modal" data-target="#acessorios"> Acessórios de Motor</button>
+                    <button type="button" style="background-color:#ffbe47;" id="acessoriostest"  class="subscribe btn btn-warning  rounded-pill shadow-sm" data-toggle="modal" data-target="#acessorios" > Acessórios de Motor</button>
                     <button type="button" style="background-color:#ffbe47;" id="bot-exclude"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('sinais-modal').style.display='block'"> Sinais de Motor</button>
                     <br>
                     <br>
@@ -530,31 +530,6 @@
                 <!--Fim do bloco Observação-->
             </div>
 
-            <div id="acessorios" ><!-- Inicio acessorios-->
-                <div id="acessorios-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                    <div class="w3-modal-content modal-style" style="width: 630px; height: 300px;">
-                        <div class="w3-container modal-value">
-                            {% include './acessorios.html' %}
-                            {% block acessorios %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('acessorios-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                        </div>
-                    </div>
-                </div>
-            </div><!-- Fim  acessorios--> 
-            
-            <div id="sinais" ><!-- Inicio sinais_controle-->
-                <div id="sinais-modal" style="margin-left: 7vw;"  class="w3-modal" >
-                    <div class="w3-modal-content modal-style" style="width: 700px; height: 450px;">
-                            <div class="w3-container modal-value">
-                            {% include './sinais_controle.html' %}
-                            {% block sinais_controle %}
-                            {% endblock %}
-                            <span onclick="document.getElementById('sinais-modal').style.display='none'" class="w3-button w3-display-topright">x</span>
-                        </div>
-                    </div>
-                </div>
-            </div><!-- Fim sinais_controle-->
         </div>
     </div>    
 </div>        
