@@ -1,4 +1,3 @@
-
 <div class="modal-header">
     <h5 class="modal-title" id="areaLabel">Motores e Cargas</h5>
 </div>
@@ -10,14 +9,13 @@
             <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Paineis')">Paineis</button>
             <button type="button" class="tablinks btn btn-secondary" onclick="openTool(event, 'Paineis')">Cargas Auxiliares</button>
         </div>
-
         
         <div id= "Motores" class="tabcontent"  style="display: none;">
             <br>
             <div style="border-right: 2px solid rgb(161, 158, 158); float: left ; padding-right:30px; height: 950px; ">
                 <div class="bg-white">
                     <button type="button" style="background-color:#ffbe47;" id="acessoriostest"  class="subscribe btn btn-warning  rounded-pill shadow-sm" data-toggle="modal" data-target="#acessorios" > Acessórios de Motor</button>
-                    <button type="button" style="background-color:#ffbe47;" id="bot-exclude"  class="subscribe btn btn-warning  rounded-pill shadow-sm" onclick="document.getElementById('sinais-modal').style.display='block'"> Sinais de Motor</button>
+                    <button type="button" style="background-color:#ffbe47;" id="sinaistest"  class="subscribe btn btn-warning  rounded-pill shadow-sm" data-toggle="modal" data-target="#sinais" > Sinais de Motor</button>
                     <br>
                     <br>
                     <div class="form-group mb-4">
@@ -39,7 +37,6 @@
                                 <option value="2020" >2020</option>
                                 <option value="2121" >2121</option>
                             </datalist>
-                            
                         </label>
                         <textarea required class="form-control" style="width: 500px; height: 500px;"  > </textarea>
                     </div>
@@ -61,7 +58,6 @@
             
                         </div>
                     </div>
-            
                     <!--Inicio campo TAG-->
                     <div class="col-sm-5" style="right: -400px; margin-top: -80px;">
                         <div class="form-group mb-4">
@@ -77,9 +73,8 @@
                         </div>
                     </div>
                     <!--Fim campo TAG-->
-                    
                     <!--Inicio campo CUB-->
-                    <div class="col-sm-2"  style="right: -130px ; " >
+                    <div class="col-sm-2"  style="right: -400px ;">
                         <div class="form-group mb-4">
                             <td for="tipo_tag">
                                 CUB
@@ -92,9 +87,8 @@
                         </div>
                     </div>
                     <!--Fim campo CUB-->
-            
                     <!--Inicio campo GAV-->
-                    <div class="col-sm-2" style="right: -180px ; ">
+                    <div class="col-sm-2" style="right: -450px ; ">
                         <div class="form-group mb-4">
                             <td  for="tipo_gav">
                                 GAV
@@ -219,8 +213,7 @@
                         </div>
                     </div>
                     <!--Fim campo serviço-->
-                    <br>
-                    
+                    <br> 
                     <!--Inicio campo service-->
                     <div class="col-sm-2" style="margin-top: -50px;">
                         <div class="form-group mb-4">
@@ -231,7 +224,6 @@
                     </div>
                     <!--Fim campo service-->
                     <br>
-            
                     <!--Inicio campo Fluxograma-->
                     <div class="col-sm-3">
                         <div class="form-group mb-4">
@@ -516,8 +508,6 @@
                     <input type="checkbox"  name="motor" value="True"><span class = "select-text" > Motor cancelado </span><br><br>
                 </div>
                 <!--Fim do bloco Revisão-->
-                <br>
-                <br>
                 <!--Inicio do bloco Observação-->
                 <div class="col-sm-7"  >
                     <div class="form-group mb-4">
@@ -529,12 +519,9 @@
                 </div>
                 <!--Fim do bloco Observação-->
             </div>
-
         </div>
     </div>    
 </div>        
-<br>
-<br>
 <div id="Transformadores" class="tabcontent" style="display:none" >
             
     {% include './templates.html' %}
@@ -542,20 +529,16 @@
     {% endblock %}
 </div>
 
-<div id="Paineis" class="tabcontent"  >
-            
+<div id="Paineis" class="tabcontent">       
     {% include './templates.html' %}
     {% block but2 %}
     {% endblock %}
 </div>
 
-
 <div class="modal-footer">
-    
     <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
     <button type="button" class="btn btn-warning" style="margin-left:70px;">Excluir</button>
     <button type="button" class="btn btn-warning">Limpar</button>
-    
 </div>
         
             

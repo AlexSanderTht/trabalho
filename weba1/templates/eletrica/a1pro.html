@@ -329,56 +329,37 @@
                         </div>
                     </div><!-- Fim  cargas-->
 
-                    <!-- As DIVs dos modais devem estar na MESMA hierarquia -->
-                    <div class="modal fade" id="acessorios" tabindex="-1" role="dialog" aria-labelledby="acessoriosLabel" aria-hidden="true" >
+                    <!--inicio acessorios-->
+                    <div class="modal fade" id="acessorios" role="dialog" aria-labelledby="acessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 550px;" >
-                                <div class="w3-container modal-value">
+                            <div class="modal-content" style="width: 500px;">
+                                <div class="w3-container modal-value" style="align-items: center;">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="acessoriosLabel">Sub-Área</h5>
-                                    </div>
-                                    <div class="modal-body">
-                                        <div class="row"  ><!-- dentro do sub_area-->
-                                            <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;">
-                                                <div>
-                                                    <div class="col-sm-5" style="float: left;">
-                                                        <div class="form-group mb-4">
-                                                            <td data-toggle="tooltip" title="Inserir codigo ">Código
-                                                              <input type="text" required class="form-control"  >
-                                                            </td>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-sm-12" style="float: left;">
-                                                        <div class="form-group mb-4">
-                                                            <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                                                                <input type="text"  required class="form-control"  >
-                                                            </td>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                       
-
-                                            <form action="{% url 'export_file' %}" method="GET" id="sub-area-form" enctype="multipart/form-data">
-                                                {% csrf_token %}
-                                            </form>
-                                        </div><!-- dentro do area-->
-                                    </div>    
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-                                        <button type="button" class="btn btn-warning" style="margin-left:80px;">Excluir</button>
-                                        <button type="button" class="btn btn-warning">Limpar</button>
-                                    </div>
-                                    
+                                    {% include './acessorios.html' %}
+                                    {% block acessorios %}
+                                    {% endblock %}
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div><!-- Fim  acessorios-->
+
+                    <!--inicio sinais-->
+                    <div class="modal fade" id="sinais" role="dialog" aria-labelledby="sinaisLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 900px;" >
+                                <div class="w3-container modal-value" style="align-items: center;">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './sinais_controle.html' %}
+                                    {% block sinais_controle %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim  sinais-->
 
 
                     <!--Inicio motor_status-->
