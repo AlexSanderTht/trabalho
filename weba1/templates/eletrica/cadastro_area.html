@@ -24,7 +24,7 @@
                 <div class="col-sm-12" style="float: left;">
                     <div class="form-group mb-4">
                         <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                         <input type="text"  required class="form-control" id="area-desc" >
+                          <input type="text"  required class="form-control" id="area-desc" >
                         </td>
                     </div>
                 </div>
@@ -38,14 +38,13 @@
                             <input type="text" list="area-type-list" id="area-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
                             <datalist id="area-type-list"></datalist>
                         </td>
-
                     </div>
                 </div>
             </div>
             <form action="{% url 'export_file' %}" method="GET" id="area-form" enctype="multipart/form-data">
                 {% csrf_token %}
             </form>
-        </div>    
+        </div>
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
@@ -53,66 +52,4 @@
         <button type="button" class="btn btn-warning">Limpar</button>
     </div>
 
-    <div class="modal fade" id="subarea" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
-        <div class="modal-dialog" role="document">
-            <div class="modal-content" style="width: 550px ;">
-                <div class="w3-container modal-value">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="subareaLabel">Sub-Área</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row"  ><!-- dentro do sub_area-->
-                            <div style="border-right: 2px solid rgb(161, 158, 158); width: 15vw;padding-right: 0px;">
-                                <div>
-                                    <div class="col-sm-5" style="float: left;">
-                                        <div class="form-group mb-4">
-                                            <td data-toggle="tooltip" title="Inserir codigo ">Código
-                                              <input type="text" required class="form-control" id="sub-area-cod" >
-                                            </td>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-sm-12" style="float: left;">
-                                        <div class="form-group mb-4">
-                                            <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Descrição
-                                                <input type="text"  required class="form-control" id="sub-area-desc" >
-                                            </td>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div >
-                                <div class="col-sm-8" style="float: left;" >
-                                    <div class="form-group mb-4">
-                                        <td  for="area-type">
-                                            Sub-áreas Cadastradas
-                                            <input type="text" list="sub-area-type-list" id="sub-area-type" class="form-control" style="width:240 px;" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
-                                            <datalist id="sub-area-type-list"></datalist>
-                                        </td>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <form action="{% url 'export_file' %}" method="GET" id="sub-area-form" enctype="multipart/form-data">
-                                {% csrf_token %}
-                            </form>
-
-                            <br>
-                        </div><!-- dentro do area-->
-                        <div class="modal-footer">
-            
-                            <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-                            <button type="button" class="btn btn-warning" style="margin-left:100px;">Excluir</button>
-                            <button type="button" class="btn btn-warning">Limpar</button>
-                            
-                        </div>
-                    </div>    
-                </div>
-            </div>
-        </div>
-    </div>
 {% endblock %}
