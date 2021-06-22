@@ -27,16 +27,20 @@ SECRET_KEY = os.environ['A1_SECRET_KEY']
 DEBUG = False
 # flag para ser alterada quando o banco for para a produção
 DEVEL = os.environ['A1_HUB_ENV']
+HOST = 'localhost'
+if os.environ['A1_HUB_HOST'] != HOST:
+    HOST = PassDevelA1Hub.host
+
 if DEVEL == 'dev':
     DEBUG = True  # Se estiver
-    host_hub = PassDevelA1Hub.host
+    host_hub = HOST  # PassDevelA1Hub.host
     password_hub = PassDevelA1Hub.password
     user_hub = PassDevelIntranet.user
     host_intra = PassDevelIntranet.host
     password_intra = PassDevelIntranet.password
     user_intra = PassDevelIntranet.user
 else:
-    host_hub = PassMasterA1Hub.host
+    host_hub = HOST  # PassMasterA1Hub.host
     password_hub = PassMasterA1Hub.password
     user_hub = PassMasterA1Hub.user
     host_intra = PassMasterIntranet.host
@@ -121,7 +125,7 @@ DATABASES = {
         'PASSWORD': password_hub,
         'HOST': host_hub,
         'PORT': '3306',
-        'CONN_MAX_AGE': 3600,
+        'CONN_MAX_AGE': 290,
     },
     'a1flx_db': {  # Redefinir nome do banco
         'ENGINE': 'mysql_server_has_gone_away',
@@ -252,7 +256,7 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'documentacao.a1ferramentas_a1robodoc.check_files',
         'schedule': crontab(minute='*/20'),
         'args': (('robodoc', 'A1 teste', 'sea'), True),
-        'kwargs': {'tipo_item': 30024, 'ambiente': 30020},  # Corrige apenas documentos da A1 engenharia/Eng
+        'kwargs': {'tipo_item': 30024, 'projeto': 30020},
         'options': {'time_limit': 960, 'expires': 960}
     },
     'update-history': {
