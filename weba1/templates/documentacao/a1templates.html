@@ -10,11 +10,9 @@
     <link rel="stylesheet" href="{% static 'css/main_crop.css' %}" type="text/css"/>
 
     <style type="text/css">
-
         .reset-this {
             all: initial;
         }
-
 
         .legend-style {
             color: black;
@@ -109,12 +107,13 @@
     </style>
 {% endblock %}
 {% block help %}
-    <b><P>CENTRAL DE AJUDA <img src="{% static 'atencao.png' %}" style="margin-left: 10px;margin-right: 10px;" width="20px" height="20px"></P></b>
     <h7><strong>"Área de crop"</strong>, use o scrool do mouse para realizar os métodos zoomIn e zoom Out</h7>
     <br><br>
     <h7><strong>"Botões de Navegação"</strong> Realizam acesso à partes do documento sem a necessidade de redimensionamento</h7>
     <br><br>
-    <h7><strong>"Tabela de crops"</strong>  </h7>
+    <h7><strong>"Tabela de crops"</strong> Armazena os crops realizados em função dos atributos e permite remover antigos cortes que estejam equivocados <strong>NÃO É POSSÍVEL EDITAR, APENAS REMOVER</strong> </h7>
+    <br><br>
+    <h7><strong>"Finalizar Cadastro"</strong> Cadastra os dados da tabela de cortes <strong>SE O TEMPLATE MUDAR, CADASTRAR NOVAMENTE COM O MESMO CÓDIGO</strong> </h7>
     <br><br>
 {% endblock %}
 {% block main %}
@@ -166,7 +165,7 @@
     <br>
     <div id="agua"><!-- agua -->
         <div id="agua-modal" class="w3-modal">
-            <div class="w3-modal-content modal-style" style="position: absolute; margin-left: 45vw ; top: 40vh; width: 370px ; height: 140px;">
+            <div class="w3-modal-content modal-style" style="position: absolute; margin-left: 45vw ; top: 40vh; width: 370px ; height: 140px">
                 <div class="w3-container modal-value">
                     <br>
                     <table>
@@ -210,22 +209,24 @@
         var dataY = 0;
         var dataHeight = 0;
         var dataWidth = 0;
+        var imgHeight = 0;
+        var imgWidth = 0;
         var dataScaleX = 1;
         var dataScaleY = 1;
+        var zoom_now = 1;
         var cropper = '';
         var aux_coord = [];
+        var prev_preview = '';
         let table = document.getElementById('crop_table');
 
         table.insertAdjacentHTML('afterbegin', `<thead>
                                                   <tr>
                                                     <th style="text-align: left">Atributo</th>
                                                     <th style="text-align: left">Área selecionada</th>
-                                                    <th style="text-align: left">Adicionar Atributo</th>
-                                                    <th style="text-align: left">Remover Atributo</th>
+                                                    <th style="text-align: left">Adicionar/Remover Atributo</th>
                                                   </tr>
                                                 </thead>`);
 
-        //var size = []; // Tamanho do crop atual
         {% for x in campos %}
             campos.push("{{ x }}"); // Popula lista de campos
         {% endfor %}
@@ -236,7 +237,6 @@
         function make_crop(btn_id) {
             if (Object.keys(dict_cords).includes($(`#campos_${btn_id.split('_')[1]}`).val())) { // Se o campo já contém algum valor
                 let confirme = confirm("Esse campo já foi associado a uma área, deseja adicionar à lista?");
-
                 if (confirme) {
                     dict_cords[$(`#campos_${btn_id.split('_')[1]}`).val()].push(coords); //Acrescenta novas coordenadas à chave
                     aux_crop = prev_crop;
@@ -249,21 +249,19 @@
             } else { // Incrementa e cria mais uma linha
                 prev_crop += 1;
                 dict_cords[$(`#campos_${prev_crop - 1}`).val()] = [coords];
+                cria_linha();  // Cria uma linha após acrescentar os dados à lista
                 aux_coord = [coords[2] - coords[0], coords[3] - coords[1], coords[0], coords[1]];
-                cria_linha(); // Cria uma linha após acrescentar os dados à lista
-                $(`#preview_${prev_crop-1}`).css({
-                    width: aux_coord[0] + 'px',
-                    height: aux_coord[1] + 'px',
-                    marginLeft: '-' + aux_coord[2] + 'px',
-                    marginTop: '-' + aux_coord[3] + 'px',
-                });
+                prev_preview = $(`#cell_prev_${prev_crop - 1}`)[0].innerHTML.trim().replace('prev', 'nw_preview');
                 nw_crop(`prev_${prev_crop}`);  // Cria crop
+                $(`#prev_${prev_crop-1}`).remove();
+                $(`#cell_prev_${prev_crop-1}`).html(prev_preview);
+                $(`#cell_btn_${prev_crop-1}`).html(`<button id="btn_del_${prev_crop-1}" class="btn btn-outline-danger" onclick="rmv_crop('btn_del_${prev_crop-1}')" style="width: 70px; font-size: 12px">Remover</button>`);
+
             }
         }
 
         function rmv_crop(btn_id) {  // Função que remove o crop
             let atrb = $(`#campos_${btn_id.split('_')[2]}`).val();
-            console.log(parseInt(btn_id.split('_')[2]));
             if (parseInt(btn_id.split('_')[2]) != prev_crop){
                 if (Object.keys(dict_cords).includes(atrb)) { // Se o campo já contém algum valor
                     if (confirm("Deseja mesmo excluir essa linha?")) {
@@ -276,13 +274,12 @@
             } else {
                 alert(`Novas linhas com cortes não associados não podem ser apagadas!`);
             }
-
         }
 
         function cria_linha() {
             var row = table.insertRow(1); // Acrescenta INÍCIO (1) e ao FINAL (-1) da tabela novas linhas
             row.id = `row_view_${prev_crop}`;
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 3; i++) {
                 var cell_i = row.insertCell(i);
                 if (i === 0) { // Combobox com o dado em questão
                     cell_i.id = `cell_sel_${prev_crop}`;
@@ -295,18 +292,12 @@
                                         </div>`;
                     cell_i.style.width = '70vw';
                     cell_i.className = "centered";
-                } else if (i === 2) { // Botão de acrescentar linha
+                } else { // Botão de acrescentar linha
                     cell_i.id = `cell_btn_${prev_crop}`;
                     cell_i.style.width = '8vw';
                     cell_i.className = "centered";
                     var btn_id = `btn_${prev_crop}`;
                     cell_i.innerHTML = `<button id="${btn_id}" class="btn btn-outline-success" onclick="make_crop('${btn_id}')" style="width: 70px; font-size: 12px">Adicionar</button>`
-                } else { // Botão para remover linha
-                    cell_i.id = `cell_btn_del_${prev_crop}`;
-                    cell_i.style.width = '7vw';
-                    btn_id = `btn_rem_${prev_crop}`;
-                    cell_i.className = "centered";
-                    cell_i.innerHTML = `<button id="${btn_id}" class="btn btn-outline-danger" onclick="rmv_crop('${btn_id}')" style="width: 70px; font-size: 12px">Remover</button>`
                 }
                 cell_i.style.verticalAlign = "center"; // Alinha todas as células ao centro
             }
@@ -337,12 +328,13 @@
             options = {
                 aspectRatio: NaN,
                 preview: document.getElementById(preview),
+                viewMode: 2,
                 crop: function (e) {
                     var data = e.detail;
-                    dataX = parseInt(data.x);
-                    dataY = parseInt(data.y);
-                    dataHeight = parseInt(data.height);
-                    dataWidth = parseInt(data.width);
+                    dataX = ((data.x > 0) ? parseInt(data.x) : 0);
+                    dataY = ((data.y > 0) ? parseInt(data.y) : 0);
+                    dataHeight = ((data.height > 0) ? parseInt(data.height) : 0);
+                    dataWidth = ((data.width > 0) ? parseInt(data.width) : 0);
                     coords = [dataX, dataY, dataX + dataWidth, dataY + dataHeight];
                 }
             };

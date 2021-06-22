@@ -262,11 +262,11 @@
   bottom: -50%;
   content: ' ';
   display: block;
-  height: 200%;
+  height: 100%;
   opacity: 0;
   position: absolute;
   right: -50%;
-  width: 200%;
+  width: 100%;
 }
 
 .cropper-invisible {
