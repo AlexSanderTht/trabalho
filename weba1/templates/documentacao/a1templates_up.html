@@ -220,7 +220,7 @@
                 });
 
                 this.on("success", function (event, data) {
-                    alert(`Upload realizado com sucesso! ${Object.keys(data)}`);
+                    alert(`Upload realizado com sucesso! Status: ${data['status']}!`);
                     window.location.href = '/app/documentacao/templates/';
                 });
 
