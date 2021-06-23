@@ -10,9 +10,9 @@ from django.db import models
 
 class TbAcessorios(models.Model):
     tb_acess_id = models.AutoField(primary_key=True)
-    tb_acess_nome = models.CharField(unique=True, max_length=20, blank=True, null=True)
+    tb_acess_nome = models.CharField(unique=True, max_length=20)
     tb_acess_desc = models.CharField(max_length=100, blank=True, null=True)
-    tb_acess_tensao = models.CharField(max_length=5, blank=True, null=True)
+    tb_acess_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_acess_id_tc', blank=True, null=True)
 
     class Meta:
         managed = False
@@ -33,11 +33,11 @@ class TbAcessoriosOs(models.Model):
 class TbAlimentador(models.Model):
     tb_ali_id = models.AutoField(primary_key=True)
     tb_ali_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_ali_id_sub_area')
-    tb_ali_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_ali_id_fos')
     tb_ali_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_ali_id_stt', blank=True, null=True)
     tb_ali_tipo = models.CharField(max_length=6)
-    tb_ali_nome = models.CharField(max_length=10)
-    tb_ali_desc = models.CharField(max_length=100, blank=True, null=True)
+    tb_ali_tag = models.CharField(max_length=100)
+    tb_ali_desc_pt = models.TextField(blank=True, null=True)
+    tb_ali_desc_en = models.TextField(blank=True, null=True)
     tb_ali_fabricante = models.CharField(max_length=30, blank=True, null=True)
     tb_ali_local_planta = models.CharField(max_length=50, blank=True, null=True)
     tb_ali_rev = models.CharField(max_length=5, blank=True, null=True)
@@ -45,11 +45,15 @@ class TbAlimentador(models.Model):
     tb_ali_corrente = models.FloatField(blank=True, null=True)
     tb_ali_tensao = models.FloatField(blank=True, null=True)
     tb_ali_grau_protecao = models.CharField(max_length=5, blank=True, null=True)
+    tb_ali_fluxograma = models.CharField(max_length=50, blank=True, null=True)
+    tb_ali_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
+    tb_ali_obs = models.TextField(blank=True, null=True)
+    tb_ali_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_alimentador'
-        unique_together = (('tb_ali_id_sub_area', 'tb_ali_nome', 'tb_ali_tipo', 'tb_ali_id_fos'),)
+        unique_together = (('tb_ali_id_sub_area', 'tb_ali_tag', 'tb_ali_tipo'),)
 
 
 class TbArea(models.Model):
@@ -77,32 +81,28 @@ class TbCarcaca(models.Model):
 
 class TbCarga(models.Model):
     tb_carga_id = models.AutoField(primary_key=True)
-    tb_carga_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_carga_id_fos')
     tb_carga_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_carga_id_sub_area')
-    tb_carga_tipo = models.CharField(max_length=5)
-    tb_carga_nome = models.CharField(max_length=10)
     tb_carga_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_carga_id_stt', blank=True, null=True)
+    tb_carga_tipo = models.CharField(max_length=5)
+    tb_carga_tag = models.CharField(max_length=100)
+    tb_carga_desc_pt = models.TextField(blank=True, null=True)
+    tb_carga_desc_en = models.TextField(blank=True, null=True)
+    tb_carga_local_planta = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_rev = models.CharField(max_length=5, blank=True, null=True)
     tb_carga_potencia = models.FloatField(blank=True, null=True)
     tb_carga_tensao = models.FloatField(blank=True, null=True)
     tb_carga_corrente = models.FloatField(blank=True, null=True)
     tb_carga_fabricante = models.CharField(max_length=20, blank=True, null=True)
-    tb_carga_rev = models.CharField(max_length=5, blank=True, null=True)
+    tb_carga_grau_protecao = models.CharField(max_length=20, blank=True, null=True)
+    tb_carga_fluxograma = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_obs = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_carga'
-        unique_together = (('tb_carga_id_sub_area', 'tb_carga_nome', 'tb_carga_tipo', 'tb_carga_id_fos'),)
-
-
-class TbCargaAuxiliar(models.Model):
-    tb_ca_id = models.AutoField(primary_key=True)
-    tb_ca_id_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_ca_id_carga')
-    tb_ca_desc = models.CharField(max_length=100)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_carga_auxiliar'
-        unique_together = (('tb_ca_id_carga', 'tb_ca_desc'),)
+        unique_together = (('tb_carga_id_sub_area', 'tb_carga_tipo', 'tb_carga_tag'),)
 
 
 class TbCub(models.Model):
@@ -127,19 +127,10 @@ class TbFuncaoGeral(models.Model):
         db_table = 'tb_funcao_geral'
 
 
-<<<<<<< HEAD
-class TbPendencyFlex(models.Model):
-    tb_pdf_id = models.AutoField(primary_key=True)
-    tb_pdf_id_sf = models.OneToOneField('TbSystemFlex', models.DO_NOTHING, db_column='tb_pdf_id_sf')
-    tb_pdf_path_iso = models.CharField(max_length=1024)
-    tb_pdf_path_pd2 = models.CharField(max_length=1024)
-    tb_pdf_demand = models.CharField(max_length=13)
-=======
 class TbFuncaoOs(models.Model):
     tb_fos_id = models.AutoField(primary_key=True)
     tb_fos_id_fg = models.ForeignKey(TbFuncaoGeral, models.DO_NOTHING, db_column='tb_fos_id_fg')
     tb_fos_id_os = models.ForeignKey('TbOsProjeto', models.DO_NOTHING, db_column='tb_fos_id_os')
->>>>>>> a1_pro_2.5.0
 
     class Meta:
         managed = False
@@ -147,24 +138,10 @@ class TbFuncaoOs(models.Model):
         unique_together = (('tb_fos_id_os', 'tb_fos_id_fg'),)
 
 
-<<<<<<< HEAD
-class TbPendencyFlexLogs(models.Model):
-    tb_pdf_log_id = models.AutoField(primary_key=True)
-    tb_pdf_log_id_spf = models.ForeignKey('TbStatusPendencyFlex', models.DO_NOTHING, db_column='tb_pdf_log_id_spf')
-    tb_pdf_log_id_pdf = models.ForeignKey(TbPendencyFlex, models.DO_NOTHING, db_column='tb_pdf_log_id_pdf')
-    tb_pdf_log_id_per_request = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_request')
-    tb_pdf_log_time_request = models.DateTimeField()
-    tb_pdf_log_obs_request = models.TextField(blank=True, null=True)
-    tb_pdf_log_id_per_solver = models.ForeignKey('TbPerson', models.DO_NOTHING, db_column='tb_pdf_log_id_per_solver', blank=True, null=True)
-    tb_pdf_log_time_solver = models.DateTimeField(blank=True, null=True)
-    tb_pdf_log_obs_solver = models.TextField(blank=True, null=True)
-    tb_pdf_log_obs_rev_log = models.IntegerField(blank=True, null=True)
-=======
 class TbGav(models.Model):
     tb_gav_id = models.AutoField(primary_key=True)
     tb_gav_id_cub = models.ForeignKey(TbCub, models.DO_NOTHING, db_column='tb_gav_id_cub')
     tb_gav_nome = models.CharField(max_length=10, blank=True, null=True)
->>>>>>> a1_pro_2.5.0
 
     class Meta:
         managed = False
@@ -175,61 +152,19 @@ class TbGav(models.Model):
 class TbMotor(models.Model):
     tb_motor_id = models.AutoField(primary_key=True)
     tb_motor_id_carga = models.OneToOneField(TbCarga, models.DO_NOTHING, db_column='tb_motor_id_carga')
-    tb_motor_id_carcaca = models.ForeignKey(TbCarcaca, models.DO_NOTHING, db_column='tb_motor_id_carcaca')
-    tb_motor_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_motor_id_stt', blank=True, null=True)
+    tb_motor_id_carcaca = models.ForeignKey(TbCarcaca, models.DO_NOTHING, db_column='tb_motor_id_carcaca', blank=True, null=True)
     tb_motor_id_tp = models.ForeignKey('TbTipoPartida', models.DO_NOTHING, db_column='tb_motor_id_tp', blank=True, null=True)
-    tb_motor_npolos = models.IntegerField()
-    tb_motor_rotacao = models.IntegerField()
-    tb_motor_partida = models.CharField(max_length=20, blank=True, null=True)
-    tb_motor_ip = models.CharField(max_length=10)
-    tb_motor_tipo_rotor = models.CharField(max_length=10)
-    tb_motor_construcao = models.CharField(max_length=10)
-    tb_motor_obs = models.CharField(max_length=100, blank=True, null=True)
-    tb_motor_numero = models.CharField(max_length=20, blank=True, null=True)
-    tb_motor_desc_pt = models.CharField(max_length=100, blank=True, null=True)
-    tb_motor_desc_en = models.CharField(max_length=100, blank=True, null=True)
-    tb_motor_flux_n = models.CharField(max_length=50, blank=True, null=True)
+    tb_motor_npolos = models.IntegerField(blank=True, null=True)
+    tb_motor_rotacao = models.IntegerField(blank=True, null=True)
+    tb_motor_ip_in = models.CharField(max_length=10, blank=True, null=True)
+    tb_motor_tipo_rotor = models.CharField(max_length=10, blank=True, null=True)
+    tb_motor_tipo_motor = models.CharField(max_length=10, blank=True, null=True)
 
     class Meta:
         managed = False
         db_table = 'tb_motor'
 
 
-<<<<<<< HEAD
-class TbPerfil(models.Model):
-    tb_perfil_perf = models.CharField(max_length=30)
-    tb_perfil_peso = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_d = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_bf = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_tw = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_tf = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_h = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_dl = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_area = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_ix = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_wx = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_rx = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_zx = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_iy = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_wy = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_ry = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_zy = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_rt = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_it = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_cw = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_u = models.DecimalField(max_digits=20, decimal_places=6)
-    tb_perfil_x = models.DecimalField(max_digits=20, decimal_places=6)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_perfil'
-
-
-class TbPeriod(models.Model):
-    tb_per_id = models.AutoField(primary_key=True)
-    tb_per_year = models.IntegerField()
-    tb_per_week = models.IntegerField()
-=======
 class TbOsProjeto(models.Model):
     tb_os_p_id = models.AutoField(primary_key=True)
     tb_os_p_id_os = models.IntegerField(blank=True, null=True)
@@ -241,64 +176,35 @@ class TbOsProjeto(models.Model):
     tb_os_p_path = models.CharField(max_length=1024)
     tb_os_p_caracter_tag = models.CharField(max_length=5, blank=True, null=True)
     tb_os_p_cod_cliente = models.CharField(max_length=5, blank=True, null=True)
->>>>>>> a1_pro_2.5.0
 
     class Meta:
         managed = False
         db_table = 'tb_os_projeto'
 
 
-class TbRelAlimentador(models.Model):
-    tb_rela_id = models.AutoField(primary_key=True)
-    tb_rela_id_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rela_id_ali')
-    tb_rela_id_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rela_id_gav')
+class TbRelAliCarga(models.Model):
+    tb_rac_id = models.AutoField(primary_key=True)
+    tb_rac_id_orig_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rac_id_orig_ali', blank=True, null=True)
+    tb_rac_id_orig_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_rac_id_orig_carga', blank=True, null=True)
+    tb_rac_id_orig_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rac_id_orig_gav', blank=True, null=True)
+    tb_rac_id_dest_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rac_id_dest_ali', blank=True, null=True)
+    tb_rac_id_dest_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_rac_id_dest_carga', blank=True, null=True)
+    tb_rac_id_dest_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rac_id_dest_gav', blank=True, null=True)
+    tb_rac_id_ali_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_rac_id_ali_fos', blank=True, null=True)
+    tb_rac_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_rac_id_acess_os', blank=True, null=True)
+    tb_rac_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_rac_id_sos', blank=True, null=True)
 
     class Meta:
         managed = False
-        db_table = 'tb_rel_alimentador'
-        unique_together = (('tb_rela_id_ali', 'tb_rela_id_gav'),)
-
-
-class TbRelCarga(models.Model):
-    tb_relc_id = models.AutoField(primary_key=True)
-    tb_relc_id_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_relc_id_carga')
-    tb_relc_id_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_relc_id_gav')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_rel_carga'
-        unique_together = (('tb_relc_id_carga', 'tb_relc_id_gav'),)
-
-
-class TbRelCargaAcess(models.Model):
-    tb_rca_id = models.AutoField(primary_key=True)
-    tb_rca_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_rca_id_acess_os')
-    tb_rca_id_motor = models.ForeignKey(TbMotor, models.DO_NOTHING, db_column='tb_rca_id_motor')
-    tb_rca_id_gav_destino = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rca_id_gav_destino')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_rel_carga_acess'
-        unique_together = (('tb_rca_id_motor', 'tb_rca_id_acess_os', 'tb_rca_id_gav_destino'),)
-
-
-class TbRelCargaSinais(models.Model):
-    tb_rcs_id = models.AutoField(primary_key=True)
-    tb_rcs_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_rcs_id_sos')
-    tb_rcs_id_ca = models.ForeignKey(TbCargaAuxiliar, models.DO_NOTHING, db_column='tb_rcs_id_ca')
-    tb_rcs_id_gav_destino = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rcs_id_gav_destino')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_rel_carga_sinais'
-        unique_together = (('tb_rcs_id_sos', 'tb_rcs_id_ca', 'tb_rcs_id_gav_destino'),)
+        db_table = 'tb_rel_ali_carga'
+        unique_together = (('tb_rac_id_acess_os', 'tb_rac_id_ali_fos', 'tb_rac_id_dest_ali', 'tb_rac_id_dest_carga', 'tb_rac_id_dest_gav', 'tb_rac_id_orig_ali', 'tb_rac_id_orig_carga', 'tb_rac_id_orig_gav', 'tb_rac_id_sos'),)
 
 
 class TbSinais(models.Model):
     tb_sinais_id = models.AutoField(primary_key=True)
     tb_sinais_desc = models.CharField(max_length=100)
     tb_sinais_nome = models.CharField(unique=True, max_length=10)
-    tb_sinais_tensao = models.CharField(max_length=10)
+    tb_sinais_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_sinais_id_tc', blank=True, null=True)
 
     class Meta:
         managed = False
@@ -324,44 +230,6 @@ class TbStatus(models.Model):
     class Meta:
         managed = False
         db_table = 'tb_status'
-<<<<<<< HEAD
-        unique_together = (('tb_st_type_of_ctrl', 'tb_st_id_disc', 'tb_st_work_status'),)
-
-
-class TbStatusPendencyFlex(models.Model):
-    tb_spf_id = models.AutoField(primary_key=True)
-    tb_spf_name = models.CharField(unique=True, max_length=50, blank=True, null=True)
-    tb_spf_desc = models.CharField(max_length=500, blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_status_pendency_flex'
-
-
-class TbSystemFlex(models.Model):
-    tb_sf_id = models.AutoField(primary_key=True)
-    tb_sf_name = models.CharField(max_length=10)
-    tb_sf_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_sf_id_so')
-    tb_sf_rev = models.IntegerField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_system_flex'
-        unique_together = (('tb_sf_name', 'tb_sf_id_so', 'tb_sf_rev'),)
-
-
-class TbSystemFlexTime(models.Model):
-    tb_sft_id = models.AutoField(primary_key=True)
-    tb_sft_id_st = models.ForeignKey(TbStatus, models.DO_NOTHING, db_column='tb_sft_id_st')
-    tb_sft_id_sf = models.ForeignKey(TbSystemFlex, models.DO_NOTHING, db_column='tb_sft_id_sf')
-    tb_sft_time_update = models.DateTimeField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_system_flex_time'
-        unique_together = (('tb_sft_id_st', 'tb_sft_id_sf'),)
-=======
->>>>>>> a1_pro_2.5.0
 
 
 class TbSubArea(models.Model):
@@ -376,137 +244,10 @@ class TbSubArea(models.Model):
         unique_together = (('tb_sub_area_id_area', 'tb_sub_area_nome'),)
 
 
-<<<<<<< HEAD
-class TbToolAccess(models.Model):
-    tb_to_ac_id = models.AutoField(primary_key=True)
-    tb_to_ac_id_per = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_to_ac_id_per')
-    tb_to_ac_id_tool = models.ForeignKey(TbTool, models.DO_NOTHING, db_column='tb_to_ac_id_tool')
-    tb_to_ac_id_acc = models.ForeignKey(TbAccess, models.DO_NOTHING, db_column='tb_to_ac_id_acc')
-
-    class Meta:
-        managed = False
-        db_table = 'tb_tool_access'
-        unique_together = (('tb_to_ac_id_per', 'tb_to_ac_id_tool'),)
-
-
-class TbTypeOfCtrl(models.Model):
-    tb_toc_id = models.AutoField(primary_key=True)
-    tb_toc_id_so = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_toc_id_so')
-    tb_toc_tub = models.IntegerField()
-    tb_toc_flex = models.IntegerField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_type_of_ctrl'
-        unique_together = (('tb_toc_id_so', 'tb_toc_tub', 'tb_toc_flex'),)
-
-
-class TbVaoLira(models.Model):
-    tb_vl_id = models.AutoField(primary_key=True)
-    tb_vl_norma_dimensional = models.TextField(blank=True, null=True)
-    tb_vl_material = models.TextField(blank=True, null=True)
-    tb_vl_temperatura = models.FloatField(blank=True, null=True)
-    tb_vl_densidade_fluido = models.FloatField(blank=True, null=True)
-    tb_vl_nps = models.TextField(blank=True, null=True)
-    tb_vl_dn = models.FloatField(blank=True, null=True)
-    tb_vl_od = models.FloatField(blank=True, null=True)
-    tb_vl_sch = models.TextField(blank=True, null=True)
-    tb_vl_wall = models.FloatField(blank=True, null=True)
-    tb_vl_wpe = models.FloatField(blank=True, null=True)
-    tb_vl_espessura = models.FloatField(blank=True, null=True)
-    tb_vl_area_vazia = models.FloatField(blank=True, null=True)
-    tb_vl_area_metal = models.FloatField(blank=True, null=True)
-    tb_vl_momento_de_inercia = models.FloatField(blank=True, null=True)
-    tb_vl_momento_resistente = models.FloatField(blank=True, null=True)
-    tb_vl_densidade = models.FloatField(blank=True, null=True)
-    tb_vl_modulo_elasticidade = models.FloatField(blank=True, null=True)
-    tb_vl_tensao_admissivel_basica = models.FloatField(blank=True, null=True)
-    tb_vl_coeficiente_seguranca = models.FloatField(blank=True, null=True)
-    tb_vl_tensao_admissivel_vao = models.FloatField(blank=True, null=True)
-    tb_vl_area_secao_isolamento = models.FloatField(blank=True, null=True)
-    tb_vl_peso_fluido = models.FloatField(blank=True, null=True)
-    tb_vl_peso_tubo = models.FloatField(blank=True, null=True)
-    tb_vl_peso_isolamento = models.FloatField(blank=True, null=True)
-    tb_vl_peso_total_com_isolamento = models.FloatField(blank=True, null=True)
-    tb_vl_od_wall = models.FloatField(blank=True, null=True)
-    tb_vl_vao_maximo_criterio_de_tensao = models.FloatField(blank=True, null=True)
-    tb_vl_vao_maximo_criterio_de_flecha = models.FloatField(blank=True, null=True)
-    tb_vl_lcpeng = models.FloatField(blank=True, null=True)
-    tb_vl_petrobras_n_57_silva_telles = models.FloatField(blank=True, null=True)
-    tb_vl_jose_luiz_franca_filho = models.FloatField(blank=True, null=True)
-    tb_vl_viga_apoiada = models.FloatField(blank=True, null=True)
-    tb_vl_viga_ancorada = models.FloatField(blank=True, null=True)
-    tb_vl_vao_maximo = models.FloatField(blank=True, null=True)
-    tb_vl_flecha_meio_vao = models.FloatField(blank=True, null=True)
-    tb_vl_carga_em_cada_apoio = models.FloatField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_vao_lira'
-
-
-class TbVasoPressExterna(models.Model):
-    tb_vpe_id = models.AutoField(primary_key=True)
-    tb_vpe_t = models.FloatField()
-    tb_vpe_l = models.FloatField()
-    tb_vpe_a = models.FloatField()
-
-    class Meta:
-        managed = False
-        db_table = 'tb_vaso_press_externa'
-        unique_together = (('tb_vpe_t', 'tb_vpe_l', 'tb_vpe_a'),)
-
-
-class TbVpe(models.Model):
-    tb_vpe_id = models.AutoField(primary_key=True)
-    tb_vpe_t = models.IntegerField()
-    tb_vpe_a = models.FloatField()
-    tb_vpe_b = models.FloatField()
-    tb_vpe_type = models.CharField(max_length=10)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_vpe'
-        unique_together = (('tb_vpe_t', 'tb_vpe_a', 'tb_vpe_b', 'tb_vpe_type'),)
-
-
-class TbVpeS(models.Model):
-    tb_vpe_s_id = models.AutoField(primary_key=True)
-    tb_vpe_s_t = models.IntegerField()
-    tb_vpe_s_s = models.FloatField()
-    tb_vpe_s_material = models.CharField(max_length=30)
-
-    class Meta:
-        managed = False
-        db_table = 'tb_vpe_s'
-        unique_together = (('tb_vpe_s_t', 'tb_vpe_s_s', 'tb_vpe_s_material'),)
-
-
-class TbWorkSystemFlex(models.Model):
-    tb_wsf_id = models.AutoField(primary_key=True)
-    tb_wsf_id_sf = models.OneToOneField(TbSystemFlex, models.DO_NOTHING, db_column='tb_wsf_id_sf')
-    tb_wsf_conn_sf = models.CharField(max_length=10, blank=True, null=True)
-    tb_wsf_total_lines = models.IntegerField(blank=True, null=True)
-    tb_wsf_calc_lines = models.IntegerField(blank=True, null=True)
-    tb_wsf_id_per_request = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_request', blank=True, null=True)
-    tb_wsf_id_per_resp_analyze = models.ForeignKey(TbPerson, models.DO_NOTHING, db_column='tb_wsf_id_per_resp_analyze', blank=True, null=True)
-    tb_wsf_observ = models.TextField(blank=True, null=True)
-    tb_wsf_rework = models.CharField(max_length=50, blank=True, null=True)
-    tb_wsf_hyd = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_sus = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_exp = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_freq_1 = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_ope = models.CharField(max_length=5, blank=True, null=True)
-    tb_wsf_notes = models.TextField(blank=True, null=True)
-    tb_wsf_link = models.CharField(max_length=1024, blank=True, null=True)
-    tb_wsf_path_iso = models.CharField(max_length=2048, blank=True, null=True)
-    tb_wsf_path_pd2 = models.CharField(max_length=2048, blank=True, null=True)
-=======
 class TbTipoCabo(models.Model):
     tb_tc_id = models.AutoField(primary_key=True)
     tb_tc_nome = models.CharField(unique=True, max_length=5, blank=True, null=True)
     tb_tc_desc = models.CharField(max_length=200, blank=True, null=True)
->>>>>>> a1_pro_2.5.0
 
     class Meta:
         managed = False
