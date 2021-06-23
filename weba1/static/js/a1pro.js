@@ -10,21 +10,22 @@ function list_options(element_id) {
                    'sub-area-type': [v_json, 'TbSubArea', JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']), 'sub_area'],
                    'motor-status-type': [v_json, 'TbStatus', JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']), 'motor_status'],
                    'tipo-partida-type': [v_json, 'TbTipoPartida', JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']), 'tipo_partida'],
-                   get 'pro-area'() {return this["area-type"]; }};
+                   get 'pro-area'() {return this["area-type"]},
+                   get 'pro-os'() {return this["os-type"]} };
 
     if (Object.keys(dict_dt).includes(element_id)){ // Se a chave do elemento está no dicionário, faz requisição por ajax
         var list_id = element_id+'-list';
         dt = dict_dt[element_id];
         $.ajax({
             type: "GET",
-            url: "list_options",
+            url: "list_options/",
             dataType: 'json',
             data: { 'search': dt[0], 'table': dt[1], 'columns': dt[2], 'key': dt[3] }
         }).done(function(data) {
             console.log(data);
             var options='';
             for (i in data) { options += `<option value=${data[i][1]}>${data[i][1]}</option>` }
-            document.getElementById(list_id).innerHTML = options;
+            document.getElementById(list_id).html(options);
         });
     }
 }
@@ -139,24 +140,23 @@ function import_file(token, owner_id, e){
         table = owner_ids[owner_id][1];
         alert_id = owner_ids[owner_id][2];
         alert_desc = owner_ids[owner_id][3];
+        var formData = new FormData();
+        formData.append('csrfmiddlewaretoken', token);
+        formData.append('search', search);
+        formData.append('table', table);
+        formData.append('file' , e.target.files[0]);
+        $.ajax({
+            type: "POST",
+            url: "a1pro_import_file",
+            dataType: 'json',
+            data: formData,
+            contentType : false,
+            processData : false
+        }).done(function( data ) {
+            let message = ` Informações: ${alert_desc}.\n\n Status: ${data['status']}`;
+            display_alert(message, alert_id);
+        });
     }
-
-    var formData = new FormData();
-    formData.append('csrfmiddlewaretoken', token);
-    formData.append('search', search);
-    formData.append('table', table);
-    formData.append('file' , e.target.files[0]);
-    $.ajax({
-        type: "POST",
-        url: "a1pro_import_file",
-        dataType: 'json',
-        data: formData,
-        contentType : false,
-        processData : false
-    }).done(function( data ) {
-        let message = ` Informações: ${alert_desc}.\n\n Status: ${data['status']}`;
-        display_alert(message, alert_id);
-    });
 
 }
 
@@ -265,11 +265,6 @@ function import_data(token, owner_id){
 function exclude_selected_data(token, owner_id){
     console.log(owner_id);
     //Exclui do banco o dado selecionado.
-    var table = '';
-    var key = '';
-    var alert_id = '';
-    var alert_desc = '';
-    var dt = [];  //dados para extração do objeto
     var dict_dt = {'right-os': ['TbOsProjeto', 'os', 'os-alert', 'da OS'],
                    'right-area': ['TbArea', 'area', 'area-alert', 'da area'],
                    'right-sub-area': ['TbSubArea', 'sub_area', 'sub-area-alert', 'da sub-area'],
@@ -277,19 +272,15 @@ function exclude_selected_data(token, owner_id){
                    'right-tipo-partida': ['TbTipoPartida', 'tipo_partida', 'tipo-partida-alert', 'do tipo de partida']};
 
     if (Object.keys(dict_dt).includes(owner_id)) {
-            dt = dict_dt[owner_id];
+            let dt = dict_dt[owner_id];
             $.ajax({
                 type: "POST",
                 url: "a1pro_exclude",
                 dataType: 'json',
-                data: {
-                    'csrfmiddlewaretoken': token,
-                    'table': dt[0],
-                    'key': dt[1],
-                }
+                data: { 'csrfmiddlewaretoken': token, 'table': dt[0], 'key': dt[1] }
             }).done(function( data ) {
                 console.log(data);
-                let message = ` Informações ${dt[3]}. ${data['status']}`
+                let message = ` Informações ${dt[3]}. ${data['status']}`;
                 display_alert(message, dt[2]);
             });
     }

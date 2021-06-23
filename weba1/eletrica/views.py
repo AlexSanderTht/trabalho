@@ -12,6 +12,8 @@ from .tables import Table
 from .models import TbAcessoriosOs
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
+from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
+                    return_tb_funcao_os, return_tb_status)
 
 
 def a1pro_list_options(requests):
@@ -124,8 +126,7 @@ def angular_test(request, pk):
     except TbAcessoriosOs.DoesNotExist:
         return JsonResponse({'mensagem': 'A tabela não existe!'})
 
-from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
-                    return_tb_funcao_os, return_tb_status)
+
 class A1Pro(View):
     @verify_user(tool='A1Pro')
     def get(self, request):
