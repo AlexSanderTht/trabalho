@@ -525,21 +525,22 @@ class Integracao(models.Model):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        Itens = ItemIntegracao.objects.filter(Atividade=self.Atividade.id)
-        self.StatusAutomatico = "Não Iniciado"
-        contagemAprovados = 0
-        for x in Itens:
-            Stat = StatusIntegracao.objects.filter(id=x.StatusIntegracao.id).first()
-            if (Stat.Status == "Aprovado"):
-                contagemAprovados += 1
-            elif (Stat.Status == "Reprovado"):
-                self.StatusAutomatico = "Integr. Reprovada"
-                break
-            else:
-                self.StatusAutomatico = "Aguard. Aprovações"
+        if(self.pk and self.Atividade.pk):
+            Itens = ItemIntegracao.objects.filter(Atividade=self.Atividade.id)
+            self.StatusAutomatico = "Não Iniciado"
+            contagemAprovados = 0
+            for x in Itens:
+                Stat = StatusIntegracao.objects.filter(id=x.StatusIntegracao.id).first()
+                if (Stat.Status == "Aprovado"):
+                    contagemAprovados += 1
+                elif (Stat.Status == "Reprovado"):
+                    self.StatusAutomatico = "Integr. Reprovada"
+                    break
+                else:
+                    self.StatusAutomatico = "Aguard. Aprovações"
 
-        if (contagemAprovados == Itens.count() and contagemAprovados != 0):
-            self.StatusAutomatico = "Integr. Aprovadas"
+            if (contagemAprovados == Itens.count() and contagemAprovados != 0):
+                self.StatusAutomatico = "Integr. Aprovadas"
 
 
 
