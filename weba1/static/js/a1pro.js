@@ -1,176 +1,91 @@
+var v_json = JSON.stringify([]);
+
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
     console.log(element_id);
-    var search = '';
-    var table = '';
-    var columns = '';
-    var key = '';
-    if (element_id == 'os-type' || element_id == 'pro-os'){
-        search = JSON.stringify({});
-        table = 'TbOsProjeto';
-        columns = JSON.stringify(['tb_os_projeto.tb_os_p_id', 'tb_os_projeto.tb_os_p_num']);
-        key = 'os';
+
+    var dt = [];
+    var dict_dt = {'os-type': [v_json, 'TbOsProjeto',  JSON.stringify(['tb_os_projeto.tb_os_p_id', 'tb_os_projeto.tb_os_p_num']), 'os'],
+                   'area-type': [v_json, 'TbArea', JSON.stringify(['tb_area.tb_area_id', 'tb_area.tb_area_nome']), 'area'],
+                   'sub-area-type': [v_json, 'TbSubArea', JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']), 'sub_area'],
+                   'motor-status-type': [v_json, 'TbStatus', JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']), 'motor_status'],
+                   'tipo-partida-type': [v_json, 'TbTipoPartida', JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']), 'tipo_partida'],
+                   get 'pro-area'() {return this["area-type"]; }};
+
+    if (Object.keys(dict_dt).includes(element_id)){ // Se a chave do elemento está no dicionário, faz requisição por ajax
+        var list_id = element_id+'-list';
+        dt = dict_dt[element_id];
+        $.ajax({
+            type: "GET",
+            url: "list_options",
+            dataType: 'json',
+            data: { 'search': dt[0], 'table': dt[1], 'columns': dt[2], 'key': dt[3] }
+        }).done(function(data) {
+            console.log(data);
+            var options='';
+            for (i in data) { options += `<option value=${data[i][1]}>${data[i][1]}</option>` }
+            document.getElementById(list_id).innerHTML = options;
+        });
     }
-    else if(element_id == 'area-type' || element_id == 'pro-area') {
-        search = JSON.stringify({'tb_area.tb_area_id_os_p':'os'});
-        table = 'TbArea';
-        columns = JSON.stringify(['tb_area.tb_area_id', 'tb_area.tb_area_nome']);
-        key = 'area';
-    }
-    else if(element_id == 'sub-area-type') {
-        search = JSON.stringify({'tb_sub_area.tb_sub_area_id_area':'area'});
-        table = 'TbSubArea';
-        columns = JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']);
-        key = 'sub_area';
-    }
-    else if(element_id == 'motor-status-type')
-    {
-        search = JSON.stringify({});
-        table = 'TbStatus';
-        columns = JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']);
-        key = 'motor_status';
-    }
-    else if(element_id == 'tipo-partida-type'){
-        search = JSON.stringify({});
-        table = 'TbTipoPartida';
-        columns = JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']);
-        key = 'tipo_partida';
-    }
-    var list_id = element_id+'-list';
-    $.ajax({
-        type: "GET",
-        url: "a1pro_list_options",
-        dataType: 'json',
-        data: {
-            'search': search,
-            'table': table,
-            'columns': columns,
-            'key': key,
-        }
-    }).done(function( data ) {
-        console.log(data);
-        var options='';
-        for (i in data)
-        {
-            options += `<option value=${data[i][1]}>${data[i][1]}</option>`;
-        }
-        document.getElementById(list_id).innerHTML = options;
-    });
 }
 
 function selected_option(element_id, option_value) {
     console.log(element_id);
     //Apresenta os dados cadastrados conforme seleção.
-    var search = '';
-    var table = '';
-    var columns = '';
-    var key = '';
-    if (element_id == 'os-type' || element_id == 'pro-os'){
-        key = 'os';
-        search = JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value});
-        table = 'TbOsProjeto';
-        columns = JSON.stringify([]);
+    var dt = [];  // Lista dos valores selecionados
+    var dict_dt = {'os-type': ['os', JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value}), 'TbOsProjeto', v_json],
+                   'area-type': ['area', JSON.stringify({'tb_area.tb_area_id':option_value}), 'TbArea', v_json],
+                   'sub-area-type': ['sub_area', JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value}), 'TbArea', v_json],
+                   'motor-status-type': ['motor_status', JSON.stringify({'tb_status.tb_stt_id':option_value}), 'TbStatus', v_json],
+                   'tipo-partida-type': ['tipo_partida', JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value}), 'TbTipoPartida', v_json],
+                   get 'pro-os'() { return this["os-type"] },
+                   get 'pro-area'() { return this["area-type"] } };
+
+    if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por ajax
+        var list_id = element_id + '-list';
+        dt = dict_dt[element_id];
+
+        $.ajax({
+            type: "GET",
+            url: "a1pro_select_insert",
+            dataType: 'json',
+            data: { 'search': dt[0], 'table': dt[1], 'columns': dt[2], 'key': dt[3] }
+        }).done(function (data) {
+            console.log(data);
+            var dict_result = {
+                'os-type': [['os-num', 2], ['os-project-num', 3], ['os-project', 4], ['os-client', 5],
+                            ['os-unid-fabril', 6], ['os-path', 7], ['os-sep', 8], ['os-client-initials', 9]],
+                'area-type': [['area-desc', 2], ['area-cod', 3]],
+                'sub-area-type': [['sub-area-desc', 2], ['sub-area-cod', 3]],
+                'pro-os': [['pro-os-project-num', 3], ['pro-os-project', 4], ['pro-os-client', 5],
+                           ['pro-os-unid-fabril', 6]],
+                'pro-area': [['pro-area-desc', 2]],
+                'motor-status-type': [['motor-status-desc', 1], ['motor-status-cod', 2]],
+                'tipo-partida-type': [['tipo-partida-cod', 1], ['tipo-partida-desc', 2]]
+            };
+            if (Object.keys(dict_result).includes(element_id)) {
+                let result = dict_result[element_id];
+                for (it in result) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
+                if (element_id == 'tipo-partida-type') {  // Caso especial
+                    set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
+                }
+            }
+        });
     }
-    else if (element_id == 'area-type' || element_id == 'pro-area'){
-        key = 'area';
-        search = JSON.stringify({'tb_area.tb_area_id':option_value});
-        table = 'TbArea';
-        columns = JSON.stringify([]);
-    }
-    else if (element_id == 'sub-area-type'){
-        key = 'sub_area';
-        search = JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value});
-        table = 'TbSubArea';
-        columns = JSON.stringify([]);
-    }
-    else if(element_id == 'motor-status-type')
-    {
-        search = JSON.stringify({'tb_status.tb_stt_id':option_value});
-        table = 'TbStatus';
-        columns = JSON.stringify([]);
-        key = 'motor_status';
-    }
-    else if(element_id == 'tipo-partida-type'){
-        search = JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value});
-        table = 'TbTipoPartida';
-        columns = JSON.stringify([]);
-        key = 'tipo_partida';
-    }
-    $.ajax({
-        type: "GET",
-        url: "a1pro_select_insert",
-        dataType: 'json',
-        data: {
-            'search': search,
-            'table': table,
-            'columns': columns,
-            'key': key,
-        }
-    }).done(function( data ) {
-        console.log(data)
-        if (element_id == 'os-type'){
-            document.getElementById('os-num').value = data[0][2];
-            document.getElementById('os-project-num').value = data[0][3];
-            document.getElementById('os-project').value = data[0][4];
-            document.getElementById('os-client').value = data[0][5];
-            document.getElementById('os-unid-fabril').value = data[0][6];
-            document.getElementById('os-path').value = data[0][7];
-            document.getElementById('os-sep').value = data[0][8];
-            document.getElementById('os-client-initials').value = data[0][9];
-        }
-        else if(element_id == 'area-type'){
-            document.getElementById('area-desc').value = data[0][2];
-            document.getElementById('area-cod').value = data[0][3];
-        }
-        else if(element_id == 'sub-area-type'){
-            document.getElementById('sub-area-desc').value = data[0][2];
-            document.getElementById('sub-area-cod').value = data[0][3];
-        }
-        else if(element_id == 'pro-os'){
-            document.getElementById('pro-os-project-num').value = data[0][3];
-            document.getElementById('pro-os-project').value = data[0][4];
-            document.getElementById('pro-os-client').value = data[0][5];
-            document.getElementById('pro-os-unid-fabril').value = data[0][6];
-        }
-        else if(element_id == 'pro-area'){
-            document.getElementById('pro-area-desc').value = data[0][2];
-        }
-        else if(element_id == 'motor-status-type')
-        {
-            document.getElementById('motor-status-desc').value = data[0][1];
-            document.getElementById('motor-status-cod').value = data[0][2];
-        }
-        else if(element_id == 'tipo-partida-type'){
-            document.getElementById('tipo-partida-cod').value = data[0][1];
-            document.getElementById('tipo-partida-desc').value = data[0][2];
-            set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
-        }
-    });
 }
 
 function clear_radio(element) {
-    for (var i=0; i < element.length; i++){
-        element[i].checked = false;
-    }
+    for (var i=0; i < element.length; i++){ element[i].checked = false; }
 }
 
 function get_radio_value(element) {
-    for (var i=0; i < element.length; i++){
-        if (element[i].checked){
-            return element[i].value;
-        };
-    }
+    for (var i=0; i < element.length; i++){ if (element[i].checked){ return element[i].value } }
     return null;
 }
 
 function set_radio_value(element, value) {
-    for (var i=0; i < element.length; i++){
-        if (element[i].value == value){
-            element[i].checked = true;
-        };
-    }
+    for (var i=0; i < element.length; i++){ if (element[i].value == value){ element[i].checked = true } }
 }
-
 
 function clear_inputs(owner_id) {
     console.log(owner_id);
@@ -185,52 +100,26 @@ function clear_inputs(owner_id) {
     for (idd in dict_ids[owner_id]) { document.getElementById(dict_ids[owner_id][idd]).value = '' }
 }
 
-
 function export_file(owner_id){
     console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
-    var table = '';
-    var search = '';
-    var form_id = '';
-    if (owner_id == 'data-os'){
-        table = 'TbOsProjeto';
-        search = JSON.stringify({});
-        form_id = 'os-form';
-    }
-    else if (owner_id == 'data-area'){
-        search = JSON.stringify({});
-        table = 'TbArea';
-        form_id = 'area-form';
-    }
-    else if (owner_id == 'data-sub-area'){
-        search = JSON.stringify({});
-        table = 'TbSubArea';
-        form_id = 'sub-area-form';
-    }
-    else if(owner_id == 'data-motor-status')
-    {
-        search = JSON.stringify({});
-        table = 'TbStatus';
-        form_id = 'motor-status-form';
-    }
-    else if(owner_id == 'data-tipo-partida'){
-        search = JSON.stringify({});
-        table = 'TbTipoPartida';
-        form_id = 'motor-status-form';
-    }
-    // Corrigir.
-    /*var myForm = document.getElementById(form_id);
-    var formData = new FormData(myForm);
-    formData.append('table', table);
-    formData.append('search', search);
-    myForm.submit();*/
-    form_id = form_id+"-export";
-    var str_html = `<input type="hidden" name="table" value=${table}>\n
-                    <input type="hidden" name="search" value=${search}>`;
-    document.getElementById(form_id).innerHTML = str_html;
-    document.getElementById(form_id).submit();
-}
+    var dt = [];
+    var dict_dt = {'data-os': [v_json, 'TbOsProjeto',  'os-form'],
+                   'data-area': [v_json, 'TbArea', 'area-form'],
+                   'data-sub-area': [v_json, 'TbSubArea', 'sub-area-form'],
+                   'data-motor-status': [v_json, 'TbStatus', 'sub-area-form'],
+                   'tipo-partida-type': [v_json, 'TbTipoPartida', 'motor-status-form']};
 
+    if (Object.keys(dict_dt).includes(owner_id)) {
+        let result = dict_dt[owner_id];
+        for (it in result) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
+        var form_id = dt[2]+"-export";
+        var str_html = `<input type="hidden" name="table" value=${dt[1]}>\n
+                        <input type="hidden" name="search" value=${dt[0]}>`;
+        document.getElementById(form_id).html(str_html);  //innerHTML = str_html;
+        document.getElementById(form_id).submit();
+    }
+}
 
 function import_file(token, owner_id, e){
     console.log(owner_id);
@@ -271,7 +160,6 @@ function import_file(token, owner_id, e){
 
 }
 
-
 function display_alert(message, alert_id) {
     var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
                        '    <strong>Atenção!</strong>'+message+'\n' +
@@ -284,7 +172,6 @@ function display_alert(message, alert_id) {
         document.getElementById('alert-button').click();
     }, 1000);
 }
-
 
 function import_data(token, owner_id){
     //Insere os dados no banco.
@@ -382,48 +269,28 @@ function exclude_selected_data(token, owner_id){
     var key = '';
     var alert_id = '';
     var alert_desc = '';
-    if (owner_id == 'right-os') {
-        table = 'TbOsProjeto';
-        key = 'os';
-        alert_id = 'os-alert';
-        alert_desc = 'da OS';
+    var dt = [];  //dados para extração do objeto
+    var dict_dt = {'right-os': ['TbOsProjeto', 'os', 'os-alert', 'da OS'],
+                   'right-area': ['TbArea', 'area', 'area-alert', 'da area'],
+                   'right-sub-area': ['TbSubArea', 'sub_area', 'sub-area-alert', 'da sub-area'],
+                   'right-motor-status': ['TbStatus', 'motor_status', 'motor-status-alert', 'do status do motor'],
+                   'right-tipo-partida': ['TbTipoPartida', 'tipo_partida', 'tipo-partida-alert', 'do tipo de partida']};
+
+    if (Object.keys(dict_dt).includes(owner_id)) {
+            dt = dict_dt[owner_id];
+            $.ajax({
+                type: "POST",
+                url: "a1pro_exclude",
+                dataType: 'json',
+                data: {
+                    'csrfmiddlewaretoken': token,
+                    'table': dt[0],
+                    'key': dt[1],
+                }
+            }).done(function( data ) {
+                console.log(data);
+                let message = ` Informações ${dt[3]}. ${data['status']}`
+                display_alert(message, dt[2]);
+            });
     }
-    else if (owner_id == 'right-area'){
-        table = 'TbArea';
-        key = 'area';
-        alert_id = 'area-alert';
-        alert_desc = 'da area';
-    }
-    else if (owner_id == 'right-sub-area'){
-        table = 'TbSubArea';
-        key = 'sub_area';
-        alert_id = 'sub-area-alert';
-        alert_desc = 'da sub-area';
-    }
-    else if (owner_id == 'right-motor-status'){
-        table = 'TbStatus';
-        key = 'motor_status';
-        alert_id = 'motor-status-alert';
-        alert_desc = 'do status do motor';
-    }
-    else if (owner_id == 'right-tipo-partida'){
-        table = 'TbTipoPartida';
-        key = 'tipo_partida';
-        alert_id = 'tipo-partida-alert';
-        alert_desc = 'do tipo de partida';
-    }
-    $.ajax({
-        type: "POST",
-        url: "a1pro_exclude",
-        dataType: 'json',
-        data: {
-            'csrfmiddlewaretoken': token,
-            'table': table,
-            'key': key,
-        }
-    }).done(function( data ) {
-        console.log(data);
-        let message = ` Informações ${alert_desc}. ${data['status']}`
-        display_alert(message, alert_id);
-    });
 }
