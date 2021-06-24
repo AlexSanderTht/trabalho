@@ -8,7 +8,7 @@ from django.http import FileResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
 from json import loads
-from .tables import Table
+# from .tables import Table
 from .models import TbAcessoriosOs
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
@@ -143,6 +143,7 @@ class A1Pro(View):
         TbFuncaoOs2 = return_tb_funcao_os(TbFuncao2, Tb_os, register=False)
         status = return_tb_status('status_1', register=True, desc_en='description', desc_pt='descricao')
         status = return_tb_status('status_1', register=False, desc_en='description', desc_pt='descricao')
+        request.session['a1pro'] = {}
         acesso = request.session['user_info']['A1Pro']
         if acesso:
             return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso})
