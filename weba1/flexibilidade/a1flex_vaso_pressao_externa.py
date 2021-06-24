@@ -46,7 +46,7 @@ def passo_2_3(dot, ldo):
         return a
 
 
-def passo_4_5(a, material, temperatura):
+def passo_4_5(a, material, temperatura, elasticidade):
     if material == 'A335 P11':
         k = 'CS2'
     elif material == 'A335 P22':
@@ -69,9 +69,13 @@ def passo_4_5(a, material, temperatura):
         k = 'HA3'
     elif material == 'A358 304L':
         k = 'HA3'
+    elif material == 'A240 304L':
+        k = 'HA3'
     elif material == 'A358 316L':
         k = 'HA4'
     elif material == 'A312 TP 316L':
+        k = 'HA4'
+    elif material == 'A240 316L':
         k = 'HA4'
     elif material == 'B862 Gr. 2':
         k = 'NFT2'
@@ -83,17 +87,73 @@ def passo_4_5(a, material, temperatura):
             return (aexato[0]).b
         else:
             # print('temp exato a diferente')
-            b = retorna_b(a, tempexato, elasticidade=200)
+            b = retorna_b(a, tempexato, elasticidade)
+            # print('---- b =', b)
             return b
     else:
         # print('temp diferente')
         tempmenor = TabelaInteira.filter(temp__lte=temperatura, type=k).order_by('-temp')
         tempmaior = TabelaInteira.filter(temp__gte=temperatura, type=k).order_by('temp')
-        b1 = retorna_b(a, tempmenor, elasticidade=200)
-        b2 = retorna_b(a, tempmaior, elasticidade=200)
+        b1 = retorna_b(a, tempmenor, elasticidade)
+        b2 = retorna_b(a, tempmaior, elasticidade)
         b = (temperatura - (tempmenor.first()).temp) * (b2 - b1) / ((tempmaior.first()).temp
                                                                     - (tempmenor.first()).temp) + b1
         return b
+
+
+def retorna_e(material, temperatura):
+    if material == 'A335 P11':
+        k = 3
+    elif material == 'A335 P22':
+        k = 3
+    elif material == 'API 5L Gr. B':
+        k = 2
+    elif material == 'A106 Gr. B':
+        k = 2
+    elif material == 'A53 Gr. B':
+        k = 2
+    elif material == 'A312 TP 304':
+        k = 1
+    elif material == 'A358 304':
+        k = 1
+    elif material == 'A312 TP 316':
+        k = 1
+    elif material == 'A358 316':
+        k = 1
+    elif material == 'A312 TP 304L':
+        k = 1
+    elif material == 'A358 304L':
+        k = 1
+    elif material == 'A240 304L':
+        k = 1
+    elif material == 'A358 316L':
+        k = 1
+    elif material == 'A312 TP 316L':
+        k = 1
+    elif material == 'A240 316L':
+        k = 1
+    elif material == 'B862 Gr. 2':
+        k = 4
+    else:
+        print('material nao encontrado')
+    matlista = xxx.objects.filter(type=k)
+    tempexato = matlista.filter(temp=temperatura).first()
+    tempmenor = matlista.filter(temp__lt=temperatura).order_by('temp').first()
+    tempmaior = matlista.filter(temp__gt=temperatura).order_by('-temp').first()
+    if len(tempexato) > 0:
+        e = tempexato.e
+        return e
+    elif temperatura < tempmenor.temp:
+        e = 'Temperatura menor que a tabelada'
+        return e
+    elif temperatura > tempmaior.temp:
+        e = 'Temperatura maior que a tabelada'
+        return e
+    else:
+        print('interpolacao pra achar e')
+        e = (temperatura - tempmenor.temp) * (tempmaior.e - tempmenor.e) / (tempmaior.temp - tempmenor.temp) \
+            + tempmenor.e
+        return e
 
 
 def retorna_b(a, templista, elasticidade):
@@ -123,63 +183,66 @@ def passo_6_7_8(b, dot):
     pa = pa * (1-3.5/100)
     return pa*1000
 
+
 def passo_4_5_6(b, dot, temperatura, material):
-    tempmenor = xx.objects.filter(temp__lte=temperatura, type=material).order_by('-temp') #mudar query de acesso
-    tempmaior = xx.objects.filter(temp__gte=temperatura, type=material).order_by('temp')  #mudar query de acesso
-    s1 = (temperatura - tempmenor.temp) * (tempmaior.s - tempmenor.s) / (tempmaior.temp - tempmenor.temp) + tempmenor.s
+    tempexato = TbVpeS.objects.filter(temp=temperatura, material=material)
+    if len(tempexato) > 0:
+        s1 = tempexato.first().s
+        # print('temperatura exata, s =',s1)
+    else:
+        tempmenor = TbVpeS.objects.filter(temp__lte=temperatura, material=material).order_by('-temp').first()
+        tempmaior = TbVpeS.objects.filter(temp__gte=temperatura, material=material).order_by('temp').first()
+        print(tempmenor.temp)
+        print(tempmaior.temp)
+        s1 = (temperatura - tempmenor.temp) * (tempmaior.s - tempmenor.s) / (tempmaior.temp - tempmenor.temp) \
+             + tempmenor.s
+        # print('temperatura diferente, s =', s1)
     s2 = 0.9*(2*b)
     s = min(s1, s2)
     pa1 = (2.167/dot - 0.0833)*b
     pa2 = (2*s/dot)*(1-1/dot)
     pa = min(pa1, pa2)
+    pa = pa * (1-3.5/100)
     return pa*1000
 
 
-def t_otimo(t, l, do, p, pa):
-    n = 0
-    while abs(p - pa) > 1:
-        n += 1
-        if pa < p:
-            t = t + 0.1
-        else:
-            t = t - 0.1
-        q = passo_1(l, do, t)
-        dot = q[0]
-        ldo = q[1]
-        if dot < 4:
-            a = 1.1 / pow(2, dot)
-        else:
-            a = passo_2_3(dot, ldo)
-        b = passo_4_5(a, material, temperatura)
-        if dot >= 10:
-            pa = passo_6_7_8(b, dot)
-        else:
-            pa = passo_4_5_6(b, dot, temperatura, material)
-        print(n)
-    return t
-
-
-def rodar_programa(l, do, t, material, temperatura):
-    q = passo_1(l, do, t)
-    dot = q[0]
-    ldo = q[1]
-    if dot < 4:
-        a = 1.1 / pow(2, dot)
-    else:
-        a = passo_2_3(dot, ldo)
-    b = passo_4_5(a, material, temperatura)
-    if dot >= 10:
-        pa = passo_6_7_8(b, dot)
-    else:
-        pa = passo_4_5_6(b, dot, temperatura, material)
-    return pa
-
-
-def l_otimo(t, l, do, p, pa, temperatura):
-    e = 0.01 # precisao
+def t_otimo():
+    e = 0.0001            #precisao
     i = 0
     if pa - p < 0:
-        a = 0 #inicio do intervalo
+        a = t           #inicio do intervalo
+        b = 5*t
+    else:
+        a = 0
+        b = t
+    if b - a < e:
+        x = (a + b)/2
+        print("1 l = ", x)
+    else:
+        while True:
+            i += 1
+            x = (a + b)/2
+            pat = rodar_programa(l, do, x, material, temperatura)
+            # print('pa = ', pat, 't igual =', x, 'a =', a, 'b =', b)
+            if abs(pat - p) < e:
+                print('2 t =', x, 'iteracoes = ', i)
+                break
+            elif pat - p < 0:
+                a = x
+            elif pat - p > 0:
+                b = x
+            if (b - a) < e:
+                x = (a + b)/2
+                print('diferenca entre intervalo menor que o erro, t =', x, 'iteracoes =', i)
+                break
+    return x
+
+
+def l_otimo():
+    e = 0.0001            #precisao
+    i = 0
+    if pa - p < 0:
+        a = 0           #inicio do intervalo
         b = l
     else:
         a = l
@@ -190,67 +253,76 @@ def l_otimo(t, l, do, p, pa, temperatura):
     else:
         while True:
             i += 1
-            print(i)
             x = (a + b)/2
             pal = rodar_programa(x, do, t, material, temperatura)
-            print('pa = ', pal, 'l igual =', x, 'a =', a, 'b =', b)
+            # print('pa = ', pal, 'l igual =', x, 'a =', a, 'b =', b)
             if abs(pal - p) < e:
-                print('2 l =', x)
+                print('2 l =', x, 'iteracoes = ', i)
                 break
             elif pal - p > 0:
                 a = x
             elif pal - p < 0:
                 b = x
             if (b - a) < e:
-                x = (a + b)/2
-                print('a pressao nao converge para um l otimo l =', x)
+                x = 'nao converge'
+                print('l =', x, 'iteracoes =', i)
                 break
-    return l
-
-#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$##$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#
+    return x
 
 
-l = 100000                                   #entrada distancia entre reforcos em mm
-do = 1829                                           #entrada diametro externo em mm
-t = 17                                          #entrada espessura em mm
+def rodar_programa(l, do, t, material, temperatura, elasticidade=200):
+    dot, ldo = passo_1(l, do, t)
+    if dot < 4:
+        a = 1.1 / pow(2, dot)
+    else:
+        a = passo_2_3(dot, ldo)
+    b = passo_4_5(a, material, temperatura, elasticidade)
+    if dot >= 10:
+        pa = passo_6_7_8(b, dot)
+    else:
+        pa = passo_4_5_6(b, dot, temperatura, material)
+    return pa
+
+#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$#$
+
+
+l = 100000                                          #entrada distancia entre reforcos em mm
+do = 813                                           #entrada diametro externo em mm
+t = 7.9                                            #entrada espessura em mm
+material = 'A240 316L'                              #entrada material
+temperatura = 204                                   #entrada temperatura em Graus celcius
+elasticidade = 200
 p = 103.42                                          #entrada pressao externa em KPA
-material = 'A358 316L'                              #entrada material
-temperatura = 150                                   #entrada temperatura em Graus celcius
 TabelaInteira = TbVpe.objects.all()
 pa = rodar_programa(l, do, t, material, temperatura)
-print(pa)
-lotimo = l_otimo(t, l, do, p, pa, temperatura)
+
+if pa >= p:
+    print('\nA espessura t satisfaz as condicoes de pressao externa, para o valor de l entrado')
+else:
+    print('\nA espessura t nao satisfaz as condicoes de pressao externa, para o valor de l entrado')
+
+totimo = t_otimo()
+lotimo = l_otimo()
+print('\n=================================================='
+      '\nSummary of External Pressure Results:'
+      '\npa     =', pa,
+      '\np      =', p,
+      '\ntotimo =', totimo,
+      '\nt      =', t,
+      '\nlotimo =', lotimo,
+      '\nl      =', l,
+      '\n==================================================')
 
 
-# q = passo_1(l, do, t)
-# dot = q[0]
-# ldo = q[1]
-# print(dot)
-# print(ldo)
-# if dot < 4:
-#     a = 1.1/pow(2, dot)
-# else:
-#     a = passo_2_3(dot, ldo)
+########################################################################################################################
+
+# l = 100000                                          #entrada distancia entre reforcos em mm
+# do = 711                                           #entrada diametro externo em mm
+# t = 7.9                                            #entrada espessura em mm
+# p = 103.42                                          #entrada pressao externa em KPA
+# material = 'A358 304L'                              #entrada material
+# temperatura = 204                                   #entrada temperatura em Graus celcius
+# TabelaInteira = TbVpe.objects.all()
 #
-# b = passo_4_5(a, material, temperatura)
-#
-# if dot >= 10:
-#     pa = passo_6_7_8(b, dot)
-# else:
-#     pa = passo_4_5_6(b, dot, temperatura, material)
-#
-# if pa >= p:
-#     print ('A espessura t satisfaz a condicao de pressao externa', pa)
-# else:
-#     print('A espessura t nao satisfaz a condicao de pressao externa', pa)
-
-# totimo = t_otimo(t, l, do, p, pa)
-# print(totimo)
-# if pa != p:
-#     t = t_otimo(t, l, do)
-# else:
-#     print('a espessura entrada é ótima')
-
-#print(passo_2_3(124.222222, 0.89445438))
-#print(passo_4_5(0.0025, '(ASTM) A335 P11//(ASTM) A335 P22', 180))
-#print(passo_6_7_8(10.75107, 0.10342, 217.777778))
+# print('\ndo/t =', do/t, '\tl/do =', l/do)
+# pa = rodar_programa(l, do, t, material, temperatura)
