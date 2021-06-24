@@ -16,49 +16,52 @@ def return_tb_os(num_os, register=True, **kwargs):
     @param register: Paramentro para deletar registro caso register for False
     @return: Retorna TbServiceOrder
     """
-    tb_os = TbServiceOrder.objects.get(tb_so_num=num_os)  # pesquisa os no A1hub
-    tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os.pk)  # pesquisa os no A1pro
-    # caso não haja algum registro cria-se um registro com valores default
-    if register:
-        if tb_os_pro:
-            tb_os_pro = tb_os_pro[0]
-        else:
-            default = 'default'
-            tb_os_pro = TbOsProjeto(tb_os_p_id_os=tb_os, tb_os_p_num=num_os, tb_os_p_desc=default,
-                                    tb_os_p_projeto=default, tb_os_p_cliente=default, tb_os_p_path=default)
-        tb_os_pro.save()
-        # caso não haja kwargs retorna o tb_os_pro, se há kwargs atualiza os dados com os kwargs passados
-        if not kwargs:
-            return tb_os_pro
-        else:
-            for key, value in kwargs.items():
-
-                if key == 'desc':
-                    tb_os_pro.tb_os_p_desc = value
-                elif key == 'projeto':
-                    tb_os_pro.tb_os_p_projeto = value
-                elif key == 'cliente':
-                    tb_os_pro.tb_os_p_cliente = value
-                elif key == 'path':
-                    tb_os_pro.tb_os_p_path = value
-                elif key == 'uni_fabril':
-                    tb_os_pro.tb_os_p_uni_fabril = value
-                elif key == 'caracter_tag':
-                    tb_os_pro.tb_os_p_caracter_tag = value
-                elif key == 'cod_cliente':
-                    tb_os_pro.tb_os_p_cod_cliente = value
-                elif key == 'uni_fabril':
-                    tb_os_pro.tb_os_p_uni_fabril = value
+    if num_os:  # Se existir o número da OS, pesquisa único, senão retorna todos
+        tb_os = TbServiceOrder.objects.get(tb_so_num=num_os)  # pesquisa os no A1hub
+        tb_os_pro = TbOsProjeto.objects.filter(tb_os_p_id_os=tb_os.pk)  # pesquisa os no A1pro
+        # caso não haja algum registro cria-se um registro com valores default
+        if register:
+            if tb_os_pro:
+                tb_os_pro = tb_os_pro[0]
+            else:
+                default = 'default'
+                tb_os_pro = TbOsProjeto(tb_os_p_id_os=tb_os, tb_os_p_num=num_os, tb_os_p_desc=default,
+                                        tb_os_p_projeto=default, tb_os_p_cliente=default, tb_os_p_path=default)
             tb_os_pro.save()
-            return tb_os_pro
-    else:
-        if tb_os_pro:
-            tb_os_pro = tb_os_pro[0]
-            try:
-                tb_os_pro.delete()
-                return True
-            except:
-                return False
+            # caso não haja kwargs retorna o tb_os_pro, se há kwargs atualiza os dados com os kwargs passados
+            if not kwargs:
+                return tb_os_pro
+            else:
+                for key, value in kwargs.items():
+
+                    if key == 'desc':
+                        tb_os_pro.tb_os_p_desc = value
+                    elif key == 'projeto':
+                        tb_os_pro.tb_os_p_projeto = value
+                    elif key == 'cliente':
+                        tb_os_pro.tb_os_p_cliente = value
+                    elif key == 'path':
+                        tb_os_pro.tb_os_p_path = value
+                    elif key == 'uni_fabril':
+                        tb_os_pro.tb_os_p_uni_fabril = value
+                    elif key == 'caracter_tag':
+                        tb_os_pro.tb_os_p_caracter_tag = value
+                    elif key == 'cod_cliente':
+                        tb_os_pro.tb_os_p_cod_cliente = value
+                    elif key == 'uni_fabril':
+                        tb_os_pro.tb_os_p_uni_fabril = value
+                tb_os_pro.save()
+                return tb_os_pro
+        else:
+            if tb_os_pro:
+                tb_os_pro = tb_os_pro[0]
+                try:
+                    tb_os_pro.delete()
+                    return True
+                except:
+                    return False
+    else:  # Se a OS não for especificada, retorna todas as OS presentes
+        return [os.tb_os_p_num for os in TbOsProjeto.objects.all()]
     return False
 
 
@@ -467,7 +470,6 @@ def return_tb_carga(tb_subarea: TbSubArea, TAG, tipo, register=True,  **kwargs):
             tb_carga.save()
         else:
             tb_carga = tb_carga[0]
-
 
         if kwargs:
             for key, value in kwargs.items():

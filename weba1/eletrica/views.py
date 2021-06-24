@@ -32,7 +32,7 @@ def a1pro_list_options(requests):
                 new_value = a1pro_dict.get(value)
                 if new_value:
                     search.update({search_key: new_value})
-        data = Table(table).create().create_select(columns, search)
+        data = (columns, search)
         a1pro_dict[key] = {x[data.columns[1]]: x[data.columns[0]] for idx, x in data.iterrows()}
         requests.session['a1pro'] = a1pro_dict
         return JsonResponse({idx: x.values for idx, x in data.iterrows()})
@@ -128,8 +128,21 @@ def angular_test(request, pk):
 
 
 class A1Pro(View):
+    """
+    Classe para view do super aplicativo da elétrica, contendo as antigas telas em modais integrados por AJAX
+    """
+
     @verify_user(tool='A1Pro')
     def get(self, request):
+        """
+        Método GET quando a página é aberta pela primeira vez,
+        Input:
+            request: Obj
+                Enviado por urls.py, método builtin do Django
+        returns:
+            render HTML e envia {'nvl_acc': acesso} contendo o nível de acesso do usuário, caso esse seja menor que 4,
+            caso contrário, o usuário não terá acesso à ferramenta
+        """
         Tb_os = return_tb_os(2123)
         TbArea1 = return_tb_area(Tb_os, 'area_c', desc='Descrição da area C')
         TbSubArea1 = return_tb_sub_area(TbArea1, 'sub_areaC', desc='Descrição da subarea GG')
@@ -145,7 +158,7 @@ class A1Pro(View):
         status = return_tb_status('status_1', register=False, desc_en='description', desc_pt='descricao')
         request.session['a1pro'] = {}
         acesso = request.session['user_info']['A1Pro']
-        if acesso:
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso})
+        if acesso < 4:  # Convidados (nível 4) não podem acessar
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_tb_os(0)})
         else:
             return render(request, 'error.html')

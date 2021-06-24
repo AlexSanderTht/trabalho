@@ -1,4 +1,4 @@
-var v_json = JSON.stringify([]);
+var v_json = JSON.stringify([]);  // Evita repetições do método para criar objeto json vazio
 
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
@@ -39,7 +39,7 @@ function selected_option(element_id, option_value) {
                    'sub-area-type': ['sub_area', JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value}), 'TbArea', v_json],
                    'motor-status-type': ['motor_status', JSON.stringify({'tb_status.tb_stt_id':option_value}), 'TbStatus', v_json],
                    'tipo-partida-type': ['tipo_partida', JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value}), 'TbTipoPartida', v_json],
-                   get 'pro-os'() { return this["os-type"] },
+                   //get 'pro-os'() { return this["os-type"] },
                    get 'pro-area'() { return this["area-type"] } };
 
     if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por ajax
@@ -129,11 +129,11 @@ function import_file(token, owner_id, e){
     var search = '';
     var alert_id = '';
     var alert_desc = '';
-    var owner_ids = {'data-os': [JSON.stringify({}), 'TbOsProjeto', 'os-alert', 'da OS'],
-                     'data-area': [JSON.stringify({}), 'TbArea', 'area-alert', 'da área'],
-                     'data-sub-area': [JSON.stringify({}), 'TbSubArea', 'sub-area-alert', 'da sub-área'],
-                     'data-motor-status': [JSON.stringify({}), 'TbStatus', 'motor-status-alert', 'do status do motor'],
-                     'data-tipo-partida': [JSON.stringify({}), 'TbTipoPartida', 'tipo-partida-alert', 'do tipo de partida']};
+    var owner_ids = {'data-os': [v_json, 'TbOsProjeto', 'os-alert', 'da OS'],
+                     'data-area': [v_json, 'TbArea', 'area-alert', 'da área'],
+                     'data-sub-area': [v_json, 'TbSubArea', 'sub-area-alert', 'da sub-área'],
+                     'data-motor-status': [v_json, 'TbStatus', 'motor-status-alert', 'do status do motor'],
+                     'data-tipo-partida': [v_json, 'TbTipoPartida', 'tipo-partida-alert', 'do tipo de partida']};
 
     if(Object.keys(owner_ids).includes(owner_id)) {  // Se o id dono do arquivo estiver no dicionário com os demais ids
         search = owner_ids[owner_id][0];

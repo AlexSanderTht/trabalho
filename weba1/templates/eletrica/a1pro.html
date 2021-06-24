@@ -70,9 +70,14 @@
                                             <h7>N° OS</h7>
                                             <label class=objte for="tipo_os">
                                                 <input type="text" list="pro-os-list" id="pro-os" class="form-control"
-                                                       onclick="list_options(this.id)"
                                                        onselect="selected_option(this.id, this.value)">
-                                                <datalist id="pro-os-list"></datalist>
+                                                <datalist id="pro-os-list">
+                                                    {% if list_os %}
+                                                        {% for os in list_os %}
+                                                            <option value="{{ os }}">{{ os }}
+                                                        {% endfor %}
+                                                    {% endif %}
+                                                </datalist>
                                             </label>
 
                                             <!--Fim campo n_os-->
