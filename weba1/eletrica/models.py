@@ -2,14 +2,25 @@ from django.db import models
 from a1hub.models import TbServiceOrder
 # Create your models here.
 
+
+############################################################################################
+# This is an auto-generated Django model module.
+# You'll have to do the following manually to clean this up:
+#   * Rearrange models' order
+#   * Make sure each model has one field with primary_key=True
+#   * Make sure each ForeignKey and OneToOneField has `on_delete` set to the desired behavior
+#   * Remove `managed = False` lines if you wish to allow Django to create, modify, and delete the table
+# Feel free to rename the models, but don't rename db_table values or field names.
+from django.db import models
+
+
 class TbAcessorios(models.Model):
     tb_acess_id = models.AutoField(primary_key=True)
-    tb_acess_nome = models.CharField(unique=True, max_length=20, blank=True, null=True)
+    tb_acess_nome = models.CharField(unique=True, max_length=20)
     tb_acess_desc = models.CharField(max_length=100, blank=True, null=True)
-    tb_acess_tensao = models.CharField(max_length=5, blank=True, null=True)
+    tb_acess_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_acess_id_tc', blank=True, null=True)
     objects: models.Manager()
     class Meta:
-        app_label = 'eletrica'
         managed = False
         db_table = 'tb_acessorios'
 
@@ -20,7 +31,6 @@ class TbAcessoriosOs(models.Model):
     tb_acess_os_id_acess = models.ForeignKey(TbAcessorios, models.DO_NOTHING, db_column='tb_acess_os_id_acess')
     objects: models.Manager()
     class Meta:
-        app_label = 'eletrica'
         managed = False
         db_table = 'tb_acessorios_os'
         unique_together = (('tb_acess_os_id_os_p', 'tb_acess_os_id_acess'),)
@@ -29,11 +39,11 @@ class TbAcessoriosOs(models.Model):
 class TbAlimentador(models.Model):
     tb_ali_id = models.AutoField(primary_key=True)
     tb_ali_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_ali_id_sub_area')
-    tb_ali_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_ali_id_fos')
     tb_ali_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_ali_id_stt', blank=True, null=True)
     tb_ali_tipo = models.CharField(max_length=6)
-    tb_ali_nome = models.CharField(max_length=10)
-    tb_ali_desc = models.CharField(max_length=100, blank=True, null=True)
+    tb_ali_tag = models.CharField(max_length=100)
+    tb_ali_desc_pt = models.TextField(blank=True, null=True)
+    tb_ali_desc_en = models.TextField(blank=True, null=True)
     tb_ali_fabricante = models.CharField(max_length=30, blank=True, null=True)
     tb_ali_local_planta = models.CharField(max_length=50, blank=True, null=True)
     tb_ali_rev = models.CharField(max_length=5, blank=True, null=True)
@@ -41,12 +51,16 @@ class TbAlimentador(models.Model):
     tb_ali_corrente = models.FloatField(blank=True, null=True)
     tb_ali_tensao = models.FloatField(blank=True, null=True)
     tb_ali_grau_protecao = models.CharField(max_length=5, blank=True, null=True)
+    tb_ali_fluxograma = models.CharField(max_length=50, blank=True, null=True)
+    tb_ali_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
+    tb_ali_obs = models.TextField(blank=True, null=True)
+    tb_ali_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_alimentador'
-        unique_together = (('tb_ali_id_sub_area', 'tb_ali_nome', 'tb_ali_tipo', 'tb_ali_id_fos'),)
+        unique_together = (('tb_ali_id_sub_area', 'tb_ali_tag', 'tb_ali_tipo'),)
 
 
 class TbArea(models.Model):
@@ -74,37 +88,31 @@ class TbCarcaca(models.Model):
         unique_together = (('tb_carcaca_desc_bsp', 'tb_carcaca_desc_metrica'),)
 
 
-
 class TbCarga(models.Model):
     tb_carga_id = models.AutoField(primary_key=True)
-    tb_carga_id_fos = models.ForeignKey('TbFuncaoOs', models.DO_NOTHING, db_column='tb_carga_id_fos')
     tb_carga_id_sub_area = models.ForeignKey('TbSubArea', models.DO_NOTHING, db_column='tb_carga_id_sub_area')
+    tb_carga_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_carga_id_stt', blank=True, null=True)
     tb_carga_tipo = models.CharField(max_length=5)
-    tb_carga_nome = models.CharField(max_length=10)
-    tb_carga_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_carga_id_stt', blank=True,
-                                        null=True)
+    tb_carga_tag = models.CharField(max_length=100)
+    tb_carga_desc_pt = models.TextField(blank=True, null=True)
+    tb_carga_desc_en = models.TextField(blank=True, null=True)
+    tb_carga_local_planta = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_rev = models.CharField(max_length=5, blank=True, null=True)
     tb_carga_potencia = models.FloatField(blank=True, null=True)
     tb_carga_tensao = models.FloatField(blank=True, null=True)
     tb_carga_corrente = models.FloatField(blank=True, null=True)
     tb_carga_fabricante = models.CharField(max_length=20, blank=True, null=True)
-    tb_carga_rev = models.CharField(max_length=5, blank=True, null=True)
+    tb_carga_grau_protecao = models.CharField(max_length=20, blank=True, null=True)
+    tb_carga_fluxograma = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_tag_cliente = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_obs = models.CharField(max_length=50, blank=True, null=True)
+    tb_carga_forma_construtiva = models.CharField(max_length=50, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_carga'
-        unique_together = (('tb_carga_id_sub_area', 'tb_carga_nome', 'tb_carga_tipo', 'tb_carga_id_fos'),)
-
-
-class TbCargaAuxiliar(models.Model):
-    tb_ca_id = models.AutoField(primary_key=True)
-    tb_ca_id_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_ca_id_carga', unique=True)
-    tb_ca_desc = models.CharField(max_length=100, blank=True)
-    objects: models.Manager()
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_carga_auxiliar'
+        unique_together = (('tb_carga_id_sub_area', 'tb_carga_tipo', 'tb_carga_tag'),)
 
 
 class TbCub(models.Model):
@@ -158,20 +166,13 @@ class TbGav(models.Model):
 class TbMotor(models.Model):
     tb_motor_id = models.AutoField(primary_key=True)
     tb_motor_id_carga = models.OneToOneField(TbCarga, models.DO_NOTHING, db_column='tb_motor_id_carga')
-    tb_motor_id_carcaca = models.ForeignKey(TbCarcaca, models.DO_NOTHING, db_column='tb_motor_id_carcaca')
-    tb_motor_id_stt = models.ForeignKey('TbStatus', models.DO_NOTHING, db_column='tb_motor_id_stt', blank=True, null=True)
+    tb_motor_id_carcaca = models.ForeignKey(TbCarcaca, models.DO_NOTHING, db_column='tb_motor_id_carcaca', blank=True, null=True)
     tb_motor_id_tp = models.ForeignKey('TbTipoPartida', models.DO_NOTHING, db_column='tb_motor_id_tp', blank=True, null=True)
-    tb_motor_npolos = models.IntegerField()
-    tb_motor_rotacao = models.IntegerField()
-    tb_motor_partida = models.CharField(max_length=20, blank=True, null=True)
-    tb_motor_ip = models.CharField(max_length=10)
-    tb_motor_tipo_rotor = models.CharField(max_length=10)
-    tb_motor_construcao = models.CharField(max_length=10)
-    tb_motor_obs = models.CharField(max_length=100, blank=True, null=True)
-    tb_motor_numero = models.CharField(max_length=20, blank=True, null=True)
-    tb_motor_desc_pt = models.CharField(max_length=100, blank=True, null=True)
-    tb_motor_desc_en = models.CharField(max_length=100, blank=True, null=True)
-    tb_motor_flux_n = models.CharField(max_length=50, blank=True, null=True)
+    tb_motor_npolos = models.IntegerField(blank=True, null=True)
+    tb_motor_rotacao = models.IntegerField(blank=True, null=True)
+    tb_motor_ip_in = models.CharField(max_length=10, blank=True, null=True)
+    tb_motor_tipo_rotor = models.CharField(max_length=10, blank=True, null=True)
+    tb_motor_tipo_motor = models.CharField(max_length=10, blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
@@ -181,7 +182,7 @@ class TbMotor(models.Model):
 
 class TbOsProjeto(models.Model):
     tb_os_p_id = models.AutoField(primary_key=True)
-    tb_os_p_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, blank=True, null=True, db_column='tb_os_p_id_os')
+    tb_os_p_id_os = models.IntegerField(blank=True, null=True)
     tb_os_p_num = models.IntegerField(unique=True)
     tb_os_p_desc = models.CharField(max_length=100)
     tb_os_p_projeto = models.CharField(max_length=100)
@@ -197,64 +198,32 @@ class TbOsProjeto(models.Model):
         db_table = 'tb_os_projeto'
 
 
-class TbRelAlimentador(models.Model):
-    tb_rela_id = models.AutoField(primary_key=True)
-    tb_rela_id_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rela_id_ali')
-    tb_rela_id_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rela_id_gav')
+class TbRelAliCarga(models.Model):
+    tb_rac_id = models.AutoField(primary_key=True)
+    tb_rac_id_orig_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rac_id_orig_ali', blank=True, null=True, related_name='orig_ali')
+    tb_rac_id_orig_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_rac_id_orig_carga', blank=True, null=True, related_name='orig_carga')
+    tb_rac_id_orig_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rac_id_orig_gav', blank=True, null=True, related_name='orig_gav')
+    tb_rac_id_dest_ali = models.ForeignKey(TbAlimentador, models.DO_NOTHING, db_column='tb_rac_id_dest_ali', blank=True, null=True, related_name='dest_ali')
+    tb_rac_id_dest_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_rac_id_dest_carga', blank=True, null=True, related_name='dest_carga')
+    tb_rac_id_dest_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rac_id_dest_gav', blank=True, null=True, related_name='dest_gav')
+    tb_rac_id_ali_fos = models.ForeignKey(TbFuncaoOs, models.DO_NOTHING, db_column='tb_rac_id_ali_fos', blank=True, null=True)
+    tb_rac_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_rac_id_acess_os', blank=True, null=True)
+    tb_rac_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_rac_id_sos', blank=True, null=True)
     objects: models.Manager()
     class Meta:
         app_label = 'eletrica'
         managed = False
-        db_table = 'tb_rel_alimentador'
-        unique_together = (('tb_rela_id_ali', 'tb_rela_id_gav'),)
-
-
-class TbRelCarga(models.Model):
-    tb_relc_id = models.AutoField(primary_key=True)
-    tb_relc_id_carga = models.ForeignKey(TbCarga, models.DO_NOTHING, db_column='tb_relc_id_carga')
-    tb_relc_id_gav = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_relc_id_gav')
-    objects: models.Manager()
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_rel_carga'
-        unique_together = (('tb_relc_id_carga', 'tb_relc_id_gav'),)
-
-
-class TbRelCargaAcess(models.Model):
-    tb_rca_id = models.AutoField(primary_key=True)
-    tb_rca_id_acess_os = models.ForeignKey(TbAcessoriosOs, models.DO_NOTHING, db_column='tb_rca_id_acess_os')
-    tb_rca_id_motor = models.ForeignKey(TbMotor, models.DO_NOTHING, db_column='tb_rca_id_motor')
-    tb_rca_id_gav_destino = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rca_id_gav_destino')
-    objects: models.Manager()
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_rel_carga_acess'
-        unique_together = (('tb_rca_id_motor', 'tb_rca_id_acess_os', 'tb_rca_id_gav_destino'),)
-
-
-class TbRelCargaSinais(models.Model):
-    tb_rcs_id = models.AutoField(primary_key=True)
-    tb_rcs_id_sos = models.ForeignKey('TbSinaisOs', models.DO_NOTHING, db_column='tb_rcs_id_sos')
-    tb_rcs_id_ca = models.ForeignKey(TbCargaAuxiliar, models.DO_NOTHING, db_column='tb_rcs_id_ca')
-    tb_rcs_id_gav_destino = models.ForeignKey(TbGav, models.DO_NOTHING, db_column='tb_rcs_id_gav_destino')
-    objects: models.Manager()
-    class Meta:
-        app_label = 'eletrica'
-        managed = False
-        db_table = 'tb_rel_carga_sinais'
-        unique_together = (('tb_rcs_id_sos', 'tb_rcs_id_ca', 'tb_rcs_id_gav_destino'),)
+        db_table = 'tb_rel_ali_carga'
+        unique_together = (('tb_rac_id_acess_os', 'tb_rac_id_ali_fos', 'tb_rac_id_dest_ali', 'tb_rac_id_dest_carga', 'tb_rac_id_dest_gav', 'tb_rac_id_orig_ali', 'tb_rac_id_orig_carga', 'tb_rac_id_orig_gav', 'tb_rac_id_sos'),)
 
 
 class TbSinais(models.Model):
     tb_sinais_id = models.AutoField(primary_key=True)
     tb_sinais_desc = models.CharField(max_length=100)
     tb_sinais_nome = models.CharField(unique=True, max_length=10)
-    tb_sinais_tensao = models.CharField(max_length=10)
+    tb_sinais_id_tc = models.ForeignKey('TbTipoCabo', models.DO_NOTHING, db_column='tb_sinais_id_tc', blank=True, null=True)
     objects: models.Manager()
     class Meta:
-        app_label = 'eletrica'
         managed = False
         db_table = 'tb_sinais'
 
@@ -265,7 +234,6 @@ class TbSinaisOs(models.Model):
     tb_sos_id_os_p = models.ForeignKey(TbOsProjeto, models.DO_NOTHING, db_column='tb_sos_id_os_p')
     objects: models.Manager()
     class Meta:
-        app_label = 'eletrica'
         managed = False
         db_table = 'tb_sinais_os'
         unique_together = (('tb_sos_id_sinais', 'tb_sos_id_os_p'),)
@@ -273,7 +241,7 @@ class TbSinaisOs(models.Model):
 
 class TbStatus(models.Model):
     tb_stt_id = models.AutoField(primary_key=True)
-    tb_stt_desc = models.CharField(max_length=100, blank=True)
+    tb_stt_desc = models.CharField(max_length=100)
     tb_stt_nome = models.CharField(unique=True, max_length=100)
     objects: models.Manager()
     class Meta:
@@ -315,3 +283,5 @@ class TbTipoPartida(models.Model):
         app_label = 'eletrica'
         managed = False
         db_table = 'tb_tipo_partida'
+
+############################################################################################
