@@ -2,11 +2,9 @@ var v_json = JSON.stringify([]);  // Evita repetições do método para criar ob
 
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
-    console.log(element_id);
-
     var dt = [];
-    var dict_dt = {'os-type': [v_json, 'TbOsProjeto',  JSON.stringify(['tb_os_projeto.tb_os_p_id', 'tb_os_projeto.tb_os_p_num']), 'os'],
-                   'area-type': [v_json, 'TbArea', JSON.stringify(['tb_area.tb_area_id', 'tb_area.tb_area_nome']), 'area'],
+    var dict_dt = {'os-type': 0,
+                   'area-type': $(`#${element_id}`).value,
                    'sub-area-type': [v_json, 'TbSubArea', JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']), 'sub_area'],
                    'motor-status-type': [v_json, 'TbStatus', JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']), 'motor_status'],
                    'tipo-partida-type': [v_json, 'TbTipoPartida', JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']), 'tipo_partida'],
@@ -15,24 +13,20 @@ function list_options(element_id) {
 
     if (Object.keys(dict_dt).includes(element_id)){ // Se a chave do elemento está no dicionário, faz requisição por ajax
         var list_id = element_id+'-list';
-        dt = dict_dt[element_id];
         $.ajax({
             type: "GET",
             url: "list_options/",
             dataType: 'json',
-            data: { 'search': dt[0], 'table': dt[1], 'columns': dt[2], 'key': dt[3] }
+            data: { 'search': dict_dt[element_id], 'key': element_id }
         }).done(function(data) {
-            console.log(data);
             var options='';
-            for (i in data) { options += `<option value=${data[i][1]}>${data[i][1]}</option>` }
+            for (i in data) { options += `<option value=${data[i][0]}>${data[i][1]}</option>` }
             document.getElementById(list_id).html(options);
         });
     }
 }
 
-function selected_option(element_id, option_value) {
-    console.log(element_id);
-    //Apresenta os dados cadastrados conforme seleção.
+function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
     var dt = [];  // Lista dos valores selecionados
     var dict_dt = {'os-type': ['os', JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value}), 'TbOsProjeto', v_json],
                    'area-type': ['area', JSON.stringify({'tb_area.tb_area_id':option_value}), 'TbArea', v_json],
@@ -40,9 +34,10 @@ function selected_option(element_id, option_value) {
                    'motor-status-type': ['motor_status', JSON.stringify({'tb_status.tb_stt_id':option_value}), 'TbStatus', v_json],
                    'tipo-partida-type': ['tipo_partida', JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value}), 'TbTipoPartida', v_json],
                    //get 'pro-os'() { return this["os-type"] },
+                   'pro-os': [option_value, 'TbArea'],
                    get 'pro-area'() { return this["area-type"] } };
 
-    if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por ajax
+    if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
         var list_id = element_id + '-list';
         dt = dict_dt[element_id];
 

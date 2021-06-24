@@ -71,19 +71,13 @@
                                             <label class=objte for="tipo_os">
                                                 <input type="text" list="pro-os-list" id="pro-os" class="form-control"
                                                        onselect="selected_option(this.id, this.value)">
-                                                <datalist id="pro-os-list">
-                                                    {% if list_os %}
-                                                        {% for os in list_os %}
-                                                            <option value="{{ os }}">{{ os }}
-                                                        {% endfor %}
-                                                    {% endif %}
-                                                </datalist>
+                                                <datalist id="pro-os-list"></datalist>
                                             </label>
 
                                             <!--Fim campo n_os-->
                                             <!--Inicio Botão cadastro de n_os -->
-                                            <div id="but" class="subscribe btn btn-warning  rounded-pill shadow-sm"
-                                                 data-toggle="modal" data-target="#cadastro">...
+                                            <div id="btn_os" class="subscribe btn btn-warning  rounded-pill shadow-sm"
+                                                 data-toggle="modal" data-target="#cadastro" onclick="list_options(this.id)">...
                                             </div>
                                             <br>
                                             <br>
@@ -138,7 +132,6 @@
                                     <a class="dropdown-item" data-toggle="modal" data-target="#cargas">Cargas</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#motorstatus">Motor
                                         status</a>
-
                                 </div>
                             </div>
 
@@ -221,6 +214,7 @@
                             </div>
                         </div>
                     </div>
+
                     <!--Inicio cadastro_os-->
                     <div class="modal fade" id="cadastro" tabindex="-1" role="dialog" aria-labelledby="cadastroLabel"
                          aria-hidden="true">

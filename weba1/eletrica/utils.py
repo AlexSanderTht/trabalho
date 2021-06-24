@@ -61,7 +61,7 @@ def return_tb_os(num_os, register=True, **kwargs):
                 except:
                     return False
     else:  # Se a OS não for especificada, retorna todas as OS presentes
-        return [os.tb_os_p_num for os in TbOsProjeto.objects.all()]
+        return [[os.tb_os_p_num, os.tb_os_p_id_os] for os in TbOsProjeto.objects.all()]
     return False
 
 
@@ -259,7 +259,7 @@ def return_tb_status(nome, register=True, **kwargs):
                 return False
     return False
 
-##===========================================================================================
+
 def return_tb_sinais(nome_sinal, register=True, **kwargs):
     """
     Função para retornar TbSinais ou para deletar o status criado.
@@ -386,7 +386,7 @@ def return_tb_acessorios_os(tb_acessorios: TbAcessorios, tb_os: TbOsProjeto, reg
             except:
                 return False
     return False
-##===========================================================================================
+
 
 def return_tb_alimentador(tb_subarea: TbSubArea, TAG, tipo, register=True,  **kwargs):
     """

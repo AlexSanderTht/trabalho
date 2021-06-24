@@ -18,23 +18,14 @@ from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_
 
 def a1pro_list_options(requests):
     """
-    Lista as opções.
+    Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
     """
     if requests.method == 'GET':
-        a1pro_dict = requests.session['a1pro']
-        columns = loads(requests.GET.get('columns'))
-        table = requests.GET.get('table')
+        dict_opt = {('os-type', 'pro-os'): return_tb_os, 'area-type': return_tb_os}
         key = requests.GET.get('key')
         search = loads(requests.GET.get('search'))
-        if search:
-            # Busca o id na sessão.
-            for search_key, value in search.items():
-                new_value = a1pro_dict.get(value)
-                if new_value:
-                    search.update({search_key: new_value})
-        data = (columns, search)
-        a1pro_dict[key] = {x[data.columns[1]]: x[data.columns[0]] for idx, x in data.iterrows()}
-        requests.session['a1pro'] = a1pro_dict
+        dict_opt[key](search)
+
         return JsonResponse({idx: x.values for idx, x in data.iterrows()})
 
 
