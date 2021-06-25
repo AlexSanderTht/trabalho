@@ -20,7 +20,7 @@ function list_options(element_id) {
             data: { 'search': dict_dt[element_id], 'key': element_id }
         }).done(function(data) {
             var options='';
-            for (i in data) { options += `<option value=${data[i][0]}>${data[i][1]}</option>` }
+            for (i in data[0]) { options += `<option value=${data[i][0]}>${data[i][1]}</option>` }
             document.getElementById(list_id).html(options);
         });
     }
@@ -86,7 +86,8 @@ function set_radio_value(element, value) {
 function clear_inputs(owner_id) {
     console.log(owner_id);
     //Limpa as informações da tela.
-    var dict_ids = {'left-os': ['os-num', 'os-client', 'os-project-num', 'os-unid-fabril', 'os-path', 'os-sep', 'os-client-initials', 'os-project', 'os-type'],
+    var dict_ids = {'left-os': ['os-num', 'os-client', 'os-project-num', 'os-unid-fabril', 'os-path', 'os-sep',
+                                'os-client-initials', 'os-project', 'os-type'],
                     'left-area': ['area-cod', 'area-desc', 'area-type'],
                     'left-sub-area': ['sub-area-cod', 'sub-area-desc', 'sub-area-type'],
                     'left-motor-status': ['motor-status-desc', 'motor-status-cod', 'motor-status-type'],
