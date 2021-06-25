@@ -1,12 +1,11 @@
-var v_json = JSON.stringify([]);  // Evita repetições do método para criar objeto json vazio
 
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
-    var dict_dt = {'os-type': 0,
-                   'area-type': $(`#${element_id}`).value,
-                   'sub-area-type': [v_json, 'TbSubArea', JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']), 'sub_area'],
-                   'motor-status-type': [v_json, 'TbStatus', JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']), 'motor_status'],
-                   'tipo-partida-type': [v_json, 'TbTipoPartida', JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']), 'tipo_partida'],
+    var dict_dt = {'os-type': [0],
+                   'area-type': [$(`#pro-os`).value],
+                   'sub-area-type': [$(`#${element_id}`).value],
+                   'motor-status-type': ['TbStatus', JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']), 'motor_status'],
+                   'tipo-partida-type': ['TbTipoPartida', JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']), 'tipo_partida'],
                    get 'pro-area'() {return this["area-type"]},
                    get 'pro-os'() {return this["os-type"]} };
 
@@ -28,11 +27,11 @@ function list_options(element_id) {
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
     var dt = [];  // Lista dos valores selecionados
-    var dict_dt = {'os-type': ['os', JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value}), 'TbOsProjeto', v_json],
-                   'area-type': ['area', JSON.stringify({'tb_area.tb_area_id':option_value}), 'TbArea', v_json],
-                   'sub-area-type': ['sub_area', JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value}), 'TbArea', v_json],
-                   'motor-status-type': ['motor_status', JSON.stringify({'tb_status.tb_stt_id':option_value}), 'TbStatus', v_json],
-                   'tipo-partida-type': ['tipo_partida', JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value}), 'TbTipoPartida', v_json],
+    var dict_dt = {'os-type': ['os', JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value}), 'TbOsProjeto'],
+                   'area-type': ['area', JSON.stringify({'tb_area.tb_area_id':option_value}), 'TbArea'],
+                   'sub-area-type': ['sub_area', JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value}), 'TbArea'],
+                   'motor-status-type': ['motor_status', JSON.stringify({'tb_status.tb_stt_id':option_value}), 'TbStatus'],
+                   'tipo-partida-type': ['tipo_partida', JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value}), 'TbTipoPartida'],
                    //get 'pro-os'() { return this["os-type"] },
                    'pro-os': [option_value, 'TbArea'],
                    get 'pro-area'() { return this["area-type"] } };
@@ -103,11 +102,11 @@ function clear_inputs(owner_id) {
 function export_file(owner_id){
     console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
-    var dict_dt = {'data-os': [v_json, 'TbOsProjeto',  'os-form'],
-                   'data-area': [v_json, 'TbArea', 'area-form'],
-                   'data-sub-area': [v_json, 'TbSubArea', 'sub-area-form'],
-                   'data-motor-status': [v_json, 'TbStatus', 'sub-area-form'],
-                   'tipo-partida-type': [v_json, 'TbTipoPartida', 'motor-status-form']};
+    var dict_dt = {'data-os': ['TbOsProjeto',  'os-form'],
+                   'data-area': ['TbArea', 'area-form'],
+                   'data-sub-area': ['TbSubArea', 'sub-area-form'],
+                   'data-motor-status': ['TbStatus', 'sub-area-form'],
+                   'tipo-partida-type': ['TbTipoPartida', 'motor-status-form']};
 
     if (Object.keys(dict_dt).includes(owner_id)) {
         let result = dict_dt[owner_id];
@@ -127,11 +126,11 @@ function import_file(token, owner_id, e){
     var search = '';
     var alert_id = '';
     var alert_desc = '';
-    var owner_ids = {'data-os': [v_json, 'TbOsProjeto', 'os-alert', 'da OS'],
-                     'data-area': [v_json, 'TbArea', 'area-alert', 'da área'],
-                     'data-sub-area': [v_json, 'TbSubArea', 'sub-area-alert', 'da sub-área'],
-                     'data-motor-status': [v_json, 'TbStatus', 'motor-status-alert', 'do status do motor'],
-                     'data-tipo-partida': [v_json, 'TbTipoPartida', 'tipo-partida-alert', 'do tipo de partida']};
+    var owner_ids = {'data-os': ['TbOsProjeto', 'os-alert', 'da OS'],
+                     'data-area': ['TbArea', 'area-alert', 'da área'],
+                     'data-sub-area': ['TbSubArea', 'sub-area-alert', 'da sub-área'],
+                     'data-motor-status': ['TbStatus', 'motor-status-alert', 'do status do motor'],
+                     'data-tipo-partida': ['TbTipoPartida', 'tipo-partida-alert', 'do tipo de partida']};
 
     if(Object.keys(owner_ids).includes(owner_id)) {  // Se o id dono do arquivo estiver no dicionário com os demais ids
         search = owner_ids[owner_id][0];
@@ -155,7 +154,6 @@ function import_file(token, owner_id, e){
             display_alert(message, alert_id);
         });
     }
-
 }
 
 function display_alert(message, alert_id) {
@@ -261,25 +259,24 @@ function import_data(token, owner_id){
 
 
 function exclude_selected_data(token, owner_id){
-    console.log(owner_id);
     //Exclui do banco o dado selecionado.
-    var dict_dt = {'right-os': ['TbOsProjeto', 'os', 'os-alert', 'da OS'],
+    let dict_dt = {'right-os': ['TbOsProjeto', 'os', 'os-alert', 'da OS'],
                    'right-area': ['TbArea', 'area', 'area-alert', 'da area'],
                    'right-sub-area': ['TbSubArea', 'sub_area', 'sub-area-alert', 'da sub-area'],
                    'right-motor-status': ['TbStatus', 'motor_status', 'motor-status-alert', 'do status do motor'],
                    'right-tipo-partida': ['TbTipoPartida', 'tipo_partida', 'tipo-partida-alert', 'do tipo de partida']};
 
     if (Object.keys(dict_dt).includes(owner_id)) {
-            let dt = dict_dt[owner_id];
-            $.ajax({
-                type: "POST",
-                url: "a1pro_exclude/",
-                dataType: 'json',
-                data: { 'csrfmiddlewaretoken': token, 'table': dt[0], 'key': dt[1] }
-            }).done(function( data ) {
-                console.log(data);
-                let message = ` Informações ${dt[3]}. ${data['status']}`;
-                display_alert(message, dt[2]);
-            });
+        let dt = dict_dt[owner_id];
+        $.ajax({
+            type: "POST",
+            url: "a1pro_exclude/",
+            dataType: 'json',
+            data: { 'csrfmiddlewaretoken': token, 'table': dt[0], 'key': dt[1] }
+        }).done(function( data ) {
+            console.log(data);
+            let message = ` Informações ${dt[3]}. ${data['status']}`;
+            display_alert(message, dt[2]);
+        });
     }
 }

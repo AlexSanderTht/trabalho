@@ -24,9 +24,10 @@ def a1pro_list_options(requests):
         dict_opt = {'pro-os': return_tb_os,
                     'os-type': return_tb_os,
                     'area-type': return_tb_area,
+                    'pro-area': return_tb_area,
                     'sub-area-type': return_tb_sub_area}
         key = requests.GET.get('key')
-        search = loads(requests.GET.get('search'))
+        search = requests.GET.get('search')
 
         return JsonResponse({'resposta': dict_opt[key](search, register=False)})
 
