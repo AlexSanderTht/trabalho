@@ -2,7 +2,6 @@ var v_json = JSON.stringify([]);  // Evita repetições do método para criar ob
 
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
-    var dt = [];
     var dict_dt = {'os-type': 0,
                    'area-type': $(`#${element_id}`).value,
                    'sub-area-type': [v_json, 'TbSubArea', JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']), 'sub_area'],
@@ -20,8 +19,9 @@ function list_options(element_id) {
             data: { 'search': dict_dt[element_id], 'key': element_id }
         }).done(function(data) {
             var options='';
-            for (i in data[0]) { options += `<option value=${data[i][0]}>${data[i][1]}</option>` }
-            document.getElementById(list_id).html(options);
+            let resposta = data['resposta'];
+            for (i in resposta[0]) { options += `<option value=${resposta[0][i]}>${resposta[0][i]}</option>` }
+            $(`#${list_id}`).html(options);
         });
     }
 }
@@ -43,7 +43,7 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
 
         $.ajax({
             type: "GET",
-            url: "a1pro_select_insert",
+            url: "a1pro_select_insert/",
             dataType: 'json',
             data: { 'search': dt[0], 'table': dt[1], 'columns': dt[2], 'key': dt[3] }
         }).done(function (data) {
@@ -64,6 +64,9 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
                 for (it in result) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
                 if (element_id == 'tipo-partida-type') {  // Caso especial
                     set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
+                } else if (element_id === 'pro-os') {  // Nesse caso, preenche os detalhes do projeto na tela inicial
+                    let os_detail = ['pro-os-project', 'pro-os-project-num', 'pro-os-unid-fabril', 'pro-os-client'];
+                    for (i in os_detail) {$(`#${os_detail[i]}`).value = data['detalhes'][i]}
                 }
             }
         });
@@ -80,7 +83,7 @@ function get_radio_value(element) {
 }
 
 function set_radio_value(element, value) {
-    for (var i=0; i < element.length; i++){ if (element[i].value == value){ element[i].checked = true } }
+    for (var i=0; i < element.length; i++){ if (element[i].value === value){ element[i].checked = true } }
 }
 
 function clear_inputs(owner_id) {
@@ -93,14 +96,13 @@ function clear_inputs(owner_id) {
                     'left-motor-status': ['motor-status-desc', 'motor-status-cod', 'motor-status-type'],
                     'left-tipo-partida': ['tipo-partida-type', 'tipo-partida-cod', 'tipo-partida-desc']};
 
-    if(owner_id == 'left-tipo-partida') { clear_radio(document.getElementsByName('tipo-partida-options')) }
+    if(owner_id === 'left-tipo-partida') { clear_radio(document.getElementsByName('tipo-partida-options')) }
     for (idd in dict_ids[owner_id]) { document.getElementById(dict_ids[owner_id][idd]).value = '' }
 }
 
 function export_file(owner_id){
     console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
-    var dt = [];
     var dict_dt = {'data-os': [v_json, 'TbOsProjeto',  'os-form'],
                    'data-area': [v_json, 'TbArea', 'area-form'],
                    'data-sub-area': [v_json, 'TbSubArea', 'sub-area-form'],
@@ -110,9 +112,9 @@ function export_file(owner_id){
     if (Object.keys(dict_dt).includes(owner_id)) {
         let result = dict_dt[owner_id];
         for (it in result) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
-        var form_id = dt[2]+"-export";
-        var str_html = `<input type="hidden" name="table" value=${dt[1]}>\n
-                        <input type="hidden" name="search" value=${dt[0]}>`;
+        var form_id = result[2]+"-export";
+        var str_html = `<input type="hidden" name="table" value=${result[1]}>\n
+                        <input type="hidden" name="search" value=${result[0]}>`;
         document.getElementById(form_id).html(str_html);  //innerHTML = str_html;
         document.getElementById(form_id).submit();
     }
@@ -143,7 +145,7 @@ function import_file(token, owner_id, e){
         formData.append('file' , e.target.files[0]);
         $.ajax({
             type: "POST",
-            url: "a1pro_import_file",
+            url: "a1pro_import_file/",
             dataType: 'json',
             data: formData,
             contentType : false,
@@ -242,7 +244,7 @@ function import_data(token, owner_id){
     }
     $.ajax({
         type: "POST",
-        url: "a1pro_select_insert",
+        url: "a1pro_select_insert/",
         dataType: 'json',
         data: {
             'csrfmiddlewaretoken': token,
@@ -271,7 +273,7 @@ function exclude_selected_data(token, owner_id){
             let dt = dict_dt[owner_id];
             $.ajax({
                 type: "POST",
-                url: "a1pro_exclude",
+                url: "a1pro_exclude/",
                 dataType: 'json',
                 data: { 'csrfmiddlewaretoken': token, 'table': dt[0], 'key': dt[1] }
             }).done(function( data ) {
