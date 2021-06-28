@@ -26,25 +26,24 @@ function list_options(element_id) {
 }
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
-    var dt = [];  // Lista dos valores selecionados
-    var dict_dt = {'os-type': ['os', JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value}), 'TbOsProjeto'],
-                   'area-type': ['area', JSON.stringify({'tb_area.tb_area_id':option_value}), 'TbArea'],
-                   'sub-area-type': ['sub_area', JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value}), 'TbArea'],
-                   'motor-status-type': ['motor_status', JSON.stringify({'tb_status.tb_stt_id':option_value}), 'TbStatus'],
-                   'tipo-partida-type': ['tipo_partida', JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value}), 'TbTipoPartida'],
+    var dict_dt = {'os-type': [JSON.stringify({'tb_os_id':option_value}), 'TbOsProjeto'],
+                   'area-type': [JSON.stringify({'tb_area_id':option_value}), 'TbArea'],
+                   'sub-area-type': [JSON.stringify({'tb_sub_area_id':option_value}), 'TbArea'],
+                   'motor-status-type': [JSON.stringify({'tb_stt_id':option_value}), 'TbStatus'],
+                   'tipo-partida-type': [JSON.stringify({'tb_tp_id':option_value}), 'TbTipoPartida'],
                    //get 'pro-os'() { return this["os-type"] },
                    'pro-os': [option_value, 'TbArea'],
                    get 'pro-area'() { return this["area-type"] } };
 
     if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
         var list_id = element_id + '-list';
-        dt = dict_dt[element_id];
+        let dt = dict_dt[element_id];
 
         $.ajax({
             type: "GET",
-            url: "a1pro_select_insert/",
+            url: "select_insert/",
             dataType: 'json',
-            data: { 'search': dt[0], 'table': dt[1], 'columns': dt[2], 'key': dt[3] }
+            data: { 'search': [option_value] }
         }).done(function (data) {
             console.log(data);
             var dict_result = {
@@ -158,11 +157,11 @@ function import_file(token, owner_id, e){
 
 function display_alert(message, alert_id) {
     var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
-                       '    <strong>Atenção!</strong>'+message+'\n' +
-                       '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
-                       '    <span aria-hidden="true">&times;</span>\n' +
-                       '    </button>\n' +
-                       '</div>';
+                   '    <strong>Atenção!</strong>'+message+'\n' +
+                   '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
+                   '    <span aria-hidden="true">&times;</span>\n' +
+                   '    </button>\n' +
+                   '</div>';
     document.getElementById(alert_id).innerHTML = str_html;
     setTimeout(function () {
         document.getElementById('alert-button').click();

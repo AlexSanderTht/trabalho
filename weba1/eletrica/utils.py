@@ -65,6 +65,19 @@ def return_tb_os(num_os, register=True, **kwargs):
     return False
 
 
+def selected_opt(opt, tb):
+    """
+    Função acionada assim que
+    @param opt: objeto de TbOsProjeto
+    @param tb: str() nome da area
+    @return: lista com os objetos pesquisados
+    """
+    dict_opt = {'TbOsProjeto': TbOsProjeto, 'TbArea': TbArea, 'TbSubArea': TbSubArea, 'TbStatus': TbStatus,
+                'TbTipoPartida': TbTipoPartida}
+    search = dict_opt(tb)[0].objects.filter(opt)
+
+
+
 def return_tb_area(tb_os_pro: TbOsProjeto, area, register=True, **kwargs):
     """
     Função para retornar a area TbArea e/ou criar um registro para aquela area
