@@ -155,7 +155,7 @@ class UpTemplate(View):
         list_os = list(dict.fromkeys([str(os[0]) for os in cursor.fetchall()]))
         list_disc = list(dict.fromkeys([disc.disciplina_pt for disc in cons_disc()]))
 
-        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo)[2:], 'os': list_os, 'disc': list_disc, 'err': 0,
+        dict_values = {'projetos': list_proj, 'tipo': sorted(list_tipo), 'os': list_os, 'disc': list_disc, 'err': 0,
                        'task_id': None}
         if request.session.get('context'):
             del request.session['context']
@@ -163,7 +163,7 @@ class UpTemplate(View):
 
     @verify_user(tool='A1Templates')
     def post(self, request):  # Realiza upload do template submetido ao dropzone
-        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))[0:-3][::-1]
+        list_tipo = list(dict.fromkeys([(tipo.desc, tipo.num) for tipo in cons_tipos()][0:-1]))
         list_proj = list(dict.fromkeys([(proj.projeto_nome, proj.projeto_cod) for proj in cons_proj()][0:-1]))
         con = connect(
             "DRIVER={MySQL ODBC 3.51 DRIVER};SERVER="+host_intra+";DATABASE=db_materials;USER="+user_intra+";PASSWORD="+password_intra+"")
