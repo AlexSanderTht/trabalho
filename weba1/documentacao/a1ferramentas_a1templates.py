@@ -23,7 +23,6 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     Função que realiza upload do template
     """
     temp_type = 'img'  # Tipo padrão é imagem
-    temp_dir = ''  # Diretório temporário
     img_template = ''  # Nome vazio para o documento
     if '.dwg' in path:
         pdf = dwg_to_pdf(path)  # Converte o dwg enviado para pdf e depois para imagem
@@ -33,8 +32,9 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
     elif '.docx' in path:
-        pdf = convert_docx_pdf(path)
-        img_template = convert_pdf_jpeg(pdf, True)
+        pdf = convert_docx_pdf.delay(path)
+        print(f'Informação da task pdf: {pdf} e dados {dir(pdf)} e info {pdf.info}')
+        img_template = convert_pdf_jpeg(pdf.info, True)
     elif '.xls' in path:  # Se for uma planilha
         img_template = path
         temp_type = 'plan'
