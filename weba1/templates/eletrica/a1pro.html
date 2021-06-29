@@ -2,7 +2,7 @@
 {% load static %}
 {% block head %}
 
-    <title>A1pro</title>
+<title>A1pro</title>
 {% endblock %}
 {% block help %}
     <h7>Botão "Escolher" Neste botão você irá selecionar doc. com extensão .xlsx.</h7>
@@ -329,7 +329,7 @@
                     <div class="modal fade" id="acessorios" role="dialog" aria-labelledby="acessoriosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 500px;">
-                                <div class="w3-container modal-value" style="align-items: center;">
+                                <div class="w3-container modal-value" >
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
@@ -343,8 +343,8 @@
 
                     <!--inicio sinais-->
                     <div class="modal fade" id="sinais" role="dialog" aria-labelledby="sinaisLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 830px; justify-content: center;" >
+                        <div class="modal-dialog" role="document" style="max-width: 44vw;">
+                            <div class="modal-content"  >
                                 <div class="w3-container modal-value" style="align-items: center;">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -356,6 +356,7 @@
                             </div>
                         </div>
                     </div><!-- Fim  sinais-->
+
 
                     <!--Inicio motor_status-->
                     <div class="modal fade" id="motorstatus" tabindex="-1" role="dialog" aria-labelledby="motorstatusLabel" aria-hidden="true">
