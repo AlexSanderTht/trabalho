@@ -33,6 +33,7 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
         img_template = path
     elif '.docx' in path:
         pdf = convert_docx_pdf.delay(path)
+        print(f'Informação da task pdf: {pdf.info}')
         img_template = convert_pdf_jpeg(pdf.info, True)
     elif '.xls' in path:  # Se for uma planilha
         img_template = path
