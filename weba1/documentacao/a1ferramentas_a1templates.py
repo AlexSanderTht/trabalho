@@ -11,7 +11,6 @@ from requests import get #Importa a biblioteca para API´s
 from requests.auth import HTTPBasicAuth #Permite realizar automaticamente a autenticação com o greendocs
 from ldap3 import Server, Connection
 from pandas import ExcelFile
-import comtypes.client
 from datetime import datetime
 
 from .utils import cad_templates
@@ -33,14 +32,9 @@ def cria_template(self, ambiente, os, path, nome, user, tipo_item, disciplina):
     elif '.jpeg' in path or '.PNG' in path or '.jpg' in path or '.png' in path:
         img_template = path
     elif '.docx' in path:
-        comtypes.CoInitialize()
-        wd = comtypes.client.CreateObject('Word.Application')
-        doc = wd.Documents.Open(path)
-        pdf = path.replace('.docx', '.pdf')  # muda a extensão para salvar como pdf
-        doc.SaveAs(pdf, FileFormat=17)
-        doc.Close()
-        wd.Quit()
-        img_template = convert_pdf_jpeg(pdf, True)
+        pdf = convert_docx_pdf.delay(path)
+        print(f'Informação da task pdf: {pdf} e dados {dir(pdf)} e info {pdf.info}')
+        img_template = convert_pdf_jpeg(pdf.info, True)
     elif '.xls' in path:  # Se for uma planilha
         img_template = path
         temp_type = 'plan'

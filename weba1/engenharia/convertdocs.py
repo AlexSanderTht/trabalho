@@ -176,6 +176,8 @@ def convert_docx_pdf(self, file):
     word = comtypes.client.CreateObject('Word.Application')
     doc = word.Documents.Open(file)
     file = file.replace('.docx', '.pdf')  # muda a extensão para salvar como pdf
+    print(file)
+    print(doc)
     doc.SaveAs(file, FileFormat=17)
     doc.Close()
     word.Quit()
