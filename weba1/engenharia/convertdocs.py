@@ -169,7 +169,10 @@ def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
 def convert_docx_pdf(self, file):
     """
     Função que converte de .docx para .pdf um arquivo por vez
+    @input: file, caminho em forma de string do arquivo de entrada
+    @output: file, caminho final do arquivo após conversão
     """
+    comtypes.CoInitialize()
     word = comtypes.client.CreateObject('Word.Application')
     doc = word.Documents.Open(file)
     file = file.replace('.docx', '.pdf')  # muda a extensão para salvar como pdf
