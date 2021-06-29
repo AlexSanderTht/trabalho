@@ -1,6 +1,5 @@
 from win32com.client import Dispatch
-from pythoncom import CoInitialize
-import comtypes.client
+from comtypes import CoInitialize, client
 from os import listdir, path as ospath
 from PyPDF2 import PdfFileWriter, PdfFileReader
 from celery import shared_task
@@ -169,8 +168,11 @@ def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
 def convert_docx_pdf(self, file):
     """
     Função que converte de .docx para .pdf um arquivo por vez
+    @input: file, caminho em forma de string do arquivo de entrada
+    @output: file, caminho final do arquivo após conversão
     """
-    word = comtypes.client.CreateObject('Word.Application')
+    CoInitialize()
+    word = client.CreateObject('Word.Application')
     doc = word.Documents.Open(file)
     file = file.replace('.docx', '.pdf')  # muda a extensão para salvar como pdf
     doc.SaveAs(file, FileFormat=17)
