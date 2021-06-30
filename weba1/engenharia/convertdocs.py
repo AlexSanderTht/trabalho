@@ -164,7 +164,7 @@ def convert_pdf_jpeg(self, pdf, modo=False, last_page=None):
     return arq_pgs #Retorna o caminho completo
 
 
-@shared_task(bind=True, max_retries=2, default_retry_delay=5)
+@shared_task(bind=True, max_retries=2, default_retry_delay=25)
 def convert_docx_pdf(self, file):
     """
     Função que converte de .docx para .pdf um arquivo por vez
