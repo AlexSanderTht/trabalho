@@ -74,7 +74,7 @@ def selected_opt(opt, tb):
     """
     dict_opt = {'TbOsProjeto': TbOsProjeto, 'TbArea': TbArea, 'TbSubArea': TbSubArea, 'TbStatus': TbStatus,
                 'TbTipoPartida': TbTipoPartida}
-    search = dict_opt(tb)[0].objects.filter(opt)
+    search = dict_opt(tb).objects.filter(opt)
 
 
 

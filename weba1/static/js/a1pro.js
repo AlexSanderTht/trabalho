@@ -32,7 +32,7 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
                    'motor-status-type': [JSON.stringify({'tb_stt_id':option_value}), 'TbStatus'],
                    'tipo-partida-type': [JSON.stringify({'tb_tp_id':option_value}), 'TbTipoPartida'],
                    //get 'pro-os'() { return this["os-type"] },
-                   'pro-os': [option_value, 'TbArea'],
+                   'pro-os': [option_value, 'pro-os'],
                    get 'pro-area'() { return this["area-type"] } };
 
     if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
@@ -68,12 +68,12 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
                 }
             }
         });
+    } else {
+        alert(`O elemento ${element_id} Não está cadastrado!`);
     }
 }
 
-function clear_radio(element) {
-    for (var i=0; i < element.length; i++){ element[i].checked = false; }
-}
+function clear_radio(element) { for (var i=0; i < element.length; i++){ element[i].checked = false; } }
 
 function get_radio_value(element) {
     for (var i=0; i < element.length; i++){ if (element[i].checked){ return element[i].value } }
@@ -255,7 +255,6 @@ function import_data(token, owner_id){
         display_alert(message, alert_id);
     });
 }
-
 
 function exclude_selected_data(token, owner_id){
     //Exclui do banco o dado selecionado.

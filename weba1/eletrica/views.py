@@ -25,9 +25,13 @@ def a1pro_list_options(requests):
                     'os-type': return_tb_os,
                     'area-type': return_tb_area,
                     'pro-area': return_tb_area,
-                    'sub-area-type': return_tb_sub_area}
+                    'sub-area-type': return_tb_sub_area,
+                    'motor-status-type': return_tb_status,
+                    'tipo-partida-type': return_tb_tipo_cabo}
         key = requests.GET.get('key')
         search = requests.GET.get('search')
+        if key in ('pro-os', 'os-type'):
+
 
         return JsonResponse({'resposta': dict_opt[key](search, register=False)})
 
@@ -36,6 +40,7 @@ def a1pro_select_insert(requests):
     """
     Obtém os dados da opção selecionada ou insere dados no banco.
     """
+
     a1pro_dict = requests.session['a1pro']
     if requests.method == 'GET':
         columns = loads(requests.GET.get('columns'))
