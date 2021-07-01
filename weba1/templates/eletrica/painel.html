@@ -1,0 +1,101 @@
+{% block painel %}
+<div class="modal-header">
+    <h5 class="modal-title" id="motoracessoriosLabel">Painel</h5>
+</div>
+<br>
+<!--Inicio da Interface -->
+<div class="row"  >
+    <!--Inicio da barra central -->
+    <div style="border-right: 2px solid rgb(161, 158, 158); width: 20vw; ">
+        <div class="container">
+            <div class="row justify-content-start">
+                <!-- Inicio do campo tag-->
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">
+                        <td data-toggle="tooltip" title="Inserir codigo ">TAG
+                            <input type="text" required class="form-control" id="motor-acess-cod" >
+                        </td>
+                    </div>
+                </div>
+                <!-- Fim do campo tag-->
+            </div>
+        </div>
+            
+        <!--Inicio do campo Fabricante-->
+        <div class="col-sm-4">
+            <div class="form-group mb-4">
+                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a descrição">Fabricante
+                    <input type="text"  required class="form-control" id="motor-acess-desc" >
+                </td>
+            </div>
+        </div>
+       <!--Fim do campo Fabricante-->
+
+        <!-- Inicio do campo Descrição-->
+        <div class="col-sm-11" >
+            <div class="form-group mb-4">
+                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir a tensão">Descrição
+                    <input type="text"  required class="form-control" id="motor-acess-tensao" >
+                </td>
+            </div>
+        </div>
+        <!-- Fim do campo Descrição -->
+
+        <!--Inicio do campo Forma Construtiva -->
+        <div class="col-sm-3">
+            <div class="form-group mb-4">
+                <td  for="motor-acess-cable-type">
+                    Forma Construtiva
+                    <input type="text" list="motor-acess-cable-type-list" id="motor-acess-cable-type" class="form-control">
+                    <datalist id="motor-acess-cable-type-list"></datalist>
+                </td>
+            </div>
+        </div>
+
+        <!--Inicio do campo Forma Construtiva -->
+        <div class="col-sm-3">
+            <div class="form-group mb-4">
+                <td  for="motor-acess-cable-type">
+                    Localiz.
+                    <input type="text" list="motor-acess-cable-type-list" id="motor-acess-cable-type" class="form-control">
+                    <datalist id="motor-acess-cable-type-list"></datalist>
+                </td>
+            </div>
+        </div>
+
+         <!--Inicio do campo rev-->
+         <div class="col-sm-1">
+            <div class="form-group mb-4">
+                <td  for="motor-acess-cable-type">
+                    Rev.
+                    <input type="text" list="motor-acess-cable-type-list" id="motor-acess-cable-type" class="form-control">
+                    <datalist id="motor-acess-cable-type-list"></datalist>
+                </td>
+            </div>
+        </div>
+            
+    </div>
+    <!--Fim da barra central -->
+
+    <!-- Inicio do campo Pesquisa -->
+    <div >
+        <div class="col-sm-9" >
+            <div class="form-group mb-4">
+                <td  for="tipo_os">
+                    Pesquisa
+                    <input type="text" list="motor-acess-type-list" id="motor-acess-type" class="form-control" >
+                    <datalist id="motor-acess-type-list">
+                    </datalist>
+                </td>
+            </div>
+        </div>
+    </div>
+</div>
+<br>
+<div class="modal-footer">
+    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning" style="margin-left:150px;">Excluir</button>
+    <button type="button" class="btn btn-warning">Limpar</button>
+</div>
+<!--Fim da Interface -->
+{% endblock %}
