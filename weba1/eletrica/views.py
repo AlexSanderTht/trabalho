@@ -30,10 +30,12 @@ def a1pro_list_options(requests):
                     'tipo-partida-type': return_tb_tipo_cabo}
         key = requests.GET.get('key')
         search = requests.GET.get('search')
-        if key in ('pro-os', 'os-type'):
+        if key in ('pro-os', 'os-type'):  # Caso especial, apenas um argumento
+            query = dict_opt[key](search, register=False)
+        else:
+            query = dict_opt[key](search[0], search[1], register=False)
 
-
-        return JsonResponse({'resposta': dict_opt[key](search, register=False)})
+        return JsonResponse({'resposta': query})
 
 
 def a1pro_select_insert(requests):
