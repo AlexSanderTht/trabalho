@@ -42,6 +42,8 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
                    get 'pro-os'() { return this["os-type"] },
                    get 'pro-area'() { return this["area-type"] } };
 
+    console.log(`Inclui ${dict_valid[element_id].include($(`${element_id}`).val())}`);
+
     if (Object.keys(dict_dt).includes(element_id) && dict_valid[element_id].include($(`${element_id}`).val()) ) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
         var list_id = element_id + '-list';
 

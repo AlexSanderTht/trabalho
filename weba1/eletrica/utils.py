@@ -42,7 +42,10 @@ def selected_opt(tb, val):
     @return: list
         Lista com os atributos da os em questão
     """
-    pass
+    if tb == 'TbOsProjeto':
+        return [os.tb_os_p_num for os in TbOsProjeto.objects.filter()]
+    elif tb == '':
+        return [os.tb_os_p_num for os in TbOsProjeto.objects.filter()]
 
 
 def return_tb_os(num_os, register=True, **kwargs):
