@@ -42,6 +42,11 @@ route.register('RetornarRigids', RetornarRigids, 'RetornarRigids')
 route.register('RetornarAdmissiveisMaximos', RetornarAdmissiveisMaximos, 'RetornarAdmissiveisMaximos')
 route.register('RetornaInfoSuporte', RetornaInfoSuporte, 'RetornaInfoSuporte')
 
+#PROPOSTA2
+route2 = routers.DefaultRouter()
+route2.register('RetornaPipeFlexPorOS', RetornaPipeFlexPorOS, 'RetornaPipeFlexPorOS')
+
+
 urlpatterns = [
     # POSPOSTA 01
     path('vao/', A1FlexVao.as_view(), name='flex_vao'),
@@ -66,8 +71,10 @@ urlpatterns = [
     path('sistemas/avancar/', avanca_status, name='avancar_sistema'),
     path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
+    path('flxdash/P2RetornaSistemasPorOS/', P2RetornaSistemasPorOS.as_view(), name='P2RetornaSistemasPorOS'),
     #path('s/', avanca_status, name='avancar_status'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
+    path('flxdash/', include(route2.urls)),
     path('cadastro/', A1FlexControleSistemas.as_view(), name='cadastrar_sistemas'),
     path('cadastro/insert', insert_archive, name='cadastro_sistemas'),
     # PROPOSTA 03

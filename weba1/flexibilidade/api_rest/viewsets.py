@@ -2,7 +2,9 @@ from rest_framework import viewsets
 from .serialisers import *
 from ..models import *
 from django.db.models import Q
+from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
 from rest_framework import generics
+from ..utils import Flexibilidade, PendFlex, SysFlexCtrl, DashBoardsFlex
 
 class InfoImportsViewSet(viewsets.ModelViewSet):
     serializer_class = InfoImportsSerializer
@@ -325,3 +327,31 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
         queryset = InfoSuportePrimario.objects.filter(ddsid=IDSSID);
 
         return queryset
+
+
+#PROPOSTA 2
+class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
+    serializer_class = TbPipeFlexSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        os_id = TbServiceOrder.objects.get(tb_so_num=OS)
+        queryset = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=os_id)
+        #print(queryset.first().tb_pf_id_pp)
+        #print(queryset.first().tb_pf_id_sf)
+
+        return queryset
+
+class P2RetornaSistemasPorOS(generics.ListAPIView):
+    serializer_class = P2SistemasListaSerializer
+    def get_queryset(self):
+        OS = self.request.query_params.get('os')
+        dash = DashBoardsFlex(OS)
+        plan_sis, header_sis = dash.flex_dash_table_sis()
+        ArrRet = []
+        for x in plan_sis:
+            if(x[0] != "TOTAL"):
+                ArrRet.append({"Sistema": x[0], "Revisao": x[1], "QtdLinhas": x[2], "QtdLinhasCalculadas": x[3], "RespProjetista": x[4], "RespFlexibilidade": x[5], "Retrabalho": x[6],
+                        "DataF1": x[7], "DataF2": x[8], "DataF3": x[9], "DataF4": x[10], "Status": x[11], "Horas": x[12], "ConexaoSistema": x[13], "Link": x[14]})
+        DadosRetornar = sorted(ArrRet, key=lambda k: k['Sistema'])
+        return DadosRetornar
+

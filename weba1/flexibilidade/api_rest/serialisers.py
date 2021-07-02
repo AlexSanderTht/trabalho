@@ -118,3 +118,28 @@ class InfoSuporteSerializer(serializers.ModelSerializer):
     class Meta:
         model = InfoSuportePrimario
         fields = "__all__"
+
+
+
+#PROPOSTA 2
+class TbPipeFlexSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TbPipeFlex
+        fields = "__all__"
+
+class P2SistemasListaSerializer(serializers.Serializer):
+    Sistema = serializers.CharField()
+    Revisao = serializers.CharField()
+    QtdLinhas = serializers.CharField()
+    QtdLinhasCalculadas = serializers.CharField()
+    RespProjetista = serializers.CharField()
+    RespFlexibilidade = serializers.CharField()
+    Retrabalho = serializers.CharField()
+    DataF1 = serializers.CharField()
+    DataF2 = serializers.CharField()
+    DataF3 = serializers.CharField()
+    DataF4 = serializers.CharField()
+    Status = serializers.CharField()
+    Horas = serializers.FloatField()
+    ConexaoSistema = serializers.CharField()
+    Link = serializers.CharField()
