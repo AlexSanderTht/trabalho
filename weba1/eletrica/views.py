@@ -13,7 +13,7 @@ from .models import TbAcessoriosOs
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
-                    return_tb_funcao_os, return_tb_status)
+                    return_tb_funcao_os, return_tb_status, return_list)
 
 
 def a1pro_list_options(requests):
@@ -21,21 +21,9 @@ def a1pro_list_options(requests):
     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
     """
     if requests.method == 'GET':
-        dict_opt = {'pro-os': return_tb_os,
-                    'os-type': return_tb_os,
-                    'area-type': return_tb_area,
-                    'pro-area': return_tb_area,
-                    'sub-area-type': return_tb_sub_area,
-                    'motor-status-type': return_tb_status,
-                    'tipo-partida-type': return_tb_tipo_cabo}
-        key = requests.GET.get('key')
-        search = requests.GET.get('search')
-        if key in ('pro-os', 'os-type'):  # Caso especial, apenas um argumento
-            query = dict_opt[key](search, register=False)
-        else:
-            query = dict_opt[key](search[0], search[1], register=False)
+        front_data = loads(requests.GET.get('data'))
 
-        return JsonResponse({'resposta': query})
+        return JsonResponse({'resposta': return_list(front_data['table'], front_data['search'])})
 
 
 def a1pro_select_insert(requests):
@@ -160,6 +148,6 @@ class A1Pro(View):
         request.session['a1pro'] = {}
         acesso = request.session['user_info']['A1Pro']
         if acesso < 4:  # Convidados (nível 4) não podem acessar
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_tb_os(0)})
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')})
         else:
             return render(request, 'error.html')

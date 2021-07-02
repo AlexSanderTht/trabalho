@@ -1,13 +1,15 @@
 
+var dict_valid = {};
+
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
-    var dict_dt = {'os-type': [0],
-                   'area-type': [$(`#pro-os`).value],
-                   'sub-area-type': [$(`#${element_id}`).value],
-                   'motor-status-type': ['TbStatus', JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']), 'motor_status'],
-                   'tipo-partida-type': ['TbTipoPartida', JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']), 'tipo_partida'],
+    var dict_dt = {'os-type': [0, 'TbOsProjeto'],
+                   'area-type': [$(`#pro-os`).val(), 'TbArea'],
+                   'sub-area-type': [$(`#area-type`).val(), 'TbSubArea'],
+                   'motor-status-type': [0, 'TbStatus'],
+                   'tipo-partida-type': [0, 'TbTipoPartida'],
                    get 'pro-area'() {return this["area-type"]},
-                   get 'pro-os'() {return this["os-type"]} };
+                   get 'pro-os'() {return this["os-type"]}};
 
     if (Object.keys(dict_dt).includes(element_id)){ // Se a chave do elemento está no dicionário, faz requisição por ajax
         var list_id = element_id+'-list';
@@ -15,37 +17,40 @@ function list_options(element_id) {
             type: "GET",
             url: "list_options/",
             dataType: 'json',
-            data: { 'search': dict_dt[element_id], 'key': element_id }
+            data: {'data': JSON.stringify({'table': dict_dt[element_id][1], 'search': dict_dt[element_id][0] })}
         }).done(function(data) {
-            var options='';
-            let resposta = data['resposta'];
-            for (i in resposta[0]) { options += `<option value=${resposta[0][i]}>${resposta[0][i]}</option>` }
-            $(`#${list_id}`).html(options);
+            if( data[0] == 'erro' ){
+                alert(data[1])
+            } else {
+                var options='';
+                let resposta = data['resposta'];
+                console.log(resposta);
+                for (i in resposta) { options += `<option value=${resposta[i]}>${resposta[i]}</option>` }
+                $(`#${list_id}`).html(options);
+                dict_valid[element_id] = resposta;
+            }
         });
     }
 }
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
-    var dict_dt = {'os-type': [JSON.stringify({'tb_os_id':option_value}), 'TbOsProjeto'],
-                   'area-type': [JSON.stringify({'tb_area_id':option_value}), 'TbArea'],
-                   'sub-area-type': [JSON.stringify({'tb_sub_area_id':option_value}), 'TbArea'],
-                   'motor-status-type': [JSON.stringify({'tb_stt_id':option_value}), 'TbStatus'],
-                   'tipo-partida-type': [JSON.stringify({'tb_tp_id':option_value}), 'TbTipoPartida'],
-                   //get 'pro-os'() { return this["os-type"] },
-                   'pro-os': [option_value, 'pro-os'],
+    var dict_dt = {'os-type': 'TbOsProjeto',
+                   'area-type': 'TbArea',
+                   'sub-area-type': 'TbSubArea',
+                   'motor-status-type': 'TbStatus',
+                   'tipo-partida-type': 'TbTipoPartida',
+                   get 'pro-os'() { return this["os-type"] },
                    get 'pro-area'() { return this["area-type"] } };
 
-    if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
+    if (Object.keys(dict_dt).includes(element_id) && dict_valid[element_id].include($(`${element_id}`).val()) ) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
         var list_id = element_id + '-list';
-        let dt = dict_dt[element_id];
 
         $.ajax({
             type: "GET",
             url: "select_insert/",
             dataType: 'json',
-            data: { 'search': [option_value] }
+            data: { 'search': option_value, 'table': dict_dt[element_id] }
         }).done(function (data) {
-            console.log(data);
             var dict_result = {
                 'os-type': [['os-num', 2], ['os-project-num', 3], ['os-project', 4], ['os-client', 5],
                             ['os-unid-fabril', 6], ['os-path', 7], ['os-sep', 8], ['os-client-initials', 9]],
@@ -68,8 +73,6 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
                 }
             }
         });
-    } else {
-        alert(`O elemento ${element_id} Não está cadastrado!`);
     }
 }
 
@@ -85,7 +88,6 @@ function set_radio_value(element, value) {
 }
 
 function clear_inputs(owner_id) {
-    console.log(owner_id);
     //Limpa as informações da tela.
     var dict_ids = {'left-os': ['os-num', 'os-client', 'os-project-num', 'os-unid-fabril', 'os-path', 'os-sep',
                                 'os-client-initials', 'os-project', 'os-type'],
