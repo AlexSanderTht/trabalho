@@ -17,7 +17,7 @@ function list_options(element_id) {
             type: "GET",
             url: "list_options/",
             dataType: 'json',
-            data: {'data': JSON.stringify({'table': dict_dt[element_id][1], 'search': dict_dt[element_id][0] })}
+            data: {'table': dict_dt[element_id][1], 'find': dict_dt[element_id][0]}
         }).done(function(data) {
             if( data[0] == 'erro' ){
                 alert(data[1])
@@ -44,14 +44,12 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
 
     console.log(`Inclui ${dict_valid[element_id].includes($(`${element_id}`).val())}`);
 
-    if (Object.keys(dict_dt).includes(element_id) && dict_valid[element_id].includes($(`${element_id}`).val()) ) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
-        var list_id = element_id + '-list';
-
+    if (Object.keys(dict_dt).includes(element_id) && Object.keys(dict_valid).includes(element_id) ) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
         $.ajax({
             type: "GET",
             url: "select_insert/",
             dataType: 'json',
-            data: { 'search': option_value, 'table': dict_dt[element_id] }
+            data: { 'find': option_value, 'table': dict_dt[element_id] }
         }).done(function (data) {
             var dict_result = {
                 'os-type': [['os-num', 2], ['os-project-num', 3], ['os-project', 4], ['os-client', 5],
@@ -66,13 +64,13 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
             };
             if (Object.keys(dict_result).includes(element_id)) {
                 let result = dict_result[element_id];
-                for (it in result) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
+                for (it in result[0]) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
                 if (element_id == 'tipo-partida-type') {  // Caso especial
                     set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
-                } else if (element_id === 'pro-os') {  // Nesse caso, preenche os detalhes do projeto na tela inicial
+                } /*else if (element_id === 'pro-os') {  // Nesse caso, preenche os detalhes do projeto na tela inicial
                     let os_detail = ['pro-os-project', 'pro-os-project-num', 'pro-os-unid-fabril', 'pro-os-client'];
                     for (i in os_detail) {$(`#${os_detail[i]}`).value = data['detalhes'][i]}
-                }
+                }*/
             }
         });
     }
@@ -167,9 +165,7 @@ function display_alert(message, alert_id) {
                    '    </button>\n' +
                    '</div>';
     document.getElementById(alert_id).innerHTML = str_html;
-    setTimeout(function () {
-        document.getElementById('alert-button').click();
-    }, 1000);
+    setTimeout(function () { document.getElementById('alert-button').click() }, 1000);
 }
 
 function import_data(token, owner_id){

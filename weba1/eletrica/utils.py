@@ -15,19 +15,19 @@ def return_list(tb, info=None):
     """
     # Houve a tentativa de estruturar em forma de dicionário, contudo ao criar com as queries, ele chamava as funções
     if tb == 'TbOsProjeto':
-        return [os.tb_os_p_num for os in TbOsProjeto.objects.all()]
+        return [str(os.tb_os_p_num) for os in TbOsProjeto.objects.all()]
     elif tb == 'TbArea':
         qr = TbArea.objects.filter(tb_area_id_os_p=TbOsProjeto.objects.filter(tb_os_p_num=info).first().pk)
-        return [area.tb_area_nome for area in qr]
+        return [str(area.tb_area_nome) for area in qr]
     elif tb == 'TbSubArea':
         qr = TbSubArea.objects.filter(tb_sub_area_id_area=TbArea.objects.filter(tb_area_nome=info).first().pk)
-        return [subarea.tb_sub_area_nome for subarea in qr]
+        return [str(subarea.tb_sub_area_nome) for subarea in qr]
     elif tb == 'TbStatus':
         qr = TbStatus.objects.objects.all()
-        return [status.tb_stt_nome for status in qr]
+        return [str(status.tb_stt_nome) for status in qr]
     elif tb == 'TbTipoPartida':
         qr = TbTipoPartida.objects.objects.all()
-        return [tipo.tb_tp_nome for tipo in qr]
+        return [str(tipo.tb_tp_nome) for tipo in qr]
     else:
         return ['erro', f'A tabela {tb} não foi encontrada!']
 
@@ -43,7 +43,7 @@ def selected_opt(tb, val):
         Lista com os atributos da os em questão
     """
     if tb == 'TbOsProjeto':
-        return [os.tb_os_p_num for os in TbOsProjeto.objects.filter()]
+        return [os for os in TbOsProjeto.objects.filter(tb_os_p_num=val)]
     elif tb == '':
         return [os.tb_os_p_num for os in TbOsProjeto.objects.filter()]
 
@@ -102,19 +102,6 @@ def return_tb_os(num_os, register=True, **kwargs):
                 return False
 
     return False
-
-
-def selected_opt(opt, tb):
-    """
-    Função acionada assim que
-    @param opt: objeto de TbOsProjeto
-    @param tb: str() nome da area
-    @return: lista com os objetos pesquisados
-    """
-    dict_opt = {'TbOsProjeto': TbOsProjeto, 'TbArea': TbArea, 'TbSubArea': TbSubArea, 'TbStatus': TbStatus,
-                'TbTipoPartida': TbTipoPartida}
-    search = dict_opt(tb).objects.filter(opt)
-
 
 
 def return_tb_area(tb_os_pro: TbOsProjeto, area, register=True, **kwargs):
