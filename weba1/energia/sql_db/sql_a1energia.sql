@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS tb_turbinas (
     UNIQUE KEY(tb_turb_sernum)
 );
 
-CREATE TABLE IF NOT EXISTS tb_gerador_log(
+CREATE TABLE IF NOT EXISTS tb_gerador_log (
     tb_ge_log_id INT NOT NULL AUTO_INCREMENT,
     tb_ge_log_reason VARCHAR(100) NOT NULL,
     tb_ge_log_data DATE NOT NULL,
