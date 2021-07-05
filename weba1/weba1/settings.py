@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     'media',
     'a1hub',
     'eletrica',
+    'energia',
     'documentacao',
     'engenharia',
     'flexibilidade',
