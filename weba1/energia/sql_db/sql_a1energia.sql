@@ -1,4 +1,4 @@
-CREATE DATABASE IF NOT EXISTS db_a1pro;
+CREATE DATABASE IF NOT EXISTS db_energia;
 
 USE db_energia;
 
