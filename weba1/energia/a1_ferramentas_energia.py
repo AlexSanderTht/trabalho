@@ -6,7 +6,7 @@ from requests import get, post
 from json import dumps
 
 
-class A1Energia:
+class A1EnergiaClass:
     """
     Classe para estruturar o aplicativo da energia, por meio dela será possível:
         - Criar relatórios em PDF utilizando dados da API [gera_relatorio_pdf()]
@@ -41,6 +41,9 @@ class A1Energia:
         body = {'username': 'vinicius.vaz', 'password': 'Vvsa1energia'}
         req = post('https://api.websupervisor.net/v1/authenticate', data=dumps(body), headers=header)
         return req.json()['applicationToken']
+
+    def get_turbinas(self):
+        return ['Turbina 1', 'Turbina 2']
 
     def cons_api(self, p1, p2):
         """
