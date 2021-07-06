@@ -32,7 +32,7 @@ class TbGeradorLog(models.Model):
     tb_ge_log_fp = models.IntegerField(null=True)
     tb_ge_log_preq = models.IntegerField(ull=True)
     tb_ge_log_carga = models.IntegerField(null=True)
-    tb_ge_log_gfreq = models.IntegerField(null=True)
+    tb_ge_log_gfreq = models.DecimalField(null=True, decimal_places=2, max_digits=4)
     tb_ge_log_vg1 = models.IntegerField(null=True)
     tb_ge_log_vg2 = models.IntegerField(null=True)
     tb_ge_log_vg3 = models.IntegerField(null=True)
