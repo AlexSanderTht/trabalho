@@ -143,3 +143,9 @@ class P2SistemasListaSerializer(serializers.Serializer):
     Horas = serializers.FloatField()
     ConexaoSistema = serializers.CharField()
     Link = serializers.CharField()
+
+class P2LinhasListaSerializer(serializers.Serializer):
+    Sistema = serializers.CharField()
+    Linha = serializers.CharField()
+    Remark = serializers.CharField()
+    Status = serializers.CharField()

@@ -541,8 +541,8 @@ class A1FlexDash(View):
     def post(self, request):
         num_os = request.POST.get('os')  # Unico item recebido da tela get
         dash = DashBoardsFlex(num_os)  # Inicia a classe com o número da OS uma vez só e depois distribui as variáveis
-        plan_sis, header_sis = dash.flex_dash_table_sis()
-        plan_pipe, header_pipe = dash.flex_dash_table_pipe()
+        #plan_sis, header_sis = dash.flex_dash_table_sis()
+        #plan_pipe, header_pipe = dash.flex_dash_table_pipe()
         dict_status, weeks = dash.flex_dash_status()  # Computa os dados do dashboard de status
         dict_linhas = dash.flex_dash_linhas()
         list_prog = dash.flex_dash_prog()
@@ -552,7 +552,10 @@ class A1FlexDash(View):
 
         ctrl = request.session['user_info']['A1FlexCtrl']
 
-        dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
+        # dados = {'sis': plan_sis, 'h_sis': header_sis, 'pipe': plan_pipe, 'h_pipe': header_pipe, 'dict_misc': dict_dt,
+        #          'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
+        #          'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
+        dados = {'dict_misc': dict_dt,
                  'linhas': dict_linhas, 'prog': list_prog, 'prog_percent': prog_percent, 'lvl_ctrl': ctrl, 'os': num_os,
                  'horas_rev': dict_h_rev, 'dict_status': dict_status, 'semanas': weeks}
 

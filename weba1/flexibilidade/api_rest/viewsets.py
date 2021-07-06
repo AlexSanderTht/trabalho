@@ -331,15 +331,16 @@ class RetornaInfoSuporte(viewsets.ModelViewSet):
 
 #PROPOSTA 2
 class RetornaPipeFlexPorOS(viewsets.ModelViewSet):
-    serializer_class = TbPipeFlexSerializer
+    serializer_class = P2LinhasListaSerializer
     def get_queryset(self):
         OS = self.request.query_params.get('os')
-        os_id = TbServiceOrder.objects.get(tb_so_num=OS)
-        queryset = TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=os_id)
-        #print(queryset.first().tb_pf_id_pp)
-        #print(queryset.first().tb_pf_id_sf)
-
-        return queryset
+        dash = DashBoardsFlex(OS)
+        plan_pipe, header_pipe = dash.flex_dash_table_pipe()
+        ArrRet = []
+        for x in plan_pipe:
+            ArrRet.append({"Sistema": x[0], "Linha": x[1], "Remark": x[2], "Status":x[3]})
+        DadosRetornar = sorted(ArrRet, key=lambda k: k['Sistema'])
+        return DadosRetornar
 
 class P2RetornaSistemasPorOS(generics.ListAPIView):
     serializer_class = P2SistemasListaSerializer
