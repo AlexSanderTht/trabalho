@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Mar  9 16:59:22 2020
+Created on Tue Jul 6 08:59:22 2021
 
-@author: luiz.rocha
+@author: marcelo.filho
 """
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import render
 from django.views import View
 from weba1.utils import verify_user, upload
 from a1hub.models import TbServiceOrder
+from .a1_ferramentas_energia import A1EnergiaClass
 
 
 """
@@ -49,3 +50,14 @@ class A1Energia(View):
             return render(request, 'energia/a1_energia_os.html', {'nvl_acc': acesso, 'list_os': list_os})
         else:
             return render(request, 'error.html')
+
+
+    def post(self, request):
+        """
+        Método que inicia a classe e recebe o token de autenticação
+        """
+        n_os = request.POST.get('os')
+        class_energia = A1EnergiaClass()
+        list_turb, token = (class_energia.get_turbinas(), class_energia.token)
+
+        return render(request, 'energia/a1_energia_sel_Turb.html', {'token': token, 'turbinas': list_turb, 'os': n_os})
