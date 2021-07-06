@@ -140,7 +140,7 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                     <a class="dropdown-item"  data-toggle="modal" data-target="#painel">Paineis</a>
-                                    <a class="dropdown-item" href="#">Cubículos</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#cubiculos">Cubículos</a>
                                     <a class="dropdown-item" href="#">Gavetas</a>
                                 </div>
                             </div>
@@ -406,7 +406,7 @@
 
                     <div class="modal fade" id="painel" tabindex="-1" role="dialog" aria-labelledby="painelLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 900px; margin-top: 115px; ">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
@@ -418,6 +418,22 @@
                             </div>
                         </div>
                     </div><!-- Fim painel-->
+
+                    
+                    <div class="modal fade" id="cubiculos" tabindex="-1" role="dialog" aria-labelledby="cubiculosLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './cubiculos.html' %}
+                                    {% block cubiculos %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim cubiculos-->
                 </div>
             </div>
         </div>
