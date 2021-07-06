@@ -2,9 +2,14 @@ from a1hub.models import TbServiceOrder
 from .utils import cadastra_json, nomes_turbinas
 from pyodbc import connect
 from pandas import DataFrame
-from requests import get, post
+from requests import post
 from json import dumps
-
+from io import BytesIO
+from PyPDF2 import PdfFileWriter, PdfFileReader
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from datetime import datetime
+import os
 
 class A1EnergiaClass:
     """
@@ -55,8 +60,51 @@ class A1EnergiaClass:
         req = post('https://api.websupervisor.net/v1/authenticate', data=dumps(body), headers=header)  # Realiza post
         return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
 
-    def gera_relatorio_pdf(self):
-        pass
+    def gera_relatorio_pdf(self, save_path, dict_pos):
+        """
+        Função que transforma os dados recebidos em relatórios em formato PDF
+        @param save_path: (str)
+            Caminho interno no servidor para savamento do relatório
+        @param dict_pos: (dict)
+            Dicionário contendo os textos e suas respectivas posições, e.g.:
+            {'Relatorio': [x1, y1], 'figura': [x2, y2, 'caminho da figura'], 'grafico': [x3, y3, 'caminho do grafico']}
+        @return saved: (str)
+            Caminho onde o relatório foi salvo, utilizado para retornar um download no front-end ou anexar ao e-mail
+        """
+        # Cria um modelo de PDF com o canvas no qual todos os dados serão inseridos
+        packet = BytesIO()
+        can = canvas.Canvas(packet, pagesize=letter)  # Cria imagem para sobrepor no documento
+        can.beginText(9, 9)  # Ponto inicial de posicionamento das palavras
+        can.setFont("Helvetica", 7)  # Fonte a ser utilizada
+
+        for key in dict_pos.keys():
+            if 'grafico' in key or 'figura' in key:
+                can.drawString(dict_pos[key][0], dict_pos[key][1], dict_pos[key][2])
+            else:
+                can.drawString(dict_pos[key][0], dict_pos[key][1], key)
+
+        can.showPage()  # Gera página do canvas com os dados acima
+        can.save()  # Salva as alterações no canvas
+
+        # Move o cluster do pacote com os dados do canvas para formato PDF
+        packet.seek(0)
+        novo_pdf = PdfFileReader(packet)  # Cria novo pdf a partir dos dados salvos na memória
+        template_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        pdf_template = PdfFileReader(open(template_dir + '', "rb"))  # Lê o arquivo template
+        relatorio = PdfFileWriter()
+        # Adiciona a camada com os dados do programa numa folha em branco
+        template = pdf_template.getPage(0)
+        template.mergePage(novo_pdf.getPage(0))
+        relatorio.addPage(template)  # Adiciona a página do template no relatório
+        # Cria o caminho + nome do arquivo do relatório
+        arquivo = f'{save_path}/Relatorio_{datetime.strftime(datetime.now(), "%d_%m_%Y__%H_%M_%S")}.pdf'
+        try:  # Tentando salvar
+            salvar_em = open(arquivo, "wb")  # Abre uma instância com o arquivo
+            relatorio.write(salvar_em)  # Escreve relatório na pasta
+            salvar_em.close()  # Fecha instância
+            # os.startfile(arquivo)  # Abre o arquivo no leitor padrão de PDF do sistema - apenas para teste
+        except Exception as ex:
+            return ex  # Mudar para raise exception
 
     def envia_email(self):
         pass
