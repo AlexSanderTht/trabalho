@@ -8,10 +8,9 @@ def cadastra_json(obj_json, tabela):
         Objeto json recebido pela
     @input tabela: str
     """
-    if tabela == 'TbGeradorLog':
-        qr_cad = TbGeradorLog.objects.update_or_create()
-    elif tabela == 'TbTurbinas':
-        qr_cad = TbTurbinas.objects.update_or_create()
+    dict_tb = {'TbGeradorLog': TbGeradorLog, 'TbTurbinas': TbTurbinas}
+    obj, created = dict_tb[tabela].objects.update_or_create(defaults=obj_json)
+    return created
 
 
 def nomes_turbinas():

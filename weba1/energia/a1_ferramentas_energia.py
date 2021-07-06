@@ -43,23 +43,20 @@ class A1EnergiaClass:
         req = post('https://api.websupervisor.net/v1/authenticate', data=dumps(body), headers=header)  # Realiza post
         return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
 
-    def cons_api(self, p1, p2):
+    def cons_api(self):
         """
         Exemplo de docstring (Descrição resumida da função) - Use em todas as funções para manter a documentação padronizada
         @param p1: (tipo) variável de exemplo, (para o que serve)
         @param p2: (tipo) variável de exemplo, (para o que serve)
         @return: (tipo) retorna (variável), (para o que serve)
         """
-        header = {'Comap-Key': '0321e62e7dab477283fbd8b52e7b5452', 'Token'}  # Informa a chave Comap para API
+        header = {'Comap-Key': '0321e62e7dab477283fbd8b52e7b5452', 'Token': self.token}  # Informa as chaves para API
         body = {'username': 'vinicius.vaz', 'password': 'Vvsa1energia'}  # Informa pelo corpo da requisição o usuário
         req = post('https://api.websupervisor.net/v1/authenticate', data=dumps(body), headers=header)  # Realiza post
         return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
-
-        pass
 
     def gera_relatorio_pdf(self):
         pass
 
     def envia_email(self):
         pass
-
