@@ -43,7 +43,28 @@ class A1EnergiaClass:
         return req.json()['applicationToken']
 
     def get_turbinas(self):
-        return ['Turbina 1', 'Turbina 2']
+
+        try:
+        con = mysql.cnnector.connect(host='localhost',database='DBBIEnergia',user="powerbi",password='')
+        inserir_dados = """INSERT INTO tb_turbinas
+                            (tb_turb_id,tb_turb_name,tb_turb_firmware,tb_turb_application,tb_turb_data,tb_turb_appver,tb_turb_sernum,tb_turb_filename)
+                           VALUES
+                           (),
+                           (),
+                           (),"""
+        cursor = con.cursor()
+        cursor.execute(inserir_dados)
+        con.commit()
+        print(cursor.rowcount, "registro inseridos da tabela!")
+        cursor.close()
+        except Error as erro:
+        print("Falha ao inserir dados no MySQL: ()".format(erro))
+        finally:
+        if (con.is_connected()):
+            cursor.close()
+            con.close()
+            print("Conexão ao MySQL finalizada")
+        return [turb.tb_turb_name for turb in TbTurbinas.objects.all()]
 
     def cons_api(self, p1, p2):
         """
