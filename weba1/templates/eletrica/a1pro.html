@@ -141,7 +141,7 @@
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                                     <a class="dropdown-item"  data-toggle="modal" data-target="#painel">Paineis</a>
                                     <a class="dropdown-item" data-toggle="modal" data-target="#cubiculos">Cubículos</a>
-                                    <a class="dropdown-item" href="#">Gavetas</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#gavetas">Gavetas</a>
                                 </div>
                             </div>
 
@@ -422,13 +422,28 @@
                     
                     <div class="modal fade" id="cubiculos" tabindex="-1" role="dialog" aria-labelledby="cubiculosLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
-                            <div class="modal-content" style="width: 700px; margin-top: 115px; ">
+                            <div class="modal-content" style="width: 650px; margin-top: 115px; ">
                                 <div class="w3-container modal-value">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                     {% include './cubiculos.html' %}
                                     {% block cubiculos %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim cubiculos-->
+
+                    <div class="modal fade" id="gavetas" tabindex="-1" role="dialog" aria-labelledby="gavetasLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width:750px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './gavetas.html' %}
+                                    {% block gavetas %}
                                     {% endblock %}
                                 </div>
                             </div>
