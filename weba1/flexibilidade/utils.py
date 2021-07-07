@@ -14,6 +14,7 @@ from .models import TbSystemFlex, TbWorkSystemFlex, TbSystemFlexTime, TbPipeFlex
 from .models import TbStatusPendencyFlex
 from a1hub.utils import env_mail
 from datetime import timedelta, datetime
+import openpyxl
 
 class Table:
     pass
@@ -1444,3 +1445,35 @@ class PigFlex:
                     except:
                         continue
     '''
+
+class ValidacaoCadastroSistemas:
+    def __init__(self, Arquivo):
+        self.Arquivo = Arquivo
+    def VerificarErros(self):
+        wb = openpyxl.load_workbook(self.Arquivo, data_only=True)
+        Dados = []
+        worksheet = wb[wb.sheetnames[0]]
+        NumeroLinha = 2
+        Cell = worksheet.cell(row=NumeroLinha, column=4)
+        while (Cell.value != None):
+            if(worksheet.cell(row=NumeroLinha, column=11).value != "Preenchimento Exemplo"):
+                DadosLinha = {}
+                DadosLinha["OS"] = worksheet.cell(row=NumeroLinha, column=2).value
+                DadosLinha["Sistema"] = worksheet.cell(row=NumeroLinha, column=3).value
+                DadosLinha["Linha"] = worksheet.cell(row=NumeroLinha, column=4).value
+                DadosLinha["TemperaturaProjeto"] = worksheet.cell(row=NumeroLinha, column=5).value
+                DadosLinha["TemperaturaOperacao"] = worksheet.cell(row=NumeroLinha, column=6).value
+                DadosLinha["PressaoProjeto"] = worksheet.cell(row=NumeroLinha, column=7).value
+                DadosLinha["PressaoOperacao"] = worksheet.cell(row=NumeroLinha, column=8).value
+                DadosLinha["PressaoHidrostatica"] = worksheet.cell(row=NumeroLinha, column=9).value
+                DadosLinha["Area"] = worksheet.cell(row=NumeroLinha, column=10).value
+                DadosLinha["Remark"] = worksheet.cell(row=NumeroLinha, column=11).value
+                Dados.append(DadosLinha)
+            NumeroLinha += 1
+            Cell = worksheet.cell(row=NumeroLinha, column=4)
+
+        for x in Dados:
+            OS = x['OS']
+            if(OS[0:2] == "OS"): OS=OS[2:]
+            OSSist = TbServiceOrder.objects.get(tb_so_num=OS)
+            print(OSSist)

@@ -4,7 +4,7 @@ from .views import (A1FlexDil, A1FlexLira, A1FlexRigidez, A1FlexVao, A1FlexSup, 
                     A1FlexUploadModelo, A1FlexAtualizarReq, A1FlexEditar, A1FlexReq, A1FlexPesquisarLinhas,
                     A1FlexRigidezEsf, A1FlexRigidezCil, A1FlexPesquisarSuportes, A1FlexRemoverSistema, A1FlexSisOs,
                     a1_flex_vao_rep, a1_flex_vao_rep_L, a1_flex_lira_rep, a1_flex_rig_cil_rep, a1_flex_rig_esf_rep,
-                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive)
+                    a1_flex_dil_rep, avanca_status, A1FlexControleSistemas, DefinicaoSuportes, insert_archive, A1FlexP2CadastrarSistemas, A1FlexP2DownloadTemplateCadastroAtividades)
 
 
 from rest_framework import routers
@@ -72,11 +72,14 @@ urlpatterns = [
     path('requisicao/', A1FlexReq.as_view(), name='flx_control'),
     path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
     path('flxdash/P2RetornaSistemasPorOS/', P2RetornaSistemasPorOS.as_view(), name='P2RetornaSistemasPorOS'),
+    path('sistemas/cadastrar/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
+
     #path('s/', avanca_status, name='avancar_status'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
     path('flxdash/', include(route2.urls)),
     path('cadastro/', A1FlexControleSistemas.as_view(), name='cadastrar_sistemas'),
     path('cadastro/insert', insert_archive, name='cadastro_sistemas'),
+    path('DownloadTemplateCadastroSistemas/', A1FlexP2DownloadTemplateCadastroAtividades.as_view(), name='DownloadTemplateCadastroSistemas'),
     # PROPOSTA 03
     path('PesquisarSistemas/', A1FlexPesquisarSistemas.as_view(), name='PesquisarSistemas'),
     path('PesquisarLinhas/', A1FlexPesquisarLinhas.as_view(), name='PesquisarLinhas'),

@@ -6,7 +6,7 @@ from .a1flex_a1rigidez import A1FlexRigEsf
 from flexibilidade.a1flex_a1vao import A1Vao
 from flexibilidade.a1flex_a1sup_flex import A1SupFlex, list_perfis
 from weba1.utils import verify_user, upload
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, Http404
 from .forms import UploadForm, FormInfoSuportes
 from .converterMDB import Converter, Limpar_E_Converter_BD, RemoverSistema_BD
 from .models import *
@@ -21,9 +21,11 @@ from pyodbc import connect
 from json import loads
 from math import isnan
 from datetime import datetime
+import os
 from os import path as ospath
 from weba1.settings import host_intra, password_intra, user_intra
 from a1hub.utils import copy_arq, get_tool_access
+from .utils import ValidacaoCadastroSistemas
 
 import pandas as pd
 import json
@@ -495,6 +497,35 @@ class A1FlexAtualizarReq(View):
 
         return JsonResponse({'response': dict_req_flex[requisicao](tuple(req))})
 
+class A1FlexP2CadastrarSistemas(View):
+    @verify_user(tool='A1FlexAtualizar')
+    def get(self, request):
+        context = {}
+        return render(request, 'flexibilidade/a1flx_p2_cadastro_sistemas.html', context=context)
+
+    @verify_user(tool='A1FlexAtualizar')
+    def post(self, request):
+        if(request.POST.get('Validar')):
+            if 'Arquivo' in request.FILES:
+                file_in_memory = request.FILES['Arquivo']
+                ValidacaoArquivo = ValidacaoCadastroSistemas(file_in_memory);
+                Erros = ValidacaoArquivo.VerificarErros();
+                response_data = {}
+                response_data['result'] = 'Create post successful!'
+                return HttpResponse(
+                    json.dumps(response_data),
+                    content_type="application/json"
+                )
+
+class A1FlexP2DownloadTemplateCadastroAtividades(View):
+    def get(self, request):
+        Caminho = "//carvalho/eng/APL/FLEX/SISTEMA_REQ/Tabelas/Tabela_Padrão_Cadastro_Sistemas.xlsx"
+        if os.path.exists(Caminho):
+            with open(Caminho, 'rb') as fh:
+                response = HttpResponse(fh.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                response['Content-Disposition'] = 'inline; filename=' + os.path.basename(Caminho)
+                return response
+        raise Http404
 
 class A1FlexControleSistemas(View):
 

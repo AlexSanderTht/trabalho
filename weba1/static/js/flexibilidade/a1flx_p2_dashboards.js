@@ -151,7 +151,7 @@ function CriarPlanilhaSistemas(Sistemas)
 {
         var myTableDiv = document.getElementById("TabelaSistemas");
         var fieldTitles = ["Sistema", "Revisão", "Qtd Linhas", "Qtd Linhas Calculadas", "Resp. Projetista", "Resp. Flex.", "Retrabalho",
-           "Liberado(F1)", "Em Análise(F2)", "Calculado(F3)", "Ajustado(F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
+           "Liberado (F1)", "Em Análise (F2)", "Calculado (F3)", "Ajustado (F4)","Status Atual",  "Horas Totais",  "Conexão","Link"  ]
         var table = document.createElement('TABLE');
         table.border = '0.1';
         table.id = "TabelaSistemasT";
