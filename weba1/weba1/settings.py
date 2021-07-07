@@ -160,6 +160,14 @@ DATABASES = {
         'HOST': host_hub,
         'PORT': '3306'
     },
+    'a1energia_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_a1energia',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
     'intranet_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_intranet',
