@@ -2,7 +2,7 @@ from a1hub.models import TbServiceOrder
 from .utils import cadastra_json, nomes_turbinas
 from pyodbc import connect
 from pandas import DataFrame
-from requests import post
+from requests import post, get
 from json import dumps
 from io import BytesIO
 from PyPDF2 import PdfFileWriter, PdfFileReader
@@ -10,6 +10,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from datetime import datetime
 import os
+
 
 class A1EnergiaClass:
     """
@@ -23,6 +24,9 @@ class A1EnergiaClass:
     def __init__(self):
         self.token = self.get_token()  # Cria para classe o token da API
         self.turbinas = nomes_turbinas()  # Recebe os nomes de todas as turbinas
+        self.colm = ['reason', 'data', 'time', 'pkw', 'str1', 'str2', 'str3', 'str4', 'sdla', 'faseR', 'faseS', 'faseT',
+                     'stmdt', 'stmtt', 'sthea', 'sphea', 'tmdg', 'stmtg', 'vibrac', 'hoper', 'kwh', 'serialturbina']
+        a = self.cons_api('U:/save_test_url')
 
     def rel_performance(self):
         # Conf primeira conexao ao banco de dados DBBIEnergia
@@ -33,9 +37,8 @@ class A1EnergiaClass:
         cons = cursor.fetchall()  # Recebe os dados após execução da query
         list_cons = [list(conv_tup) for conv_tup in cons]
         conexao.close()
-        colunas = ['reason', 'data', 'time', 'pkw', 'str1', 'str2', 'str3', 'str4', 'sdla', 'faseR', 'faseS', 'faseT',
-                   'stmdt', 'stmtt', 'sthea', 'sphea', 'tmdg', 'stmtg', 'vibrac', 'hoper', 'kwh', 'serialturbina']
-        conv_tup = DataFrame(list_cons, columns=colunas)
+
+        conv_tup = DataFrame(list_cons, columns=self.colm)
         return conv_tup
 
     def get_token(self):
@@ -48,17 +51,59 @@ class A1EnergiaClass:
         req = post('https://api.websupervisor.net/v1/authenticate', data=dumps(body), headers=header)  # Realiza post
         return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
 
-    def cons_api(self):
+    def cons_api(self, path):
         """
-        Exemplo de docstring (Descrição resumida da função) - Use em todas as funções para manter a documentação padronizada
-        @param p1: (tipo) variável de exemplo, (para o que serve)
-        @param p2: (tipo) variável de exemplo, (para o que serve)
+        Essa função irá consultar a API em busca dos arquivos CSV de cada unidade de geradores
+        @param path: (str) Caminho de salvamento/backup do arquivo, tem a função de criar a pasta e arquivo em questão
         @return: (tipo) retorna (variável), (para o que serve)
         """
-        header = {'Comap-Key': '0321e62e7dab477283fbd8b52e7b5452', 'Token': self.token}  # Informa as chaves para API
-        body = {'username': 'vinicius.vaz', 'password': 'Vvsa1energia'}  # Informa pelo corpo da requisição o usuário
-        req = post('https://api.websupervisor.net/v1/authenticate', data=dumps(body), headers=header)  # Realiza post
+        header = {'Token': self.token, 'Comap-Key': '0321e62e7dab477283fbd8b52e7b5452'}  # Informa as chaves para API
+        req = get('https://api.websupervisor.net/v1/units', headers=header)  # Realiza get das unidades
+        units = req.json()['units']  # Recebe as units cadastradas para aquele usuário + token
+        # Cria dicionário com os ids e urls das units, 1 requisição por unidade
+        unit_urls = {unit['name']: get(unit['url'].replace('info', 'values'), headers=header) for unit in units}
+        for unit, response in unit_urls.items():
+            r1 = get(response.url.replace('values', 'files'), headers=header)  # Requisição que recebe os arquivos
+            dt_str = datetime.strftime(datetime.now(), "%d_%m_%Y__%H_%M_%S")  # É a data atual em forma de string
+            dt_gera = datetime.strptime(r1.json()['files'][0]['fileName'].split('_')[0], '%Y-%m-%d')  # Data de criação
+            arq = path + "/" + r1.json()['files'][0]['fileName'].replace(unit, f'{unit}_{dt_str}')
+            tb_turb_obj = cadastra_json(self.url_json_to_dict(response.json(), dt_gera, arq), 'TbTurbinas')
+
         return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
+
+    def url_json_to_dict(self, json_obj, data_cr, arquivo):
+        """
+        Função que transforma os JSON recebidos pelos requests em dicionários para cadastro da função cadastra_json.
+        @input json_obj: (dict)
+            Objeto contendo os valores recebidos
+        @input data_cr: (datetime)
+            datetime de quando a turbina foi criada
+        @return dict_json: (dict)
+            Será dicionário adaptado aos campos da tabela selecionada
+        """
+        os_id = TbServiceOrder.objects.filter(json_obj['name'].split(']')[0].replace('[', '')).first.id()
+
+        dict_obj = {'tb_turb_id_os': os_id, 'tb_turb_name': json_obj['name'], 'tb_turb_application': 'MINT',
+                    'tb_turb_data': data_cr, 'tb_turb_appver': self.find_in_json(['Service Info', 'Version'], json_obj),
+                    'tb_turb_sernum': self.find_in_json(['Serial number'], json_obj), 'tb_turb_filename': arquivo}
+
+
+    def find_in_json(self, list_attr, json_obj):
+        """
+        Função que transforma os JSON recebidos pelos requests em dicionários para cadastro da função cadastra_json.
+        @input list_attr: (dict)
+            Lista dos atributos a procurar
+        @input json_obj: (datetime)
+            Objeto contendo os valores recebidos
+        @return dict_json: (dict)
+            Será dicionário adaptado aos campos da tabela selecionada
+        """
+        for val in json_obj['values']:  # Para cada valor no objeto de valores
+            if val['name'] == list_attr[0] and type(val) == dict:  # Verifica se o nome do valor é igual ao atributo inicial da lista
+                if len(list_attr) > 1:
+                    return val['value'][list_attr[1]]
+                else:
+                    return val['value']
 
     def gera_relatorio_pdf(self, save_path, dict_pos):
         """
