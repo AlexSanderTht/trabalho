@@ -82,11 +82,10 @@ class A1EnergiaClass:
             Será dicionário adaptado aos campos da tabela selecionada
         """
         os_id = TbServiceOrder.objects.filter(json_obj['name'].split(']')[0].replace('[', '')).first.id()
-
         dict_obj = {'tb_turb_id_os': os_id, 'tb_turb_name': json_obj['name'], 'tb_turb_application': 'MINT',
                     'tb_turb_data': data_cr, 'tb_turb_appver': self.find_in_json(['Service Info', 'Version'], json_obj),
                     'tb_turb_sernum': self.find_in_json(['Serial number'], json_obj), 'tb_turb_filename': arquivo}
-
+        return dict_obj
 
     def find_in_json(self, list_attr, json_obj):
         """

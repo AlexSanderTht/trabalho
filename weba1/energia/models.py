@@ -4,7 +4,7 @@ from a1hub.models import TbServiceOrder
 
 class TbTurbinas(models.Model):
     tb_turb_id = models.AutoField(primary_key=True)
-    tb_turb_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_area_id_os_p')
+    tb_turb_id_os = models.ForeignKey(TbServiceOrder, models.DO_NOTHING, db_column='tb_turb_id_os')
     tb_turb_name = models.CharField(max_length=100)
     tb_turb_data = models.DateField(null=False)
     tb_turb_appver = models.CharField(max_length=10)

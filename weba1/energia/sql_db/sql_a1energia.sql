@@ -12,8 +12,7 @@ CREATE TABLE IF NOT EXISTS tb_turbinas (
     tb_turb_sernum VARCHAR(10) NOT NULL,
     tb_turb_filename VARCHAR(250),
     PRIMARY KEY (tb_turb_id),
-    FOREIGN KEY (tb_turb_id_os),
-    UNIQUE KEY(tb_turb_sernum)
+    UNIQUE KEY (tb_turb_sernum)
 );
 
 CREATE TABLE IF NOT EXISTS tb_gerador_log (
