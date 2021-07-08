@@ -66,7 +66,6 @@ CREATE TABLE IF NOT EXISTS tb_gerador_log (
     tb_ge_log_hoper INT ,
     tb_ge_log_kwh INT ,
     tb_ge_log_part INT ,
-    tb_ge_log_serialturbina VARCHAR(50),
     PRIMARY KEY (tb_ge_log_id),
     FOREIGN KEY (tb_ge_log_id_turb) REFERENCES tb_turbinas(tb_turb_id),
     UNIQUE KEY (tb_ge_log_id, tb_ge_log_id_turb)

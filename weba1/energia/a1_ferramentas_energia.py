@@ -1,7 +1,7 @@
 from a1hub.models import TbServiceOrder
 from .utils import cadastra_json, nomes_turbinas
 from pyodbc import connect
-from pandas import DataFrame
+from pandas import DataFrame, read_csv
 from requests import post, get
 from json import dumps
 from io import BytesIO
@@ -9,9 +9,8 @@ from PyPDF2 import PdfFileWriter, PdfFileReader
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from datetime import datetime
-from gzip import GzipFile
 from os import path as ospath
-from shutil import copyfileobj
+from .models import TbGeradorLog
 
 
 class A1EnergiaClass:
@@ -77,13 +76,13 @@ class A1EnergiaClass:
                     with open(arq, 'wb') as report:
                         report.write(req_down.content)
                     tb_turb_obj = cadastra_json(self.url_json_to_dict(response.json(), dt_gera, arq), 'TbTurbinas')
-                    cadastra_json(self.csv_to_dict(arq, tb_turb_obj), 'TbGeradorLog')
+                    self.csv_to_dict(arq, tb_turb_obj.tb_turb_id)
                     break
             # Cadastra ou atualiza os dados da turbina em tempo real
 
     def csv_to_dict(self, csv_path, turbina):
         """
-        Convert o CSV informado no caminho para um dicionário no formato da tb_gerador_log.
+        Converte o CSV informado no caminho para um dicionário no formato da tb_gerador_log.
         @input csv_path: (str)
             Caminho do csv contendo os dados de log da turbina.
         @input turbina: (modelObject)
@@ -91,8 +90,23 @@ class A1EnergiaClass:
         @return dict_log: (dict)
             Dicionário com a query para cadastro
         """
-        
+        # Organiza os dados na série temporal na inversa
+        df_dt = read_csv(csv_path, sep=';').drop(['No', 'VBat', 'BBTemp', 'D+', 'SBI1', 'SBO2'], axis=1).iloc[::-1]
+        df_dt.insert(0, 'tb_ge_log_id_turb', [turbina.tb_turb_id for i in df_dt.iterrows()])
+        # Cria dicionário com mapeamento dos campos
+        dict_ex = {'tb_ge_log_data': ['Date'], 'tb_ge_log_part': ['Partid']}  # Exceções no mapeamento
+        list_ex = ['tb_ge_log_id', 'tb_ge_log_serialturbina']
+        campos = [field.name for field in TbGeradorLog._meta.get_fields() if not(field.name in list_ex)]
+        cl = lambda col: col.lower().replace('-', '').replace('ç', 'c').replace(' ', '')  # Formata a coluna
+        fc = lambda campo: campo.split('_')[-1].lower()  # Formata o campo
+        dict_rename = {cp: [col for col in df_dt.columns.to_list() if cl(col) == fc(cp)] for cp in campos}
+        dict_rename.update(dict_ex)
+        dict_rename = {val[0]: key for key, val in dict_rename.items()}  # Troca a ordem para renomear o dataframe
 
+        df_dt.rename(columns=dict_rename, inplace=True)
+        for dt in df_dt.iterrows():
+
+            cadastra_json(dict_rename, 'TbGeradorLog')
 
     def url_json_to_dict(self, json_obj, data_cr, arquivo):
         """

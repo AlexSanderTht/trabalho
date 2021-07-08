@@ -70,7 +70,6 @@ class TbGeradorLog(models.Model):
     tb_ge_log_hoper = models.IntegerField(null=True)
     tb_ge_log_kwh = models.IntegerField(null=True)
     tb_ge_log_part = models.IntegerField(null=True)
-    tb_ge_log_serialturbina = models.CharField(max_length=50, null=False)
     objects: models.Manager()
 
     class Meta:
