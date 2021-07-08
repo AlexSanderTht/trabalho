@@ -9,7 +9,9 @@ from PyPDF2 import PdfFileWriter, PdfFileReader
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from datetime import datetime
-import os
+from gzip import GzipFile
+from os import path as ospath
+from shutil import copyfileobj
 
 
 class A1EnergiaClass:
@@ -60,14 +62,22 @@ class A1EnergiaClass:
         header = {'Token': self.token, 'Comap-Key': '0321e62e7dab477283fbd8b52e7b5452'}  # Informa as chaves para API
         req = get('https://api.websupervisor.net/v1/units', headers=header)  # Realiza get das unidades
         units = req.json()['units']  # Recebe as units cadastradas para aquele usuário + token
-        # Cria dicionário com os ids e urls das units, 1 requisição por unidade
+        # Cria dicionário com os ids e urls das units, 2 requisições por unidade
         unit_urls = {unit['name']: get(unit['url'].replace('info', 'values'), headers=header) for unit in units}
         for unit, response in unit_urls.items():
-            r1 = get(response.url.replace('values', 'files'), headers=header)  # Requisição que recebe os arquivos
-            dt_str = datetime.strftime(datetime.now(), "%d_%m_%Y__%H_%M_%S")  # É a data atual em forma de string
-            dt_gera = datetime.strptime(r1.json()['files'][0]['fileName'].split('_')[0], '%Y-%m-%d')  # Data de criação
-            arq = path + "/" + r1.json()['files'][0]['fileName'].replace(unit, f'{unit}_{dt_str}')
+            r1 = get(response.url.replace('values', 'files'), headers=header, stream=True)  # Recebe os arquivos
+            for file in r1.json()['files']:  # Para cada arquivo recebido na requisição
+                dt_str = datetime.strftime(datetime.now(), "%d_%m_%Y__%H_%M_%S")  # É a data atual em forma de string
+                nome_arq = file['fileName']
+                dt_gera = datetime.strptime(nome_arq.split('_')[0], '%Y-%m-%d')  # Data de criação
+                arq = path + "/" + nome_arq.replace(unit, f'{unit}_{dt_str}')
+                req_down = get(f'https://api.websupervisor.net/v1/units/{response.url.split("/")[-2]}/download/{nome_arq}',
+                               headers=header)  #Requisição para download do arquivo
+                with open(arq, 'wb') as report:
+                    report.write(req_down.content)
+            # Cadastra ou atualiza os dados da turbina em tempo real
             tb_turb_obj = cadastra_json(self.url_json_to_dict(response.json(), dt_gera, arq), 'TbTurbinas')
+
 
         return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
 
@@ -78,8 +88,8 @@ class A1EnergiaClass:
             Objeto contendo os valores recebidos
         @input data_cr: (datetime)
             datetime de quando a turbina foi criada
-        @return dict_json: (dict)
-            Será dicionário adaptado aos campos da tabela selecionada
+        @return dict_obj: (dict)
+            Será dicionário adaptado aos campos da tabela selecionada para cadastro
         """
         os_id = TbServiceOrder.objects.filter(json_obj['name'].split(']')[0].replace('[', '')).first.id()
         dict_obj = {'tb_turb_id_os': os_id, 'tb_turb_name': json_obj['name'], 'tb_turb_application': 'MINT',
@@ -98,7 +108,7 @@ class A1EnergiaClass:
             Será dicionário adaptado aos campos da tabela selecionada
         """
         for val in json_obj['values']:  # Para cada valor no objeto de valores
-            if val['name'] == list_attr[0] and type(val) == dict:  # Verifica se o nome do valor é igual ao atributo inicial da lista
+            if val['name'] == list_attr[0] and type(val) == dict:  # Verifica se o nome do valor é igual ao 1° da lista
                 if len(list_attr) > 1:
                     return val['value'][list_attr[1]]
                 else:
@@ -133,7 +143,7 @@ class A1EnergiaClass:
         # Move o cluster do pacote com os dados do canvas para formato PDF
         packet.seek(0)
         novo_pdf = PdfFileReader(packet)  # Cria novo pdf a partir dos dados salvos na memória
-        template_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        template_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
         pdf_template = PdfFileReader(open(template_dir + '', "rb"))  # Lê o arquivo template
         relatorio = PdfFileWriter()
         # Adiciona a camada com os dados do programa numa folha em branco
