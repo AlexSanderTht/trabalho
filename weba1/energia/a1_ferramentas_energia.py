@@ -68,18 +68,31 @@ class A1EnergiaClass:
             r1 = get(response.url.replace('values', 'files'), headers=header, stream=True)  # Recebe os arquivos
             for file in r1.json()['files']:  # Para cada arquivo recebido na requisição
                 dt_str = datetime.strftime(datetime.now(), "%d_%m_%Y__%H_%M_%S")  # É a data atual em forma de string
-                nome_arq = file['fileName']
-                dt_gera = datetime.strptime(nome_arq.split('_')[0], '%Y-%m-%d')  # Data de criação
-                arq = path + "/" + nome_arq.replace(unit, f'{unit}_{dt_str}')
-                req_down = get(f'https://api.websupervisor.net/v1/units/{response.url.split("/")[-2]}/download/{nome_arq}',
-                               headers=header)  #Requisição para download do arquivo
-                with open(arq, 'wb') as report:
-                    report.write(req_down.content)
+                n_arq = file['fileName']
+                dt_gera = datetime.strptime(n_arq.split('_')[0], '%Y-%m-%d')  # Data de criação
+                if (datetime.now() - dt_gera).days <= 3:  # Restringe para baixar apenas os arquivos mais recentes
+                    arq = path + "/" + n_arq.replace(unit, f'{unit}_{dt_str}')
+                    req_down = get(f'https://api.websupervisor.net/v1/units/{response.url.split("/")[-2]}/download/{n_arq}',
+                                   headers=header)  #Requisição para download do arquivo
+                    with open(arq, 'wb') as report:
+                        report.write(req_down.content)
+                    tb_turb_obj = cadastra_json(self.url_json_to_dict(response.json(), dt_gera, arq), 'TbTurbinas')
+                    cadastra_json(self.csv_to_dict(arq, tb_turb_obj), 'TbGeradorLog')
+                    break
             # Cadastra ou atualiza os dados da turbina em tempo real
-            tb_turb_obj = cadastra_json(self.url_json_to_dict(response.json(), dt_gera, arq), 'TbTurbinas')
 
+    def csv_to_dict(self, csv_path, turbina):
+        """
+        Convert o CSV informado no caminho para um dicionário no formato da tb_gerador_log.
+        @input csv_path: (str)
+            Caminho do csv contendo os dados de log da turbina.
+        @input turbina: (modelObject)
+            Objeto retornado após cadastro ou atualização da turbina.
+        @return dict_log: (dict)
+            Dicionário com a query para cadastro
+        """
+        
 
-        return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
 
     def url_json_to_dict(self, json_obj, data_cr, arquivo):
         """
