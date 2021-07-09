@@ -10,7 +10,6 @@
     <br><br>
     <h7>Drop List <strong>"Selecionar Máquina"</strong> Selecione a máquina/turbina desejada.</h7>
     <br><br>
-
 {% endblock %}
 {% block main %}
 
@@ -112,7 +111,7 @@
     </div>
     <script>
        function storage_os(id){
-           const num_os = document.getElementById(id).value
+           const num_os = document.getElementById(id).value;
            sessionStorage.setItem( 'num_os', num_os );
        }
     </script>

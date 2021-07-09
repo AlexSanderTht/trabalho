@@ -1,7 +1,7 @@
 from a1hub.models import TbServiceOrder
 from .utils import cadastra_json, nomes_turbinas
 from pyodbc import connect
-from pandas import DataFrame
+from pandas import DataFrame, read_csv
 from requests import post, get
 from json import dumps
 from io import BytesIO
@@ -9,7 +9,8 @@ from PyPDF2 import PdfFileWriter, PdfFileReader
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from datetime import datetime
-import os
+from os import path as ospath
+from .models import TbGeradorLog
 
 
 class A1EnergiaClass:
@@ -60,16 +61,53 @@ class A1EnergiaClass:
         header = {'Token': self.token, 'Comap-Key': '0321e62e7dab477283fbd8b52e7b5452'}  # Informa as chaves para API
         req = get('https://api.websupervisor.net/v1/units', headers=header)  # Realiza get das unidades
         units = req.json()['units']  # Recebe as units cadastradas para aquele usuário + token
-        # Cria dicionário com os ids e urls das units, 1 requisição por unidade
+        # Cria dicionário com os ids e urls das units, 2 requisições por unidade
         unit_urls = {unit['name']: get(unit['url'].replace('info', 'values'), headers=header) for unit in units}
         for unit, response in unit_urls.items():
-            r1 = get(response.url.replace('values', 'files'), headers=header)  # Requisição que recebe os arquivos
-            dt_str = datetime.strftime(datetime.now(), "%d_%m_%Y__%H_%M_%S")  # É a data atual em forma de string
-            dt_gera = datetime.strptime(r1.json()['files'][0]['fileName'].split('_')[0], '%Y-%m-%d')  # Data de criação
-            arq = path + "/" + r1.json()['files'][0]['fileName'].replace(unit, f'{unit}_{dt_str}')
-            tb_turb_obj = cadastra_json(self.url_json_to_dict(response.json(), dt_gera, arq), 'TbTurbinas')
+            r1 = get(response.url.replace('values', 'files'), headers=header, stream=True)  # Recebe os arquivos
+            for file in r1.json()['files']:  # Para cada arquivo recebido na requisição
+                dt_str = datetime.strftime(datetime.now(), "%d_%m_%Y__%H_%M_%S")  # É a data atual em forma de string
+                n_arq = file['fileName']
+                dt_gera = datetime.strptime(n_arq.split('_')[0], '%Y-%m-%d')  # Data de criação
+                if (datetime.now() - dt_gera).days <= 3:  # Restringe para baixar apenas os arquivos mais recentes
+                    arq = path + "/" + n_arq.replace(unit, f'{unit}_{dt_str}')
+                    req_down = get(f'https://api.websupervisor.net/v1/units/{response.url.split("/")[-2]}/download/{n_arq}',
+                                   headers=header)  #Requisição para download do arquivo
+                    with open(arq, 'wb') as report:
+                        report.write(req_down.content)
+                    tb_turb_obj = cadastra_json(self.url_json_to_dict(response.json(), dt_gera, arq), 'TbTurbinas')
+                    self.csv_to_dict(arq, tb_turb_obj.tb_turb_id)
+                    break
+            # Cadastra ou atualiza os dados da turbina em tempo real
 
-        return req.json()['applicationToken']  # Retorna apenas o Token da requisição post acima, permitindo consultas
+    def csv_to_dict(self, csv_path, turbina):
+        """
+        Converte o CSV informado no caminho para um dicionário no formato da tb_gerador_log.
+        @input csv_path: (str)
+            Caminho do csv contendo os dados de log da turbina.
+        @input turbina: (modelObject)
+            Objeto retornado após cadastro ou atualização da turbina.
+        @return dict_log: (dict)
+            Dicionário com a query para cadastro
+        """
+        # Organiza os dados na série temporal na inversa
+        df_dt = read_csv(csv_path, sep=';').drop(['No', 'VBat', 'BBTemp', 'D+', 'SBI1', 'SBO2'], axis=1).iloc[::-1]
+        df_dt.insert(0, 'tb_ge_log_id_turb', [turbina.tb_turb_id for i in df_dt.iterrows()])
+        # Cria dicionário com mapeamento dos campos
+        dict_ex = {'tb_ge_log_data': ['Date'], 'tb_ge_log_part': ['Partid']}  # Exceções no mapeamento
+        list_ex = ['tb_ge_log_id', 'tb_ge_log_serialturbina', 'tb_ge_log_id_turb']
+        campos = [field.name for field in TbGeradorLog._meta.get_fields() if not(field.name in list_ex)]
+        cl = lambda col: col.lower().replace('-', '').replace('ç', 'c').replace(' ', '')  # Formata a coluna
+        fc = lambda campo: campo.split('_')[-1].lower()  # Formata o campo
+        dict_rename = {cp: [col for col in df_dt.columns.to_list() if cl(col) == fc(cp)] for cp in campos}
+        dict_rename.update(dict_ex)
+        dict_rename = {val[0]: key for key, val in dict_rename.items()}  # Troca a ordem para renomear o dataframe
+
+        df_dt.rename(columns=dict_rename, inplace=True)
+        for dt in df_dt.iterrows():  # Gerar dicionário para cadastro na função cadastra Json
+            dict_json = {val: dt[1][val] if not(type(dt[1][val]) == str and ',' in dt[1][val]) else int(dt[1][val].replace(',', '.')) for val in dict_rename.values()}
+
+            cadastra_json(dict_rename, 'TbGeradorLog')
 
     def url_json_to_dict(self, json_obj, data_cr, arquivo):
         """
@@ -78,8 +116,8 @@ class A1EnergiaClass:
             Objeto contendo os valores recebidos
         @input data_cr: (datetime)
             datetime de quando a turbina foi criada
-        @return dict_json: (dict)
-            Será dicionário adaptado aos campos da tabela selecionada
+        @return dict_obj: (dict)
+            Será dicionário adaptado aos campos da tabela selecionada para cadastro
         """
         os_id = TbServiceOrder.objects.filter(json_obj['name'].split(']')[0].replace('[', '')).first.id()
         dict_obj = {'tb_turb_id_os': os_id, 'tb_turb_name': json_obj['name'], 'tb_turb_application': 'MINT',
@@ -98,7 +136,7 @@ class A1EnergiaClass:
             Será dicionário adaptado aos campos da tabela selecionada
         """
         for val in json_obj['values']:  # Para cada valor no objeto de valores
-            if val['name'] == list_attr[0] and type(val) == dict:  # Verifica se o nome do valor é igual ao atributo inicial da lista
+            if val['name'] == list_attr[0] and type(val) == dict:  # Verifica se o nome do valor é igual ao 1° da lista
                 if len(list_attr) > 1:
                     return val['value'][list_attr[1]]
                 else:
@@ -133,7 +171,7 @@ class A1EnergiaClass:
         # Move o cluster do pacote com os dados do canvas para formato PDF
         packet.seek(0)
         novo_pdf = PdfFileReader(packet)  # Cria novo pdf a partir dos dados salvos na memória
-        template_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        template_dir = ospath.dirname(ospath.dirname(ospath.abspath(__file__)))
         pdf_template = PdfFileReader(open(template_dir + '', "rb"))  # Lê o arquivo template
         relatorio = PdfFileWriter()
         # Adiciona a camada com os dados do programa numa folha em branco
