@@ -13,7 +13,7 @@ from .models import TbAcessoriosOs
 from weba1.utils import verify_user, upload
 from rest_framework.decorators import api_view
 from .utils import (return_tb_os, return_tb_area, return_tb_sub_area, return_tb_tipo_cabo, return_tb_funcao,
-                    return_tb_funcao_os, return_tb_status)
+                    return_tb_funcao_os, return_tb_status, return_list, selected_opt)
 
 
 def a1pro_list_options(requests):
@@ -21,47 +21,15 @@ def a1pro_list_options(requests):
     Lista as opções em função do id do campo selecionado pelo usuário no front-end via AJAX pelo método GET.
     """
     if requests.method == 'GET':
-        dict_opt = {('os-type', 'pro-os'): return_tb_os, 'area-type': return_tb_os}
-        key = requests.GET.get('key')
-        search = loads(requests.GET.get('search'))
-        dict_opt[key](search)
-
-        return JsonResponse({idx: x.values for idx, x in data.iterrows()})
+        return JsonResponse({'resposta': return_list(requests.GET.get('table'), requests.GET.get('find'))})
 
 
 def a1pro_select_insert(requests):
     """
     Obtém os dados da opção selecionada ou insere dados no banco.
     """
-    a1pro_dict = requests.session['a1pro']
     if requests.method == 'GET':
-        columns = loads(requests.GET.get('columns'))
-        table = requests.GET.get('table')
-        key = requests.GET.get('key')
-        search = loads(requests.GET.get('search'))
-        if search:
-            # Busca o id na sessão.
-            for search_key, value in search.items():
-                new_value = a1pro_dict[key][value]
-                search.update({search_key: new_value})
-                a1pro_dict[key] = new_value
-        data = Table(table).create().create_select(columns, search)
-        requests.session['a1pro'] = a1pro_dict
-        return JsonResponse({x: list(data[x]) for x in range(len(data))})
-    elif requests.method == 'POST':
-        data = loads(requests.POST.get('data'))
-        for data_key, value in data.items():
-            # Obter o id que está na sessão.
-            new_value = a1pro_dict.get(value)
-            if new_value:
-                data.update({data_key: new_value})
-        key = requests.POST.get('key')
-        table = requests.POST.get('table')
-        tb_data = Table(table).create().create_insert(data)
-        status = tb_data.create_insert()
-        a1pro_dict[key] = tb_data.id
-        requests.session['a1pro'] = a1pro_dict
-        return JsonResponse({'status': status})
+        return JsonResponse({'status': selected_opt(requests.GET.get('table'), requests.GET.get('find'))})
 
 
 def a1pro_exclude(requests):
@@ -150,6 +118,6 @@ class A1Pro(View):
         request.session['a1pro'] = {}
         acesso = request.session['user_info']['A1Pro']
         if acesso < 4:  # Convidados (nível 4) não podem acessar
-            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_tb_os(0)})
+            return render(request, 'eletrica/a1pro.html', {'nvl_acc': acesso, 'list_os': return_list('TbOsProjeto')})
         else:
             return render(request, 'error.html')
