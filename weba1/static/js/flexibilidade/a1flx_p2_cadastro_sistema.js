@@ -38,6 +38,7 @@ function ValidarArquivo()
 
             },
             success: function(response){
+                console.log(response);
                  //var ID = response["id"]
                  //window.location.href = "/app/civil/RelatoriosProgressoCadastro/"+ID+"/";
             },

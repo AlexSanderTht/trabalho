@@ -1,11 +1,11 @@
 import string
 from os import path as ospath
-
+from difflib import SequenceMatcher
 import pandas as pd
 from a1hub.models import TbServiceOrder, TbDiscipline, TbCtrlPendency
 from a1hub.utils import Query, return_regex, regex_to_area
 from django.utils import timezone
-from flexibilidade.models import TbHourPersonFlex
+from flexibilidade.models import TbHourPersonFlex, TbPipeFlex, TbSystemFlex
 from intranet.utils import Person
 from tubulacao.models import TbStatus
 from tubulacao.utils import Pipe
@@ -1449,6 +1449,7 @@ class PigFlex:
 class ValidacaoCadastroSistemas:
     def __init__(self, Arquivo):
         self.Arquivo = Arquivo
+        self.DadosConfirmacao = []
     def VerificarErros(self):
         wb = openpyxl.load_workbook(self.Arquivo, data_only=True)
         Dados = []
@@ -1471,9 +1472,62 @@ class ValidacaoCadastroSistemas:
                 Dados.append(DadosLinha)
             NumeroLinha += 1
             Cell = worksheet.cell(row=NumeroLinha, column=4)
-
         for x in Dados:
-            OS = x['OS']
-            if(OS[0:2] == "OS"): OS=OS[2:]
-            OSSist = TbServiceOrder.objects.get(tb_so_num=OS)
-            print(OSSist)
+            self.CheckLinha(x)
+        print(self.DadosConfirmacao)
+        return self.DadosConfirmacao
+
+    def CheckLinha(self, DadosLinha):
+        OS = DadosLinha['OS']
+        if (OS[0:2] == "OS"): OS = OS[2:]
+        OSLinha = TbServiceOrder.objects.get(tb_so_num=OS)
+        SistemaLinhaArq = DadosLinha['Sistema']
+        NomeLinhaArq = DadosLinha['Linha']
+        TempProjArq = DadosLinha['TemperaturaProjeto']
+        TempOperacaoArq = DadosLinha['TemperaturaOperacao']
+        PressaoProjArq = DadosLinha['PressaoProjeto']
+        PressaoOperacaoArq = DadosLinha['PressaoOperacao']
+        PressaoHidroArq = DadosLinha['PressaoHidrostatica']
+        AreaArq = DadosLinha['Area']
+        RemarkArq = DadosLinha['Remark']
+        InfoLinha = {"NomeLinha": NomeLinhaArq, "ID": None, "Erros": {}}
+        #Início Verificacoes
+        LinhaPipeFlex = TbPipeFlex.objects.filter(tb_pf_tag_flex=NomeLinhaArq).first()
+        if(LinhaPipeFlex):
+            InfoLinha["ID"]=LinhaPipeFlex.tb_pf_id
+            SistemaLinhaArquivo = TbSystemFlex.objects.filter(tb_sf_id_so=OSLinha, tb_sf_name=SistemaLinhaArq).order_by('tb_sf_rev').last()
+            if (SistemaLinhaArquivo is None or SistemaLinhaArquivo.tb_sf_name != LinhaPipeFlex.tb_pf_id_sf.tb_sf_name): #Checagem Sistema
+                InfoLinha["Erros"]["Sistema"] = {"ValorAntigo":LinhaPipeFlex.tb_pf_id_sf.tb_sf_name, "ValorNovo":SistemaLinhaArq, "Status": "Aguardando Aprovação"}
+            if (LinhaPipeFlex.tb_pf_design_temperature != TempProjArq): #Checagem Temperatura Design
+                InfoLinha["Erros"]["TemperaturaProjeto"] = {"ValorAntigo":LinhaPipeFlex.tb_pf_design_temperature, "ValorNovo":TempProjArq, "Status": "Aguardando Aprovação"}
+            if (LinhaPipeFlex.tb_pf_operation_temperature != TempOperacaoArq): #Checagem Temperatura Operação
+                InfoLinha["Erros"]["TemperaturaOperacao"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_operation_temperature, "ValorNovo": TempOperacaoArq, "Status": "Aguardando Aprovação"}
+            if (LinhaPipeFlex.tb_pf_design_pressure != PressaoProjArq): #Checagem Pressão Projeto
+                InfoLinha["Erros"]["PressaoProjeto"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_design_pressure, "ValorNovo": PressaoProjArq, "Status": "Aguardando Aprovação"}
+            if (LinhaPipeFlex.tb_pf_operation_pressure != PressaoOperacaoArq): #Checagem Pressão Operação
+                InfoLinha["Erros"]["PressaoOperacao"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_operation_pressure, "ValorNovo": PressaoOperacaoArq, "Status": "Aguardando Aprovação"}
+            if (LinhaPipeFlex.tb_pf_test_pressure != PressaoHidroArq): #Checagem Pressão Hidrostática
+                InfoLinha["Erros"]["PressaoHidro"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_test_pressure, "ValorNovo": PressaoHidroArq, "Status": "Aguardando Aprovação"}
+            if (LinhaPipeFlex.tb_pf_area != AreaArq): #Checagem Área
+                InfoLinha["Erros"]["Area"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_area, "ValorNovo": AreaArq, "Status": "Aguardando Aprovação"}
+            if (LinhaPipeFlex.tb_pf_remark != RemarkArq): #Checagem Remark
+                InfoLinha["Erros"]["Remark"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_remark, "ValorNovo": RemarkArq, "Status": "Aguardando Aprovação"}
+        else:
+            print("Linha não existe")
+            LinhasParecidas = self.ProcuraLinhaSimilar(NomeLinhaArq, 0.75, OSLinha)
+            if(LinhasParecidas is True):
+                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":True}
+            else:
+                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":False}
+            #aguardar comentários Fernando
+        self.DadosConfirmacao.append(InfoLinha)
+
+    def ProcuraLinhaSimilar(self, NomeLinha, Porcentagem, OS):
+        PossuiLinhaParecida = False;
+        for Linha in TbPipeFlex.objects.all():
+            if Linha.tb_pf_id_sf.tb_sf_id_so == OS:
+                ratio = SequenceMatcher(None, NomeLinha, Linha.tb_pf_tag_flex).ratio()
+                if(ratio > Porcentagem):
+                    PossuiLinhaParecida = True
+                    break;
+        return PossuiLinhaParecida

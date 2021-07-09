@@ -512,6 +512,7 @@ class A1FlexP2CadastrarSistemas(View):
                 Erros = ValidacaoArquivo.VerificarErros();
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
+                response_data['Erros'] = Erros
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
