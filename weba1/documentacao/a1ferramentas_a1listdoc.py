@@ -28,7 +28,7 @@ from .utils import list_doc_cons, list_doc_cad, new_document, new_report, update
 from a1hub.utils import ProgressTask, env_mail
 
 versao = "ListDoc v2.9.5 - WEB"
-env_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
+fer_email = "listdoc@a1.ind.br" #Email de automação da ferramenta
 
 class A1FerListDoc(ProgressTask):
     
@@ -513,7 +513,7 @@ class A1FerListDoc(ProgressTask):
             emails.append("documentos@a1.ind.br")
             
             emails.append(self.email)
-            env_mail(emails,subject,texto, env_email=env_email, versao=versao) #Envia o e-mail aos destinatários
+            env_mail(emails, subject, texto, fer_mail=fer_email, versao=versao) #Envia o e-mail aos destinatários
     
     def mail_reports(self,report_path):
         """
@@ -553,7 +553,7 @@ class A1FerListDoc(ProgressTask):
             tx += rem
         
         tx += f"{nl}{self.bar}{nl}E-mail automático enviado pela ferramenta A1_{versao}"
-        env_mail(['documentos@a1.ind.br',self.email],'ListDoc: Relatório de Geral cadastro',tx,report_path, fer_mail=env_email, versao=versao)
+        env_mail(['documentos@a1.ind.br', self.email], 'ListDoc: Relatório de Geral cadastro', tx, fer_mail=fer_email, path=report_path, versao=versao)
     
     def upload_lds(self): #Essa função gera uma LD com os dados provenientes da lista de documentos da ANDRITZ, com a formatação A1
         """
@@ -579,7 +579,7 @@ class A1FerListDoc(ProgressTask):
         if lista_novos and windup:
             try: #Tenta abrir o arquivo do excel com as ld´s NOVAS
                 ld_nova = ExcelFile(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
-                ld_new = ld_nova.parse(sheet_name = "LD")
+                ld_new = ld_nova.parse(sheet_name="LD")
                 ld_nova_xlrd = xlrd.open_workbook(dir_doc + "/" + lista_novos) #abre a workbook que contém o arquivo
                 ld_new_xlrd = ld_nova_xlrd.sheet_by_index(0)
                 lista_novos = ""
@@ -1535,5 +1535,4 @@ def week_report(self):
         mess += f'Das {len(codigos)} falhas encontradas, apenas {solu} foram solucionadas'
     mess += f"\n{bar}\n\nE-mail automático enviado pela ferramenta A1_{versao}"
 
-    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess, fer_mail=env_email, versao=versao)
-    
+    env_mail(['documentos@a1.ind.br','marcelo.filho@a1.ind.br'], subject, mess, fer_mail=fer_email, versao=versao)
