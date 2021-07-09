@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     'media',
     'a1hub',
     'eletrica',
+    'energia',
     'documentacao',
     'engenharia',
     'flexibilidade',
@@ -154,6 +155,14 @@ DATABASES = {
     'a1pro_db': {
         'ENGINE': 'mysql_server_has_gone_away',
         'NAME': 'db_a1pro',
+        'USER': user_hub,
+        'PASSWORD': password_hub,
+        'HOST': host_hub,
+        'PORT': '3306'
+    },
+    'a1energia_db': {
+        'ENGINE': 'mysql_server_has_gone_away',
+        'NAME': 'db_a1energia',
         'USER': user_hub,
         'PASSWORD': password_hub,
         'HOST': host_hub,

@@ -1,15 +1,15 @@
-var v_json = JSON.stringify([]);  // Evita repetições do método para criar objeto json vazio
+
+var dict_valid = {};
 
 function list_options(element_id) {
     //Lista as opções de seleção do banco.
-    var dt = [];
-    var dict_dt = {'os-type': 0,
-                   'area-type': $(`#${element_id}`).value,
-                   'sub-area-type': [v_json, 'TbSubArea', JSON.stringify(['tb_sub_area.tb_sub_area_id', 'tb_sub_area.tb_sub_area_nome']), 'sub_area'],
-                   'motor-status-type': [v_json, 'TbStatus', JSON.stringify(['tb_status.tb_stt_id', 'tb_status.tb_stt_nome']), 'motor_status'],
-                   'tipo-partida-type': [v_json, 'TbTipoPartida', JSON.stringify(['tb_tipo_partida.tb_tp_id', 'tb_tipo_partida.tb_tp_nome']), 'tipo_partida'],
+    var dict_dt = {'os-type': [0, 'TbOsProjeto'],
+                   'area-type': [$(`#pro-os`).val(), 'TbArea'],
+                   'sub-area-type': [$(`#area-type`).val(), 'TbSubArea'],
+                   'motor-status-type': [0, 'TbStatus'],
+                   'tipo-partida-type': [0, 'TbTipoPartida'],
                    get 'pro-area'() {return this["area-type"]},
-                   get 'pro-os'() {return this["os-type"]} };
+                   get 'pro-os'() {return this["os-type"]}};
 
     if (Object.keys(dict_dt).includes(element_id)){ // Se a chave do elemento está no dicionário, faz requisição por ajax
         var list_id = element_id+'-list';
@@ -17,37 +17,40 @@ function list_options(element_id) {
             type: "GET",
             url: "list_options/",
             dataType: 'json',
-            data: { 'search': dict_dt[element_id], 'key': element_id }
+            data: {'table': dict_dt[element_id][1], 'find': dict_dt[element_id][0]}
         }).done(function(data) {
-            var options='';
-            for (i in data) { options += `<option value=${data[i][0]}>${data[i][1]}</option>` }
-            document.getElementById(list_id).html(options);
+            if( data[0] == 'erro' ){
+                alert(data[1])
+            } else {
+                var options='';
+                let resposta = data['resposta'];
+                console.log(resposta);
+                for (i in resposta) { options += `<option value=${resposta[i]}>${resposta[i]}</option>` }
+                $(`#${list_id}`).html(options);
+                dict_valid[element_id] = resposta;
+            }
         });
     }
 }
 
 function selected_option(element_id, option_value) {  //Apresenta os dados cadastrados conforme seleção.
-    var dt = [];  // Lista dos valores selecionados
-    var dict_dt = {'os-type': ['os', JSON.stringify({'tb_os_projeto.tb_os_p_id':option_value}), 'TbOsProjeto', v_json],
-                   'area-type': ['area', JSON.stringify({'tb_area.tb_area_id':option_value}), 'TbArea', v_json],
-                   'sub-area-type': ['sub_area', JSON.stringify({'tb_sub_area.tb_sub_area_id':option_value}), 'TbArea', v_json],
-                   'motor-status-type': ['motor_status', JSON.stringify({'tb_status.tb_stt_id':option_value}), 'TbStatus', v_json],
-                   'tipo-partida-type': ['tipo_partida', JSON.stringify({'tb_tipo_partida.tb_tp_id':option_value}), 'TbTipoPartida', v_json],
-                   //get 'pro-os'() { return this["os-type"] },
-                   'pro-os': [option_value, 'TbArea'],
+    var dict_dt = {'os-type': 'TbOsProjeto',
+                   'area-type': 'TbArea',
+                   'sub-area-type': 'TbSubArea',
+                   'motor-status-type': 'TbStatus',
+                   'tipo-partida-type': 'TbTipoPartida',
+                   get 'pro-os'() { return this["os-type"] },
                    get 'pro-area'() { return this["area-type"] } };
 
-    if (Object.keys(dict_dt).includes(element_id)) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
-        var list_id = element_id + '-list';
-        dt = dict_dt[element_id];
+    console.log(`Inclui ${dict_valid[element_id].includes($(`${element_id}`).val())}`);
 
+    if (Object.keys(dict_dt).includes(element_id) && Object.keys(dict_valid).includes(element_id) ) { // Se a chave do elemento está no dicionário, faz requisição por AJAX
         $.ajax({
             type: "GET",
-            url: "a1pro_select_insert",
+            url: "select_insert/",
             dataType: 'json',
-            data: { 'search': dt[0], 'table': dt[1], 'columns': dt[2], 'key': dt[3] }
+            data: { 'find': option_value, 'table': dict_dt[element_id] }
         }).done(function (data) {
-            console.log(data);
             var dict_result = {
                 'os-type': [['os-num', 2], ['os-project-num', 3], ['os-project', 4], ['os-client', 5],
                             ['os-unid-fabril', 6], ['os-path', 7], ['os-sep', 8], ['os-client-initials', 9]],
@@ -61,18 +64,19 @@ function selected_option(element_id, option_value) {  //Apresenta os dados cadas
             };
             if (Object.keys(dict_result).includes(element_id)) {
                 let result = dict_result[element_id];
-                for (it in result) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
+                for (it in result[0]) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
                 if (element_id == 'tipo-partida-type') {  // Caso especial
                     set_radio_value(document.getElementsByName('tipo-partida-options'), data[0][3]);
-                }
+                } /*else if (element_id === 'pro-os') {  // Nesse caso, preenche os detalhes do projeto na tela inicial
+                    let os_detail = ['pro-os-project', 'pro-os-project-num', 'pro-os-unid-fabril', 'pro-os-client'];
+                    for (i in os_detail) {$(`#${os_detail[i]}`).value = data['detalhes'][i]}
+                }*/
             }
         });
     }
 }
 
-function clear_radio(element) {
-    for (var i=0; i < element.length; i++){ element[i].checked = false; }
-}
+function clear_radio(element) { for (var i=0; i < element.length; i++){ element[i].checked = false; } }
 
 function get_radio_value(element) {
     for (var i=0; i < element.length; i++){ if (element[i].checked){ return element[i].value } }
@@ -80,38 +84,37 @@ function get_radio_value(element) {
 }
 
 function set_radio_value(element, value) {
-    for (var i=0; i < element.length; i++){ if (element[i].value == value){ element[i].checked = true } }
+    for (var i=0; i < element.length; i++){ if (element[i].value === value){ element[i].checked = true } }
 }
 
 function clear_inputs(owner_id) {
-    console.log(owner_id);
     //Limpa as informações da tela.
-    var dict_ids = {'left-os': ['os-num', 'os-client', 'os-project-num', 'os-unid-fabril', 'os-path', 'os-sep', 'os-client-initials', 'os-project', 'os-type'],
+    var dict_ids = {'left-os': ['os-num', 'os-client', 'os-project-num', 'os-unid-fabril', 'os-path', 'os-sep',
+                                'os-client-initials', 'os-project', 'os-type'],
                     'left-area': ['area-cod', 'area-desc', 'area-type'],
                     'left-sub-area': ['sub-area-cod', 'sub-area-desc', 'sub-area-type'],
                     'left-motor-status': ['motor-status-desc', 'motor-status-cod', 'motor-status-type'],
                     'left-tipo-partida': ['tipo-partida-type', 'tipo-partida-cod', 'tipo-partida-desc']};
 
-    if(owner_id == 'left-tipo-partida') { clear_radio(document.getElementsByName('tipo-partida-options')) }
+    if(owner_id === 'left-tipo-partida') { clear_radio(document.getElementsByName('tipo-partida-options')) }
     for (idd in dict_ids[owner_id]) { document.getElementById(dict_ids[owner_id][idd]).value = '' }
 }
 
 function export_file(owner_id){
     console.log(owner_id);
     //Faz download do arquivo com os dados do banco.
-    var dt = [];
-    var dict_dt = {'data-os': [v_json, 'TbOsProjeto',  'os-form'],
-                   'data-area': [v_json, 'TbArea', 'area-form'],
-                   'data-sub-area': [v_json, 'TbSubArea', 'sub-area-form'],
-                   'data-motor-status': [v_json, 'TbStatus', 'sub-area-form'],
-                   'tipo-partida-type': [v_json, 'TbTipoPartida', 'motor-status-form']};
+    var dict_dt = {'data-os': ['TbOsProjeto',  'os-form'],
+                   'data-area': ['TbArea', 'area-form'],
+                   'data-sub-area': ['TbSubArea', 'sub-area-form'],
+                   'data-motor-status': ['TbStatus', 'sub-area-form'],
+                   'tipo-partida-type': ['TbTipoPartida', 'motor-status-form']};
 
     if (Object.keys(dict_dt).includes(owner_id)) {
         let result = dict_dt[owner_id];
         for (it in result) { document.getElementById(result[it][0]).value = data[0][result[it][1]] }
-        var form_id = dt[2]+"-export";
-        var str_html = `<input type="hidden" name="table" value=${dt[1]}>\n
-                        <input type="hidden" name="search" value=${dt[0]}>`;
+        var form_id = result[2]+"-export";
+        var str_html = `<input type="hidden" name="table" value=${result[1]}>\n
+                        <input type="hidden" name="search" value=${result[0]}>`;
         document.getElementById(form_id).html(str_html);  //innerHTML = str_html;
         document.getElementById(form_id).submit();
     }
@@ -124,11 +127,11 @@ function import_file(token, owner_id, e){
     var search = '';
     var alert_id = '';
     var alert_desc = '';
-    var owner_ids = {'data-os': [v_json, 'TbOsProjeto', 'os-alert', 'da OS'],
-                     'data-area': [v_json, 'TbArea', 'area-alert', 'da área'],
-                     'data-sub-area': [v_json, 'TbSubArea', 'sub-area-alert', 'da sub-área'],
-                     'data-motor-status': [v_json, 'TbStatus', 'motor-status-alert', 'do status do motor'],
-                     'data-tipo-partida': [v_json, 'TbTipoPartida', 'tipo-partida-alert', 'do tipo de partida']};
+    var owner_ids = {'data-os': ['TbOsProjeto', 'os-alert', 'da OS'],
+                     'data-area': ['TbArea', 'area-alert', 'da área'],
+                     'data-sub-area': ['TbSubArea', 'sub-area-alert', 'da sub-área'],
+                     'data-motor-status': ['TbStatus', 'motor-status-alert', 'do status do motor'],
+                     'data-tipo-partida': ['TbTipoPartida', 'tipo-partida-alert', 'do tipo de partida']};
 
     if(Object.keys(owner_ids).includes(owner_id)) {  // Se o id dono do arquivo estiver no dicionário com os demais ids
         search = owner_ids[owner_id][0];
@@ -142,7 +145,7 @@ function import_file(token, owner_id, e){
         formData.append('file' , e.target.files[0]);
         $.ajax({
             type: "POST",
-            url: "a1pro_import_file",
+            url: "a1pro_import_file/",
             dataType: 'json',
             data: formData,
             contentType : false,
@@ -152,20 +155,17 @@ function import_file(token, owner_id, e){
             display_alert(message, alert_id);
         });
     }
-
 }
 
 function display_alert(message, alert_id) {
     var str_html = '<div class="alert alert-warning alert-dismissible fade show" role="alert" >\n' +
-                       '    <strong>Atenção!</strong>'+message+'\n' +
-                       '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
-                       '    <span aria-hidden="true">&times;</span>\n' +
-                       '    </button>\n' +
-                       '</div>';
+                   '    <strong>Atenção!</strong>'+message+'\n' +
+                   '    <button type="button" id="alert-button" class="close" data-dismiss="alert" aria-label="Close">\n' +
+                   '    <span aria-hidden="true">&times;</span>\n' +
+                   '    </button>\n' +
+                   '</div>';
     document.getElementById(alert_id).innerHTML = str_html;
-    setTimeout(function () {
-        document.getElementById('alert-button').click();
-    }, 1000);
+    setTimeout(function () { document.getElementById('alert-button').click() }, 1000);
 }
 
 function import_data(token, owner_id){
@@ -241,7 +241,7 @@ function import_data(token, owner_id){
     }
     $.ajax({
         type: "POST",
-        url: "a1pro_select_insert",
+        url: "a1pro_select_insert/",
         dataType: 'json',
         data: {
             'csrfmiddlewaretoken': token,
@@ -256,27 +256,25 @@ function import_data(token, owner_id){
     });
 }
 
-
 function exclude_selected_data(token, owner_id){
-    console.log(owner_id);
     //Exclui do banco o dado selecionado.
-    var dict_dt = {'right-os': ['TbOsProjeto', 'os', 'os-alert', 'da OS'],
+    let dict_dt = {'right-os': ['TbOsProjeto', 'os', 'os-alert', 'da OS'],
                    'right-area': ['TbArea', 'area', 'area-alert', 'da area'],
                    'right-sub-area': ['TbSubArea', 'sub_area', 'sub-area-alert', 'da sub-area'],
                    'right-motor-status': ['TbStatus', 'motor_status', 'motor-status-alert', 'do status do motor'],
                    'right-tipo-partida': ['TbTipoPartida', 'tipo_partida', 'tipo-partida-alert', 'do tipo de partida']};
 
     if (Object.keys(dict_dt).includes(owner_id)) {
-            let dt = dict_dt[owner_id];
-            $.ajax({
-                type: "POST",
-                url: "a1pro_exclude",
-                dataType: 'json',
-                data: { 'csrfmiddlewaretoken': token, 'table': dt[0], 'key': dt[1] }
-            }).done(function( data ) {
-                console.log(data);
-                let message = ` Informações ${dt[3]}. ${data['status']}`;
-                display_alert(message, dt[2]);
-            });
+        let dt = dict_dt[owner_id];
+        $.ajax({
+            type: "POST",
+            url: "a1pro_exclude/",
+            dataType: 'json',
+            data: { 'csrfmiddlewaretoken': token, 'table': dt[0], 'key': dt[1] }
+        }).done(function( data ) {
+            console.log(data);
+            let message = ` Informações ${dt[3]}. ${data['status']}`;
+            display_alert(message, dt[2]);
+        });
     }
 }

@@ -492,6 +492,7 @@ padding-top: 5px;
     .modal-dialog {
       transition-property: all;
       transform: scale(0.75);
+      max-width: 80vw;
     }
 
     &.in .modal-dialog {

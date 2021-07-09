@@ -687,6 +687,7 @@ def generate_person(id_cg, birthday, time_now : datetime):
     if person_aux:
         person_aux = person_aux[0]
         name, id_ldap, area = person_aux
+        person = None
         if id_ldap:
 
             conn.search(
@@ -712,14 +713,15 @@ def generate_person(id_cg, birthday, time_now : datetime):
                     login = entry2.name.values[0]
                     name = entry2.displayName.values[0]
                 person = Pessoa(login, user_mail, uidN, name, birthday, time_now, area)
+        else:
+            login = str(name).split(' ')
+            if len(login) >= 2:
+                login = f'{login[0]}.{login[1]}'
             else:
-                login = str(name).split(' ')
-                if len(login) >= 2:
-                    login = f'{login[0]}.{login[1]}'
-                else:
-                    login = f'{login[0]}'
-                person = Pessoa(login, None, None, name, birthday, time_now, area)
-            return person
+                login = f'{login[0]}'
+            person = Pessoa(login, None, None, name, birthday, time_now, area)
+        return person
+
     else:
         return None
 

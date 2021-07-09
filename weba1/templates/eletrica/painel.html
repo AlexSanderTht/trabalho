@@ -1,0 +1,115 @@
+{% block painel %}
+  <div class="modal-header">
+    <h5 class="modal-title" id="cadastroLabel">Painel</h5>
+  </div>
+    <div class="modal-body">
+        <div class="row"  ><!-- dentro do cadastra_os-->
+            <div style="border-right: 2px solid rgb(161, 158, 158); margin-top:25px; ">
+                <div class="col-sm-7" style="float: left;">
+                    <div class="form-group mb-4">
+                        <td data-toggle="tooltip" title="Inserir número da os"  >TAG
+                            <input type="text" id="os-num" required class="form-control" style="width:80%;" >
+                        </td>
+                    </div>
+                </div>
+        
+        
+                <div class="col-sm-4" style="float: left;">
+                    <div class="form-group ">
+                        <td placeholder="Digite aqui" data-toggle="tooltip"> Fabricante
+                            <input type="text" required class="form-control" id="os-sep"  >
+                        </td>
+                    </div>
+                </div>
+                
+                <div style="clear: both;"></div>
+        
+        
+                <div class="col-sm-11">
+                    <div class="form-group mb-4">
+                        <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir o cliente">Descrição
+                            <input type="text"  required class="form-control" id="os-client" style="width:100%;" >
+                        </td>
+                    </div>
+                </div>
+    
+        
+                <div>
+                    <div class="col-sm-6" style="float: left;">
+                        <div class="form-group mb-4">
+                            <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">Forma Construtiva 
+                                <input type="text" required class="form-control" id="os-project-num" >
+                            </td>
+                        </div>
+                    </div>
+        
+                    <div class="col-sm-2" style="float: left;">
+                        <div class="form-group mb-4">
+                            <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Localiz.
+                                <input type="text" required class="form-control" id="os-client-initials" >
+                            </td>
+                        </div>
+                    </div>
+
+                    
+                    <div style="clear: both;"></div>
+                </div>
+        
+                
+                <div>
+                    <div class="col-sm-6" style="float: left;">
+                        <div class="form-group mb-4">
+                            <td placeholder="Digite aqui" data-toggle="" title="Inserir número do projeto">Tipo de cabo 
+                                <input type="text" required class="form-control" id="os-project-num" >
+                            </td>
+                        </div>
+                    </div>
+        
+                    <div class="col-sm-2" style="float: left;">
+                        <div class="form-group mb-4">
+                            <td placeholder="Digite aqui"  data-toggle="" title="Inserir a sigla do Cliente ">Rev.
+                                <input type="text" required class="form-control" id="os-client-initials" >
+                            </td>
+                        </div>
+                    </div>
+
+                    
+                    <div style="clear: both;"></div>
+                </div>
+        
+                <div class="col-sm-6">
+                    <div class="form-group mb-4">
+                        <td placeholder="Digite aqui"   data-toggle="" title="Selecionar a pasta do projeto">Função
+                            <input type="text" required class="form-control" id="os-path" >
+                        </td>
+                    </div>
+                </div>
+                </div>
+        
+                <div>
+                <div class="col-sm-9" style="float: left;">
+                    <div class="form-group mb-4">
+                        <label style= "margin-top: 20px" for="os-type">Pesquisa OS </label>
+                            <input type="text" list="os-type-list" id="os-type" class="form-control" onclick="list_options(this.id)" onselect="selected_option(this.id, this.value)">
+                            <datalist id="os-type-list"></datalist>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <br>
+            <br>
+            <form action="{% url 'export_file' %}" method="GET" id="os-form-export" enctype="multipart/form-data">
+                {% csrf_token %}
+            </form>
+        </div>
+    </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-warning"  >Importar arquivo</button>
+    <button type="button" class="btn btn-warning" >Exportar arquivo</button>
+    <button type="button" class="btn btn-warning" data-dismiss="modal" >Limpar</button>
+    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+    <button type="button" class="btn btn-warning">Excluir</button>
+    
+  </div>
+
+{% endblock %}
