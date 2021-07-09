@@ -95,7 +95,7 @@ class A1EnergiaClass:
         df_dt.insert(0, 'tb_ge_log_id_turb', [turbina.tb_turb_id for i in df_dt.iterrows()])
         # Cria dicionário com mapeamento dos campos
         dict_ex = {'tb_ge_log_data': ['Date'], 'tb_ge_log_part': ['Partid']}  # Exceções no mapeamento
-        list_ex = ['tb_ge_log_id', 'tb_ge_log_serialturbina']
+        list_ex = ['tb_ge_log_id', 'tb_ge_log_serialturbina', 'tb_ge_log_id_turb']
         campos = [field.name for field in TbGeradorLog._meta.get_fields() if not(field.name in list_ex)]
         cl = lambda col: col.lower().replace('-', '').replace('ç', 'c').replace(' ', '')  # Formata a coluna
         fc = lambda campo: campo.split('_')[-1].lower()  # Formata o campo
@@ -104,7 +104,8 @@ class A1EnergiaClass:
         dict_rename = {val[0]: key for key, val in dict_rename.items()}  # Troca a ordem para renomear o dataframe
 
         df_dt.rename(columns=dict_rename, inplace=True)
-        for dt in df_dt.iterrows():
+        for dt in df_dt.iterrows():  # Gerar dicionário para cadastro na função cadastra Json
+            dict_json = {val: dt[1][val] if not(type(dt[1][val]) == str and ',' in dt[1][val]) else int(dt[1][val].replace(',', '.')) for val in dict_rename.values()}
 
             cadastra_json(dict_rename, 'TbGeradorLog')
 
