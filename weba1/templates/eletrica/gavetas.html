@@ -1,6 +1,6 @@
 {% block gavetas %}
   <div class="modal-header">
-    <h5 class="modal-title" id="cadastroLabel">Gavetas</h5>
+    <h5 class="modal-title" id="gavetasLabel">Gavetas</h5>
   </div>
     <div class="modal-body">
         <div class="row"  ><!-- dentro do cadastra_os-->
@@ -24,13 +24,13 @@
 
                 <div>  <!--Inicio campo acessorios do motor -->
                     <div class="col-sm-5">
-                      <div class="form-group mb-4">
+                        <div class="form-group mb-4">
                             <div class="acss1">Carga(s) na gaveta
                                 <td  >
                                     <textarea required class="form-control" > </textarea>
                                 </td>
                             </div>
-                      </div>
+                        </div>
                     </div>
                     <!--Fim campo acessorios do motor --> 
 
@@ -57,18 +57,18 @@
            
             <br>
             <br>
+
             <form action="{% url 'export_file' %}" method="GET" id="os-form-export" enctype="multipart/form-data">
                 {% csrf_token %}
             </form>
         </div>
     </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-warning"  >Importar arquivo</button>
-    <button type="button" class="btn btn-warning" >Exportar arquivo</button>
-    <button type="button" class="btn btn-warning" data-dismiss="modal" >Limpar</button>
-    <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
-    <button type="button" class="btn btn-warning">Excluir</button>
-    
-  </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-warning"  >Importar arquivo</button>
+        <button type="button" class="btn btn-warning" >Exportar arquivo</button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" >Limpar</button>
+        <button type="button" class="btn btn-warning" >Adicionar/Alterar</button>
+        <button type="button" class="btn btn-warning">Excluir</button> 
+    </div>
 
 {% endblock %}
