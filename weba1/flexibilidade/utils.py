@@ -1450,6 +1450,7 @@ class ValidacaoCadastroSistemas:
     def __init__(self, Arquivo):
         self.Arquivo = Arquivo
         self.DadosConfirmacao = []
+        self.LinhasOS = []
     def VerificarErros(self):
         wb = openpyxl.load_workbook(self.Arquivo, data_only=True)
         Dados = []
@@ -1474,13 +1475,15 @@ class ValidacaoCadastroSistemas:
             Cell = worksheet.cell(row=NumeroLinha, column=4)
         for x in Dados:
             self.CheckLinha(x)
-        print(self.DadosConfirmacao)
-        return self.DadosConfirmacao
+        return self.DadosConfirmacao, self.LinhasOS
 
     def CheckLinha(self, DadosLinha):
         OS = DadosLinha['OS']
         if (OS[0:2] == "OS"): OS = OS[2:]
         OSLinha = TbServiceOrder.objects.get(tb_so_num=OS)
+        if(len(self.LinhasOS) == 0):
+            for LinhaFlex in TbPipeFlex.objects.filter(tb_pf_id_sf__tb_sf_id_so=OSLinha.tb_so_id):
+                    self.LinhasOS.append({"IDLinhaFlex": LinhaFlex.tb_pf_id, "NomeLinha": LinhaFlex.tb_pf_tag_flex})
         SistemaLinhaArq = DadosLinha['Sistema']
         NomeLinhaArq = DadosLinha['Linha']
         TempProjArq = DadosLinha['TemperaturaProjeto']
@@ -1513,7 +1516,7 @@ class ValidacaoCadastroSistemas:
             if (LinhaPipeFlex.tb_pf_remark != RemarkArq): #Checagem Remark
                 InfoLinha["Erros"]["Remark"] = {"ValorAntigo": LinhaPipeFlex.tb_pf_remark, "ValorNovo": RemarkArq, "Status": "Aguardando Aprovação"}
         else:
-            print("Linha não existe")
+            #print("Linha não existe")
             LinhasParecidas = self.ProcuraLinhaSimilar(NomeLinhaArq, 0.75, OSLinha)
             if(LinhasParecidas is True):
                 InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":True}

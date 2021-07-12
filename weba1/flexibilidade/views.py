@@ -509,10 +509,11 @@ class A1FlexP2CadastrarSistemas(View):
             if 'Arquivo' in request.FILES:
                 file_in_memory = request.FILES['Arquivo']
                 ValidacaoArquivo = ValidacaoCadastroSistemas(file_in_memory);
-                Erros = ValidacaoArquivo.VerificarErros();
+                Erros, LinhasOS = ValidacaoArquivo.VerificarErros();
                 response_data = {}
                 response_data['result'] = 'Create post successful!'
                 response_data['Erros'] = Erros
+                response_data['Linhas'] = LinhasOS
                 return HttpResponse(
                     json.dumps(response_data),
                     content_type="application/json"
