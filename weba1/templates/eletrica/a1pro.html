@@ -76,6 +76,7 @@
                                             </label>
 
                                             <!--Fim campo n_os-->
+
                                             <!--Inicio Botão cadastro de n_os -->
                                             <div id="btn_os" class="subscribe btn btn-warning  rounded-pill shadow-sm"
                                             data-toggle="modal" data-target="#cadastro" onclick="list_options(this.id)">...
@@ -83,6 +84,7 @@
                                             <br>
                                             <br>
                                             <!--Fim Botão cadastro de n_os -->
+
                                             <!--Inicio campo area-->
                                             <h7>ÁREA</h7>
                                             <label class=objte1 for="tipo_area">
@@ -99,6 +101,7 @@
                                             <!--Fim Botão cadastro de area -->
 
                                         </div>
+
                                         <!--Incio area de descrição Principal-->
 
                                         <div style="justify-content:flex-end; margin-left: 20%;">
@@ -114,6 +117,7 @@
                                             <label for='pro-os-client'>CLIENTE: </label>
                                             <input id='pro-os-client' type='text' placeholder="" readonly>
                                         </div>
+
                                         <!--Fim de area de descrição Principal -->       
                                     </div> 
                                     <div style="border-width: 15px; color: black;"></div>
@@ -151,7 +155,7 @@
                                     Cabos
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#diagrama">Setup Sinais e Acess.</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#setup" >Setup Sinais e Acess.</a>
                                     <a class="dropdown-item" href="#">Classe de Isolação</a>
                                     <a class="dropdown-item" href="#">Formação dos Cabos</a>
                                     <a class="dropdown-item" href="#">Critério Formação TAG</a>
@@ -186,7 +190,7 @@
                                     Auxiliares
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                    <a class="dropdown-item" href="#">Templates Interlig.</a>
+                                    <a class="dropdown-item" data-toggle="modal" data-target="#diagrama">Templates Interlig.</a>
                                     <a class="dropdown-item" href="#">Sinais de Contr.</a>
                                     <a class="dropdown-item" href="#">Transformadores</a>
                                     <a class="dropdown-item" href="#">Cargas Auxiliares</a>
@@ -244,7 +248,7 @@
                         </div>
                     </div><!-- Fim area -->
 
-                    <!-- As DIVs dos modais devem estar na MESMA hierarquia -->
+                    <!-- AREA-->
                     <div class="modal fade" id="subarea" tabindex="-1" role="dialog" aria-labelledby="subareaLabel" aria-hidden="true" >
                         <div class="modal-dialog" role="document">
                             <div class="modal-content" style="width: 550px ; margin-left: 75px; margin-top: 115px;" >
@@ -447,6 +451,23 @@
                             </div>
                         </div>
                     </div><!-- Fim gavetas-->
+
+
+                    <!--inicio setup-->
+                    <div class="modal fade" id="setup" tabindex="-1" role="dialog" aria-labelledby="setupLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content" style="width:750px; margin-top: 115px; ">
+                                <div class="w3-container modal-value">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    {% include './setup.html' %}
+                                    {% block setup %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- Fim setup-->
 
                     <!--inicio diagrama-->
                     <div class="modal fade" id="diagrama" tabindex="-1" role="dialog" aria-labelledby="diagramaLabel" aria-hidden="true">
