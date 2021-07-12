@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from .models import TbServiceOrder
 
 
 class DynamicFieldsModelSerializer(serializers.ModelSerializer):
@@ -21,7 +22,7 @@ class DynamicFieldsModelSerializer(serializers.ModelSerializer):
             contém a chave 'campos', modo de uso:
             UserSerializer(valor_para_encontrar, campos=['campo_01', 'campo_02', 'campo_03'])
         """
-        fields = kwargs.pop('campos', None)  # Recebe os campos informados ao estruturar a classe
+        fields = kwargs.pop('fields', None)  # Recebe os campos informados ao estruturar a classe
         super(DynamicFieldsModelSerializer, self).__init__(*args, **kwargs)  # Chama a super classe
 
         if fields is not None:  # Se a lista de campos existe
@@ -29,3 +30,15 @@ class DynamicFieldsModelSerializer(serializers.ModelSerializer):
             existing = set(self.fields)  # Transforma e set para eliminar duplicadas e subtrair da classe
             for field_name in existing - allowed:  # Remove do serializer todos os campos que não estão na pesquisa.
                 self.fields.pop(field_name)  # Remove um a um
+
+
+class OsSerializer(DynamicFieldsModelSerializer):
+    """
+    Cria serializador dinâmico para a tabela TbAcessoriosOs.
+    """
+    tb_so_num = serializers.UserSerializer(read_only=True)
+    tb_so_type = serializers.UserSerializer(read_only=True)
+
+    class Meta:
+        model = TbServiceOrder
+        fields = [fd.name for fd in TbServiceOrder._meta.get_fields() if 'tb_' in fd.name]  # Todos os campos da tabela
