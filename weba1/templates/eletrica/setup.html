@@ -8,21 +8,31 @@
     
     <div class="row">
         <!--Inicio da barra -->
-        <div style="border-right: 2px solid rgb(161, 158, 158); float: left ; padding-right:30px;">
+        <div style="border-right: 2px solid rgb(161, 158, 158); ">
             <div>
                 <div class="col-sm-5" >
                     <div class="form-group mb-4">Acessórios
-                        <td><select multiple style="width: 150px" required class="form-control " id="acess-list" onclick="select_path(this.value)">
+                        <td><select multiple  required class="form-control " id="acess-list" onclick="select_path(this.value)">
                         </select>
                         </td>
                     </div>
                 </div>
 
-                <div class="col-sm-4" style="float: left;">
+                <div class="col-sm-4" >
                     <div class="form-group ">
                         <td placeholder="Digite aqui" data-toggle="tooltip"> Acessorios
                             <input type="text" required class="form-control" id="os-sep"  >
                         </td>
+                    </div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form-group mb-4">
+                        <div >
+                            <td  >
+                                <textarea required class="form-control" > </textarea>
+                            </td>
+                        </div>
                     </div>
                 </div>
             </div>    
@@ -30,15 +40,7 @@
         <!--Fim da barra --> 
     
         <!--Inicio campo acessorios do motor -->
-        <div class="col-sm-5">
-            <div class="form-group mb-4">
-                <div class="acss1">Acessórios do Motor
-                <td  >
-                    <textarea required class="form-control" > </textarea>
-                </td>
-                </div>
-            </div>
-        </div>
+       
         <!--Fim campo acessorios do motor -->
     
         <!--Inicio Bandeja do cabo -->
