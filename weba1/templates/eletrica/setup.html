@@ -10,15 +10,13 @@
         <!--Inicio da barra -->
         <div style="border-right: 2px solid rgb(161, 158, 158); ">
             <div>
-                <div class="col-sm-5" >
+                <div class="col-sm-5" style="height: 150px;" >
                     <div class="form-group mb-4">Acessórios
-                        <td><select multiple  required class="form-control " id="acess-list" onclick="select_path(this.value)">
-                        </select>
-                        </td>
+                        <td><select multiple  required class="form-control " id="acessos-list" onclick="select_path(this.value)"></select></td>
                     </div>
                 </div>
 
-                <div class="col-sm-4" >
+                <div class="col-sm-4"  >
                     <div class="form-group ">
                         <td placeholder="Digite aqui" data-toggle="tooltip"> Acessorios
                             <input type="text" required class="form-control" id="os-sep"  >
@@ -35,25 +33,24 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="col-sm-4" >
+                    <div class="form-group mb-4">
+                        <div >
+                            <td  >
+                                <textarea required class="form-control" > </textarea>
+                            </td>
+                        </div>
+                    </div>
+                </div>                
             </div>    
         </div>
         <!--Fim da barra --> 
     
-        <!--Inicio campo acessorios do motor -->
-       
-        <!--Fim campo acessorios do motor -->
+
     
         <!--Inicio Bandeja do cabo -->
-        <div class="col-sm-4" >
-            <div class="form-group mb-5">
-                <td placeholder="Digite aqui"  data-toggle="tooltip"  title="Inserir">Bandeja do Cabo
-                <input type="text"  required class="form-control" id="acess-bandeja-cabo" onkeypress="get_path(this.value)">
-                </td>
-                <br>
-                <button type="button"class="tablinks btn btn-secondary" onclick="openTool(event, 'Motores')">Atualizar </button>
-            </div>
-        </div>
-        <!--Fim Bandeja do cabo -->
+  
     
         <!--Fim da Interface--> 
     </div>
