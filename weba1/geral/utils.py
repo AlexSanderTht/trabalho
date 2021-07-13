@@ -150,8 +150,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                         area = pd_sheet[pd_sheet[key1 - 1] == key1_value]
                         new_row = None
                         # pd_sheet[pd_sheet[column]==value] Separa a parte dos dados em quem o valor na coluna é o mesmo do valor informado.
-                        if area[key2 - 1].isin([key2_value]).any() == False and pyxl_sheet.cell(row=m,
-                                                                                                column=key2).value != None:
+                        if area[key2 - 1].isin([key2_value]).any() == False and pyxl_sheet.cell(row=m, column=key2).value != None:
                             new_row = True
                         elif pyxl_sheet.cell(row=m, column=key2).value != None:
                             # Só tem loc quando new_row é falso.
@@ -295,6 +294,7 @@ def revisar_excel(pyxl_wb, pd_wb, key1, key2, rev, **kwargs):
                                     cancel_column = 13
                                     values[9] = 1
                                     values[10] = 0
+                                    print(values)
                                     values[11] = -1
                             elif tipo_lista == 'lst_iso':
                                 if title == title_list[0]:
