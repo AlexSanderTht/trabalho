@@ -356,3 +356,22 @@ class P2RetornaSistemasPorOS(generics.ListAPIView):
         DadosRetornar = sorted(ArrRet, key=lambda k: k['Sistema'])
         return DadosRetornar
 
+class P2RetornaDadosLinha(generics.ListAPIView):
+    serializer_class = P2DadosLinhaSerializer
+    def get_queryset(self):
+        ID = self.request.query_params.get('ID')
+        ArrRet = []
+        Linha = TbPipeFlex.objects.filter(tb_pf_id=ID).first()
+        if(Linha):
+            LinhaAdd = {}
+            LinhaAdd["Sistema"] = Linha.tb_pf_id_sf.tb_sf_name;
+            LinhaAdd["TemperaturaProjeto"] = Linha.tb_pf_design_temperature
+            LinhaAdd["TemperaturaOperacao"] = Linha.tb_pf_operation_temperature
+            LinhaAdd["PressaoProjeto"] = Linha.tb_pf_design_pressure
+            LinhaAdd["PressaoOperacao"] = Linha.tb_pf_operation_pressure
+            LinhaAdd["PressaoHidro"] = Linha.tb_pf_test_pressure
+            LinhaAdd["Area"] = Linha.tb_pf_area
+            LinhaAdd["Remark"] = Linha.tb_pf_remark
+            ArrRet.append(LinhaAdd)
+        return ArrRet
+

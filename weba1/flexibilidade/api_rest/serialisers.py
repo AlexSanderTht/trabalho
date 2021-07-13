@@ -149,3 +149,13 @@ class P2LinhasListaSerializer(serializers.Serializer):
     Linha = serializers.CharField()
     Remark = serializers.CharField()
     Status = serializers.CharField()
+
+class P2DadosLinhaSerializer(serializers.Serializer):
+    Sistema = serializers.CharField()
+    TemperaturaProjeto = serializers.FloatField()
+    TemperaturaOperacao = serializers.FloatField()
+    PressaoProjeto = serializers.FloatField()
+    PressaoOperacao = serializers.FloatField()
+    PressaoHidro = serializers.FloatField()
+    Area = serializers.CharField()
+    Remark = serializers.CharField()

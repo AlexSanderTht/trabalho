@@ -1519,9 +1519,17 @@ class ValidacaoCadastroSistemas:
             #print("Linha não existe")
             LinhasParecidas = self.ProcuraLinhaSimilar(NomeLinhaArq, 0.75, OSLinha)
             if(LinhasParecidas is True):
-                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":True}
+                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":True, "IDLinhaAnterior": "", "TagLinhaAnterior": "", "IDOS": ""}
             else:
-                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":False}
+                InfoLinha["Erros"]["NomeLinha"] = {"ValorAntigo": "", "ValorNovo": NomeLinhaArq, "Status": "Aguardando Aprovação","ExisteLinhaParecida":False, "IDLinhaAnterior": "", "TagLinhaAnterior": "", "IDOS": ""}
+            InfoLinha["Erros"]["Sistema"] = {"ValorAntigo": "", "ValorNovo": SistemaLinhaArq, "Status": "VerifLinhaNova"}
+            InfoLinha["Erros"]["TemperaturaProjeto"] = {"ValorAntigo": "", "ValorNovo": TempProjArq, "Status": "VerifLinhaNova"}
+            InfoLinha["Erros"]["TemperaturaOperacao"] = {"ValorAntigo": "", "ValorNovo": TempOperacaoArq, "Status": "VerifLinhaNova"}
+            InfoLinha["Erros"]["PressaoProjeto"] = {"ValorAntigo": "", "ValorNovo": PressaoProjArq, "Status": "VerifLinhaNova"}
+            InfoLinha["Erros"]["PressaoOperacao"] = {"ValorAntigo": "", "ValorNovo": PressaoOperacaoArq, "Status": "VerifLinhaNova"}
+            InfoLinha["Erros"]["PressaoHidro"] = {"ValorAntigo": "", "ValorNovo": PressaoHidroArq, "Status": "VerifLinhaNova"}
+            InfoLinha["Erros"]["Area"] = {"ValorAntigo": "", "ValorNovo": AreaArq,"Status": "VerifLinhaNova"}
+            InfoLinha["Erros"]["Remark"] = {"ValorAntigo": "", "ValorNovo": RemarkArq,"Status": "VerifLinhaNova"}
             #aguardar comentários Fernando
         self.DadosConfirmacao.append(InfoLinha)
 

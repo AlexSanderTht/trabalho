@@ -67,7 +67,24 @@ function RetornaNomeErroFormatado(NomeErro)
     if(NomeErro == "NomeLinha") return "Tag da Linha";
     return NomeErro;
 }
+function PreencherDadosLinhaExistente(IDLinha, Index)
+{
+    var DadosLinha = GetLinhaFlex(IDLinha)[0];
+    console.log(DadosLinha)
 
+}
+function GetLinhaFlex(IDLinha){
+
+ let request;
+      request = await $.ajax({
+      url: "/app/flexibilidade/sistemas/cadastrar/P2RetornaDadosLinha/",
+      method: "GET",
+      data: { ID: IDLinha }
+    });
+
+   return request;
+
+}
 function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
 {
     var Botao = document.getElementById("BotaoErro"+Index)
@@ -80,7 +97,6 @@ function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
         BotaoAprovado.classList.add('btn-success');
         BotaoReprovado.classList.add('btn-outline-danger');
         BotaoReprovado.classList.remove('btn-danger');
-
     }
     else
     if(Status == "Reprovado")
@@ -90,9 +106,51 @@ function AlterarCorBotaoAprovacao(Status, IDOK, IDNOK, Index, Key)
         BotaoReprovado.classList.add('btn-danger');
         BotaoReprovado.classList.remove('btn-outline-danger');
     }
+    else
+    if(Status == "Linha Nova")
+    {
+        DadosImportacao[Index].Erros[Key].IDLinhaAnterior = "Linha Nova";
+        DadosImportacao[Index].Erros[Key].TagLinhaAnterior = "Linha Nova";
+        BotaoAprovado.classList.remove('btn-outline-info');
+        BotaoAprovado.classList.add('btn-info');
+        BotaoReprovado.classList.add('btn-outline-warning');
+        BotaoReprovado.classList.remove('btn-warning');
+        DadosImportacao[Index].Erros["Sistema"].Status = "VerifLinhaNova";
+        DadosImportacao[Index].Erros["TemperaturaProjeto"].Status = "VerifLinhaNova";
+        DadosImportacao[Index].Erros["TemperaturaOperacao"].Status = "VerifLinhaNova";
+        DadosImportacao[Index].Erros["PressaoProjeto"].Status = "VerifLinhaNova";
+        DadosImportacao[Index].Erros["PressaoOperacao"].Status = "VerifLinhaNova";
+        DadosImportacao[Index].Erros["PressaoHidro"].Status = "VerifLinhaNova";
+        DadosImportacao[Index].Erros["Area"].Status = "VerifLinhaNova";
+        DadosImportacao[Index].Erros["Remark"].Status = "VerifLinhaNova";
+    }
+    else
+    if(Status == "Trocar TAG")
+    {
+        var ParagLinha = document.getElementById("NomeNovaLinha");
+        if(ParagLinha.getAttribute('data-id-linha') == "")
+        {
+            $("#ErroLinhaNaoEscolhida").html(`<div class="alert alert-danger" role="alert">
+              Para trocar a TAG você deve escolher a tag antiga da linha!
+            </div>`);
+            DadosImportacao[Index].Erros[Key].Status = "Aguardando Aprovação";
+        }
+        else
+        {
+
+            DadosImportacao[Index].Erros[Key].IDLinhaAnterior = ParagLinha.getAttribute('data-id-linha')
+            DadosImportacao[Index].Erros[Key].TagLinhaAnterior = ParagLinha.innerHTML;
+            BotaoAprovado.classList.remove('btn-info');
+            BotaoAprovado.classList.add('btn-outline-info');
+            BotaoReprovado.classList.add('btn-warning');
+            BotaoReprovado.classList.remove('btn-outline-warning');
+            $("#ErroLinhaNaoEscolhida").html("");
+            PreencherDadosLinhaExistente(DadosImportacao[Index].Erros[Key].IDLinhaAnterior, Index)
+        }
+    }
     var QtdErros = 0;
       for (let [key, value] of Object.entries(DadosImportacao[Index].Erros)) {
-            if(value.Status != "Aprovado" && value.Status != "Reprovado")
+            if(value.Status == "Aguardando Aprovação")
             {
                 QtdErros++;
             }
@@ -189,7 +247,7 @@ function MostrarModalSelecionarLinha(Index)
 
             },
             "lengthMenu":     "Mostrar _MENU_ ",
-              "info":           "Mostrando _START_ à _END_",
+              "info":           "Mostrando _START_ à _END_ de _TOTAL_",
               "infoEmpty":      "Sem linhas",
               "infoFiltered":   "(de _MAX_)",
         }
@@ -209,50 +267,53 @@ function MostrarModalErros(Index)
     $("#NomeLinhaAtual").html(`<b>${DadosImportacao[Index].NomeLinha}</b>`)
     for (let [key, value] of Object.entries(DadosImportacao[Index].Erros))
     {
-        if(key != "NomeLinha")
+        if(value.Status != "VerifLinhaNova")
         {
-            var BotaoAprovar;
-            var BotaoReprovar;
-            if(value.Status == "Aprovado")
+            if(key != "NomeLinha")
             {
-                 BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-success">Aprovar</button>`;
-                 BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
-            }
-            else
-             if(value.Status == "Reprovado")
-            {
-                 BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
-                 BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-danger">Reprovar</button>`;
-            }
-            else
-            {
-                 BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
-                 BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
-            }
-            ErrosDaLinha.push([RetornaNomeErroFormatado(key), value.ValorAntigo, value.ValorNovo, BotaoAprovar + BotaoReprovar ])
-        }
-        else
-        {
-            var Botao = `<span><p id="NomeNovaLinha" data-id-Linha=""></p><button type="submit" title="Pesquisar Tag Antiga" onclick="MostrarModalSelecionarLinha(${Index})"><i class="fa fa-search"></i></button></span>`
-            var BotaoAprovar;
-            var BotaoReprovar;
-            if(value.Status == "Linha Nova")
-            {
-                 BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-success">Linha Nova</button>`;
-                 BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Trocar TAG</button>`;
-            }
-            else
-             if(value.Status == "Trocar TAG")
-            {
-                 BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Linha Nova</button>`;
-                 BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%; margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-danger">Trocar TAG</button>`;
+                var BotaoAprovar;
+                var BotaoReprovar;
+                if(value.Status == "Aprovado")
+                {
+                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-success">Aprovar</button>`;
+                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
+                }
+                else
+                if(value.Status == "Reprovado")
+                {
+                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
+                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-danger">Reprovar</button>`;
+                }
+                else
+                {
+                     BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Aprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Aprovar</button>`;
+                     BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Reprovado', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Reprovar</button>`;
+                }
+                ErrosDaLinha.push([RetornaNomeErroFormatado(key), value.ValorAntigo, value.ValorNovo, BotaoAprovar + BotaoReprovar ])
             }
             else
             {
-                 BotaoAprovar = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-success">Linha Nova</button>`;
-                 BotaoReprovar = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-danger">Trocar TAG</button>`;
+                var Botao = `<div class="row" style="padding-left: 5px; padding-right: 5px;"><div class="column" style="width: 85%; margin-left: 10px"><p id="NomeNovaLinha" data-id-Linha="${value.IDLinhaAnterior}">${value.TagLinhaAnterior}</p></div><div class="column"><button type="submit" title="Pesquisar Tag Antiga" onclick="MostrarModalSelecionarLinha(${Index})"><i class="fa fa-search"></i></button></div></div>`
+                var BotaoLinhaNova;
+                var BotaoTrocarTAG;
+                if(value.Status == "Linha Nova")
+                {
+                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-info">Linha Nova</button>`;
+                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-warning">Trocar TAG</button>`;
+                }
+                else
+                if(value.Status == "Trocar TAG")
+                {
+                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-info">Linha Nova</button>`;
+                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%; margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-warning">Trocar TAG</button>`;
+                }
+                else
+                {
+                     BotaoLinhaNova = `<button type="button" id="${key}+${Index}-OK" style="font-size:100%;" onclick="AlterarCorBotaoAprovacao('Linha Nova', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-info">Linha Nova</button>`;
+                     BotaoTrocarTAG = `<button type="button" id="${key}+${Index}-NOK" style="font-size:100%;margin-left: 5px;" onclick="AlterarCorBotaoAprovacao('Trocar TAG', '${key}+'+'${Index}'+'-OK', '${key}+'+'${Index}'+'-NOK', '${Index}', '${key}')" class="btn btn-outline-warning">Trocar TAG</button>`;
+                }
+                ErrosDaLinha.push([RetornaNomeErroFormatado(key), Botao, value.ValorNovo,BotaoLinhaNova + BotaoTrocarTAG])
             }
-            ErrosDaLinha.push([RetornaNomeErroFormatado(key), Botao, value.ValorNovo,BotaoAprovar + BotaoReprovar])
         }
 
      }
@@ -324,7 +385,7 @@ function PreencherTabelaDados()
      {
           var QtdErros = 0;
           for (let [key, value] of Object.entries(DadosImportacao[i].Erros)) {
-                if(value.Status != "Aprovado")
+                if(value.Status == "Aguardando Aprovação")
                 {
                     QtdErros++;
                 }

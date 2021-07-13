@@ -73,6 +73,7 @@ urlpatterns = [
     path('requisicao/atualizar/', A1FlexAtualizarReq.as_view(), name='atualizar'),  # Chama por Ajax
     path('flxdash/P2RetornaSistemasPorOS/', P2RetornaSistemasPorOS.as_view(), name='P2RetornaSistemasPorOS'),
     path('sistemas/cadastrar/', A1FlexP2CadastrarSistemas.as_view(), name='A1FlexP2CadastrarSistemas'),
+    path('sistemas/cadastrar/P2RetornaDadosLinha/', P2RetornaDadosLinha.as_view(), name='P2RetornaDadosLinha'),
 
     #path('s/', avanca_status, name='avancar_status'),
     path('flxdash/', A1FlexDash.as_view(), name='flxdash'),
