@@ -308,7 +308,8 @@ def Importar_IBEL_DATA(InfoModelo, cursor):
         ibel.delta_z = row.DELTA_Z
         ibel.diameter = row.DIAMETER
         ibel.disp_ptr = row.DISP_PTR
-        if "ELEMENT_NAME" in columns: ibel.element_name = row.ELEMENT_NAME
+        if "ELEMENT_NAME" in columns:
+            ibel.element_name = row.ELEMENT_NAME
         ibel.eoff_ptr = row.EOFF_PTR
         ibel.expj_ptr = row.EXPJ_PTR
         ibel.flange_ptr = row.FLANGE_PTR
@@ -837,8 +838,10 @@ def Importar_Input_Restraints(InfoModelo, cursor):
         tabela.node_name = row.NODE_NAME
         tabela.node_num = row.NODE_NUM
         tabela.rest_ptr = row.REST_PTR
-        if("RES_GUID" in columns): tabela.res_guid = row.RES_GUID
-        if("RES_TAG" in columns): tabela.res_tag = row.RES_TAG
+        if("RES_GUID" in columns):
+            tabela.res_guid = row.RES_GUID
+        if("RES_TAG" in columns):
+            tabela.res_tag = row.RES_TAG
         tabela.res_typeid = row.RES_TYPEID
         tabela.stiffness = row.STIFFNESS
         tabela.xcosine = row.XCOSINE
@@ -966,6 +969,7 @@ def Import_Global_Element_Forces(InfoModelo, cursor):
     list = []
     cursor.execute("select * from OUTPUT_GLOBAL_ELEMENT_FORCES")
     for row in cursor.fetchall():
+        columns = [column[0] for column in cursor.description]
         tabela = OutputGlobalElementForces()
         tabela.ddsid = InfoModelo
         tabela.axial_forcef = row.AXIAL_FORCEF
@@ -974,7 +978,8 @@ def Import_Global_Element_Forces(InfoModelo, cursor):
         tabela.bending_momentt = row.BENDING_MOMENTT
         tabela.case = row.CASE
         tabela.from_node = row.FROM_NODE
-        tabela.element_name = row.ELEMENT_NAME
+        if "ELEMENT_NAME" in columns:
+            tabela.element_name = row.ELEMENT_NAME
         tabela.funits = row.FUNITS
         tabela.fxf = row.FXF
         tabela.fxt = row.FXT
@@ -1013,6 +1018,7 @@ def Importar_Output_Restraints(InfoModelo, cursor):
     list = []
     cursor.execute('select * from OUTPUT_RESTRAINTS')
     for row in cursor.fetchall():
+        columns = [column[0] for column in cursor.description]
         tabela = OutputRestraints()
         tabela.ddsid = InfoModelo
         tabela.lcase_name = row.LCASE_NAME
@@ -1030,8 +1036,10 @@ def Importar_Output_Restraints(InfoModelo, cursor):
         tabela.node_name = row.NODE_NAME
         tabela.resultantf = row.RESULTANTF
         tabela.resultantm = row.RESULTANTM
-        tabela.res_guid = row.RES_GUID
-        tabela.res_tag = row.RES_TAG
+        if "RES_GUID" in columns:
+            tabela.res_guid = row.RES_GUID
+        if "RES_TAG" in columns:
+            tabela.res_tag = row.RES_TAG
         tabela.type = row.TYPE
         list.append(tabela)
     OutputRestraints.objects.bulk_create(list)
@@ -1048,6 +1056,7 @@ def Importar_Output_Stress(InfoModelo, cursor):
     list = []
     cursor.execute('select * from OUTPUT_STRESSES')
     for row in cursor.fetchall():
+        columns = [column[0] for column in cursor.description]
         tabela = OutputStress()
         tabela.ddsid = InfoModelo
         tabela.lcase_num = row.LCASE_NUM
@@ -1068,7 +1077,8 @@ def Importar_Output_Stress(InfoModelo, cursor):
         tabela.code_stressf = row.CODE_STRESSF
         tabela.code_stresst = row.CODE_STRESST
         tabela.check_status = row.CHECK_STATUS
-        tabela.element_name = row.ELEMENT_NAME
+        if "ELEMENT_NAME" in columns:
+            tabela.element_name = row.ELEMENT_NAME
         tabela.hoop_stressf = row.HOOP_STRESSF
         tabela.hoop_stresst = row.HOOP_STRESST
         tabela.from_node = row.FROM_NODE
@@ -1086,11 +1096,14 @@ def Importar_Output_Restraints_Summary(InfoModelo, cursor):
     list = []
     cursor.execute('select * from OUTPUT_RESTRAINTS_SUMMARY')
     for row in cursor.fetchall():
+        columns = [column[0] for column in cursor.description]
         tabela = OutputRestraintsSummary()
         tabela.ddsid = InfoModelo
         tabela.type = row.TYPE
-        tabela.res_tag = row.RES_TAG
-        tabela.res_guid = row.RES_GUID
+        if "RES_TAG" in columns:
+            tabela.res_tag = row.RES_TAG
+        if "RES_GUID" in columns:
+            tabela.res_guid = row.RES_GUID
         tabela.resultantm = row.RESULTANTM
         tabela.resultantf = row.RESULTANTF
         tabela.node_name = row.NODE_NAME
