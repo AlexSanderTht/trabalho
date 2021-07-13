@@ -15,7 +15,7 @@ from documentacao.models import TbErrors, TbReports
 from geral.utils import *
 from . import models
 
-from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode
+from a1hub.models import TbServiceOrder, TbTypeOfCtrl, TbDiscipline, TbCtrlPendency, TbPendency, TbPendencyTime, TbEncode, TbTool
 from tubulacao.models import TbStatus, TbPipePart
 
 from django.utils import timezone
@@ -172,6 +172,7 @@ def update_task_worker(task_id, user='default'):
             return True
     return False
 
+
 def get_unique_tool_access(user, tool):
     """
 
@@ -184,6 +185,7 @@ def get_unique_tool_access(user, tool):
         query = query[0]
     else:
         return None
+
 
 def get_tool_access(**kwargs):
 
@@ -249,6 +251,18 @@ def cad_tool_access(user_name_list, tool_name_list, acc_id):
                                 tb_to_ac_id_acc=access)
             for person in people for tool in tools)
     models.TbToolAccess.objects.bulk_create(objs, 100, ignore_conflicts=True)
+
+
+def cad_all_tools(keyword):
+    """
+    Função que cadastra todos os usuários nas ferramentas informadas no argumento.
+    @input keyword: str
+        Ferramentas que devem ser cadastradas para todos os usuários no nível 3
+    """
+    all_person = [p.tb_per_name for p in TbPerson.objects.all() if p.tb_per_status]  # Lista de ques está com contrato
+    tools = [tool.tb_tool_name for tool in TbTool.objects.all() if keyword in tool.tb_tool_name]
+    if tools:  # Se encontrou ferrramentas com aquela palavra chave
+        cad_tool_access(all_person, tools, 3)
 
 
 def update_tool_access(user_name_list, tool_name_list, acc_id):

@@ -236,6 +236,7 @@ CELERY_TIMEZONE = timezone('America/Sao_Paulo')
 #CELERY_TIMEZONE = 'UTC'
 #CELERY_ENABLE_UTC = True
 CELERY_RESULT_EXPIRES = None#celery.backend_cleanup por padrão limpa as tarefas todos os dias 4 da manhã
+CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers.DatabaseScheduler'
 
 CELERY_BEAT_SCHEDULE = {
 
